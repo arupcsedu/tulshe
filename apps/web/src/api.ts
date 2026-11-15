@@ -2,11 +2,56 @@ import {parseSSE} from './state';
 import type {Asset,Capabilities,CreditWallet,Job,JobEvent,Project,Quote,QuoteRequest,Session} from './types';
 const API=import.meta.env.VITE_API_URL??'';
 export class APIError extends Error {constructor(public status:number, public code:string,message:string){super(message);}}
-let csrfToken='';let workspaceID='';let userID='';
+let csrfToken='';let workspaceID='';let userID='';let contextEpoch=0;
+const archiveRequests=new Set<AbortController>();
+function changeContext(){contextEpoch++;for(const controller of archiveRequests)controller.abort(new APIError(409,'scope_changed','The account or workspace changed during export.'));}
 export function requestContext(){return {userID,workspaceID};}
+export function requestEpoch(){return contextEpoch;}
 export function apiURL(path:string){return path.startsWith('/')?API+path:path;}
-export function setSession(session:Session|null){csrfToken=session?.csrf_token??'';userID=session?.user.id??'';}
-export function setWorkspace(id:string){workspaceID=id;}
+export function setSession(session:Session|null){const next=session?.user.id??'';if(next!==userID)changeContext();csrfToken=session?.csrf_token??'';userID=next;}
+export function setWorkspace(id:string){if(id!==workspaceID)changeContext();workspaceID=id;}
+function apiProblem(status:number,body:unknown):APIError {
+  const object=body&&typeof body==='object'?body as Record<string,unknown>:null;
+  const detail=object?.error??object?.detail??body;
+  const fields=detail&&typeof detail==='object'?detail as Record<string,unknown>:null;
+  return new APIError(status,typeof fields?.code==='string'?fields.code:'request_failed',typeof fields?.message==='string'?fields.message:typeof detail==='string'?detail:'The request could not be completed.');
+}
+export const MAX_ACCOUNT_ARCHIVE_BYTES=512*1024*1024;
+export async function downloadAccountArchive(signal?:AbortSignal):Promise<Blob>{
+  const expected={...requestContext(),epoch:contextEpoch},controller=new AbortController();
+  if(!expected.userID)throw new APIError(401,'unauthenticated','Sign in before exporting account data.');
+  const abort=()=>controller.abort(signal?.reason);
+  signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();
+  archiveRequests.add(controller);
+  const deadline=setTimeout(()=>controller.abort(new APIError(408,'account_export_timeout','Account export timed out. Try again.')),150000);
+  let response:Response|undefined,reader:ReadableStreamDefaultReader<Uint8Array>|undefined;
+  const current=()=>{controller.signal.throwIfAborted();if(expected.epoch!==contextEpoch)throw new APIError(409,'scope_changed','The account or workspace changed during export.');};
+  const cancelBody=()=>{void reader?.cancel(controller.signal.reason).catch(()=>{});};
+  controller.signal.addEventListener('abort',cancelBody,{once:true});
+  try{
+    current();response=await fetch(API+'/v1/account/export/archive',{credentials:'include',cache:'no-store',headers:{'X-Workspace-ID':expected.workspaceID},signal:controller.signal});current();
+    if(!response.ok){
+      const chunks:Uint8Array[]=[];let size=0;
+      if(response.body){reader=response.body.getReader();while(size<65536){const {done,value}=await reader.read();current();if(done)break;const part=value.subarray(0,65536-size);chunks.push(part);size+=part.byteLength;}}
+      const bytes=new Uint8Array(size);let offset=0;for(const part of chunks){bytes.set(part,offset);offset+=part.byteLength;}
+      let body:unknown;try{body=JSON.parse(new TextDecoder().decode(bytes));}catch{body={};}
+      throw apiProblem(response.status,body);
+    }
+    if(response.status!==200||response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/zip')throw new APIError(502,'invalid_archive','The server did not return a ZIP archive. Try again.');
+    const declared=response.headers.get('Content-Length');
+    if(declared!==null&&(!/^\d+$/.test(declared)||!Number.isSafeInteger(Number(declared))))throw new APIError(502,'invalid_archive','The archive size could not be validated. Try again.');
+    if(declared!==null&&Number(declared)>MAX_ACCOUNT_ARCHIVE_BYTES)throw new APIError(413,'data_export_too_large','Export one workspace or project at a time; this archive exceeds512MiB.');
+    if(!response.body)throw new APIError(502,'invalid_archive','The account archive was empty. Try again.');
+    reader=response.body.getReader();const chunks:Uint8Array<ArrayBuffer>[]=[];const prefix=new Uint8Array(4);let prefixSize=0,size=0;
+    while(true){const {done,value}=await reader.read();current();if(done)break;size+=value.byteLength;if(size>MAX_ACCOUNT_ARCHIVE_BYTES)throw new APIError(413,'data_export_too_large','Export one workspace or project at a time; this archive exceeds512MiB.');for(let i=0;i<value.byteLength&&prefixSize<4;i++)prefix[prefixSize++]=value[i];chunks.push(value as Uint8Array<ArrayBuffer>);}
+    if(size<4||prefix[0]!==80||prefix[1]!==75||!((prefix[2]===3&&prefix[3]===4)||(prefix[2]===5&&prefix[3]===6)))throw new APIError(502,'invalid_archive','The downloaded file was not a valid ZIP archive. Try again.');
+    if(declared!==null&&(!response.headers.get('Content-Encoding')||response.headers.get('Content-Encoding')==='identity')&&Number(declared)!==size)throw new APIError(502,'incomplete_archive','The archive download was incomplete. Try again.');
+    current();return new Blob(chunks,{type:'application/zip'});
+  }finally{
+    clearTimeout(deadline);signal?.removeEventListener('abort',abort);controller.signal.removeEventListener('abort',cancelBody);archiveRequests.delete(controller);
+    if(reader){void reader.cancel().catch(()=>{});reader.releaseLock();}else if(response?.body){void response.body.cancel().catch(()=>{});}
+  }
+}
 export async function request<T>(path:string, options:RequestInit={}):Promise<T>{
   const expected=requestContext();
   const headers=new Headers(options.headers);
@@ -15,7 +60,7 @@ export async function request<T>(path:string, options:RequestInit={}):Promise<T>
   if(options.method && !['GET','HEAD'].includes(options.method))headers.set('X-CSRF-Token',csrfToken);
   const response=await fetch(API+path,{...options,headers,credentials:'include',cache:'no-store',signal:options.signal??AbortSignal.timeout(30000)});
   if(expected.userID!==userID||expected.workspaceID!==workspaceID)throw new APIError(409,'scope_changed','The account or workspace changed during this request.');
-  if(!response.ok){const body=await response.json().catch(()=>({})); const detail=body.error??body.detail??body;throw new APIError(response.status,typeof detail==='object'?detail.code??'request_failed':'request_failed',typeof detail==='object'?detail.message??'The request could not be completed.':String(detail));}
+  if(!response.ok)throw apiProblem(response.status,await response.json().catch(()=>({})));
   if(response.status===204)return undefined as T;
   return response.json();
 }
@@ -23,7 +68,7 @@ export async function allPages<T>(path:string):Promise<{items:T[]}>{const contex
 export const api={
   me:()=>request<Session>('/v1/me'),
   login:(user_id:string)=>request<Session>('/v1/auth/dev-session',{method:'POST',body:JSON.stringify({user_id})}),
-  logout:()=>request<void>('/v1/auth/logout',{method:'POST'}),
+  logout:()=>{changeContext();return request<void>('/v1/auth/logout',{method:'POST'});},
   capabilities:()=>request<Capabilities>('/v1/capabilities'),
   projects:()=>allPages<Project>('/v1/projects?include_archived=true'),
   createProject:(name:string)=>request<Project>('/v1/projects',{method:'POST',body:JSON.stringify({name})}),
