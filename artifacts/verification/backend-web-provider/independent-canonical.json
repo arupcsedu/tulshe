@@ -1,0 +1,38 @@
+{
+  "at_utc": "2026-11-15T19:42:32.266899+00:00",
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/backend_web_branch",
+    "--tb=short"
+  ],
+  "passed": 24,
+  "failed": 0,
+  "warnings": 1,
+  "wall_seconds": 22.56,
+  "scope": "Independent original-input lineage and provider canonical integration through public TestClient/API, actual disposable PostgreSQL, pinned CPU decoder/broker, real in-process typed MCP handlers and synthetic HTTP MockTransport only. No real provider/model/GPU/purchase call.",
+  "denominators": {
+    "original_prompt_lineage": 8,
+    "provider_profile_policy_and_concurrency": 8,
+    "canonical_mocked_provider_pipeline": 4,
+    "temporal_pending_projection": 4
+  },
+  "fixed_production_findings": [
+    "Concurrent immutable provider profile publication read partial bytes; atomic publication now passes16simultaneouswriters",
+    "Reconciling customer cancellation was incorrectly terminalized before original supplier reconciliation; retained hold/one original POST now passes",
+    "Resumed known-completed corrupt output must refund without becoming an indefinite pending hold; negative path passes"
+  ],
+  "test_fixture_followup": "Four pending-projection tests added the new frozen max_provider_units_ms requirement plus matching video/song mode; projection assertions unchanged.",
+  "source_sha256": {
+    "tests/verification/backend_web_branch/test_branch.py": "fd922715db9104d3cb1d748ba40311dd678722e2ca8cd85505b3acf6c0944b2c",
+    "tests/verification/backend_web_branch/test_provider_profile.py": "e21c6464c65a09d5b50ca9507f998f56347f7ecee492e927bd89db3d2e8280ef",
+    "tests/verification/backend_web_branch/test_provider_canonical.py": "96f41300826c4a79ff0ff8f369b0bb6927a58dff5fa44e41d4766749c35325d0",
+    "tests/verification/backend_web_branch/test_provider_pending.py": "c5921e84a269b7fdf12c3c4b3fa864b37d42833ea83381067d05f0fdab28b5ec",
+    "services/api/provider_runtime.py": "4953a1e16dbf2b9d43bcd3476f1a6834fda09e0ee66b6a40d02701cc33141ee0",
+    "services/api/provider_bridge.py": "5d7cef67eeb5b422beaca2c3608c0958d42cd154a45fa4a999efc0e236be2d44",
+    "services/worker_control/temporal_worker.py": "d09d01b0b8fc8d756f7f9edbdebddc7baeeddfcfd278c04f969d4197a9d64edf"
+  },
+  "production_qualified": false
+}

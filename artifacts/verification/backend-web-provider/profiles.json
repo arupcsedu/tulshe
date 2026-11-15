@@ -1,0 +1,35 @@
+{
+  "at_utc": "2026-11-15T19:21:20.064940+00:00",
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/backend_web_branch/test_provider_profile.py",
+    "--tb=short"
+  ],
+  "passed": 8,
+  "failed": 0,
+  "wall_seconds": 0.44,
+  "scope": "Independent synthetic private-file profiles and real concurrent threads. HTTPTransport is forbidden; no provider or model calls.",
+  "initial_result": {
+    "passed": 7,
+    "failed": 1,
+    "wall_seconds": 0.51,
+    "finding": "Sixteen concurrent freezes could read incomplete immutable profile JSON. Owner replaced it with fsynced private temporary bytes, atomic hardlink publication and completed-winner validation."
+  },
+  "verified": [
+    "No configured execution flag means no public provider capabilities",
+    "Discovery performs no network and exposes no credentials, paths or account identifiers",
+    "Explicit external profile stays outside Auto and is not production-qualified",
+    "65-cent reviewed cost requires at least124 credits;123 and nonboolean approvals rejected",
+    "Expired rates and publicly readable credential files rejected",
+    "Concurrent identical policy snapshots remain complete and idempotent",
+    "Timestamped web consent accepted; wrong destination rejected"
+  ],
+  "source_sha256": {
+    "tests/verification/backend_web_branch/test_provider_profile.py": "e21c6464c65a09d5b50ca9507f998f56347f7ecee492e927bd89db3d2e8280ef",
+    "services/api/provider_runtime.py": "46a97fcd36f692625617424d010489875c89858abcc5de457700c34f29085b45"
+  },
+  "production_qualified": false
+}

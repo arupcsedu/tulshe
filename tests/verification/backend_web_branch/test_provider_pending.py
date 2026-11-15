@@ -24,6 +24,8 @@ async def test_provider_pending_retains_hold_and_retries_original_while_terminal
     # fixture is synthetic and this stub never constructs a provider gateway.
     with transaction() as conn:
         payload=conn.execute('SELECT payload FROM jobs WHERE id=%s',(ident,)).fetchone()['payload'];payload['route']=route
+        payload['mode']='video' if route=='live-provider-runway' else 'song'
+        payload['limits']={**payload['limits'],'max_provider_units_ms':5000 if route=='live-provider-runway' else 32800}
         conn.execute('UPDATE jobs SET payload=%s WHERE id=%s',(jsonb(payload),ident))
     executions=[]
     def execute(row):
