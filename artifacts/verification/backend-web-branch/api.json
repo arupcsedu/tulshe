@@ -1,0 +1,43 @@
+{
+  "at_utc": "2026-11-15T19:11:29.275399+00:00",
+  "candidate_head": "73d2576e1378c7a1984be058ab11e6882a6a969e",
+  "source_state": "Branch implementation and central contracts are current uncommitted owner bytes; source hashes below bind this focused run. Main API was not restarted.",
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/backend_web_branch/test_branch.py",
+    "--tb=short"
+  ],
+  "passed": 8,
+  "failed": 0,
+  "warnings": 1,
+  "wall_seconds": 11.63,
+  "scope": "Independent public API/TestClient with actual disposable PostgreSQL and fixture text/research execution; no real model, mobile, provider or GPU calls.",
+  "cases": [
+    "Original Text/Brief/Deep prompt restoration without old quote, submission key, consent, hold or mutation",
+    "Fresh quote and admitted child preserve immutable parent_job_id; old job payload unchanged",
+    "Removed/expired/unsafe-withdrawn parent denied without returning prompt",
+    "Parent revocation after quote rechecked before admission with no new hold",
+    "Viewer/foreign workspace/missing parent denied and wrong target project rejected"
+  ],
+  "earlier_test_authoring_corrections": [
+    {
+      "failed": 8,
+      "cause": "Test incorrectly expected200 rather than documented201 for quote creation."
+    },
+    {
+      "failed": 4,
+      "passed": 4,
+      "cause": "Test incorrectly required an exact no-store header instead of stronger private,no-store, and omitted expires_minutes:null required by unsafe control policy."
+    }
+  ],
+  "source_sha256": {
+    "tests/verification/backend_web_branch/test_branch.py": "fd922715db9104d3cb1d748ba40311dd678722e2ca8cd85505b3acf6c0944b2c",
+    "services/api/jobs.py": "da1da513c4f3cdbc425cda4dab62bca8b0d8bc709e53dac26dfcdc51f86c959b",
+    "services/api/main.py": "ea10163381aa971ecc2c78a4ddb0f9bf90db108307aa92dd7dede2eb02254c46",
+    "contracts/openapi.json": "ccfdfd52cdabb7d80ebe34f44dd065187c200d95fb4d264b0bc9f673dd674a03"
+  },
+  "production_qualified": false
+}
