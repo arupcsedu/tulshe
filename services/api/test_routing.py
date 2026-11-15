@@ -5,7 +5,7 @@ from services.research.model import PARTIAL_TERMS as MODEL_RESEARCH_PARTIAL_TERM
 from unittest.mock import patch
 import unittest
 from fastapi import HTTPException
-from . import catalog, jobs, routing
+from . import catalog, config, jobs, routing
 
 class RoutingTests(unittest.TestCase):
     def caps(self, plan="creator"):
@@ -15,7 +15,7 @@ class RoutingTests(unittest.TestCase):
     def test_catalog_publishes_server_owned_preview_and_identical_terms(self):
         for plan in ("free","creator","pro","team","enterprise"):
             payload=catalog.capabilities(plan)
-            self.assertEqual(payload["price_version"],"price_2026_11_v2")
+            self.assertEqual(payload["price_version"],config.PRICE_VERSION)
             self.assertEqual(len(payload["routing"]["auto_routes"]),21)
             self.assertEqual([level["id"] for level in payload["routing"]["difficulty_levels"]],["simple","standard","advanced"])
             for cap in payload["capabilities"]:
