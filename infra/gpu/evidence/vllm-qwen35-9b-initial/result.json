@@ -1,0 +1,73 @@
+{
+  "profile": "gpu-staging-smoke",
+  "date": "2026-11-15T02:11:24.519471+00:00",
+  "engine": "vllm",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "release_id": "qwen35-9b-c2022362-vllm-0191",
+  "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+  "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+  "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+  "image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+  "hardware": [
+    "0, GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f, NVIDIA A100-SXM4-80GB, 580.178.04, 81920, 55389"
+  ],
+  "precision": "bfloat16",
+  "gpu_count": 1,
+  "peak_vram_mib": 0,
+  "input_distribution": "5 fixed synthetic short prompts",
+  "output_token_cap": 32,
+  "concurrency": 1,
+  "cache_mode": "disabled",
+  "warmup_requests": 0,
+  "admitted": 5,
+  "successful": 0,
+  "failed": 5,
+  "cancelled": 0,
+  "partial": 0,
+  "retries": 0,
+  "elapsed_seconds": 0.039080020040273666,
+  "p50_ttft_seconds": null,
+  "p95_ttft_seconds": null,
+  "gpu_seconds_per_success": null,
+  "gpu_seconds_measurement": "allocated one-GPU inference wall-clock including transport, not utilization-integrated kernel time",
+  "records": [
+    {
+      "sample": 0,
+      "state": "failed",
+      "code": "TOKENIZER_FAILED",
+      "completion_seconds": 0.037615710869431496,
+      "allocated_gpu_seconds": 0.03761693276464939
+    },
+    {
+      "sample": 1,
+      "state": "failed",
+      "code": "TOKENIZER_FAILED",
+      "completion_seconds": 0.0003161337226629257,
+      "allocated_gpu_seconds": 0.00031648389995098114
+    },
+    {
+      "sample": 2,
+      "state": "failed",
+      "code": "TOKENIZER_FAILED",
+      "completion_seconds": 0.0002461918629705906,
+      "allocated_gpu_seconds": 0.00024644192308187485
+    },
+    {
+      "sample": 3,
+      "state": "failed",
+      "code": "TOKENIZER_FAILED",
+      "completion_seconds": 0.00025647226721048355,
+      "allocated_gpu_seconds": 0.00025673210620880127
+    },
+    {
+      "sample": 4,
+      "state": "failed",
+      "code": "TOKENIZER_FAILED",
+      "completion_seconds": 0.0002238699235022068,
+      "allocated_gpu_seconds": 0.00022412091493606567
+    }
+  ],
+  "slo_qualified": false,
+  "production_eligible": false
+}
