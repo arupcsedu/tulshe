@@ -199,6 +199,40 @@ public struct Quote: Codable, Sendable {
     public let `partial_terms`: String?
     public let `routing`: RoutingResolution?
 }
+public struct TimelineClip: Codable, Sendable {
+    public let `asset_id`: String
+    public let `offset_ms`: Int64?
+    public let `duration_ms`: Int64
+    public let `fade_in_ms`: Int64?
+    public let `fade_out_ms`: Int64?
+}
+public struct TimelineCaption: Codable, Sendable {
+    public let `start_ms`: Int64
+    public let `end_ms`: Int64
+    public let `text`: String
+}
+public struct Timeline: Codable, Sendable {
+    public let `clips`: [TimelineClip]?
+    public let `captions`: [TimelineCaption]?
+    public let `master_asset_id`: String?
+    public let `master_offset_ms`: Int64?
+    public let `width`: Int64?
+    public let `height`: Int64?
+}
+public struct ProjectTimeline: Codable, Sendable {
+    public let `project_id`: String
+    public let `revision`: Int64
+    public let `timeline`: Timeline
+}
+public struct TimelineUpdate: Codable, Sendable {
+    public let `base_revision`: Int64
+    public let `timeline`: Timeline
+}
+public struct ExportQuoteRequest: Codable, Sendable {
+    public let `format`: String
+    public let `timeline_revision`: Int64?
+    public let `report_job_id`: String?
+}
 public struct ImageSettings: Codable, Sendable {
     public let `width`: Int64?
     public let `height`: Int64?

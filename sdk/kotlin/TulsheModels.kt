@@ -198,6 +198,46 @@ data class Quote(
     val `routing`: RoutingResolution? = null,
 )
 @Serializable
+data class TimelineClip(
+    val `asset_id`: String,
+    val `offset_ms`: Long? = null,
+    val `duration_ms`: Long,
+    val `fade_in_ms`: Long? = null,
+    val `fade_out_ms`: Long? = null,
+)
+@Serializable
+data class TimelineCaption(
+    val `start_ms`: Long,
+    val `end_ms`: Long,
+    val `text`: String,
+)
+@Serializable
+data class Timeline(
+    val `clips`: List<TimelineClip>? = null,
+    val `captions`: List<TimelineCaption>? = null,
+    val `master_asset_id`: String? = null,
+    val `master_offset_ms`: Long? = null,
+    val `width`: Long? = null,
+    val `height`: Long? = null,
+)
+@Serializable
+data class ProjectTimeline(
+    val `project_id`: String,
+    val `revision`: Long,
+    val `timeline`: Timeline,
+)
+@Serializable
+data class TimelineUpdate(
+    val `base_revision`: Long,
+    val `timeline`: Timeline,
+)
+@Serializable
+data class ExportQuoteRequest(
+    val `format`: String,
+    val `timeline_revision`: Long? = null,
+    val `report_job_id`: String? = null,
+)
+@Serializable
 data class ImageSettings(
     val `width`: Long? = null,
     val `height`: Long? = null,
