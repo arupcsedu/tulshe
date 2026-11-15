@@ -1,0 +1,20 @@
+{
+  "client_source_commit": "4ecac52",
+  "profile": "cpu-dev Chromium",
+  "build_exit_code": 0,
+  "unit_tests": 5,
+  "unit_failures": 0,
+  "browser_tests": 6,
+  "browser_failures": 0,
+  "browser_command": "npx playwright test --grep-invert 'local quote, atomic'",
+  "scope": [
+    "expired quote",
+    "low credits",
+    "citation passage and focus",
+    "390px keyboard/automated WCAG AA scan",
+    "draft reload and signout",
+    "expired-session masking"
+  ],
+  "integrated_completion": "separate full suite requires CPU worker daemon",
+  "independent_evidence": "artifacts/verification/q3/report.json"
+}

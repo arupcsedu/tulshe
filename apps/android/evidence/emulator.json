@@ -1,0 +1,20 @@
+{
+  "profile": "native-emulator",
+  "status": "BLOCKED",
+  "emulator": "37.2.13.0 build16740729",
+  "system_image": "system-images;android-35;google_apis;x86_64 revision9",
+  "hardware": "KVM through isolated Docker device group; no host permission changes",
+  "observed": "Guest boot completed in 23.127 seconds; ADB transport remains offline and Gradle reports No connected devices",
+  "instrumented_tests_executed": 0,
+  "command": "tools/run-emulator.sh, then ./gradlew --no-daemon :app:connectedDebugAndroidTest",
+  "exit_code": 1,
+  "prerequisite": "A stable authorized ADB connection to the emulator or an Android device. Retry connected tests only after adb devices reports device.",
+  "not_qualified": [
+    "native interaction",
+    "TalkBack",
+    "process death",
+    "Play Sandbox",
+    "FCM",
+    "physical device"
+  ]
+}

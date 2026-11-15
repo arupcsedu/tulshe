@@ -1,0 +1,16 @@
+{
+  "client_source_commit": "4ecac52",
+  "profile": "native-build",
+  "qualification": "Android debug compile/JVM/lint; no device or store pass",
+  "cwd": "/raid/arup/tulshe/apps/android",
+  "command": "JAVA_HOME=\"$PWD/.tools/jdk-17.0.21+9\" ANDROID_HOME=\"$PWD/.tools/android-sdk\" ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug",
+  "exit_code": 0,
+  "gradle": "8.13",
+  "agp": "8.9.2",
+  "kotlin": "2.1.20",
+  "jdk": "Temurin 17.0.21+9",
+  "sdk": 35,
+  "apk_sha256": "8ac7cca265be8db15c712ebb93b348d48fd354d56a544aa792a07c7bed974468",
+  "jvm_tests": 4,
+  "jvm_failures": 0
+}
