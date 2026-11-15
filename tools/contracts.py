@@ -76,8 +76,8 @@ def operation(path, method, name, response=None, request=None, *, scoped=True, s
     if method in ["post", "patch", "put", "delete"]:
         parameters.append({"$ref": "#/components/parameters/CsrfToken"})
     responses = {str(status): {"description": "Success", **({"content": {"application/json": {"schema": ref(response)}}} if response else {})}}
-    for code in [401, 403, 404, 409, 410, 422, 429, 503]:
-        responses[str(code)] = {"description": {401: "Authentication required", 403: "Forbidden", 404: "Resource unavailable", 409: "Conflict or stale quote", 410: "Expired resource or event cursor", 422: "Incompatible input", 429: "Quota or overload; honor Retry-After", 503: "Unqualified dependency"}[code], "content": {"application/json": {"schema": ref("ErrorResponse")}}}
+    for code in [401, 402, 403, 404, 409, 410, 422, 429, 503]:
+        responses[str(code)] = {"description": {401: "Authentication required", 402: "Insufficient eligible credits", 403: "Forbidden", 404: "Resource unavailable", 409: "Conflict or stale quote", 410: "Expired resource or event cursor", 422: "Incompatible input", 429: "Quota or overload; honor Retry-After", 503: "Unqualified dependency"}[code], "content": {"application/json": {"schema": ref("ErrorResponse")}}}
     op = {"operationId": name, "description": description, "parameters": parameters, "responses": responses, "security": [{"SessionCookie": []}, {"BearerSession": []}]}
     if request: op["requestBody"] = {"required": True, "content": {"application/json": {"schema": ref(request)}}}
     paths.setdefault(path, {})[method] = op
