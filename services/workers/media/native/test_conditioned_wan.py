@@ -1,0 +1,53 @@
+"""No-model tests of native Wan pins, single-clip semantics and stop boundary."""
+import sys,types
+from pathlib import Path
+from unittest.mock import Mock
+import pytest
+from . import conditioned_wan as wan_adapter
+from .conditioned import ConditionedProfile,NativeConditionedAdapter
+from .validation import MediaError
+
+def profile():return ConditionedProfile('wan22-performer',Path('/models'),Path('/source'),'0'*64,'sha256:'+'1'*64)
+def bind(monkeypatch,*,fa3=False):
+ constructor=Mock(return_value='pinned-pipeline');monkeypatch.setattr(wan_adapter,'runtime_versions',lambda:wan_adapter.PACKAGES)
+ monkeypatch.setitem(sys.modules,'torch',types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda:True,get_device_capability=lambda:(8,0))))
+ monkeypatch.setitem(sys.modules,'wan',types.SimpleNamespace(WanS2V=constructor));monkeypatch.setitem(sys.modules,'wan.configs',types.SimpleNamespace(WAN_CONFIGS={'s2v-14B':'native-config'}));monkeypatch.setitem(sys.modules,'wan.modules.attention',types.SimpleNamespace(FLASH_ATTN_2_AVAILABLE=True,FLASH_ATTN_3_AVAILABLE=fa3))
+ return constructor
+
+def test_exact_native_factory_uses_cpu_t5_and_cpu_initialization(monkeypatch):
+ constructor=bind(monkeypatch);assert wan_adapter.load_pipeline(profile())=='pinned-pipeline'
+ assert constructor.call_args.kwargs=={'config':'native-config','checkpoint_dir':'/models','device_id':0,'rank':0,'t5_fsdp':False,'dit_fsdp':False,'use_sp':False,'t5_cpu':True,'init_on_cpu':True,'convert_model_dtype':True}
+
+def test_an_alternate_attention_engine_cannot_silently_replace_fa2(monkeypatch):
+ constructor=bind(monkeypatch,fa3=True)
+ with pytest.raises(MediaError,match='exact FA2'):wan_adapter.load_pipeline(profile())
+ constructor.assert_not_called()
+
+@pytest.mark.parametrize('cancel',[False,True])
+def test_generation_binds_original_audio_single_clip_first_frame_and_removes_hook(monkeypatch,tmp_path,cancel):
+ hooks=[];removed=[];encoded=[];muxed=[]
+ class Video:
+  def __getitem__(self,key):return 'synthetic-frames'
+ def generate(**kwargs):hooks[0](None,None);return Video()
+ pipe=types.SimpleNamespace(noise_model=types.SimpleNamespace(register_forward_pre_hook=lambda hook:(hooks.append(hook) or types.SimpleNamespace(remove=lambda:removed.append(True)))),generate=Mock(side_effect=generate))
+ adapter=wan_adapter.NativeWanAdapter(profile(),asset_root=tmp_path,pipeline=pipe)
+ def encode(**kwargs):encoded.append(kwargs);Path(kwargs['save_file']).write_bytes(b'synthetic temporary encoding')
+ monkeypatch.setitem(sys.modules,'wan.utils.utils',types.SimpleNamespace(save_video=encode));monkeypatch.setattr(wan_adapter,'run_private_command',lambda argv,**kwargs:muxed.append(argv))
+ request=adapter.command('Original synthetic avatar.',tmp_path/'accepted.wav',tmp_path/'reference.png',tmp_path/'output.mp4',42)
+ if cancel:
+  with pytest.raises(InterruptedError):adapter._run(request,cwd=tmp_path,cancelled=lambda:True,timeout_seconds=600)
+  assert not encoded and not muxed
+ else:
+  adapter._run(request,cwd=tmp_path,cancelled=lambda:False,timeout_seconds=600)
+  kwargs=pipe.generate.call_args.kwargs
+  assert kwargs['audio_path']==str(tmp_path/'accepted.wav') and kwargs['ref_image_path']==str(tmp_path/'reference.png')
+  assert kwargs['num_repeat']==1 and kwargs['init_first_frame'] is True and kwargs['infer_frames']==80 and kwargs['sampling_steps']==40
+  assert kwargs['enable_tts'] is False and kwargs['pose_video'] is None and kwargs['tts_text'] is None
+  assert '-shortest' in muxed[0] and str(tmp_path/'accepted.wav') in muxed[0]
+ assert removed==[True] and not (tmp_path/'output.native-silent.mp4').exists()
+
+def test_reference_geometry_is_exact_before_native_dispatch(monkeypatch,tmp_path):
+ from services.asset_processing import client
+ path=tmp_path/'reference.png';monkeypatch.setattr(NativeConditionedAdapter,'_image',lambda *args:path);monkeypatch.setattr(client,'probe',lambda *args,**kwargs:{'streams':[{'width':704,'height':1024}]})
+ adapter=wan_adapter.NativeWanAdapter(profile(),asset_root=tmp_path,pipeline=object())
+ with pytest.raises(MediaError,match='1024x704'):adapter._image(None,None,None)

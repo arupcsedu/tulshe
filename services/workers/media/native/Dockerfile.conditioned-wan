@@ -1,0 +1,12 @@
+FROM tulshe-media:kandinsky6-d043
+COPY env/ /opt/wan/
+COPY source/ /opt/wan-src/
+COPY services/ /app/services/
+COPY sandbox/ /app/infra/sandbox/
+COPY git-debs/ /tmp/git-debs/
+RUN dpkg -i /tmp/git-debs/*.deb && rm -rf /tmp/git-debs && git config --system --add safe.directory /opt/wan-src
+ENV PYTHONPATH=/app:/opt/wan-src HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false CUDA_VISIBLE_DEVICES="" USER=tulshe-conditioning LOGNAME=tulshe-conditioning TORCHINDUCTOR_CACHE_DIR=/tmp/inductor
+ENV OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 NUMEXPR_NUM_THREADS=4 NUMBA_NUM_THREADS=4 RAYON_NUM_THREADS=4 TULSHE_TORCH_NUM_THREADS=4 TULSHE_TORCH_INTEROP_THREADS=2
+WORKDIR /app
+ENTRYPOINT []
+CMD ["/opt/wan/bin/python", "-c", "from services.workers.media.native.conditioned_native_runtime import configure_cpu_threads; print(configure_cpu_threads()); import torch; assert torch.get_num_threads()==4 and torch.get_num_interop_threads()==2; from services.workers.media.native.conditioned_wan import runtime_versions; from services.workers.media.native.conditioned_wan_runtime import NativeWanGenerator; import flash_attn; print(runtime_versions()); assert torch._C._GLIBCXX_USE_CXX11_ABI is True; print('CPU_PACKAGE_KERNEL_IMPORT_READY; native Wan source imports require CUDA; zero model loads/inference')"]

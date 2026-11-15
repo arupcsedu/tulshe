@@ -27,9 +27,9 @@ engine. A 4.15 MB set of checksummed Ubuntu Git prerequisites enables the exact
 clean-source gate inside the final offline-built image.
 
 The final runtime image is
-`sha256:241ff09ad3419dad3089c24b6a62abe9b4109ce202d935f446191bce6bc58392`.
-Actual no-GPU package/kernel/config/service imports passed in 19.90 s; full
-checkpoint rehash and clean pinned native-source checks passed in 21.10 s.
+`sha256:9251f41d02ac6ad92f10a449bab0ee4216d157da72bbd1e98ed436c70e52670a`.
+Actual no-GPU package/kernel/config/service imports passed in 19.65 s; full
+checkpoint rehash and clean pinned native-source checks passed in 19.62 s.
 [cpu-readiness.json](evidence/conditioned-audio/cpu-readiness.json) records the
 exact lock, compiled wheel, source and package hashes and retained failure
 digests. These checks loaded no model and performed no inference.
@@ -83,7 +83,16 @@ admission with FLUX before public activation. GPU4 uses `gpu-media`. New targets
 require an explicit matching trusted config/health pool. The legacy image
 runtime defaults to `gpu-media` without changing its adapter digest.
 GPU1 also mounts the same `.data/gpu1-shared` directory as FLUX and holds
-`/shared/gpu1.lock`, including while a cancelled native kernel drains.
+`/shared/gpu1.lock`, including while a cancelled native kernel drains. The
+shared device helper synchronizes loaded CUDA before physical unlock and
+persists a poison marker after drain failure. Broken-symlink markers also
+fence the route; no participant clears that marker automatically. The final
+helper SHA is `231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60`,
+bound into each native adapter digest. The old GPU4 image core is unchanged.
+Before imports, each new cell caps OMP/MKL/OpenBLAS/NumExpr/Numba/Rayon at 4
+threads, with explicit Torch intra-op 4 / inter-op 2 and 1024 PIDs under 8 CPU quota.
+The actual CPU preflights assert both Torch getter values. This prevents the
+host CPU count from silently determining cold-start thread pools.
 
 ## Wan2.2 S2V
 
@@ -107,16 +116,43 @@ No Wan model has been loaded or executed. The
 documents one 80 GB GPU with CPU offload, including 480p and 720p S2V. That is an
 upstream support statement, not a measured co-resident fit on this host.
 
-Its isolated runtime must retain Torch >=2.4, NumPy <2, Transformers 4.49..4.51.3,
-FlashAttention 2, Diffusers >=0.31, decord and librosa. The current image runtime's
-Transformers 5.23 / NumPy 2 stack cannot substitute. A separate Python 3.12 environment
-may reuse the pinned torch 2.10+cu130 base, but exact dependency resolution and
-FlashAttention 2 build/import still require a distinct CPU lane before GPU use.
+Its isolated runtime uses the exact Python 3.12.13 / Torch 2.10+cu130 base with
+NumPy 1.26.4, Transformers 4.51.3, Diffusers 0.35.1 and FlashAttention 2.8.3. The
+official CP312/CUDA13/Torch2.10/CXX11ABItrue wheel has SHA
+`910d8db9def162de5b7c15474b933e7e2371e93733b980e9d3c07cd3bf2f568e`.
+The explicit overlay lock excludes Torch/CUDA/Triton and installs with
+`--no-deps`, preserving the exact base instead of resolving newer engines.
+An initial isolated resolver upgrade was removed before the final image;
+the shared environment was unchanged.
+
+The final image is
+`sha256:b5e45d9555fdc87799dcf724aa676df0502a83ae259a702a6e1f36d81ec42bd7`.
+Actual no-GPU package/kernel/service imports passed in 2.82 s and the complete
+49 GB checkpoint plus clean native-source gate passed in 35.29 s. Full native
+source import intentionally waits for GPU authorization: upstream T5's class
+default argument initializes `torch.cuda.current_device()` at import. This
+is recorded separately from package readiness, with zero model loads/inference.
+
+```sh
+.venv/bin/python infra/gpu/conditioned-wan-build.py stage
+.venv/bin/python infra/gpu/conditioned-wan-build.py build
+.venv/bin/python infra/gpu/conditioned-audio-runtime.py --target wan22-performer --gpu 1 --load-approved
+```
+
+The last command is reserved GPU loading, not a CPU check or generation. It
+requires 60 GiB currently free and 128 GiB CPU memory, keeps the private cell on
+port 18110, and uses the same 300 s / 2 GiB startup guards and physical GPU1 fence.
+It is held until FLUX's verification window is released.
+
+[cpu-readiness.json](evidence/conditioned-wan/cpu-readiness.json) records the
+exact source/helper/overlay/wheel pins and CPU results. The private native
+binding preloads only its exact model; it passes the accepted reference and
+audio directly to native `WanS2V.generate`, then assembles the output audio.
 Bundled UMT5, VAE and wav2vec components are present; CosyVoice/TTS, cloud prompt
 extension, pose inputs and remote downloads must remain disabled. An explicit
 single clip, T5 CPU offload and `start_from_ref` avoid upstream's default
-first-clip three-frame removal and keep the declared 80-frame profile. Reference
-geometry must be validated against the exact advertised output profile.
+first-clip three-frame removal and keep the declared 80-frame profile. The
+initial reference must be exactly 1024x704; no hidden crop or shape switch occurs.
 
 A later bounded mechanics run may use only an original procedural avatar and
 original synthetic audio, with purpose-specific scoped ownership/permission
@@ -129,3 +165,9 @@ FLUX; the cache cell's temporary memory inventory is not its final headroom.
 LTX 2.5 remains gated with a custom community license. No license acceptance or
 weights access/download is performed. The existing guarded adapter source and
 component requirements remain available without advertising an enabled route.
+
+The combined conditioned source/service/native-audio/Wan suite passes 41 CPU
+tests, including scoped inputs, exact pins/geometry, no attention substitution,
+cancellation, one-attempt ambiguity recovery, GPU1 drain/fence and thread bounds.
+These tests perform no model inference. No new native-audio or Wan public price,
+GPU result, performer consent or human quality qualification is claimed.

@@ -47,3 +47,48 @@ def test_forward_cancellation_always_removes_hook(monkeypatch,tmp_path):
  monkeypatch.setattr(NativeConditionedAdapter,'generate',generate)
  with pytest.raises(InterruptedError):adapter.generate('prompt',tmp_path/'output.mp4',cancelled=lambda:True)
  assert removed==[True]
+
+@pytest.mark.parametrize('fail',[False,True])
+def test_gpu1_native_boundary_drains_after_success_or_cancellation(monkeypatch,tmp_path,fail):
+ import base64
+ from contextlib import contextmanager
+ from services.workers.gpu_device import serial
+ from . import conditioned_native_runtime as runtime
+ from .test_conditioned_service import refs
+ from .conditioned_protocol import PROFILES
+ image,master,sources=refs(tmp_path);target='kandinsky6-master-audio';trace=[]
+ @contextmanager
+ def physical(path,*,cancelled):
+  assert path=='/shared/gpu1.lock'
+  with serial(tmp_path/'device.lock',cancelled=cancelled,synchronize=lambda:trace.append('drained')):yield
+ monkeypatch.setattr(runtime,'serial',physical)
+ def generate(*args,**kwargs):
+  trace.append('generation')
+  if fail:raise InterruptedError('synthetic native cancellation')
+  return {'synthetic':True}
+ profile=ConditionedProfile(target,Path('/weights'),Path('/source'),'0'*64,'sha256:'+'1'*64)
+ generator=runtime.GPU1ConditionedGenerator(profile,root=tmp_path/'inputs',adapter=types.SimpleNamespace(generate=generate));generator.source_digest='a'*64
+ h=generator.health();body={'schema_version':'1.0.0','request_id':'job_audio','workspace_id':'workspace_alpha','job_id':'job_audio','target':target,'capability_id':PROFILES[target]['id'],**{k:h[k] for k in ['model_id','release_id','checkpoint_digest','runtime_image_digest','adapter_digest']},'prompt':'An original scene.','parameters':{},'conditioning_refs':{'master':sources['master']},'assets':{'master':base64.b64encode(master.read_bytes()).decode()},'master_offset_ms':0,'performer_consent':None}
+ if fail:
+  with pytest.raises(InterruptedError):generator.generate_job(body,tmp_path/'out.mp4',cancelled=lambda:False)
+ else:assert generator.generate_job(body,tmp_path/'out.mp4',cancelled=lambda:False)['master_source_unchanged']
+ assert trace==['generation','drained'] and not list(generator.root.iterdir())
+
+def test_gpu1_health_refuses_persistent_device_fence(monkeypatch,tmp_path):
+ from . import conditioned_native_runtime as runtime
+ profile=ConditionedProfile('kandinsky6-master-audio',Path('/weights'),Path('/source'),'0'*64,'sha256:'+'1'*64)
+ generator=runtime.GPU1ConditionedGenerator(profile,root=tmp_path/'inputs',adapter=object());monkeypatch.setattr(runtime,'fenced',lambda path:True)
+ assert generator.health()['ready'] is False
+
+def test_cpu_torch_threads_are_explicitly_bounded_before_model_load(monkeypatch):
+ from .conditioned_native_runtime import configure_cpu_threads
+ calls=[];monkeypatch.setitem(sys.modules,'torch',types.SimpleNamespace(set_num_threads=lambda n:calls.append(('intra',n)),set_num_interop_threads=lambda n:calls.append(('inter',n))))
+ monkeypatch.setenv('TULSHE_TORCH_NUM_THREADS','4');monkeypatch.setenv('TULSHE_TORCH_INTEROP_THREADS','2')
+ assert configure_cpu_threads()=={'intra_op':4,'inter_op':2} and calls==[('intra',4),('inter',2)]
+
+@pytest.mark.parametrize('value',['1024','invalid'])
+def test_unbounded_cpu_thread_settings_fail_before_configuration(monkeypatch,value):
+ from .conditioned_native_runtime import configure_cpu_threads
+ setter=Mock();monkeypatch.setitem(sys.modules,'torch',types.SimpleNamespace(set_num_threads=setter,set_num_interop_threads=setter));monkeypatch.setenv('TULSHE_TORCH_NUM_THREADS',value)
+ with pytest.raises(MediaError):configure_cpu_threads()
+ setter.assert_not_called()

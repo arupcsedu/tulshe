@@ -1,0 +1,65 @@
+"""Native Wan S2V Python binding; no TTS, prompt service or alternate model."""
+from importlib.metadata import version
+from pathlib import Path
+import time
+from .conditioned import NativeConditionedAdapter,run_private_command
+from .validation import MediaError
+
+SOURCE='1ea34ff48f87168174e12956e200b1d908b1c5ff'
+FLASH_WHEEL_SHA256='910d8db9def162de5b7c15474b933e7e2371e93733b980e9d3c07cd3bf2f568e'
+PACKAGES={'torch':'2.10.0+cu130','transformers':'4.51.3','numpy':'1.26.4','diffusers':'0.35.1','flash-attn':'2.8.3'}
+def runtime_versions():
+ import sys
+ values={name:version(name) for name in PACKAGES}
+ if sys.version_info[:2]!=(3,12) or values!=PACKAGES:raise MediaError('RUNTIME_MISMATCH','Wan requires its exact isolated CP312/Torch2.10/CUDA13/FA2 stack')
+ return {'python':sys.version.split()[0],**values}
+
+def load_pipeline(profile):
+ runtime_versions()
+ import torch
+ if profile.target!='wan22-performer' or not torch.cuda.is_available() or torch.cuda.get_device_capability()!=(8,0):raise MediaError('GPU_PROFILE_MISMATCH','The exact Wan profile requires A100 SM80')
+ # Upstream T5 has a CUDA current_device default argument, so native source
+ # import intentionally occurs only after explicit GPU startup authorization.
+ import wan
+ from wan.configs import WAN_CONFIGS
+ from wan.modules.attention import FLASH_ATTN_2_AVAILABLE,FLASH_ATTN_3_AVAILABLE
+ if FLASH_ATTN_2_AVAILABLE is not True or FLASH_ATTN_3_AVAILABLE is not False:raise MediaError('RUNTIME_MISMATCH','The Wan profile requires exact FA2, with no alternate attention kernel')
+ return wan.WanS2V(config=WAN_CONFIGS['s2v-14B'],checkpoint_dir=str(profile.model_path),device_id=0,rank=0,t5_fsdp=False,dit_fsdp=False,use_sp=False,t5_cpu=True,init_on_cpu=True,convert_model_dtype=True)
+
+class NativeWanAdapter(NativeConditionedAdapter):
+ def __init__(self,profile,*,asset_root,pipeline=None):
+  if profile.target!='wan22-performer':raise MediaError('UNSUPPORTED_PROFILE','Wan adapter serves only its exact S2V profile')
+  self.pipe=pipeline
+  super().__init__(profile,asset_root=asset_root,runner=self._run)
+ def load(self):
+  self._gate()
+  if self.pipe is None:self.pipe=load_pipeline(self.profile)
+  return self
+ def command(self,prompt,audio,image,output,seed):
+  return {'prompt':prompt,'audio':audio,'image':image,'output':output,'seed':seed}
+ def _image(self,*args):
+  path=super()._image(*args)
+  from services.asset_processing.client import probe,SandboxError
+  try:info=probe(path,max_width=1024,max_height=704)
+  except SandboxError:raise MediaError('IMAGE_BOUNDS','Wan reference failed exact geometry/full decode validation') from None
+  if len(info['streams'])!=1 or (info['streams'][0].get('width'),info['streams'][0].get('height'))!=(1024,704):raise MediaError('IMAGE_BOUNDS','The initial Wan profile requires an exact1024x704 reference; no hidden crop or geometry switch')
+  return path
+ def _run(self,request,*,cwd,cancelled,timeout_seconds):
+  if self.pipe is None:raise MediaError('RUNTIME_UNAVAILABLE','Exact native Wan pipeline must be loaded before admission')
+  started=time.monotonic()
+  def boundary(_module,_args):
+   if cancelled():raise InterruptedError('Wan cancelled before a native denoising forward pass')
+   if time.monotonic()-started>timeout_seconds:raise MediaError('INFERENCE_TIMEOUT','Wan denoising exceeded its exact execution bound')
+  hook=self.pipe.noise_model.register_forward_pre_hook(boundary)
+  try:
+   video=self.pipe.generate(input_prompt=request['prompt'],ref_image_path=str(request['image']),audio_path=str(request['audio']),enable_tts=False,tts_prompt_audio=None,tts_prompt_text=None,tts_text=None,num_repeat=1,pose_video=None,max_area=1024*704,infer_frames=80,shift=3,sample_solver='unipc',sampling_steps=40,guide_scale=4.5,seed=request['seed'],offload_model=True,init_first_frame=True)
+  finally:hook.remove()
+  if cancelled():raise InterruptedError('Wan cancelled before output encoding')
+  from wan.utils.utils import save_video
+  silent=Path(request['output']).with_suffix('.native-silent.mp4')
+  try:
+   # The native model has already consumed the same accepted audio. Muxing the
+   # original excerpt is output assembly, never represented as conditioning.
+   save_video(tensor=video[None],save_file=str(silent),fps=16,nrow=1,normalize=True,value_range=(-1,1))
+   run_private_command(['/usr/bin/ffmpeg','-nostdin','-v','error','-i',str(silent),'-i',str(request['audio']),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-map_metadata','-1','-shortest',str(request['output'])],cwd=cwd,cancelled=cancelled,timeout_seconds=30)
+  finally:silent.unlink(missing_ok=True)
