@@ -87,13 +87,15 @@ struct CreateView: View {
                 if let detail = store.catalog?.routing?.difficulty_levels.first(where: { $0.id == store.difficulty.rawValue }) { Text(detail.description).font(.footnote).foregroundStyle(.secondary) }
                 Picker("Model", selection: $store.capabilityID) {
                     Text("Auto").tag("auto")
-                    ForEach(store.capabilities.filter { store.modeGroup.matches($0) }, id: \.id) { capability in Text(capability.name).tag(capability.id).disabled(capability.available == false || capability.readiness == "blocked") }
+                    ForEach(store.capabilities.filter { store.modeGroup.matches($0) }, id: \.id) { capability in Text(capability.name + (capability.available == false || capability.readiness == "blocked" ? " · unavailable" : "")).tag(capability.id).disabled(capability.available == false || capability.readiness == "blocked") }
                     if store.capabilityID != "auto", !store.capabilities.contains(where: { $0.id == store.capabilityID }) { Text("Selected model unavailable").tag(store.capabilityID).disabled(true) }
                 }.pickerStyle(.menu).disabled(store.busy || store.submissionPending)
                 TextEditor(text: $store.prompt).frame(minHeight: 170).padding(10).scrollContentBackground(.hidden).background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(.quaternary)).accessibilityLabel("Creation prompt").disabled(store.busy || store.submissionPending)
                 if !store.projects.isEmpty { Picker("Save to project", selection: $store.projectID) { ForEach(store.projects, id: \.id) { Text($0.name).tag($0.id) } }.disabled(store.busy || store.submissionPending) }
-                HStack { Button { importing = true } label: { Label("Attach file", systemImage: "paperclip") }.disabled(store.busy || store.submissionPending || !store.canCreate); Spacer(); Text(uploadStatus).font(.caption).accessibilityAddTraits(.updatesFrequently) }
-                ForEach(store.inputAssets, id: \.id) { asset in Label("\(asset.filename) · \(asset.state)", systemImage: asset.state == "ready" ? "checkmark.circle" : "clock").font(.footnote) }
+                if store.modeGroup != .image || NativeCreateRules.supportsImageReferences(store.selectedCapability) { HStack { Button { importing = true } label: { Label("Attach file", systemImage: "paperclip") }.disabled(store.busy || store.submissionPending || !store.canCreate); Spacer(); Text(uploadStatus).font(.caption).accessibilityAddTraits(.updatesFrequently) } }
+                ForEach(store.inputAssets, id: \.id) { asset in HStack { Label("\(asset.filename) · \(asset.state)", systemImage: asset.state == "ready" ? "checkmark.circle" : "clock").font(.footnote); Button("Remove") { store.inputAssets.removeAll { $0.id == asset.id } }.disabled(store.busy || store.submissionPending) } }
+                if !NativeCreateRules.controls(store.selectedCapability).isEmpty { NativeGenerationSettings().environmentObject(store) }
+                if let error = store.inputError { Text(error).font(.footnote).foregroundStyle(.red) }
                 VStack(alignment: .leading, spacing: 9) {
                     Text(store.displayedModel).font(.headline)
                     if let terms = store.displayedTerms {
@@ -105,7 +107,7 @@ struct CreateView: View {
                     }
                     Text(store.preview.reason).font(.footnote)
                     if let limitation = store.preview.limitation { Text(limitation).font(.footnote).foregroundStyle(.secondary) }
-                    if let capability = store.selectedCapability, !capability.qualified { Text("Local development fixture · AI model quality is unqualified.").font(.caption).foregroundStyle(.secondary) }
+                    if let capability = store.selectedCapability, !capability.qualified { Text(capability.route.contains("fixture") ? "Local development fixture · AI model quality is unqualified." : "Unqualified route · model quality acceptance is pending.").font(.caption).foregroundStyle(.secondary) }
                     if !store.inlineNotice.isEmpty { Text(store.inlineNotice).font(.footnote).foregroundStyle(sage).accessibilityAddTraits(.updatesFrequently) }
                 }
                 if store.selectedCapability?.external == true {
@@ -119,7 +121,7 @@ struct CreateView: View {
                 Button { Task { await store.generate() } } label: { HStack { Text(store.busy ? "Creating…" : "Create"); Spacer(); Image(systemName: "arrow.right") }.padding(9) }.buttonStyle(.borderedProminent).disabled(!store.canGenerate || !uploadStatus.isEmpty()).accessibilityIdentifier("create-generation")
             }.padding(24).frame(maxWidth: 820)
         }.navigationTitle("Create").background(paper)
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .pdf, .image, .audio, .movie]) { result in if case .success(let url) = result { Task { await upload(url) } } }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .image, .audio, .movie]) { result in if case .success(let url) = result { Task { await upload(url) } } }
     }
     private func upload(_ url: URL) async {
         let workspaceID = store.workspaceID
@@ -127,7 +129,8 @@ struct CreateView: View {
         do {
             if store.projectID.isEmpty { await store.createProject("Untitled creation") }
             uploadStatus = "Uploading"
-            let asset = try await BackgroundUploads.shared.upload(file: url, projectID: store.projectID, api: store.api)
+            guard let limits = store.catalog?.uploads else { throw APIProblem(status: 503, code: "upload_unavailable", message: "Upload settings are loading. Try again shortly.") }
+            let asset = try await BackgroundUploads.shared.upload(file: url, projectID: store.projectID, api: store.api, maxSizeBytes: limits.max_size_bytes, allowedTypes: limits.allowed_mime_types)
             guard store.workspaceID == workspaceID else { return }
             store.inputAssets.append(asset); uploadStatus = asset.state == "ready" ? "" : "Awaiting validation"
         } catch { store.handle(error); uploadStatus = "" }
@@ -181,21 +184,60 @@ struct JobView: View {
     }
 }
 struct SourcePresentation: Identifiable { let id: String; init(_ source: Source) { id = source.id } }
+struct NativeGenerationSettings: View {
+    @EnvironmentObject var store: WorkspaceStore
+    var body: some View {
+        DisclosureGroup(store.modeGroup == .image ? "Image settings" : "Generation settings") {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(NativeCreateRules.controls(store.selectedCapability)) { control in
+                    if control.options.isEmpty {
+                        TextField(control.title, text: Binding(get: { NativeCreateRules.display(store.parameters[control.id] ?? control.defaultValue) }, set: { raw in if let value = Int64(raw), control.type == "integer" { store.parameters[control.id] = .integer(value) } else if let value = Double(raw), control.type == "number" { store.parameters[control.id] = .number(value) } else { store.parameters[control.id] = .string(raw) } })).textFieldStyle(.roundedBorder).keyboardType(control.type == "integer" ? .numberPad : .default).accessibilityLabel(control.title)
+                    } else {
+                        Picker(control.title, selection: Binding(get: { NativeCreateRules.display(store.parameters[control.id] ?? control.defaultValue) }, set: { raw in store.parameters[control.id] = control.type == "integer" ? .integer(Int64(raw) ?? 0) : .string(raw) })) { ForEach(control.options, id: \.self) { Text($0).tag($0) } }
+                    }
+                }
+            }.padding(.top, 12).disabled(store.busy || store.submissionPending)
+        }
+    }
+}
 struct MediaResult: View {
     let manifest: ArtifactManifest
     @EnvironmentObject var store: WorkspaceStore
     @State private var url: URL?
     @State private var player: AVPlayer?
+    @State private var localExport: URL?
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let player { VideoPlayer(player: player).frame(minHeight: manifest.mime_type.hasPrefix("video/") ? 230 : 70).accessibilityLabel("Generated media preview") }
-            Text("\(manifest.mime_type) · \((manifest.duration_ms ?? 0) / 1000) seconds").font(.footnote)
-            Text(manifest.synthetic ? "Synthetic codec fixture" : "Model output").font(.caption)
-            if let url { ShareLink(item: url) { Label("Share or download", systemImage: "square.and.arrow.up") } }
+            if manifest.mime_type.hasPrefix("image/"), let url {
+                AsyncImage(url: url) { phase in
+                    switch phase { case .success(let image): image.resizable().scaledToFit().accessibilityLabel("Generated image result"); case .failure: Text("The image preview could not load. Refresh its link to try again.").font(.footnote); default: ProgressView("Loading image") }
+                }.frame(maxHeight: 600)
+                Text("\(manifest.mime_type) · \(manifest.width ?? 0) × \(manifest.height ?? 0)").font(.footnote)
+            } else {
+                if let player { VideoPlayer(player: player).frame(minHeight: manifest.mime_type.hasPrefix("video/") ? 230 : 70).accessibilityLabel("Generated media preview") }
+                Text("\(manifest.mime_type) · \((manifest.duration_ms ?? 0) / 1000) seconds").font(.footnote)
+            }
+            Text(manifest.synthetic ? "Synthetic development fixture" : "Model output").font(.caption)
+            if let localExport { ShareLink(item: localExport) { Label("Share or save original", systemImage: "square.and.arrow.up") } }
+            Button("Download original") { Task { await downloadOriginal() } }
             Button("Refresh preview link") { Task { await refreshLink() } }
         }.task { await refreshLink() }.onDisappear { player?.pause() }
     }
-    func refreshLink() async { do { let link: AssetDownload = try await store.api.request("/v1/assets/\(manifest.asset_id)/download"); if let value = URL(string: link.url) { url = value; player = AVPlayer(url: value) } } catch { store.handle(error) } }
+    func refreshLink() async {
+        do { let link: AssetDownload = try await store.api.request("/v1/assets/\(manifest.asset_id)/download"); if let value = URL(string: link.url) { url = value; if !manifest.mime_type.hasPrefix("image/") { player = AVPlayer(url: value) } } } catch { url = nil; player = nil; store.handle(error) }
+    }
+    func downloadOriginal() async {
+        do {
+            let link: AssetDownload = try await store.api.request("/v1/assets/\(manifest.asset_id)/download")
+            guard let remote = URL(string: link.url) else { throw URLError(.badURL) }
+            let (temporary, response) = try await URLSession.shared.download(from: remote)
+            guard let response = response as? HTTPURLResponse, response.statusCode == 200 else { throw URLError(.badServerResponse) }
+            let ext = manifest.mime_type == "image/png" ? "png" : manifest.mime_type == "image/jpeg" ? "jpg" : manifest.mime_type == "video/mp4" ? "mp4" : manifest.mime_type == "audio/wav" ? "wav" : "bin"
+            let output = FileManager.default.temporaryDirectory.appendingPathComponent("\(manifest.asset_id).\(ext)")
+            if FileManager.default.fileExists(atPath: output.path) { try FileManager.default.removeItem(at: output) }
+            try FileManager.default.moveItem(at: temporary, to: output); localExport = output
+        } catch { store.handle(error) }
+    }
 }
 struct AccountView: View {
     @EnvironmentObject var store: WorkspaceStore

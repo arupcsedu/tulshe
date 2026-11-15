@@ -1,28 +1,29 @@
 import type {Capabilities, Capability, Quote} from '../../../sdk/typescript';
 
-export type CreationType = 'text' | 'music' | 'video' | 'research';
+export type CreationType = 'text' | 'music' | 'image' | 'video' | 'research';
 export type Difficulty = 'simple' | 'standard' | 'advanced';
 
 export function creationType(mode: string): CreationType {
   if (['song', 'speech', 'effects'].includes(mode)) return 'music';
   if (['research_brief', 'deep_research'].includes(mode)) return 'research';
-  return mode === 'video' ? 'video' : 'text';
+  return mode === 'image' ? 'image' : mode === 'video' ? 'video' : 'text';
 }
 
 export function composerModel(feed: Capabilities | null, type: CreationType, difficulty: Difficulty, choice: string) {
   const task = type === 'music' ? 'song' : type;
   const route = feed?.routing?.auto_routes.find(item => item.mode_group === type && item.task_type === task && item.difficulty === difficulty);
   const id = choice === 'auto' ? route?.capability_id : choice;
-  const capability = feed?.capabilities.find(item => item.id === id && creationType(item.mode) === type);
+  const candidate = feed?.capabilities.find(item => item.id === id && creationType(item.mode) === type);
+  const capability = choice === 'auto' && (route?.available !== true || candidate?.external === true || candidate?.available === false || candidate?.readiness === 'blocked') ? undefined : candidate;
   return {capability, route: choice === 'auto' ? route : undefined};
 }
 
-export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVersion?: string): boolean {
+export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVersion?: string,routingVersion?:string): boolean {
   return quote.capability_id === capability.id && quote.model_id === capability.model_id &&
     quote.route === capability.route && quote.release_id === capability.release_id &&
     quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
     (!capability.cancel_terms || quote.cancel_terms === capability.cancel_terms) &&
-    (!capability.partial_terms || quote.partial_terms === capability.partial_terms);
+    (!capability.partial_terms || quote.partial_terms === capability.partial_terms) && (!routingVersion || quote.routing?.version === routingVersion);
 }
 
 export interface PreparedCreation {
@@ -39,4 +40,31 @@ export function restoreCreation(value: string | null, workspace: string): Prepar
     // A reload after dispatch does not establish whether the server admitted it.
     return {...stored, phase: stored.phase === 'submitting' ? 'uncertain' : stored.phase};
   } catch { return null; }
+}
+
+export function supportsImageReferences(capability?: Capability): boolean {
+  return capability?.supports_reference_images === true && capability.inputs?.includes('image') === true;
+}
+export function validateCreationParameters(capability: Capability | undefined, parameters: Record<string,unknown>): string | null {
+  if (!capability) return 'Choose an available model.';
+  for (const [key,value] of Object.entries(parameters)) {
+    const spec=capability.parameters[key] as Record<string,unknown>|undefined;
+    if (!spec) return `The selected model does not support ${key.replaceAll('_',' ')}.`;
+    const title=String(spec.title??key.replaceAll('_',' '));
+    if (Array.isArray(spec.enum)&&!spec.enum.includes(value)) return `Choose an allowed ${title.toLowerCase()}.`;
+    if (spec.type==='integer'||spec.type==='number') {
+      if (typeof value!=='number'||!Number.isFinite(value)||(spec.type==='integer'&&!Number.isInteger(value))) return `${title} must be ${spec.type==='integer'?'a whole number':'a number'}.`;
+      if (typeof spec.minimum==='number'&&value<spec.minimum) return `${title} must be at least ${spec.minimum}.`;
+      if (typeof spec.maximum==='number'&&value>spec.maximum) return `${title} must be at most ${spec.maximum}.`;
+      if (typeof spec.multipleOf==='number'&&Math.abs(value/spec.multipleOf-Math.round(value/spec.multipleOf))>1e-8) return `${title} must be a multiple of ${spec.multipleOf}.`;
+    }
+  }
+  return null;
+}
+export function imageInputError(capability: Capability | undefined, assets: {mime_type:string;state:string}[]): string | null {
+  if (!assets.length) return null;
+  if (!supportsImageReferences(capability)) return 'This image model supports text prompts only. Remove attached files to create an image.';
+  if (assets.some(asset=>!['image/png','image/jpeg'].includes(asset.mime_type))) return 'Choose a supported PNG or JPEG reference image.';
+  if (assets.some(asset=>asset.state!=='ready')) return 'Wait until reference images pass validation.';
+  return null;
 }

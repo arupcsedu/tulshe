@@ -12,10 +12,11 @@ final class WorkspaceStore: ObservableObject {
     @Published var jobs: [Job] = []
     @Published var wallet: Credits?
     @Published var projectID = "" { didSet { invalidateDraft() } }
-    @Published var modeGroup: CreateGroup = .text { didSet { if oldValue != modeGroup { capabilityID = "auto"; providerConsent = false }; invalidateDraft(); saveDraft() } }
+    @Published var modeGroup: CreateGroup = .text { didSet { if oldValue != modeGroup { capabilityID = "auto"; providerConsent = false; parameters = [:] }; invalidateDraft(); saveDraft() } }
     @Published var difficulty: CreateDifficulty = .standard { didSet { invalidateDraft(); saveDraft() } }
-    @Published var capabilityID = "auto" { didSet { if oldValue != capabilityID { providerConsent = false }; invalidateDraft(); saveDraft() } }
+    @Published var capabilityID = "auto" { didSet { if oldValue != capabilityID { providerConsent = false; parameters = [:] }; invalidateDraft(); saveDraft() } }
     @Published var prompt = "" { didSet { invalidateDraft(); saveDraft() } }
+    @Published var parameters: [String: JSONValue] = [:] { didSet { invalidateDraft(); saveDraft() } }
     @Published var inputAssets: [Asset] = [] { didSet { invalidateDraft() } }
     @Published var providerConsent = false { didSet { invalidateDraft() } }
     @Published var quote: Quote?
@@ -44,7 +45,8 @@ final class WorkspaceStore: ObservableObject {
     var hasRequiredConsent: Bool { selectedCapability?.external != true || (providerConsent && NativeCreateRules.providerTermsReady(selectedCapability)) }
     var submissionPending: Bool { submissionAttempted }
     var hasFunds: Bool { if submissionAttempted { return true }; guard let terms = displayedTerms else { return false }; return (selectedCapability?.external == true ? wallet?.paid_credits ?? 0 : wallet?.available_credits ?? 0) >= terms.maxCredits }
-    var canGenerate: Bool { if submissionAttempted { return !busy && session != nil }; return !busy && canCreate && !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && inputAssets.allSatisfy { $0.state == "ready" } && preview.available && hasRequiredConsent && hasFunds }
+    var inputError: String? { NativeCreateRules.parameterError(selectedCapability, parameters) ?? (modeGroup == .image ? NativeCreateRules.imageInputError(selectedCapability, inputAssets) : nil) }
+    var canGenerate: Bool { if submissionAttempted { return !busy && session != nil }; return !busy && canCreate && !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && inputAssets.allSatisfy { $0.state == "ready" } && preview.available && hasRequiredConsent && hasFunds && inputError == nil }
     private func pendingKey() -> String? { session.map { "pending:\($0.user.id):\(workspaceID)" } }
     private func invalidateDraft() {
         guard !suppressDraft, !submissionAttempted else { return }
@@ -71,14 +73,14 @@ final class WorkspaceStore: ObservableObject {
     #endif
     private func clearPrivateViews() {
         suppressDraft = true; defer { suppressDraft = false }
-        scope = UUID(); draftRevision += 1; streamTask?.cancel(); pollTask?.cancel(); catalog = nil; projects = []; jobs = []; capabilities = []; wallet = nil; selectedJob = nil; streamedText = ""; quote = nil; inputAssets = []; prompt = ""; projectID = ""; capabilityID = "auto"; modeGroup = .text; difficulty = .standard; providerConsent = false; inlineNotice = ""; idempotencyKey = ""; pendingQuoteID = nil; submissionAttempted = false
+        scope = UUID(); draftRevision += 1; streamTask?.cancel(); pollTask?.cancel(); catalog = nil; parameters = [:]; projects = []; jobs = []; capabilities = []; wallet = nil; selectedJob = nil; streamedText = ""; quote = nil; inputAssets = []; prompt = ""; projectID = ""; capabilityID = "auto"; modeGroup = .text; difficulty = .standard; providerConsent = false; inlineNotice = ""; idempotencyKey = ""; pendingQuoteID = nil; submissionAttempted = false
     }
     func switchWorkspace(_ id: String) async {
         guard session?.workspaces.contains(where: { $0.id == id }) == true else { return }
         saveDraft(); clearPrivateViews(); workspaceID = id; api.workspaceID = id
         if let user = session?.user.id, let value = Keychain.read(DraftIdentity.key(userID: user, workspaceID: id)) {
             suppressDraft = true
-            if let data = value.data(using: .utf8), let draft = try? JSONDecoder().decode(NativeDraft.self, from: data) { modeGroup = draft.group; difficulty = draft.difficulty; capabilityID = draft.capabilityID; prompt = draft.prompt } else { prompt = value }
+            if let data = value.data(using: .utf8), let draft = try? JSONDecoder().decode(NativeDraft.self, from: data) { modeGroup = draft.group; difficulty = draft.difficulty; capabilityID = draft.capabilityID; prompt = draft.prompt; parameters = draft.parameters ?? [:] } else { prompt = value }
             suppressDraft = false
         }
         await refresh()
@@ -86,7 +88,7 @@ final class WorkspaceStore: ObservableObject {
         if let id = Keychain.read("pending_job") { Keychain.write(nil, account: "pending_job"); await observe(id) }
     }
     func saveDraft() {
-        guard !suppressDraft, let user = session?.user.id, !workspaceID.isEmpty, let data = try? JSONEncoder().encode(NativeDraft(prompt: prompt, group: modeGroup, difficulty: difficulty, capabilityID: capabilityID)), let value = String(data: data, encoding: .utf8) else { return }
+        guard !suppressDraft, let user = session?.user.id, !workspaceID.isEmpty, let data = try? JSONEncoder().encode(NativeDraft(prompt: prompt, group: modeGroup, difficulty: difficulty, capabilityID: capabilityID, parameters: parameters)), let value = String(data: data, encoding: .utf8) else { return }
         Keychain.write(value, account: DraftIdentity.key(userID: user, workspaceID: workspaceID))
     }
     func refresh() async {
@@ -125,7 +127,7 @@ final class WorkspaceStore: ObservableObject {
             let input = JobInput(prompt: prompt, asset_ids: inputAssets.map(\.id), lyrics: nil, style: nil, master_asset_id: nil, master_offset_ms: nil)
             let capability = selectedCapability
             let consent = capability?.external == true ? Consent(accepted: providerConsent, provider: capability?.provider ?? "", region: NativeCreateRules.providerField(capability, "region"), retention_policy: NativeCreateRules.providerField(capability, "retention"), policy_version: NativeCreateRules.providerField(capability, "policy_version"), accepted_at: ISO8601DateFormatter().string(from: Date())) : nil
-            let request = QuoteRequest(project_id: projectID, capability_id: capabilityID, mode_group: modeGroup.rawValue, task_type: capability.map { ["research_brief", "deep_research"].contains($0.mode) ? "research" : $0.mode } ?? modeGroup.task, difficulty: difficulty.rawValue, selection: capabilityID == "auto" ? "auto" : "explicit", input: input, parameters: [:], consent: consent)
+            let request = QuoteRequest(project_id: projectID, capability_id: capabilityID, mode_group: modeGroup.rawValue, task_type: capability.map { ["research_brief", "deep_research"].contains($0.mode) ? "research" : $0.mode } ?? modeGroup.task, difficulty: difficulty.rawValue, selection: capabilityID == "auto" ? "auto" : "explicit", input: input, parameters: parameters, consent: consent)
             let prepared: Quote = try await api.request("/v1/quotes", method: "POST", body: api.encoded(request))
             guard generation == scope, revision == draftRevision else { return }
             if capabilityID != "auto", prepared.capability_id != capabilityID || prepared.model_id != visibleTerms.modelID { inlineNotice = "The selected model is unavailable. Choose a model explicitly; no job was submitted."; return }

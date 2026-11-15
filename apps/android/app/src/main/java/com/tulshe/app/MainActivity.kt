@@ -9,6 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -28,6 +30,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -38,9 +43,12 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.tulshe.sdk.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import java.time.Instant
 
 private val Sage = Color(0xFF5F6E4D)
@@ -107,14 +115,16 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
                 DropdownMenu(modelsExpanded, { modelsExpanded = false }) {
                     DropdownMenuItem(text = { Text("Auto") }, onClick = { model.selectCapability("auto"); modelsExpanded = false })
                     state.capabilities.filter { CreateChoices.matchesGroup(it, state.modeGroup) }.forEach { capability ->
-                        DropdownMenuItem(text = { Text(capability.name) }, enabled = capability.available != false && capability.readiness != "blocked", onClick = { model.selectCapability(capability.id); modelsExpanded = false })
+                        DropdownMenuItem(text = { Text(capability.name + if (capability.available == false || capability.readiness == "blocked") " · unavailable" else "") }, enabled = capability.available != false && capability.readiness != "blocked", onClick = { model.selectCapability(capability.id); modelsExpanded = false })
                     }
                 }
             }
         }
         item { OutlinedTextField(value = state.prompt, onValueChange = model::editPrompt, label = { Text("Creation prompt") }, placeholder = { Text("A story, a song, a question. What’s on your mind?") }, minLines = 7, enabled = editable, modifier = Modifier.fillMaxWidth()) }
-        item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { TextButton(onClick = { picker.launch(arrayOf("text/plain", "application/pdf", "image/*", "audio/*", "video/mp4")) }, enabled = editable && state.canCreate && state.uploadStatus.isEmpty()) { Icon(Icons.Outlined.AttachFile, null); Text("Attach file") }; Spacer(Modifier.weight(1f)); Text(state.uploadStatus, style = MaterialTheme.typography.bodySmall) } }
-        items(state.assets, key = { it.id }) { asset -> Text("${asset.filename} · ${asset.state}", style = MaterialTheme.typography.bodySmall) }
+        if (state.modeGroup != "image" || GenerationSettings.supportsImageReferences(state.preview.capability)) item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { TextButton(onClick = { picker.launch(arrayOf("text/plain", "image/*", "audio/*", "video/mp4")) }, enabled = editable && state.canCreate && state.uploadStatus.isEmpty()) { Icon(Icons.Outlined.AttachFile, null); Text("Attach file") }; Spacer(Modifier.weight(1f)); Text(state.uploadStatus, style = MaterialTheme.typography.bodySmall) } }
+        items(state.assets, key = { it.id }) { asset -> Row(verticalAlignment = Alignment.CenterVertically) { Text("${asset.filename} · ${asset.state}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)); TextButton(onClick = { model.removeAsset(asset.id) }, enabled = editable) { Text("Remove") } } }
+        if (GenerationSettings.controls(state.preview.capability).isNotEmpty()) item { NativeGenerationSettings(state, model, editable) }
+        state.inputError?.let { error -> item { Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) } }
         if (state.projects.isNotEmpty()) item {
             Box {
                 TextButton(onClick = { projectsExpanded = true }, enabled = editable) { Icon(Icons.Outlined.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text(state.projects.find { it.id == state.projectID }?.name ?: "New project") }
@@ -133,7 +143,7 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
                 }
                 Text(state.preview.reason, style = MaterialTheme.typography.bodySmall)
                 state.preview.limitation?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                if (state.preview.capability?.qualified == false) Text("Local development fixture · AI model quality is unqualified.", style = MaterialTheme.typography.bodySmall)
+                if (state.preview.capability?.qualified == false) Text(if (state.preview.capability?.route?.contains("fixture") == true) "Local development fixture · AI model quality is unqualified." else "Unqualified route · model quality acceptance is pending.", style = MaterialTheme.typography.bodySmall)
                 if (state.inlineNotice.isNotEmpty()) Text(state.inlineNotice, style = MaterialTheme.typography.bodySmall, color = Sage)
             }
         }
@@ -204,15 +214,46 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
     val context = LocalContext.current
     AlertDialog(onDismissRequest = close, title = { Text(source.title) }, text = { Column(verticalArrangement = Arrangement.spacedBy(15.dp)) { SelectionContainer { Text(source.passage) }; source.published_at?.let { Text("Published: $it", style = MaterialTheme.typography.bodySmall) }; Text("Retrieved: ${source.retrieved_at}", style = MaterialTheme.typography.bodySmall); Text(source.digest, style = MaterialTheme.typography.labelSmall) } }, confirmButton = { TextButton(onClick = close) { Text("Done") } }, dismissButton = { TextButton(onClick = { val url = runCatching { java.net.URI(source.url) }.getOrNull(); if (url?.scheme in setOf("http", "https") && url?.userInfo == null) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(source.url))) }) { Text("Open source") } })
 }
+@Composable private fun NativeGenerationSettings(state: StudioState, model: WorkspaceViewModel, enabled: Boolean) {
+    var expanded by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        TextButton(onClick = { expanded = !expanded }) { Text(if (state.modeGroup == "image") "Image settings" else "Generation settings"); Icon(Icons.Outlined.ExpandMore, null) }
+        if (expanded) GenerationSettings.controls(state.preview.capability).forEach { control ->
+            val value = (state.parameters[control.id] ?: control.defaultValue)?.let { (it as? JsonPrimitive)?.content }.orEmpty()
+            if (control.options.isNotEmpty()) CreateMenu(control.title, value, control.options.associateWith { it }, enabled) { raw -> model.parameter(control.id, if (control.type == "integer") JsonPrimitive(raw.toLongOrNull() ?: 0) else JsonPrimitive(raw)) }
+            else OutlinedTextField(value = value, onValueChange = { raw -> model.parameter(control.id, if (control.type == "integer" && raw.toLongOrNull() != null) JsonPrimitive(raw.toLong()) else JsonPrimitive(raw)) }, label = { Text(control.title) }, enabled = enabled, keyboardOptions = KeyboardOptions(keyboardType = if (control.type == "integer") KeyboardType.Number else KeyboardType.Text), modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
 @Composable private fun MediaPreview(manifest: ArtifactManifest, model: WorkspaceViewModel) {
-    val context = LocalContext.current; var url by remember(manifest.asset_id) { mutableStateOf<String?>(null) }; val scope = rememberCoroutineScope()
-    suspend fun refresh() { try { val link: AssetDownload = model.api.request("/v1/assets/${manifest.asset_id}/download"); url = link.url } catch (e: Exception) { model.notifyError(e.message ?: "Preview link expired. Refresh to try again.") } }
+    val context = LocalContext.current
+    var url by remember(manifest.asset_id) { mutableStateOf<String?>(null) }
+    var bitmap by remember(manifest.asset_id) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    val scope = rememberCoroutineScope()
+    suspend fun refresh() { try { val link: AssetDownload = model.api.request("/v1/assets/${manifest.asset_id}/download"); url = link.url } catch (e: Exception) { url = null; bitmap = null; model.notifyError(e.message ?: "Preview link expired. Refresh to try again.") } }
     LaunchedEffect(manifest.asset_id) { refresh() }
-    val player = remember(url) { url?.let { ExoPlayer.Builder(context).build().apply { setMediaItem(MediaItem.fromUri(it)); prepare() } } }
+    LaunchedEffect(url) {
+        val imageURL = url
+        if (manifest.mime_type.startsWith("image/") && imageURL != null) {
+            try {
+                bitmap = withContext(Dispatchers.IO) {
+                    val data = java.net.URL(imageURL).openStream().use { input -> val output = java.io.ByteArrayOutputStream(); val buffer = ByteArray(65536); while (true) { val count = input.read(buffer); if (count < 0) break; require(output.size() + count <= 25_000_000) { "Image preview exceeds the device decode limit." }; output.write(buffer,0,count) }; output.toByteArray() }
+                    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    android.graphics.BitmapFactory.decodeByteArray(data,0,data.size,bounds)
+                    require(bounds.outWidth > 0 && bounds.outHeight > 0 && bounds.outWidth.toLong()*bounds.outHeight <= 25_000_000) { "Image dimensions exceed the preview limit." }
+                    val options = android.graphics.BitmapFactory.Options(); var sample = 1; while (bounds.outWidth/sample > 2048 || bounds.outHeight/sample > 2048) sample *= 2; options.inSampleSize = sample
+                    requireNotNull(android.graphics.BitmapFactory.decodeByteArray(data,0,data.size,options))
+                }
+            } catch (e: Exception) { model.notifyError(e.message ?: "Image preview could not load.") }
+        }
+    }
+    val player = remember(url) { if (manifest.mime_type.startsWith("image/")) null else url?.let { ExoPlayer.Builder(context).build().apply { setMediaItem(MediaItem.fromUri(it)); prepare() } } }
     DisposableEffect(player) { onDispose { player?.release() } }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        bitmap?.let { Image(bitmap = it.asImageBitmap(), contentDescription = "Generated image result", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp)) }
         player?.let { AndroidView(factory = { PlayerView(it).apply { this.player = player; useController = true } }, update = { it.player = player }, modifier = Modifier.fillMaxWidth().height(if (manifest.mime_type.startsWith("video/")) 230.dp else 100.dp)) }
-        Text("${manifest.mime_type} · ${(manifest.duration_ms ?: 0) / 1000} seconds", style = MaterialTheme.typography.bodySmall); Text(if (manifest.synthetic) "Synthetic codec fixture" else "Model output", style = MaterialTheme.typography.bodySmall)
+        Text(if (manifest.mime_type.startsWith("image/")) "${manifest.mime_type} · ${manifest.width ?: 0} × ${manifest.height ?: 0}" else "${manifest.mime_type} · ${(manifest.duration_ms ?: 0) / 1000} seconds", style = MaterialTheme.typography.bodySmall)
+        Text(if (manifest.synthetic) "Synthetic development fixture" else "Model output", style = MaterialTheme.typography.bodySmall)
         Row { TextButton(onClick = { scope.launch { refresh() } }) { Text("Refresh preview") }; TextButton(onClick = { scope.launch { model.download(manifest, context) } }) { Icon(Icons.Outlined.Download, null); Text("Download / share") } }
     }
 }

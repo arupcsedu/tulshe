@@ -42,7 +42,10 @@ export async function streamJob(id:string,cursor:string,onEvent:(event:JobEvent)
   const reader=response.body.getReader();const decoder=new TextDecoder();let buffer='';
   try{while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});buffer=buffer.replace(/\r\n/g,'\n');let split:number;while((split=buffer.indexOf('\n\n'))!==-1){const event=parseSSE(buffer.slice(0,split));buffer=buffer.slice(split+2);if(event)onEvent(event);}}}finally{reader.releaseLock();}
 }
-export async function uploadFile(file:File,project_id:string,onStatus:(status:string)=>void):Promise<Asset>{
+export async function uploadFile(file:File,project_id:string,onStatus:(status:string)=>void,limits?:Capabilities['uploads']):Promise<Asset>{
+  if(!limits)throw new Error('Upload settings are loading. Try again once the model catalog is ready.');
+  if(file.size>limits.max_size_bytes)throw new Error(`Choose a file no larger than ${Math.floor(limits.max_size_bytes/1024/1024)} MiB.`);
+  if(!limits.allowed_mime_types.includes(file.type))throw new Error('This file type is not supported by the current upload service.');
   onStatus('Checking file');
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).map(b=>b.toString(16).padStart(2,'0')).join('');
   const reserved=await request<import('../../../sdk/typescript').UploadReservation>('/v1/assets/uploads',{method:'POST',body:JSON.stringify({project_id,filename:file.name,mime_type:file.type||'application/octet-stream',size_bytes:file.size,sha256:digest})});

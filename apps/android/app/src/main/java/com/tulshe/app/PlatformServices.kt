@@ -60,10 +60,11 @@ class AssetUploadWorker(context: Context, parameters: WorkerParameters) : Corout
             val session: SessionSnapshot = api.request("/v1/me")
             if (session.user.id != expectedUser || session.workspaces.none { it.id == workspace }) return@withContext Result.failure(workDataOf("error" to "Workspace access changed. Sign in and retry."))
             setProgress(workDataOf("status" to "Checking file"))
-            if (!local.exists()) applicationContext.contentResolver.openInputStream(Uri.parse(uri))!!.use { input -> local.outputStream().use { out -> val buffer = ByteArray(64 * 1024); var size = 0L; while (true) { val n = input.read(buffer); if (n < 0) break; size += n; require(size <= 100_000_000) { "Choose a file under 100 MB." }; out.write(buffer, 0, n) } } }
+            if (!local.exists()) applicationContext.contentResolver.openInputStream(Uri.parse(uri))!!.use { input -> local.outputStream().use { out -> val buffer = ByteArray(64 * 1024); var size = 0L; while (true) { val n = input.read(buffer); if (n < 0) break; size += n; require(size <= (inputData.getLong("max_size_bytes", 0))) { "The file exceeds the current server upload limit." }; out.write(buffer, 0, n) } } }
             val sha = MessageDigest.getInstance("SHA-256"); local.inputStream().use { input -> val buffer = ByteArray(1024 * 1024); while (true) { val n = input.read(buffer); if (n < 0) break; sha.update(buffer, 0, n) } }
             val digest = sha.digest().joinToString("") { "%02x".format(it) }
             val mime = applicationContext.contentResolver.getType(Uri.parse(uri)) ?: "application/octet-stream"
+            require(mime in inputData.getStringArray("allowed_mime_types").orEmpty()) { "This file type is unavailable in the current upload service." }
             val name = inputData.getString("filename") ?: "upload"
             val reservationFile = File(applicationContext.cacheDir, "upload-$id.json")
             val prior = if (reservationFile.exists()) runCatching { api.json.decodeFromString<UploadReservation>(reservationFile.readText()) }.getOrNull() else null

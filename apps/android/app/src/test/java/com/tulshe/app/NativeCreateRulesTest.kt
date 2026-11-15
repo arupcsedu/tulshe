@@ -14,7 +14,7 @@ class NativeCreateRulesTest {
     @Test fun defaultsAreTextAutoAndStandard() {
         val state = StudioState()
         assertEquals("text", state.modeGroup); assertEquals("auto", state.capabilityID); assertEquals("standard", state.difficulty)
-        assertEquals(listOf("Texts", "Music", "Videos", "Research"), CreateChoices.groups.values.toList())
+        assertEquals(listOf("Texts", "Music", "Images", "Videos", "Research"), CreateChoices.groups.values.toList())
     }
     @Test fun automaticPreviewUsesServerRowsAndDisclosesLimitedDifficulty() {
         val basic = NativeCreateRules.preview(catalog, "text", "simple", "auto")
@@ -62,6 +62,15 @@ class NativeCreateRulesTest {
         assertNull(restored.shownTerms)
         assertTrue(restored.canGenerate)
         assertFalse(restored.copy(submissionAttempted = false).canGenerate)
+    }
+
+    @Test fun imageControlsFollowDeclaredBoundsAndFailClosedOnReferences() {
+        val image = catalog.capabilities.first().copy(id = "image-flux-klein", mode = "image", inputs = listOf("text"), supports_reference_images = false, parameters = mapOf("width" to buildJsonObject { put("type", "integer"); put("minimum",256); put("maximum",1024); put("multipleOf",32) }, "seed" to buildJsonObject { put("type","integer"); put("minimum",0); put("maximum",2147483647) }))
+        assertTrue(CreateChoices.matchesGroup(image,"image"))
+        assertNull(GenerationSettings.error(image,mapOf("width" to JsonPrimitive(512),"seed" to JsonPrimitive(0))))
+        assertNotNull(GenerationSettings.error(image,mapOf("width" to JsonPrimitive(513))))
+        assertNotNull(GenerationSettings.error(image,mapOf("seed" to JsonPrimitive(-1))))
+        assertFalse(GenerationSettings.supportsImageReferences(image))
     }
 
 }

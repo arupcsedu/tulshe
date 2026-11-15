@@ -59,6 +59,7 @@
     "groups": [
       "Texts",
       "Music",
+      "Images",
       "Videos",
       "Research"
     ],
@@ -75,6 +76,8 @@
     "pricing": "server-authored inline maximum credits",
     "changed_terms": "stop and update inline; another deliberate Create action required",
     "pending_retry": "reuse original quote and idempotency key",
-    "external_consent": "explicit model and inline server-versioned scope required"
+    "external_consent": "explicit model and inline server-versioned scope required",
+    "image_inputs": "text only unless selected route explicitly supports and declares image conditioning",
+    "image_preview": "signed image rendition and original PNG download"
   }
 }

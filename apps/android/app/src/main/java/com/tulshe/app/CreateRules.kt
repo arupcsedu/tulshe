@@ -5,15 +5,20 @@ import com.tulshe.sdk.Capability
 import com.tulshe.sdk.Quote
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.doubleOrNull
 
 object CreateChoices {
-    val groups = linkedMapOf("text" to "Texts", "music" to "Music", "video" to "Videos", "research" to "Research")
+    val groups = linkedMapOf("text" to "Texts", "music" to "Music", "image" to "Images", "video" to "Videos", "research" to "Research")
     val difficulties = linkedMapOf("simple" to "Simple", "standard" to "Standard", "advanced" to "Advanced")
-    fun task(group: String) = when (group) { "music" -> "song"; "video" -> "video"; "research" -> "research"; else -> "text" }
+    fun task(group: String) = when (group) { "music" -> "song"; "image" -> "image"; "video" -> "video"; "research" -> "research"; else -> "text" }
     fun taskFor(capability: Capability) = if (capability.mode in setOf("research_brief", "deep_research")) "research" else capability.mode
     fun matchesGroup(capability: Capability, group: String) = when (group) {
         "text" -> capability.mode == "text"
         "music" -> capability.mode in setOf("song", "speech", "effects")
+        "image" -> capability.mode == "image"
         "video" -> capability.mode == "video"
         "research" -> capability.mode in setOf("research_brief", "deep_research")
         else -> false
@@ -45,4 +50,36 @@ object NativeCreateRules {
     }
     fun providerField(capability: Capability?, key: String) = (capability?.provider_details?.get(key) as? JsonPrimitive)?.contentOrNull.orEmpty()
     fun providerTermsReady(capability: Capability?) = capability?.external != true || (!capability.provider.isNullOrEmpty() && listOf("region", "policy_version", "retention").all { providerField(capability, it).isNotBlank() })
+}
+
+data class GenerationParameter(val id: String, val title: String, val type: String, val minimum: Double?, val maximum: Double?, val multiple: Double?, val options: List<String>, val defaultValue: JsonElement?)
+object GenerationSettings {
+    fun controls(capability: Capability?) = capability?.parameters?.toSortedMap()?.mapNotNull { (key, value) ->
+        val schema = value as? JsonObject ?: return@mapNotNull null
+        fun text(name: String) = (schema[name] as? JsonPrimitive)?.contentOrNull.orEmpty()
+        fun number(name: String) = (schema[name] as? JsonPrimitive)?.doubleOrNull
+        GenerationParameter(key, text("title").ifEmpty { key.replace('_',' ') }, text("type"), number("minimum"), number("maximum"), number("multipleOf"), (schema["enum"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty(), schema["default"])
+    }.orEmpty()
+    fun error(capability: Capability?, values: Map<String,JsonElement>): String? {
+        for ((key, raw) in values) {
+            val control = controls(capability).find { it.id == key } ?: return "The selected model does not support $key."
+            val primitive = raw as? JsonPrimitive
+            if (control.options.isNotEmpty() && primitive?.contentOrNull !in control.options) return "Choose an allowed ${control.title.lowercase()}."
+            if (control.type in setOf("integer", "number")) {
+                val value = primitive?.doubleOrNull
+                if (primitive?.isString == true || value == null || !value.isFinite() || control.type == "integer" && kotlin.math.floor(value) != value) return "${control.title} must be a whole number."
+                if (control.minimum != null && value < control.minimum) return "${control.title} must be at least ${control.minimum.toLong()}."
+                if (control.maximum != null && value > control.maximum) return "${control.title} must be at most ${control.maximum.toLong()}."
+                if (control.multiple != null && kotlin.math.abs(value/control.multiple-kotlin.math.round(value/control.multiple)) > 1e-8) return "${control.title} must be a multiple of ${control.multiple.toLong()}."
+            }
+        }
+        return null
+    }
+    fun supportsImageReferences(capability: Capability?) = capability?.supports_reference_images == true && capability.inputs?.contains("image") == true
+    fun imageInputError(capability: Capability?, assets: List<com.tulshe.sdk.Asset>): String? {
+        if (assets.isEmpty()) return null
+        if (!supportsImageReferences(capability)) return "This image model supports text prompts only. Remove attached files to create an image."
+        if (assets.any { it.mime_type !in setOf("image/png", "image/jpeg") }) return "Choose a supported PNG or JPEG reference image."
+        return null
+    }
 }

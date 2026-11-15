@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {composerModel,restoreCreation,sameDisplayedTerms} from '../src/composer';
+import {composerModel,restoreCreation,sameDisplayedTerms,imageInputError,supportsImageReferences,validateCreationParameters} from '../src/composer';
 import type {Capabilities,Quote} from '../src/types';
 import feed from '../../../contracts/fixtures/capabilities.json';
 import quoteFixture from '../../../contracts/fixtures/quote.json';
@@ -37,5 +37,27 @@ describe('task-based creation',()=>{
  it('ignores foreign or malformed pending submissions',()=>{
   expect(restoreCreation(JSON.stringify({quote:quoteFixture,key:'k',phase:'ready'}),'workspace_beta')).toBeNull();
   expect(restoreCreation('{bad','workspace_alpha')).toBeNull();
+ });
+});
+
+describe('image creation controls',()=>{
+ const image={...catalog.capabilities[0],id:'image-flux-klein',model_id:'FLUX.2-klein-4B',mode:'image',supports_reference_images:false,inputs:['text'],parameters:{width:{type:'integer',title:'Width',minimum:256,maximum:1024,multipleOf:32,default:512},seed:{type:'integer',title:'Seed',minimum:0,maximum:2147483647,default:0}}} as Capabilities['capabilities'][number];
+ const feed={...catalog,capabilities:[...catalog.capabilities.filter(c=>c.id!==image.id),image],routing:{...catalog.routing!,auto_routes:[...catalog.routing!.auto_routes.filter(r=>r.mode_group!=='image'),{mode_group:'image',task_type:'image',difficulty:'standard',capability_id:image.id,available:true,reason:'Declared image route',limitation:null}]}} as Capabilities;
+ it('finds a compatible image model using server Auto policy and explicit selection',()=>{
+  expect(composerModel(feed,'image','standard','auto').capability?.id).toBe(image.id);
+  expect(composerModel(feed,'image','advanced',image.id).capability?.id).toBe(image.id);
+  expect(composerModel(feed,'image','standard','text-standard').capability).toBeUndefined();
+ });
+ it('blocks invalid dimensions, seed and unknown parameters before dispatch',()=>{
+  expect(validateCreationParameters(image,{width:512,seed:0})).toBeNull();
+  for(const params of [{width:513},{width:64},{width:2048},{seed:-1},{seed:2147483648},{width:'512'},{arbitrary:true}])expect(validateCreationParameters(image,params)).not.toBeNull();
+ });
+ it('keeps image conditioning disabled unless the model explicitly supports it',()=>{
+  expect(supportsImageReferences(image)).toBe(false);
+  expect(imageInputError(image,[{mime_type:'image/png',state:'ready'}])).toContain('text prompts only');
+  const qualified={...image,supports_reference_images:true,inputs:['text','image']};
+  expect(imageInputError(qualified,[{mime_type:'audio/wav',state:'ready'}])).toContain('PNG or JPEG');
+  expect(imageInputError(qualified,[{mime_type:'image/png',state:'scanning'}])).toContain('validation');
+  expect(imageInputError(qualified,[{mime_type:'image/png',state:'ready'}])).toBeNull();
  });
 });

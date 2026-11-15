@@ -48,13 +48,13 @@ final class BackgroundUploads: NSObject, URLSessionDataDelegate {
         config.sessionSendsLaunchEvents = true; config.isDiscretionary = false
         return URLSession(configuration: config, delegate: self, delegateQueue: .main)
     }()
-    func upload(file: URL, projectID: String, api: API) async throws -> Asset {
-        let info = try file.resourceValues(forKeys: [.fileSizeKey]); guard let size = info.fileSize, size > 0, size <= 100_000_000 else { throw APIProblem(status: 422, code: "file_size", message: "Choose a file under 100 MB.") }
+    func upload(file: URL, projectID: String, api: API, maxSizeBytes: Int64, allowedTypes: [String]) async throws -> Asset {
+        let info = try file.resourceValues(forKeys: [.fileSizeKey]); guard let size = info.fileSize, size > 0, Int64(size) <= maxSizeBytes else { throw APIProblem(status: 422, code: "file_size", message: "Choose a file no larger than \(maxSizeBytes / 1024 / 1024) MiB.") }
         let handle = try FileHandle(forReadingFrom: file); defer { try? handle.close() }
         var hasher = SHA256(); while let data = try handle.read(upToCount: 1024 * 1024), !data.isEmpty { hasher.update(data: data) }
         let digest = hasher.finalize().map { String(format: "%02x", $0) }.joined()
         let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
-        let allowed = ["audio/wav", "audio/mpeg", "video/mp4", "image/png", "image/jpeg", "text/plain", "application/pdf"]
+        let allowed = allowedTypes
         guard allowed.contains(mime) else { throw APIProblem(status: 422, code: "unsupported_file", message: "This file type is not supported by the upload contract.") }
         let input = UploadRequest(project_id: projectID, filename: file.lastPathComponent, mime_type: mime, size_bytes: Int64(size), sha256: digest)
         let reservation: UploadReservation = try await api.request("/v1/assets/uploads", method: "POST", body: api.encoded(input))

@@ -16,6 +16,11 @@ struct AutoRoutingSmoke {
         precondition(NativeCreateRules.preview(catalog: catalog, group: .research, difficulty: .advanced, selectedID: "auto").capability?.id == "research-deep")
         precondition(NativeCreateRules.preview(catalog: catalog, group: .research, difficulty: .advanced, selectedID: "research-brief").capability?.id == "research-brief")
         precondition(!NativeCreateRules.preview(catalog: catalog, group: .text, difficulty: .standard, selectedID: "removed-model").available)
+        let image = catalog.capabilities.first(where: { $0.mode == "image" })!
+        precondition(CreateGroup.image.matches(image))
+        precondition(!NativeCreateRules.supportsImageReferences(image))
+        precondition(NativeCreateRules.parameterError(image, ["width": .integer(513)]) != nil)
+        precondition(NativeCreateRules.parameterError(image, ["width": .integer(512), "seed": .integer(0)]) == nil)
         let visible = standard.terms!
         precondition(visible == CreateTerms(quote: quote))
         var changed = try JSONSerialization.jsonObject(with: data) as! [String: Any]; changed["max_credits"] = quote.max_credits + 1
@@ -24,6 +29,6 @@ struct AutoRoutingSmoke {
         changed = try JSONSerialization.jsonObject(with: data) as! [String: Any]; changed["release_id"] = "unexpected-release"
         let changedRelease = try decoder.decode(Quote.self, from: JSONSerialization.data(withJSONObject: changed))
         precondition(visible != CreateTerms(quote: changedRelease))
-        print("PASS: 9 portable Swift routing, pinning and term-drift checks. Apple SDK execution remains separate.")
+        print("PASS: 13 portable Swift routing, pinning and term-drift checks. Apple SDK execution remains separate.")
     }
 }

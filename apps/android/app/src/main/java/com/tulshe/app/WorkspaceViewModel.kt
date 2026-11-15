@@ -15,12 +15,12 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
 
 @Serializable
-data class NativeDraftState(val prompt: String, val modeGroup: String = "text", val difficulty: String = "standard", val capabilityID: String = "auto")
+data class NativeDraftState(val prompt: String, val modeGroup: String = "text", val difficulty: String = "standard", val capabilityID: String = "auto", val parameters: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap())
 data class StudioState(
     val session: SessionSnapshot? = null, val workspaceID: String = "", val catalog: Capabilities? = null,
     val projects: List<Project> = emptyList(), val capabilities: List<Capability> = emptyList(), val jobs: List<Job> = emptyList(), val wallet: Credits? = null,
     val projectID: String = "", val capabilityID: String = "auto", val modeGroup: String = "text", val difficulty: String = "standard", val prompt: String = "",
-    val quote: Quote? = null, val providerConsent: Boolean = false, val inlineNotice: String = "", val submissionAttempted: Boolean = false,
+    val parameters: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap(), val quote: Quote? = null, val providerConsent: Boolean = false, val inlineNotice: String = "", val submissionAttempted: Boolean = false,
     val selectedJob: Job? = null, val busy: Boolean = false, val error: String? = null, val connectionMessage: String = "", val cancellationPending: Boolean = false,
     val assets: List<Asset> = emptyList(), val uploadStatus: String = ""
 ) {
@@ -31,7 +31,8 @@ data class StudioState(
     val shownModel get() = capabilities.find { it.id == shownTerms?.capabilityID }?.name ?: shownTerms?.modelID ?: "Checking available models"
     val hasConsent get() = preview.capability?.external != true || providerConsent && NativeCreateRules.providerTermsReady(preview.capability)
     val hasFunds get() = submissionAttempted || shownTerms?.let { (if (preview.capability?.external == true) wallet?.paid_credits ?: 0 else wallet?.available_credits ?: 0) >= it.maxCredits } == true
-    val canGenerate get() = !busy && if (submissionAttempted) session != null else canCreate && prompt.isNotBlank() && assets.all { it.state == "ready" } && uploadStatus.isEmpty() && preview.available && hasConsent && hasFunds
+    val inputError get() = GenerationSettings.error(preview.capability, parameters) ?: if (modeGroup == "image") GenerationSettings.imageInputError(preview.capability, assets) else null
+    val canGenerate get() = !busy && if (submissionAttempted) session != null else canCreate && prompt.isNotBlank() && assets.all { it.state == "ready" } && uploadStatus.isEmpty() && preview.available && hasConsent && hasFunds && inputError == null
 }
 class WorkspaceViewModel(application: Application) : AndroidViewModel(application) {
     val vault = SecureVault(application)
@@ -58,14 +59,14 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
     }
     private fun saveDraft() {
         val s = mutable.value; val user = s.session?.user?.id ?: return
-        if (s.workspaceID.isNotEmpty()) vault.put(ClientRules.draftKey(user, s.workspaceID), api.json.encodeToString(NativeDraftState(s.prompt, s.modeGroup, s.difficulty, s.capabilityID)))
+        if (s.workspaceID.isNotEmpty()) vault.put(ClientRules.draftKey(user, s.workspaceID), api.json.encodeToString(NativeDraftState(s.prompt, s.modeGroup, s.difficulty, s.capabilityID, s.parameters)))
     }
     fun switchWorkspace(id: String) = viewModelScope.launch {
         val old = mutable.value; if (old.session?.workspaces?.none { it.id == id } != false) return@launch
         saveDraft(); pendingQuoteID = null; key = ""; scope = UUID.randomUUID().toString(); revision += 1; stream?.cancel(); polling?.cancel(); api.workspaceID = id
         val saved = vault.get(ClientRules.draftKey(old.session.user.id, id)).orEmpty()
         val draft = runCatching { api.json.decodeFromString<NativeDraftState>(saved) }.getOrElse { NativeDraftState(saved) }
-        mutable.value = StudioState(session = old.session, workspaceID = id, prompt = draft.prompt, modeGroup = draft.modeGroup, difficulty = draft.difficulty, capabilityID = draft.capabilityID)
+        mutable.value = StudioState(session = old.session, workspaceID = id, prompt = draft.prompt, modeGroup = draft.modeGroup, difficulty = draft.difficulty, capabilityID = draft.capabilityID, parameters = draft.parameters)
         refresh()
         vault.get("pending_link")?.let { raw -> vault.put("pending_link", null); deepLink(raw) }
         val pending = vault.get("pending:${old.session.user.id}:$id")?.split('|')
@@ -76,9 +77,11 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
         revision += 1; key = ""; mutable.update { transform(it).copy(quote = null, inlineNotice = "", submissionAttempted = false) }; saveDraft()
     }
     fun editPrompt(text: String) = edit { it.copy(prompt = text) }
-    fun selectGroup(group: String) { if (group in CreateChoices.groups) edit { it.copy(modeGroup = group, capabilityID = "auto", providerConsent = false) } }
+    fun selectGroup(group: String) { if (group in CreateChoices.groups) edit { it.copy(modeGroup = group, capabilityID = "auto", providerConsent = false, parameters = emptyMap()) } }
     fun selectDifficulty(difficulty: String) { if (difficulty in CreateChoices.difficulties) edit { it.copy(difficulty = difficulty) } }
-    fun selectCapability(id: String) = edit { it.copy(capabilityID = id, providerConsent = false) }
+    fun selectCapability(id: String) = edit { it.copy(capabilityID = id, providerConsent = false, parameters = emptyMap()) }
+    fun parameter(name: String, value: kotlinx.serialization.json.JsonElement) = edit { it.copy(parameters = it.parameters + (name to value)) }
+    fun removeAsset(id: String) = edit { it.copy(assets = it.assets.filter { asset -> asset.id != id }) }
     fun selectProject(id: String) = edit { it.copy(projectID = id) }
     fun consent(accepted: Boolean) = edit { it.copy(providerConsent = accepted) }
     fun closeJob() { stream?.cancel(); polling?.cancel(); mutable.update { it.copy(selectedJob = null) } }
@@ -113,7 +116,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             if (generation != scope || revision != inputRevision) return@launch
             val capability = s.preview.capability
             val consent = if (capability?.external == true) Consent(accepted = s.providerConsent, provider = capability.provider.orEmpty(), region = NativeCreateRules.providerField(capability, "region"), retention_policy = NativeCreateRules.providerField(capability, "retention"), policy_version = NativeCreateRules.providerField(capability, "policy_version"), accepted_at = java.time.Instant.now().toString()) else null
-            val request = QuoteRequest(project_id = project, capability_id = s.capabilityID, mode_group = s.modeGroup, task_type = if (s.capabilityID == "auto") CreateChoices.task(s.modeGroup) else capability?.let(CreateChoices::taskFor), difficulty = s.difficulty, selection = if (s.capabilityID == "auto") "auto" else "explicit", input = JobInput(s.prompt, s.assets.map { it.id }), parameters = emptyMap(), consent = consent)
+            val request = QuoteRequest(project_id = project, capability_id = s.capabilityID, mode_group = s.modeGroup, task_type = if (s.capabilityID == "auto") CreateChoices.task(s.modeGroup) else capability?.let(CreateChoices::taskFor), difficulty = s.difficulty, selection = if (s.capabilityID == "auto") "auto" else "explicit", input = JobInput(s.prompt, s.assets.map { it.id }), parameters = s.parameters, consent = consent)
             val quote: Quote = api.request("/v1/quotes", "POST", api.json.encodeToString(request))
             if (generation != scope || revision != inputRevision) return@launch
             if (s.capabilityID != "auto" && (quote.capability_id != s.capabilityID || quote.model_id != shown.modelID)) { mutable.update { it.copy(inlineNotice = "The selected model is unavailable. Choose a model explicitly; no job was submitted.", busy = false) }; return@launch }
@@ -177,11 +180,12 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
     fun upload(uri: android.net.Uri) = viewModelScope.launch {
         val initial = mutable.value; val user = initial.session?.user?.id ?: return@launch; val generation = scope
         try {
+            val limits = initial.catalog?.uploads ?: throw IllegalStateException("Upload settings are loading. Try again shortly.")
             val project = initial.projectID.ifEmpty { createProjectAwait("Untitled creation") }
             val resolver = getApplication<Application>().contentResolver
             var filename = "upload"
             resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor -> if (cursor.moveToFirst()) filename = cursor.getString(0) }
-            val request = androidx.work.OneTimeWorkRequestBuilder<AssetUploadWorker>().setInputData(androidx.work.workDataOf("uri" to uri.toString(), "workspace_id" to initial.workspaceID, "project_id" to project, "user_id" to user, "filename" to filename)).setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 15, java.util.concurrent.TimeUnit.SECONDS).build()
+            val request = androidx.work.OneTimeWorkRequestBuilder<AssetUploadWorker>().setInputData(androidx.work.workDataOf("uri" to uri.toString(), "workspace_id" to initial.workspaceID, "project_id" to project, "user_id" to user, "filename" to filename, "max_size_bytes" to limits.max_size_bytes, "allowed_mime_types" to limits.allowed_mime_types.toTypedArray())).setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 15, java.util.concurrent.TimeUnit.SECONDS).build()
             val manager = androidx.work.WorkManager.getInstance(getApplication<Application>())
             manager.enqueueUniqueWork("upload:${initial.workspaceID}:${request.id}", androidx.work.ExistingWorkPolicy.KEEP, request)
             mutable.update { it.copy(uploadStatus = "Upload queued", quote = null) }
@@ -200,7 +204,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             val link: AssetDownload = api.request("/v1/assets/${manifest.asset_id}/download")
             val file = withContext(Dispatchers.IO) {
                 val folder = java.io.File(context.cacheDir, "exports").apply { mkdirs() }
-                val extension = when (manifest.mime_type) { "video/mp4" -> "mp4"; "audio/wav" -> "wav"; "audio/mpeg" -> "mp3"; else -> "bin" }
+                val extension = when (manifest.mime_type) { "image/png" -> "png"; "image/jpeg" -> "jpg"; "image/webp" -> "webp"; "video/mp4" -> "mp4"; "audio/wav" -> "wav"; "audio/mpeg" -> "mp3"; else -> "bin" }
                 val output = java.io.File(folder, "${manifest.asset_id}.$extension")
                 java.net.URL(link.url).openStream().use { input -> output.outputStream().use { input.copyTo(it) } }; output
             }
