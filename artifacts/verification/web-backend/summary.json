@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "collected_source_sha": "f2807d58210e260336b06d40ed48557643f6b180",
+  "scope": "Backend functionality independent of native clients, exercised through desktop web. Family journeys and prior point-engine/identity evidence are scoped separately, never added into one all-prompts/production pass.",
+  "desktop_engines": {
+    "chromium": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.boundaries-chromium",
+        "safety-web.json#engines.chromium"
+      ]
+    },
+    "firefox": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": [
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.boundaries-firefox",
+        "safety-web.json#engines.firefox"
+      ]
+    },
+    "webkit": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": [
+        "journeys.json#reports.parity-webkit",
+        "journeys.json#reports.boundaries-webkit",
+        "safety-web.json#engines.webkit"
+      ]
+    }
+  },
+  "desktop_case_passes": 66,
+  "web_build_and_unit": {
+    "build": "PASS",
+    "unit_tests": 237,
+    "web_production_commit": "032f2ba",
+    "scope": "TypeScript/Vite production build and nine Vitest files on the final safety-display guard. Later documentation/evidence commits do not repeat model inference."
+  },
+  "backend_routes": {
+    "count": 109,
+    "status_counts": {
+      "family-journey-verified": 87,
+      "implemented-disabled-external-qualification": 1,
+      "implemented-unconfigured-supplier-store": 1,
+      "native-excluded": 4,
+      "native-protocol-variant-excluded": 2,
+      "service-boundary": 14
+    },
+    "openapi_crosscheck": {
+      "openapi_sha256": "03005212e2a56a1a15ef32da3c32c8a70ec381fb08fc3562c2b24678733ecb04",
+      "route_count": 109,
+      "not_in_inventory": [],
+      "not_in_running_api": []
+    }
+  },
+  "canonical_web_profiles": {
+    "completed": 10,
+    "evidence": "native-real.json",
+    "qualification": "One bounded actual Create per profile; no human/model quality or fleet qualification."
+  },
+  "separate_web_acceptance": {
+    "identity": [
+      "real OIDC sign-in/restore/link/unlink/logout",
+      "mail-sink reset and old-password rejection",
+      "password-only step-up denied; real password+fresh TOTP export permitted"
+    ],
+    "reference_conditioned": "conditioned-real.json",
+    "native_audio_conditioned": "native-audio-real.json",
+    "dedicated_cache": "cache-real.json",
+    "cpu_training_registry": "training-web.json",
+    "music_training_mechanics": "music-training-real.json",
+    "staff_operations": "journeys.json#reports.staff-operations"
+  },
+  "wan_integration": {
+    "first_job": "job_64a0648264124a0d84d8e37721b15b54",
+    "state": "failed/refunded",
+    "charged_credits": 0,
+    "released_credits": 225,
+    "diagnostic": "Fresh diagnostic requires corrected runtime and explicit coordinator allocation; no replay.",
+    "evidence": "retained-native-attempts.json"
+  },
+  "remaining_boundaries": [
+    "Real supplier approval/credentials/authentic invoice stores and vendor canaries; local simulations do not qualify vendors.",
+    "Real payment/store account and product qualification; configured channels remain disabled without approved evidence.",
+    "Native APNs/FCM and bearer OIDC protocol variants are excluded from this web-only task; no unsupported Web Push is advertised.",
+    "Human screen-reader, model/content/locale/fidelity and actual-person consent qualification; automated browser/synthetic artwork tests are scoped evidence.",
+    "Actual mobile Safari/device/signing/store acceptance and representative fleet SLO, capacity, failover/cost/load gates.",
+    "Destructive live restore, key retirement and human promotion attestations stay operator-only; the staff web exposes bounded verification and fenced current-cell actions."
+  ],
+  "historical_audit": "The original193-row audit remains a separate historical brief classification. Excluded native rows are not silently marked complete."
+}

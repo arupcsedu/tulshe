@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0.0",
+  "engines": {
+    "chromium": {
+      "engine": "chromium",
+      "source_sha": "669971419c85971ef47e5d1604aeb7096fe77da3",
+      "scope": "Explicit synthetic scanner and CPU fixture in disposable PostgreSQL schema; no shared policy or native runtime change, no moderation/human safety qualification.",
+      "cases": [
+        {
+          "title": "held output stays private, appeal and staff allow publish the same buffered generation",
+          "status": "passed",
+          "duration_ms": 4244
+        },
+        {
+          "title": "quarantined upload metadata remains visible without bytes until a separate allowed decision",
+          "status": "passed",
+          "duration_ms": 3126
+        },
+        {
+          "title": "malformed image rejection is listed with disabled preview and can be deleted without generation",
+          "status": "passed",
+          "duration_ms": 1053
+        }
+      ],
+      "duration_ms": 10349,
+      "job_id": "job_81460ec8b0c24ae4bf4b537832fab06b",
+      "source_qualification": "Coordinated working-tree fixture/browser execution; source_sha observed at report completion, not a clean-source assertion. Exact synthetic fixture teardown/counters are recorded separately."
+    },
+    "firefox": {
+      "engine": "firefox",
+      "source_sha": "032f2ba64df8ee7e8d755c37138a7eee1a184820",
+      "scope": "Explicit synthetic scanner and CPU fixture in disposable PostgreSQL schema; no shared policy or native runtime change, no moderation/human safety qualification.",
+      "cases": [
+        {
+          "title": "held output stays private, appeal and staff allow publish the same buffered generation",
+          "status": "passed",
+          "duration_ms": 4538
+        },
+        {
+          "title": "quarantined upload metadata remains visible without bytes until a separate allowed decision",
+          "status": "passed",
+          "duration_ms": 3353
+        },
+        {
+          "title": "malformed image rejection is listed with disabled preview and can be deleted without generation",
+          "status": "passed",
+          "duration_ms": 1198
+        }
+      ],
+      "duration_ms": 11346,
+      "job_id": "job_54a1856a32504121b74623e57a8f689b",
+      "source_qualification": "Coordinated working-tree fixture/browser execution; source_sha observed at report completion, not a clean-source assertion. Exact synthetic fixture teardown/counters are recorded separately."
+    },
+    "webkit": {
+      "engine": "webkit",
+      "source_sha": "032f2ba64df8ee7e8d755c37138a7eee1a184820",
+      "scope": "Explicit synthetic scanner and CPU fixture in disposable PostgreSQL schema; no shared policy or native runtime change, no moderation/human safety qualification.",
+      "cases": [
+        {
+          "title": "held output stays private, appeal and staff allow publish the same buffered generation",
+          "status": "passed",
+          "duration_ms": 4249
+        },
+        {
+          "title": "quarantined upload metadata remains visible without bytes until a separate allowed decision",
+          "status": "passed",
+          "duration_ms": 3073
+        },
+        {
+          "title": "malformed image rejection is listed with disabled preview and can be deleted without generation",
+          "status": "passed",
+          "duration_ms": 1068
+        }
+      ],
+      "duration_ms": 11013,
+      "job_id": "job_6a34144afa424243aa6671d409677bc6",
+      "source_qualification": "Coordinated working-tree fixture/browser execution; source_sha observed at report completion, not a clean-source assertion. Exact synthetic fixture teardown/counters are recorded separately."
+    }
+  },
+  "fixture_teardown_evidence": "artifacts/verification/web-safety-fixture/summary.json"
+}

@@ -1,0 +1,46 @@
+{
+  "action_id": "admin_9b243d6f5d5c4f77b914147da307495a",
+  "result": {
+    "state": "completed",
+    "history": [
+      {
+        "loss": 0.4369216561317444,
+        "step": 1
+      },
+      {
+        "loss": 0.30786970257759094,
+        "step": 2
+      }
+    ],
+    "model_id": "ACE-Step/Ace-Step1.5",
+    "adapter_artifacts": [
+      {
+        "path": "adapter/final/adapter/README.md",
+        "sha256": "e9c8caf91e3facbc38e57fde013ace858762fc2f9a3cdf9ae193103cf467eb44",
+        "size_bytes": 5218
+      },
+      {
+        "path": "adapter/final/adapter/adapter_config.json",
+        "sha256": "8a5ec9dba5b021f4980dca5e22e8d4fd0147e764bbd6be2e7ff4b62347386ddc",
+        "size_bytes": 1035
+      },
+      {
+        "path": "adapter/final/adapter/adapter_model.safetensors",
+        "sha256": "d78caed04d40b6083ef451cf434d1805c8beebc9c38308cd883b6a28de3337a2",
+        "size_bytes": 5553328
+      }
+    ],
+    "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+    "promotion_allowed": false,
+    "quality_qualified": false,
+    "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+    "completion_seconds": 29.59125024685636,
+    "production_eligible": false,
+    "peak_allocated_bytes": 7825463808,
+    "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01",
+    "heldout_latent_loss_after": 1.5496224164962769,
+    "heldout_latent_loss_before": 1.5496033430099487,
+    "full_state_resume_supported": false
+  },
+  "qualification": "Two CC0 optimizer steps through staff web action; no human music quality, complete resume, release promotion or production qualification."
+}

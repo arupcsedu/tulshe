@@ -1,0 +1,21 @@
+{
+  "dirty_source": true,
+  "qualification": "Working-tree initial integration; invitation host mismatch and session rotation correctly dropping step-up were found, not hidden.",
+  "cases": [
+    {
+      "name": "invitation acceptance, member policy and revocation are authoritative across two browsers",
+      "passed": false,
+      "first_error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Invitation token')\nExpected: not \u001b[32m\"\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not fo"
+    },
+    {
+      "name": "workspace policies, session refresh/revocation, export and account deletion are reachable through web",
+      "passed": false,
+      "first_error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m401\u001b[39m\nReceived: \u001b[31m200\u001b[39m"
+    },
+    {
+      "name": "support grants survive a reload and the owner can revoke them",
+      "passed": true,
+      "first_error": null
+    }
+  ]
+}

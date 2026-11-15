@@ -1,0 +1,55 @@
+{
+  "dirty_source": true,
+  "qualification": "Working tree local integration. Cache overview method mismatch found; one post-deletion test locator was ambiguous after successful deletion; training explicitly skipped.",
+  "cases": [
+    {
+      "name": "invitation acceptance, member policy and revocation are authoritative across two browsers",
+      "passed": true,
+      "outcome": [
+        "passed"
+      ]
+    },
+    {
+      "name": "workspace policies, session refresh/revocation, export and account deletion are reachable through web",
+      "passed": false,
+      "outcome": [
+        "failed"
+      ]
+    },
+    {
+      "name": "support grants survive a reload and the owner can revoke them",
+      "passed": true,
+      "outcome": [
+        "passed"
+      ]
+    },
+    {
+      "name": "ordinary accounts cannot view staff data, and staff rights are rechecked after revocation",
+      "passed": true,
+      "outcome": [
+        "passed"
+      ]
+    },
+    {
+      "name": "staff scoped controls, cache invalidation and durable action status run through the protected BFF",
+      "passed": false,
+      "outcome": [
+        "timedOut"
+      ]
+    },
+    {
+      "name": "local billing events update canonical credits, ignore duplicates and refund through the web",
+      "passed": true,
+      "outcome": [
+        "passed"
+      ]
+    },
+    {
+      "name": "bounded local CPU training, register, warm, canary promotion and rollback remain explicitly unqualified",
+      "passed": true,
+      "outcome": [
+        "skipped"
+      ]
+    }
+  ]
+}

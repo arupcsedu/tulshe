@@ -1,5 +1,7 @@
 # Independent final audit scope
 
+> Historical checkpoint: the 193-row classification below predates the later web-only scope. [The backend-to-web matrix](../web-backend/coverage.json) and [bounded web acceptance](../web-backend/summary.json) record the later identity, lifecycle, media, cache, staff and conditioned-route integrations. Earlier disabled/pending statements describe that checkpoint; excluded native requirements are not silently marked complete.
+
 This audit separates implemented code, bounded local evidence and release qualification. The machine-readable authority is `remaining-requirements.json`; its source SHA and dirty-state footprint are explicit. The brief's separate Review step is superseded by the user's direct Create instruction. Images remains the fifth mode.
 
 The 45 partial rows are not 45 distinct missing features: 12 are dependent `SCENARIO` rollups and 33 are base requirements or acceptance criteria. Those base rows mix remaining implementation/integration, unexecuted local test coverage, and external or representative qualification. Categories overlap: private-cache reuse and conditioned-video public routes still need integration; Android/emulator and browser matrices include tests that can be extended locally; real store/provider accounts, Mac/Xcode, human review and fleet exercises have their own prerequisites. A zero count of wholly missing rows does not mean every partial feature or acceptance gate is complete.

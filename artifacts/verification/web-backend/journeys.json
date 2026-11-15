@@ -1,0 +1,1736 @@
+{
+  "schema_version": "1.0.0",
+  "collected_at_source_sha": "032f2ba64df8ee7e8d755c37138a7eee1a184820",
+  "scope": "Actual local web/public API acceptance. Case-level proof does not claim every route permutation, human quality, production readiness or a deployed fleet SLO.",
+  "raw_evidence_policy": "Private Playwright traces and identity recovery URLs are Git-ignored and mode0700/0600. Only titles, counts, durations and hashes are published.",
+  "reports": {
+    "core-firefox": {
+      "private_report_sha256": "e891f7e770dbcfb54c3960aa3f19964245a51989c9e742d0c8a0bbbe18e84476",
+      "started_at": "2026-11-15T15:33:41.712Z",
+      "duration_ms": 22002.357,
+      "counts": {
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "killed upload is reconstructed from server-confirmed parts in a new browser context",
+          "test_source": "backend-web.spec.ts:31",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 6120
+        },
+        {
+          "title": "offline upload pauses, preserves the draft and resumes while another tab is active",
+          "test_source": "backend-web.spec.ts:35",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 3788
+        },
+        {
+          "title": "cancelled upload cannot publish and keeps the composing draft",
+          "test_source": "backend-web.spec.ts:36",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 1862
+        },
+        {
+          "title": "real video seeks, recovers an expired preview, downloads exact bytes and verifies its receipt",
+          "test_source": "backend-web.spec.ts:37",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2873
+        },
+        {
+          "title": "deleting an asset revokes its previous link and deleting the project hides its history",
+          "test_source": "backend-web.spec.ts:38",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2799
+        },
+        {
+          "title": "keyboard, reduced motion and200% text remain usable at narrow width",
+          "test_source": "backend-web.spec.ts:39",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2700
+        }
+      ]
+    },
+    "core-webkit-initial": {
+      "private_report_sha256": "04825ceba898f114137b82c25a2637e001aab8150002c480f9948c590bbf8a19",
+      "started_at": "2026-11-15T15:41:16.700Z",
+      "duration_ms": 72209.109,
+      "counts": {
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "killed upload is reconstructed from server-confirmed parts in a new browser context",
+          "test_source": "backend-web.spec.ts:31",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 6132
+        },
+        {
+          "title": "offline upload pauses, preserves the draft and resumes while another tab is active",
+          "test_source": "backend-web.spec.ts:35",
+          "engine": "webkit",
+          "status": "failed",
+          "duration_ms": 49307
+        },
+        {
+          "title": "cancelled upload cannot publish and keeps the composing draft",
+          "test_source": "backend-web.spec.ts:36",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 2936
+        },
+        {
+          "title": "real video seeks, recovers an expired preview, downloads exact bytes and verifies its receipt",
+          "test_source": "backend-web.spec.ts:37",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 4098
+        },
+        {
+          "title": "deleting an asset revokes its previous link and deleting the project hides its history",
+          "test_source": "backend-web.spec.ts:38",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 3983
+        },
+        {
+          "title": "keyboard, reduced motion and200% text remain usable at narrow width",
+          "test_source": "backend-web.spec.ts:39",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 3522
+        }
+      ]
+    },
+    "chromium-combined": {
+      "private_report_sha256": "9bae16ee42d9eb6ef2ae3477b3e46e03e6dacdb6d8fdd7d525acf7633377f23f",
+      "started_at": "2026-11-15T15:51:18.466Z",
+      "duration_ms": 64652.48,
+      "counts": {
+        "expected": 11,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "invitation acceptance, member policy and revocation are authoritative across two browsers",
+          "test_source": "backend-account.spec.ts:4",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 4541
+        },
+        {
+          "title": "workspace policies, session refresh/revocation, export and account deletion are reachable through web",
+          "test_source": "backend-account.spec.ts:7",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 4764
+        },
+        {
+          "title": "support grants survive a reload and the owner can revoke them",
+          "test_source": "backend-account.spec.ts:10",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2642
+        },
+        {
+          "title": "paid local provider simulators require per-job consent and publish settled synthetic media",
+          "test_source": "backend-provider.spec.ts:5",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 17008
+        },
+        {
+          "title": "killed upload is reconstructed from server-confirmed parts in a new browser context",
+          "test_source": "backend-web.spec.ts:31",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 6430
+        },
+        {
+          "title": "offline upload pauses, preserves the draft and resumes while another tab is active",
+          "test_source": "backend-web.spec.ts:35",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 5035
+        },
+        {
+          "title": "cancelled upload cannot publish and keeps the composing draft",
+          "test_source": "backend-web.spec.ts:36",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2568
+        },
+        {
+          "title": "real video seeks, recovers an expired preview, downloads exact bytes and verifies its receipt",
+          "test_source": "backend-web.spec.ts:37",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2613
+        },
+        {
+          "title": "deleting an asset revokes its previous link and deleting the project hides its history",
+          "test_source": "backend-web.spec.ts:38",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 3023
+        },
+        {
+          "title": "keyboard, reduced motion and200% text remain usable at narrow width",
+          "test_source": "backend-web.spec.ts:39",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2058
+        },
+        {
+          "title": "real project editor saves a revision, captions a still and produces a quarantined MP4 export",
+          "test_source": "editor.spec.ts:11",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 6298
+        },
+        {
+          "title": "fixture research exports real Markdown and PDF through the priced project flow",
+          "test_source": "editor.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 5656
+        }
+      ]
+    },
+    "editor-selector-fixed": {
+      "private_report_sha256": "2a55cf48724a71e79edfaca58f82583210d62a41efa0b4ca09b4487f3f88d49c",
+      "started_at": "2026-11-15T15:56:51.946Z",
+      "duration_ms": 13361.086,
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "real project editor saves a revision, captions a still and produces a quarantined MP4 export",
+          "test_source": "editor.spec.ts:11",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 7574
+        },
+        {
+          "title": "fixture research exports real Markdown and PDF through the priced project flow",
+          "test_source": "editor.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 5006
+        }
+      ]
+    },
+    "project-edges-initial": {
+      "private_report_sha256": "54abc818aae2aa5748efd07158b13d12b1710ace84cc52a1c42a894f68e8234d",
+      "started_at": "2026-11-15T16:07:27.040Z",
+      "duration_ms": 24951.11,
+      "counts": {
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "rename, saved-version restore, copy, archive and source-lineage revocation work without inference",
+          "test_source": "backend-project.spec.ts:10",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 4670
+        },
+        {
+          "title": "WAV and MP3 editor exports use the selected immutable master excerpt",
+          "test_source": "backend-project.spec.ts:11",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 5043
+        },
+        {
+          "title": "real project editor saves a revision, captions a still and produces a quarantined MP4 export",
+          "test_source": "editor.spec.ts:11",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 6951
+        },
+        {
+          "title": "fixture research exports real Markdown and PDF through the priced project flow",
+          "test_source": "editor.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 6772
+        }
+      ]
+    },
+    "master-canonical-fixed": {
+      "private_report_sha256": "cb20ded8d23aa61f06e5a8d16f34ed2265eb8a898f62a5e11b5c74e85f3271b7",
+      "started_at": "2026-11-15T16:14:06.341Z",
+      "duration_ms": 8011.058,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "WAV and MP3 editor exports use the selected immutable master excerpt",
+          "test_source": "backend-project.spec.ts:11",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 7237
+        }
+      ]
+    },
+    "identity-link-initial": {
+      "private_report_sha256": "91036b07d8326b61b5eb329fbe6157e172d89a751c8728a08219680ab9c541a2",
+      "started_at": "2026-11-15T14:55:17.954Z",
+      "duration_ms": 4732.575999999999,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "real local OIDC sign-in restores, links and unlinks a second subject without changing account identity",
+          "test_source": "backend-identity.spec.ts:15",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 3818
+        }
+      ]
+    },
+    "identity-link-fixed": {
+      "private_report_sha256": "e44df2cb23700784f315fd8349e2c6a4fd4b0dd5aee5ecc0199ee7953cdd22b6",
+      "started_at": "2026-11-15T14:59:10.937Z",
+      "duration_ms": 159769.75,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "real local OIDC sign-in restores, links and unlinks a second subject without changing account identity",
+          "test_source": "backend-identity.spec.ts:23",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 3423
+        },
+        {
+          "title": "real local forgot-password mail resets credentials and rejects the previous password",
+          "test_source": "backend-identity.spec.ts:24",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 7556
+        },
+        {
+          "title": "password-only step-up is denied and actual password plus TOTP authorizes the sensitive web export",
+          "test_source": "backend-identity.spec.ts:28",
+          "engine": "chromium",
+          "status": "timedOut",
+          "duration_ms": 120122
+        }
+      ]
+    },
+    "identity-recovery": {
+      "private_report_sha256": "9189696144d85875de7ee0bba728cd369bc5e3e2ef3ae81818c1e05ad2e094bc",
+      "started_at": "2026-11-15T15:04:43.321Z",
+      "duration_ms": 7197.368,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "real local forgot-password mail resets credentials and rejects the previous password",
+          "test_source": "backend-identity.spec.ts:24",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 3202
+        }
+      ]
+    },
+    "identity-mfa": {
+      "private_report_sha256": "06e2df1e445862e83fa153068ec2d3fc77c15ac955f38a6440f4e05ff2e41ee6",
+      "started_at": "2026-11-15T15:08:49.131Z",
+      "duration_ms": 42111.314,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "password-only step-up is denied and actual password plus TOTP authorizes the sensitive web export",
+          "test_source": "backend-identity.spec.ts:30",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 38620
+        }
+      ]
+    },
+    "reference-delete-initial": {
+      "private_report_sha256": "688868952872b2c6247ace58587553d040601f9a35c8b0b38255a8373e0caea7",
+      "started_at": "2026-11-15T14:48:25.687Z",
+      "duration_ms": 7270.201,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "deleting the accepted reference revokes the generated derivative and old download link",
+          "test_source": "backend-conditioned.spec.ts:11",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 6613
+        }
+      ]
+    },
+    "reference-delete-fixed": {
+      "private_report_sha256": "40674c393a8eb14c206eb899c7eadaaf122bd5e012f126cbb37fdc359b9e19f3",
+      "started_at": "2026-11-15T14:52:31.238Z",
+      "duration_ms": 2403.515,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "deleting the accepted reference revokes the generated derivative and old download link",
+          "test_source": "backend-conditioned.spec.ts:11",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 1775
+        }
+      ]
+    },
+    "reference-playback-firefox-initial": {
+      "private_report_sha256": "06aa63437eb6f19bb7a85170c1b08fcd7a2128f767f899a92c187054e6cf4baa",
+      "started_at": "2026-11-15T14:45:02.481Z",
+      "duration_ms": 7302.686000000001,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "existing conditioned result reopens and plays without another generation",
+          "test_source": "backend-conditioned.spec.ts:10",
+          "engine": "firefox",
+          "status": "failed",
+          "duration_ms": 5916
+        }
+      ]
+    },
+    "reference-playback-firefox-fixed": {
+      "private_report_sha256": "739a7992764b14ea8c536b1df1b10336a4f3ce21fda150836b593215fb068a2e",
+      "started_at": "2026-11-15T14:46:06.636Z",
+      "duration_ms": 9079.818000000001,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "existing conditioned result reopens and plays without another generation",
+          "test_source": "backend-conditioned.spec.ts:10",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 7814
+        }
+      ]
+    },
+    "reference-playback-webkit": {
+      "private_report_sha256": "2c74dc1d605d5137f21b420ca5892554ee0c762c0c3f2215d8cf116fb1cad9ca",
+      "started_at": "2026-11-15T14:47:31.895Z",
+      "duration_ms": 9582.398,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "existing conditioned result reopens and plays without another generation",
+          "test_source": "backend-conditioned.spec.ts:10",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 8686
+        }
+      ]
+    },
+    "cpu-training": {
+      "private_report_sha256": "3bf162341f239e5a64aaf9fa03dae975951998ee435063f8a6cfafb66e3226fd",
+      "started_at": "2026-11-15T15:04:43.321Z",
+      "duration_ms": 152273.155,
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "bounded local CPU training, register, warm, canary promotion and rollback remain explicitly unqualified",
+          "test_source": "backend-admin.spec.ts:13",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 130882
+        },
+        {
+          "title": "cancellable local CPU training records a terminal cancellation through staff UI",
+          "test_source": "backend-admin.spec.ts:20",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 20589
+        }
+      ]
+    },
+    "staff-operations": {
+      "private_report_sha256": "7e4d209b10db80d9127107ee82c02a50724443e4d59ad18dc585ff86df6190d1",
+      "started_at": "2026-11-15T15:16:06.539Z",
+      "duration_ms": 67477.987,
+      "counts": {
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "staff scoped controls, cache invalidation and durable action status run through the protected BFF",
+          "test_source": "backend-admin.spec.ts:11",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 21436
+        },
+        {
+          "title": "bounded encrypted recovery and key inventory run as staff actions without exposing key bytes",
+          "test_source": "backend-admin.spec.ts:16",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 27832
+        },
+        {
+          "title": "unknown staff acknowledgement recovers the same durable action key after reload",
+          "test_source": "backend-admin.spec.ts:17",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 8734
+        },
+        {
+          "title": "current writer epoch advances once and a stale browser view receives a conflict",
+          "test_source": "backend-admin.spec.ts:18",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 8799
+        }
+      ]
+    },
+    "music-training": {
+      "private_report_sha256": "189e4178a614d8adc62c79c3ace3fb79be9f0830b2840361dd7098356cbc40d6",
+      "started_at": "2026-11-15T15:24:00.732Z",
+      "duration_ms": 43135.462999999996,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "one fixed CC0 music training mechanics action remains non-promotable",
+          "test_source": "backend-admin.spec.ts:22",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 42335
+        }
+      ]
+    },
+    "provider-simulators": {
+      "private_report_sha256": "a3bb7defd9e3851d30ff298fabb2cc73d2f6d7191909a5ac68b9fd45691217cb",
+      "started_at": "2026-11-15T15:24:37.156Z",
+      "duration_ms": 16383.341000000002,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "paid local provider simulators require per-job consent and publish settled synthetic media",
+          "test_source": "backend-provider.spec.ts:5",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 15655
+        }
+      ]
+    },
+    "native-profiles": {
+      "private_report_sha256": "9c6bf08d3871e7c97193da7009bef53a35370fd9e6521e4ac6543ce5148ba7b4",
+      "started_at": "2026-11-15T15:14:30.619Z",
+      "duration_ms": 178071.796,
+      "counts": {
+        "expected": 7,
+        "skipped": 3,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "actual canonical text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 3856
+        },
+        {
+          "title": "actual canonical trained-text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 3716
+        },
+        {
+          "title": "actual canonical image creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 41
+        },
+        {
+          "title": "actual canonical research-brief creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 38
+        },
+        {
+          "title": "actual canonical research-deep creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        },
+        {
+          "title": "actual canonical speech creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 13507
+        },
+        {
+          "title": "actual canonical instrumental creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 15949
+        },
+        {
+          "title": "actual canonical lyrical creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 15709
+        },
+        {
+          "title": "actual canonical effects creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 7771
+        },
+        {
+          "title": "actual canonical video creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 116593
+        }
+      ]
+    },
+    "research-profiles": {
+      "private_report_sha256": "72e01c2b47679f46f507dfb714ad4d51efd46e5b97df25c30df68744ad594902",
+      "started_at": "2026-11-15T15:19:35.971Z",
+      "duration_ms": 46094.505999999994,
+      "counts": {
+        "expected": 2,
+        "skipped": 8,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "actual canonical text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 62
+        },
+        {
+          "title": "actual canonical trained-text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 43
+        },
+        {
+          "title": "actual canonical image creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 40
+        },
+        {
+          "title": "actual canonical research-brief creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 9687
+        },
+        {
+          "title": "actual canonical research-deep creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 35334
+        },
+        {
+          "title": "actual canonical speech creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 41
+        },
+        {
+          "title": "actual canonical instrumental creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        },
+        {
+          "title": "actual canonical lyrical creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        },
+        {
+          "title": "actual canonical effects creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 37
+        },
+        {
+          "title": "actual canonical video creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        }
+      ]
+    },
+    "image-runtime-initial": {
+      "private_report_sha256": "e448ecfa4669ec477ba762b4e20292db18d64733e87ed2eb4f165292e6ec5e51",
+      "started_at": "2026-11-15T15:59:25.179Z",
+      "duration_ms": 42054.13,
+      "counts": {
+        "expected": 0,
+        "skipped": 9,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "actual canonical text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 64
+        },
+        {
+          "title": "actual canonical trained-text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 42
+        },
+        {
+          "title": "actual canonical image creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 40084
+        },
+        {
+          "title": "actual canonical research-brief creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 61
+        },
+        {
+          "title": "actual canonical research-deep creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 42
+        },
+        {
+          "title": "actual canonical speech creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        },
+        {
+          "title": "actual canonical instrumental creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 43
+        },
+        {
+          "title": "actual canonical lyrical creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 42
+        },
+        {
+          "title": "actual canonical effects creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        },
+        {
+          "title": "actual canonical video creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        }
+      ]
+    },
+    "image-runtime-fixed": {
+      "private_report_sha256": "5a56357e140efd39d3cb61f6c5e06d77fb146faa13fd180b819aaf15b45538c4",
+      "started_at": "2026-11-15T16:05:08.920Z",
+      "duration_ms": 5062.093,
+      "counts": {
+        "expected": 1,
+        "skipped": 9,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "actual canonical text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 62
+        },
+        {
+          "title": "actual canonical trained-text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 43
+        },
+        {
+          "title": "actual canonical image creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 3932
+        },
+        {
+          "title": "actual canonical research-brief creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 37
+        },
+        {
+          "title": "actual canonical research-deep creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        },
+        {
+          "title": "actual canonical speech creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 37
+        },
+        {
+          "title": "actual canonical instrumental creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 36
+        },
+        {
+          "title": "actual canonical lyrical creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 36
+        },
+        {
+          "title": "actual canonical effects creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 53
+        },
+        {
+          "title": "actual canonical video creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 43
+        }
+      ]
+    },
+    "dedicated-cache-initial": {
+      "private_report_sha256": "34bf3c2542767bb06322f84968666834db84b81de7210c37e6746a84c848b6a4",
+      "started_at": "2026-11-15T15:26:39.855Z",
+      "duration_ms": 180877.603,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "two dedicated workspace prompts expose measured reuse and source deletion retires the namespace",
+          "test_source": "backend-cache.spec.ts:5",
+          "engine": "chromium",
+          "status": "timedOut",
+          "duration_ms": 180098
+        }
+      ]
+    },
+    "dedicated-cache-fixed": {
+      "private_report_sha256": "62987c37d8d57428621a258dc1f390c4a354eb6e1f517b730e3c39bb220a302a",
+      "started_at": "2026-11-15T15:32:46.825Z",
+      "duration_ms": 35035.943,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "two dedicated workspace prompts expose measured reuse and source deletion retires the namespace",
+          "test_source": "backend-cache.spec.ts:5",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 34286
+        }
+      ]
+    },
+    "native-audio-selector-initial": {
+      "private_report_sha256": "3d241df90d0e28f239aaff08e7e7fac16ed27791b8782f429bd70cbcc1732caa",
+      "started_at": "2026-11-15T16:30:53.358Z",
+      "duration_ms": 7726.455,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "one scheduled native audio-conditioned web Create publishes exact source lineage and a playable verified MP4",
+          "test_source": "backend-audio-conditioned.spec.ts:14",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 6949
+        }
+      ]
+    },
+    "native-audio": {
+      "private_report_sha256": "3c2c62afac03aebb87228c779b1ced43b041305b88e5acf4372de9371b35c221",
+      "started_at": "2026-11-15T16:31:18.979Z",
+      "duration_ms": 120392.089,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "one scheduled native audio-conditioned web Create publishes exact source lineage and a playable verified MP4",
+          "test_source": "backend-audio-conditioned.spec.ts:14",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 119651
+        }
+      ]
+    },
+    "native-wan-initial": {
+      "private_report_sha256": "d50e3373570675762740f86b93e8decf2feffa08e46c938ceb4f522b2c7a7757",
+      "started_at": "2026-11-15T16:40:25.868Z",
+      "duration_ms": 173019.579,
+      "counts": {
+        "expected": 0,
+        "skipped": 1,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "one scheduled original synthetic subject animation binds scoped rights and publishes exact source lineage",
+          "test_source": "backend-wan-conditioned.spec.ts:14",
+          "engine": "chromium",
+          "status": "interrupted",
+          "duration_ms": 172010
+        }
+      ]
+    },
+    "boundaries-initial": {
+      "private_report_sha256": "72b3ece133261a39c7e4331de291c44f81d5d45de145632fffbe12524293bc5b",
+      "started_at": "2026-11-15T16:36:04.907Z",
+      "duration_ms": 27308.936999999998,
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "sign out all sessions revokes both browsers and keeps both logged out after reload",
+          "test_source": "backend-boundaries.spec.ts:4",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 7510
+        },
+        {
+          "title": "revoked invitation cannot add a member and the last owner cannot remove themselves",
+          "test_source": "backend-boundaries.spec.ts:15",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 4241
+        },
+        {
+          "title": "staff diagnostics need a current owner grant and lose access immediately when revoked",
+          "test_source": "backend-boundaries.spec.ts:29",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 14164
+        }
+      ]
+    },
+    "boundaries-setup-initial": {
+      "private_report_sha256": "6251cbe218709978e9ca2379d882f37e1c7e527774086d477f1a08c5a1f91c65",
+      "started_at": "2026-11-15T16:41:20.523Z",
+      "duration_ms": 31292.833,
+      "counts": {
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "sign out all sessions revokes both browsers and keeps both logged out after reload",
+          "test_source": "backend-boundaries.spec.ts:4",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 3410
+        },
+        {
+          "title": "rechecking a pending local receipt cannot mint credits in the browser",
+          "test_source": "backend-boundaries.spec.ts:16",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2251
+        },
+        {
+          "title": "batch retry after a lost acknowledgement keeps one identity per item across reload",
+          "test_source": "backend-boundaries.spec.ts:24",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 6017
+        },
+        {
+          "title": "revoked invitation cannot add a member and the last owner cannot remove themselves",
+          "test_source": "backend-boundaries.spec.ts:34",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 4259
+        },
+        {
+          "title": "staff diagnostics need a current owner grant and lose access immediately when revoked",
+          "test_source": "backend-boundaries.spec.ts:48",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 13965
+        }
+      ]
+    },
+    "boundaries-chromium": {
+      "private_report_sha256": "092069e5356f9b26ed16b2963249323b1e7fe70f0a995bdb324b973730c9d62b",
+      "started_at": "2026-11-15T16:42:12.221Z",
+      "duration_ms": 29236.302,
+      "counts": {
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "sign out all sessions revokes both browsers and keeps both logged out after reload",
+          "test_source": "backend-boundaries.spec.ts:4",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 3370
+        },
+        {
+          "title": "rechecking a pending local receipt cannot mint credits in the browser",
+          "test_source": "backend-boundaries.spec.ts:16",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2288
+        },
+        {
+          "title": "batch retry after a lost acknowledgement keeps one identity per item across reload",
+          "test_source": "backend-boundaries.spec.ts:24",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 4728
+        },
+        {
+          "title": "revoked invitation cannot add a member and the last owner cannot remove themselves",
+          "test_source": "backend-boundaries.spec.ts:34",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 4140
+        },
+        {
+          "title": "staff diagnostics need a current owner grant and lose access immediately when revoked",
+          "test_source": "backend-boundaries.spec.ts:48",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 13915
+        }
+      ]
+    },
+    "boundaries-firefox": {
+      "private_report_sha256": "520966db18ef8ea1e3a91e76878944fddbff32e9f018f75d85b782e982ff7a02",
+      "started_at": "2026-11-15T16:43:35.019Z",
+      "duration_ms": 30747.685999999998,
+      "counts": {
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "sign out all sessions revokes both browsers and keeps both logged out after reload",
+          "test_source": "backend-boundaries.spec.ts:4",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 4744
+        },
+        {
+          "title": "rechecking a pending local receipt cannot mint credits in the browser",
+          "test_source": "backend-boundaries.spec.ts:16",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2300
+        },
+        {
+          "title": "batch retry after a lost acknowledgement keeps one identity per item across reload",
+          "test_source": "backend-boundaries.spec.ts:24",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 3767
+        },
+        {
+          "title": "revoked invitation cannot add a member and the last owner cannot remove themselves",
+          "test_source": "backend-boundaries.spec.ts:34",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 4090
+        },
+        {
+          "title": "staff diagnostics need a current owner grant and lose access immediately when revoked",
+          "test_source": "backend-boundaries.spec.ts:48",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 14507
+        }
+      ]
+    },
+    "boundaries-webkit": {
+      "private_report_sha256": "d6c5fc6f31bcec671282be47b8dd0a3dd18642c0c40ba317297e40458b175100",
+      "started_at": "2026-11-15T16:44:06.306Z",
+      "duration_ms": 35051.350000000006,
+      "counts": {
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "sign out all sessions revokes both browsers and keeps both logged out after reload",
+          "test_source": "backend-boundaries.spec.ts:4",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 5140
+        },
+        {
+          "title": "rechecking a pending local receipt cannot mint credits in the browser",
+          "test_source": "backend-boundaries.spec.ts:16",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 2865
+        },
+        {
+          "title": "batch retry after a lost acknowledgement keeps one identity per item across reload",
+          "test_source": "backend-boundaries.spec.ts:24",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 5129
+        },
+        {
+          "title": "revoked invitation cannot add a member and the last owner cannot remove themselves",
+          "test_source": "backend-boundaries.spec.ts:34",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 5485
+        },
+        {
+          "title": "staff diagnostics need a current owner grant and lose access immediately when revoked",
+          "test_source": "backend-boundaries.spec.ts:48",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 15450
+        }
+      ]
+    },
+    "parity-chromium": {
+      "private_report_sha256": "eeac7e65417d957f58a969b871f1b3ad1cb5af1183885cd66a0816b676150baa",
+      "started_at": "2026-11-15T16:34:29.634Z",
+      "duration_ms": 80620.22499999999,
+      "counts": {
+        "expected": 14,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": {
+        "source_sha": "421a5862b9663dfef8bc32e88644a8753b08b60a",
+        "source_status": [
+          " M apps/web/tests/browser/backend-audio-conditioned.spec.ts",
+          " M docs/dev/README.md",
+          " M tests/verification/backend_web_review/test_image_runtime_review.py",
+          "?? artifacts/verification/backend-web-review/image-poison-rollback-initial.txt",
+          "?? artifacts/verification/backend-web-review/review-after-bootstrap.txt",
+          "?? artifacts/verification/web-backend/account-admin-draft.json",
+          "?? artifacts/verification/web-backend/account-initial.json",
+          "?? artifacts/verification/web-backend/chromium-core-draft.json",
+          "?? artifacts/verification/web-backend/conditioned-real.json",
+          "?? artifacts/verification/web-backend/coverage.json",
+          "?? artifacts/verification/web-backend/identity-initial.json",
+          "?? artifacts/verification/web-backend/initial-chromium.json",
+          "?? artifacts/verification/web-backend/training-web.json",
+          "?? infra/evidence/backend-web/ci.json",
+          "?? infra/evidence/backend-web/image-isolation.json",
+          "?? infra/evidence/backend-web/native-audio-resources.json",
+          "?? infra/gpu/resident_hardening.py",
+          "?? services/workers/isolated_entrypoint.py",
+          "?? tests/verification/web_backend/coverage.py"
+        ],
+        "engine": "chromium",
+        "generation_scope": "Fixture workers only; no physical model opt-in flags."
+      },
+      "cases": [
+        {
+          "title": "invitation acceptance, member policy and revocation are authoritative across two browsers",
+          "test_source": "backend-account.spec.ts:4",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 4614
+        },
+        {
+          "title": "workspace policies, session refresh/revocation, export and account deletion are reachable through web",
+          "test_source": "backend-account.spec.ts:7",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 5415
+        },
+        {
+          "title": "support grants survive a reload and the owner can revoke them",
+          "test_source": "backend-account.spec.ts:10",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2854
+        },
+        {
+          "title": "rename, saved-version restore, copy, archive and source-lineage revocation work without inference",
+          "test_source": "backend-project.spec.ts:10",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 6008
+        },
+        {
+          "title": "WAV and MP3 editor exports use the selected immutable master excerpt",
+          "test_source": "backend-project.spec.ts:11",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 6753
+        },
+        {
+          "title": "paid local provider simulators require per-job consent and publish settled synthetic media",
+          "test_source": "backend-provider.spec.ts:5",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 16143
+        },
+        {
+          "title": "killed upload is reconstructed from server-confirmed parts in a new browser context",
+          "test_source": "backend-web.spec.ts:31",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 7289
+        },
+        {
+          "title": "offline upload pauses, preserves its draft and resumes after backgrounding",
+          "test_source": "backend-web.spec.ts:35",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 5561
+        },
+        {
+          "title": "cancelled upload cannot publish and keeps the composing draft",
+          "test_source": "backend-web.spec.ts:36",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2589
+        },
+        {
+          "title": "real video seeks, recovers an expired preview, downloads exact bytes and verifies its receipt",
+          "test_source": "backend-web.spec.ts:37",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 3205
+        },
+        {
+          "title": "deleting an asset revokes its previous link and deleting the project hides its history",
+          "test_source": "backend-web.spec.ts:38",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2997
+        },
+        {
+          "title": "keyboard, reduced motion and200% text remain usable at narrow width",
+          "test_source": "backend-web.spec.ts:39",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2079
+        },
+        {
+          "title": "real project editor saves a revision, captions a still and produces a quarantined MP4 export",
+          "test_source": "editor.spec.ts:11",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 7028
+        },
+        {
+          "title": "fixture research exports HTML, Markdown and PDF through the priced project flow",
+          "test_source": "editor.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 6734
+        }
+      ]
+    },
+    "parity-firefox": {
+      "private_report_sha256": "66fc87f90c982d83a9f5b2103d6c804f6a9b7294e62b7a794d9388ae063ba7a8",
+      "started_at": "2026-11-15T16:35:50.814Z",
+      "duration_ms": 78934.122,
+      "counts": {
+        "expected": 14,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": {
+        "source_sha": "421a5862b9663dfef8bc32e88644a8753b08b60a",
+        "source_status": [
+          " M apps/web/tests/browser/backend-audio-conditioned.spec.ts",
+          " M docs/dev/README.md",
+          " M infra/gpu/qualify_cache.py",
+          " M tests/verification/backend_web_review/test_image_runtime_review.py",
+          "?? artifacts/verification/backend-web-review/image-poison-rollback-initial.txt",
+          "?? artifacts/verification/backend-web-review/review-after-bootstrap.txt",
+          "?? artifacts/verification/web-backend/account-admin-draft.json",
+          "?? artifacts/verification/web-backend/account-initial.json",
+          "?? artifacts/verification/web-backend/cache-real.json",
+          "?? artifacts/verification/web-backend/chromium-core-draft.json",
+          "?? artifacts/verification/web-backend/conditioned-real.json",
+          "?? artifacts/verification/web-backend/coverage.json",
+          "?? artifacts/verification/web-backend/identity-initial.json",
+          "?? artifacts/verification/web-backend/initial-chromium.json",
+          "?? artifacts/verification/web-backend/journeys.json",
+          "?? artifacts/verification/web-backend/music-training-real.json",
+          "?? artifacts/verification/web-backend/native-audio-real.json",
+          "?? artifacts/verification/web-backend/native-real.json",
+          "?? artifacts/verification/web-backend/training-web.json",
+          "?? infra/evidence/backend-web/ci.json",
+          "?? infra/evidence/backend-web/image-isolation.json",
+          "?? infra/evidence/backend-web/native-audio-resources.json",
+          "?? infra/gpu/resident_hardening.py",
+          "?? infra/gpu/test_cache_exclusive_window.py",
+          "?? services/workers/isolated_entrypoint.py",
+          "?? services/workers/text_cache_entrypoint.py",
+          "?? tests/verification/web_backend/coverage.py",
+          "?? tests/verification/web_backend/evidence.py"
+        ],
+        "engine": "firefox",
+        "generation_scope": "Fixture workers only; no physical model opt-in flags."
+      },
+      "cases": [
+        {
+          "title": "invitation acceptance, member policy and revocation are authoritative across two browsers",
+          "test_source": "backend-account.spec.ts:4",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 6334
+        },
+        {
+          "title": "workspace policies, session refresh/revocation, export and account deletion are reachable through web",
+          "test_source": "backend-account.spec.ts:7",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 5766
+        },
+        {
+          "title": "support grants survive a reload and the owner can revoke them",
+          "test_source": "backend-account.spec.ts:10",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2551
+        },
+        {
+          "title": "rename, saved-version restore, copy, archive and source-lineage revocation work without inference",
+          "test_source": "backend-project.spec.ts:10",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 5458
+        },
+        {
+          "title": "WAV and MP3 editor exports use the selected immutable master excerpt",
+          "test_source": "backend-project.spec.ts:11",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 7424
+        },
+        {
+          "title": "paid local provider simulators require per-job consent and publish settled synthetic media",
+          "test_source": "backend-provider.spec.ts:5",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 15454
+        },
+        {
+          "title": "killed upload is reconstructed from server-confirmed parts in a new browser context",
+          "test_source": "backend-web.spec.ts:31",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 5793
+        },
+        {
+          "title": "offline upload pauses, preserves its draft and resumes after backgrounding",
+          "test_source": "backend-web.spec.ts:35",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 4468
+        },
+        {
+          "title": "cancelled upload cannot publish and keeps the composing draft",
+          "test_source": "backend-web.spec.ts:36",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 1835
+        },
+        {
+          "title": "real video seeks, recovers an expired preview, downloads exact bytes and verifies its receipt",
+          "test_source": "backend-web.spec.ts:37",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2836
+        },
+        {
+          "title": "deleting an asset revokes its previous link and deleting the project hides its history",
+          "test_source": "backend-web.spec.ts:38",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2684
+        },
+        {
+          "title": "keyboard, reduced motion and200% text remain usable at narrow width",
+          "test_source": "backend-web.spec.ts:39",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2643
+        },
+        {
+          "title": "real project editor saves a revision, captions a still and produces a quarantined MP4 export",
+          "test_source": "editor.spec.ts:11",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 6712
+        },
+        {
+          "title": "fixture research exports HTML, Markdown and PDF through the priced project flow",
+          "test_source": "editor.spec.ts:19",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 7163
+        }
+      ]
+    },
+    "parity-webkit": {
+      "private_report_sha256": "4b0c59c0e75bf84bdfd4ec655adc581e45261fda60f371523f29c51a0760cdda",
+      "started_at": "2026-11-15T16:40:26.799Z",
+      "duration_ms": 91699.24100000001,
+      "counts": {
+        "expected": 14,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": {
+        "source_sha": "421a5862b9663dfef8bc32e88644a8753b08b60a",
+        "source_status": [
+          " M apps/web/src/App.tsx",
+          " M apps/web/tests/browser/backend-audio-conditioned.spec.ts",
+          " M docs/dev/README.md",
+          " M docs/dev/runbooks/dedicated-text-cache.md",
+          " M infra/gpu/image_runtime.py",
+          " M infra/gpu/qualify_cache.py",
+          " M tests/verification/backend_web_review/test_image_runtime_review.py",
+          "?? apps/web/tests/browser/backend-boundaries.spec.ts",
+          "?? apps/web/tests/browser/backend-wan-conditioned.spec.ts",
+          "?? apps/web/tests/fixtures/synthetic-mannequin.json",
+          "?? apps/web/tests/fixtures/synthetic-mannequin.png",
+          "?? apps/web/tests/fixtures/synthetic-mannequin.py",
+          "?? artifacts/verification/backend-web-review/image-poison-rollback-initial.txt",
+          "?? artifacts/verification/backend-web-review/review-after-bootstrap.txt",
+          "?? artifacts/verification/conditioned-resident-review/rollback-before.txt",
+          "?? artifacts/verification/web-backend/account-admin-draft.json",
+          "?? artifacts/verification/web-backend/account-initial.json",
+          "?? artifacts/verification/web-backend/cache-real.json",
+          "?? artifacts/verification/web-backend/chromium-core-draft.json",
+          "?? artifacts/verification/web-backend/conditioned-real.json",
+          "?? artifacts/verification/web-backend/coverage.json",
+          "?? artifacts/verification/web-backend/identity-initial.json",
+          "?? artifacts/verification/web-backend/initial-chromium.json",
+          "?? artifacts/verification/web-backend/journeys.json",
+          "?? artifacts/verification/web-backend/music-training-real.json",
+          "?? artifacts/verification/web-backend/native-audio-real.json",
+          "?? artifacts/verification/web-backend/native-real.json",
+          "?? artifacts/verification/web-backend/training-web.json",
+          "?? infra/evidence/backend-web/ci.json",
+          "?? infra/evidence/backend-web/image-isolation.json",
+          "?? infra/evidence/backend-web/native-audio-resources.json",
+          "?? infra/gpu/resident_hardening.py",
+          "?? infra/gpu/test_cache_exclusive_window.py",
+          "?? infra/gpu/test_resident_hardening.py",
+          "?? services/workers/isolated_entrypoint.py",
+          "?? services/workers/text_cache_entrypoint.py",
+          "?? tests/verification/conditioned_resident_review/test_rollback.py",
+          "?? tests/verification/web_backend/coverage.py",
+          "?? tests/verification/web_backend/evidence.py"
+        ],
+        "engine": "webkit",
+        "generation_scope": "Fixture workers only; no physical model opt-in flags."
+      },
+      "cases": [
+        {
+          "title": "invitation acceptance, member policy and revocation are authoritative across two browsers",
+          "test_source": "backend-account.spec.ts:4",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 6554
+        },
+        {
+          "title": "workspace policies, session refresh/revocation, export and account deletion are reachable through web",
+          "test_source": "backend-account.spec.ts:7",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 7463
+        },
+        {
+          "title": "support grants survive a reload and the owner can revoke them",
+          "test_source": "backend-account.spec.ts:10",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 3709
+        },
+        {
+          "title": "rename, saved-version restore, copy, archive and source-lineage revocation work without inference",
+          "test_source": "backend-project.spec.ts:10",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 6409
+        },
+        {
+          "title": "WAV and MP3 editor exports use the selected immutable master excerpt",
+          "test_source": "backend-project.spec.ts:11",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 7970
+        },
+        {
+          "title": "paid local provider simulators require per-job consent and publish settled synthetic media",
+          "test_source": "backend-provider.spec.ts:5",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 17244
+        },
+        {
+          "title": "killed upload is reconstructed from server-confirmed parts in a new browser context",
+          "test_source": "backend-web.spec.ts:31",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 5819
+        },
+        {
+          "title": "offline upload pauses, preserves its draft and resumes after backgrounding",
+          "test_source": "backend-web.spec.ts:35",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 4796
+        },
+        {
+          "title": "cancelled upload cannot publish and keeps the composing draft",
+          "test_source": "backend-web.spec.ts:36",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 2859
+        },
+        {
+          "title": "real video seeks, recovers an expired preview, downloads exact bytes and verifies its receipt",
+          "test_source": "backend-web.spec.ts:37",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 4413
+        },
+        {
+          "title": "deleting an asset revokes its previous link and deleting the project hides its history",
+          "test_source": "backend-web.spec.ts:38",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 4531
+        },
+        {
+          "title": "keyboard, reduced motion and200% text remain usable at narrow width",
+          "test_source": "backend-web.spec.ts:39",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 4170
+        },
+        {
+          "title": "real project editor saves a revision, captions a still and produces a quarantined MP4 export",
+          "test_source": "editor.spec.ts:11",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 7067
+        },
+        {
+          "title": "fixture research exports HTML, Markdown and PDF through the priced project flow",
+          "test_source": "editor.spec.ts:19",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 7359
+        }
+      ]
+    }
+  }
+}

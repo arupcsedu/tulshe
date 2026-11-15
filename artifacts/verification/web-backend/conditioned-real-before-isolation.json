@@ -1,0 +1,94 @@
+{
+  "job_id": "job_d889a65b17f7465ba6aa8a7cb98586db",
+  "user_id": "web_user_9d5f0b60258b4530807446614c021371",
+  "workspace_id": "web_workspace_9d5f0b60258b4530807446614c021371",
+  "project_id": "project_3c05224517d14e04af66dc1d4a527679",
+  "asset_id": "asset_ffc60d3cd5084bdf937efcafa0716889",
+  "reference_asset_id": "asset_41e761aa0d8445b1bc6e5d2cf3f42d82",
+  "master_asset_id": "asset_f88a357958d14a909aab1a693b764433",
+  "sha256": "bc41d73305866ad98bf2d8060513921298597d8e70cea03f8d75433830e6e3af",
+  "manifest": {
+    "seed": 42,
+    "codec": "h264+aac",
+    "width": 864,
+    "engine": "native-conditioned-video",
+    "height": 480,
+    "job_id": "job_d889a65b17f7465ba6aa8a7cb98586db",
+    "sha256": "bc41d73305866ad98bf2d8060513921298597d8e70cea03f8d75433830e6e3af",
+    "asset_id": "asset_ffc60d3cd5084bdf937efcafa0716889",
+    "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "mime_type": "video/mp4",
+    "qualified": false,
+    "synthetic": false,
+    "created_at": "2026-11-15T14:43:57.840866+00:00",
+    "expires_at": "2027-05-14T14:41:44.663508+00:00",
+    "frame_rate": 24,
+    "project_id": "project_3c05224517d14e04af66dc1d4a527679",
+    "release_id": "kandinsky6-i2av-4c487e8b-d043-v1",
+    "size_bytes": 626602,
+    "av_drift_ms": 20,
+    "duration_ms": 5042,
+    "frame_count": 121,
+    "workspace_id": "web_workspace_9d5f0b60258b4530807446614c021371",
+    "audio_present": true,
+    "capability_id": "video-kandinsky6-image",
+    "source_assets": [
+      {
+        "sha256": "9fb951ecd5a072ac4951291abf91e48785ac5dccf284fd792551b868b28e74a8",
+        "asset_id": "asset_f88a357958d14a909aab1a693b764433"
+      },
+      {
+        "sha256": "3c3266116fe05f4b89caa2dd46530cf45b4a7534f7e833ccd946f7106e1170b6",
+        "asset_id": "asset_41e761aa0d8445b1bc6e5d2cf3f42d82"
+      }
+    ],
+    "decode_sandbox": {
+      "policy": "decode-cell-v1",
+      "network": "none",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "full_decode": true,
+      "wall_seconds": 0.7459652642719448
+    },
+    "schema_version": "1.0.0",
+    "master_asset_id": "asset_f88a357958d14a909aab1a693b764433",
+    "source_revision": null,
+    "master_offset_ms": 0,
+    "validation_state": "quarantined",
+    "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+    "completion_seconds": 129.71423909906298,
+    "reference_asset_id": "asset_41e761aa0d8445b1bc6e5d2cf3f42d82",
+    "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+    "conditioning_target": "kandinsky6-image",
+    "environment_profile": "gpu-staging",
+    "num_inference_steps": 10,
+    "master_source_sha256": "9fb951ecd5a072ac4951291abf91e48785ac5dccf284fd792551b868b28e74a8",
+    "runtime_image_digest": "sha256:b840363e26e4fe5c68e567b8548600b87e13679fb00da532868251200d4cfa5d",
+    "master_audio_preserved": false,
+    "master_source_unchanged": true,
+    "reference_source_sha256": "3c3266116fe05f4b89caa2dd46530cf45b4a7534f7e833ccd946f7106e1170b6",
+    "performer_consent_digest": null,
+    "audio_preservation_policy": "The unchanged accepted master excerpt is retained for P2 composition. Generated clip audio is separate and is not claimed to preserve the original master.",
+    "conditioning_adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c"
+  },
+  "qualification": "One physical public reference-image conditioning flow; native master_audio_preserved=false; no audio-conditioning, performer, human-quality or SLO qualification.",
+  "source_sha_observed_after": "b7b6bbb0b7a9011ae038bf02014df1ebde9bfdd4",
+  "dirty_source": true,
+  "generation_requests": 1,
+  "source": "real local public API through web; CC0 procedural still life and original synthetic PCM tone",
+  "browser_playback": {
+    "chromium": "PASS full5s to ended +download SHA",
+    "firefox": "PASS existing artifact, private official codec closure,0generation",
+    "webkit": "PASS existing artifact, private official codec closure,0generation"
+  },
+  "initial_failures": [
+    "Firefox host without sharedcodec closure readyState0; private closure fixed playback.",
+    "Reference DELETE500 due backend cache invalidation legacy three-column schema compatibility. Root side-table fix applied; focused browser retry PASS2.4s, source/derived access and old signed link revoked, no new inference."
+  ],
+  "source_deletion": {
+    "status": "PASS",
+    "generation_requests": 0,
+    "old_signed_link_status": 404,
+    "new_derivative_download_denied": true,
+    "browser_report": "journeys.json#reports.reference-delete-fixed"
+  }
+}

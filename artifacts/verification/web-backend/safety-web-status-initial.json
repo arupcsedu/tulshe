@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "engines": {
+    "chromium": {
+      "engine": "chromium",
+      "source_sha": "669971419c85971ef47e5d1604aeb7096fe77da3",
+      "scope": "Explicit synthetic scanner and CPU fixture in disposable PostgreSQL schema; no shared policy or native runtime change, no moderation/human safety qualification.",
+      "cases": [
+        {
+          "title": "held output stays private, appeal and staff allow publish the same buffered generation",
+          "status": "passed",
+          "duration_ms": 4229
+        },
+        {
+          "title": "quarantined upload metadata remains visible without bytes until a separate allowed decision",
+          "status": "failed",
+          "duration_ms": 7888,
+          "error_class": "Error"
+        }
+      ],
+      "duration_ms": 14188,
+      "job_id": "job_8bfdd41ed9cd41e3ad0e4076897a99e5"
+    }
+  }
+}

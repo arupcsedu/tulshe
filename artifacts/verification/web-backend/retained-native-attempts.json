@@ -1,0 +1,44 @@
+{
+  "scope": "Read-only canonical PostgreSQL accounting for retained failed/fresh attempts. No replay or new generation.",
+  "jobs": [
+    {
+      "id": "job_06291cbf10f34b3e9ad5776ee8c3c6a9",
+      "state": "completed",
+      "charge_state": "settled",
+      "max_credits": 20,
+      "charged_credits": 20,
+      "released_credits": 0,
+      "error": null
+    },
+    {
+      "id": "job_64a0648264124a0d84d8e37721b15b54",
+      "state": "failed",
+      "charge_state": "released",
+      "max_credits": 225,
+      "charged_credits": 0,
+      "released_credits": 225,
+      "error": {
+        "code": "worker_failed",
+        "details": {
+          "class": "MediaError"
+        },
+        "message": "The worker could not validate a complete result. Your hold was released."
+      }
+    },
+    {
+      "id": "job_764535651d7b4197a9de77aee06f9a2d",
+      "state": "failed",
+      "charge_state": "released",
+      "max_credits": 20,
+      "charged_credits": 0,
+      "released_credits": 20,
+      "error": {
+        "code": "worker_failed",
+        "details": {
+          "class": "RemoteProtocolError"
+        },
+        "message": "The worker could not validate a complete result. Your hold was released."
+      }
+    }
+  ]
+}

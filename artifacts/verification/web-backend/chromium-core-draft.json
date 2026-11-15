@@ -1,0 +1,37 @@
+{
+  "source_sha_observed_at_end": "1182393acca35ab28527e64c3ecc8774a1502600",
+  "dirty_source": true,
+  "qualification": "Development acceptance on current working tree; stable committed-source run still pending. No generation; actual local API/PostgreSQL/files/decoder. Injected expired permission is explicitly controlled; file bytes and renewed permission are real.",
+  "cases": [
+    {
+      "name": "killed upload is reconstructed from server-confirmed parts in a new browser context",
+      "passed": true,
+      "duration_ms": 7469
+    },
+    {
+      "name": "offline upload pauses, preserves the draft and resumes while another tab is active",
+      "passed": true,
+      "duration_ms": 5310
+    },
+    {
+      "name": "cancelled upload cannot publish and keeps the composing draft",
+      "passed": true,
+      "duration_ms": 2676
+    },
+    {
+      "name": "real video seeks, recovers an expired preview, downloads exact bytes and verifies its receipt",
+      "passed": true,
+      "duration_ms": 3084
+    },
+    {
+      "name": "deleting an asset revokes its previous link and deleting the project hides its history",
+      "passed": true,
+      "duration_ms": 3607
+    },
+    {
+      "name": "keyboard, reduced motion and200% text remain usable at narrow width",
+      "passed": true,
+      "duration_ms": 2038
+    }
+  ]
+}

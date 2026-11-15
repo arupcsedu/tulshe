@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "job_id": "job_79254bd787c24e988f5d33591df2d772",
+      "project_id": "project_ce16967b219c408ca8e32ab0f5f90f5c",
+      "usage": {
+        "input_tokens": 1049,
+        "authoritative": true,
+        "cached_tokens": 0,
+        "output_tokens": 6
+      },
+      "cache_profile_id": "cache-profile-a88033770d956c2ccba1e699",
+      "deployment_cell_id": "cache-vllm-web-demo"
+    },
+    {
+      "job_id": "job_ac0d6fcf86034d46b29f5dc30915d628",
+      "project_id": "project_ce16967b219c408ca8e32ab0f5f90f5c",
+      "usage": {
+        "input_tokens": 1049,
+        "authoritative": true,
+        "cached_tokens": 528,
+        "output_tokens": 6
+      },
+      "cache_profile_id": "cache-profile-a88033770d956c2ccba1e699",
+      "deployment_cell_id": "cache-vllm-web-demo"
+    }
+  ],
+  "generation_requests": 2,
+  "cell": {
+    "id": "cache-vllm-web-demo",
+    "workspace": "cache_web_workspace_d32af14b58af4dd5b8ce7ee7c5ce96c5",
+    "release_id": "qwen35-9b-vllm-dedicated-cache-v1",
+    "profile_id": "cache-profile-a88033770d956c2ccba1e699",
+    "profile_digest": "5a1e01b4fd09d179dcbddf30da889f4e330a62f7b97ba52c3560ea697b0349cd",
+    "state": "retired",
+    "epoch": 1,
+    "expires_at": 1794757189.3041487,
+    "purge_state": "done",
+    "error_code": null,
+    "reset_verified": 1,
+    "purge_verified": 1,
+    "active_leases": 0
+  },
+  "qualification": "Two public synthetic prompts in one exact dedicated profile; zero-to-positive reported cache reuse and source-triggered retirement/physical purge. No shared cache, quality or SLO claim."
+}

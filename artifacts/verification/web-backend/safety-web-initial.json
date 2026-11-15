@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "engines": {
+    "chromium": {
+      "engine": "chromium",
+      "source_sha": "d9176ec4e76d5773c33d432086af32847e2d555c",
+      "scope": "Explicit synthetic scanner and CPU fixture in disposable PostgreSQL schema; no shared policy or native runtime change, no moderation/human safety qualification.",
+      "cases": [
+        {
+          "title": "held output stays private, appeal and staff allow publish the same buffered generation",
+          "status": "failed",
+          "duration_ms": 33432,
+          "error_class": "TimeoutError"
+        }
+      ],
+      "duration_ms": 35617,
+      "job_id": "job_4ddfd717a8d141c1b504b087377fe621"
+    }
+  }
+}

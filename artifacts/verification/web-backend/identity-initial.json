@@ -1,0 +1,30 @@
+{
+  "dirty_source": true,
+  "qualification": "Initial local issuer browser harness did not wait for the username form and used a wrong recovery submit selector. Failed cases retained; private action URLs, credentials and raw traces remain ignored. This is not an external identity-provider qualification.",
+  "cases": [
+    {
+      "name": "real local OIDC sign-in restores, links and unlinks a second subject without changing account identity",
+      "passed": false,
+      "duration_ms": 60298,
+      "failure_type": [
+        "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+      ]
+    },
+    {
+      "name": "real local forgot-password mail resets credentials and rejects the previous password",
+      "passed": false,
+      "duration_ms": 120369,
+      "failure_type": [
+        "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m"
+      ]
+    },
+    {
+      "name": "password-only step-up is denied and actual password plus TOTP authorizes the sensitive web export",
+      "passed": false,
+      "duration_ms": 120131,
+      "failure_type": [
+        "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m"
+      ]
+    }
+  ]
+}

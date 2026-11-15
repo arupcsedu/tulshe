@@ -1,0 +1,43 @@
+{
+  "candidate_sha": "1182393acca35ab28527e64c3ecc8774a1502600",
+  "dirty_source": true,
+  "qualification": "working-tree draft, no generation; initial failure kept",
+  "cases": [
+    {
+      "name": "killed upload is reconstructed from server-confirmed parts in a new browser context",
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "name": "offline upload pauses, preserves the draft and resumes while another tab is active",
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "name": "cancelled upload cannot publish and keeps the composing draft",
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "name": "real video seeks, recovers an expired preview, downloads exact bytes and verifies its receipt",
+      "status": "FAIL",
+      "errors": [
+        "Error: locator.evaluate: Error: strict mode violation: getByLabel('Project video preview', { exact: true }) resolved to 2 elements:\n    1) <section class=\"asset-viewer\" aria-label=\"Project video preview\">\u2026</section> aka getByRole('region', { name: 'Project video preview' })\n    2) <video controls=\"\" playsinline=\"\" preload=\"metadata\" aria-label=\"Project video preview\" src=\"http://127.0.0.1:8000/v1/assets/asset_eddcfbf8c42d4463bcb85fec9651a7c6/download-content?expires=1794752375&sid=4d30846c9bf3d9"
+      ]
+    },
+    {
+      "name": "deleting an asset revokes its previous link and deleting the project hides its history",
+      "status": "FAIL",
+      "errors": [
+        "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+      ]
+    },
+    {
+      "name": "keyboard, reduced motion and200% text remain usable at narrow width",
+      "status": "FAIL",
+      "errors": [
+        "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+      ]
+    }
+  ]
+}

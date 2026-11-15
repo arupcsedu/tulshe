@@ -1,0 +1,16 @@
+{
+  "dirty_source": true,
+  "qualification": "Actual bounded local CPU optimization/registry lifecycle through staff web UI; seven verification checks, exact cell warm reuse, noGPU, nohumanqualityorproductionapproval.",
+  "cases": [
+    {
+      "name": "bounded local CPU training, register, warm, canary promotion and rollback remain explicitly unqualified",
+      "passed": true,
+      "duration_ms": 130882
+    },
+    {
+      "name": "cancellable local CPU training records a terminal cancellation through staff UI",
+      "passed": true,
+      "duration_ms": 20589
+    }
+  ]
+}
