@@ -17,7 +17,10 @@ The independent verification packets cover:
 | Q20 | Real pretrained adapter loading, independent recomputed evaluation, exact optimizer/RNG/cursor resume, signed immutable serving source and API release pinning |
 | Q21 | Durable encrypted research stage recovery/tool budgets, exact language/retrieval pins, source-retention guards and actual app model research |
 | Q22 | Actual app ACE/MOSS/Kandinsky files: exact pins, full audio/frame decode, tenant boundary, one job/charge; separate retained upstream artifacts |
-| Q23 onward | Reviewed real vendor protocol boundaries, private MCP, push and later follow-up packets |
+| Q23–Q28 | Real vendor protocol/MCP boundaries, durable push, content ZIP/copies/document exports, source rights/private imports, strict decoder confinement and supplier-ledger reconciliation |
+| Q29 | Isolated real-PostgreSQL pool/per-capability/token/GPU-planning quotas, synchronized cross-workspace races, idempotency/atomic denials, held-review/legacy accounting, weighted service and live-lease gating |
+| Q30 | Source-bound possible-discrepancy comparisons, tamper/downgrade rejection, bounded evidence-triggered follow-ups, source/date/unit noncomparability and cancellation provenance |
+| Q31 | Qualified parser authority/pins, strict schema primitive/cardinality types, malformed JSON/tool identities and tool-result data isolation; no engine or tool execution |
 
 Committed evidence resides beside each packet under `artifacts/verification/`;
 actual model measurements also live under `infra/gpu/evidence/`, worker evidence,
@@ -27,11 +30,29 @@ implemented, partial, missing and the user's superseded Review step, with exact
 paths and next actions. Current source/evidence commits supersede older foundation
 reports rather than altering their historical results.
 
-The current expanded web implementation passes its owned TypeScript build/unit
-and Chromium tests. Android passes build/JVM/lint checks; the earlier ADB-offline
+The current expanded web implementation passes its TypeScript build and222unit
+tests. Independent direct-create cases pass11each on Chromium, Firefox and WebKit.
+The final33-case run uses clean6f3b17a; earlier dirty-source runs remain recorded.
+WebKit uses official Ubuntu libraries extracted privately without system changes.
+Android passes build/JVM/lint checks; the earlier ADB-offline
 emulator gate is now resolved, with instrumented execution tracked separately.
 Portable Swift tests and syntax pass; iOS SDK compilation still needs Mac/Xcode.
 Client-owned and independent test counts describe different denominators.
+
+The final integrated make check at clean6f3b17a passed549Python tests with289
+explicit dependency/physical skips, plus the web build/222tests. Separate focused
+Q21/Q29/Q30/Q31 acceptance passed91cases/1explicit actual-research skip; the
+separate newly changed v2research case then passed through the actual API/model
+in10.51s. Its raw dirty flag records only the concurrent root check-evidence JSON,
+later committed697d2ec, and is not relabeled clean. Earlier real image/research
+checks, full Q0, client/native and model campaigns have their own exact source
+and overlap scopes. Do not add overlapping denominators or count skips as passes.
+
+Later read-only review reproduced a generic worker liveness failure:50blocked
+candidates in one saturated resource pool hid eligible work in another. ee92c10
+uses the full1000-admission bound; the allocated real-PostgreSQL owner suite
+passed6/6 after the reproduced failure. Final focused worker acceptance is
+recorded separately rather than rerunning unrelated model/browser campaigns.
 
 Run `make contracts`, affected owner tests and the relevant independent packets
 on a stable source SHA. D1 tests require explicit API/S3/Temporal URLs and DSN,

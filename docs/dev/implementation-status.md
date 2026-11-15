@@ -15,16 +15,16 @@ adapters). Later commits contain follow-up fixes and independent evidence.
 
 | Packet | Implemented and exercised locally | Separate qualification or remaining work |
 | --- | --- | --- |
-| F0 / UX | Versioned contracts and generated Swift/Kotlin/TS, one-Create composer, task/model/difficulty routing | Accessibility and device observations are platform-specific |
+| F0 / UX | Versioned contracts,234 schema-valid current roundtrips across Swift/Kotlin/TS, frozen previous-consumer vectors and prior-schema migration/financial compatibility, one-Create composer and task/model/difficulty routing | Portable Swift is not an Apple SDK build; accessibility/device observations are platform-specific |
 | P1 | PKCE/OIDC adapters, cookie/bearer sessions, refresh/revocation, scoped teams/invites/roles, spend/retention policy, step-up, linking, support grants, export/deletion | Configured identity provider, live recovery/MFA and production policy |
 | P2 | Checksummed resumable multipart with S3 recovery, quarantine, signed revocable links/manifests, lineage, reversible archive, timeline trim/fades/captions/master, MP4/WAV/MP3/HTML/Markdown/PDF exports, source-bound project copies and bounded content ZIP portability | Native editing/playback/device quality; original master bytes preserved in tested export |
 | P3 | Atomic integer ledger, lot reservations, subscription cycles/grace/expiry, refunds/reversals, official Stripe/Apple/Google verification boundaries, checkout idempotency | Approved SKUs/accounts/credentials, actual storefront sandbox and financial reports |
-| P4 | Temporal/outbox, fenced leases, per-pool/per-capability/context and estimated-GPU-work admission in the wallet transaction, resource-weighted claims across shared GPU queues, cancellation, one settlement, durable no-repeat inference intents | Conservative local policy and owner real-PG races pass; independent new-policy acceptance, multi-host and production-shaped load remain separate |
+| P4 | Temporal/outbox, fenced leases, per-pool/per-capability/context and estimated-GPU-work admission in the wallet transaction, resource-weighted shared-GPU claims, full bounded generic-worker scan, cancellation, one settlement, durable no-repeat inference intents | Independent Q29 capacity and owner PostgreSQL liveness regression pass; multi-host and production-shaped load remain separate |
 | P5 | Private controls, OTel/redacted metrics, alert rules, envelope-encrypted objects/logs, key lifecycle, held safety decisions, isolated codec broker, deletion/retention, restore/writer-failover/queue-drain exercises | Qualified moderation, managed KMS, encrypted database deployment, region/fleet/SLO/DR |
 | I1 / I2 | Private pinned Qwen3.5-9B vLLM and exact Qwen3.8-27B SGLang; actual4096/512 and8000/2000 text envelopes; 32K BF16 current research and separate private64K mechanics; actual embedding/reranker/Whisper cells | Two FP8 startup variants failed readiness; public64K remains disabled; representative latency/throughput, parser/locale/quality and production serving separate |
 | Images | Actual pinned FLUX.2-klein-4B; real 512/768/1024 PNGs and API/client delivery | Z-Image remains unavailable; reference editing, human quality, safety and load |
 | I3 | Actual Qwen stock speech, ACE-Step songs, MOSS effects and Kandinsky short SD audiovisual generation; strict decode/limits/pins and payload deletion | Extended duration, Bengali/human listening, native 720p/1080p, conditioned LTX/Wan qualification |
-| I4 | Live guarded Wikipedia capture, hybrid retrieval/reranking, bounded Qwen planning and exact-quote selection, independent verification, encrypted stage recovery and durable attempt budgets | General-web access, independent human support/coverage audit and full-report targets |
+| I4 | Guarded Wikipedia, hybrid retrieval/reranking, bounded Qwen planning/exact-quote selection, encrypted stage recovery, durable budgets, source-bound possible date/value disagreement flags and evidence-triggered follow-ups with truthful attempt provenance | Bounded comparisons do not establish semantic contradiction or independent corroboration; general-web profiles, human audit and full-report targets remain open |
 | I5 | Real vendor protocol implementations, strict MCP scope, durable ambiguity and immutable terminal/invoice evidence; mocked vendor transport tests | Credentials, terms, region/rates and explicitly bounded live qualification remain disabled |
 | I6 | Actual pretrained SmolLM2 LoRA/SFT, exact resume, independent recomputed evaluation, signed source-bound executable releases, warm canary/pause/rollback/retirement and actual pinned API jobs | General response quality, Qwen tuning, media listening/serving approval and production registry/operator deployment |
 | C1 / C2 / C3 | All clients implement Images, inline terms, uploads, projects/editor/export, verified store completion/restore, account/team/reporting, ZIP content exports and project copies; durable push registration and terminal/session integration; actual selected Android emulator/lifecycle tests | iOS SDK needs Mac/Xcode; real push/store/device/accessibility and browser matrices separate; push delivery defaults off |
@@ -47,9 +47,11 @@ case. The brief's 59-page description and 20,000/200,000-account, 80-/152-GPU ca
 remain distinct targets under ADR0002. Capacity replays are planning evidence,
 not measured production capacity or unit economics.
 
-Work continues through the remaining source and independent verification packets.
-`execution-queue.md` records the active owners and next integration steps. External
-qualification gates must not be used to disguise actionable missing implementation.
+`execution-queue.md` and the193-row independent audit record local execution and
+remaining acceptance boundaries. The full brief has not passed every qualification
+gate. Unsupported/unqualified profiles remain unavailable; local source/build
+evidence cannot replace external accounts, Apple SDK/devices, human reviews or
+representative fleet measurements.
 
 The strict MP4 editor regression is fixed by encoding video separately, joining
 exact-duration PCM audio and encoding AAC once at final export. Independent public
