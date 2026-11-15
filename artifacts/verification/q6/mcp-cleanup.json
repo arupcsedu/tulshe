@@ -1,0 +1,15 @@
+{
+  "scope": "MCP SDK1.21 real loopback protocol plus session shutdown; no live vendor",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/verification/q0/test_mcp_transport.py::test_actual_mcp_handshake_pinned_tools_and_idempotent_original_operation",
+    "-q",
+    "--log-cli-level=ERROR"
+  ],
+  "functional_case_exit_code": 0,
+  "closed_resource_error_logged": true,
+  "status": "Functional handshake/tool scenario passed; SDK shutdown resource errors remain a qualification gap",
+  "production_eligible": false
+}

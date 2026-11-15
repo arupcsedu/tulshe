@@ -1,0 +1,26 @@
+
+tests/verification/q0/test_mcp_transport.py::test_actual_mcp_handshake_pinned_tools_and_idempotent_original_operation 
+-------------------------------- live log call ---------------------------------
+ERROR    mcp.server.streamable_http:streamable_http.py:595 Error in standalone SSE writer
+Traceback (most recent call last):
+  File "/raid/arup/tulshe/.venv/lib/python3.12/site-packages/mcp/server/streamable_http.py", line 585, in standalone_sse_writer
+    async for event_message in standalone_stream_reader:
+  File "/raid/arup/tulshe/.venv/lib/python3.12/site-packages/anyio/abc/_streams.py", line 37, in __anext__
+    return await self.receive()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/raid/arup/tulshe/.venv/lib/python3.12/site-packages/anyio/streams/memory.py", line 141, in receive
+    raise ClosedResourceError from None
+anyio.ClosedResourceError
+ERROR    mcp.server.streamable_http:streamable_http.py:895 Error in message router
+Traceback (most recent call last):
+  File "/raid/arup/tulshe/.venv/lib/python3.12/site-packages/mcp/server/streamable_http.py", line 847, in message_router
+    async for session_message in write_stream_reader:
+  File "/raid/arup/tulshe/.venv/lib/python3.12/site-packages/anyio/abc/_streams.py", line 37, in __anext__
+    return await self.receive()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/raid/arup/tulshe/.venv/lib/python3.12/site-packages/anyio/streams/memory.py", line 141, in receive
+    raise ClosedResourceError from None
+anyio.ClosedResourceError
+PASSED                                                                   [100%]
+
+============================== 1 passed in 0.76s ===============================

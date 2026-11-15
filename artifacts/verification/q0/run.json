@@ -1,8 +1,8 @@
 {
   "packet": "Q0",
-  "timestamp_utc": "2026-11-15T01:47:06.450334+00:00",
-  "candidate_sha": "aee8dad26dd0a10c8670289bb208eb40ece960b8",
-  "dirty_source": true,
+  "timestamp_utc": "2026-11-15T02:34:40.274180+00:00",
+  "candidate_sha": "03f8023dfca9225ab3e1297ea75b957b615de43a",
+  "dirty_source": false,
   "runtime": "3.12.3",
   "command": [
     "/raid/arup/tulshe/.venv/bin/python",
@@ -13,7 +13,17 @@
     "--junitxml=/raid/arup/tulshe/artifacts/verification/q0/junit.xml"
   ],
   "exit_code": 0,
-  "api_url": null,
+  "api_url": "http://127.0.0.1:8000",
+  "temporal_address": "127.0.0.1:7233",
+  "s3_api_url": "http://127.0.0.1:8001",
+  "dependencies": {
+    "pytest": "8.4.2",
+    "fastapi": "0.121.0",
+    "psycopg": "3.2.12",
+    "httpx": "0.28.1",
+    "temporalio": "1.20.0",
+    "jsonschema": "4.25.1"
+  },
   "profile": "CPU-dev deterministic with PostgreSQL-backed API when configured",
   "real_gpu": "NOT RUN",
   "native_device": "NOT RUN",

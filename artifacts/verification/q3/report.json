@@ -1,0 +1,30 @@
+{
+  "candidate_sha": "03f8023dfca9225ab3e1297ea75b957b615de43a",
+  "timestamp_utc": "2026-11-15T02:35:17.230Z",
+  "browser": "Chromium",
+  "base_url": "http://127.0.0.1:5173",
+  "results": [
+    {
+      "name": "expired-session-masks-private-draft",
+      "status": "PASS",
+      "profile": "Chromium + actual PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "name": "typed-duration-and-quote-bound-input",
+      "status": "PASS",
+      "profile": "Chromium + actual PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "name": "explicit-provider-consent-binds-the-paid-quote",
+      "status": "PASS",
+      "profile": "Chromium + actual PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "name": "real-research-citation-and-keyboard-focus",
+      "status": "PASS",
+      "profile": "Chromium + actual PostgreSQL-backed CPU-dev API"
+    }
+  ],
+  "native_device": "NOT RUN",
+  "real_model_quality": "NOT QUALIFIED"
+}

@@ -1,0 +1,34 @@
+{
+  "source": "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+  "source_sha256": "4ce9cf88f59c91e5d129c1a006f962878d50bbb2133b693c827e50cc1dc6384a",
+  "review_scope": "Independent consistency review of actual owner-executed GPU smoke artifacts; reviewer did not rerun GPU inference",
+  "result": "PASS for evidence consistency; NOT SLO qualified",
+  "samples": 5,
+  "successes": 5,
+  "hardware": "1 NVIDIA A100-SXM4-80GB, driver580.178.04",
+  "engine_runtime_from_log": "vLLM0.19.1.dev6+g6d4a8e6d2",
+  "precision": "bfloat16",
+  "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+  "image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+  "peak_vram_mib": 55389,
+  "ttft_p50_seconds": 0.09251125063747168,
+  "ttft_p95_seconds": 4.99159650830552,
+  "completion_seconds": [
+    5.5110955741256475,
+    0.15052321972325444,
+    0.5318649378605187,
+    0.9689046931453049,
+    0.6374424970708787
+  ],
+  "inference_allocated_gpu_seconds_per_success": 1.559966184385121,
+  "server_startup_seconds": 197.0721037182957,
+  "limitations": [
+    "Five short prompts,22\u201326 input tokens and at most32 output tokens, concurrency1",
+    "Cold first request included; no warmup requests",
+    "P95 observed4.99s exceeds proposed2.5s target even on this tiny corpus",
+    "4k/512 and8k/2k profiles, load, parser quality, tenant cache isolation and long contexts remain unqualified",
+    "GPU seconds measure one-device allocated inference wall time; startup excluded from that per-result number",
+    "No SGLang parity, media quality, locale, live provider or production eligibility inferred"
+  ]
+}

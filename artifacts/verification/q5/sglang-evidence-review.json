@@ -1,0 +1,41 @@
+{
+  "source": "infra/gpu/evidence/sglang-qwen35-9b/result.json",
+  "source_sha256": "d2602b1b566a5ede6c2ef10fc28a4cf1a33168cd46edac5ac46d00628bea16a4",
+  "review_scope": "Independent consistency and pairing review of owner-executed actual GPU smoke; reviewer did not rerun inference",
+  "result": "PASS for evidence consistency; NOT SLO/quality qualified",
+  "samples": 5,
+  "successes": 5,
+  "hardware": "1 NVIDIA A100-SXM4-80GB, driver580.178.04",
+  "engine_runtime_from_versions": "SGLang0.5.9, torch2.9.1+cu130, transformers4.57.1",
+  "peak_vram_mib": 58114,
+  "ttft_p50_seconds": 0.15435039484873414,
+  "ttft_p95_seconds": 0.6971496311016381,
+  "completion_seconds": [
+    0.9443480391055346,
+    0.18638963904231787,
+    0.34031740901991725,
+    0.5212556952610612,
+    0.2753141359426081
+  ],
+  "inference_allocated_gpu_seconds_per_success": 0.4535249836742878,
+  "server_startup_seconds": 50.79370013112202,
+  "paired_fields_matched": [
+    "model_id",
+    "checkpoint_digest",
+    "upstream_revision",
+    "tokenizer_digest",
+    "template_digest",
+    "precision",
+    "output_token_cap",
+    "concurrency",
+    "cache_mode",
+    "warmup_requests"
+  ],
+  "limitations": [
+    "Five short prompts at concurrency1 do not qualify4k/512 or8k/2k profiles",
+    "Same checkpoint/BF16/tokenizer/template; SGLang CUDA graphs vs vLLM eager mode and differing engine/dependency builds limit fairness",
+    "Generated output lengths differ; no quality-equivalent cost ranking established",
+    "This9B pairing does not qualify the planned27B research model or32K/64K profiles",
+    "No cache isolation, failure-load, sustained MCP transport, provider, native-device or production eligibility inferred"
+  ]
+}
