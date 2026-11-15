@@ -2,7 +2,7 @@
 
 The composer has one Create action, five task types, automatic or explicit model selection, and task difficulty. It displays the server's maximum charge inline. Changed quote terms stop admission for another deliberate Create attempt; uncertain requests retain their original quote and idempotency key.
 
-Projects contain resumable source uploads, immutable source previews, a versioned timeline, captions, source-preserving copies and priced media or report exports. Downloads request fresh permission, enforce the accepted size/MIME/SHA256 and stop across account/workspace changes. Signed file receipts can be verified and downloaded separately. A receipt does not assess model quality.
+Projects contain resumable source uploads, metadata-only upload/scanning/rejection status, immutable source previews, a versioned timeline, captions, source-preserving copies and priced media or report exports. Pending sources cannot be previewed or added to a timeline. Safety case links live in upload/result status. Downloads request fresh permission, enforce the accepted size/MIME/SHA256 and stop across account/workspace changes. Signed file receipts can be verified and downloaded separately. A receipt does not assess model quality.
 
 Account includes identity linking, recent verification, sessions, workspace invitations and policy, canonical purchases, temporary support grants, export and deletion. Account/project deletion erases the corresponding local draft and retry metadata; late callbacks cannot recreate erased content. Logout preserves workspace drafts. Reading preferences are local to the browser.
 
@@ -31,6 +31,8 @@ Physical or credential fixture tests require explicit opt-in and resource coordi
 | `TULSHE_WEB_MUSIC_TRAINING=1` | One fixed CC0 two-step GPU4 mechanics action; no promotion or quality approval. |
 | `TULSHE_WEB_NATIVE_PROFILES=...` | Explicit comma-separated canonical profile names from `backend-native.spec.ts`; each selected case creates one actual job. |
 | `TULSHE_WEB_CONDITIONED=1` | One scheduled CC0 reference-conditioned GPU4 job. |
+| `TULSHE_WEB_NATIVE_AUDIO=1` | One scheduled native audio-conditioned GPU1 job using an original PCM master excerpt. |
+| `TULSHE_WEB_NATIVE_WAN=1` | One scheduled GPU1 animation of original synthetic mannequin artwork with its scoped CC0 rights record; no real-person consent qualification. |
 | `TULSHE_WEB_REUSE_CONDITIONED=1` | Play an existing accepted result without generation. |
 | `TULSHE_WEB_DELETE_CONDITIONED=1` | Revoke its source and verify derivative denial, after reuse checks finish. |
 | `TULSHE_WEB_CACHE=1` | Exactly two prompts in a registered dedicated cell, measured reuse, then source-triggered retirement and purge. |
