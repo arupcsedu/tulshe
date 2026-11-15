@@ -1,0 +1,1 @@
+{"profile":"gpu-staging-image-smoke","state":"failed_before_model_load","reason":"Runtime used the host UID without a passwd entry; Torch cache initialization called getpass.getuser and failed. Fixed with explicit container identity/cache configuration.","admitted":0,"successful":0,"quality_qualified":false,"production_eligible":false}

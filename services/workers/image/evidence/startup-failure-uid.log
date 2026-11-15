@@ -1,0 +1,39 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/services/workers/image/server.py", line 89, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/services/workers/image/server.py", line 87, in main
+    token=Path(os.environ['TULSHE_IMAGE_TOKEN_FILE']).read_text().strip();generator=NativeImageGenerator(args.model_path,capability_id=args.capability_id,runtime_image_digest=os.environ['TULSHE_IMAGE_RUNTIME_DIGEST'])
+                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/services/workers/image/adapter.py", line 24, in __init__
+    import torch,diffusers
+  File "/usr/local/lib/python3.12/dist-packages/diffusers/__init__.py", line 5, in <module>
+    from .utils import (
+  File "/usr/local/lib/python3.12/dist-packages/diffusers/utils/__init__.py", line 132, in <module>
+    from .peft_utils import (
+  File "/usr/local/lib/python3.12/dist-packages/diffusers/utils/peft_utils.py", line 26, in <module>
+    from .torch_utils import empty_device_cache
+  File "/usr/local/lib/python3.12/dist-packages/diffusers/utils/torch_utils.py", line 84, in <module>
+    from torch._dynamo import allow_in_graph as maybe_allow_in_graph
+  File "/usr/local/lib/python3.12/dist-packages/torch/_dynamo/__init__.py", line 13, in <module>
+    from . import (
+  File "/usr/local/lib/python3.12/dist-packages/torch/_dynamo/aot_compile.py", line 16, in <module>
+    from torch._dynamo.package import SystemInfo
+  File "/usr/local/lib/python3.12/dist-packages/torch/_dynamo/package.py", line 1157, in <module>
+    DynamoCache = DiskDynamoCache(os.path.join(cache_dir(), "dynamo"))
+                                               ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/_dynamo/package.py", line 1154, in cache_dir
+    return cache_dir()
+           ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/_inductor/runtime/cache_dir_utils.py", line 17, in cache_dir
+    os.environ["TORCHINDUCTOR_CACHE_DIR"] = cache_dir = default_cache_dir()
+                                                        ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/_inductor/runtime/cache_dir_utils.py", line 23, in default_cache_dir
+    sanitized_username = re.sub(r'[\\/:*?"<>|]', "_", getpass.getuser())
+                                                      ^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/getpass.py", line 169, in getuser
+    return pwd.getpwuid(os.getuid())[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'getpwuid(): uid not found: 1006'
