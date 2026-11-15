@@ -119,10 +119,18 @@ brings the total to900released, while the original675history stays distinct.
 `wan-full-budget-failure.json` retains the44.9-minute browser failure.
 `wan-full-budget-failure.json` and `wan-active-progress-output-decode.json`
 retain that failed00154job and its successful same-job reconnect evidence.
-The later `wan-current-admission.json` is a separate fresh fixed-mux job
-`job_cf71b290…`, currently in flight. Its own `wan-active-progress.json` appears
-only after that job reports actual passes and completes its reconnect check. No successful output is claimed. See `wan-timeout.json` and
-`wan-gpu-t5-timeout.json`; no successful Wan output is claimed.
+The later fixed-mux job `job_cf71b290…` passed its full45.2-minute browser
+execution: the original40-step/80-frame profile produced1024×704 H264+AAC,
+5.000seconds and0ms A/V drift. Full playback, the downloaded SHA256, original
+source hashes and purpose-bound artwork-rights lineage all passed. Exactly one
+outbox attempt, one durable inference intent and one settlement journal were
+observed;225credits were charged and0remain held. `native-wan-real.json`,
+`wan-canonical-accounting.json`, `wan-current-admission.json` and its own
+`wan-active-progress.json` bind this successful job separately. The five accepted
+admissions therefore contain four distinct failures and one usable output.
+The original synthetic mannequin/tone remains an engineering mechanics test,
+not actual-person consent, lip-sync/fidelity, human quality or production approval.
+The earlier `wan-timeout.json` and `wan-gpu-t5-timeout.json` remain failures.
 
 Safety review/appeal/publication, reporting and quarantined upload acceptance
 pass three cases in each browser (nine additional cases, 66 combined with the

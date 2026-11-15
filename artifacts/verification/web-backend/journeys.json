@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "collected_at_source_sha": "6e0a7201b7a8c658ec09faaa6208a3738b9302bd",
+  "collected_at_source_sha": "4841e70cfeca15bb6bb9e64fe7d9c593863f76df",
   "scope": "Actual local web/public API acceptance. Case-level proof does not claim every route permutation, human quality, production readiness or a deployed fleet SLO.",
   "raw_evidence_policy": "Private Playwright traces and identity recovery URLs are Git-ignored and mode0700/0600. Only titles, counts, durations and hashes are published.",
   "reports": {
@@ -2226,6 +2226,27 @@
           "engine": "webkit",
           "status": "passed",
           "duration_ms": 3440
+        }
+      ]
+    },
+    "native-wan-full-budget": {
+      "private_report_sha256": "67c90c5653a2a2f579149aa6a19ff5278c8879510098cd65820fad02ebaf3ce9",
+      "started_at": "2026-11-15T19:48:11.650Z",
+      "duration_ms": 2711564.8069999996,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "one scheduled original synthetic subject animation binds scoped rights and publishes exact source lineage",
+          "test_source": "backend-wan-conditioned.spec.ts:14",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2710627
         }
       ]
     },

@@ -1,0 +1,190 @@
+{
+  "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+  "user_id": "web_user_b6c3f4c4352541689cb6119595fbcad2",
+  "workspace_id": "web_workspace_b6c3f4c4352541689cb6119595fbcad2",
+  "project_id": "project_3ab8a2d4a67841c1a153d8d0775374ff",
+  "asset_id": "asset_f213156a35e34566883f8dd375a1993a",
+  "master_asset_id": "asset_eb8c3b4c321445e89e221b2a8c058f39",
+  "reference_asset_id": "asset_22c7ef68cd1d48eda87265fd4f4cab91",
+  "rights_record": "apps/web/tests/fixtures/synthetic-mannequin.json",
+  "manifest": {
+    "seed": 42,
+    "codec": "h264+aac",
+    "width": 1024,
+    "engine": "native-conditioned-video",
+    "height": 704,
+    "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+    "sha256": "5a045c0b050d867ee2ccb53584f434eea745dbe7739347008f7a10ed42f2923d",
+    "license": "Apache-2.0",
+    "asset_id": "asset_f213156a35e34566883f8dd375a1993a",
+    "model_id": "Wan-AI/Wan2.2-S2V-14B",
+    "mime_type": "video/mp4",
+    "qualified": false,
+    "synthetic": false,
+    "created_at": "2026-11-15T20:33:15.391008+00:00",
+    "expires_at": "2027-05-14T19:48:14.300175+00:00",
+    "frame_rate": 16,
+    "project_id": "project_3ab8a2d4a67841c1a153d8d0775374ff",
+    "release_id": "wan22-s2v-dab4e9c5-native-v1",
+    "size_bytes": 1684201,
+    "av_drift_ms": 0,
+    "duration_ms": 5000,
+    "frame_count": 80,
+    "workspace_id": "web_workspace_b6c3f4c4352541689cb6119595fbcad2",
+    "audio_present": true,
+    "capability_id": "video-wan22-performer",
+    "source_assets": [
+      {
+        "sha256": "422981fef257ebbc12807ef93ef0e3bebec0a4fc6218a2a718cd7e74c7265e1c",
+        "asset_id": "asset_eb8c3b4c321445e89e221b2a8c058f39"
+      },
+      {
+        "sha256": "ca580753bf791dc29d8188cb0350927ad72f2bca83d37ece1cf15826415b525d",
+        "asset_id": "asset_22c7ef68cd1d48eda87265fd4f4cab91"
+      }
+    ],
+    "decode_sandbox": {
+      "policy": "decode-cell-v1",
+      "network": "none",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "full_decode": true,
+      "wall_seconds": 0.8270599730312824
+    },
+    "schema_version": "1.0.0",
+    "master_asset_id": "asset_eb8c3b4c321445e89e221b2a8c058f39",
+    "source_revision": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+    "master_offset_ms": 1000,
+    "resource_pool_id": "gpu-image",
+    "validation_state": "quarantined",
+    "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
+    "upstream_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b",
+    "completion_seconds": 2651.3678453387693,
+    "reference_asset_id": "asset_22c7ef68cd1d48eda87265fd4f4cab91",
+    "checkpoint_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b",
+    "conditioning_target": "wan22-performer",
+    "environment_profile": "gpu-staging",
+    "native_audio_policy": "Native Wan consumes the accepted five-second excerpt as wav2vec conditioning; original excerpt is then muxed for output assembly. AAC is not byte-identical master audio.",
+    "num_inference_steps": 40,
+    "master_source_sha256": "422981fef257ebbc12807ef93ef0e3bebec0a4fc6218a2a718cd7e74c7265e1c",
+    "runtime_image_digest": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+    "master_audio_preserved": false,
+    "master_source_unchanged": true,
+    "reference_source_sha256": "ca580753bf791dc29d8188cb0350927ad72f2bca83d37ece1cf15826415b525d",
+    "performer_consent_digest": "85e606711bbbb445fc271f94ff9045ead9ac222fe7aa1bc973a6fcfae72168cf",
+    "audio_preservation_policy": "The unchanged accepted master is retained for P2. Native audio conditioning does not imply bit-identical compressed output audio.",
+    "model_conditions_on_audio": true,
+    "reference_geometry_policy": "Exact1024x704 original reference; no hidden resize/crop.",
+    "conditioning_adapter_digest": "1c4b785ce545fa8d502ac44e286a27a4595306a19c246e08f66322b226c500d6"
+  },
+  "wallet": {
+    "workspace_id": "web_workspace_b6c3f4c4352541689cb6119595fbcad2",
+    "plan": "team",
+    "price_version": "price_2026_11_v3",
+    "available_credits": 775,
+    "held_credits": 0,
+    "allowance_credits": 775,
+    "paid_credits": 0,
+    "lots": [
+      {
+        "id": "web_user_b6c3f4c4352541689cb6119595fbcad2_lot",
+        "workspace_id": "web_workspace_b6c3f4c4352541689cb6119595fbcad2",
+        "source": "allowance",
+        "available": 775,
+        "held": 0,
+        "expires_at": "2026-12-15T19:48:12.401878+00:00",
+        "origin": "web_user_b6c3f4c4352541689cb6119595fbcad2_grant",
+        "created_at": "2026-11-15T19:48:12.401878+00:00",
+        "frozen": false,
+        "available_credits": 775,
+        "held_credits": 0
+      }
+    ],
+    "transactions": [
+      {
+        "id": "journal_790faa4f69794dc090c8b881168ecfec",
+        "workspace_id": "web_workspace_b6c3f4c4352541689cb6119595fbcad2",
+        "operation_id": "settle:job_cf71b290becf4fa9b08e1ce67a959438",
+        "kind": "settle",
+        "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+        "metadata": {},
+        "created_at": "2026-11-15T20:33:15.430908+00:00",
+        "postings": [
+          {
+            "lot_id": "web_user_b6c3f4c4352541689cb6119595fbcad2_lot",
+            "account": "held",
+            "credits": -225
+          },
+          {
+            "lot_id": "web_user_b6c3f4c4352541689cb6119595fbcad2_lot",
+            "account": "spent",
+            "credits": 225
+          }
+        ],
+        "credits": 0,
+        "reference": "settle:job_cf71b290becf4fa9b08e1ce67a959438"
+      },
+      {
+        "id": "journal_4e650ea760624be49fec0406cf61fc55",
+        "workspace_id": "web_workspace_b6c3f4c4352541689cb6119595fbcad2",
+        "operation_id": "reserve:job_cf71b290becf4fa9b08e1ce67a959438",
+        "kind": "reserve",
+        "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+        "metadata": {},
+        "created_at": "2026-11-15T19:48:16.670895+00:00",
+        "postings": [
+          {
+            "lot_id": "web_user_b6c3f4c4352541689cb6119595fbcad2_lot",
+            "account": "available",
+            "credits": -225
+          },
+          {
+            "lot_id": "web_user_b6c3f4c4352541689cb6119595fbcad2_lot",
+            "account": "held",
+            "credits": 225
+          }
+        ],
+        "credits": -225,
+        "reference": "reserve:job_cf71b290becf4fa9b08e1ce67a959438"
+      },
+      {
+        "id": "web_user_b6c3f4c4352541689cb6119595fbcad2_journal",
+        "workspace_id": "web_workspace_b6c3f4c4352541689cb6119595fbcad2",
+        "operation_id": "web_user_b6c3f4c4352541689cb6119595fbcad2_grant",
+        "kind": "grant",
+        "job_id": null,
+        "metadata": {},
+        "created_at": "2026-11-15T19:48:12.401878+00:00",
+        "postings": [
+          {
+            "lot_id": "web_user_b6c3f4c4352541689cb6119595fbcad2_lot",
+            "account": "available",
+            "credits": 1000
+          },
+          {
+            "lot_id": "web_user_b6c3f4c4352541689cb6119595fbcad2_lot",
+            "account": "issuance",
+            "credits": -1000
+          }
+        ],
+        "credits": 1000,
+        "reference": "web_user_b6c3f4c4352541689cb6119595fbcad2_grant"
+      }
+    ]
+  },
+  "declared_budget_seconds": 3000,
+  "progress_before_reload": {
+    "phase": "denoising",
+    "total_units": 80,
+    "completed_units": 1
+  },
+  "progress_after_reconnect": {
+    "phase": "denoising",
+    "total_units": 80,
+    "completed_units": 1
+  },
+  "one_submit": true,
+  "full_playback": true,
+  "download_sha256_verified": true,
+  "source_original_unchanged": true,
+  "qualification": "One original synthetic mannequin/tone integration and scoped artwork-rights record. No actual-person consent verification, lip-sync, human quality, fidelity or bit-identical compressed audio qualification."
+}

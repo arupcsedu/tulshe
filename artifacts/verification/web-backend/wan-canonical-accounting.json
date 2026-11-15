@@ -1,0 +1,37 @@
+{
+  "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+  "state": "completed",
+  "charged_credits": 225,
+  "released_credits": 0,
+  "outbox": {
+    "attempts": 1,
+    "done": true,
+    "workflow_id": "tulshe-job_cf71b290becf4fa9b08e1ce67a959438"
+  },
+  "durable_inference_intents": 1,
+  "settlement_journals": 1,
+  "last_actual_progress": {
+    "phase": "encoding",
+    "total_units": 80,
+    "completed_units": 80
+  },
+  "conditioning_pins": {
+    "runtime_image_digest": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+    "conditioning_adapter_digest": "1c4b785ce545fa8d502ac44e286a27a4595306a19c246e08f66322b226c500d6",
+    "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
+    "checkpoint_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b",
+    "resource_pool_id": "gpu-image"
+  },
+  "manifest_matches_accepted_model_pins": true,
+  "published_media": {
+    "asset_id": "asset_f213156a35e34566883f8dd375a1993a",
+    "sha256": "5a045c0b050d867ee2ccb53584f434eea745dbe7739347008f7a10ed42f2923d",
+    "mime_type": "video/mp4",
+    "size_bytes": 1684201,
+    "width": 1024,
+    "height": 704,
+    "duration_ms": 5000,
+    "frame_count": 80,
+    "av_drift_ms": 0
+  }
+}
