@@ -9,15 +9,23 @@ import {fileURLToPath} from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const require=createRequire(path.join(root,'apps/web/package.json'));
-const {chromium,expect}=require('@playwright/test');
+const playwright=require('@playwright/test');
+const {expect}=playwright;
+const engine=process.env.TULSHE_BROWSER??'chromium';
+assert.ok(['chromium','firefox','webkit'].includes(engine),'TULSHE_BROWSER must name an installed Playwright engine');
 const AxeBuilder=require('@axe-core/playwright').default;
 const base=process.env.TULSHE_WEB_URL??'http://127.0.0.1:5173';
 const filter=process.env.TULSHE_Q9_FILTER??'';
-const out=path.join(root,'artifacts/verification/q9');
+const out=path.join(root,'artifacts/verification/q9',engine);
 mkdirSync(out,{recursive:true});
 const sha=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
 const dirty=!!execFileSync('git',['status','--porcelain','--','.',':!artifacts/verification'],{cwd:root,encoding:'utf8'}).trim();
-const browser=await chromium.launch({headless:true});
+let browser;
+try{browser=await playwright[engine].launch({headless:true});}
+catch(error){
+ const report={packet:'Q9 browser launch',candidate_sha:sha,dirty_source:dirty,browser:engine,status:'BLOCKED',error:String(error).slice(0,16000)};
+ writeFileSync(path.join(out,'launch.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));process.exit(2);
+}
 const results=[];
 const prompt=page=>page.getByLabel('Prompt',{exact:true});
 const details=page=>page.getByRole('region',{name:'Creation details',exact:true});
@@ -224,7 +232,7 @@ try{
  });
 }finally{await browser.close();}
 
-const report={packet:'Q9 browser',candidate_sha:sha,dirty_source:dirty,suite_filter:filter||null,timestamp_utc:new Date().toISOString(),browser:'Chromium',base_url:base,profile:'Server-owned Auto metadata; explicit PostgreSQL-backed CPU fixtures for submission/recovery; injected transport/error responses',results,live_model_quality:'NOT QUALIFIED',native_device:'NOT RUN'};
+const report={packet:'Q9 browser',candidate_sha:sha,dirty_source:dirty,suite_filter:filter||null,timestamp_utc:new Date().toISOString(),browser:engine,base_url:base,profile:'Server-owned Auto metadata; explicit PostgreSQL-backed CPU fixtures for submission/recovery; injected transport/error responses',results,live_model_quality:'NOT QUALIFIED',native_device:'NOT RUN'};
 writeFileSync(path.join(out,filter?`browser-${filter.replace(/[^a-z0-9-]/gi,'')}.json`:'browser.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report,null,2));
 process.exitCode=results.some(result=>result.status==='FAIL')?1:0;
