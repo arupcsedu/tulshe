@@ -130,44 +130,12 @@ def reserve_upload(conn,workspace,body,base_url):
     return {"asset":public_asset(row),"upload_url":url,"method":"PUT","headers":{"Content-Type":row["mime_type"]},"expires_at":(now()+timedelta(minutes=15)).isoformat()}
 
 def probe(path):
-    args=[binary("ffprobe"),"-v","error","-protocol_whitelist","file,pipe","-show_format","-show_streams","-of","json",str(path)]
-    result=subprocess.run(args,capture_output=True,timeout=15,check=True)
-    meta=json.loads(result.stdout)
-    duration=float(meta.get("format",{}).get("duration",0))
-    if duration<=0 or duration>180: raise ValueError("Invalid media duration")
-    if len(meta["streams"])>4: raise ValueError("Too many media tracks")
-    for stream in meta["streams"]:
-        if stream.get("width",0)>4096 or stream.get("height",0)>4096 or stream.get("channels",0)>8 or int(stream.get("sample_rate",0))>96000: raise ValueError("Decoded media exceeds resource bounds")
-    subprocess.run([binary("ffmpeg"),"-v","error","-nostdin","-threads","2","-protocol_whitelist","file,pipe","-i",str(path),"-t","180","-f","null","-"],capture_output=True,check=True,timeout=30)
-    return meta
+    from services.asset_processing.client import probe as isolated_probe
+    return isolated_probe(path)
 
 def validate_content(row,path):
-    if not path.exists() or path.stat().st_size!=row["size_bytes"]: raise ValueError("Uploaded size does not match the reservation")
-    if hashlib.sha256(path.read_bytes()).hexdigest()!=row["checksum"]: raise ValueError("Uploaded checksum does not match the reservation")
-    with path.open("rb") as f: head=f.read(32)
-    mime=row["mime_type"]
-    if mime=="text/plain":
-        text=path.read_text("utf-8")
-        if "\x00" in text or text.lstrip().lower().startswith(("<!doctype html","<html","<script","<svg")): raise ValueError("The file is not accepted plain text")
-        return {"characters":len(text)}
-    if mime in {"image/png","image/jpeg"}:
-        if mime=="image/png" and not head.startswith(b"\x89PNG\r\n\x1a\n"): raise ValueError("PNG signature mismatch")
-        if mime=="image/jpeg" and not head.startswith(b"\xff\xd8\xff"): raise ValueError("JPEG signature mismatch")
-        from PIL import Image
-        Image.MAX_IMAGE_PIXELS=16_000_000
-        with Image.open(path) as image:
-            if image.width>4096 or image.height>4096 or image.width*image.height>16_000_000: raise ValueError("Image dimensions exceed the decoded bounds")
-            image.verify()
-        return {"width":image.width,"height":image.height}
-    if mime=="audio/wav" and not(head.startswith(b"RIFF") and head[8:12]==b"WAVE"): raise ValueError("WAV signature mismatch")
-    if mime=="video/mp4" and head[4:8]!=b"ftyp": raise ValueError("MP4 signature mismatch")
-    meta=probe(path)
-    formats=set(meta.get("format",{}).get("format_name","").split(","))
-    if mime=="audio/mpeg" and "mp3" not in formats: raise ValueError("MP3 format mismatch")
-    if mime=="audio/wav" and "wav" not in formats: raise ValueError("WAV format mismatch")
-    if mime.startswith("audio/") and any(s["codec_type"]=="video" for s in meta["streams"]): raise ValueError("Unexpected video track")
-    if mime=="video/mp4" and not any(s["codec_type"]=="video" for s in meta["streams"]): raise ValueError("Missing video track")
-    return {"probe":meta}
+    from services.asset_processing.client import validate_content as isolated_validate
+    return isolated_validate(row,path)
 
 def download(conn,workspace,ident,base_url,*,user=None):
     row=get_asset(conn,workspace,ident)

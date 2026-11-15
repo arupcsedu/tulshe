@@ -12,16 +12,8 @@ from services.api.db import transaction
 from .codec import describe
 
 def run(args,cancelled,deadline=180):
-    process=subprocess.Popen([assets.binary('ffmpeg'),'-v','error','-nostdin','-y',*args],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
-    started=time.monotonic()
-    while process.poll() is None:
-        if cancelled() or time.monotonic()-started>deadline:
-            process.kill();process.communicate()
-            if cancelled():raise InterruptedError('Export cancelled')
-            raise ValueError('Export exceeded its bounded encoding deadline')
-        time.sleep(.05)
-    _,error=process.communicate()
-    if process.returncode:raise ValueError('Export codec rejected the composition')
+    from services.asset_processing.client import run_ffmpeg
+    return run_ffmpeg(args,cancelled=cancelled,timeout=deadline)
 
 def materialize(workspace,project_id,ident,stack):
     from services.api.editing import source

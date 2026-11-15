@@ -1,0 +1,28 @@
+[Unit]
+Description=Tulshe private isolated decoding broker
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=tulshe-decoder
+Group=tulshe-decoder
+SupplementaryGroups=docker
+WorkingDirectory=/opt/tulshe
+Environment=TULSHE_DECODE_BROKER_TOKEN_FILE=/run/tulshe-decode/token
+Environment=TULSHE_DECODE_RUNTIME_FILE=/opt/tulshe/.data/decode-runtime.json
+ExecStart=/opt/tulshe/.venv/bin/python -m services.asset_processing.broker --socket /run/tulshe-decode/broker.sock
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/run/tulshe-decode /dev/shm
+MemoryMax=2G
+TasksMax=96
+CPUQuota=200%
+Restart=on-failure
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

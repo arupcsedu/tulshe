@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "date": "2026-11-15",
+  "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+  "policy": "decode-cell-v1",
+  "public_tools": {
+    "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+    "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d",
+    "DejaVuSans.ttf": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+    "pillow-12.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "b87843e225e74576437fd5b6a4c2205d422754f84a06942cfaf1dc32243e45a8"
+  },
+  "qualification": "local-isolation-and-functionality-only",
+  "commands": [
+    {
+      "command": ".venv/bin/python -W error::ResourceWarning -m unittest services.asset_processing.test_sandbox services.asset_processing.test_broker -v",
+      "outcome": "pass",
+      "tests": 12,
+      "seconds": 16.625
+    },
+    {
+      "command": "pytest.main([services/workers/media/test_editor.py,-q,-p,no:cacheprovider]) with disposable PostgreSQL schema and DROP finally",
+      "outcome": "pass",
+      "tests": 4,
+      "seconds": 7.63
+    }
+  ],
+  "actual_checks": [
+    "all-five-media-MIMEs-full-decode",
+    "memory-disk-inode-rejection-and-recovery",
+    "cancel-deadline-no-orphan-container",
+    "readonly-input-root-seccomp2-no-new-privileges-no-capabilities-cgroups",
+    "no-app-env-no-network-no-gpu",
+    "caption-render-concat-unchanged-PCM",
+    "private-UDS-authenticated-probe-scan-typed-transcode",
+    "raw-argv-host-path-invalid-method-rejection",
+    "nondev-host-fallback-rejection"
+  ],
+  "external_gates": [
+    "codec-vulnerability-review-and-updates",
+    "deployment-broker-identity-secrets-and-socket-mounts",
+    "production-load-kernel-runtime-qualification"
+  ]
+}
