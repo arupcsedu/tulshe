@@ -89,9 +89,13 @@ def generate_conditioned(prompt,parameters,output_path,*,target,job_id,workspace
   metadata['upstream_revision']=TARGETS[target]['revision']
   return metadata
 
-def purge_conditioned(request_id,workspace_id,*,target):
+def purge_conditioned(request_id,workspace_id,*,target,_transport=None):
  if any(not isinstance(value,str) or not ID.fullmatch(value) for value in [request_id,workspace_id]):raise MediaError('INVALID_INPUT','Scoped private purge identities required')
  config,secret=configuration(target)
- with httpx.Client(timeout=3,follow_redirects=False,trust_env=False) as client:response=client.delete(config['base_url']+'/v1/conditioned/'+request_id,headers={'Authorization':'Bearer '+secret,'X-Workspace-ID':workspace_id})
+ with httpx.Client(timeout=3,follow_redirects=False,trust_env=False,transport=_transport) as client:response=client.delete(config['base_url']+'/v1/conditioned/'+request_id,headers={'Authorization':'Bearer '+secret,'X-Workspace-ID':workspace_id})
  if response.status_code!=200:raise MediaError('PURGE_FAILED','Private conditioned deletion must be retried without inference')
- return response.json().get('deleted') is True
+ value=response.json()
+ # A purge intent can cancel an active native attempt before its context has
+ # released staged input files. Keep the durable outbox pending until the
+ # private worker confirms the attempt has actually left that boundary.
+ return value.get('deleted') is True and value.get('pending') is False

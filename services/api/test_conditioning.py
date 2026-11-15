@@ -89,3 +89,30 @@ def test_project_asset_unready_listing_is_scoped_metadata_only(conditioned):
     assert rows['imageA']['safety_case_id']=='case-fixture'
     assert all(not ({'object_key','url','token','encryption'}&row.keys()) for row in rows.values())
     assert env['client'].get(url+'?include_unready=true',headers=env['headers']('other','workspaceB')).status_code==404
+
+def test_private_purge_stays_durable_until_native_attempt_finishes(conditioned,monkeypatch):
+    import httpx
+    from . import runtime_cleanup
+    from .billing import grant
+    from services.workers.media.native import conditioned_client as native
+    env,body=conditioned
+    with db.transaction() as conn:
+        workspace=conn.execute("SELECT * FROM workspaces WHERE id='workspaceA' FOR UPDATE").fetchone()
+        grant(conn,'workspaceA','allowance',1000,'synthetic-purge-fixture',db.now()+timedelta(days=1))
+        user={'user_id':'owner','token_hash':identity.token_hash(env['sessions']['owner']['token'])}
+        q=jobs.quote(conn,workspace,user,body);job=jobs.admit(conn,workspace,user,q['id'],'native-purge-fixture')
+        jobs.terminal(conn,'workspaceA',job['id'],'cancelled')
+    replies=iter([{'deleted':True,'pending':True},{'deleted':True,'pending':False}]);methods=[]
+    monkeypatch.setattr(native,'configuration',lambda target:({'base_url':'http://127.0.0.1:18108'},'synthetic-purge-service-key-'*3))
+    def respond(request):methods.append(request.method);return httpx.Response(200,json=next(replies))
+    original=native.purge_conditioned
+    monkeypatch.setattr(native,'purge_conditioned',lambda *a,**k:original(*a,**k,_transport=httpx.MockTransport(respond)))
+    assert runtime_cleanup.cleanup()==0
+    with db.transaction() as conn:
+        row=conn.execute('SELECT * FROM runtime_purges WHERE job_id=%s',(job['id'],)).fetchone()
+        assert row['state']=='pending' and row['attempts']==1
+    assert runtime_cleanup.cleanup()==1
+    with db.transaction() as conn:
+        row=conn.execute('SELECT * FROM runtime_purges WHERE job_id=%s',(job['id'],)).fetchone()
+        assert row['state']=='done' and row['attempts']==2 and row['last_error_class'] is None
+    assert methods==['DELETE','DELETE']
