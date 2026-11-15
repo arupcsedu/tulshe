@@ -1,0 +1,117 @@
+{
+  "profile": "gpu-staging-real-text-bridge",
+  "admitted": 3,
+  "successful": 3,
+  "failed": 0,
+  "runtime": {
+    "engine": "vllm",
+    "base_url": "http://127.0.0.1:18000",
+    "model_id": "Qwen/Qwen3.5-9B",
+    "release_id": "qwen35-9b-c2022362-vllm-0191",
+    "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+    "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+    "max_input_tokens": 8000,
+    "max_output_tokens": 2000,
+    "context_window": 10000,
+    "cache_mode": "disabled",
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "startup_seconds": 192.7892400189303,
+    "persistent": true,
+    "qualification": "gpu-staging-smoke-only",
+    "production_eligible": false
+  },
+  "records": [
+    {
+      "state": "completed",
+      "stream_chunks": 2,
+      "completion_seconds": 5.659664633218199,
+      "text": "12",
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 3,
+        "cached_tokens": 0,
+        "authoritative": true
+      },
+      "finish_reason": "stop",
+      "time_to_first_token_seconds": 5.570530341938138,
+      "provenance": {
+        "environment_profile": "gpu-staging",
+        "synthetic": false,
+        "model_id": "Qwen/Qwen3.5-9B",
+        "release_id": "qwen35-9b-c2022362-vllm-0191",
+        "engine": "vllm",
+        "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+        "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+        "runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+        "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "cache_mode": "disabled",
+        "qualified": false
+      }
+    },
+    {
+      "state": "completed",
+      "stream_chunks": 23,
+      "completion_seconds": 0.8345963242463768,
+      "text": "The green teapot sat quietly on the windowsill, waiting to share its fragrant leaves with the morning sun.",
+      "usage": {
+        "input_tokens": 23,
+        "output_tokens": 24,
+        "cached_tokens": 0,
+        "authoritative": true
+      },
+      "finish_reason": "stop",
+      "time_to_first_token_seconds": 0.118202721234411,
+      "provenance": {
+        "environment_profile": "gpu-staging",
+        "synthetic": false,
+        "model_id": "Qwen/Qwen3.5-9B",
+        "release_id": "qwen35-9b-c2022362-vllm-0191",
+        "engine": "vllm",
+        "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+        "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+        "runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+        "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "cache_mode": "disabled",
+        "qualified": false
+      }
+    },
+    {
+      "state": "completed",
+      "stream_chunks": 19,
+      "completion_seconds": 0.6954118800349534,
+      "text": "Fix dripping faucets immediately and turn off the tap while brushing your teeth to conserve water safely.",
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 20,
+        "cached_tokens": 0,
+        "authoritative": true
+      },
+      "finish_reason": "stop",
+      "time_to_first_token_seconds": 0.09848247515037656,
+      "provenance": {
+        "environment_profile": "gpu-staging",
+        "synthetic": false,
+        "model_id": "Qwen/Qwen3.5-9B",
+        "release_id": "qwen35-9b-c2022362-vllm-0191",
+        "engine": "vllm",
+        "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+        "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+        "runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+        "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "cache_mode": "disabled",
+        "qualified": false
+      }
+    }
+  ],
+  "duplicate_inference_blocked": true,
+  "quality_qualified": false,
+  "production_eligible": false
+}

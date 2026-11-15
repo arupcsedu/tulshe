@@ -21,7 +21,7 @@ GROUP_DEFAULTS = {"image": "image", "text": "text", "music": "song", "video": "v
 MODE_TASKS = {"image": "image", "text": "text", "song": "song", "speech": "speech", "effects": "effects", "video": "video", "research_brief": "research", "deep_research": "research"}
 ROUTES = {
     "image": {level: ["image-flux-klein"] for level in ("simple", "standard", "advanced")},
-    "text": {"simple": ["text-standard"], "standard": ["text-standard"], "advanced": ["text-standard"]},
+    "text": {level: ["text-qwen35-9b", "text-standard"] for level in ("simple", "standard", "advanced")},
     "song": {level: ["song-standard"] for level in ("simple", "standard", "advanced")},
     "speech": {level: ["speech-standard"] for level in ("simple", "standard", "advanced")},
     "effects": {level: ["effects-standard"] for level in ("simple", "standard", "advanced")},
@@ -56,6 +56,12 @@ def _auto_option(catalog, group, task, difficulty):
     if chosen is None:
         known = [by_id[ident] for ident in preferred if ident in by_id]
         reason = next((cap.get("unavailable_reason") for cap in known if cap.get("unavailable_reason")), "No compatible route is currently available for this task.")
+    elif task == "text" and chosen["id"] != preferred[0]:
+        reason = "The local model is unavailable; using the disclosed CPU text fixture."
+        limitation = "This is a deterministic local fixture; difficulty does not change its model."
+    elif task == "text" and chosen.get("environment_profile")=="gpu-staging":
+        reason = "Using the pinned local language model."
+        limitation = "This staging model has not completed the full quality/load profile; difficulty currently shares the same model."
     elif chosen["id"] != preferred[0]:
         reason = "The preferred advanced route is unavailable; using the eligible standard route."
         limitation = "This difficulty uses a lower route because of current plan or availability limits."
