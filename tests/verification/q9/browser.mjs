@@ -19,11 +19,12 @@ const filter=process.env.TULSHE_Q9_FILTER??'';
 const out=path.join(root,'artifacts/verification/q9',engine);
 mkdirSync(out,{recursive:true});
 const sha=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
-const dirty=!!execFileSync('git',['status','--porcelain','--','.',':!artifacts/verification'],{cwd:root,encoding:'utf8'}).trim();
+const sourceChanges=execFileSync('git',['status','--porcelain','--','.',':!artifacts/verification'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean);
+const dirty=sourceChanges.length>0;
 let browser;
 try{browser=await playwright[engine].launch({headless:true,...(process.env.TULSHE_PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.TULSHE_PLAYWRIGHT_EXECUTABLE_PATH}:{})});}
 catch(error){
- const report={packet:'Q9 browser launch',candidate_sha:sha,dirty_source:dirty,browser:engine,status:'BLOCKED',error:String(error).slice(0,16000)};
+ const report={packet:'Q9 browser launch',candidate_sha:sha,dirty_source:dirty,source_changes:sourceChanges,browser:engine,status:'BLOCKED',error:String(error).slice(0,16000)};
  writeFileSync(path.join(out,'launch.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));process.exit(2);
 }
 const results=[];
@@ -232,7 +233,7 @@ try{
  });
 }finally{await browser.close();}
 
-const report={packet:'Q9 browser',candidate_sha:sha,dirty_source:dirty,suite_filter:filter||null,timestamp_utc:new Date().toISOString(),browser:engine,base_url:base,profile:'Server-owned Auto metadata; explicit PostgreSQL-backed CPU fixtures for submission/recovery; injected transport/error responses',results,live_model_quality:'NOT QUALIFIED',native_device:'NOT RUN'};
+const report={packet:'Q9 browser',candidate_sha:sha,dirty_source:dirty,source_changes:sourceChanges,source_commit_end:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),operator_reported_api_source:process.env.TULSHE_API_RUNTIME_SHA??null,suite_filter:filter||null,timestamp_utc:new Date().toISOString(),browser:engine,base_url:base,profile:'Server-owned Auto metadata; explicit PostgreSQL-backed CPU fixtures for submission/recovery; injected transport/error responses',results,live_model_quality:'NOT QUALIFIED',native_device:'NOT RUN'};
 writeFileSync(path.join(out,filter?`browser-${filter.replace(/[^a-z0-9-]/gi,'')}.json`:'browser.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report,null,2));
 process.exitCode=results.some(result=>result.status==='FAIL')?1:0;
