@@ -18,7 +18,7 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual([level["id"] for level in payload["routing"]["difficulty_levels"]],["simple","standard","advanced"])
             for cap in payload["capabilities"]:
                 self.assertEqual(cap["cancel_terms"],routing.CANCEL_TERMS)
-                self.assertEqual(cap["partial_terms"],routing.PARTIAL_TERMS)
+                self.assertEqual(cap["partial_terms"],routing.NATIVE_TEXT_PARTIAL_TERMS if cap["route"]=="native-vllm-text" else routing.PARTIAL_TERMS)
     def test_difficulty_routes_research_and_video_to_existing_prices(self):
         for group, easy, advanced, price in [("research","research-brief","research-deep",350),("video","video-draft","video-quality",500)]:
             for level in ("simple","standard"):
