@@ -3,6 +3,9 @@ import asyncio
 import gc
 import logging
 import warnings
+import os
+import subprocess
+import sys
 import json
 import socket
 import tempfile
@@ -46,6 +49,13 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 final=await session.call_tool('usage.reconcile.v1',{'request_id':'request_fixture'});self.assertEqual(final.structuredContent['state'],'cancelled')
                 self.assertEqual(self.gateway.audit()['remote_submits'],1)
     async def test_twenty_session_shutdowns_close_transports_without_sdk_errors(self):
+        if os.getenv('TULSHE_MCP_STRESS_ISOLATED_CHILD')!='1':
+            # Own every loop/GC resource asserted below. A mixed pytest suite may
+            # collect an unrelated prior policy loop while this test calls GC.
+            # The fresh child runs the identical20-session assertions unchanged.
+            result=await asyncio.to_thread(subprocess.run,[sys.executable,'-m','unittest','services.provider_gateway.test_mcp_server.MCPTests.test_twenty_session_shutdowns_close_transports_without_sdk_errors','-q'],env={**os.environ,'TULSHE_MCP_STRESS_ISOLATED_CHILD':'1'},capture_output=True,text=True,timeout=30)
+            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+            return
         records=[];transports=[]
         class Capture(logging.Handler):
             def emit(self,record):records.append(record)
