@@ -93,6 +93,8 @@ asset links as well as session access.
 
 ```sh
 make contracts
+make contracts-roundtrip  # Same canonical vectors in real TS/Kotlin/Linux Swift
+make migrations-compat   # Disposable prior-schema databases; source DB untouched
 .venv/bin/python -m pytest -q
 TULSHE_API_URL=http://127.0.0.1:8000 \
 TULSHE_VERIFY_DATABASE_URL=postgresql://tulshe:tulshe_dev_only@127.0.0.1:55432/tulshe \
@@ -118,6 +120,13 @@ are ignored local build dependencies. iOS requires XcodeGen and Xcode on macOS;
 portable Swift tests and syntax checks do not establish an iOS SDK build. Actual
 store, push, identity recovery and physical-device accessibility have separate
 credentials and qualification evidence.
+
+`make ci` runs the default checks, all three portable contract languages and real
+prior-version PostgreSQL migration compatibility. It requires the provisioned
+Android JVM toolchain, pinned Linux Swift Docker image and database create rights
+described in contracts/checks/README.md. Missing tools fail explicitly. This local
+CI entrypoint creates no remote repository, pull request or publication, and it
+does not substitute portable checks for Apple SDK, device or physical model gates.
 
 ## Operational boundaries
 
