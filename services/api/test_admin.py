@@ -75,3 +75,14 @@ def test_local_billing_events_apply_one_canonical_credit_grant_and_reject_live_c
         assert conn.execute("SELECT count(*) n FROM credit_lots WHERE origin='purchase:purchase_test'").fetchone()['n']==1
         conn.execute("UPDATE purchases SET channel='stripe' WHERE transaction_id='purchase_test'")
     assert c.post('/v1/admin/billing/events',json=event,headers=h).status_code==404
+
+def test_staff_cache_snapshot_reads_actual_controller_status(tmp_path,monkeypatch):
+    monkeypatch.setenv('TULSHE_TEXT_CACHE_ROOT',str(tmp_path/'cache'))
+    result=admin.cache_snapshot()
+    assert result=={'configured':True,'profiles':[]}
+
+def test_cache_reason_limit_rejected_before_queue(browser):
+    c=browser['client'];headers={**browser['headers']('operator'),'Idempotency-Key':'cache-reason-limit'}
+    response=c.post('/v1/admin/actions',json={'kind':'cache.invalidate','parameters':{'workspace_id':'workspaceA','reason':'a'*65}},headers=headers)
+    assert response.status_code==422
+    with db.transaction() as conn:assert conn.execute('SELECT count(*) n FROM admin_actions').fetchone()['n']==0

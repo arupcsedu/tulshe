@@ -21,7 +21,7 @@ router=APIRouter(prefix='/v1/admin',dependencies=[Depends(authorize)])
 
 class ActionCreate(BaseModel):
     model_config=ConfigDict(extra='forbid')
-    kind:Literal['training.verify','training.register','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate']
+    kind:Literal['training.verify','training.music_verify','training.register','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate','operations.backup_verify','operations.registry_backup_verify','operations.key_inventory']
     parameters:dict=Field(default_factory=dict)
 
 def public_action(row):
@@ -36,13 +36,14 @@ def training_snapshot():
             m=registry.read(path.name,allow_retired=True)
             releases.append({key:m.get(key) for key in ['release_id','model_id','checkpoint_digest','adapter_sha256','dataset_id','dataset_digest','evaluation','quality_qualified','production_eligible']})
         except (TrainingError,OSError,ValueError):continue
-    return {'available':config.PROFILE=='cpu-dev','local_only':True,'production_eligible':False,'routing':{**state,'warm':list(state['warm'])},'warm_cells':[{'release_id':ident,'port':port} for ident,port in state['warm'].items()],'releases':releases}
+    profiles=json.loads((config.ROOT/'ml/modality-profiles.json').read_text())['profiles']
+    return {'available':config.PROFILE=='cpu-dev','local_only':True,'production_eligible':False,'profiles':profiles,'routing':{**state,'warm':list(state['warm'])},'warm_cells':[{'release_id':ident,'port':port} for ident,port in state['warm'].items()],'releases':releases}
 
 def cache_snapshot():
     try:
         from services.workers.text_cache import configured
         store=configured()
-        return {'configured':True,'profiles':store.snapshot()}
+        return {'configured':True,'profiles':store.status()}
     except (ImportError,AttributeError,OSError,ValueError):
         return {'configured':False,'profiles':[],'reason':'No dedicated cache controller is configured.'}
 
@@ -109,9 +110,19 @@ def billing_event(body:SandboxBillingEvent,request:Request):
         audit(conn,row['workspace_id'],user['user_id'],'admin.billing_sandbox_event',body.transaction_id,{'event_id':body.event_id,'state':body.state,'version':body.version})
         return {**result,'local_only':True,'vendor_verified':False}
 
+@router.get('/writer')
+def writer(request:Request):
+    with transaction() as conn:
+        operations.staff_operator(conn,request)
+        return operations.writer_snapshot(conn)
+
+@router.post('/writer/promote')
+def writer_promote(body:operations.WriterPromotion,request:Request):
+    return operations.writer_promote(body,request)
+
 def validate_action(body):
     p=body.parameters;kind=body.kind
-    allowed={'training.verify':set(),'training.register':{'source_action_id'},'registry.warm':{'release_id','port'},'registry.pause':set(),'registry.resume':set(),'registry.promote':{'release_id','percentage'},'registry.rollback':set(),'cache.invalidate':{'workspace_id','release_id','reason'}}
+    allowed={'training.verify':set(),'training.music_verify':set(),'training.register':{'source_action_id'},'registry.warm':{'release_id','port'},'registry.pause':set(),'registry.resume':set(),'registry.promote':{'release_id','percentage'},'registry.rollback':set(),'cache.invalidate':{'workspace_id','release_id','reason'},'operations.backup_verify':set(),'operations.registry_backup_verify':set(),'operations.key_inventory':set()}
     if set(p)-allowed[kind]:fail(422,'invalid_action','This action contains unsupported parameters.')
     if kind=='training.register' and (not isinstance(p.get('source_action_id'),str) or not re.fullmatch(r'admin_[a-f0-9]{32}',p['source_action_id'])):fail(422,'invalid_action','Choose a completed training action.')
     if kind in {'registry.warm','registry.promote'} and (not isinstance(p.get('release_id'),str) or not re.fullmatch(r'pretrained-release-[a-f0-9]{16}',p['release_id'])):fail(422,'invalid_release','Choose a registered release.')
@@ -125,6 +136,7 @@ def validate_action(body):
     if kind=='cache.invalidate':
         if not p.get('workspace_id') and not p.get('release_id'):fail(422,'invalid_scope','Choose a workspace or release.')
         if any(not isinstance(p[k],str) or not 1<=len(p[k])<=160 for k in p):fail(422,'invalid_scope','Invalid cache scope or reason.')
+        if len(p.get('reason',''))>64:fail(422,'invalid_scope','Cache reasons are limited to64characters.')
     return p
 
 @router.post('/actions',status_code=202)
@@ -170,6 +182,7 @@ def cancel(ident:str,request:Request):
         return public_action(row)
 
 def claim():
+    if config.PROFILE!='cpu-dev':return None
     with transaction() as conn:
         conn.execute('SELECT pg_advisory_xact_lock(7092124)')
         # A process crash cannot dispatch another optimizer/inference attempt.
@@ -181,7 +194,7 @@ def claim():
         if not authorized:
             conn.execute("UPDATE admin_actions SET state='cancelled',error_code='authorization_changed',updated_at=now() WHERE id=%s",(row['id'],));return None
         token=secrets.token_hex(20)
-        conn.execute("UPDATE admin_actions SET state='running',cancellable=%s,lease_token=%s,lease_until=now()+interval '120 seconds',updated_at=now() WHERE id=%s",(row['kind']=='training.verify',token,row['id']))
+        conn.execute("UPDATE admin_actions SET state='running',cancellable=%s,lease_token=%s,lease_until=now()+interval '120 seconds',updated_at=now() WHERE id=%s",(row['kind'] in {'training.verify','training.music_verify'},token,row['id']))
         return {**row,'lease_token':token}
 
 def run_once():
@@ -194,8 +207,9 @@ def run_once():
                 with transaction() as conn:
                     found=conn.execute("UPDATE admin_actions SET lease_until=now()+interval '120 seconds' WHERE id=%s AND lease_token=%s AND state='running' RETURNING cancel_requested",(row['id'],row['lease_token'])).fetchone()
                 if not found:lost.set();return
-                if found['cancel_requested'] and row['kind']=='training.verify':
-                    subprocess.run(['docker','stop','-t','2','tulshe-pretrained-'+row['id']],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=10)
+                if found['cancel_requested'] and row['kind'] in {'training.verify','training.music_verify'}:
+                    prefix='tulshe-pretrained-' if row['kind']=='training.verify' else 'tulshe-music-'
+                    subprocess.run(['docker','stop','-t','2',prefix+row['id']],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=10)
             except Exception:lost.set();return
     thread=threading.Thread(target=heartbeat,daemon=True);thread.start();result=None;error=None
     try:
@@ -206,6 +220,7 @@ def run_once():
             from ml.experiment import verify
             value=verify(row['id'])
             result={'checks_passed':value['checks_passed'],'before':value['full']['before'],'after':value['full']['after'],'adapter_sha256':value['full']['adapter_sha256'],'quality_qualified':False,'production_eligible':False}
+        elif kind=='training.music_verify':result=verify_music(row['id'])
         elif kind=='training.register':
             with transaction() as conn:source=conn.execute("SELECT * FROM admin_actions WHERE id=%s AND kind='training.verify' AND state='completed'",(p['source_action_id'],)).fetchone()
             if not source:raise ValueError('Training source is incomplete')
@@ -220,6 +235,7 @@ def run_once():
             from .cache_lifecycle import enqueue,process_pending
             with transaction() as conn:enqueue(conn,workspace_id=p.get('workspace_id'),release_id=p.get('release_id'),event_key=row['id'],reason=p.get('reason','staff_requested'))
             process_pending();result={'invalidated':True}
+        elif kind.startswith('operations.'):result=verify_operations(kind,row['id'])
         else:raise ValueError('Unsupported staff action')
     except Exception as exc:error=type(exc).__name__
     finally:
@@ -231,6 +247,42 @@ def run_once():
             conn.execute('UPDATE admin_actions SET state=%s,result=%s,error_code=%s,lease_until=NULL,updated_at=now() WHERE id=%s',(state,jsonb(result) if state=='completed' else None,error,row['id']))
             audit(conn,None,row['operator_id'],'admin.action_'+state,row['id'],{'kind':row['kind']})
     return True
+
+def verify_music(ident):
+    """Fixed public CC0 two-step exercise, never a user dataset or promotion."""
+    run=config.DATA_ROOT/'admin-music'/ident;run.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+    name='tulshe-music-'+ident
+    command=[str(config.ROOT/'.venv/bin/python'),str(config.ROOT/'infra/gpu/train-acestep.py'),'--name',name,'--run-directory',str(run),'--action-id',ident,'--wait']
+    try:
+        subprocess.run(command,cwd=config.ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True,timeout=330)
+        value=json.loads((run/'result.json').read_text())
+        if value['state']!='completed' or len(value['history'])!=2 or value.get('promotion_allowed') is not False:raise ValueError('Music training did not satisfy its fixed mechanics envelope')
+        return {key:value[key] for key in ['state','model_id','upstream_revision','checkpoint_digest','runtime_image_digest','history','heldout_latent_loss_before','heldout_latent_loss_after','adapter_artifacts','completion_seconds','peak_allocated_bytes','full_state_resume_supported','promotion_allowed']}|{'quality_qualified':False,'production_eligible':False}
+    finally:
+        attested=subprocess.run(['docker','container','inspect',name,'--format','{{index .Config.Labels "com.tulshe.training-action"}}'],capture_output=True,text=True)
+        if attested.returncode==0 and attested.stdout.strip()==ident:subprocess.run(['docker','rm','-f',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
+
+def verify_operations(kind,ident):
+    """Server-owned fixed local drills; restore targets are disposable only."""
+    output=config.DATA_ROOT/'admin-operations'/ident;output.mkdir(parents=True,exist_ok=False,mode=0o700)
+    if kind=='operations.key_inventory':
+        from infra.key_lifecycle import inventory
+        rings=[Path(os.getenv('TULSHE_CRYPTO_KEYRING_FILE',str(config.DATA_ROOT/'encryption-keyring.json'))),config.DATA_ROOT/'backup-keyring.json']
+        return inventory(keyrings=[p for p in rings if p.is_file()])
+    if kind=='operations.backup_verify':
+        command=[str(config.ROOT/'.venv/bin/python'),'-m','infra.backup_restore','--output',str(output)]
+        subprocess.run(command,cwd=config.ROOT,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=180)
+        value=json.loads((output/'backup-restore.json').read_text())
+        return {key:value[key] for key in ['status','unbalanced_journals','wallet_projection_drift','jobs_missing_pins','source_modified','plaintext_persisted_on_disk','restore_wall_seconds','regional_rpo_rto_qualified']}|{'tables_verified':len(value['expected_counts'])}
+    if kind=='operations.registry_backup_verify':
+        from ml.pretrained_registry import configured as registry
+        from ml.lineage import configured as lineage
+        keyring=Path(os.getenv('TULSHE_CRYPTO_KEYRING_FILE',str(config.DATA_ROOT/'encryption-keyring.json')))
+        command=[str(config.ROOT/'.venv/bin/python'),'-m','infra.registry_backup','exercise','--registry',str(registry().root),'--lineage',str(lineage().root),'--keyring',str(keyring),'--output',str(output)]
+        subprocess.run(command,cwd=config.ROOT,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=150)
+        value=json.loads((output/'registry-custody.json').read_text())
+        return {key:value[key] for key in ['status','qualification','source_inventory_unchanged','wall_seconds']}
+    raise ValueError('Unsupported fixed operation')
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--once',action='store_true');args=parser.parse_args()
