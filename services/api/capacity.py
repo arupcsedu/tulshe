@@ -8,6 +8,7 @@ from . import config
 from .errors import fail
 
 LOCK_ID=7092123
+MAX_ADMITTED_JOBS=1000
 WEIGHTS={'free':1,'creator':2,'pro':4,'team':10,'enterprise':10}
 TERMINAL_SQL="('completed','partial','failed','cancelled')"
 
@@ -64,7 +65,7 @@ def check(conn,q):
     # Include legacy jobs created before the migration or by a previous app
     # version, so missing new metadata cannot bypass this admission check.
     rows=live_reservations(conn)
-    if len(rows)>=1000:overload(req['pool_id'],'global_jobs')
+    if len(rows)>=MAX_ADMITTED_JOBS:overload(req['pool_id'],'global_jobs')
     rows=[row for row in rows if row['pool_id']==req['pool_id']]
     checks=[
         ('pool_jobs',len(rows)+1,policy['max_admitted_jobs']),

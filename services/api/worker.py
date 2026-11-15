@@ -6,7 +6,7 @@ import threading
 import os
 import json
 from datetime import timedelta
-from . import config,jobs,assets,object_store
+from . import config,jobs,assets,object_store,capacity
 from .db import transaction,now,uid,jsonb
 
 def cancelled(ident):
@@ -28,7 +28,9 @@ def claim(queue=None,job_id=None):
     with transaction() as conn:
         from .operations import assert_writer
         assert_writer(conn)
-        candidates=conn.execute("SELECT o.job_id,j.workspace_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND (o.workflow_id IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.task_queue=%s) AND (o.lease_until IS NULL OR o.lease_until<now()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.virtual_finish,o.attempts,o.created_at LIMIT 50",(job_id,job_id,job_id,queue,queue)).fetchall()
+        # The generic dispatcher must inspect the full bounded admission set:
+        # a saturated pool cannot hide another pool behind its first50 rows.
+        candidates=conn.execute("SELECT o.job_id,j.workspace_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND (o.workflow_id IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.task_queue=%s) AND (o.lease_until IS NULL OR o.lease_until<now()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.virtual_finish,o.attempts,o.created_at LIMIT %s",(job_id,job_id,job_id,queue,queue,capacity.MAX_ADMITTED_JOBS)).fetchall()
         for item in candidates:
             # Match admission/cancel/settlement order. Locking outbox before job
             # can deadlock a queued cancellation which already owns the job.
@@ -37,8 +39,7 @@ def claim(queue=None,job_id=None):
             job=conn.execute("SELECT * FROM jobs WHERE id=%s FOR UPDATE",(item["job_id"],)).fetchone()
             outbox=conn.execute("SELECT * FROM outbox WHERE job_id=%s FOR UPDATE",(item["job_id"],)).fetchone()
             if job["state"] in config.TERMINAL or outbox["done"] or (outbox["workflow_id"] is not None and job_id!=job['id']) or (outbox["lease_until"] is not None and outbox["lease_until"]>now()):continue
-            from .capacity import claimable
-            if not claimable(conn,job,outbox):continue
+            if not capacity.claimable(conn,job,outbox):continue
             token=uid('lease')
             conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds',lease_token=%s,attempts=attempts+1 WHERE job_id=%s",(token,item["job_id"]))
             if job["state"]=="queued":
