@@ -1,0 +1,213 @@
+{
+  "capabilities": [
+    {
+      "available": true,
+      "environment_profile": "cpu-dev",
+      "external": false,
+      "id": "text-standard",
+      "languages": [
+        "en"
+      ],
+      "limits": {
+        "input_tokens": 8000,
+        "output_tokens": 2000
+      },
+      "mode": "text",
+      "model_id": "fixture-text",
+      "name": "Text Standard",
+      "paid_only": false,
+      "parameters": {},
+      "price_credits": 20,
+      "provider": null,
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "fixture-text-v1",
+      "retention_days": 30,
+      "route": "fixture-vllm",
+      "unavailable_reason": null
+    },
+    {
+      "available": true,
+      "environment_profile": "cpu-dev",
+      "external": false,
+      "id": "research-brief",
+      "languages": [
+        "en"
+      ],
+      "limits": {
+        "pages": 10,
+        "searches": 12
+      },
+      "mode": "research_brief",
+      "model_id": "fixture-research",
+      "name": "Research Brief",
+      "paid_only": false,
+      "parameters": {},
+      "price_credits": 80,
+      "provider": null,
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "fixture-research-v1",
+      "retention_days": 30,
+      "route": "fixture-sglang",
+      "unavailable_reason": null
+    },
+    {
+      "available": true,
+      "environment_profile": "cpu-dev",
+      "external": false,
+      "id": "research-deep",
+      "languages": [
+        "en"
+      ],
+      "limits": {
+        "pages": 20,
+        "searches": 60
+      },
+      "mode": "deep_research",
+      "model_id": "fixture-research",
+      "name": "Research Deep",
+      "paid_only": true,
+      "parameters": {},
+      "price_credits": 350,
+      "provider": null,
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "fixture-research-v1",
+      "retention_days": 30,
+      "route": "fixture-sglang",
+      "unavailable_reason": null
+    },
+    {
+      "available": true,
+      "environment_profile": "cpu-dev",
+      "external": false,
+      "id": "song-standard",
+      "languages": [
+        "en"
+      ],
+      "limits": {
+        "duration_seconds": 120
+      },
+      "mode": "song",
+      "model_id": "fixture-media",
+      "name": "Song Standard",
+      "paid_only": false,
+      "parameters": {},
+      "price_credits": 50,
+      "provider": null,
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "fixture-media-v1",
+      "retention_days": 30,
+      "route": "native-codec-fixture",
+      "unavailable_reason": null
+    },
+    {
+      "available": true,
+      "environment_profile": "cpu-dev",
+      "external": false,
+      "id": "speech-standard",
+      "languages": [
+        "en"
+      ],
+      "limits": {
+        "duration_seconds": 60
+      },
+      "mode": "speech",
+      "model_id": "fixture-media",
+      "name": "Speech Standard",
+      "paid_only": false,
+      "parameters": {},
+      "price_credits": 60,
+      "provider": null,
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "fixture-media-v1",
+      "retention_days": 30,
+      "route": "native-codec-fixture",
+      "unavailable_reason": null
+    },
+    {
+      "available": true,
+      "environment_profile": "cpu-dev",
+      "external": false,
+      "id": "effects-standard",
+      "languages": [
+        "en"
+      ],
+      "limits": {
+        "duration_seconds": 30
+      },
+      "mode": "effects",
+      "model_id": "fixture-media",
+      "name": "Effects Standard",
+      "paid_only": false,
+      "parameters": {},
+      "price_credits": 50,
+      "provider": null,
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "fixture-media-v1",
+      "retention_days": 30,
+      "route": "native-codec-fixture",
+      "unavailable_reason": null
+    },
+    {
+      "available": true,
+      "environment_profile": "cpu-dev",
+      "external": false,
+      "id": "video-draft",
+      "languages": [
+        "en"
+      ],
+      "limits": {
+        "duration_seconds": 5,
+        "height": 720,
+        "width": 1280
+      },
+      "mode": "video",
+      "model_id": "fixture-media",
+      "name": "Video Draft",
+      "paid_only": true,
+      "parameters": {},
+      "price_credits": 225,
+      "provider": null,
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "fixture-media-v1",
+      "retention_days": 30,
+      "route": "native-codec-fixture",
+      "unavailable_reason": null
+    },
+    {
+      "available": true,
+      "environment_profile": "cpu-dev",
+      "external": false,
+      "id": "video-quality",
+      "languages": [
+        "en"
+      ],
+      "limits": {
+        "duration_seconds": 6,
+        "height": 1080,
+        "width": 1920
+      },
+      "mode": "video",
+      "model_id": "fixture-media",
+      "name": "Video Quality",
+      "paid_only": true,
+      "parameters": {},
+      "price_credits": 500,
+      "provider": null,
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "fixture-media-v1",
+      "retention_days": 30,
+      "route": "native-codec-fixture",
+      "unavailable_reason": null
+    }
+  ],
+  "catalog_version": "catalog_2026_11_v1",
+  "schema_version": "1.0.0"
+}

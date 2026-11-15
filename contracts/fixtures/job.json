@@ -1,0 +1,31 @@
+{
+  "cancel_requested": false,
+  "capability_id": "text-standard",
+  "charge_state": "settled",
+  "charged_credits": 20,
+  "created_at": "2026-11-14T20:00:00Z",
+  "error": null,
+  "event_cursor": "job_fixture:5",
+  "id": "job_fixture",
+  "max_credits": 20,
+  "mode": "text",
+  "model_id": "fixture-text",
+  "output_text": "Welcome to Tulshe.",
+  "project_id": "project_fixture",
+  "quote_id": "quote_fixture",
+  "reconciling": false,
+  "release_id": "fixture-text-v1",
+  "released_credits": 0,
+  "result": {
+    "assets": [],
+    "provenance": {
+      "environment_profile": "cpu-dev",
+      "synthetic": true
+    },
+    "text": "Welcome to Tulshe."
+  },
+  "route": "fixture-vllm",
+  "state": "completed",
+  "updated_at": "2026-11-14T20:00:00Z",
+  "workspace_id": "workspace_alpha"
+}

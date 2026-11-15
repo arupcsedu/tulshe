@@ -1,0 +1,111 @@
+{
+  "fixture_behaviors": {
+    "checkout": "signed-fixture-receipt-only",
+    "object_storage": "checksum-bound-upload-expiring-download",
+    "oidc": "synthetic-session-only",
+    "provider": "stable-request-id-unknown-then-reconciled",
+    "search": "frozen-corpus-read-only"
+  },
+  "funding_sources": [
+    "allowance",
+    "paid"
+  ],
+  "profile": "cpu-dev",
+  "scenarios": [
+    {
+      "expected_debits": 1,
+      "expected_jobs": 1,
+      "id": "idempotent-replay"
+    },
+    {
+      "error_code": "IDEMPOTENCY_CONFLICT",
+      "http_status": 409,
+      "id": "changed-body"
+    },
+    {
+      "error_code": "QUOTE_EXPIRED",
+      "http_status": 409,
+      "id": "stale-quote"
+    },
+    {
+      "error_code": "INSUFFICIENT_CREDITS",
+      "http_status": 409,
+      "id": "insufficient-credit"
+    },
+    {
+      "http_status": 404,
+      "id": "cross-workspace"
+    },
+    {
+      "http_status": 403,
+      "id": "viewer-submit"
+    },
+    {
+      "error_code": "EVENT_REPLAY_GAP",
+      "http_status": 410,
+      "id": "event-replay-gap"
+    },
+    {
+      "charge_state": "reserved",
+      "id": "provider-unknown",
+      "max_submit_attempts": 1,
+      "reconciling": true
+    },
+    {
+      "charged_credits": 0,
+      "id": "queued-cancel",
+      "state": "cancelled"
+    },
+    {
+      "id": "duplicate-settle",
+      "settlement_entries": 1
+    },
+    {
+      "id": "signed-link-renewal",
+      "new_link_allowed": true,
+      "old_link_rejected": true
+    }
+  ],
+  "schema_version": "1.0.0",
+  "users": [
+    {
+      "email": "alice@example.test",
+      "id": "user_alice",
+      "name": "Alice",
+      "workspaces": [
+        {
+          "id": "workspace_alpha",
+          "name": "Alpha Studio",
+          "plan": "creator",
+          "role": "owner"
+        }
+      ]
+    },
+    {
+      "email": "bob@example.test",
+      "id": "user_bob",
+      "name": "Bob",
+      "workspaces": [
+        {
+          "id": "workspace_beta",
+          "name": "Beta Studio",
+          "plan": "free",
+          "role": "owner"
+        }
+      ]
+    },
+    {
+      "email": "viewer@example.test",
+      "id": "user_viewer",
+      "name": "Viewer",
+      "workspaces": [
+        {
+          "id": "workspace_alpha",
+          "name": "Alpha Studio",
+          "plan": "creator",
+          "role": "viewer"
+        }
+      ]
+    }
+  ]
+}

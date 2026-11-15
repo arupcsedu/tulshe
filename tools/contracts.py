@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Generate versioned Tulshe OpenAPI, SDK models and canonical contract fixtures.
+
+No network or code-generation dependency is required. Run with --check in CI.
+"""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = "1.0.0"
+NOW = "2026-11-14T20:00:00Z"
+MODES = ["text", "speech", "song", "effects", "video", "research_brief", "deep_research"]
+STATES = ["queued", "processing", "validating", "completed", "partial", "failed", "cancelled"]
+S = {"type": "string"}
+I = {"type": "integer", "minimum": 0}
+B = {"type": "boolean"}
+DT = {"type": "string", "format": "date-time"}
+ANY = {"type": "object", "additionalProperties": True}
+def ref(name): return {"$ref": f"#/components/schemas/{name}"}
+def arr(item): return {"type": "array", "items": item}
+def enum(values): return {"type": "string", "enum": values}
+def obj(properties, required=(), **extra):
+    return {"type": "object", "properties": properties, "required": list(required), "additionalProperties": True, **extra}
+def nullable(schema): return {"anyOf": [schema, {"type": "null"}]}
+def listof(name): return obj({"items": arr(ref(name)), "next_cursor": nullable(S)}, ["items", "next_cursor"])
+
+schemas = {
+ "ErrorDetail": obj({"code": S, "message": S, "details": ANY, "retry_after": I}, ["code", "message"]),
+ "ErrorResponse": obj({"error": ref("ErrorDetail")}, ["error"]),
+ "User": obj({"id": S, "email": S, "name": S}, ["id", "email", "name"]),
+ "Workspace": obj({"id": S, "name": S, "role": enum(["owner", "admin", "editor", "viewer", "billing_manager"]), "plan": enum(["free", "creator", "pro", "team", "enterprise"])}, ["id", "name", "role", "plan"]),
+ "DevSessionRequest": obj({"user_id": enum(["user_alice", "user_bob", "user_viewer"])}, ["user_id"]),
+ "Session": obj({"user": ref("User"), "token": S, "csrf_token": S, "workspaces": arr(ref("Workspace"))}, ["user", "token", "csrf_token", "workspaces"]),
+ "SessionSnapshot": obj({"user": ref("User"), "csrf_token": S, "workspaces": arr(ref("Workspace"))}, ["user", "workspaces"]),
+ "ProjectCreate": obj({"name": {"type": "string", "minLength": 1, "maxLength": 160}}, ["name"]),
+ "Project": obj({"id": S, "workspace_id": S, "name": S, "revision": I, "created_at": DT, "updated_at": DT, "archived": B}, ["id", "workspace_id", "name", "revision", "created_at", "updated_at", "archived"]),
+ "Capability": obj({"id": S, "model_id": S, "name": S, "mode": enum(MODES), "route": S, "release_id": S, "readiness": enum(["dev_ready", "blocked", "staging_qualified", "production_eligible"]), "qualified": B, "environment_profile": S, "available": B, "unavailable_reason": nullable(S), "price_credits": I, "parameters": ANY, "limits": ANY, "languages": arr(S), "external": B, "provider": nullable(S), "retention_days": I, "paid_only": B}, ["id", "model_id", "name", "mode", "route", "release_id", "readiness", "qualified", "environment_profile", "price_credits", "parameters"]),
+ "Capabilities": obj({"schema_version": S, "catalog_version": S, "capabilities": arr(ref("Capability"))}, ["schema_version", "capabilities"]),
+ "Consent": obj({"accepted": B, "provider": S, "region": S, "retention_policy": S, "policy_version": S, "accepted_at": DT}, ["accepted", "provider", "region", "policy_version"]),
+ "JobInput": obj({"prompt": {"type": "string", "minLength": 1, "maxLength": 32000}, "asset_ids": arr(S), "lyrics": S, "style": S, "master_asset_id": S, "master_offset_ms": I}, ["prompt"]),
+ "QuoteRequest": obj({"project_id": S, "capability_id": S, "input": ref("JobInput"), "parameters": ANY, "consent": nullable(ref("Consent"))}, ["project_id", "capability_id", "input"]),
+ "Quote": obj({"id": S, "workspace_id": S, "project_id": S, "capability_id": S, "mode": enum(MODES), "model_id": S, "route": S, "release_id": S, "price_version": S, "max_credits": I, "funding_source": enum(["allowance", "paid", "mixed"]), "expires_at": DT, "created_at": DT, "input": ref("JobInput"), "parameters": ANY, "limits": ANY, "input_digest": S, "consent": nullable(ref("Consent")), "cancel_terms": S, "partial_terms": S}, ["id", "workspace_id", "project_id", "capability_id", "mode", "model_id", "route", "release_id", "price_version", "max_credits", "funding_source", "expires_at", "input", "parameters", "limits", "input_digest"]),
+ "JobCreate": obj({"quote_id": S}, ["quote_id"]),
+ "Source": obj({"id": S, "title": S, "url": S, "published_at": nullable(DT), "retrieved_at": DT, "passage": S, "digest": S, "canonical_url": S, "conflict": B}, ["id", "title", "url", "retrieved_at", "passage", "digest"]),
+ "Claim": obj({"id": S, "text": S, "source_ids": arr(S), "supported": B, "conflict": B}, ["id", "text", "source_ids", "supported"]),
+ "ResearchReport": obj({"title": S, "summary": S, "claims": arr(ref("Claim")), "sources": arr(ref("Source")), "coverage": enum(["complete", "partial", "none"]), "completion_reason": S, "unresolved_questions": arr(S), "budget": ANY}, ["title", "summary", "claims", "sources", "coverage", "completion_reason", "unresolved_questions"]),
+ "ArtifactManifest": obj({"schema_version": S, "asset_id": S, "workspace_id": S, "project_id": S, "job_id": S, "mime_type": S, "sha256": S, "size_bytes": I, "duration_ms": I, "width": I, "height": I, "sample_rate": I, "channels": I, "frame_rate": {"type": "number"}, "audio_present": B, "codec": S, "model_id": S, "release_id": S, "engine": S, "environment_profile": S, "synthetic": B, "master_asset_id": nullable(S), "master_offset_ms": I, "license": S, "created_at": DT, "expires_at": DT, "lineage": arr(S), "captions": arr(ANY)}, ["schema_version", "asset_id", "workspace_id", "project_id", "job_id", "mime_type", "sha256", "size_bytes", "release_id", "environment_profile", "synthetic"]),
+ "JobResult": obj({"text": S, "assets": arr(ref("ArtifactManifest")), "report": ref("ResearchReport"), "provenance": ANY}),
+ "Job": obj({"id": S, "workspace_id": S, "project_id": S, "quote_id": S, "capability_id": S, "mode": enum(MODES), "model_id": S, "route": S, "release_id": S, "state": enum(STATES), "charge_state": enum(["reserved", "settled", "released"]), "reconciling": B, "cancel_requested": B, "max_credits": I, "charged_credits": I, "released_credits": I, "output_text": S, "result": nullable(ref("JobResult")), "created_at": DT, "updated_at": DT, "event_cursor": S, "error": nullable(ref("ErrorDetail"))}, ["id", "workspace_id", "project_id", "quote_id", "capability_id", "mode", "model_id", "route", "release_id", "state", "charge_state", "reconciling", "cancel_requested", "max_credits", "charged_credits", "released_credits", "output_text", "created_at", "updated_at", "event_cursor"]),
+ "JobEvent": obj({"id": S, "job_id": S, "sequence": {"type": "integer", "minimum": 1}, "type": enum(["state", "token", "progress", "usage", "result", "error", "snapshot"]), "data": ANY, "created_at": DT}, ["id", "job_id", "sequence", "type", "data", "created_at"]),
+ "CreditLot": obj({"id": S, "source": enum(["allowance", "paid"]), "available_credits": I, "held_credits": I, "expires_at": nullable(DT), "channel": S, "currency": S, "price_version": S}, ["id", "source", "available_credits", "held_credits", "expires_at"]),
+ "CreditTransaction": obj({"id": S, "kind": S, "credits": {"type": "integer"}, "job_id": nullable(S), "created_at": DT, "reference": S}, ["id", "kind", "credits", "created_at"]),
+ "Credits": obj({"workspace_id": S, "plan": enum(["free", "creator", "pro", "team", "enterprise"]), "price_version": S, "available_credits": I, "held_credits": I, "allowance_credits": I, "paid_credits": I, "lots": arr(ref("CreditLot")), "transactions": arr(ref("CreditTransaction")), "entitlements": ANY}, ["workspace_id", "plan", "price_version", "available_credits", "held_credits", "allowance_credits", "paid_credits", "lots", "transactions"]),
+ "UploadRequest": obj({"project_id": S, "filename": S, "mime_type": enum(["audio/wav", "audio/mpeg", "video/mp4", "image/png", "image/jpeg", "text/plain", "application/pdf"]), "size_bytes": {"type": "integer", "minimum": 1, "maximum": 52428800}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}, ["project_id", "filename", "mime_type", "size_bytes", "sha256"]),
+ "Asset": obj({"id": S, "workspace_id": S, "project_id": S, "filename": S, "mime_type": S, "size_bytes": I, "sha256": S, "state": enum(["uploading", "scanning", "ready", "rejected", "deleted", "expired"]), "created_at": DT, "expires_at": nullable(DT), "rejection_reason": nullable(S), "manifest": nullable(ref("ArtifactManifest"))}, ["id", "workspace_id", "project_id", "filename", "mime_type", "size_bytes", "sha256", "state"]),
+ "UploadReservation": obj({"asset": ref("Asset"), "upload_url": S, "expires_at": DT, "method": enum(["PUT"]), "headers": ANY}, ["asset", "upload_url", "expires_at", "method"]),
+ "AssetDownload": obj({"asset_id": S, "url": S, "expires_at": DT}, ["asset_id", "url", "expires_at"]),
+ "PurchaseVerifyRequest": obj({"channel": enum(["fixture", "stripe", "apple", "google"]), "transaction_id": S, "product_id": S, "receipt": S}, ["channel", "transaction_id", "product_id", "receipt"]),
+ "Purchase": obj({"id": S, "channel": S, "transaction_id": S, "product_id": S, "status": enum(["pending", "verified", "refunded", "revoked", "failed"]), "credits_granted": I, "workspace_id": S}, ["id", "channel", "transaction_id", "product_id", "status", "credits_granted", "workspace_id"]),
+ "WebhookAck": obj({"received": B, "duplicate": B}, ["received", "duplicate"]),
+}
+for item in ["Project", "Workspace", "Job", "Asset", "CreditTransaction"]:
+    schemas[f"{item}List"] = listof(item)
+
+paths = {}
+def operation(path, method, name, response=None, request=None, *, scoped=True, status=200, description="", params=()):
+    parameters = list(params)
+    if scoped:
+        parameters.append({"$ref": "#/components/parameters/WorkspaceId"})
+    for part in path.split("/"):
+        if part.startswith("{"):
+            parameters.append({"name": part[1:-1], "in": "path", "required": True, "schema": S})
+    if method in ["post", "patch", "put", "delete"]:
+        parameters.append({"$ref": "#/components/parameters/CsrfToken"})
+    responses = {str(status): {"description": "Success", **({"content": {"application/json": {"schema": ref(response)}}} if response else {})}}
+    for code in [401, 403, 404, 409, 410, 422, 429, 503]:
+        responses[str(code)] = {"description": {401: "Authentication required", 403: "Forbidden", 404: "Resource unavailable", 409: "Conflict or stale quote", 410: "Expired resource or event cursor", 422: "Incompatible input", 429: "Quota or overload; honor Retry-After", 503: "Unqualified dependency"}[code], "content": {"application/json": {"schema": ref("ErrorResponse")}}}
+    op = {"operationId": name, "description": description, "parameters": parameters, "responses": responses, "security": [{"SessionCookie": []}, {"BearerSession": []}]}
+    if request: op["requestBody"] = {"required": True, "content": {"application/json": {"schema": ref(request)}}}
+    paths.setdefault(path, {})[method] = op
+
+operation("/v1/auth/dev-session", "post", "createDevSession", "Session", "DevSessionRequest", scoped=False, description="CPU-dev fixture identity only. Disabled outside explicit fixture profile.")
+paths["/v1/auth/dev-session"]["post"]["security"] = []
+operation("/v1/me", "get", "getSession", "SessionSnapshot", scoped=False)
+operation("/v1/auth/logout", "post", "logout", scoped=False, status=204)
+operation("/v1/workspaces", "get", "listWorkspaces", "WorkspaceList", scoped=False)
+operation("/v1/capabilities", "get", "listCapabilities", "Capabilities")
+pageparams = [{"name": "cursor", "in": "query", "schema": S}, {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50}}]
+operation("/v1/projects", "get", "listProjects", "ProjectList", params=pageparams)
+operation("/v1/projects", "post", "createProject", "Project", "ProjectCreate", status=201)
+operation("/v1/projects/{project_id}", "get", "getProject", "Project")
+operation("/v1/projects/{project_id}", "patch", "updateProject", "Project", "ProjectCreate")
+operation("/v1/projects/{project_id}", "delete", "deleteProject", status=204)
+operation("/v1/assets/uploads", "post", "reserveUpload", "UploadReservation", "UploadRequest", status=201)
+operation("/v1/assets/{asset_id}", "get", "getAsset", "Asset")
+operation("/v1/assets/{asset_id}/complete", "post", "completeUpload", "Asset")
+operation("/v1/assets/{asset_id}/download", "get", "getAssetDownload", "AssetDownload")
+operation("/v1/assets/{asset_id}", "delete", "deleteAsset", status=204)
+operation("/v1/quotes", "post", "createQuote", "Quote", "QuoteRequest", status=201, description="Read-only quote; never reserves credits. Frozen input, route, release and price. Editing input requires a new quote.")
+operation("/v1/jobs", "post", "createJob", "Job", "JobCreate", status=201, params=[{"name": "Idempotency-Key", "in": "header", "required": True, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}], description="Atomic entitlement recheck, eligible lot lock, reservation, durable job and outbox. Replayed identical key returns original job; changed body returns 409.")
+operation("/v1/jobs", "get", "listJobs", "JobList", params=pageparams)
+operation("/v1/jobs/{job_id}", "get", "getJob", "Job")
+operation("/v1/jobs/{job_id}/cancel", "post", "cancelJob", "Job")
+operation("/v1/jobs/{job_id}/stop", "post", "stopText", "Job", description="Explicit text stop persists validated saved partial text. Cancellation is a separate operation.")
+operation("/v1/jobs/{job_id}/events", "get", "streamJobEvents", "JobEvent", params=[{"name": "Last-Event-ID", "in": "header", "schema": S}], description="Authenticated SSE; ID job_id:positive_sequence; monotonic per job; replay then live events. Duplicate IDs are ignored by clients. Heartbeat comments every 15 seconds. 410 EVENT_REPLAY_GAP requires GET canonical snapshot then reconnect from event_cursor. Disconnect never cancels work. Poll GET /jobs/{id} when streaming unavailable.")
+paths["/v1/jobs/{job_id}/events"]["get"]["responses"]["200"]["content"] = {"text/event-stream": {"schema": {"type": "string"}, "example": "id: job_fixture:1\nevent: state\ndata: {\"id\":\"job_fixture:1\",\"job_id\":\"job_fixture\",\"sequence\":1,\"type\":\"state\",\"data\":{\"state\":\"queued\"},\"created_at\":\"2026-11-14T20:00:00Z\"}\n\n"}}
+operation("/v1/billing/credits", "get", "getCredits", "Credits")
+operation("/v1/purchases/verify", "post", "verifyPurchase", "Purchase", "PurchaseVerifyRequest")
+operation("/webhooks/{channel}", "post", "acceptWebhook", "WebhookAck", scoped=False, description="Channel-specific authenticated signature and replay-window verification; durable inbox dedupe before value grant. Live adapters fail closed until configured.")
+paths["/webhooks/{channel}"]["post"]["security"] = []
+operation("/v1/account/export", "get", "exportAccount", scoped=False)
+operation("/v1/account", "delete", "deleteAccount", scoped=False, status=204)
+
+openapi = {"openapi": "3.1.0", "info": {"title": "Tulshe API", "version": VERSION, "description": "Versioned local development baseline. Qualification is explicit per capability; fixture passes carry no production evidence."}, "servers": [{"url": "http://localhost:8000"}], "paths": paths, "components": {"schemas": schemas, "parameters": {"WorkspaceId": {"name": "X-Workspace-ID", "in": "header", "required": True, "schema": S}, "CsrfToken": {"name": "X-CSRF-Token", "in": "header", "required": False, "schema": S, "description": "Required for cookie-authenticated mutations; Bearer sessions are not cookie authenticated."}}, "securitySchemes": {"SessionCookie": {"type": "apiKey", "in": "cookie", "name": "tulshe_session"}, "BearerSession": {"type": "http", "scheme": "bearer"}}}}
+
+def jsontext(value): return json.dumps(value, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
+
+def language_type(schema, lang):
+    if "$ref" in schema: return schema["$ref"].rsplit("/", 1)[1]
+    if "anyOf" in schema:
+        base = next(s for s in schema["anyOf"] if s.get("type") != "null")
+        return language_type(base, lang) + {"ts": " | null", "swift": "?", "kotlin": "?"}[lang]
+    t = schema.get("type")
+    if lang == "ts" and "enum" in schema: return " | ".join(json.dumps(x) for x in schema["enum"])
+    if t == "array":
+        child = language_type(schema["items"], lang)
+        return {"ts": f"Array<{child}>", "swift": f"[{child}]", "kotlin": f"List<{child}>"}[lang]
+    return {"string": {"ts": "string", "swift": "String", "kotlin": "String"}, "integer": {"ts": "number", "swift": "Int64", "kotlin": "Long"}, "number": {"ts": "number", "swift": "Double", "kotlin": "Double"}, "boolean": {"ts": "boolean", "swift": "Bool", "kotlin": "Boolean"}, "object": {"ts": "Record<string, unknown>", "swift": "[String: JSONValue]", "kotlin": "Map<String, JsonElement>"}, "null": {"ts": "null", "swift": "JSONValue", "kotlin": "JsonElement"}}.get(t, {"ts": "unknown", "swift": "JSONValue", "kotlin": "JsonElement"})[lang]
+
+def generated_ts():
+    out = ["// Generated by tools/contracts.py; do not edit.", f"export const schemaVersion = '{VERSION}' as const;", "export type JobMode = " + " | ".join(repr(x) for x in MODES) + ";", "export type JobState = " + " | ".join(repr(x) for x in STATES) + ";"]
+    for name, schema in schemas.items():
+        out.append(f"export interface {name} {{")
+        for field, spec in schema["properties"].items():
+            out.append(f"  {field}{'' if field in schema['required'] else '?'}: {language_type(spec, 'ts')};")
+        out.append("}")
+    out.extend(["", "export class TulsheApiError extends Error {", "  constructor(public status: number, public detail: ErrorDetail) { super(detail.message); }", "}", "export class TulsheClient {", "  constructor(public baseUrl = '', public workspaceId = '', public csrfToken = '', public token = '') {}", "  async request<T>(path: string, options: RequestInit = {}): Promise<T> {", "    const headers = new Headers(options.headers);", "    if (this.workspaceId) headers.set('X-Workspace-ID', this.workspaceId);", "    if (this.csrfToken) headers.set('X-CSRF-Token', this.csrfToken);", "    if (this.token) headers.set('Authorization', `Bearer ${this.token}`);", "    if (options.body) headers.set('Content-Type', 'application/json');", "    const response = await fetch(this.baseUrl + path, {...options, headers, credentials: 'include'});", "    if (!response.ok) {", "      const body = await response.json().catch(() => ({error:{code:'HTTP_ERROR',message:response.statusText}}));", "      throw new TulsheApiError(response.status, body.error ?? {code:'HTTP_ERROR', message:response.statusText});", "    }", "    return response.status === 204 ? undefined as T : response.json();", "  }", "  createDevSession(user_id: DevSessionRequest['user_id']) { return this.request<Session>('/v1/auth/dev-session', {method:'POST', body:JSON.stringify({user_id})}); }", "  capabilities() { return this.request<Capabilities>('/v1/capabilities'); }", "  projects() { return this.request<ProjectList>('/v1/projects'); }", "  createProject(input: ProjectCreate) { return this.request<Project>('/v1/projects', {method:'POST', body:JSON.stringify(input)}); }", "  quote(input: QuoteRequest) { return this.request<Quote>('/v1/quotes', {method:'POST', body:JSON.stringify(input)}); }", "  submit(quote_id: string, idempotencyKey: string) { return this.request<Job>('/v1/jobs', {method:'POST', headers:{'Idempotency-Key':idempotencyKey}, body:JSON.stringify({quote_id})}); }", "  job(id: string) { return this.request<Job>(`/v1/jobs/${encodeURIComponent(id)}`); }", "  credits() { return this.request<Credits>('/v1/billing/credits'); }", "}"])
+    return "\n".join(out) + "\n"
+
+SWIFT_JSON = '''public enum JSONValue: Codable, Sendable, Equatable {
+    case string(String), integer(Int64), number(Double), bool(Bool), object([String: JSONValue]), array([JSONValue]), null
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if c.decodeNil() { self = .null }
+        else if let v = try? c.decode(Bool.self) { self = .bool(v) }
+        else if let v = try? c.decode(Int64.self) { self = .integer(v) }
+        else if let v = try? c.decode(Double.self) { self = .number(v) }
+        else if let v = try? c.decode(String.self) { self = .string(v) }
+        else if let v = try? c.decode([String: JSONValue].self) { self = .object(v) }
+        else { self = .array(try c.decode([JSONValue].self)) }
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .string(let v): try c.encode(v)
+        case .integer(let v): try c.encode(v)
+        case .number(let v): try c.encode(v)
+        case .bool(let v): try c.encode(v)
+        case .object(let v): try c.encode(v)
+        case .array(let v): try c.encode(v)
+        case .null: try c.encodeNil()
+        }
+    }
+}
+'''
+def generated_swift():
+    out = ["// Generated by tools/contracts.py; do not edit.", "import Foundation", SWIFT_JSON]
+    for name, schema in schemas.items():
+        out.append(f"public struct {name}: Codable, Sendable {{")
+        for field, spec in schema["properties"].items():
+            ty = language_type(spec, "swift")
+            if field not in schema["required"] and not ty.endswith("?"): ty += "?"
+            out.append(f"    public let `{field}`: {ty}")
+        out.append("}")
+    return "\n".join(out) + "\n"
+
+def generated_kotlin():
+    out = ["// Generated by tools/contracts.py; do not edit.", "package com.tulshe.sdk", "", "import kotlinx.serialization.Serializable", "import kotlinx.serialization.json.JsonElement", ""]
+    for name, schema in schemas.items():
+        out.extend(["@Serializable", f"data class {name}("])
+        for field, spec in schema["properties"].items():
+            ty = language_type(spec, "kotlin")
+            optional = field not in schema["required"]
+            if optional and not ty.endswith("?"): ty += "?"
+            out.append(f"    val `{field}`: {ty}{' = null' if optional else ''},")
+        out.append(")")
+    return "\n".join(out) + "\n"
+
+def fixtures():
+    ws = {"id": "workspace_alpha", "name": "Alpha Studio", "role": "owner", "plan": "creator"}
+    project = {"id": "project_fixture", "workspace_id": "workspace_alpha", "name": "First creation", "revision": 1, "created_at": NOW, "updated_at": NOW, "archived": False}
+    qinput = {"prompt": "Write a short welcome to Tulshe.", "asset_ids": []}
+    digest = hashlib.sha256(json.dumps({"input":qinput,"parameters":{}},sort_keys=True,separators=(",", ":")).encode()).hexdigest()
+    quote = {"id": "quote_fixture", "workspace_id": ws["id"], "project_id": project["id"], "capability_id": "text-standard", "mode": "text", "model_id": "fixture-text", "route": "fixture-vllm", "release_id": "fixture-text-v1", "price_version": "price_2026_11_v1", "max_credits": 20, "funding_source": "allowance", "expires_at": "2026-11-14T20:05:00Z", "created_at": NOW, "input": qinput, "parameters": {}, "limits": {"input_tokens": 8000, "output_tokens": 2000}, "input_digest": digest, "consent": None, "cancel_terms": "Queued cancellation releases all credits; running fixture without usable output also releases.", "partial_terms": "Explicit text stop saves a partial and settles no more than the quoted maximum."}
+    job = {"id": "job_fixture", "workspace_id": ws["id"], "project_id": project["id"], "quote_id": quote["id"], "capability_id": quote["capability_id"], "mode": "text", "model_id": quote["model_id"], "route": quote["route"], "release_id": quote["release_id"], "state": "completed", "charge_state": "settled", "reconciling": False, "cancel_requested": False, "max_credits": 20, "charged_credits": 20, "released_credits": 0, "output_text": "Welcome to Tulshe.", "result": {"text": "Welcome to Tulshe.", "assets": [], "provenance": {"environment_profile": "cpu-dev", "synthetic": True}}, "created_at": NOW, "updated_at": NOW, "event_cursor": "job_fixture:5", "error": None}
+    credits = {"workspace_id": ws["id"], "plan": "creator", "price_version": "price_2026_11_v1", "available_credits": 5000, "held_credits": 0, "allowance_credits": 4000, "paid_credits": 1000, "lots": [{"id": "lot_alpha_allowance", "source": "allowance", "available_credits": 4000, "held_credits": 0, "expires_at": "2026-12-14T20:00:00Z", "channel": "fixture"}, {"id": "lot_alpha_paid", "source": "paid", "available_credits": 1000, "held_credits": 0, "expires_at": None, "channel": "fixture"}], "transactions": []}
+    source = {"id": "source_fixture_1", "title": "Synthetic observatory record", "url": "https://evidence.example.test/observatory", "canonical_url": "https://evidence.example.test/observatory", "retrieved_at": NOW, "published_at": "2026-11-01T00:00:00Z", "passage": "The synthetic observatory used solar power in 2026.", "digest": hashlib.sha256(b"The synthetic observatory used solar power in 2026.").hexdigest(), "conflict": False}
+    report = {"title": "Synthetic observatory brief", "summary": "One supported finding; funding details remain unresolved.", "claims": [{"id": "claim_fixture_1", "text": source["passage"], "source_ids": [source["id"]], "supported": True, "conflict": False}], "sources": [source], "coverage": "partial", "completion_reason": "source_budget_exhausted", "unresolved_questions": ["Who funded the observatory?"], "budget": {"searches_used": 1, "searches_limit": 12, "pages_used": 1, "pages_limit": 10}}
+    asset = {"id": "asset_fixture", "workspace_id": ws["id"], "project_id": project["id"], "filename": "evidence.txt", "mime_type": "text/plain", "size_bytes": 18, "sha256": hashlib.sha256(b"Synthetic evidence").hexdigest(), "state": "uploading", "created_at": NOW, "expires_at": "2026-12-14T20:00:00Z"}
+    events = [{"id": f"job_fixture:{seq}", "job_id": "job_fixture", "sequence": seq, "type": ty, "data": data, "created_at": NOW} for seq, ty, data in [(1,"state",{"state":"queued"}),(2,"state",{"state":"processing"}),(3,"token",{"text":"Welcome to Tulshe."}),(4,"state",{"state":"validating"}),(5,"result",{"state":"completed","charged_credits":20,"released_credits":0})]]
+    caps = []
+    for id_, mode, price, route, release, paid, limits in [("text-standard","text",20,"fixture-vllm","fixture-text-v1",False,{"input_tokens":8000,"output_tokens":2000}),("research-brief","research_brief",80,"fixture-sglang","fixture-research-v1",False,{"searches":12,"pages":10}),("research-deep","deep_research",350,"fixture-sglang","fixture-research-v1",True,{"searches":60,"pages":20}),("song-standard","song",50,"native-codec-fixture","fixture-media-v1",False,{"duration_seconds":120}),("speech-standard","speech",60,"native-codec-fixture","fixture-media-v1",False,{"duration_seconds":60}),("effects-standard","effects",50,"native-codec-fixture","fixture-media-v1",False,{"duration_seconds":30}),("video-draft","video",225,"native-codec-fixture","fixture-media-v1",True,{"duration_seconds":5,"width":1280,"height":720}),("video-quality","video",500,"native-codec-fixture","fixture-media-v1",True,{"duration_seconds":6,"width":1920,"height":1080})]:
+        caps.append({"id":id_,"name":id_.replace("-"," ").title(),"mode":mode,"model_id":"fixture-text" if mode=="text" else "fixture-research" if mode in ["research_brief","deep_research"] else "fixture-media", "route":route,"release_id":release,"readiness":"dev_ready","qualified":False,"environment_profile":"cpu-dev","available":True,"unavailable_reason":None,"price_credits":price,"parameters":{},"limits":limits,"languages":["en"],"external":False,"provider":None,"retention_days":30,"paid_only":paid})
+    users = [{"id":"user_alice","email":"alice@example.test","name":"Alice","workspaces":[ws]},{"id":"user_bob","email":"bob@example.test","name":"Bob","workspaces":[{"id":"workspace_beta","name":"Beta Studio","role":"owner","plan":"free"}]},{"id":"user_viewer","email":"viewer@example.test","name":"Viewer","workspaces":[dict(ws, role="viewer")]}]
+    vectors = {"schema_version":VERSION,"profile":"cpu-dev","users":users,"funding_sources":["allowance","paid"],"fixture_behaviors":{"oidc":"synthetic-session-only","provider":"stable-request-id-unknown-then-reconciled","object_storage":"checksum-bound-upload-expiring-download","checkout":"signed-fixture-receipt-only","search":"frozen-corpus-read-only"},"scenarios":[{"id":"idempotent-replay","expected_jobs":1,"expected_debits":1},{"id":"changed-body","http_status":409,"error_code":"IDEMPOTENCY_CONFLICT"},{"id":"stale-quote","http_status":409,"error_code":"QUOTE_EXPIRED"},{"id":"insufficient-credit","http_status":409,"error_code":"INSUFFICIENT_CREDITS"},{"id":"cross-workspace","http_status":404},{"id":"viewer-submit","http_status":403},{"id":"event-replay-gap","http_status":410,"error_code":"EVENT_REPLAY_GAP"},{"id":"provider-unknown","reconciling":True,"charge_state":"reserved","max_submit_attempts":1},{"id":"queued-cancel","state":"cancelled","charged_credits":0},{"id":"duplicate-settle","settlement_entries":1},{"id":"signed-link-renewal","old_link_rejected":True,"new_link_allowed":True}]}
+    book = {"version":"price_2026_11_v1","currency":"USD","effective_at":NOW,"credits_are_integers":True,"money_is_minor_units":True,"tiers":[{"id":tier,"monthly_minor":minor,"included_credits":allowance,"active_jobs":active,"retention_days":retention} for tier,minor,allowance,active,retention in [("free",0,100,1,7),("creator",1999,4000,2,30),("pro",3999,9500,4,90),("team",9999,22500,10,180),("enterprise",None,None,None,None)]],"packs":[{"id":"credits_1000","price_minor":1000,"credits":1000,"expires":False,"paid_only":True},{"id":"credits_3000","price_minor":3000,"credits":3000,"expires":False,"paid_only":True}],"skus":[{"capability_id":c["id"],"mode":c["mode"],"credits":c["price_credits"],"limits":c["limits"]} for c in caps],"premium_floor_vectors":[{"name":name,"delivered_cost_minor":cost,"gross_value_per_credit_minor":"1","channel_fee":"0.30","margin_target":"0.25","fixed_fee_minor":0,"expected_credits":expected} for name,cost,expected in [("runway_illustrative",65,124),("veo_lite_illustrative",24,46),("veo_fast_illustrative",45,86),("lyria_illustrative",11,21)]],"live_rates_verified":False,"store_eligibility_verified":False}
+    return {"session":("Session",{"user":{k:v for k,v in users[0].items() if k!="workspaces"},"token":"fixture-token-not-a-real-credential","csrf_token":"fixture-csrf-not-a-real-credential","workspaces":[ws]}),"project":("Project",project),"quote":("Quote",quote),"job":("Job",job),"credits":("Credits",credits),"asset":("Asset",asset),"upload":("UploadReservation",{"asset":asset,"upload_url":"http://localhost:8000/v1/assets/asset_fixture/content?token=fixture","expires_at":"2026-11-14T20:15:00Z","method":"PUT","headers":{"Content-Type":"text/plain"}}),"report":("ResearchReport",report),"capabilities":("Capabilities",{"schema_version":VERSION,"catalog_version":"catalog_2026_11_v1","capabilities":caps}),"events":(None,events),"seed":(None,vectors),"price-book":(None,book)}
+
+WORKER = obj({"schema_version":S,"request_id":S,"attempt_id":S,"job_id":S,"workspace_id":S,"project_id":S,"mode":enum(MODES),"model_id":S,"release_id":S,"checkpoint_digest":S,"engine_build":S,"deployment_cell":S,"input":ref("JobInput"),"input_asset_refs":arr(obj({"asset_id":S,"sha256":S,"url":S,"expires_at":DT},["asset_id","sha256","url","expires_at"])),"limits":ANY,"deadline":DT,"lease_id":S,"billing_unit":S,"price_version":S,"region":S,"consent":nullable(ref("Consent")),"tenant_cache_namespace":S},["schema_version","request_id","attempt_id","job_id","workspace_id","project_id","mode","model_id","release_id","checkpoint_digest","engine_build","deployment_cell","input","limits","deadline","lease_id","billing_unit","price_version","region","tenant_cache_namespace"])
+PROVIDER = obj({"schema_version":S,"request_id":S,"attempt_id":S,"job_id":S,"reservation_id":S,"provider_id":S,"model_id":S,"region":S,"rate_revision":S,"max_spend_minor":I,"currency":S,"max_units":I,"unit":S,"consent":ref("Consent"),"asset_refs":arr(obj({"asset_id":S,"url":S,"expires_at":DT},["asset_id","url","expires_at"])),"input":ref("JobInput"),"deadline":DT},["schema_version","request_id","attempt_id","job_id","reservation_id","provider_id","model_id","region","rate_revision","max_spend_minor","currency","max_units","unit","consent","asset_refs","input","deadline"])
+MANIFEST = obj({"schema_version":S,"release_id":S,"model_id":S,"checkpoint_digest":S,"tokenizer_digest":S,"template_digest":S,"engine":S,"engine_image_digest":S,"precision":S,"capabilities":arr(S),"regions":arr(S),"license":S,"license_reviewed":B,"runtime_qualified":B,"quality_qualified":B,"tenant_namespace":nullable(S),"adapter_digest":nullable(S),"evaluation_digest":S,"rollback_release_id":nullable(S),"created_at":DT,"signature":S},["schema_version","release_id","model_id","checkpoint_digest","tokenizer_digest","template_digest","engine","engine_image_digest","precision","capabilities","regions","license","license_reviewed","runtime_qualified","quality_qualified","evaluation_digest","created_at","signature"])
+
+def internal(schema):
+    return {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://tulshe.local/contracts/1.0.0/"+hashlib.sha256(jsontext(schema).encode()).hexdigest()[:12],**schema,"components":{"schemas":schemas}}
+
+def outputs():
+    out = {"contracts/openapi.json":jsontext(openapi),"sdk/typescript/index.ts":generated_ts(),"sdk/swift/TulsheModels.swift":generated_swift(),"sdk/kotlin/TulsheModels.kt":generated_kotlin(),"contracts/internal/worker-envelope.schema.json":jsontext(internal(WORKER)),"contracts/internal/provider-envelope.schema.json":jsontext(internal(PROVIDER)),"contracts/internal/model-release.schema.json":jsontext(internal(MANIFEST))}
+    for name, (_,value) in fixtures().items(): out[f"contracts/fixtures/{name}.json"] = jsontext(value)
+    return out
+
+def validate():
+    import jsonschema
+    validator = jsonschema.Draft202012Validator
+    document = {"components":{"schemas":schemas}}
+    resolver = jsonschema.RefResolver.from_schema(document)
+    for name, (schema_name, value) in fixtures().items():
+        if schema_name: validator(ref(schema_name),resolver=resolver).validate(value)
+        elif name=="events":
+            for event in value: validator(ref("JobEvent"),resolver=resolver).validate(event)
+    for schema in schemas.values(): validator.check_schema(schema)
+    for schema in [WORKER,PROVIDER,MANIFEST]: validator.check_schema(internal(schema))
+    # Exact rational arithmetic is deliberate: no binary float economics.
+    from fractions import Fraction
+    for row in fixtures()["price-book"][1]["premium_floor_vectors"]:
+        fraction=(Fraction(row["delivered_cost_minor"])+Fraction(row["fixed_fee_minor"]))/ (Fraction(row["gross_value_per_credit_minor"])*(1-Fraction(row["channel_fee"]))*(1-Fraction(row["margin_target"])))
+        actual=-(-fraction.numerator//fraction.denominator)
+        assert actual==row["expected_credits"], (row,actual)
+    events=fixtures()["events"][1]
+    assert [e["sequence"] for e in events]==list(range(1,len(events)+1))
+    assert all(e["id"]==f"{e['job_id']}:{e['sequence']}" for e in events)
+    print(f"PASS: {len(schemas)} schemas, {len(fixtures())} canonical fixtures, 4 exact price vectors, monotonic SSE")
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument("--check",action="store_true");parser.add_argument("--validate",action="store_true");args=parser.parse_args()
+    changed=[]
+    for path,content in outputs().items():
+        target=ROOT/path
+        if args.check:
+            if not target.exists() or target.read_text()!=content: changed.append(path)
+        else:
+            target.parent.mkdir(parents=True,exist_ok=True); target.write_text(content)
+    if changed: raise SystemExit("Generated contract drift: "+", ".join(changed))
+    if args.validate: validate()
+    print("Contract generation clean" if args.check else "Contracts and SDK models generated")
+if __name__=="__main__":main()

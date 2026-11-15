@@ -1,0 +1,173 @@
+{
+  "credits_are_integers": true,
+  "currency": "USD",
+  "effective_at": "2026-11-14T20:00:00Z",
+  "live_rates_verified": false,
+  "money_is_minor_units": true,
+  "packs": [
+    {
+      "credits": 1000,
+      "expires": false,
+      "id": "credits_1000",
+      "paid_only": true,
+      "price_minor": 1000
+    },
+    {
+      "credits": 3000,
+      "expires": false,
+      "id": "credits_3000",
+      "paid_only": true,
+      "price_minor": 3000
+    }
+  ],
+  "premium_floor_vectors": [
+    {
+      "channel_fee": "0.30",
+      "delivered_cost_minor": 65,
+      "expected_credits": 124,
+      "fixed_fee_minor": 0,
+      "gross_value_per_credit_minor": "1",
+      "margin_target": "0.25",
+      "name": "runway_illustrative"
+    },
+    {
+      "channel_fee": "0.30",
+      "delivered_cost_minor": 24,
+      "expected_credits": 46,
+      "fixed_fee_minor": 0,
+      "gross_value_per_credit_minor": "1",
+      "margin_target": "0.25",
+      "name": "veo_lite_illustrative"
+    },
+    {
+      "channel_fee": "0.30",
+      "delivered_cost_minor": 45,
+      "expected_credits": 86,
+      "fixed_fee_minor": 0,
+      "gross_value_per_credit_minor": "1",
+      "margin_target": "0.25",
+      "name": "veo_fast_illustrative"
+    },
+    {
+      "channel_fee": "0.30",
+      "delivered_cost_minor": 11,
+      "expected_credits": 21,
+      "fixed_fee_minor": 0,
+      "gross_value_per_credit_minor": "1",
+      "margin_target": "0.25",
+      "name": "lyria_illustrative"
+    }
+  ],
+  "skus": [
+    {
+      "capability_id": "text-standard",
+      "credits": 20,
+      "limits": {
+        "input_tokens": 8000,
+        "output_tokens": 2000
+      },
+      "mode": "text"
+    },
+    {
+      "capability_id": "research-brief",
+      "credits": 80,
+      "limits": {
+        "pages": 10,
+        "searches": 12
+      },
+      "mode": "research_brief"
+    },
+    {
+      "capability_id": "research-deep",
+      "credits": 350,
+      "limits": {
+        "pages": 20,
+        "searches": 60
+      },
+      "mode": "deep_research"
+    },
+    {
+      "capability_id": "song-standard",
+      "credits": 50,
+      "limits": {
+        "duration_seconds": 120
+      },
+      "mode": "song"
+    },
+    {
+      "capability_id": "speech-standard",
+      "credits": 60,
+      "limits": {
+        "duration_seconds": 60
+      },
+      "mode": "speech"
+    },
+    {
+      "capability_id": "effects-standard",
+      "credits": 50,
+      "limits": {
+        "duration_seconds": 30
+      },
+      "mode": "effects"
+    },
+    {
+      "capability_id": "video-draft",
+      "credits": 225,
+      "limits": {
+        "duration_seconds": 5,
+        "height": 720,
+        "width": 1280
+      },
+      "mode": "video"
+    },
+    {
+      "capability_id": "video-quality",
+      "credits": 500,
+      "limits": {
+        "duration_seconds": 6,
+        "height": 1080,
+        "width": 1920
+      },
+      "mode": "video"
+    }
+  ],
+  "store_eligibility_verified": false,
+  "tiers": [
+    {
+      "active_jobs": 1,
+      "id": "free",
+      "included_credits": 100,
+      "monthly_minor": 0,
+      "retention_days": 7
+    },
+    {
+      "active_jobs": 2,
+      "id": "creator",
+      "included_credits": 4000,
+      "monthly_minor": 1999,
+      "retention_days": 30
+    },
+    {
+      "active_jobs": 4,
+      "id": "pro",
+      "included_credits": 9500,
+      "monthly_minor": 3999,
+      "retention_days": 90
+    },
+    {
+      "active_jobs": 10,
+      "id": "team",
+      "included_credits": 22500,
+      "monthly_minor": 9999,
+      "retention_days": 180
+    },
+    {
+      "active_jobs": null,
+      "id": "enterprise",
+      "included_credits": null,
+      "monthly_minor": null,
+      "retention_days": null
+    }
+  ],
+  "version": "price_2026_11_v1"
+}

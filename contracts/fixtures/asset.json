@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-11-14T20:00:00Z",
+  "expires_at": "2026-12-14T20:00:00Z",
+  "filename": "evidence.txt",
+  "id": "asset_fixture",
+  "mime_type": "text/plain",
+  "project_id": "project_fixture",
+  "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+  "size_bytes": 18,
+  "state": "uploading",
+  "workspace_id": "workspace_alpha"
+}

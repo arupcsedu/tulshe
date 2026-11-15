@@ -1,0 +1,17 @@
+{
+  "csrf_token": "fixture-csrf-not-a-real-credential",
+  "token": "fixture-token-not-a-real-credential",
+  "user": {
+    "email": "alice@example.test",
+    "id": "user_alice",
+    "name": "Alice"
+  },
+  "workspaces": [
+    {
+      "id": "workspace_alpha",
+      "name": "Alpha Studio",
+      "plan": "creator",
+      "role": "owner"
+    }
+  ]
+}

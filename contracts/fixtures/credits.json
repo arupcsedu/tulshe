@@ -1,0 +1,28 @@
+{
+  "allowance_credits": 4000,
+  "available_credits": 5000,
+  "held_credits": 0,
+  "lots": [
+    {
+      "available_credits": 4000,
+      "channel": "fixture",
+      "expires_at": "2026-12-14T20:00:00Z",
+      "held_credits": 0,
+      "id": "lot_alpha_allowance",
+      "source": "allowance"
+    },
+    {
+      "available_credits": 1000,
+      "channel": "fixture",
+      "expires_at": null,
+      "held_credits": 0,
+      "id": "lot_alpha_paid",
+      "source": "paid"
+    }
+  ],
+  "paid_credits": 1000,
+  "plan": "creator",
+  "price_version": "price_2026_11_v1",
+  "transactions": [],
+  "workspace_id": "workspace_alpha"
+}

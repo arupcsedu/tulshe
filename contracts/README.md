@@ -1,0 +1,22 @@
+# Tulshe contract baseline 1.0.0
+
+`openapi.json` is OpenAPI 3.1. Generate it and the three SDK model sets from the single owned source:
+
+```sh
+python3 tools/contracts.py
+python3 tools/contracts.py --check --validate
+```
+
+`--validate` requires the pinned project's `jsonschema` dependency. Generation itself is offline and uses Python 3.12's standard library. Only the contract owner changes `tools/contracts.py`, these contracts, fixtures or generated SDK files. Regenerate instead of editing generated outputs.
+
+Lists use `items` and `next_cursor`. Resource keys are opaque strings. Every scoped request requires `X-Workspace-ID`; permissions are checked against the authenticated principal. All credits and currency minor-unit amounts are integers. Swift uses `Int64`, Kotlin uses `Long`, and TypeScript uses safe integral `number` values. The API must reject values outside the IEEE754 safe integer range. Timestamps are ISO8601 UTC strings to preserve identical wire values across SDKs. Optional additive properties are compatible in v1; removing required data or changing meanings needs a new contract version. Clients ignore unknown object fields and unknown event types, then refresh the canonical snapshot.
+
+The SDKs generate wire models; the TypeScript SDK also has a small fetch transport. iOS and Android own native secure-storage, HTTP/session, OIDC, events, purchase and lifecycle integration. Generation does not establish native compiler, device, store or GPU qualification. Run the same `contracts/fixtures/*.json` decoding assertions under each platform's native test runner; unavailable runners remain a blocked gate.
+
+`POST /v1/auth/dev-session` is the explicitly enabled CPU-dev fixture identity endpoint. It grants no upstream OIDC evidence. Web writes require `X-CSRF-Token` with the HttpOnly session cookie. Native clients use Bearer sessions. Fixtures use reserved `example.test` domains and synthetic tokens. Never reuse fixture keys or users in a public deployment.
+
+The client-visible job state is independent of `charge_state`; `reconciling` denotes an uncertain external outcome without inventing a new terminal state. The event ID is `job_id:sequence`, where sequence is positive and strictly increasing per job. Persist the last event ID, discard duplicate delivery and reconnect with `Last-Event-ID`. A cursor outside replay retention yields 410 `EVENT_REPLAY_GAP`; load the job snapshot and resume from `event_cursor`. Heartbeat SSE comments carry no state mutation. Polling the snapshot is an equivalent recovery path. Disconnect continues execution; cancel and explicit text stop are separate mutations.
+
+`fixtures/price-book.json` preserves plan allowances and the report's four exact illustrative premium price floors. Its provider examples are dated planning inputs, not verified live tariffs. Both `live_rates_verified` and `store_eligibility_verified` are false. `effects-standard` is a deterministic engineering fixture priced separately at 50 credits; there is no approved production effects tariff in the supplied design.
+
+All default catalog routes have `environment_profile: cpu-dev`, `qualified: false`, and synthetic release IDs. Native-codec fixtures exercise genuine media encoding but cannot prove generative quality. Real model routes require immutable checkpoint/runtime/license/evaluation manifests and their independent D2/D3 gates. Internal schemas define the minimized trusted worker and provider envelopes; provider envelopes contain no entire workspace record, payment secret or session token.

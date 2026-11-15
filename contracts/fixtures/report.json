@@ -1,0 +1,39 @@
+{
+  "budget": {
+    "pages_limit": 10,
+    "pages_used": 1,
+    "searches_limit": 12,
+    "searches_used": 1
+  },
+  "claims": [
+    {
+      "conflict": false,
+      "id": "claim_fixture_1",
+      "source_ids": [
+        "source_fixture_1"
+      ],
+      "supported": true,
+      "text": "The synthetic observatory used solar power in 2026."
+    }
+  ],
+  "completion_reason": "source_budget_exhausted",
+  "coverage": "partial",
+  "sources": [
+    {
+      "canonical_url": "https://evidence.example.test/observatory",
+      "conflict": false,
+      "digest": "75aafee216b31fb3b14dcb2b32b4654e2459e98f47d2b36d57d5deb55a47f4d0",
+      "id": "source_fixture_1",
+      "passage": "The synthetic observatory used solar power in 2026.",
+      "published_at": "2026-11-01T00:00:00Z",
+      "retrieved_at": "2026-11-14T20:00:00Z",
+      "title": "Synthetic observatory record",
+      "url": "https://evidence.example.test/observatory"
+    }
+  ],
+  "summary": "One supported finding; funding details remain unresolved.",
+  "title": "Synthetic observatory brief",
+  "unresolved_questions": [
+    "Who funded the observatory?"
+  ]
+}
