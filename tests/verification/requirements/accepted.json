@@ -1841,6 +1841,117 @@
         }
       ],
       "next_action": "Execute the named qualification on the exact accepted implementation."
+    },
+    {
+      "id": "I1.profiles",
+      "implementation": "partial",
+      "implementation_paths": [
+        "infra/gpu/text_load.py",
+        "infra/gpu/text_load_fixtures.json",
+        "infra/gpu/TEXT_LOAD.md",
+        "services/workers/text_adapter.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json"
+      ],
+      "accepted_scope": "Reusable real-adapter workload driver now exists: exact tokenizer targets, mixed 128/1024/4096/8000 inputs, 64..2000 output caps, explicit concurrency/rate/burst scheduling, cancellation/deadline/backpressure, complete attempt denominators, measured-token totals and scoped statistical summaries. Default is plan-only; live requires an exclusive durable intent and explicit --run. Independent offline Q32 verifies machinery; historical tiny physical smokes are separate. No new load campaign was executed.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Execute representative exact-engine workloads on matched checkpoint, hardware, precision, offered load and quality criteria; remove historical eager/CUDA-graph/build/output-length confounders. Tiny smokes and declared runtime pins do not pass TTFT/completion/quality/load gates."
+        }
+      ],
+      "next_action": "Run the explicitly authorized matched real-engine campaign; retain honest cold/cache/kernel/memory and sample-size limits."
+    },
+    {
+      "id": "I2.profiles",
+      "implementation": "partial",
+      "implementation_paths": [
+        "infra/gpu/text_load.py",
+        "infra/gpu/text_load_fixtures.json",
+        "infra/gpu/TEXT_LOAD.md",
+        "services/workers/text_adapter.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json"
+      ],
+      "accepted_scope": "Reusable real-adapter workload driver now exists: exact tokenizer targets, mixed 128/1024/4096/8000 inputs, 64..2000 output caps, explicit concurrency/rate/burst scheduling, cancellation/deadline/backpressure, complete attempt denominators, measured-token totals and scoped statistical summaries. Default is plan-only; live requires an exclusive durable intent and explicit --run. Independent offline Q32 verifies machinery; historical tiny physical smokes are separate. No new load campaign was executed.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Execute representative exact-engine workloads on matched checkpoint, hardware, precision, offered load and quality criteria; remove historical eager/CUDA-graph/build/output-length confounders. Tiny smokes and declared runtime pins do not pass TTFT/completion/quality/load gates."
+        }
+      ],
+      "next_action": "Run the explicitly authorized matched real-engine campaign; retain honest cold/cache/kernel/memory and sample-size limits."
+    },
+    {
+      "id": "I1.benchmark",
+      "implementation": "partial",
+      "implementation_paths": [
+        "infra/gpu/text_load.py",
+        "infra/gpu/text_load_fixtures.json",
+        "infra/gpu/TEXT_LOAD.md",
+        "services/workers/text_adapter.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json"
+      ],
+      "accepted_scope": "Reusable real-adapter workload driver now exists: exact tokenizer targets, mixed 128/1024/4096/8000 inputs, 64..2000 output caps, explicit concurrency/rate/burst scheduling, cancellation/deadline/backpressure, complete attempt denominators, measured-token totals and scoped statistical summaries. Default is plan-only; live requires an exclusive durable intent and explicit --run. Independent offline Q32 verifies machinery; historical tiny physical smokes are separate. No new load campaign was executed.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Execute representative exact-engine workloads on matched checkpoint, hardware, precision, offered load and quality criteria; remove historical eager/CUDA-graph/build/output-length confounders. Tiny smokes and declared runtime pins do not pass TTFT/completion/quality/load gates."
+        }
+      ],
+      "next_action": "Run the explicitly authorized matched real-engine campaign; retain honest cold/cache/kernel/memory and sample-size limits."
+    },
+    {
+      "id": "I2.benchmark",
+      "implementation": "partial",
+      "implementation_paths": [
+        "infra/gpu/text_load.py",
+        "infra/gpu/text_load_fixtures.json",
+        "infra/gpu/TEXT_LOAD.md",
+        "services/workers/text_adapter.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json"
+      ],
+      "accepted_scope": "Reusable real-adapter workload driver now exists: exact tokenizer targets, mixed 128/1024/4096/8000 inputs, 64..2000 output caps, explicit concurrency/rate/burst scheduling, cancellation/deadline/backpressure, complete attempt denominators, measured-token totals and scoped statistical summaries. Default is plan-only; live requires an exclusive durable intent and explicit --run. Independent offline Q32 verifies machinery; historical tiny physical smokes are separate. No new load campaign was executed.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Execute representative exact-engine workloads on matched checkpoint, hardware, precision, offered load and quality criteria; remove historical eager/CUDA-graph/build/output-length confounders. Tiny smokes and declared runtime pins do not pass TTFT/completion/quality/load gates."
+        }
+      ],
+      "next_action": "Run the explicitly authorized matched real-engine campaign; retain honest cold/cache/kernel/memory and sample-size limits."
+    },
+    {
+      "id": "GATE.promotion",
+      "implementation": "partial",
+      "implementation_paths": [
+        "ml/promotion_audit.py",
+        "docs/ml-promotion-audit.md"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json"
+      ],
+      "accepted_scope": "Offline blinded paired gate machinery exists for all 200 comparable pairs per modality, two independent reviewers on the approved subset, 300 critical cases per class, exact cost per usable completion including failed attempts, and signed scoped cost exceptions. Operator approval binds salted private policy/measurements and registry; sealing-key re-encryption cannot rewrite approval. Synthetic fixtures and aliased signer keys cannot qualify; production_eligible is always false.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Run approved actual paired candidate/incumbent and critical-safety campaigns with independent human/evaluator attestations and measured cost/quality/integrity/latency. Offline fixture mechanics do not supply human quality or launch permission."
+        }
+      ],
+      "next_action": "Collect and independently verify actual approved release-set measurements and human attestations."
     }
   ]
 }
