@@ -65,6 +65,29 @@ try{
     await page.getByLabel('Find the sound of your next idea.').fill('A changed draft needs another accepted quote.');
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
+  await run('explicit-provider-consent-binds-the-paid-quote',async page=>{
+    await connect(page);
+    await page.getByRole('tab',{name:'Video',exact:true}).click();
+    await page.getByLabel('Model').selectOption('external-video');
+    await page.getByLabel('Move the story forward.').fill('Independent provider consent fixture.');
+    await expect(page.getByRole('button',{name:'Review creation',exact:true})).toBeDisabled();
+    const consent=page.getByRole('checkbox',{name:'Allow this provider to receive the prompt and approved assets for this job.'});
+    await expect(consent).not.toBeChecked();
+    await consent.check();
+    const quoted=page.waitForRequest(request=>new URL(request.url()).pathname==='/v1/quotes');
+    await page.getByRole('button',{name:'Review creation',exact:true}).click();
+    const sent=(await quoted).postDataJSON();
+    assert.equal(sent.consent.accepted,true);
+    assert.equal(sent.consent.provider,'fixture-provider');
+    assert.equal(sent.consent.policy_version,'fixture-consent-v1');
+    await expect(page.getByRole('dialog')).toContainText('124 credits');
+    await expect(page.getByRole('dialog')).toContainText('paid');
+    await page.getByRole('button',{name:'Keep editing',exact:true}).click();
+    await page.getByLabel('Model').selectOption('video-draft');
+    await page.getByLabel('Model').selectOption('external-video');
+    await expect(consent).not.toBeChecked();
+    await expect(page.getByRole('button',{name:'Review creation',exact:true})).toBeDisabled();
+  });
   await run('real-research-citation-and-keyboard-focus',async page=>{
     await connect(page);
     await page.getByRole('tab',{name:'Research',exact:true}).click();
