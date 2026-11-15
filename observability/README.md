@@ -13,7 +13,23 @@ runtime/revision/image and completion measurements when an engine is enabled.
 Fixture token pacing, CPU codec time and tiny CPU training loss are different
 evidence from real GPU inference and must never populate an inference SLO chart.
 
-Full OTel propagation/export, Prometheus/Grafana alert routing, GPU DCGM, budget
-and billing-drift alert automation, multi-zone SLO burn and on-call integration
-remain deployment work. The local backup/restore and capacity tools are runnable;
-they do not establish regional RPO/RTO, fleet goodput or paid-provider availability.
+`telemetry.py` now supplies explicit OTel SDK spans/metrics, a private Prometheus
+view and bounded labels. `encrypted_export.py` stores local trace spools using the
+versioned AES-GCM keyring. The outer `error_boundary.py` prevents raw database row
+data from appearing in unhandled exception traces. Automatic SQL/HTTP-body capture
+is deliberately absent. Stream chunks and authoritative token counts are distinct.
+
+`config/alerts.rules.json` contains multi-window burn, financial-integrity,
+settlement, queue, safety, deletion and provider rules; the pinned Promtool check
+and synthetic incident tests validate them. `dashboard.json` is a private Grafana
+dashboard; `collector.yaml` requires mTLS and filters trace attributes again.
+
+Operations metrics/readiness/quarantine and moderation review/appeal live behind
+private workload authentication, with staff+step-up on mutations. Detailed commands,
+encrypted restore, epoch fencing, key custody and exact deployment qualifications
+are in [the platform runbook](../docs/dev/runbooks/platform-operations.md).
+
+On-call destinations, qualified safety taxonomy/model/reviewers, regional recovery,
+KMS custody, complete GPU KV/DCGM integration, production workload performance and
+contracted overflow remain deployment/qualification work. No local test declares
+regional RPO/RTO,80/152-GPU fleet goodput or provider availability.

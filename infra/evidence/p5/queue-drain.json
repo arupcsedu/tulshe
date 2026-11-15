@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "profile": "isolated-real-postgresql-cpu-fixture-workers",
+  "source_sha": "d0ded62d13a69f97498d6e74fd7e6a336c921fd9",
+  "offered": 41,
+  "admitted": 40,
+  "completed_or_usable_partial": 40,
+  "overload_rejected": 1,
+  "worker_processes": 5,
+  "killed_worker_processes": 1,
+  "recovered_attempts": 2,
+  "recovered_terminal_events": 1,
+  "stream_replay_matches_snapshot": true,
+  "remaining_held_credits": 0,
+  "unbalanced_journals": 0,
+  "wallet_projection_drift": 0,
+  "end_to_end_seconds": {
+    "p50": 3.951084,
+    "p95": 11.01328,
+    "maximum": 11.843344
+  },
+  "wall_seconds": 12.169316168874502,
+  "real_gpu_calls": 0,
+  "real_provider_calls": 0,
+  "source_application_tables_modified": false,
+  "fleet_slo_qualified": false
+}

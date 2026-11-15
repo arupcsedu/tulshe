@@ -1,0 +1,73 @@
+{
+  "profile": "P5-owned-local-implementation",
+  "timestamp_utc": "2026-11-15T05:51:58.806878+00:00",
+  "candidate_sha": "46dee427494fa1483c08168dc3018be2e0cee5c0",
+  "dirty_source": true,
+  "source_sha256": {
+    "docs/dev/runbooks/platform-operations.md": "53713ed38b81793e1f79a5e463a16c019b92d9b611f4c9e859db9d387d912387",
+    "infra/Dockerfile": "c00604f29cadef40abb5a8adea6d0fca9d2372a4000edf07c22b817254cf2ca4",
+    "infra/backup_restore.py": "2a365bd10bece83a75e078719ca9ebe2f8ffb25e4222eaf379bf638c75ef8cdb",
+    "infra/compose.yaml": "2300f98052aa8a6aa141f5d1310851a10b9ff79bc4980265f67ae932547fd737",
+    "infra/failover.py": "ef6ffb94172b481f1e51e5b7b2563537ec4852b4f1390031a944948201e544be",
+    "infra/fleet_replay.py": "f08103ed38929be1b5b5145dbabcab1a877ec46f1f3a9e17ab8f982609496eea",
+    "infra/key_lifecycle.py": "e424f54c32f0d89c0b5cb4bc495e9e2866834a67bf063732e439fabeda54022e",
+    "infra/queue_drill.py": "60a5aace911d7b646dedcfbeccbaa2a4fb72f345c966527e086f33ef84016d2c",
+    "infra/render_staging.py": "3455eea8ac36cd457d723a9c244e0280dbf5baacd274a987731f7580b20454cf",
+    "infra/staging/egress.conf": "954e7298c6bbb2a8e4cd7babb0328d9f7a1be4ccea1ab8892a8d8145c380002f",
+    "infra/staging/gateway.conf": "559dd10875257a2b4a9e3ea124760a923d74d997e8f25f3454e98a90e51c2c99",
+    "infra/test_platform.py": "cf5f0ae0b6f00f9e8b104c499a61c96d21076028b1ad33cd73a782383a397d76",
+    "observability/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observability/alerts.py": "1a4e752adb6894a99938f6fec399d9d265e03fb334bd858404ea7de6b4c16276",
+    "observability/config/alerts.rules.json": "8ca259000edff224853404e39ed4b2384e8ba5c5fab73a6a2d7265c7a12ea2f4",
+    "observability/config/collector.yaml": "a6545f520da193df895f2a0bf31e2983c54d195472f10ff80f81df03ca05c3a8",
+    "observability/config/dashboard.json": "ccf2acd7ae9c4bda07aaf7b4e7bed632d3fac2e890550fc53efa0d1a4eb858e7",
+    "observability/encrypted_export.py": "f7845466e5b646119e6e09a47437ada80c718260b045c2fee5abd3ab40258ee0",
+    "observability/error_boundary.py": "82d1f8799be02d3030331a45bb057c5a169e482cafb1b5cce73215fa14975fbe",
+    "observability/redaction.py": "25ec1dd54a9038dd9c03e1f7137e885bb274b8b7109b5d2840a34ffa37c2202c",
+    "observability/telemetry.py": "b1b7e0cceef123ae59fb015b571514a6d34b09955add44bdc4253b9f70f200d0",
+    "observability/test_error_boundary.py": "fa21cafc55fa9ce6e60043bd4ffc7339de2da75dbf16eb4c977a7fee32960db0",
+    "observability/test_telemetry.py": "283f384c9894969e49d739f48308961c3ab879c330811babe8349cfc87600c7c",
+    "services/api/crypto.py": "8e10c56574342caf22aab1e7d84af4acbceb67b9eca956a6ce44e4caeff622e6",
+    "services/api/migrations/020_operations.sql": "014497eda1e49d48c1a868efe416641c150507751c9e2ef4f3e14ff8ce57973a",
+    "services/api/migrations/022_writer_fence.sql": "51d61b88cda15f9112c24fcaa2f846fe928ba850cd11a1fa6db2d2f5b8930f48",
+    "services/api/operations.py": "8dd945a77ca4984d4be32d0e8a961325f7340f5c97cf702b6e68fbf049a0ecc9",
+    "services/api/safety.py": "2f1d80876f02b41e28e7b05232bf359206e4b46fe7e696b571ebae7c1ae49303",
+    "services/api/test_crypto.py": "8902ee6a01a619593edbfc4913449a35647794c360366ceb44eaaf67a81efaad",
+    "services/api/test_operations.py": "55fcb2c95be7374337845e066a9701b3c604185d1fa8d74670710acedfa5ff80"
+  },
+  "owner_tests": {
+    "command": ".venv/bin/python -m pytest services/api/test_crypto.py services/api/test_operations.py observability/test_telemetry.py observability/test_error_boundary.py infra/test_platform.py -q --junitxml=infra/evidence/p5/unit-tests.xml",
+    "passed": 44,
+    "failed": 0,
+    "exit_code": 0
+  },
+  "prometheus_rule_validation": {
+    "image": "prom/prometheus:v3.7.3@sha256:49214755b6153f90a597adcbff0252cc61069f8ab69ce8411285cd4a560e8038",
+    "rules": 11,
+    "exit_code": 0
+  },
+  "otel_collector_validation": {
+    "image": "otel/opentelemetry-collector-contrib:0.165.0@sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea",
+    "network": "none",
+    "tls_fixtures": "temporary synthetic certificates removed after validation",
+    "exit_code": 0
+  },
+  "compose_validation": {
+    "command": "tools/compose -f infra/compose.yaml config --quiet",
+    "exit_code": 0
+  },
+  "encrypted_database_restore": {
+    "status": "PASS",
+    "tables": 41,
+    "migrations": 23,
+    "wall_seconds": 1.4842404131777585,
+    "source_modified": false
+  },
+  "real_cpu_queue_drill": "queue-drain.json",
+  "writer_epoch_drill": "writer-failover.json",
+  "key_recovery_inventory": "key-inventory.json",
+  "planning_replay": "fleet-replay.json",
+  "live_production_calls": 0,
+  "fleet_or_regional_or_moderation_qualified": false,
+  "independent_verification": "Pending reactivation of the separate verifier against the integrated source."
+}

@@ -1,0 +1,142 @@
+{
+  "groups": [
+    {
+      "name": "tulshe-platform",
+      "interval": "30s",
+      "rules": [
+        {
+          "alert": "BillingIntegrity",
+          "expr": "tulshe_unbalanced_journals > 0 or tulshe_wallet_projection_drift > 0",
+          "for": "0m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Monetary invariant failed; fence financial admissions and reconcile.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#billingintegrity"
+          }
+        },
+        {
+          "alert": "TerminalSettlement",
+          "expr": "tulshe_terminal_unsettled > 0",
+          "for": "5m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Terminal jobs remain reserved beyond five minutes.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#terminalsettlement"
+          }
+        },
+        {
+          "alert": "ApiFastBurn",
+          "expr": "(sum(rate(tulshe_api_requests_total{status_class=\"5xx\"}[5m])) / clamp_min(sum(rate(tulshe_api_requests_total[5m])), 0.001) > 0.0144) and (sum(rate(tulshe_api_requests_total{status_class=\"5xx\"}[1h])) / clamp_min(sum(rate(tulshe_api_requests_total[1h])), 0.001) > 0.0144) and sum(increase(tulshe_api_requests_total[1h])) >= 100",
+          "for": "2m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Multi-window fast burn of the99.9percent availability error budget.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#apifastburn"
+          }
+        },
+        {
+          "alert": "ApiSlowBurn",
+          "expr": "(sum(rate(tulshe_api_requests_total{status_class=\"5xx\"}[30m])) / clamp_min(sum(rate(tulshe_api_requests_total[30m])), 0.001) > 0.006) and (sum(rate(tulshe_api_requests_total{status_class=\"5xx\"}[6h])) / clamp_min(sum(rate(tulshe_api_requests_total[6h])), 0.001) > 0.006) and sum(increase(tulshe_api_requests_total[6h])) >= 100",
+          "for": "15m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Multi-window slow burn of the99.9percent availability error budget.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#apislowburn"
+          }
+        },
+        {
+          "alert": "AdmissionLatency",
+          "expr": "histogram_quantile(0.95, sum by(le) (rate(tulshe_api_duration_seconds_bucket{route=~\"/v1/(quotes|jobs)\"}[5m]))) > 0.35",
+          "for": "10m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Authenticated quote/submit P95 exceeds350ms in the observed window.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#admissionlatency"
+          }
+        },
+        {
+          "alert": "ProviderReconciliation",
+          "expr": "tulshe_provider_unknown_seconds > 300",
+          "for": "1m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Unknown provider acceptance requires original-attempt reconciliation.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#providerreconciliation"
+          }
+        },
+        {
+          "alert": "QueueAge",
+          "expr": "tulshe_queue_oldest_seconds{queue=\"interactive\"} > 5 or tulshe_queue_oldest_seconds{queue!=\"interactive\"} > 300",
+          "for": "2m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "A lane needs backpressure or additional qualified capacity.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#queueage"
+          }
+        },
+        {
+          "alert": "DeletionBacklog",
+          "expr": "tulshe_deletion_backlog > 0",
+          "for": "30m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Revoked or expired artifacts remain in physical cleanup.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#deletionbacklog"
+          }
+        },
+        {
+          "alert": "SafetyReview",
+          "expr": "tulshe_safety_pending > 0 and tulshe_safety_pending_age_seconds > 600",
+          "for": "1m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Private quarantined output requires qualified review; no automatic publication.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#safetyreview"
+          }
+        },
+        {
+          "alert": "SecurityFailure",
+          "expr": "sum(increase(tulshe_security_rejections_total[5m])) > 0",
+          "for": "0m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Investigate signature/tenant/egress/safety enforcement failures.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#securityfailure"
+          }
+        },
+        {
+          "alert": "RuntimePurge",
+          "expr": "tulshe_runtime_purge_pending > 0",
+          "for": "15m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Private runtime receipts/results still await retention deletion.",
+            "runbook_url": "docs/dev/runbooks/platform-operations.md#runtimepurge"
+          }
+        }
+      ]
+    }
+  ]
+}

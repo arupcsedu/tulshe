@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "profile": "local-postgresql-writer-failover",
+  "source_sha": "cdc4223ad39a3ac5f75faafacacfadf337d4bf60",
+  "primary_accepted": 10,
+  "old_epoch_fenced": 10,
+  "new_epoch_accepted": 10,
+  "duplicate_grant_replayed": "accepted",
+  "expired_lease_fenced": true,
+  "credit_total": 20,
+  "credit_lots": 20,
+  "unbalanced_journals": 0,
+  "wallet_projection_drift": 0,
+  "wall_seconds": 0.4582847370766103,
+  "source_application_tables_modified": false,
+  "regional_wal_fencing_qualified": false
+}

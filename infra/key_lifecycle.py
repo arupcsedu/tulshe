@@ -1,0 +1,58 @@
+"""Audit key references before local rotation/retirement; never prints key bytes."""
+import argparse,json,struct
+from collections import Counter
+from pathlib import Path
+from services.api import config
+from services.api.crypto import Keyring,MAGIC,MAX_HEADER
+from services.api.db import transaction,audit
+
+def inventory(*,object_root=None,backup_root=None,keyrings=None):
+    references=Counter();invalid=0;backups=0
+    for kind,root in [('objects',Path(object_root or config.DATA_ROOT/'objects')),('backups',Path(backup_root or config.DATA_ROOT/'backups'))]:
+        if not root.exists():continue
+        for path in root.rglob('*'):
+            if not path.is_file():continue
+            with path.open('rb') as stream:
+                if stream.read(8)!=MAGIC:continue
+                try:
+                    length=struct.unpack('>I',stream.read(4))[0]
+                    if not 1<=length<=MAX_HEADER:raise ValueError()
+                    value=json.loads(stream.read(length));key=value['key_id']
+                    if not isinstance(key,str):raise ValueError()
+                    references[key]+=1
+                    if kind=='backups':backups+=1
+                except Exception:invalid+=1
+    with transaction() as conn:
+        for table,column,path in [('assets','metadata','encryption'),('safety_case_events','reason_ciphertext',None),('quarantined_results','result_ciphertext',None)]:
+            if not conn.execute('SELECT to_regclass(%s) name',(table,)).fetchone()['name']:continue
+            from psycopg import sql
+            expression=sql.SQL("{}->'encryption'->>'key_id'").format(sql.Identifier(column)) if path else sql.SQL("{}->>'key_id'").format(sql.Identifier(column))
+            rows=conn.execute(sql.SQL('SELECT {} key_id,count(*) n FROM {} GROUP BY 1').format(expression,sql.Identifier(table))).fetchall()
+            for row in rows:
+                if row['key_id']:references[row['key_id']]+=row['n']
+    available=set()
+    for path in keyrings or []:available.update(Keyring(path).read()[1])
+    unknown=sorted(set(references)-available) if keyrings else None
+    return {'key_reference_counts':dict(sorted(references.items())),'unknown_key_reference_ids':unknown,'invalid_encrypted_headers':invalid,'retained_encrypted_backups':backups,'scope':'Current objects,backup envelopes and known encrypted database records; backup inner-record archives require separate recovery audit.'}
+
+def retire(path,key_id,*,object_root=None,backup_root=None):
+    snapshot=inventory(object_root=object_root,backup_root=backup_root)
+    if snapshot['key_reference_counts'].get(key_id,0) or snapshot['invalid_encrypted_headers'] or snapshot['retained_encrypted_backups']:raise ValueError('Key remains referenced or retained backups require an independent inner-record/key-archive recovery audit')
+    with transaction() as conn:
+        active=conn.execute("SELECT count(*) n FROM jobs WHERE state NOT IN ('completed','partial','failed','cancelled')").fetchone()['n']
+        uploads=conn.execute("SELECT count(*) n FROM assets WHERE status IN ('uploading','scanning')").fetchone()['n']
+        if active or uploads:raise ValueError('Drain jobs and uploads and quiesce all encrypted-record writers before key retirement')
+    result=Keyring(path).retire(key_id,verified_no_references=True)
+    with transaction() as conn:audit(conn,None,None,'operations.encryption_key_retired',key_id,{'verified_current_references':0})
+    return result
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('action',choices=['inventory','rotate','retire']);parser.add_argument('--keyring',required=True);parser.add_argument('--archive-keyring',action='append',default=[]);parser.add_argument('--key-id');args=parser.parse_args()
+    if args.action=='inventory':result=inventory(keyrings=[args.keyring,*args.archive_keyring])
+    elif args.action=='rotate':
+        result=Keyring(args.keyring).rotate()
+        with transaction() as conn:audit(conn,None,None,'operations.encryption_key_rotated',result['active_key_id'],{'previous_key_id':result['previous_key_id']})
+    else:
+        if not args.key_id:parser.error('--key-id is required for retirement')
+        result=retire(args.keyring,args.key_id)
+    print(json.dumps(result,indent=2))

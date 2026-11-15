@@ -1,0 +1,43 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+        tls:
+          cert_file: /run/secrets/collector/tls.crt
+          key_file: /run/secrets/collector/tls.key
+          client_ca_file: /run/secrets/collector/ca.crt
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+    spike_limit_mib: 64
+  transform:
+    error_mode: propagate
+    trace_statements:
+      - context: span
+        statements:
+          - keep_keys(attributes, ["mode", "engine", "profile", "stage", "status", "queue", "method", "status_class", "route", "reason"])
+  batch:
+    timeout: 5s
+    send_batch_size: 128
+exporters:
+  otlphttp/private:
+    endpoint: ${env:TULSHE_TELEMETRY_BACKEND}
+    tls:
+      ca_file: /run/secrets/backend/ca.crt
+      cert_file: /run/secrets/backend/tls.crt
+      key_file: /run/secrets/backend/tls.key
+service:
+  telemetry:
+    logs:
+      level: warn
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform, batch]
+      exporters: [otlphttp/private]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/private]

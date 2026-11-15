@@ -24,18 +24,47 @@ services:
       S3_PUBLIC_ENDPOINT_URL: http://localhost:59000
     ports: ["127.0.0.1:${TULSHE_API_PORT:-8000}:8000"]
     volumes: ["artifacts:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=128m", "/dev/shm/tulshe:rw,nosuid,mode=0700,uid=10001,gid=10001,size=256m"]
+    deploy:
+      resources:
+        limits: {cpus: "2", memory: 2G}
     depends_on: {postgres: {condition: service_healthy}}
     healthcheck:
       test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
       interval: 2s
       timeout: 5s
       retries: 30
-  worker:
+  worker: &worker
     build: {context: .., dockerfile: infra/Dockerfile}
-    command: ["python","-m","services.api.worker"]
+    command: ["python","-m","services.api.worker","--queue","interactive"]
     environment: *app_environment
     volumes: ["artifacts:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=256m", "/dev/shm/tulshe:rw,nosuid,mode=0700,uid=10001,gid=10001,size=256m"]
+    deploy:
+      resources:
+        limits: {cpus: "2", memory: 2G}
     depends_on: {api: {condition: service_healthy}}
+  worker-media:
+    <<: *worker
+    command: ["python","-m","services.api.worker","--queue","media"]
+  worker-research:
+    <<: *worker
+    command: ["python","-m","services.api.worker","--queue","research"]
+  worker-provider:
+    <<: *worker
+    command: ["python","-m","services.api.worker","--queue","provider"]
+  worker-encoding:
+    <<: *worker
+    command: ["python","-m","services.api.worker","--queue","encoding"]
+  cleanup:
+    <<: *worker
+    command: ["python","-m","services.api.cleanup","--watch"]
   temporal:
     image: temporalio/temporal:1.4.1@sha256:9844298258519ebece82b3253f1ee1fc4eb8d87b7abcc264cfb676be342c74a5
     command: ["server","start-dev","--ip","0.0.0.0","--db-filename","/var/lib/temporal/temporal.db"]
@@ -54,3 +83,6 @@ volumes:
   artifacts:
   temporal:
   objects:
+networks:
+  default:
+    internal: true

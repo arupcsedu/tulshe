@@ -1,0 +1,2625 @@
+{
+  "profile": "measured-smoke-driven-discrete-event-planning",
+  "source_discrepancy": "docs/dev/decisions/0002-design-source-divergences.md",
+  "runs": [
+    {
+      "scenario": {
+        "paid_accounts": 100,
+        "free_accounts": 1500,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 4,
+        "mix": "baseline",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.3,
+        "image": 0.1,
+        "research_brief": 0.1,
+        "deep_research": 0.1,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 66.16666666666667,
+        "image": 22.055555555555557,
+        "research_brief": 5.513888888888889,
+        "deep_research": 1.1492063492063491,
+        "song": 13.233333333333333,
+        "speech": 7.351851851851852,
+        "video": 2.6814814814814816
+      },
+      "worker_allocation": {
+        "text": 1,
+        "image": 1,
+        "song": 1,
+        "speech": 1
+      },
+      "offered_events": 112,
+      "profile_covered_events": 101,
+      "blocked_unmeasured_or_drained": 11,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 60,
+        "speech": 15,
+        "song": 10,
+        "image": 16
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 1.073361200649316
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 1.5096277827396989,
+        "p95": 12.545793579891324,
+        "maximum": 13.61915478054064
+      },
+      "modeled_service_gpu_seconds": 349.3246721467003,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: deep_research, research_brief, video"
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 100,
+        "free_accounts": 1500,
+        "paid_redemption": 1,
+        "free_redemption": 1,
+        "fleet_gpus": 4,
+        "mix": "baseline",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.3,
+        "image": 0.1,
+        "research_brief": 0.1,
+        "deep_research": 0.1,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 77.0,
+        "image": 25.666666666666668,
+        "research_brief": 6.416666666666667,
+        "deep_research": 1.1492063492063491,
+        "song": 15.4,
+        "speech": 8.555555555555555,
+        "video": 2.6814814814814816
+      },
+      "worker_allocation": {
+        "text": 1,
+        "image": 1,
+        "song": 1,
+        "speech": 1
+      },
+      "offered_events": 134,
+      "profile_covered_events": 122,
+      "blocked_unmeasured_or_drained": 12,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 68,
+        "image": 26,
+        "song": 20,
+        "speech": 8
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 5.7878422385236945
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 1.5096277827396989,
+        "p95": 6.581968346145004,
+        "maximum": 12.545793579891324
+      },
+      "modeled_service_gpu_seconds": 305.38237954536453,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: deep_research, research_brief, video"
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 100,
+        "free_accounts": 1500,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 4,
+        "mix": "music-heavy",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.15,
+        "song": 0.6,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 32.740196078431374,
+        "song": 52.384313725490195,
+        "speech": 7.275599128540305,
+        "video": 2.6814814814814816
+      },
+      "worker_allocation": {
+        "text": 1,
+        "song": 2,
+        "speech": 1
+      },
+      "offered_events": 90,
+      "profile_covered_events": 85,
+      "blocked_unmeasured_or_drained": 5,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 33,
+        "song": 43,
+        "speech": 9
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 3.3971194873035984
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 2.804843218997121,
+        "p95": 6.581968346145004,
+        "maximum": 12.545793579891324
+      },
+      "modeled_service_gpu_seconds": 283.3546516522765,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: video"
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 100,
+        "free_accounts": 1500,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 4,
+        "mix": "video-heavy",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.15,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.6
+      },
+      "arrivals_per_hour": {
+        "text": 35.635416666666664,
+        "song": 14.254166666666666,
+        "speech": 7.918981481481482,
+        "video": 10.725925925925926
+      },
+      "worker_allocation": {
+        "text": 2,
+        "song": 1,
+        "speech": 1
+      },
+      "offered_events": 63,
+      "profile_covered_events": 50,
+      "blocked_unmeasured_or_drained": 13,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 33,
+        "song": 16,
+        "speech": 1
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 2.038809195160866,
+        "p95": 5.659664633218199,
+        "maximum": 6.581968346145004
+      },
+      "modeled_service_gpu_seconds": 121.26377305481583,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: video"
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 100,
+        "free_accounts": 1500,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 4,
+        "mix": "baseline",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": true
+      },
+      "credit_mix_assumption": {
+        "text": 0.3,
+        "image": 0.1,
+        "research_brief": 0.1,
+        "deep_research": 0.1,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 66.16666666666667,
+        "image": 22.055555555555557,
+        "research_brief": 5.513888888888889,
+        "deep_research": 1.1492063492063491,
+        "song": 13.233333333333333,
+        "speech": 7.351851851851852,
+        "video": 2.6814814814814816
+      },
+      "worker_allocation": {
+        "text": 1,
+        "image": 1,
+        "song": 1,
+        "speech": 1
+      },
+      "offered_events": 112,
+      "profile_covered_events": 74,
+      "blocked_unmeasured_or_drained": 38,
+      "worker_drains": 1,
+      "completed_by_mode": {
+        "text": 33,
+        "speech": 15,
+        "song": 10,
+        "image": 16
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 1.073361200649316
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 1.5096277827396989,
+        "p95": 12.545793579891324,
+        "maximum": 13.61915478054064
+      },
+      "modeled_service_gpu_seconds": 284.2944172890857,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: deep_research, research_brief, video"
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 20000,
+        "free_accounts": 200000,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 80,
+        "mix": "baseline",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.3,
+        "image": 0.1,
+        "research_brief": 0.1,
+        "deep_research": 0.1,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 12844.444444444445,
+        "image": 4281.481481481482,
+        "research_brief": 1070.3703703703704,
+        "deep_research": 229.84126984126985,
+        "song": 2568.8888888888887,
+        "speech": 1427.1604938271605,
+        "video": 536.2962962962963
+      },
+      "worker_allocation": {
+        "text": 24,
+        "image": 5,
+        "song": 5,
+        "speech": 11,
+        "video": 35
+      },
+      "offered_events": 22629,
+      "profile_covered_events": 21314,
+      "blocked_unmeasured_or_drained": 1315,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 12588,
+        "image": 4197,
+        "song": 2578,
+        "video": 528,
+        "speech": 1423
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 1.519313258319471
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 1.5096277827396989,
+        "p95": 12.545793579891324,
+        "maximum": 83.43435078486823
+      },
+      "modeled_service_gpu_seconds": 100507.82789366273,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        },
+        "video": {
+          "samples_seconds": [
+            83.434350784868
+          ],
+          "source": "services/workers/media/native/evidence/video/gpu-smoke-resident-v1.json",
+          "source_sha256": "a25f20dd42fc5d272aa5f7fa7efb9efe4370c2eb8691949752a1335598afc2d0",
+          "observed_envelopes": [
+            {
+              "width": 864,
+              "height": 480,
+              "duration_ms": 5042,
+              "release_id": "kandinsky6-lite-distill-4c487e8b-d043-v1",
+              "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1"
+            }
+          ],
+          "admitted": 1,
+          "successful": 1,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: deep_research, research_brief"
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 20000,
+        "free_accounts": 200000,
+        "paid_redemption": 1,
+        "free_redemption": 1,
+        "fleet_gpus": 80,
+        "mix": "baseline",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.3,
+        "image": 0.1,
+        "research_brief": 0.1,
+        "deep_research": 0.1,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 14288.888888888889,
+        "image": 4762.9629629629635,
+        "research_brief": 1190.7407407407409,
+        "deep_research": 229.84126984126985,
+        "song": 2857.777777777778,
+        "speech": 1587.6543209876545,
+        "video": 536.2962962962963
+      },
+      "worker_allocation": {
+        "text": 25,
+        "image": 6,
+        "song": 5,
+        "speech": 11,
+        "video": 33
+      },
+      "offered_events": 25106,
+      "profile_covered_events": 23707,
+      "blocked_unmeasured_or_drained": 1399,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 13995,
+        "image": 4756,
+        "speech": 1572,
+        "song": 2837,
+        "video": 547
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 2.148976009141734
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 1.5096277827396989,
+        "p95": 12.545793579891324,
+        "maximum": 83.43435078486823
+      },
+      "modeled_service_gpu_seconds": 108231.29259601794,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        },
+        "video": {
+          "samples_seconds": [
+            83.434350784868
+          ],
+          "source": "services/workers/media/native/evidence/video/gpu-smoke-resident-v1.json",
+          "source_sha256": "a25f20dd42fc5d272aa5f7fa7efb9efe4370c2eb8691949752a1335598afc2d0",
+          "observed_envelopes": [
+            {
+              "width": 864,
+              "height": 480,
+              "duration_ms": 5042,
+              "release_id": "kandinsky6-lite-distill-4c487e8b-d043-v1",
+              "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1"
+            }
+          ],
+          "admitted": 1,
+          "successful": 1,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: deep_research, research_brief"
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 20000,
+        "free_accounts": 200000,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 80,
+        "mix": "music-heavy",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.15,
+        "song": 0.6,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 6376.470588235295,
+        "song": 10202.35294117647,
+        "speech": 1416.9934640522877,
+        "video": 536.2962962962963
+      },
+      "worker_allocation": {
+        "text": 13,
+        "song": 20,
+        "speech": 11,
+        "video": 36
+      },
+      "offered_events": 18194,
+      "profile_covered_events": 18194,
+      "blocked_unmeasured_or_drained": 0,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 6231,
+        "song": 9975,
+        "speech": 1449,
+        "video": 539
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 1.785935395677825
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 2.038809195160866,
+        "p95": 12.545793579891324,
+        "maximum": 83.43435078486823
+      },
+      "modeled_service_gpu_seconds": 97951.9405876873,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        },
+        "video": {
+          "samples_seconds": [
+            83.434350784868
+          ],
+          "source": "services/workers/media/native/evidence/video/gpu-smoke-resident-v1.json",
+          "source_sha256": "a25f20dd42fc5d272aa5f7fa7efb9efe4370c2eb8691949752a1335598afc2d0",
+          "observed_envelopes": [
+            {
+              "width": 864,
+              "height": 480,
+              "duration_ms": 5042,
+              "release_id": "kandinsky6-lite-distill-4c487e8b-d043-v1",
+              "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1"
+            }
+          ],
+          "admitted": 1,
+          "successful": 1,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified."
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 20000,
+        "free_accounts": 200000,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 80,
+        "mix": "video-heavy",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.15,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.6
+      },
+      "arrivals_per_hour": {
+        "text": 6762.5,
+        "song": 2705.0,
+        "speech": 1502.7777777777778,
+        "video": 2145.185185185185
+      },
+      "worker_allocation": {
+        "text": 6,
+        "song": 3,
+        "speech": 6,
+        "video": 65
+      },
+      "offered_events": 12862,
+      "profile_covered_events": 12862,
+      "blocked_unmeasured_or_drained": 0,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 6640,
+        "speech": 1492,
+        "video": 2112,
+        "song": 2618
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 2.3524678955875515,
+        "maximum": 14.783009114774813
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 3.3211141659699024,
+        "p95": 83.434350784868,
+        "maximum": 92.09492217065167
+      },
+      "modeled_service_gpu_seconds": 212510.4066954204,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        },
+        "video": {
+          "samples_seconds": [
+            83.434350784868
+          ],
+          "source": "services/workers/media/native/evidence/video/gpu-smoke-resident-v1.json",
+          "source_sha256": "a25f20dd42fc5d272aa5f7fa7efb9efe4370c2eb8691949752a1335598afc2d0",
+          "observed_envelopes": [
+            {
+              "width": 864,
+              "height": 480,
+              "duration_ms": 5042,
+              "release_id": "kandinsky6-lite-distill-4c487e8b-d043-v1",
+              "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1"
+            }
+          ],
+          "admitted": 1,
+          "successful": 1,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified."
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 20000,
+        "free_accounts": 200000,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 80,
+        "mix": "baseline",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": true
+      },
+      "credit_mix_assumption": {
+        "text": 0.3,
+        "image": 0.1,
+        "research_brief": 0.1,
+        "deep_research": 0.1,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 12844.444444444445,
+        "image": 4281.481481481482,
+        "research_brief": 1070.3703703703704,
+        "deep_research": 229.84126984126985,
+        "song": 2568.8888888888887,
+        "speech": 1427.1604938271605,
+        "video": 536.2962962962963
+      },
+      "worker_allocation": {
+        "text": 24,
+        "image": 5,
+        "song": 5,
+        "speech": 11,
+        "video": 35
+      },
+      "offered_events": 22629,
+      "profile_covered_events": 21314,
+      "blocked_unmeasured_or_drained": 1315,
+      "worker_drains": 1,
+      "completed_by_mode": {
+        "text": 12588,
+        "image": 4197,
+        "song": 2578,
+        "video": 528,
+        "speech": 1423
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 1.519313258319471
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 1.5096277827396989,
+        "p95": 12.545793579891324,
+        "maximum": 83.43435078486823
+      },
+      "modeled_service_gpu_seconds": 100507.82789366273,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        },
+        "video": {
+          "samples_seconds": [
+            83.434350784868
+          ],
+          "source": "services/workers/media/native/evidence/video/gpu-smoke-resident-v1.json",
+          "source_sha256": "a25f20dd42fc5d272aa5f7fa7efb9efe4370c2eb8691949752a1335598afc2d0",
+          "observed_envelopes": [
+            {
+              "width": 864,
+              "height": 480,
+              "duration_ms": 5042,
+              "release_id": "kandinsky6-lite-distill-4c487e8b-d043-v1",
+              "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1"
+            }
+          ],
+          "admitted": 1,
+          "successful": 1,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: deep_research, research_brief"
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 20000,
+        "free_accounts": 200000,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 152,
+        "mix": "baseline",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.3,
+        "image": 0.1,
+        "research_brief": 0.1,
+        "deep_research": 0.1,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 12844.444444444445,
+        "image": 4281.481481481482,
+        "research_brief": 1070.3703703703704,
+        "deep_research": 229.84126984126985,
+        "song": 2568.8888888888887,
+        "speech": 1427.1604938271605,
+        "video": 536.2962962962963
+      },
+      "worker_allocation": {
+        "text": 46,
+        "image": 10,
+        "song": 10,
+        "speech": 20,
+        "video": 66
+      },
+      "offered_events": 22629,
+      "profile_covered_events": 21314,
+      "blocked_unmeasured_or_drained": 1315,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 12588,
+        "image": 4197,
+        "song": 2578,
+        "video": 528,
+        "speech": 1423
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 1.5096277827396989,
+        "p95": 12.545793579891324,
+        "maximum": 83.43435078486823
+      },
+      "modeled_service_gpu_seconds": 100507.82789366273,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        },
+        "video": {
+          "samples_seconds": [
+            83.434350784868
+          ],
+          "source": "services/workers/media/native/evidence/video/gpu-smoke-resident-v1.json",
+          "source_sha256": "a25f20dd42fc5d272aa5f7fa7efb9efe4370c2eb8691949752a1335598afc2d0",
+          "observed_envelopes": [
+            {
+              "width": 864,
+              "height": 480,
+              "duration_ms": 5042,
+              "release_id": "kandinsky6-lite-distill-4c487e8b-d043-v1",
+              "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1"
+            }
+          ],
+          "admitted": 1,
+          "successful": 1,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: deep_research, research_brief"
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 20000,
+        "free_accounts": 200000,
+        "paid_redemption": 1,
+        "free_redemption": 1,
+        "fleet_gpus": 152,
+        "mix": "baseline",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.3,
+        "image": 0.1,
+        "research_brief": 0.1,
+        "deep_research": 0.1,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 14288.888888888889,
+        "image": 4762.9629629629635,
+        "research_brief": 1190.7407407407409,
+        "deep_research": 229.84126984126985,
+        "song": 2857.777777777778,
+        "speech": 1587.6543209876545,
+        "video": 536.2962962962963
+      },
+      "worker_allocation": {
+        "text": 48,
+        "image": 10,
+        "song": 10,
+        "speech": 22,
+        "video": 62
+      },
+      "offered_events": 25106,
+      "profile_covered_events": 23707,
+      "blocked_unmeasured_or_drained": 1399,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 13995,
+        "image": 4756,
+        "speech": 1572,
+        "song": 2837,
+        "video": 547
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 1.5096277827396989,
+        "p95": 12.545793579891324,
+        "maximum": 83.43435078486823
+      },
+      "modeled_service_gpu_seconds": 108231.29259601794,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        },
+        "video": {
+          "samples_seconds": [
+            83.434350784868
+          ],
+          "source": "services/workers/media/native/evidence/video/gpu-smoke-resident-v1.json",
+          "source_sha256": "a25f20dd42fc5d272aa5f7fa7efb9efe4370c2eb8691949752a1335598afc2d0",
+          "observed_envelopes": [
+            {
+              "width": 864,
+              "height": 480,
+              "duration_ms": 5042,
+              "release_id": "kandinsky6-lite-distill-4c487e8b-d043-v1",
+              "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1"
+            }
+          ],
+          "admitted": 1,
+          "successful": 1,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: deep_research, research_brief"
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 20000,
+        "free_accounts": 200000,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 152,
+        "mix": "music-heavy",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.15,
+        "song": 0.6,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 6376.470588235295,
+        "song": 10202.35294117647,
+        "speech": 1416.9934640522877,
+        "video": 536.2962962962963
+      },
+      "worker_allocation": {
+        "text": 24,
+        "song": 38,
+        "speech": 21,
+        "video": 69
+      },
+      "offered_events": 18194,
+      "profile_covered_events": 18194,
+      "blocked_unmeasured_or_drained": 0,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 6231,
+        "song": 9975,
+        "speech": 1449,
+        "video": 539
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 2.038809195160866,
+        "p95": 12.545793579891324,
+        "maximum": 83.43435078486823
+      },
+      "modeled_service_gpu_seconds": 97951.9405876873,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        },
+        "video": {
+          "samples_seconds": [
+            83.434350784868
+          ],
+          "source": "services/workers/media/native/evidence/video/gpu-smoke-resident-v1.json",
+          "source_sha256": "a25f20dd42fc5d272aa5f7fa7efb9efe4370c2eb8691949752a1335598afc2d0",
+          "observed_envelopes": [
+            {
+              "width": 864,
+              "height": 480,
+              "duration_ms": 5042,
+              "release_id": "kandinsky6-lite-distill-4c487e8b-d043-v1",
+              "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1"
+            }
+          ],
+          "admitted": 1,
+          "successful": 1,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified."
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 20000,
+        "free_accounts": 200000,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 152,
+        "mix": "video-heavy",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": false
+      },
+      "credit_mix_assumption": {
+        "text": 0.15,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.6
+      },
+      "arrivals_per_hour": {
+        "text": 6762.5,
+        "song": 2705.0,
+        "speech": 1502.7777777777778,
+        "video": 2145.185185185185
+      },
+      "worker_allocation": {
+        "text": 12,
+        "song": 5,
+        "speech": 10,
+        "video": 125
+      },
+      "offered_events": 12862,
+      "profile_covered_events": 12862,
+      "blocked_unmeasured_or_drained": 0,
+      "worker_drains": 0,
+      "completed_by_mode": {
+        "text": 6640,
+        "speech": 1492,
+        "video": 2112,
+        "song": 2618
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 4.439612483404289
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 2.804843218997121,
+        "p95": 83.434350784868,
+        "maximum": 83.43435078486823
+      },
+      "modeled_service_gpu_seconds": 212510.4066954204,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        },
+        "video": {
+          "samples_seconds": [
+            83.434350784868
+          ],
+          "source": "services/workers/media/native/evidence/video/gpu-smoke-resident-v1.json",
+          "source_sha256": "a25f20dd42fc5d272aa5f7fa7efb9efe4370c2eb8691949752a1335598afc2d0",
+          "observed_envelopes": [
+            {
+              "width": 864,
+              "height": 480,
+              "duration_ms": 5042,
+              "release_id": "kandinsky6-lite-distill-4c487e8b-d043-v1",
+              "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1"
+            }
+          ],
+          "admitted": 1,
+          "successful": 1,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified."
+      ]
+    },
+    {
+      "scenario": {
+        "paid_accounts": 20000,
+        "free_accounts": 200000,
+        "paid_redemption": 1,
+        "free_redemption": 0.35,
+        "fleet_gpus": 152,
+        "mix": "baseline",
+        "peak_factor": 4,
+        "horizon_seconds": 3600,
+        "seed": 31,
+        "one_worker_drained": true
+      },
+      "credit_mix_assumption": {
+        "text": 0.3,
+        "image": 0.1,
+        "research_brief": 0.1,
+        "deep_research": 0.1,
+        "song": 0.15,
+        "speech": 0.1,
+        "video": 0.15
+      },
+      "arrivals_per_hour": {
+        "text": 12844.444444444445,
+        "image": 4281.481481481482,
+        "research_brief": 1070.3703703703704,
+        "deep_research": 229.84126984126985,
+        "song": 2568.8888888888887,
+        "speech": 1427.1604938271605,
+        "video": 536.2962962962963
+      },
+      "worker_allocation": {
+        "text": 46,
+        "image": 10,
+        "song": 10,
+        "speech": 20,
+        "video": 66
+      },
+      "offered_events": 22629,
+      "profile_covered_events": 21314,
+      "blocked_unmeasured_or_drained": 1315,
+      "worker_drains": 1,
+      "completed_by_mode": {
+        "text": 12588,
+        "image": 4197,
+        "song": 2578,
+        "video": 528,
+        "speech": 1423
+      },
+      "modeled_queue_seconds": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "modeled_end_to_end_seconds": {
+        "p50": 1.5096277827396989,
+        "p95": 12.545793579891324,
+        "maximum": 83.43435078486823
+      },
+      "modeled_service_gpu_seconds": 100507.82789366273,
+      "modeled_gpu_cost_usd": null,
+      "measurement_sources": {
+        "text": {
+          "samples_seconds": [
+            5.659664633218199,
+            0.8345963242463768,
+            0.6954118800349534
+          ],
+          "source": "services/workers/text-evidence/bridge-smoke.json",
+          "source_sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
+          "observed_envelopes": [
+            {
+              "observed_input_tokens": 26,
+              "observed_output_tokens": 3
+            },
+            {
+              "observed_input_tokens": 23,
+              "observed_output_tokens": 24
+            },
+            {
+              "observed_input_tokens": 22,
+              "observed_output_tokens": 20
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "image": {
+          "samples_seconds": [
+            1.5096277827396989
+          ],
+          "source": "services/workers/image/evidence/gpu-smoke.json",
+          "source_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+          "observed_envelopes": [
+            {
+              "width": 512,
+              "height": 512,
+              "release_id": "flux2-klein-e7b7dc27-d037-v1",
+              "runtime_image_digest": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "speech": {
+          "samples_seconds": [
+            12.545793579891324,
+            6.581968346145004
+          ],
+          "source": "services/workers/media/native/evidence/gpu-smoke.json",
+          "source_sha256": "b8286b5e25fa5e239e89d691cdb5cbc2b6b2f554a6656dff33dfc9deb62383d5",
+          "observed_envelopes": [
+            {
+              "duration_ms": 7280,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            },
+            {
+              "duration_ms": 4080,
+              "duration_limit_seconds": 15,
+              "release_id": "qwen3tts-06b-85e237c1-011-v1",
+              "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd"
+            }
+          ],
+          "admitted": 3,
+          "successful": 3,
+          "qualified": false
+        },
+        "song": {
+          "samples_seconds": [
+            2.804843218997121,
+            2.038809195160866
+          ],
+          "source": "services/workers/media/native/evidence/music/gpu-smoke.json",
+          "source_sha256": "8801c56fb3323ed9a4415cd5a46302b2062d8d102d707d594fff0270ee403595",
+          "observed_envelopes": [
+            {
+              "duration_ms": 10000,
+              "duration_limit_seconds": 10,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            },
+            {
+              "duration_ms": 20000,
+              "duration_limit_seconds": 20,
+              "release_id": "acestep15-turbo-19671f40-native-v1",
+              "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01"
+            }
+          ],
+          "admitted": 2,
+          "successful": 2,
+          "qualified": false
+        },
+        "video": {
+          "samples_seconds": [
+            83.434350784868
+          ],
+          "source": "services/workers/media/native/evidence/video/gpu-smoke-resident-v1.json",
+          "source_sha256": "a25f20dd42fc5d272aa5f7fa7efb9efe4370c2eb8691949752a1335598afc2d0",
+          "observed_envelopes": [
+            {
+              "width": 864,
+              "height": 480,
+              "duration_ms": 5042,
+              "release_id": "kandinsky6-lite-distill-4c487e8b-d043-v1",
+              "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1"
+            }
+          ],
+          "admitted": 1,
+          "successful": 1,
+          "qualified": false
+        }
+      },
+      "fleet_qualified": false,
+      "limitations": [
+        "Discrete-event planning only; no80/152-GPU fleet was allocated.",
+        "Observed smoke outputs are the exact listed small presets; no scaling to8k/2k text,60/120second music or720p/1080p video is implied.",
+        "Tiny successful samples do not establish production yield, quality or tail confidence.",
+        "Contracted overflow, multi-node transport, safety throughput, CPU/storage/search bottlenecks and residency remain unqualified.",
+        "No measured compatible profile exists for: deep_research, research_brief"
+      ]
+    }
+  ],
+  "actual_fleet_load_test": false
+}
