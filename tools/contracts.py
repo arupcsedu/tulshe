@@ -39,7 +39,7 @@ schemas = {
  "Session": obj({"user": ref("User"), "token": S, "csrf_token": S, "workspaces": arr(ref("Workspace"))}, ["user", "token", "csrf_token", "workspaces"]),
  "SessionSnapshot": obj({"user": ref("User"), "csrf_token": S, "workspaces": arr(ref("Workspace"))}, ["user", "workspaces"]),
  "ProjectCreate": obj({"name": {"type": "string", "minLength": 1, "maxLength": 160}}, ["name"]),
- "Project": obj({"id": S, "workspace_id": S, "name": S, "revision": I, "created_at": DT, "updated_at": DT, "archived": B, "is_archived": B}, ["id", "workspace_id", "name", "revision", "created_at", "updated_at", "archived"]),
+ "Project": obj({"id": S, "workspace_id": S, "name": S, "revision": I, "created_at": DT, "updated_at": DT, "archived": B, "is_archived": B,"parent_project_id":nullable(S),"parent_revision":nullable({"type":"integer","minimum":1})}, ["id", "workspace_id", "name", "revision", "created_at", "updated_at", "archived"]),
  "Capability": obj({"id": S, "model_id": S, "name": S, "mode": enum(MODES), "route": S, "release_id": S, "readiness": enum(["dev_ready", "blocked", "staging_qualified", "production_eligible"]), "qualified": B, "environment_profile": S, "available": B, "unavailable_reason": nullable(S), "price_credits": I, "parameters": ANY, "limits": ANY, "languages": arr(S), "external": B, "provider": nullable(S), "retention_days": I, "paid_only": B, "provider_details": ANY, "cancel_terms": S, "partial_terms": S, "inputs": arr(S), "outputs": arr(S), "output_mime_types": arr(S), "supports_reference_images": B, "supports_reference_audio": B, "voices": arr(S), "checkpoint_revision": S, "checkpoint_digest": nullable(S), "runtime_image_digest": nullable(S), "runtime_version": S, "license": S, "price_scope": S, "source_scope": S, "data_handling_terms": S, "limitation": S, "research_model_pins": ANY, "tokenizer_digest": nullable(S), "template_digest": nullable(S), "upstream_revision": nullable(S)}, ["id", "model_id", "name", "mode", "route", "release_id", "readiness", "qualified", "environment_profile", "price_credits", "parameters"]),
  "DifficultyLevel": obj({"id": enum(["simple", "standard", "advanced"]), "label": S, "description": S}, ["id", "label", "description"]),
  "AutoRoute": obj({"mode_group": enum(["text", "image", "music", "video", "research"]), "task_type": enum(["text", "image", "song", "speech", "effects", "video", "research"]), "difficulty": enum(["simple", "standard", "advanced"]), "capability_id": nullable(S), "available": B, "reason": S, "limitation": nullable(S)}, ["mode_group", "task_type", "difficulty", "capability_id", "available", "reason", "limitation"]),
@@ -56,7 +56,7 @@ schemas = {
  "Timeline": obj({"clips":{"type":"array","items":ref("TimelineClip"),"maxItems":16},"captions":{"type":"array","items":ref("TimelineCaption"),"maxItems":100},"master_asset_id":nullable(S),"master_offset_ms":{"type":"integer","minimum":0,"maximum":180000,"default":0},"width":{"type":"integer","minimum":256,"maximum":1920,"multipleOf":2,"default":1280},"height":{"type":"integer","minimum":256,"maximum":1920,"multipleOf":2,"default":720}}),
  "ProjectTimeline": obj({"project_id":S,"revision":{"type":"integer","minimum":1},"timeline":ref("Timeline")},["project_id","revision","timeline"]),
  "TimelineUpdate": obj({"base_revision":{"type":"integer","minimum":1},"timeline":ref("Timeline")},["base_revision","timeline"]),
- "ExportQuoteRequest": obj({"format":enum(["mp4","wav","mp3","html"]),"timeline_revision":{"type":"integer","minimum":1},"report_job_id":S},["format"]),
+ "ExportQuoteRequest": obj({"format":enum(["mp4","wav","mp3","html","md","pdf"]),"timeline_revision":{"type":"integer","minimum":1},"report_job_id":S},["format"]),
  "ImageSettings": obj({"width":{"type":"integer","minimum":256,"maximum":1024,"multipleOf":32,"default":512},"height":{"type":"integer","minimum":256,"maximum":1024,"multipleOf":32,"default":512},"num_inference_steps":{"type":"integer","enum":[4,9]},"seed":{"type":"integer","minimum":0,"maximum":2147483647,"default":0}}),
  "ImageInput": obj({"prompt":{"type":"string","minLength":1,"maxLength":8000},"asset_ids":{"type":"array","items":S,"maxItems":0}},["prompt"]),
  "JobCreate": obj({"quote_id": S}, ["quote_id"]),
@@ -95,6 +95,15 @@ schemas = {
  "JobPushPayload": obj({"version":enum(["1"]),"event_id":{"type":"string","format":"uuid"},"installation_id":{"type":"string","format":"uuid"},"binding_id":{"type":"string","format":"uuid"},"job_id":S,"workspace_id":S,"state":enum(["completed","partial","failed","cancelled"])},["version","event_id","installation_id","binding_id","job_id","workspace_id","state"],additionalProperties=False),
  "WebhookAck": obj({"received": B, "duplicate": B}, ["received", "duplicate"]),
 }
+schemas["ProjectBranchRequest"]=obj({"name":{"type":"string","minLength":1,"maxLength":160},"revision":{"type":"integer","minimum":1}},["name"],additionalProperties=False)
+schemas["ProjectBranch"]=obj({**schemas["Project"]["properties"],"asset_mapping":{"type":"object","additionalProperties":S}},[*schemas["Project"]["required"],"asset_mapping"])
+schemas["ExportAccountIdentity"]=obj({"email":S,"name":S},["email","name"])
+schemas["ProjectHistoryEntry"]=obj({"project_id":S,"revision":{"type":"integer","minimum":1},"snapshot":ANY,"created_at":DT},["project_id","revision","snapshot"])
+schemas["ExportedJob"]=obj({**schemas["Job"]["properties"],"input":nullable(ref("JobInput")),"accepted_terms":ANY},[*schemas["Job"]["required"],"input","accepted_terms"])
+schemas["ExportedJobEvent"]=obj({"job_id":S,"sequence":{"type":"integer","minimum":1},"type":S,"data":ANY,"created_at":DT},["job_id","sequence","type","data","created_at"])
+schemas["ArchiveLimits"]=obj({"max_bytes":I,"max_entries_per_section":I,"deadline_seconds":I,"storage":S},["max_bytes","max_entries_per_section","deadline_seconds","storage"])
+schemas["AccountExport"]=obj({"schema_version":enum(["1.0.0"]),"user":ref("ExportAccountIdentity"),"user_id":S,"workspaces":arr(ref("Workspace")),"projects":arr(ref("Project")),"project_history":arr(ref("ProjectHistoryEntry")),"jobs":arr(ref("ExportedJob")),"job_events":arr(ref("ExportedJobEvent")),"assets":arr(ref("Asset")),"training_opt_in":{"type":"boolean","const":False},"scope":S,"archive_url":S,"archive_limits":ref("ArchiveLimits")},["schema_version","user","user_id","workspaces","projects","project_history","jobs","job_events","assets","training_opt_in","scope"])
+
 for item in ["Project", "Workspace", "Job", "Asset", "CreditTransaction", "Purchase"]:
     schemas[f"{item}List"] = listof(item)
 
@@ -111,8 +120,8 @@ def operation(path, method, name, response=None, request=None, *, scoped=True, s
     if method in ["post", "patch", "put", "delete"]:
         parameters.append({"$ref": "#/components/parameters/CsrfToken"})
     responses = {str(status): {"description": "Success", **({"content": {"application/json": {"schema": ref(response)}}} if response else {})}}
-    for code in [401, 402, 403, 404, 409, 410, 422, 429, 503]:
-        responses[str(code)] = {"description": {401: "Authentication required", 402: "Insufficient eligible credits", 403: "Forbidden", 404: "Resource unavailable", 409: "Conflict or stale quote", 410: "Expired resource or event cursor", 422: "Incompatible input", 429: "Quota or overload; honor Retry-After", 503: "Unqualified dependency"}[code], "content": {"application/json": {"schema": ref("ErrorResponse")}}}
+    for code in [401, 402, 403, 404, 409, 410, 413, 422, 429, 503]:
+        responses[str(code)] = {"description": {401: "Authentication required", 402: "Insufficient eligible credits", 403: "Forbidden", 404: "Resource unavailable", 409: "Conflict or stale quote", 410: "Expired resource or event cursor", 413:"Bounded transfer or object count exceeded", 422: "Incompatible input", 429: "Quota or overload; honor Retry-After", 503: "Unqualified dependency"}[code], "content": {"application/json": {"schema": ref("ErrorResponse")}}}
     op = {"operationId": name, "description": description, "parameters": parameters, "responses": responses, "security": [{"SessionCookie": []}, {"BearerSession": []}]}
     if request: op["requestBody"] = {"required": True, "content": {"application/json": {"schema": ref(request)}}}
     paths.setdefault(path, {})[method] = op
@@ -130,6 +139,7 @@ operation("/v1/projects/{project_id}", "get", "getProject", "Project")
 operation("/v1/projects/{project_id}", "patch", "updateProject", "Project", "ProjectCreate")
 operation("/v1/projects/{project_id}", "delete", "deleteProject", status=204)
 operation("/v1/projects/{project_id}/archive", "post", "archiveProject", "Project", "ArchiveProjectRequest")
+operation("/v1/projects/{ident}/branches", "post", "branchProject", "ProjectBranch", "ProjectBranchRequest",status=201,description="Copy an authorized retained revision and exact ready asset bytes within the same workspace; remap timeline references and preserve origin/expiry. No generation or credit charge. The initial bound is100 assets/256MiB/120seconds.")
 operation("/v1/projects/{project_id}/assets", "get", "listProjectAssets", "AssetList")
 operation("/v1/projects/{project_id}/timeline", "get", "getProjectTimeline", "ProjectTimeline")
 operation("/v1/projects/{project_id}/timeline", "put", "updateProjectTimeline", "ProjectTimeline", "TimelineUpdate")
@@ -163,7 +173,9 @@ operation("/v1/push/installations", "post", "registerPushInstallation", "PushReg
 operation("/v1/push/installations/{ident}/revoke", "post", "revokePushBinding", request="PushRevokeRequest", scoped=False, status=204, description="Secret-bound revocation survives logout; it can revoke only its installation/binding or selected workspace. No user session required.")
 paths["/v1/push/installations/{ident}/revoke"]["post"]["security"]=[]
 operation("/v1/push/installations/{ident}", "delete", "deleteOwnedPushInstallation", scoped=False, status=204)
-operation("/v1/account/export", "get", "exportAccount", scoped=False)
+operation("/v1/account/export", "get", "exportAccount", "AccountExport",scoped=False,description="Authenticated recent step-up exports currently authorized retained content, project history, own jobs/accepted terms/events and ready asset manifests. training_opt_in remains false. archive_url downloads original bytes separately.")
+operation("/v1/account/export/archive", "get", "exportAccountArchive", scoped=False,params=[{"name":"workspace_id","in":"query","schema":S},{"name":"project_id","in":"query","schema":S}],description="Authenticated recent step-up returns a private no-store ZIP with account.json and original authorized unexpired asset bytes.512MiB,1000assets/section,120seconds; optional workspace/project filters. Memory scratch is removed after response or bounded crash cleanup.")
+paths["/v1/account/export/archive"]["get"]["responses"]["200"]["content"]={"application/zip":{"schema":{"type":"string","format":"binary"}}}
 operation("/v1/account", "delete", "deleteAccount", scoped=False, status=204)
 
 openapi = {"openapi": "3.1.0", "info": {"title": "Tulshe API", "version": VERSION, "description": "Versioned local development baseline. Qualification is explicit per capability; fixture passes carry no production evidence."}, "servers": [{"url": "http://localhost:8000"}], "paths": paths, "components": {"schemas": schemas, "parameters": {"WorkspaceId": {"name": "X-Workspace-ID", "in": "header", "required": True, "schema": S}, "CsrfToken": {"name": "X-CSRF-Token", "in": "header", "required": False, "schema": S, "description": "Required for cookie-authenticated mutations; Bearer sessions are not cookie authenticated."}}, "securitySchemes": {"SessionCookie": {"type": "apiKey", "in": "cookie", "name": "tulshe_session"}, "BearerSession": {"type": "http", "scheme": "bearer"}}}}
@@ -177,6 +189,9 @@ def language_type(schema, lang):
         return language_type(base, lang) + {"ts": " | null", "swift": "?", "kotlin": "?"}[lang]
     t = schema.get("type")
     if lang == "ts" and "enum" in schema: return " | ".join(json.dumps(x) for x in schema["enum"])
+    if t=="object" and isinstance(schema.get("additionalProperties"),dict):
+        child=language_type(schema["additionalProperties"],lang)
+        return {"ts":f"Record<string, {child}>","swift":f"[String: {child}]","kotlin":f"Map<String, {child}>"}[lang]
     if t == "array":
         child = language_type(schema["items"], lang)
         return {"ts": f"Array<{child}>", "swift": f"[{child}]", "kotlin": f"List<{child}>"}[lang]

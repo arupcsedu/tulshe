@@ -48,6 +48,8 @@ export interface Project {
   updated_at: string;
   archived: boolean;
   is_archived?: boolean;
+  parent_project_id?: string | null;
+  parent_revision?: number | null;
 }
 export interface Capability {
   id: string;
@@ -220,7 +222,7 @@ export interface TimelineUpdate {
   timeline: Timeline;
 }
 export interface ExportQuoteRequest {
-  format: "mp4" | "wav" | "mp3" | "html";
+  format: "mp4" | "wav" | "mp3" | "html" | "md" | "pdf";
   timeline_revision?: number;
   report_job_id?: string;
 }
@@ -568,6 +570,88 @@ export interface JobPushPayload {
 export interface WebhookAck {
   received: boolean;
   duplicate: boolean;
+}
+export interface ProjectBranchRequest {
+  name: string;
+  revision?: number;
+}
+export interface ProjectBranch {
+  id: string;
+  workspace_id: string;
+  name: string;
+  revision: number;
+  created_at: string;
+  updated_at: string;
+  archived: boolean;
+  is_archived?: boolean;
+  parent_project_id?: string | null;
+  parent_revision?: number | null;
+  asset_mapping: Record<string, string>;
+}
+export interface ExportAccountIdentity {
+  email: string;
+  name: string;
+}
+export interface ProjectHistoryEntry {
+  project_id: string;
+  revision: number;
+  snapshot: Record<string, unknown>;
+  created_at?: string;
+}
+export interface ExportedJob {
+  id: string;
+  workspace_id: string;
+  project_id: string;
+  quote_id: string;
+  capability_id: string;
+  mode: "image" | "text" | "speech" | "song" | "effects" | "video" | "research_brief" | "deep_research" | "export";
+  model_id: string;
+  route: string;
+  release_id: string;
+  state: "queued" | "processing" | "validating" | "completed" | "partial" | "failed" | "cancelled";
+  charge_state: "reserved" | "settled" | "released";
+  reconciling: boolean;
+  cancel_requested: boolean;
+  max_credits: number;
+  charged_credits: number;
+  released_credits: number;
+  output_text: string;
+  result?: JobResult | null;
+  created_at: string;
+  updated_at: string;
+  event_cursor: string;
+  error?: ErrorDetail | null;
+  routing?: RoutingResolution;
+  input: JobInput | null;
+  accepted_terms: Record<string, unknown>;
+}
+export interface ExportedJobEvent {
+  job_id: string;
+  sequence: number;
+  type: string;
+  data: Record<string, unknown>;
+  created_at: string;
+}
+export interface ArchiveLimits {
+  max_bytes: number;
+  max_entries_per_section: number;
+  deadline_seconds: number;
+  storage: string;
+}
+export interface AccountExport {
+  schema_version: "1.0.0";
+  user: ExportAccountIdentity;
+  user_id: string;
+  workspaces: Array<Workspace>;
+  projects: Array<Project>;
+  project_history: Array<ProjectHistoryEntry>;
+  jobs: Array<ExportedJob>;
+  job_events: Array<ExportedJobEvent>;
+  assets: Array<Asset>;
+  training_opt_in: boolean;
+  scope: string;
+  archive_url?: string;
+  archive_limits?: ArchiveLimits;
 }
 export interface ProjectList {
   items: Array<Project>;

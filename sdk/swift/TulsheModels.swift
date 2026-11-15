@@ -72,6 +72,8 @@ public struct Project: Codable, Sendable {
     public let `updated_at`: String
     public let `archived`: Bool
     public let `is_archived`: Bool?
+    public let `parent_project_id`: String?
+    public let `parent_revision`: Int64?
 }
 public struct Capability: Codable, Sendable {
     public let `id`: String
@@ -592,6 +594,88 @@ public struct JobPushPayload: Codable, Sendable {
 public struct WebhookAck: Codable, Sendable {
     public let `received`: Bool
     public let `duplicate`: Bool
+}
+public struct ProjectBranchRequest: Codable, Sendable {
+    public let `name`: String
+    public let `revision`: Int64?
+}
+public struct ProjectBranch: Codable, Sendable {
+    public let `id`: String
+    public let `workspace_id`: String
+    public let `name`: String
+    public let `revision`: Int64
+    public let `created_at`: String
+    public let `updated_at`: String
+    public let `archived`: Bool
+    public let `is_archived`: Bool?
+    public let `parent_project_id`: String?
+    public let `parent_revision`: Int64?
+    public let `asset_mapping`: [String: String]
+}
+public struct ExportAccountIdentity: Codable, Sendable {
+    public let `email`: String
+    public let `name`: String
+}
+public struct ProjectHistoryEntry: Codable, Sendable {
+    public let `project_id`: String
+    public let `revision`: Int64
+    public let `snapshot`: [String: JSONValue]
+    public let `created_at`: String?
+}
+public struct ExportedJob: Codable, Sendable {
+    public let `id`: String
+    public let `workspace_id`: String
+    public let `project_id`: String
+    public let `quote_id`: String
+    public let `capability_id`: String
+    public let `mode`: String
+    public let `model_id`: String
+    public let `route`: String
+    public let `release_id`: String
+    public let `state`: String
+    public let `charge_state`: String
+    public let `reconciling`: Bool
+    public let `cancel_requested`: Bool
+    public let `max_credits`: Int64
+    public let `charged_credits`: Int64
+    public let `released_credits`: Int64
+    public let `output_text`: String
+    public let `result`: JobResult?
+    public let `created_at`: String
+    public let `updated_at`: String
+    public let `event_cursor`: String
+    public let `error`: ErrorDetail?
+    public let `routing`: RoutingResolution?
+    public let `input`: JobInput?
+    public let `accepted_terms`: [String: JSONValue]
+}
+public struct ExportedJobEvent: Codable, Sendable {
+    public let `job_id`: String
+    public let `sequence`: Int64
+    public let `type`: String
+    public let `data`: [String: JSONValue]
+    public let `created_at`: String
+}
+public struct ArchiveLimits: Codable, Sendable {
+    public let `max_bytes`: Int64
+    public let `max_entries_per_section`: Int64
+    public let `deadline_seconds`: Int64
+    public let `storage`: String
+}
+public struct AccountExport: Codable, Sendable {
+    public let `schema_version`: String
+    public let `user`: ExportAccountIdentity
+    public let `user_id`: String
+    public let `workspaces`: [Workspace]
+    public let `projects`: [Project]
+    public let `project_history`: [ProjectHistoryEntry]
+    public let `jobs`: [ExportedJob]
+    public let `job_events`: [ExportedJobEvent]
+    public let `assets`: [Asset]
+    public let `training_opt_in`: Bool
+    public let `scope`: String
+    public let `archive_url`: String?
+    public let `archive_limits`: ArchiveLimits?
 }
 public struct ProjectList: Codable, Sendable {
     public let `items`: [Project]

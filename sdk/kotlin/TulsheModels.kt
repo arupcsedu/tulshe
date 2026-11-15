@@ -59,6 +59,8 @@ data class Project(
     val `updated_at`: String,
     val `archived`: Boolean,
     val `is_archived`: Boolean? = null,
+    val `parent_project_id`: String? = null,
+    val `parent_revision`: Long? = null,
 )
 @Serializable
 data class Capability(
@@ -633,6 +635,96 @@ data class JobPushPayload(
 data class WebhookAck(
     val `received`: Boolean,
     val `duplicate`: Boolean,
+)
+@Serializable
+data class ProjectBranchRequest(
+    val `name`: String,
+    val `revision`: Long? = null,
+)
+@Serializable
+data class ProjectBranch(
+    val `id`: String,
+    val `workspace_id`: String,
+    val `name`: String,
+    val `revision`: Long,
+    val `created_at`: String,
+    val `updated_at`: String,
+    val `archived`: Boolean,
+    val `is_archived`: Boolean? = null,
+    val `parent_project_id`: String? = null,
+    val `parent_revision`: Long? = null,
+    val `asset_mapping`: Map<String, String>,
+)
+@Serializable
+data class ExportAccountIdentity(
+    val `email`: String,
+    val `name`: String,
+)
+@Serializable
+data class ProjectHistoryEntry(
+    val `project_id`: String,
+    val `revision`: Long,
+    val `snapshot`: Map<String, JsonElement>,
+    val `created_at`: String? = null,
+)
+@Serializable
+data class ExportedJob(
+    val `id`: String,
+    val `workspace_id`: String,
+    val `project_id`: String,
+    val `quote_id`: String,
+    val `capability_id`: String,
+    val `mode`: String,
+    val `model_id`: String,
+    val `route`: String,
+    val `release_id`: String,
+    val `state`: String,
+    val `charge_state`: String,
+    val `reconciling`: Boolean,
+    val `cancel_requested`: Boolean,
+    val `max_credits`: Long,
+    val `charged_credits`: Long,
+    val `released_credits`: Long,
+    val `output_text`: String,
+    val `result`: JobResult? = null,
+    val `created_at`: String,
+    val `updated_at`: String,
+    val `event_cursor`: String,
+    val `error`: ErrorDetail? = null,
+    val `routing`: RoutingResolution? = null,
+    val `input`: JobInput?,
+    val `accepted_terms`: Map<String, JsonElement>,
+)
+@Serializable
+data class ExportedJobEvent(
+    val `job_id`: String,
+    val `sequence`: Long,
+    val `type`: String,
+    val `data`: Map<String, JsonElement>,
+    val `created_at`: String,
+)
+@Serializable
+data class ArchiveLimits(
+    val `max_bytes`: Long,
+    val `max_entries_per_section`: Long,
+    val `deadline_seconds`: Long,
+    val `storage`: String,
+)
+@Serializable
+data class AccountExport(
+    val `schema_version`: String,
+    val `user`: ExportAccountIdentity,
+    val `user_id`: String,
+    val `workspaces`: List<Workspace>,
+    val `projects`: List<Project>,
+    val `project_history`: List<ProjectHistoryEntry>,
+    val `jobs`: List<ExportedJob>,
+    val `job_events`: List<ExportedJobEvent>,
+    val `assets`: List<Asset>,
+    val `training_opt_in`: Boolean,
+    val `scope`: String,
+    val `archive_url`: String? = null,
+    val `archive_limits`: ArchiveLimits? = null,
 )
 @Serializable
 data class ProjectList(
