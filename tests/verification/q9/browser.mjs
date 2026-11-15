@@ -51,7 +51,7 @@ try{
  await run('dropdown-auto-default-and-inline-price',async page=>{
    await connect(page);
    const modes=page.getByLabel('Creation type',{exact:true});
-   assert.deepEqual(await modes.locator('option').allTextContents(),['Texts','Music','Videos','Research']);
+   assert.deepEqual(await modes.locator('option').allTextContents(),['Texts','Music','Images','Videos','Research']);
    assert.deepEqual(await page.getByLabel('Task difficulty',{exact:true}).locator('option').allTextContents(),['Simple','Standard','Advanced']);
    await expect(page.getByLabel('Task difficulty',{exact:true})).toHaveValue('standard');
    await expect(page.getByRole('button',{name:/^Review/})).toHaveCount(0);
