@@ -1,27 +1,20 @@
 """Private native song/video clients: one submit, status recovery, quarantine."""
-import base64,hashlib,json,os,re,subprocess,time
+import base64,hashlib,json,os,re,time
 from pathlib import Path
 import httpx
 from .client import private_origin,token
 from .validation import MediaError
 
 def _video_check(path,metadata,cancelled):
- from services.api.assets import binary
- probe=subprocess.run([binary('ffprobe'),'-v','error','-protocol_whitelist','file,pipe','-count_frames','-show_format','-show_streams','-of','json',str(path)],capture_output=True,timeout=30,check=True)
- info=json.loads(probe.stdout);streams=info.get('streams',[]);v=[s for s in streams if s.get('codec_type')=='video'];a=[s for s in streams if s.get('codec_type')=='audio']
+ from services.asset_processing.client import probe,SandboxError
+ try:info=probe(path,count_frames=True,cancelled=cancelled,timeout=30,max_duration_seconds=5.1,max_width=864,max_height=480,max_tracks=2,max_frame_rate=24,max_frames=121)
+ except SandboxError:raise MediaError('INVALID_VIDEO','The isolated full audiovisual decode failed')
+ if info.get('_sandbox',{}).get('full_decode') is not True:raise MediaError('SANDBOX_UNAVAILABLE','Offline full-decode evidence is required')
+ streams=info.get('streams',[]);v=[s for s in streams if s.get('codec_type')=='video'];a=[s for s in streams if s.get('codec_type')=='audio']
  if len(streams)!=2 or len(v)!=1 or len(a)!=1 or (v[0].get('width'),v[0].get('height'),v[0].get('codec_name'),int(v[0].get('nb_read_frames','0')))!=(864,480,'h264',121) or a[0].get('codec_name')!='aac':raise MediaError('INVALID_VIDEO','Full video decode differs from declared native preset')
  duration=float(info.get('format',{}).get('duration',0));video_duration=float(v[0].get('duration',0));audio_duration=float(a[0].get('duration',0))
  if not 5<=duration<=5.1 or abs(video_duration-audio_duration)>.1 or round(video_duration*1000)!=metadata.get('duration_ms'):raise MediaError('AV_SYNC','Audio/video cap or synchronization mismatch')
- process=subprocess.Popen([binary('ffmpeg'),'-v','error','-nostdin','-protocol_whitelist','file,pipe','-i',str(path),'-threads','2','-f','null','-'],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE);started=time.monotonic()
- try:
-  while process.poll() is None:
-   if cancelled():raise InterruptedError('Video validation cancelled')
-   if time.monotonic()-started>60:raise MediaError('DECODE_TIMEOUT','Full audiovisual decode exceeded its bound')
-   time.sleep(.05)
-  _,stderr=process.communicate()
-  if process.returncode:raise MediaError('INVALID_VIDEO','Complete audiovisual decode failed')
- finally:
-  if process.poll() is None:process.kill();process.communicate()
+ metadata['decode_sandbox']=info['_sandbox']
 
 def _generate(profile,prompt,parameters,output_path,*,job_id,workspace_id,request_id=None,lyrics='',style='',model_id=None,release_id=None,checkpoint_digest=None,runtime_image_digest=None,cancelled=lambda:False,_transport=None):
  if profile=='music':

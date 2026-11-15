@@ -57,9 +57,9 @@ class Invocation(StrictModel):
     deadline:str
 
 class ServiceAuthentication:
-    def __init__(self,app,service_token:str):
+    def __init__(self,app,service_token:str,session_manager=None):
         if len(service_token)<32:raise ValueError('A distinct private service token of at least32characters is required')
-        self.app=app;self.service_token=service_token
+        self.app=app;self.service_token=service_token;self.session_manager=session_manager
     async def __call__(self,scope,receive,send):
         if scope['type']!='http':return await self.app(scope,receive,send)
         headers=scope.get('headers',[]);auth=[value for name,value in headers if name.lower()==b'authorization']
@@ -67,6 +67,11 @@ class ServiceAuthentication:
         if len(auth)!=1 or not hmac.compare_digest(auth[0],expected):
             await send({'type':'http.response.start','status':401,'headers':[(b'content-type',b'application/json'),(b'cache-control',b'no-store')]})
             await send({'type':'http.response.body','body':b'{"error":{"code":"SERVICE_AUTH_REQUIRED","message":"Private service authentication required"}}'})
+            return
+        sessions=[value for name,value in headers if name.lower()==b'mcp-session-id']
+        if sessions and self.session_manager is not None and (len(sessions)!=1 or sessions[0].decode('ascii',errors='replace') not in self.session_manager._server_instances):
+            await send({'type':'http.response.start','status':404,'headers':[(b'cache-control',b'no-store')]})
+            await send({'type':'http.response.body','body':b''})
             return
         # These five request/response tools never emit server-initiated messages.
         # MCP permits405 for optional standalone GET/SSE. Avoid the pinned SDK's
@@ -110,7 +115,7 @@ def create_server(gateway:ProviderGateway,*,service_token:str):
     app=mcp.streamable_http_app()
     from .mcp_lifecycle import install
     install(mcp.session_manager)
-    return mcp,ServiceAuthentication(app,service_token)
+    return mcp,ServiceAuthentication(app,service_token,mcp.session_manager)
 
 def main():
     import argparse

@@ -68,4 +68,4 @@ def create_live_server(gateway:LiveProviderGateway,*,service_token:str):
  app=mcp.streamable_http_app()
  from .mcp_lifecycle import install
  install(mcp.session_manager)
- return mcp,ServiceAuthentication(app,service_token)
+ return mcp,ServiceAuthentication(app,service_token,mcp.session_manager)

@@ -27,9 +27,13 @@ async def _terminate(self):
   if self._write_stream is not None:await self._write_stream.aclose()
   # Give the server reader/router EOF before connect() closes their receivers.
   await anyio.lowlevel.checkpoint()
+  # The authenticated wrapper returns404 for unknown session IDs, so closed
+  # transports need not be retained as unbounded tombstones in the SDK map.
+  self._tulshe_registry.pop(self.mcp_session_id,None)
 
 class _Registry(dict):
  def __setitem__(self,key,transport):
+  transport._tulshe_registry=self
   transport._clean_up_memory_streams=MethodType(_cleanup,transport)
   transport.terminate=MethodType(_terminate,transport)
   super().__setitem__(key,transport)

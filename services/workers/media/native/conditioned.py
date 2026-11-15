@@ -74,14 +74,13 @@ class NativeConditionedAdapter:
   if digest(path)!=asset.sha256:raise MediaError('ASSET_INTEGRITY','Conditioning asset bytes changed after admission')
   return path
  def _image(self,asset,workspace,target):
-  from PIL import Image
+  from services.asset_processing.client import validate_content,run_ffmpeg,SandboxError
   path=self._asset(asset,workspace,{'image/png','image/jpeg'})
   try:
-   with Image.open(path) as image:
-    if image.format!=({'image/png':'PNG','image/jpeg':'JPEG'}[asset.mime_type]) or min(image.size)<32 or max(image.size)>2048 or image.width*image.height>2048**2:raise MediaError('IMAGE_BOUNDS','Conditioning image MIME or pixel bounds differ from its manifest')
-    image.verify()
-   with Image.open(path) as image:image.convert('RGB').save(target,format='PNG')
-  except (OSError,ValueError):raise MediaError('IMAGE_DECODE','Conditioning image failed complete decode')
+   metadata=validate_content({'mime_type':asset.mime_type,'size_bytes':path.stat().st_size,'sha256':asset.sha256},path)
+   if min(metadata['width'],metadata['height'])<32 or max(metadata['width'],metadata['height'])>2048 or metadata['width']*metadata['height']>2048**2:raise MediaError('IMAGE_BOUNDS','Conditioning image exceeds its admitted pixel bounds')
+   run_ffmpeg(['-i',str(path),'-frames:v','1','-map_metadata','-1','-pix_fmt','rgb24','-threads','1',str(target)],inputs=[path],output=target,timeout=20,max_output_bytes=16*1024*1024)
+  except SandboxError:raise MediaError('IMAGE_DECODE','Conditioning image failed isolated complete decode/normalization')
   return target
  def _excerpt(self,asset,workspace,target,offset_ms,duration_ms):
   path=self._asset(asset,workspace,{'audio/wav'})
@@ -192,13 +191,14 @@ def validate_conditioned_video(path,spec):
  path=Path(path)
  if not path.is_file() or not 1024<=path.stat().st_size<=20*1024*1024:raise MediaError('OUTPUT_CAP','Conditioned MP4 output exceeds its admitted byte bound')
  try:
-  probe=subprocess.run([codec_binary('ffprobe'),'-v','error','-count_frames','-show_streams','-show_format','-of','json',str(path)],capture_output=True,timeout=15,check=True);data=json.loads(probe.stdout)
+  from services.asset_processing.client import probe,SandboxError
+  data=probe(path,count_frames=True,timeout=20,max_duration_seconds=5.1,max_width=spec['width'],max_height=spec['height'],max_tracks=2,max_frame_rate=spec['fps'],max_frames=spec['frames'])
+  if data.get('_sandbox',{}).get('full_decode') is not True:raise ValueError()
   videos=[s for s in data['streams'] if s['codec_type']=='video'];audios=[s for s in data['streams'] if s['codec_type']=='audio']
   if len(data['streams'])!=2 or len(videos)!=1 or len(audios)!=1:raise ValueError()
   video=videos[0];audio=audios[0];duration=float(video['duration']);aduration=float(audio['duration']);frames=int(video['nb_read_frames'])
   if (video['width'],video['height'])!=(spec['width'],spec['height']) or video['codec_name']!='h264' or audio['codec_name']!='aac' or not 4.9<=duration<=5.1 or abs(aduration-duration)>.1 or frames!=spec['frames']:raise ValueError()
   numerator,denominator=map(int,video['avg_frame_rate'].split('/'))
   if abs(numerator/denominator-spec['fps'])>.001:raise ValueError()
-  subprocess.run([codec_binary('ffmpeg'),'-v','error','-xerror','-i',str(path),'-map','0:v:0','-map','0:a:0','-f','null','-'],capture_output=True,timeout=15,check=True)
- except (ValueError,KeyError,subprocess.SubprocessError):raise MediaError('OUTPUT_DECODE','Conditioned audiovisual bytes failed complete bounded decode/geometry/sync checks')
- return {'mime_type':'video/mp4','codec':'h264+aac','width':video['width'],'height':video['height'],'duration_ms':round(duration*1000),'frame_count':frames,'audio_present':True,'av_drift_ms':round(abs(aduration-duration)*1000),'sha256':digest(path),'size_bytes':path.stat().st_size}
+ except (ValueError,KeyError,SandboxError):raise MediaError('OUTPUT_DECODE','Conditioned audiovisual bytes failed complete bounded decode/geometry/sync checks')
+ return {'mime_type':'video/mp4','codec':'h264+aac','width':video['width'],'height':video['height'],'duration_ms':round(duration*1000),'frame_count':frames,'audio_present':True,'av_drift_ms':round(abs(aduration-duration)*1000),'sha256':digest(path),'size_bytes':path.stat().st_size,'decode_sandbox':data['_sandbox']}

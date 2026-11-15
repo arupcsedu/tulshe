@@ -60,4 +60,18 @@ class MediaTests(unittest.TestCase):
     meta['sha256']='bad';out.unlink()
     with self.assertRaises(MediaError):generate_song('Music',{'duration_seconds':10},out,job_id='song2',workspace_id='alpha',_transport=httpx.MockTransport(handle))
     self.assertFalse(out.exists());self.assertFalse(out.with_suffix('.wav.quarantine').exists())
+class VideoSandboxTests(unittest.TestCase):
+ def test_native_video_has_exact_offline_complete_decode_and_manifest_duration(self):
+  from .test_conditioned import sample_video
+  from .client_media import _video_check
+  with tempfile.TemporaryDirectory() as directory:
+   path=Path(directory)/'native.mp4';sample_video(path,864,480,24,121);metadata={'duration_ms':5042};_video_check(path,metadata,lambda:False)
+   self.assertTrue(metadata['decode_sandbox']['full_decode']);self.assertEqual(metadata['decode_sandbox']['network'],'none')
+   with self.assertRaises(MediaError):_video_check(path,{'duration_ms':5000},lambda:False)
+ def test_native_video_decode_cancellation_never_uses_host_fallback(self):
+  from .test_conditioned import sample_video
+  from .client_media import _video_check
+  with tempfile.TemporaryDirectory() as directory:
+   path=Path(directory)/'native.mp4';sample_video(path,864,480,24,121)
+   with self.assertRaises(InterruptedError):_video_check(path,{'duration_ms':5042},lambda:True)
 if __name__=='__main__':unittest.main()

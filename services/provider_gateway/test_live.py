@@ -68,6 +68,12 @@ class LiveTests(unittest.TestCase):
   gateway=self.gateway(lambda _:self.fail('must not repeat chargeable POST'))
   for _ in range(10):self.assertEqual(gateway.submit(envelope())['state'],'external_unknown')
   self.assertEqual(len(self.calls),1);self.assertEqual(gateway.poll('request_test','workspace_alpha')['state'],'external_unknown')
+ def test_process_loss_after_intent_keeps_uncertain_state_without_dispatch_replay(self):
+  def lost(request):raise SystemExit('simulated process loss after durable intent')
+  gateway=self.gateway(lost)
+  with self.assertRaises(SystemExit):gateway.submit(envelope())
+  restarted=self.gateway(lambda _:self.fail('uncertain original intent cannot be resubmitted'));result=restarted.submit(envelope())
+  self.assertEqual(result['state'],'submitting');self.assertTrue(result['reconciling']);self.assertTrue(restarted.operation_report()['operations'][0]['acceptance_reconciling']);self.assertEqual(len(self.calls),1)
  def test_concurrent_duplicate_submit_is_one_original_post(self):
   gateway=self.gateway()
   with ThreadPoolExecutor(max_workers=12) as pool:results=list(pool.map(lambda _:gateway.submit(envelope()),range(40)))
