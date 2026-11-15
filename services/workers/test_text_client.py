@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 from .text_client import generate_text
 from .text_adapter import TextAdapterError
-CFG={'engine':'vllm','base_url':'http://runtime.test','model_id':'Qwen/Qwen3.5-9B','release_id':'release-v1','checkpoint_digest':'a'*64,'tokenizer_digest':'b'*64,'template_digest':'c'*64,'image_digest':'sha256:'+'d'*64,'upstream_revision':'e'*40}
+CFG={'engine':'vllm','base_url':'http://127.0.0.1:18000','model_id':'Qwen/Qwen3.5-9B','release_id':'release-v1','checkpoint_digest':'a'*64,'tokenizer_digest':'b'*64,'template_digest':'c'*64,'image_digest':'sha256:'+'d'*64,'upstream_revision':'e'*40}
 class FakeAdapter:
  count=0;empty=False
  def __init__(self,*args,**kwargs):pass

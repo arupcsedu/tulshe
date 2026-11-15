@@ -16,6 +16,18 @@
         ],
         "type": "object"
       },
+      "ArchiveProjectRequest": {
+        "additionalProperties": true,
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "archived"
+        ],
+        "type": "object"
+      },
       "ArtifactManifest": {
         "additionalProperties": true,
         "properties": {
@@ -246,6 +258,9 @@
             ],
             "type": "string"
           },
+          "technical": {
+            "$ref": "#/components/schemas/AssetTechnical"
+          },
           "workspace_id": {
             "type": "string"
           }
@@ -307,6 +322,46 @@
           "items",
           "next_cursor"
         ],
+        "type": "object"
+      },
+      "AssetTechnical": {
+        "additionalProperties": true,
+        "properties": {
+          "duration_ms": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "height": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [],
         "type": "object"
       },
       "AutoRoute": {
@@ -1422,6 +1477,9 @@
           },
           "id": {
             "type": "string"
+          },
+          "is_archived": {
+            "type": "boolean"
           },
           "name": {
             "type": "string"

@@ -47,6 +47,7 @@ export interface Project {
   created_at: string;
   updated_at: string;
   archived: boolean;
+  is_archived?: boolean;
 }
 export interface Capability {
   id: string;
@@ -410,7 +411,16 @@ export interface UploadRequest {
   size_bytes: number;
   sha256: string;
 }
+export interface AssetTechnical {
+  duration_ms?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+export interface ArchiveProjectRequest {
+  archived: boolean;
+}
 export interface Asset {
+  technical?: AssetTechnical;
   id: string;
   workspace_id: string;
   project_id: string;

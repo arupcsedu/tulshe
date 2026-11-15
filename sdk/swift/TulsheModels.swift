@@ -71,6 +71,7 @@ public struct Project: Codable, Sendable {
     public let `created_at`: String
     public let `updated_at`: String
     public let `archived`: Bool
+    public let `is_archived`: Bool?
 }
 public struct Capability: Codable, Sendable {
     public let `id`: String
@@ -434,7 +435,16 @@ public struct UploadRequest: Codable, Sendable {
     public let `size_bytes`: Int64
     public let `sha256`: String
 }
+public struct AssetTechnical: Codable, Sendable {
+    public let `duration_ms`: Int64?
+    public let `width`: Int64?
+    public let `height`: Int64?
+}
+public struct ArchiveProjectRequest: Codable, Sendable {
+    public let `archived`: Bool
+}
 public struct Asset: Codable, Sendable {
+    public let `technical`: AssetTechnical?
     public let `id`: String
     public let `workspace_id`: String
     public let `project_id`: String

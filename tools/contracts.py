@@ -39,7 +39,7 @@ schemas = {
  "Session": obj({"user": ref("User"), "token": S, "csrf_token": S, "workspaces": arr(ref("Workspace"))}, ["user", "token", "csrf_token", "workspaces"]),
  "SessionSnapshot": obj({"user": ref("User"), "csrf_token": S, "workspaces": arr(ref("Workspace"))}, ["user", "workspaces"]),
  "ProjectCreate": obj({"name": {"type": "string", "minLength": 1, "maxLength": 160}}, ["name"]),
- "Project": obj({"id": S, "workspace_id": S, "name": S, "revision": I, "created_at": DT, "updated_at": DT, "archived": B}, ["id", "workspace_id", "name", "revision", "created_at", "updated_at", "archived"]),
+ "Project": obj({"id": S, "workspace_id": S, "name": S, "revision": I, "created_at": DT, "updated_at": DT, "archived": B, "is_archived": B}, ["id", "workspace_id", "name", "revision", "created_at", "updated_at", "archived"]),
  "Capability": obj({"id": S, "model_id": S, "name": S, "mode": enum(MODES), "route": S, "release_id": S, "readiness": enum(["dev_ready", "blocked", "staging_qualified", "production_eligible"]), "qualified": B, "environment_profile": S, "available": B, "unavailable_reason": nullable(S), "price_credits": I, "parameters": ANY, "limits": ANY, "languages": arr(S), "external": B, "provider": nullable(S), "retention_days": I, "paid_only": B, "provider_details": ANY, "cancel_terms": S, "partial_terms": S, "inputs": arr(S), "outputs": arr(S), "output_mime_types": arr(S), "supports_reference_images": B, "checkpoint_revision": S, "checkpoint_digest": nullable(S), "runtime_image_digest": nullable(S), "runtime_version": S, "license": S, "price_scope": S}, ["id", "model_id", "name", "mode", "route", "release_id", "readiness", "qualified", "environment_profile", "price_credits", "parameters"]),
  "DifficultyLevel": obj({"id": enum(["simple", "standard", "advanced"]), "label": S, "description": S}, ["id", "label", "description"]),
  "AutoRoute": obj({"mode_group": enum(["text", "image", "music", "video", "research"]), "task_type": enum(["text", "image", "song", "speech", "effects", "video", "research"]), "difficulty": enum(["simple", "standard", "advanced"]), "capability_id": nullable(S), "available": B, "reason": S, "limitation": nullable(S)}, ["mode_group", "task_type", "difficulty", "capability_id", "available", "reason", "limitation"]),
@@ -79,7 +79,9 @@ schemas = {
  "CompleteUploadRequest": obj({"sha256":S,"parts":arr(obj({"part_number":{"type":"integer","minimum":1},"etag":S},["part_number","etag"]))}),
  "AbortUpload": obj({"aborted":B},["aborted"]),
  "UploadRequest": obj({"multipart":B,"project_id": S, "filename": S, "mime_type": enum(["audio/wav", "audio/mpeg", "video/mp4", "image/png", "image/jpeg", "text/plain"]), "size_bytes": {"type": "integer", "minimum": 1, "maximum": 20971520}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}, ["project_id", "filename", "mime_type", "size_bytes", "sha256"]),
- "Asset": obj({"id": S, "workspace_id": S, "project_id": S, "filename": S, "mime_type": S, "size_bytes": I, "sha256": S, "state": enum(["uploading", "scanning", "ready", "rejected", "deleted", "expired"]), "created_at": DT, "expires_at": nullable(DT), "rejection_reason": nullable(S), "manifest": nullable(ref("ArtifactManifest"))}, ["id", "workspace_id", "project_id", "filename", "mime_type", "size_bytes", "sha256", "state"]),
+ "AssetTechnical": obj({"duration_ms":nullable(I),"width":nullable(I),"height":nullable(I)}),
+ "ArchiveProjectRequest": obj({"archived":B},["archived"]),
+ "Asset": obj({"technical":ref("AssetTechnical"),"id": S, "workspace_id": S, "project_id": S, "filename": S, "mime_type": S, "size_bytes": I, "sha256": S, "state": enum(["uploading", "scanning", "ready", "rejected", "deleted", "expired"]), "created_at": DT, "expires_at": nullable(DT), "rejection_reason": nullable(S), "manifest": nullable(ref("ArtifactManifest"))}, ["id", "workspace_id", "project_id", "filename", "mime_type", "size_bytes", "sha256", "state"]),
  "UploadReservation": obj({"asset": ref("Asset"), "upload_url": S, "expires_at": DT, "method": enum(["PUT"]), "headers": ANY,"multipart":ref("MultipartUpload")}, ["asset", "upload_url", "expires_at", "method"]),
  "AssetDownload": obj({"asset_id": S, "url": S, "expires_at": DT}, ["asset_id", "url", "expires_at"]),
  "PurchaseVerifyRequest": obj({"channel": enum(["fixture", "stripe", "apple", "google"]), "transaction_id": S, "product_id": S, "receipt": S}, ["channel", "transaction_id", "product_id", "receipt"]),
@@ -113,11 +115,12 @@ operation("/v1/auth/logout", "post", "logout", scoped=False, status=204)
 operation("/v1/workspaces", "get", "listWorkspaces", "WorkspaceList", scoped=False)
 operation("/v1/capabilities", "get", "listCapabilities", "Capabilities")
 pageparams = [{"name": "cursor", "in": "query", "schema": S}, {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50}}]
-operation("/v1/projects", "get", "listProjects", "ProjectList", params=pageparams)
+operation("/v1/projects", "get", "listProjects", "ProjectList", params=[*pageparams,{"name":"include_archived","in":"query","schema":{"type":"boolean","default":False}}])
 operation("/v1/projects", "post", "createProject", "Project", "ProjectCreate", status=201)
 operation("/v1/projects/{project_id}", "get", "getProject", "Project")
 operation("/v1/projects/{project_id}", "patch", "updateProject", "Project", "ProjectCreate")
 operation("/v1/projects/{project_id}", "delete", "deleteProject", status=204)
+operation("/v1/projects/{project_id}/archive", "post", "archiveProject", "Project", "ArchiveProjectRequest")
 operation("/v1/projects/{project_id}/assets", "get", "listProjectAssets", "AssetList")
 operation("/v1/projects/{project_id}/timeline", "get", "getProjectTimeline", "ProjectTimeline")
 operation("/v1/projects/{project_id}/timeline", "put", "updateProjectTimeline", "ProjectTimeline", "TimelineUpdate")

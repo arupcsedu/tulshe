@@ -497,27 +497,27 @@
         "available": true,
         "capability_id": "text-standard",
         "difficulty": "simple",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This is a deterministic local fixture; difficulty does not change its model.",
         "mode_group": "text",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The local model is unavailable; using the disclosed CPU text fixture.",
         "task_type": "text"
       },
       {
         "available": true,
         "capability_id": "text-standard",
         "difficulty": "standard",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This is a deterministic local fixture; difficulty does not change its model.",
         "mode_group": "text",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The local model is unavailable; using the disclosed CPU text fixture.",
         "task_type": "text"
       },
       {
         "available": true,
         "capability_id": "text-standard",
         "difficulty": "advanced",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This is a deterministic local fixture; difficulty does not change its model.",
         "mode_group": "text",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The local model is unavailable; using the disclosed CPU text fixture.",
         "task_type": "text"
       },
       {

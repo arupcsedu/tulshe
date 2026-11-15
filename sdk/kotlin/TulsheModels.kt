@@ -58,6 +58,7 @@ data class Project(
     val `created_at`: String,
     val `updated_at`: String,
     val `archived`: Boolean,
+    val `is_archived`: Boolean? = null,
 )
 @Serializable
 data class Capability(
@@ -461,7 +462,18 @@ data class UploadRequest(
     val `sha256`: String,
 )
 @Serializable
+data class AssetTechnical(
+    val `duration_ms`: Long? = null,
+    val `width`: Long? = null,
+    val `height`: Long? = null,
+)
+@Serializable
+data class ArchiveProjectRequest(
+    val `archived`: Boolean,
+)
+@Serializable
 data class Asset(
+    val `technical`: AssetTechnical? = null,
     val `id`: String,
     val `workspace_id`: String,
     val `project_id`: String,
