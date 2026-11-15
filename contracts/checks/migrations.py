@@ -92,6 +92,15 @@ def check_prefix(base, prefix, paths):
             assert [r["version"] for r in conn.execute("SELECT version FROM schema_migrations ORDER BY version")] == [p.name for p in paths]
             assert conn.execute("SELECT count(*) AS n FROM resource_pools").fetchone()["n"]==10
             assert conn.execute("SELECT count(*) AS n FROM job_capacity").fetchone()["n"]==0
+            assert conn.execute("SELECT count(*) AS n FROM admin_actions").fetchone()['n']==0
+            assert conn.execute("SELECT count(*) AS n FROM cache_invalidations").fetchone()['n']==0
+            conn.execute("INSERT INTO sessions(token_hash,user_id,csrf_token,expires_at) VALUES(%s,'compat_alice',%s,now()+interval '1 hour')",('1'*64,'synthetic-compat-csrf'))
+            conn.execute("INSERT INTO admin_actions(id,operator_id,session_hash,idempotency_key,request_hash,kind,parameters,state) VALUES('compat_action','compat_alice',%s,'compat-key','request-hash','training.verify','{}','queued')",('1'*64,))
+            assert conn.execute("SELECT cancellable,cancel_requested,lease_until FROM admin_actions WHERE id='compat_action'").fetchone()=={'cancellable':True,'cancel_requested':False,'lease_until':None}
+            denied(conn,"UPDATE admin_actions SET state='unrecognized' WHERE id='compat_action'")
+            denied(conn,"INSERT INTO admin_actions SELECT 'compat_duplicate',operator_id,session_hash,idempotency_key,request_hash,kind,parameters,state,cancellable,cancel_requested,lease_token,lease_until,result,error_code,created_at,updated_at FROM admin_actions WHERE id='compat_action'")
+            conn.execute("INSERT INTO cache_invalidations(id,event_key,workspace_id,reason) VALUES('compat_cache','compat:event','compat_alpha','source_deleted')")
+            denied(conn,"INSERT INTO cache_invalidations(id,event_key,reason) VALUES('compat_unscoped','compat:unscoped','source_deleted')")
             assert conn.execute("SELECT allowance_issued FROM users WHERE id='compat_alice'").fetchone()["allowance_issued"] is False
             # New writer persists a new field; then the frozen prior writer
             # changes only old columns. It must not erase new canonical state.
@@ -119,6 +128,7 @@ def check_prefix(base, prefix, paths):
         return {"prefix":prefix,"head":paths[-1].name,"applied_migrations":len(paths),
                 "prior_data_preserved":True,"prior_reader_writer_on_head":True,"new_field_preserved_after_prior_write":True,
                 "concurrent_upgrade":True,"idempotent_reupgrade":True,"financial_guards":True,
+                "admin_action_constraints":True,"scoped_cache_outbox":True,
                 "database_dropped_on_exit":True,"destructive_schema_downgrade":False}
 
 
@@ -127,16 +137,16 @@ def main():
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     paths=sorted(MIGRATIONS.glob("*.sql"))
-    assert paths[-1].name=="031_resource_admission.sql", "Review and explicitly extend compatibility head before claiming new migrations"
+    assert paths[-1].name=="032_admin_actions.sql", "Review and explicitly extend compatibility head before claiming new migrations"
     with psycopg.connect(config.DATABASE_URL) as connection:
         server_version=connection.execute("SHOW server_version").fetchone()[0]
-    rows=[check_prefix(config.DATABASE_URL,prefix,paths) for prefix in ["001_control_plane.sql","014_scheduler_lanes.sql","030_push.sql"]]
+    rows=[check_prefix(config.DATABASE_URL,prefix,paths) for prefix in ["001_control_plane.sql","014_scheduler_lanes.sql","030_push.sql","031_resource_admission.sql"]]
     result={"status":"passed","postgresql":"actual disposable databases","postgresql_version":server_version,"cases":rows,
         "migration_sha256":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
         "fixture_sha256":hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
         "rollback_scope":"Prior explicit SQL projections/inserts/updates remain compatible with additive head. This does not qualify an old application binary to enforce the new operational resource policy. Pause admissions/drain new-policy queues before an application rollback; never destructively down-migrate financial/canonical data."}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
-    print("PASS: 3 real PostgreSQL prefixes →031; concurrent upgrade, prior reader/writer rollback, financial invariants, idempotent re-upgrade; disposable databases dropped")
+    print("PASS: 4 real PostgreSQL prefixes →032; concurrent upgrade, prior reader/writer rollback, financial/admin/cache invariants, idempotent re-upgrade; disposable databases dropped")
 
 if __name__=="__main__": main()
