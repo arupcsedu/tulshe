@@ -19,5 +19,12 @@
   ],
   "workflow_policy": "Native maxAttempts1 converts this pre-inference capacity exception into the finalizer path.",
   "inference_calls": 0,
-  "schema_dropped_on_exit": true
+  "schema_dropped_on_exit": false,
+  "schema_cleanup_corrected": {
+    "dropped": true,
+    "timestamp_utc": "2026-11-15T18:52:13.950545+00:00",
+    "ownership_proof": "Exact two synthetic idempotency keys queue-first/queue-second, capabilityreview-long-wan and processing/failed states matched the inline reproduction.",
+    "reason": "Manual generator.close skipped normal post-yield fixture cleanup; the original dropped-on-exit receipt was incorrect. Real pytest-managed fixtures use normal teardown.",
+    "remaining_ops_fixture_schemas": 0
+  }
 }

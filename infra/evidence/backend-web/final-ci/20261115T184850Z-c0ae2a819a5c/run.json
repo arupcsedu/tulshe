@@ -1,0 +1,152 @@
+{
+  "candidate_sha": "c0ae2a819a5ce3bff668bee572992a5abe3228d1",
+  "code_manifest_after_sha256": "ccd59fd6e7b21d623d5ef2387df239e41e2bd48d87af2cef80a337daee324d16",
+  "code_manifest_before_sha256": "ccd59fd6e7b21d623d5ef2387df239e41e2bd48d87af2cef80a337daee324d16",
+  "command": [
+    "make",
+    "web-ci"
+  ],
+  "contracts": {
+    "fixtures": 12,
+    "generated_files_clean": true,
+    "language_compiler_roundtrip_executed": false,
+    "price_vectors": 4,
+    "schemas": 93,
+    "shared_snapshots": 80
+  },
+  "environment": "Default environment; no runtime-env loaded. Only PYTEST_ADDOPTS=-ra adds skip diagnostics. No native/provider/GPU/browser opt-ins.",
+  "exit_code": 2,
+  "finished_utc": "2026-11-15T18:49:54.548098+00:00",
+  "head_after": "c0ae2a819a5ce3bff668bee572992a5abe3228d1",
+  "inherited_task_environment_keys": [],
+  "integration_status": "Gracefully interrupted on parent coordination request to permit evidence-generator source correction; not a completed CI gate.",
+  "interruption": {
+    "completed_python_passed": 228,
+    "completed_python_skipped": 200,
+    "fixture_schema_cleanup": [
+      {
+        "dropped": false,
+        "migration_start_within_interrupted_run": false,
+        "schema_sha256": "8828bb98e53a3017a9ab26aac6dd2d036f276933b523d340a47dd004277e95a1"
+      }
+    ],
+    "later_owned_repro_cleanup": {
+      "matched_synthetic_repro_schema_dropped": true,
+      "remaining_ops_fixture_schemas": 0
+    },
+    "reason": "Source-freeze coordination race; only this runner pytest child received SIGINT, no native process touched.",
+    "remaining_ops_fixture_schemas": 1
+  },
+  "not_executed_due_interruption": [
+    "remainingPython tests",
+    "webbuild/unit",
+    "migrationtarget",
+    "load-driver target"
+  ],
+  "production_qualified": false,
+  "python": {
+    "failed": 0,
+    "passed": 228,
+    "skip_details": "skips.json",
+    "skipped": 200,
+    "warnings": 1
+  },
+  "raw_log_location": "ignored private .data/final-web-ci/20261115T184850Z-c0ae2a819a5c/web-ci.raw.log",
+  "sanitized_log_sha256": "cb423eed3fdd364f4c06e4b588878df9b14ff999136c38adcbc055709b3bc60d",
+  "scope_limitations": [
+    "Skipped opt-in cases are not counted as passes",
+    "ActualTemporal3case synthetic lane is independently recorded, not executed by this defaultCI",
+    "No physical model/provider/GPU/browser/mobile calls in this gate",
+    "Physical50minute Wan outcome is a separate parent-owned proof"
+  ],
+  "source_content_changed_during_run": [],
+  "source_packets": [
+    "0cc8f58",
+    "d0d3da8",
+    "2ed9fbc",
+    "4a70b4b",
+    "83bff23",
+    "c0ae2a8"
+  ],
+  "source_status_after": [
+    " M artifacts/verification/web-backend/README.md",
+    " M artifacts/verification/web-backend/journeys.json",
+    " M artifacts/verification/web-backend/summary.json",
+    " M docs/dev/README.md",
+    " M docs/dev/backend-web-scope.md",
+    " M docs/dev/execution-queue.md",
+    " M docs/dev/implementation-status.md",
+    " M docs/dev/resource-admission.md",
+    " M docs/dev/verification.md",
+    " M tests/verification/web_backend/evidence.py",
+    " M tests/verification/web_backend/summary.py",
+    "?? artifacts/verification/web-backend/conditioned-isolated-real.json",
+    "?? artifacts/verification/web-backend/native-audio-budget-real.json",
+    "?? artifacts/verification/web-backend/native-audio-real-before-budget.json",
+    "?? artifacts/verification/web-backend/native-isolated-real.json",
+    "?? artifacts/verification/web-backend/progress-budget-browser.json",
+    "?? artifacts/verification/web-backend/wan-gpu-t5-timeout.json",
+    "?? artifacts/verification/web-backend/wan-timeout.json",
+    "?? infra/evidence/backend-web/ci.json",
+    "?? infra/evidence/backend-web/final-ci/20261115T184850Z-c0ae2a819a5c/",
+    "?? infra/evidence/backend-web/gpu4-preflight-initial.json",
+    "?? infra/evidence/backend-web/image-isolation.json",
+    "?? infra/evidence/backend-web/migrations-033.json",
+    "?? infra/evidence/backend-web/native-audio-long-policy-resources.json",
+    "?? infra/evidence/backend-web/q0-final.json",
+    "?? infra/evidence/backend-web/q0-final.txt",
+    "?? infra/evidence/backend-web/q0-final.xml",
+    "?? infra/evidence/backend-web/q0-initial.json",
+    "?? infra/evidence/backend-web/q0-initial.txt",
+    "?? infra/evidence/backend-web/q0-initial.xml",
+    "?? infra/evidence/backend-web/q0-long-policy-20261115T182130Z/",
+    "?? infra/evidence/backend-web/wan-cpu-t5-timeout.json",
+    "?? infra/evidence/backend-web/wan-gpu-t5-resources.json",
+    "?? infra/evidence/backend-web/wan-initial-resources.json",
+    "?? infra/evidence/backend-web/wan-long-temporal-dispatch.json"
+  ],
+  "source_status_before": [
+    " M artifacts/verification/web-backend/README.md",
+    " M artifacts/verification/web-backend/journeys.json",
+    " M artifacts/verification/web-backend/summary.json",
+    " M docs/dev/README.md",
+    " M docs/dev/backend-web-scope.md",
+    " M docs/dev/execution-queue.md",
+    " M docs/dev/implementation-status.md",
+    " M docs/dev/resource-admission.md",
+    " M docs/dev/verification.md",
+    " M tests/verification/web_backend/evidence.py",
+    " M tests/verification/web_backend/summary.py",
+    "?? artifacts/verification/web-backend/conditioned-isolated-real.json",
+    "?? artifacts/verification/web-backend/native-audio-budget-real.json",
+    "?? artifacts/verification/web-backend/native-audio-real-before-budget.json",
+    "?? artifacts/verification/web-backend/native-isolated-real.json",
+    "?? artifacts/verification/web-backend/progress-budget-browser.json",
+    "?? artifacts/verification/web-backend/wan-gpu-t5-timeout.json",
+    "?? artifacts/verification/web-backend/wan-timeout.json",
+    "?? infra/evidence/backend-web/ci.json",
+    "?? infra/evidence/backend-web/gpu4-preflight-initial.json",
+    "?? infra/evidence/backend-web/image-isolation.json",
+    "?? infra/evidence/backend-web/migrations-033.json",
+    "?? infra/evidence/backend-web/native-audio-long-policy-resources.json",
+    "?? infra/evidence/backend-web/q0-final.json",
+    "?? infra/evidence/backend-web/q0-final.txt",
+    "?? infra/evidence/backend-web/q0-final.xml",
+    "?? infra/evidence/backend-web/q0-initial.json",
+    "?? infra/evidence/backend-web/q0-initial.txt",
+    "?? infra/evidence/backend-web/q0-initial.xml",
+    "?? infra/evidence/backend-web/q0-long-policy-20261115T182130Z/",
+    "?? infra/evidence/backend-web/wan-cpu-t5-timeout.json",
+    "?? infra/evidence/backend-web/wan-gpu-t5-resources.json",
+    "?? infra/evidence/backend-web/wan-initial-resources.json",
+    "?? infra/evidence/backend-web/wan-long-temporal-dispatch.json"
+  ],
+  "started_utc": "2026-11-15T18:48:50.476134+00:00",
+  "status": "interrupted",
+  "summary_lines": [
+    "PASS: 93 schemas, 12 canonical fixtures, 80 shared snapshots, 4 exact price vectors, monotonic SSE",
+    "228 passed, 200 skipped, 1 warning in 62.53s (0:01:02)"
+  ],
+  "tracked_and_untracked_source_files_checked": 607,
+  "wall_seconds": 64.117
+}
