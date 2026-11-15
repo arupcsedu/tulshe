@@ -62,7 +62,7 @@ def check(conn,q):
     policy=conn.execute('SELECT * FROM resource_pools WHERE id=%s',(req['pool_id'],)).fetchone()
     if not policy:fail(503,'capacity_unavailable','This model has no deployed capacity policy.')
     # Include legacy jobs created before the migration or by a previous app
-    # version. Those readers/writers may roll back without bypassing new limits.
+    # version, so missing new metadata cannot bypass this admission check.
     rows=live_reservations(conn)
     if len(rows)>=1000:overload(req['pool_id'],'global_jobs')
     rows=[row for row in rows if row['pool_id']==req['pool_id']]

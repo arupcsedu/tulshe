@@ -30,6 +30,10 @@ capacity while consuming no completed-worker execution slot. Older app writers
 without capacity records are still counted from their accepted job envelopes, and
 older terminal writes cannot leave stale operational occupancy.
 
+Schema compatibility does not make an old application enforce a new policy.
+Before rolling back to a binary without these admission/claim checks, pause new
+admissions and drain affected queues, or select a capacity-compatible rollback.
+
 Weighted finish times use admitted resource work and tier weights Free1, Creator2,
 Pro4, Team/Enterprise10. A durable per-pool virtual clock advances when work starts;
 new requests cannot continually reset their place ahead of another workspace.
