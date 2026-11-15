@@ -89,3 +89,10 @@ Explicit live research discloses `data_handling_terms` before Create, including 
 Declared song `inputs` control optional lyrics and style fields. Blank lyrics is visibly labeled instrumental before Create. Unsupported models retain those saved draft fields and explicitly exclude them from their request; all quote-bound edits invalidate preparation. `Capability.limitation` is visible across clients, including fixed480p video and unqualified local-model constraints. No reference conditioning, lip-sync, or higher-resolution model quality is implied.
 
 See [the acceptance map](acceptance-map.md) for UX-01–UX-10 evidence and native/live-service qualification gaps.
+
+
+## Notifications, account archives and project copies
+
+The Create flow remains a single action with inline maximum credits. Account export now performs fresh-identity preflight then downloads an authenticated ZIP containing metadata and exact retained original files; native downloads stream to private cache and share through the platform. The server512MiB bound applies. Failed verification leaves the action available to repeat. Project detail offers Copy project using the latest saved revision and displays parent project/revision lineage; copying performs no inference or charge, and original source deletion revokes derivative assets. Research document export now offers HTML, Markdown and PDF through the same5credit quote/job/retry path.
+
+Job notification settings opt in per account/workspace only after both build and server transport qualification. Callbacks bind opaque job links to the expected signed-in account and authorized workspace. Logout masks private work immediately, clears delivered notifications and persists narrowly authorized token revocation for reconnect. Provider bodies contain generic status only. Native push is disabled by default; APNs/FCM credentials and signed-device delivery are unqualified. Detailed gate, transaction and recovery documentation is in `docs/push/README.md`.

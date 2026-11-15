@@ -35,6 +35,20 @@ final class API {
         if T.self == EmptyResponse.self, data.isEmpty { return EmptyResponse() as! T }
         return try JSONDecoder().decode(T.self, from: data)
     }
+    func downloadAccountArchive() async throws -> URL {
+        let identity = token; let workspace = workspaceID
+        var request = URLRequest(url: url("/v1/account/export/archive")); request.timeoutInterval = 150; request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("Bearer \(identity)", forHTTPHeaderField: "Authorization"); request.setValue(workspace, forHTTPHeaderField: "X-Workspace-ID")
+        let (temporary, response) = try await URLSession.shared.download(for: request)
+        var moved = false; defer { if !moved { try? FileManager.default.removeItem(at: temporary) } }
+        guard identity == token, workspace == workspaceID else { throw URLError(.cancelled) }
+        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { let handle = try FileHandle(forReadingFrom: temporary); defer { try? handle.close() }; let data = try handle.read(upToCount: 65536) ?? Data(); let problem = try? JSONDecoder().decode(ErrorResponse.self, from: data); throw APIProblem(status: http.statusCode, code: problem?.error.code ?? "export_failed", message: problem?.error.message ?? "Account archive could not be downloaded.") }
+        let size = (try FileManager.default.attributesOfItem(atPath: temporary.path)[.size] as? NSNumber)?.int64Value ?? 0
+        guard http.mimeType == "application/zip", size > 0, size <= 512 * 1024 * 1024 else { throw URLError(.cannotParseResponse) }
+        let output = FileManager.default.temporaryDirectory.appendingPathComponent("tulshe-account-\(UUID().uuidString).zip")
+        try FileManager.default.moveItem(at: temporary, to: output); moved = true; return output
+    }
     func allProjects() async throws -> ProjectList { let user = userID; let workspace = workspaceID; var items: [Project] = []; var cursor: String? = nil; var seen = Set<String>(); repeat { let page: ProjectList = try await request("/v1/projects?include_archived=true&limit=100" + (cursor.map { "&cursor=\($0.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")" } ?? "")); guard userID == user, workspaceID == workspace else { throw URLError(.cancelled) }; items.append(contentsOf: page.items); cursor = page.next_cursor; if let cursor, !seen.insert(cursor).inserted { throw URLError(.cannotParseResponse) } } while cursor != nil; return ProjectList(items: items, next_cursor: nil) }
     func allJobs() async throws -> JobList { let user = userID; let workspace = workspaceID; var items: [Job] = []; var cursor: String? = nil; var seen = Set<String>(); repeat { let page: JobList = try await request("/v1/jobs?limit=100" + (cursor.map { "&cursor=\($0.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")" } ?? "")); guard userID == user, workspaceID == workspace else { throw URLError(.cancelled) }; items.append(contentsOf: page.items); cursor = page.next_cursor; if let cursor, !seen.insert(cursor).inserted { throw URLError(.cannotParseResponse) } } while cursor != nil; return JobList(items: items, next_cursor: nil) }
     func encoded<T: Encodable>(_ value: T) throws -> Data { try JSONEncoder().encode(value) }

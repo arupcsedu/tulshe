@@ -13,9 +13,10 @@ struct TulsheApp: App {
     @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {
         WindowGroup {
-            RootView().environmentObject(store).tint(sage).task { await store.restore() }
-                .onChange(of: scenePhase) { _, phase in if phase == .active, store.session != nil { Task { await store.refresh(); await store.resumeUploads() } } }
+            RootView().environmentObject(store).tint(sage).task { await store.restore(); await NativePushController.shared.refresh() }
+                .onChange(of: scenePhase) { _, phase in if phase == .active, store.session != nil { Task { await store.refresh(); await store.resumeUploads(); await NativePushController.shared.refresh() } } }
                 .onOpenURL { url in
+                    if let target = NativeJobPushRules.parseLink(url) { Task { await store.openPush(target) }; return }
                     guard url.scheme == "tulshe", url.host == "job", url.pathComponents.count == 2, let id = url.pathComponents.last, id.range(of: "^[A-Za-z0-9_\\-]+$", options: .regularExpression) != nil else { return }
                     if store.session == nil { Keychain.write(id, account: "pending_job") } else { Task { await store.observe(id) } }
                 }
@@ -250,7 +251,7 @@ struct MediaResult: View {
             guard let remote = URL(string: link.url) else { throw URLError(.badURL) }
             let (temporary, response) = try await URLSession.shared.download(from: remote)
             guard let response = response as? HTTPURLResponse, response.statusCode == 200 else { throw URLError(.badServerResponse) }
-            let ext = manifest.mime_type == "image/png" ? "png" : manifest.mime_type == "image/jpeg" ? "jpg" : manifest.mime_type == "video/mp4" ? "mp4" : manifest.mime_type == "audio/wav" ? "wav" : manifest.mime_type == "audio/mpeg" ? "mp3" : manifest.mime_type == "text/html" ? "html" : "bin"
+            let ext = manifest.mime_type == "image/png" ? "png" : manifest.mime_type == "image/jpeg" ? "jpg" : manifest.mime_type == "video/mp4" ? "mp4" : manifest.mime_type == "audio/wav" ? "wav" : manifest.mime_type == "audio/mpeg" ? "mp3" : manifest.mime_type == "text/html" ? "html" : manifest.mime_type == "text/markdown" ? "md" : manifest.mime_type == "application/pdf" ? "pdf" : "bin"
             let output = FileManager.default.temporaryDirectory.appendingPathComponent("\(manifest.asset_id).\(ext)")
             if FileManager.default.fileExists(atPath: output.path) { try FileManager.default.removeItem(at: output) }
             try FileManager.default.moveItem(at: temporary, to: output); localExport = output

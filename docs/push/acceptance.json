@@ -1,0 +1,59 @@
+{
+  "observed_integration_commit": "3dadeaf68a74b96714d6c3da7ecd9e8ff9fa9984",
+  "backend_source_commit": "3bdc26b",
+  "captured_at": "2026-11-15T07:35:34.956003+00:00",
+  "status": "PASS",
+  "tests": 22,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    "test_registration_encrypts_tokens_and_is_idempotent",
+    "test_wrong_device_secret_and_foreign_workspace_fail_closed",
+    "test_revision_fences_late_registration_and_old_revocation",
+    "test_only_owner_is_notified_once_and_payload_has_no_private_content",
+    "test_disabled_dispatch_never_claims_or_calls_transport",
+    "test_revoked_session_is_rechecked_even_without_logout_hook",
+    "test_membership_removal_is_rechecked_before_send",
+    "test_crashed_lease_recovers_same_event_after_expiry",
+    "test_retry_after_and_attempt_bound_are_durable",
+    "test_late_invalid_token_does_not_disable_rotated_token",
+    "test_account_rebind_cancels_old_queue_and_old_ticket_cannot_revoke_new_owner",
+    "test_apns_official_path_headers_jwt_and_minimal_payload",
+    "test_apns_response_classification[410-Unregistered-invalid_token]",
+    "test_apns_response_classification[400-BadDeviceToken-invalid_token]",
+    "test_apns_response_classification[429-TooManyRequests-retry]",
+    "test_apns_response_classification[503-ServiceUnavailable-retry]",
+    "test_apns_response_classification[403-InvalidProviderToken-permanent]",
+    "test_fcm_v1_is_data_only_and_quota_honors_retry_after",
+    "test_fcm_invalid_argument_does_not_revoke_token_but_unregistered_does",
+    "test_google_oauth_assertion_has_only_official_scope_and_host",
+    "test_token_envelope_context_and_rotation",
+    "test_default_configuration_is_disabled_and_contains_no_credentials"
+  ],
+  "command": "PUSH_TEST_DATABASE_URL=<injected local database> .venv/bin/python -m pytest services/push/tests -q",
+  "database": "PostgreSQL17.6 isolated push_test_UUID schema created and dropped by fixture",
+  "vendor_transport": "httpx.MockTransport only; no outbound vendor request",
+  "default_sender": {
+    "command": ".venv/bin/python -m services.push.worker --once",
+    "status": "disabled",
+    "outbound_send": false
+  },
+  "source_sha256": {
+    "services/push/__init__.py": "004b3aa77f656d21953bc06fbeb387cdf857b1b2ece37d55efdd29b3cbe351de",
+    "services/push/config.py": "4721cd05728454168cf659d23751d721344e0f63fd9d68dc8a3236dcd624fc27",
+    "services/push/crypto.py": "05b9e59b9a6ef80442a6dc2fef244801eb4bcaa3e36416ca0866e8705ef7d92c",
+    "services/push/models.py": "df3f6345f64baa24de5bda68f1432b4df1d2df00cb29754508bc06028a010f38",
+    "services/push/providers.py": "0c69621d2a1691d2ba7cfa5a0fd109bc46e6a34daa970c92667c63f7161fb6a0",
+    "services/push/routes.py": "2d8bf6d039885d6174a630f0dd73899bd89f581fb88964c0814307b604510cac",
+    "services/push/runtime.py": "cf8bdd64f3cc37619bc4bf7a1bb500520ab3cd0e42ffdf561335e7fdc6c42e69",
+    "services/push/service.py": "36d8917d00aeb9642d7b20141bf061580458a87cb38901fc9b47d981b084ed07",
+    "services/push/store.py": "15c4b6eeee62304961e8578147cc05d53fc2deb90055754303f29477ca862deb",
+    "services/push/tests/test_postgres.py": "8a60913ef338376eaf4351bf131159d33464bb71f50be6521ee90e2d4565e314",
+    "services/push/tests/test_transports.py": "0c823a56309dc651281878cf955eb2af74c3a7c612f892ba61aff96c161d792c",
+    "services/push/worker.py": "0bdf9ce738a304a5c93996bf7fbf76ef93f0ab70462602ba4c097de5b210ee41"
+  },
+  "limitations": [
+    "Signed APNs/FCM registration, vendor delivery, OS token rotation and physical-device behavior remain unqualified.",
+    "Root shared API hooks and independent concurrency evidence are reported separately."
+  ]
+}

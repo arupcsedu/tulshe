@@ -15,7 +15,7 @@ android {
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8000\"")
-        buildConfigField("boolean", "PUSH_ENABLED", "false")
+        buildConfigField("boolean", "PUSH_ENABLED", providers.gradleProperty("tulshePushEnabled").orElse("false").get().also { require(it in listOf("true", "false")) })
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

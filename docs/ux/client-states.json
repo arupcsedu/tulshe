@@ -100,12 +100,36 @@
     "location": "Project detail",
     "conflicts": "preserve scoped local draft, reload canonical revision",
     "export": "visible maximum then immutable quote/job",
-    "retry": "same quote and idempotency key"
+    "retry": "same quote and idempotency key",
+    "report_formats": [
+      "html",
+      "md",
+      "pdf"
+    ],
+    "copy": "copy latest saved project without inference/credits; retain source project/revision lineage and deletion revocation"
   },
   "account": {
     "sensitive_action": "verify explicitly, then repeat original action",
     "revoked_workspace": "mask payload before refreshing memberships",
     "pending_purchase": "no client grant",
-    "external_channels": "server capabilities and independent qualification"
+    "external_channels": "server capabilities and independent qualification",
+    "export": "fresh-identity preflight, authenticated streamed ZIP, private native share"
+  },
+  "notifications": {
+    "default_enabled": false,
+    "eligibility": "build flag plus server configured/qualified provider and explicit account/workspace opt-in",
+    "registration": "encrypted token, device proof, rotating account binding and monotonic revision",
+    "logout": "mask immediately, clear delivered notifications, persist secret-bound revocation for reconnect",
+    "payload": [
+      "version",
+      "event_id",
+      "installation_id",
+      "binding_id",
+      "job_id",
+      "workspace_id",
+      "state"
+    ],
+    "tap": "authenticate expected account and current membership before fetching job",
+    "delivery": "best effort and at least once; stable event deduplication; no private text or URLs"
   }
 }

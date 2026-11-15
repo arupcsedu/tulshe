@@ -52,7 +52,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
     private fun failure(error: Exception) {
         if (error is CancellationException) return
         if(error is ApiFailure&&error.code=="workspace_access_removed"){val session=mutable.value.session;scope=UUID.randomUUID().toString();stream?.cancel();polling?.cancel();api.workspaceID="";mutable.value=StudioState(session=session,error="Workspace access was removed. Choose another workspace.");viewModelScope.launch{try{reloadIdentity();mutable.value.session?.workspaces?.firstOrNull()?.id?.let{switchWorkspace(it)}}catch(error:Exception){failure(error)}};return}
-        if (error is ApiFailure && error.status == 401) { scope = UUID.randomUUID().toString(); stream?.cancel(); polling?.cancel(); vault.put("session", null); mutable.value = StudioState(error = "Your session ended. Sign in to continue."); return }
+        if (error is ApiFailure && error.status == 401) { scope = UUID.randomUUID().toString(); stream?.cancel(); polling?.cancel(); PushPreferences.session(getApplication<Application>(),null,"");vault.put("session", null); mutable.value = StudioState(error = "Your session ended. Sign in to continue."); return }
         mutable.update { it.copy(error = error.message ?: "Something interrupted this request.", busy = false) }
     }
     fun handleError(error:Exception)=failure(error)
@@ -66,8 +66,9 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
         val s = mutable.value; val user = s.session?.user?.id ?: return
         if (s.workspaceID.isNotEmpty()) vault.put(ClientRules.draftKey(user, s.workspaceID), api.json.encodeToString(NativeDraftState(s.prompt, s.modeGroup, s.difficulty, s.capabilityID, s.parameters,s.projectID,s.assets.map{it.id}+s.unavailableAssetIDs,s.lyrics,s.style)))
     }
-    fun switchWorkspace(id: String) = viewModelScope.launch {
+    fun switchWorkspace(id: String):CoroutineJob = viewModelScope.launch {
         val old = mutable.value; if (old.session?.workspaces?.none { it.id == id } != false) return@launch
+        PushPreferences.session(getApplication<Application>(),old.session.user.id,api.token,old.session.workspaces.map{it.id})
         saveDraft(); pendingQuoteID = null; key = ""; scope = UUID.randomUUID().toString(); revision += 1; stream?.cancel(); polling?.cancel();assetPolling?.cancel(); api.workspaceID = id
         val saved = vault.get(ClientRules.draftKey(old.session.user.id, id)).orEmpty()
         val draft = runCatching { api.json.decodeFromString<NativeDraftState>(saved) }.getOrElse { NativeDraftState(saved) }
@@ -78,6 +79,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
         val restored=mutableListOf<Asset>();val missing=mutableListOf<String>()
         for(id in draft.assetIDs.take(20))try{restored.add(api.request("/v1/assets/$id"))}catch(_:Exception){missing.add(id)}
         if(scope==generation){mutable.update{it.copy(assets=restored,unavailableAssetIDs=missing)};try{restoreUploadReferences(generation)}catch(error:Exception){if(error is CancellationException)throw error;failure(error)};startAssetPolling()}
+        vault.get("pending_push")?.let{raw->vault.put("pending_push",null);runCatching{api.json.decodeFromString<JobPushTarget>(raw)}.getOrNull()?.let(::openPushTarget)}
         vault.get("pending_link")?.let { raw -> vault.put("pending_link", null); deepLink(raw) }
         val pending = vault.get("pending:${old.session.user.id}:$id")?.split('|')
         if (pending?.size == 2) { key = pending[1]; pendingQuoteID = pending[0]; mutable.update { it.copy(submissionAttempted = true, inlineNotice = "Recovering the previous creation with its original quote.") }; submitPending(pending[0], pending[1]) }
@@ -195,18 +197,24 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
         val job = mutable.value.selectedJob ?: return@launch; mutable.update { it.copy(cancellationPending = true) }
         try { val action = if (job.mode == "text") "stop" else "cancel"; val result: Job = api.request("/v1/jobs/${job.id}/$action", "POST", "{}"); mutable.update { it.copy(selectedJob = result) }; observe(job.id) } catch (error: Exception) { failure(error); mutable.update { it.copy(cancellationPending = false) } }
     }
-    fun endSession(){stream?.cancel();polling?.cancel();assetPolling?.cancel();scope=UUID.randomUUID().toString();api.token="";vault.put("session",null);mutable.value=StudioState()}
-    fun logout() = viewModelScope.launch {
-        try { api.request<kotlinx.serialization.json.JsonObject>("/v1/auth/logout", "POST", "{}"); stream?.cancel(); polling?.cancel(); scope = UUID.randomUUID().toString(); api.token = ""; vault.put("session", null); mutable.value = StudioState() } catch (error: Exception) { failure(error) }
-    }
+    fun endSession(){PushPreferences.session(getApplication<Application>(),null,"");stream?.cancel();polling?.cancel();assetPolling?.cancel();scope=UUID.randomUUID().toString();api.token="";vault.put("session",null);mutable.value=StudioState()}
+    fun logout()=viewModelScope.launch{val retiring=TulsheAPI(vault);retiring.workspaceID=api.workspaceID;endSession();try{retiring.request<kotlinx.serialization.json.JsonObject>("/v1/auth/logout","POST","{}")}catch(_:Exception){/* Local signout and durable push revocation already completed. */}}
+
     fun deleteAccount() = viewModelScope.launch {
-        try { api.request<kotlinx.serialization.json.JsonObject>("/v1/account", "DELETE"); stream?.cancel(); polling?.cancel(); scope = UUID.randomUUID().toString(); api.token = ""; vault.put("session", null); mutable.value = StudioState() } catch (error: Exception) { failure(error) }
+        try { api.request<kotlinx.serialization.json.JsonObject>("/v1/account", "DELETE"); endSession() } catch (error: Exception) { failure(error) }
     }
-    fun deepLink(raw:String){val uri=android.net.Uri.parse(raw);if(uri.scheme=="tulshe"&&uri.host=="auth"){viewModelScope.launch{try{val (purpose,payload)=IdentityBrowser(vault).consume(uri,api);if(purpose=="sign_in"){val value=api.request<Session>("/v1/auth/oidc/exchange","POST",payload.toString());acceptIdentity(value)}else{api.request<kotlinx.serialization.json.JsonObject>(if(purpose=="link")"/v1/auth/oidc/link" else "/v1/auth/step-up/oidc","POST",payload.toString());reloadIdentity();notifyError(if(purpose=="link")"Identity linked." else "Identity verified. Repeat the sensitive action.")}}catch(error:Exception){failure(error)}};return};ClientRules.safeDeepLink(raw)?.let{if(mutable.value.session!=null)observe(it.second) else vault.put("pending_link",raw)}}
+    fun deepLink(raw:String){JobPushRules.parseLink(raw)?.let{openPushTarget(it);return};val uri=android.net.Uri.parse(raw);if(uri.scheme=="tulshe"&&uri.host=="auth"){viewModelScope.launch{try{val (purpose,payload)=IdentityBrowser(vault).consume(uri,api);if(purpose=="sign_in"){val value=api.request<Session>("/v1/auth/oidc/exchange","POST",payload.toString());acceptIdentity(value)}else{api.request<kotlinx.serialization.json.JsonObject>(if(purpose=="link")"/v1/auth/oidc/link" else "/v1/auth/step-up/oidc","POST",payload.toString());reloadIdentity();notifyError(if(purpose=="link")"Identity linked." else "Identity verified. Repeat the sensitive action.")}}catch(error:Exception){failure(error)}};return};ClientRules.safeDeepLink(raw)?.let{if(mutable.value.session!=null)observe(it.second) else vault.put("pending_link",raw)}}
     suspend fun acceptIdentity(value:Session){api.token=value.token;vault.put("session",value.token);mutable.update{it.copy(session=SessionSnapshot(value.user,value.csrf_token,value.workspaces),busy=false)};value.workspaces.firstOrNull()?.id?.let{switchWorkspace(it).join()}}
-    suspend fun reloadIdentity(){val value=api.request<SessionSnapshot>("/v1/me");mutable.update{it.copy(session=value)}}
+    suspend fun reloadIdentity(){val value=api.request<SessionSnapshot>("/v1/me");mutable.update{it.copy(session=value)};PushPreferences.session(getApplication<Application>(),value.user.id,api.token,value.workspaces.map{it.id})}
     fun identity(activity:android.app.Activity,purpose:String)=viewModelScope.launch{try{val config=api.request<kotlinx.serialization.json.JsonObject>("/v1/auth/config");val platform=config["platforms"]?.jsonObject?.get("android")?.jsonObject?:throw IllegalStateException("A registered Android identity provider is unavailable.");check(config["oidc_enabled"]?.jsonPrimitive?.booleanOrNull==true);IdentityBrowser(vault).launch(activity,platform.getValue("authorization_endpoint").jsonPrimitive.content,platform.getValue("client_id").jsonPrimitive.content,platform.getValue("redirect_uri").jsonPrimitive.content,platform.getValue("scope").jsonPrimitive.content,purpose,api.token)}catch(error:Exception){failure(error)}}
 
+    fun openPushTarget(target:JobPushTarget):CoroutineJob=viewModelScope.launch{
+        val session=mutable.value.session
+        if(session==null){vault.put("pending_push",api.json.encodeToString(target));return@launch}
+        if(session.user.id!=target.expected_user_id||session.workspaces.none{it.id==target.workspace_id}){notifyError("This notification is unavailable for the signed-in account.");return@launch}
+        if(mutable.value.workspaceID!=target.workspace_id)switchWorkspace(target.workspace_id).join()
+        if(mutable.value.session?.user?.id==target.expected_user_id&&mutable.value.workspaceID==target.workspace_id)observe(target.job_id)
+    }
     fun notifyError(message: String) { mutable.update { it.copy(error = message) } }
     fun upload(uri: android.net.Uri,resumeAssetID:String?=null) = viewModelScope.launch {
         val initial = mutable.value; val user = initial.session?.user?.id ?: return@launch; val generation = scope
@@ -247,7 +255,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
     suspend fun download(manifest:ArtifactManifest,context:android.content.Context)=downloadAsset(manifest.asset_id,manifest.mime_type,context)
     suspend fun downloadAsset(assetID:String,mime:String,context:android.content.Context){
         val generation=scope
-        try{val link=api.request<AssetDownload>("/v1/assets/$assetID/download");val file=withContext(Dispatchers.IO){val folder=java.io.File(context.cacheDir,"exports").apply{mkdirs()};val extension=when(mime){"image/png"->"png";"image/jpeg"->"jpg";"video/mp4"->"mp4";"audio/wav"->"wav";"audio/mpeg"->"mp3";"text/html"->"html";"text/plain"->"txt";else->"bin"};val output=java.io.File(folder,"$assetID.$extension");val connection=java.net.URL(link.url).openConnection().apply{connectTimeout=15000;readTimeout=30000};connection.getInputStream().use{input->output.outputStream().use{out->val buffer=ByteArray(65536);var size=0L;while(true){val n=input.read(buffer);if(n<0)break;size+=n;check(size<=134217728){"Download exceeds the local file limit."};out.write(buffer,0,n)}}};output};if(generation!=scope)return;val uri=androidx.core.content.FileProvider.getUriForFile(context,"${BuildConfig.APPLICATION_ID}.files",file);context.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType(mime).putExtra(android.content.Intent.EXTRA_STREAM,uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION),"Save or share creation"))}catch(error:Exception){if(generation==scope)failure(error)}
+        try{val link=api.request<AssetDownload>("/v1/assets/$assetID/download");val file=withContext(Dispatchers.IO){val folder=java.io.File(context.cacheDir,"exports").apply{mkdirs()};val extension=when(mime){"image/png"->"png";"image/jpeg"->"jpg";"video/mp4"->"mp4";"audio/wav"->"wav";"audio/mpeg"->"mp3";"text/html"->"html";"text/markdown"->"md";"application/pdf"->"pdf";"text/plain"->"txt";else->"bin"};val output=java.io.File(folder,"$assetID.$extension");val connection=java.net.URL(link.url).openConnection().apply{connectTimeout=15000;readTimeout=30000};connection.getInputStream().use{input->output.outputStream().use{out->val buffer=ByteArray(65536);var size=0L;while(true){val n=input.read(buffer);if(n<0)break;size+=n;check(size<=134217728){"Download exceeds the local file limit."};out.write(buffer,0,n)}}};output};if(generation!=scope)return;val uri=androidx.core.content.FileProvider.getUriForFile(context,"${BuildConfig.APPLICATION_ID}.files",file);context.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType(mime).putExtra(android.content.Intent.EXTRA_STREAM,uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION),"Save or share creation"))}catch(error:Exception){if(generation==scope)failure(error)}
     }
 
 }

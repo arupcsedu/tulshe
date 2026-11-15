@@ -41,32 +41,41 @@ extension Data { func base64URLEncodedString() -> String { base64EncodedString()
 enum PurchaseOutcome { case verified, pending, cancelled }
 @MainActor
 enum NativeCommerce {
-    static func purchase(_ product: StoreKit.Product, ownerToken: UUID, api: API) async throws -> PurchaseOutcome {
+    static func purchase(_ product: StoreKit.Product, productID: String, ownerToken: UUID, api: API) async throws -> PurchaseOutcome {
         switch try await product.purchase(options: [.appAccountToken(ownerToken)]) {
         case .pending: return .pending
         case .userCancelled: return .cancelled
         case .success(let result):
             guard case .verified(let transaction) = result else { throw APIProblem(status: 422, code: "store_unverified", message: "The store could not verify this purchase.") }
-            let status: Purchase = try await api.request("/v1/purchases/verify", method: "POST", body: api.encoded(PurchaseVerifyRequest(channel: "apple", transaction_id: String(transaction.id), product_id: transaction.productID, receipt: result.jwsRepresentation)))
-            guard status.status == "verified" else { return .pending }
+            let status: Purchase = try await api.request("/v1/purchases/verify", method: "POST", body: api.encoded(PurchaseVerifyRequest(channel: "apple", transaction_id: String(transaction.id), product_id: productID, receipt: result.jwsRepresentation)))
+            guard status.status == "verified", status.channel == "apple", status.product_id == productID, status.workspace_id == api.workspaceID else { return .pending }
             await transaction.finish(); return .verified
         @unknown default: return .pending
         }
     }
-    static func restore(api: API) async throws {
+    static func restore(api: API, products: [NativeStoreProduct]) async throws {
         try await AppStore.sync()
-        for await result in StoreKit.Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result else { continue }
-            let _: Purchase = try await api.request("/v1/purchases/verify", method: "POST", body: api.encoded(PurchaseVerifyRequest(channel: "apple", transaction_id: String(transaction.id), product_id: transaction.productID, receipt: result.jwsRepresentation)))
+        var verified = Set<UInt64>()
+        func reconcile(_ result: StoreKit.VerificationResult<StoreKit.Transaction>, finish: Bool) async throws {
+            guard case .verified(let transaction) = result, !verified.contains(transaction.id), let product = products.first(where: { $0.store_product_id == transaction.productID }) else { return }
+            let status: Purchase = try await api.request("/v1/purchases/verify", method: "POST", body: api.encoded(PurchaseVerifyRequest(channel: "apple", transaction_id: String(transaction.id), product_id: product.product_id, receipt: result.jwsRepresentation)))
+            guard status.status == "verified", status.channel == "apple", status.product_id == product.product_id, status.workspace_id == api.workspaceID else { return }
+            verified.insert(transaction.id); if finish { await transaction.finish() }
         }
+        for await result in StoreKit.Transaction.unfinished { try await reconcile(result, finish: true) }
+        for await result in StoreKit.Transaction.currentEntitlements { try await reconcile(result, finish: false) }
     }
+
 }
 
-final class NotificationBridge: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) { Task { @MainActor in BackgroundUploads.shared.receiveBackgroundEvents(completionHandler) } }
-    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) { /* Register only through an enabled push profile. Do not log the token. */ }
+@MainActor final class NotificationBridge: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool { UNUserNotificationCenter.current().delegate = self; return true }
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) { BackgroundUploads.shared.receiveBackgroundEvents(completionHandler) }
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) { NativePushController.shared.receivedToken(deviceToken) }
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) { NativePushController.shared.registrationFailed() }
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { NativePushController.shared.foregroundPresentation(notification.request.content.userInfo) ? [.banner, .sound] : [] }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard let id = response.notification.request.content.userInfo["job_id"] as? String, id.range(of: "^[A-Za-z0-9_\\-]+$", options: .regularExpression) != nil, let url = URL(string: "tulshe://job/\(id)") else { return }
-        await MainActor.run { UIApplication.shared.open(url) }
+        guard let target = NativePushController.shared.notificationTarget(response.notification.request.content.userInfo), let url = NativeJobPushRules.link(target), let data = try? JSONEncoder().encode(target), let raw = String(data: data, encoding: .utf8) else { return }
+        Keychain.write(raw, account: "pending_push"); UIApplication.shared.open(url)
     }
 }

@@ -43,6 +43,21 @@ class TulsheAPI(private val vault: SecureVault) {
     var workspaceID = ""
     var token = vault.get("session") ?: ""
     internal val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    suspend fun downloadAccountArchive(context: Context): java.io.File = withContext(Dispatchers.IO) {
+        val identity=token;val workspace=workspaceID
+        val file=java.io.File(java.io.File(context.cacheDir,"exports").apply{mkdirs()},"tulshe-account-${java.util.UUID.randomUUID()}.zip")
+        val connection=URL(BuildConfig.API_BASE_URL+"/v1/account/export/archive").openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout=15000;connection.readTimeout=150000;connection.useCaches=false
+            connection.setRequestProperty("Authorization","Bearer $identity");connection.setRequestProperty("X-Workspace-ID",workspace)
+            val status=connection.responseCode
+            if(status!=200){val raw=connection.errorStream?.bufferedReader()?.use{reader->val chars=CharArray(65536);val count=reader.read(chars);if(count>0)String(chars,0,count)else ""}.orEmpty();val error=runCatching{json.decodeFromString<ErrorResponse>(raw).error}.getOrNull();throw ApiFailure(status,error?.code?:"export_failed",error?.message?:"Account archive could not be downloaded.")}
+            check(connection.contentType?.substringBefore(';')=="application/zip"){"Unexpected archive format."}
+            var total=0L
+            connection.inputStream.use{source->file.outputStream().use{output->val buffer=ByteArray(65536);while(true){kotlin.coroutines.coroutineContext.ensureActive();check(identity==token&&workspace==workspaceID){"Account or workspace changed during export."};val count=source.read(buffer);if(count<0)break;total+=count;check(total<=512L*1024*1024){"Account archive exceeds its limit."};output.write(buffer,0,count)}}}
+            check(total>0&&identity==token&&workspace==workspaceID){"Account or workspace changed during export."};file
+        }catch(error:Exception){file.delete();throw error}finally{connection.disconnect()}
+    }
     internal suspend inline fun <reified T> request(path: String, method: String = "GET", body: String? = null, key: String? = null): T = withContext(Dispatchers.IO) {
         val identity=token;val workspace=workspaceID
         val connection = URL(BuildConfig.API_BASE_URL + path).openConnection() as HttpURLConnection

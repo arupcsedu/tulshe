@@ -109,7 +109,8 @@ class AssetUploadWorker(context: Context, parameters: WorkerParameters) : Corout
         }
     }
 }
-class PlayCommerce(context: Context, private val onStatus: (String) -> Unit, private val verify: suspend (StorePurchase) -> Unit, private val consumables:Set<String> = emptySet()) : PurchasesUpdatedListener {
+class PlayCommerce(context: Context, private val onStatus: (String) -> Unit, private val verify: suspend (StorePurchase,PlaySKU) -> PlayCanonicalState, private val registered:Map<String,PlaySKU>, private val workspaceID:String) : PurchasesUpdatedListener {
+    private val completing=mutableSetOf<String>();private val completed=linkedSetOf<String>()
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main)
     private val billing = BillingClient.newBuilder(context).setListener(this).enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).enableAutoServiceReconnection().build()
     fun connect(onReady:()->Unit={}) { billing.startConnection(object : BillingClientStateListener { override fun onBillingSetupFinished(result: BillingResult) { if (result.responseCode == BillingClient.BillingResponseCode.OK) {restore();onReady()} else onStatus("Store unavailable") }; override fun onBillingServiceDisconnected() { onStatus("Store connection interrupted") } }) }
@@ -118,24 +119,21 @@ class PlayCommerce(context: Context, private val onStatus: (String) -> Unit, pri
         billing.launchBillingFlow(activity, BillingFlowParams.newBuilder().setObfuscatedAccountId(ownerToken).setProductDetailsParamsList(listOf(item)).build())
     }
     fun products(ids:List<Pair<String,String>>,receive:(List<ProductDetails>)->Unit){for(kind in listOf(BillingClient.ProductType.INAPP,BillingClient.ProductType.SUBS)){val list=ids.filter{it.second==kind}.map{QueryProductDetailsParams.Product.newBuilder().setProductId(it.first).setProductType(kind).build()};if(list.isNotEmpty())billing.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build()){result,details->if(result.responseCode==BillingClient.BillingResponseCode.OK)receive(details.productDetailsList)}}}
-    fun restore() { for (kind in listOf(BillingClient.ProductType.INAPP, BillingClient.ProductType.SUBS)) billing.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(kind).build()) { result, purchases -> if (result.responseCode == BillingClient.BillingResponseCode.OK) process(purchases) } }
+    fun restore() { for (kind in listOf(BillingClient.ProductType.INAPP, BillingClient.ProductType.SUBS)) billing.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(kind).build()) { result, purchases -> if (result.responseCode == BillingClient.BillingResponseCode.OK) process(purchases,kind) } }
     override fun onPurchasesUpdated(result: BillingResult, purchases: MutableList<StorePurchase>?) { when (result.responseCode) { BillingClient.BillingResponseCode.OK -> process(purchases.orEmpty()); BillingClient.BillingResponseCode.USER_CANCELED -> onStatus("Purchase cancelled"); else -> onStatus("Purchase could not be completed") } }
-    private fun process(purchases: List<StorePurchase>) { for (purchase in purchases) if (purchase.purchaseState == StorePurchase.PurchaseState.PENDING) onStatus("Purchase pending") else if (purchase.purchaseState == StorePurchase.PurchaseState.PURCHASED) scope.launchVerify(purchase) }
-    private fun kotlinx.coroutines.CoroutineScope.launchVerify(purchase: StorePurchase) = launch { try { verify(purchase); if(purchase.products.all{it in consumables})billing.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()){result,_->if(result.responseCode!=BillingClient.BillingResponseCode.OK)onStatus("Verified purchase needs store consumption retry.")} else if(!purchase.isAcknowledged)billing.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()){result->if(result.responseCode!=BillingClient.BillingResponseCode.OK)onStatus("Verified purchase needs store acknowledgement retry.")}; onStatus("Purchase verification received. Refreshing server balance.") } catch (_: Exception) { onStatus("Verification pending. Restore to retry.") } }
+    private fun process(purchases: List<StorePurchase>,kind:String?=null) { for (purchase in purchases) if (purchase.purchaseState == StorePurchase.PurchaseState.PENDING) onStatus("Purchase pending") else if (purchase.purchaseState == StorePurchase.PurchaseState.PURCHASED) scope.launchVerify(purchase,kind) }
+    private fun kotlinx.coroutines.CoroutineScope.launchVerify(purchase:StorePurchase,kind:String?) = launch {
+        val identity=java.security.MessageDigest.getInstance("SHA-256").digest(purchase.purchaseToken.toByteArray()).joinToString(""){"%02x".format(it)}
+        if(identity in completed || !completing.add(identity))return@launch
+        try {
+            val result=PlayCompletion.reconcile(PlayReceiptState(purchase.products,purchase.purchaseState==StorePurchase.PurchaseState.PURCHASED,purchase.isAcknowledged,kind),registered,workspaceID,{sku->verify(purchase,sku)},consume={
+                kotlinx.coroutines.suspendCancellableCoroutine<Unit>{continuation->billing.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()){response,_->if(continuation.isActive){if(response.responseCode==BillingClient.BillingResponseCode.OK)continuation.resumeWith(Result.success(Unit))else continuation.resumeWith(Result.failure(IllegalStateException("Store consumption needs retry.")))}}}
+            },acknowledge={
+                kotlinx.coroutines.suspendCancellableCoroutine<Unit>{continuation->billing.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()){response->if(continuation.isActive){if(response.responseCode==BillingClient.BillingResponseCode.OK)continuation.resumeWith(Result.success(Unit))else continuation.resumeWith(Result.failure(IllegalStateException("Store acknowledgement needs retry.")))}}}
+            })
+            if(result in setOf(PlayCompletionResult.CONSUMED,PlayCompletionResult.ACKNOWLEDGED,PlayCompletionResult.VERIFIED)){completed.add(identity);while(completed.size>128)completed.remove(completed.first());onStatus("Purchase verified and store completion reconciled. Refreshing server balance.")}else onStatus("Purchase pending or product unavailable; nothing was completed.")
+        }catch(_:Exception){onStatus("Verification or store completion pending. Restore to retry the same purchase.")}finally{completing.remove(identity)}
+    }
     fun close() { billing.endConnection(); scope.cancelScope() }
     private fun kotlinx.coroutines.CoroutineScope.cancelScope() { coroutineContext[kotlinx.coroutines.Job]?.cancel() }
-}
-class TulsheMessagingService : FirebaseMessagingService() {
-    override fun onNewToken(token: String) { /* Push profile disabled; never log token or infer user consent. */ }
-    override fun onMessageReceived(message: RemoteMessage) {
-        if (!BuildConfig.PUSH_ENABLED) return
-        val id = message.data["job_id"] ?: return
-        if (!id.matches(Regex("[A-Za-z0-9_-]+"))) return
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel("jobs", "Creation updates", NotificationManager.IMPORTANCE_DEFAULT))
-        val intent = Intent(this, MainActivity::class.java).setData(Uri.parse("tulshe://job/$id"))
-        val action = PendingIntent.getActivity(this, id.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val notification = NotificationCompat.Builder(this, "jobs").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Your creation has an update").setContentText("Open your workspace to view it.").setContentIntent(action).setAutoCancel(true).build()
-        if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) manager.notify(id.hashCode(), notification)
-    }
 }

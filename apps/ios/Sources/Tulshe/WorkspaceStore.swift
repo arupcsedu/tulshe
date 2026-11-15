@@ -69,7 +69,7 @@ final class WorkspaceStore: ObservableObject {
         do { session = try await api.request("/v1/me"); api.userID = session?.user.id ?? ""; if let id = session?.workspaces.first?.id { await switchWorkspace(id) } } catch { handle(error) }
     }
     func acceptIdentitySession(_ value: Session) async { api.token = value.token; api.userID = value.user.id; Keychain.write(value.token, account: "session"); session = SessionSnapshot(user: value.user, csrf_token: value.csrf_token, workspaces: value.workspaces); if let id = value.workspaces.first?.id { await switchWorkspace(id) } }
-    func reloadIdentity() async throws { let value: SessionSnapshot = try await api.request("/v1/me"); session = value; api.userID = value.user.id }
+    func reloadIdentity() async throws { let value: SessionSnapshot = try await api.request("/v1/me"); session = value; api.userID = value.user.id; NativePushController.shared.sessionChanged(api: api, session: value) }
     #if DEBUG
     func loginFixture(_ userID: String) async {
         busy = true; defer { busy = false }
@@ -87,6 +87,7 @@ final class WorkspaceStore: ObservableObject {
     }
     func switchWorkspace(_ id: String) async {
         guard session?.workspaces.contains(where: { $0.id == id }) == true else { return }
+        NativePushController.shared.sessionChanged(api: api, session: session)
         saveDraft(); clearPrivateViews(); workspaceID = id; api.workspaceID = id
         var savedAssets: [String] = []
         if let user = session?.user.id, let value = Keychain.read(DraftIdentity.key(userID: user, workspaceID: id)) {
@@ -101,6 +102,7 @@ final class WorkspaceStore: ObservableObject {
         for id in savedAssets.prefix(20) { do { let asset: Asset = try await api.request("/v1/assets/\(id)"); restored.append(asset) } catch { missing.append(id) } }
         if generation == scope { suppressDraft = true; inputAssets = restored; unavailableAssetIDs = missing; suppressDraft = false; saveDraft(); Task { await self.resumeUploads() } }
         if let key = pendingKey(), let saved = Keychain.read(key)?.data(using: .utf8), let pending = try? JSONDecoder().decode(PendingSubmission.self, from: saved) { pendingQuoteID = pending.quoteID; idempotencyKey = pending.key; submissionAttempted = true; inlineNotice = "Recovering the previous creation with its original quote."; await submitPending(quoteID: pending.quoteID, key: pending.key) }
+        if let data = Keychain.read("pending_push")?.data(using: .utf8), let target = try? JSONDecoder().decode(NativeJobPushTarget.self, from: data) { Keychain.write(nil, account: "pending_push"); await openPush(target) }
         if let id = Keychain.read("pending_job") { Keychain.write(nil, account: "pending_job"); await observe(id) }
     }
     func refreshInputAssets() async { let generation = scope; var updated: [Asset] = []; for asset in inputAssets where ["uploading", "scanning"].contains(asset.state) { do { let value: Asset = try await api.request("/v1/assets/\(asset.id)"); updated.append(value) } catch { if generation == scope { handle(error) } } }; guard generation == scope else { return }; if !updated.isEmpty { suppressDraft = true; inputAssets = inputAssets.map { old in updated.first { $0.id == old.id } ?? old }; suppressDraft = false; saveDraft() } }
@@ -219,8 +221,8 @@ final class WorkspaceStore: ObservableObject {
         guard let job = selectedJob else { return }; cancellationPending = true
         do { let action = job.mode == "text" ? "stop" : "cancel"; selectedJob = try await api.request("/v1/jobs/\(job.id)/\(action)", method: "POST", body: Data("{}".utf8)); await observe(job.id) } catch { cancellationPending = false; handle(error) }
     }
-    func endSession() { clearPrivateViews(); session = nil; api.token = ""; api.userID = ""; Keychain.write(nil, account: "session") }
-    func logout() async {
-        do { let _: EmptyResponse = try await api.request("/v1/auth/logout", method: "POST"); endSession() } catch { handle(error) }
-    }
+    func endSession() { NativePushController.shared.sessionChanged(api: api, session: nil); clearPrivateViews(); session = nil; api.token = ""; api.userID = ""; Keychain.write(nil, account: "session") }
+    func openPush(_ target: NativeJobPushTarget) async { guard let session else { if let data = try? JSONEncoder().encode(target), let raw = String(data: data, encoding: .utf8) { Keychain.write(raw, account: "pending_push") }; return }; guard session.user.id == target.expected_user_id, session.workspaces.contains(where: { $0.id == target.workspace_id }) else { error = "This notification is unavailable for the signed-in account."; return }; Keychain.write(nil, account: "pending_push"); if workspaceID != target.workspace_id { await switchWorkspace(target.workspace_id) }; guard self.session?.user.id == target.expected_user_id, workspaceID == target.workspace_id else { return }; await observe(target.job_id) }
+    func logout() async { let retiring = API(baseURL: api.baseURL); retiring.token = api.token; retiring.workspaceID = api.workspaceID; endSession(); do { let _: EmptyResponse = try await retiring.request("/v1/auth/logout", method: "POST") } catch { /* Local signout and persisted push revocation remain effective offline. */ } }
+
 }

@@ -65,9 +65,9 @@ class MainActivity : ComponentActivity() {
     val state by model.state.collectAsStateWithLifecycle()
     var section by rememberSaveable { mutableIntStateOf(0) }
     var source by remember { mutableStateOf<Source?>(null) }
-    LaunchedEffect(state.session?.user?.id,state.workspaceID){source=null}
+    LaunchedEffect(state.session?.user?.id){section=0};LaunchedEffect(state.session?.user?.id,state.workspaceID){source=null}
     val lifecycle = LocalLifecycleOwner.current
-    DisposableEffect(lifecycle, state.session?.user?.id) { val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME && state.session != null) model.refresh() }; lifecycle.lifecycle.addObserver(observer); onDispose { lifecycle.lifecycle.removeObserver(observer) } }
+    DisposableEffect(lifecycle, state.session?.user?.id) { val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME && state.session != null) { model.refresh();PushPreferences.foreground(model.getApplication()) } }; lifecycle.lifecycle.addObserver(observer); onDispose { lifecycle.lifecycle.removeObserver(observer) } }
     BoxWithConstraints(Modifier.fillMaxSize().background(Paper)) {
         val large = maxWidth >= 700.dp
         Row(Modifier.fillMaxSize()) {
@@ -86,8 +86,8 @@ class MainActivity : ComponentActivity() {
 }
 private val sections = listOf("Create", "Projects", "Jobs", "Account")
 private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.FolderOpen, Icons.Outlined.ListAlt, Icons.Outlined.AccountCircle)
-@Composable private fun ColumnScope.NavigationItems(selected: Int, onSelect: (Int) -> Unit) { sections.forEachIndexed { i, name -> NavigationRailItem(selected == i, { onSelect(i) }, icon = { Icon(sectionIcons[i], contentDescription = name) }, label = { Text(name) }) } }
-@Composable private fun RowScope.BottomItems(selected: Int, onSelect: (Int) -> Unit) { sections.forEachIndexed { i, name -> NavigationBarItem(selected == i, { onSelect(i) }, icon = { Icon(sectionIcons[i], contentDescription = name) }, label = { Text(name) }) } }
+@Composable private fun ColumnScope.NavigationItems(selected: Int, onSelect: (Int) -> Unit) { sections.forEachIndexed { i, name -> NavigationRailItem(selected == i, { onSelect(i) }, modifier=Modifier.testTag("nav-"+name.lowercase()), icon = { Icon(sectionIcons[i], contentDescription = name) }, label = { Text(name) }) } }
+@Composable private fun RowScope.BottomItems(selected: Int, onSelect: (Int) -> Unit) { sections.forEachIndexed { i, name -> NavigationBarItem(selected == i, { onSelect(i) }, modifier=Modifier.testTag("nav-"+name.lowercase()), icon = { Icon(sectionIcons[i], contentDescription = name) }, label = { Text(name) }) } }
 @Composable private fun WorkspaceMenu(state: StudioState, model: WorkspaceViewModel) { var expanded by remember { mutableStateOf(false) }; Box { TextButton(onClick = { expanded = true }) { Text(state.workspace?.name ?: "Workspace"); Icon(Icons.Outlined.ExpandMore, contentDescription = "Switch workspace") }; DropdownMenu(expanded, { expanded = false }) { state.session?.workspaces?.forEach { workspace -> DropdownMenuItem(text = { Text(workspace.name) }, onClick = { expanded = false; model.switchWorkspace(workspace.id) }) } } } }
 @Composable private fun SignIn(state: StudioState, model: WorkspaceViewModel, modifier: Modifier) {
     var fixtureAllowed by remember{mutableStateOf(false)}
@@ -107,7 +107,7 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
     var expectedUploadID by remember { mutableStateOf<String?>(null) }
     val editable = !state.busy && !state.submissionAttempted
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION); model.upload(it,expectedUploadID);expectedUploadID=null } }
-    LazyColumn(modifier.fillMaxSize().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 35.dp)) {
+    LazyColumn(modifier.testTag("create-list").fillMaxSize().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 35.dp)) {
         item { PageHeading("A LITTLE SPACE FOR BIG IDEAS", "What will you\nmake today?", "Choose a task, add an idea, and create.") }
         item { CreateMenu("Create", CreateChoices.groups[state.modeGroup].orEmpty(), CreateChoices.groups, editable, model::selectGroup) }
         item { CreateMenu("Task difficulty", CreateChoices.difficulties[state.difficulty].orEmpty(), CreateChoices.difficulties, editable, model::selectDifficulty) }

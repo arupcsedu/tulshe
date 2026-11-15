@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "serial": "emulator-5564",
+  "api_level": "35",
+  "checks": [
+    "force-stop created a different process and restored the authenticated scoped draft",
+    "offline edit survived reconnect and process death without generation or charge"
+  ],
+  "outbound_vendor_calls": false,
+  "real_push_delivery": "BLOCKED: credentials/qualification disabled",
+  "notes": [
+    "This is emulator UI/process recovery, not signed-device FCM qualification.",
+    "Only synthetic draft text was entered. No generation was submitted."
+  ]
+}

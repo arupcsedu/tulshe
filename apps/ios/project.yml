@@ -25,6 +25,7 @@ targets:
     info:
       path: Info.plist
       properties:
+        TulshePushEnabled: false
         CFBundleURLTypes:
           - CFBundleURLSchemes: [tulshe]
         NSAppTransportSecurity:
