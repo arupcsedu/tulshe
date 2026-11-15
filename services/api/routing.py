@@ -80,7 +80,7 @@ def resolve(catalog, body):
     if not isinstance(capability_id, str) or not capability_id:
         fail(422, "unsupported_capability", "Choose Auto or an available model capability.")
     inferred = "auto" if capability_id == "auto" else "explicit"
-    selection = body.get("selection") or inferred
+    selection = inferred if body.get("selection") is None else body["selection"]
     if not isinstance(selection, str) or selection not in {"auto", "explicit"} or selection != inferred:
         fail(422, "incompatible_selection", "Automatic selection uses capability_id auto; an explicit model uses its exact capability ID.")
     if selection == "auto":

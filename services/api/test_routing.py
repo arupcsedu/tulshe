@@ -60,7 +60,7 @@ class RoutingTests(unittest.TestCase):
         next(cap for cap in caps if cap["id"]=="research-brief")["available"]=False
         with self.assertRaises(HTTPException):routing.resolve(caps,self.request("research","standard"))
     def test_bad_group_task_selection_or_difficulty_is_rejected(self):
-        for body in [self.request("text",task_type="song"),self.request("unknown"),self.request("text",difficulty="powerful"),self.request("text",selection="explicit"),{"capability_id":"text-standard","selection":"auto"},{"capability_id":"text-standard","mode_group":"video"},self.request("music",task_type="deep_research")]:
+        for body in [self.request("text",task_type="song"),self.request("unknown"),self.request("text",difficulty="powerful"),self.request("text",selection="explicit"),self.request("text",selection=False),{"capability_id":"text-standard","selection":"auto"},{"capability_id":"text-standard","mode_group":"video"},self.request("music",task_type="deep_research")]:
             with self.assertRaises(HTTPException) as error:routing.resolve(self.caps(),body)
             self.assertEqual(error.exception.status_code,422)
     def test_preview_and_quote_resolution_share_policy_and_do_not_mutate_inputs(self):
