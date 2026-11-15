@@ -27,6 +27,13 @@ class CacheStoreTests(CacheFixture,unittest.TestCase):
   with self.assertRaises(CacheError):self.store.acquire(cfg,'workspace_alpha',time.time()+30)
   self.assertEqual(other.invalidate('workspace_alpha',event_id='asset:one',reason='asset_deleted'),result)
   with self.assertRaises(CacheError):other.invalidate('workspace_beta',event_id='asset:one',reason='asset_deleted')
+ def test_release_global_fence_retires_all_matching_workspaces_only(self):
+  self.raw['base_url']='http://runtime.test:8001';beta=self.register('cache-beta','workspace_beta','b'*64)
+  self.raw.update(base_url='http://runtime.test:8002',release_id='other-release');self.proof.write_text(json.dumps({'pins':{key:self.raw[key] for key in PINS},'limits':{key:self.raw[key] for key in ['max_input_tokens','max_output_tokens','context_window','concurrency']},'checks':{key:True for key in CHECKS},'control_code_sha256':control_code_digest()}));gamma=self.register('cache-gamma','workspace_gamma','c'*64)
+  permit=self.store.acquire(RuntimeConfig(**gamma),'workspace_gamma',time.time()+30);result=self.store.invalidate(release_id=self.cfg['release_id'],event_id='global-release-change',reason='release_changed');self.assertEqual(set(result['cell_ids']),{'cache-alpha','cache-beta'});self.assertTrue(permit.valid());permit.close()
+  with self.assertRaises(CacheError):self.store.resolve('workspace_alpha')
+  with self.assertRaises(CacheError):self.store.resolve('workspace_beta')
+  self.assertEqual(self.store.resolve('workspace_gamma')['id'],'cache-gamma')
  def test_control_schema_preserves_old_three_column_writer_and_migrates_side_index(self):
   with self.store.connection() as db:
    db.execute("INSERT INTO invalidations VALUES('old-process','old-scope',0)");db.execute("ALTER TABLE invalidations ADD COLUMN cell_ids TEXT NOT NULL DEFAULT '[]'");db.execute("UPDATE invalidations SET cell_ids='[\"cache-alpha\"]' WHERE event_id='old-process'")
