@@ -83,3 +83,11 @@ Replanning archives previous receipts by plan ID; it does not replace the exact
 original snapshot. Startup may perform engine-internal warmup, so a controller
 receipt with zero explicit generation requests does not claim zero startup GPU
 work. The source packet has not itself replaced any resident cell.
+
+New plans explicitly use `fingerprint_version: 2`: mount list order is canonical,
+but every mount field remains part of the hash. Docker inspection can reorder
+that list without changing configuration. Plans without this field keep their
+historical version1 algorithm and labels; already-applied cells stay idempotent.
+Use `plan_fingerprint(plan, inspection)` when checking either version. The local
+transition replanned only five unapplied GPU4 cells, preserving the three applied
+language/tokenizer plans and all earlier plan/build history byte for byte.

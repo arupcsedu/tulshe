@@ -49,8 +49,16 @@ def inspect(name):
   if 'No such' in result.stderr:return None
   raise HardeningError('DOCKER_INSPECTION_FAILED')
  return json.loads(result.stdout)[0]
-def fingerprint(row):
- return digest({key:row[key] for key in ['Id','Image','Config','HostConfig','Mounts']})
+def fingerprint(row,version=1):
+ require(type(version)is int and version in {1,2},'FINGERPRINT_VERSION_UNSUPPORTED')
+ value={key:row[key] for key in ['Id','Image','Config','HostConfig','Mounts']}
+ # Docker does not promise Mounts ordering. Preserve every field and duplicate;
+ # only the list order is incidental. Version1 remains exact for old receipts.
+ if version==2:value['Mounts']=sorted(value['Mounts'],key=lambda item:(item['Destination'],packed(item)))
+ return digest(value)
+def plan_fingerprint(plan,row):
+ version=plan.get('fingerprint_version',1)
+ return fingerprint(row) if type(version)is int and version==1 else fingerprint(row,version)
 def source_files():
  files={}
  for base in [ROOT/'services/workers',ROOT/'services/asset_processing']:
@@ -138,14 +146,14 @@ def make_plan(rows,*,targets=None,measurements=None):
   else:
    require(any(item['destination']=='/runtime' for item in mounts) and any(item['destination']=='/shared' and item['source']==str(ROOT/'.data/media-gpu4') for item in mounts),'MEDIA_SCOPE_CHANGED')
    if not any(item['destination']=='/broker' for item in mounts):mounts.append({'source':str(ROOT/'.data/conditioned-runtime/broker'),'destination':'/broker','readonly':True})
-  require(any(item['destination']=='/models' for item in mounts),'CHECKPOINT_SCOPE_REQUIRED');mounts.append({'source':str(token),'destination':'/run/cell.token','readonly':True})
+  require(any(item['destination']=='/models' for item in mounts),'CHECKPOINT_SCOPE_REQUIRED');mounts.append({'source':str(token),'destination':'/run/cell.token','readonly':True});mounts.sort(key=lambda item:(item['destination'],packed(item)))
   python_paths=['/opt/tulshe']
   for value in env.get('PYTHONPATH','').split(':'):
    if value.startswith('/opt/') and value not in python_paths:python_paths.append(value)
   flags=approved_flags(old,target)
   if target=='tokenizer' and '--port' not in flags:flags+=['--port',str(upstream)]
   device=None if gpu is None else '/shared/gpu'+str(gpu)+'.lock'
-  plan={'version':1,'cell':name,'legacy_proxy':previous_proxy,'target':target,'gpu':gpu,'pool_id':pool,'python':python,'public_port':port,'upstream_port':upstream,'base_image_id':old['Image'],'old_container_id':old['Id'],'old_fingerprint':fingerprint(old),'flags':flags,'expected_model_alias':(flags[flags.index('--served-model-name')+1] if '--served-model-name' in flags else None),'python_path':':'.join(python_paths),'token_file':str(token),'token_sha256':hashlib.sha256(secret.encode()).hexdigest(),'mounts':mounts,'device_lock':device,'network':'tulshe-resident-'+name.removeprefix('tulshe-')+'-private','memory_gib':ram,'cpus':4 if gpu is None else 8,'pids_limit':pids,'observed_idle_pids':(measurements or {}).get(name),'shm_gib':4 if gpu is not None else 1,'tmpfs_gib':4,'thread_bounds':THREADS,'source_sha256':files,'proxy_idle_seconds':120,'proxy_total_seconds':900,'maintenance_requires_paused_admission_and_idle_pool':True,'model_calls':0,'production_qualified':False}
+  plan={'version':1,'fingerprint_version':2,'cell':name,'legacy_proxy':previous_proxy,'target':target,'gpu':gpu,'pool_id':pool,'python':python,'public_port':port,'upstream_port':upstream,'base_image_id':old['Image'],'old_container_id':old['Id'],'old_fingerprint':fingerprint(old,2),'flags':flags,'expected_model_alias':(flags[flags.index('--served-model-name')+1] if '--served-model-name' in flags else None),'python_path':':'.join(python_paths),'token_file':str(token),'token_sha256':hashlib.sha256(secret.encode()).hexdigest(),'mounts':mounts,'device_lock':device,'network':'tulshe-resident-'+name.removeprefix('tulshe-')+'-private','memory_gib':ram,'cpus':4 if gpu is None else 8,'pids_limit':pids,'observed_idle_pids':(measurements or {}).get(name),'shm_gib':4 if gpu is not None else 1,'tmpfs_gib':4,'thread_bounds':THREADS,'source_sha256':files,'proxy_idle_seconds':120,'proxy_total_seconds':900,'maintenance_requires_paused_admission_and_idle_pool':True,'model_calls':0,'production_qualified':False}
   plan['plan_id']=digest(plan);result.append(plan)
  return result
 
@@ -293,7 +301,7 @@ def _apply(plan,*,maintenance_confirmed=False):
  build=private_json(STATE/plan['cell']/'build.json');require(build['plan_id']==plan['plan_id'],'BUILD_PLAN_CHANGED');image=build['runtime_image_digest'];old=inspect(plan['cell']);require(old is not None,'OLD_CELL_MISSING')
  if old.get('Config',{}).get('Labels',{}).get(LABEL)==plan['cell']:
   require(old['Image']==image and old['Config']['Labels'].get('com.tulshe.resident-plan')==plan['plan_id'],'DIFFERENT_HARDENED_PROFILE');ensure_proxy(plan,old);ready(plan,image);update_pins(plan,image);return {'cell':plan['cell'],'ready':True,'already_running':True,'generation_calls':0}
- require(old['Id']==plan['old_container_id'] and fingerprint(old)==plan['old_fingerprint'],'OLD_CELL_CHANGED');private_write(STATE/plan['cell']/'original.json',old)
+ require(old['Id']==plan['old_container_id'] and plan_fingerprint(plan,old)==plan['old_fingerprint'],'OLD_CELL_CHANGED');private_write(STATE/plan['cell']/'original.json',old)
  network_probe=subprocess.run(['docker','network','inspect',plan['network']],capture_output=True,text=True,timeout=10)
  if network_probe.returncode:docker(['network','create','--internal','--label',LABEL+'='+plan['cell'],plan['network']])
  network=json.loads(docker(['network','inspect',plan['network']]))[0];require(network.get('Internal')is True and network.get('Labels',{}).get(LABEL)==plan['cell'],'UNOWNED_OR_EXTERNAL_NETWORK')
@@ -315,7 +323,7 @@ def _apply(plan,*,maintenance_confirmed=False):
   if failed and failed['Id']!=old['Id']:
    require(failed.get('Config',{}).get('Labels',{}).get(LABEL)==plan['cell'] and failed['Image']==image,'ROLLBACK_BLOCKED_BY_UNOWNED_CELL')
    docker(['stop','--time','20',failed['Id']],timeout=30);docker(['rename',failed['Id'],plan['cell']+'-failed-'+secrets.token_hex(5)])
-  previous=inspect(old['Id']);require(previous is not None and previous['Id']==old['Id'] and fingerprint(previous)==plan['old_fingerprint'],'ROLLBACK_OLD_IDENTITY_CHANGED')
+  previous=inspect(old['Id']);require(previous is not None and previous['Id']==old['Id'] and plan_fingerprint(plan,previous)==plan['old_fingerprint'],'ROLLBACK_OLD_IDENTITY_CHANGED')
   require(previous['Name'].lstrip('/') in {plan['cell'],rollback},'ROLLBACK_NAME_CHANGED')
   if previous['Name'].lstrip('/')!=plan['cell']:docker(['rename',old['Id'],plan['cell']])
   if old['State']['Running'] and not fenced(lock) and not pin_conflict:

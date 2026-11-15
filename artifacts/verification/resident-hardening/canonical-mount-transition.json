@@ -1,0 +1,56 @@
+{
+  "legacy_applied_plans_preserved": [
+    "tulshe-text-gpu0",
+    "tulshe-research-gpu2",
+    "tulshe-research-tokenizer"
+  ],
+  "model_calls": 0,
+  "previous_full_plan_history": "2e723049fd3a68287f151987da01674d54981a5f31f85b79b31cba4286f93612.json",
+  "resident_mutations": 0,
+  "tests_passed": 13,
+  "unapplied_gpu4_replanned": [
+    {
+      "cell": "tulshe-speech-gpu4",
+      "fingerprint_version": 2,
+      "live_original_matches": true,
+      "plan_id": "10385cd051d463a0695dabf261288e8d1ab783dfde110e66b47efbb88ed0b5cf",
+      "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "unchanged_source_image": true
+    },
+    {
+      "cell": "tulshe-music-gpu4",
+      "fingerprint_version": 2,
+      "live_original_matches": true,
+      "plan_id": "ddafc3b2cae8622baef1a66f65f704e5d1c0d7eaae9ed68b8f887e5c54403047",
+      "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "unchanged_source_image": true
+    },
+    {
+      "cell": "tulshe-effects-gpu4",
+      "fingerprint_version": 2,
+      "live_original_matches": true,
+      "plan_id": "722a523a5cd5beac08603eb54892f2908f9e260d81c29f0e5218df8504661eaf",
+      "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "unchanged_source_image": true
+    },
+    {
+      "cell": "tulshe-video-gpu4",
+      "fingerprint_version": 2,
+      "live_original_matches": true,
+      "plan_id": "7c18eee56cd262959d4b424cc5ba971d60c49f9651d631dcfa0d817e0ee8938b",
+      "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "unchanged_source_image": true
+    },
+    {
+      "cell": "tulshe-conditioned-image-gpu4",
+      "fingerprint_version": 2,
+      "live_original_matches": true,
+      "plan_id": "3689031e0261e114ba36362abaa86c8e2e358369c8a4527f344e462a26c6776c",
+      "runtime_image_digest": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "unchanged_source_image": true
+    }
+  ],
+  "worker_source_files_unchanged": true,
+  "scope": "CPU-only mount-order fingerprint migration, preserving all mount values and legacy applied receipts; no resident applications or generation.",
+  "production_qualified": false
+}

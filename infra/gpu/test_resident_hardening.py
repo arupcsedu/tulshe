@@ -31,6 +31,28 @@ def test_unreviewed_device_origin_and_app_root_model_scope_fail_closed(world):
         else:changed['Mounts'][0]['Source']=str(root)
         with pytest.raises(hard.HardeningError):hard.make_plan([changed])
 
+def test_mount_order_is_canonical_but_all_mount_fields_remain_attested(world):
+    root,state,row=world;before=copy.deepcopy(row);other=copy.deepcopy(row);other['Mounts'].reverse()
+    first=hard.make_plan([row])[0];second=hard.make_plan([other])[0]
+    assert first['fingerprint_version']==2 and first==second
+    assert hard.plan_fingerprint(first,other)==first['old_fingerprint']
+    assert hard.fingerprint(row)!=hard.fingerprint(other),'Legacy v1 hashes retain their exact historical algorithm'
+    assert hard.plan_fingerprint({'old_fingerprint':'unused'},row)==hard.fingerprint(row)
+    assert row==before,'Canonicalization must not change the captured original snapshot'
+    for key,value in [('Source',str(root/'different')),('Destination','/different'),('RW',True)]:
+        changed=copy.deepcopy(other);changed['Mounts'][1][key]=value
+        assert hard.plan_fingerprint(first,changed)!=first['old_fingerprint']
+    for version in [True,0,3,'2']:
+        with pytest.raises(hard.HardeningError):hard.plan_fingerprint({'fingerprint_version':version},row)
+
+def test_applied_legacy_plan_keeps_exact_label_and_receipt_for_idempotent_health(world,monkeypatch):
+    root,state,row=world;plan=hard.make_plan([row])[0];plan.pop('fingerprint_version');plan['old_fingerprint']=hard.fingerprint(row);plan['plan_id']=hard.digest({key:value for key,value in plan.items() if key!='plan_id'})
+    original=copy.deepcopy(plan);image='sha256:'+'c'*64;running=copy.deepcopy(row);running['Image']=image;running['Config']['Labels']={hard.LABEL:plan['cell'],'com.tulshe.resident-plan':plan['plan_id']};calls=[]
+    monkeypatch.setattr(hard,'idle',lambda _:True);monkeypatch.setattr(hard,'private_json',lambda _:{'plan_id':plan['plan_id'],'runtime_image_digest':image});monkeypatch.setattr(hard,'inspect',lambda _:running)
+    monkeypatch.setattr(hard,'ensure_proxy',lambda *a:calls.append('proxy'));monkeypatch.setattr(hard,'ready',lambda *a:calls.append('ready'));monkeypatch.setattr(hard,'update_pins',lambda *a:calls.append('pins'));monkeypatch.setattr(hard,'docker',lambda *a,**k:pytest.fail('Idempotent legacy plan must not replace its resident'))
+    assert hard._apply(plan,maintenance_confirmed=True)['already_running'] is True
+    assert plan==original and calls==['proxy','ready','pins']
+
 def test_changed_source_or_token_blocks_build_before_docker(world,monkeypatch):
     root,state,row=world;plan=hard.make_plan([row])[0];calls=[];monkeypatch.setattr(hard,'docker',lambda *a,**k:calls.append(a))
     (root/'services/workers/public.py').write_text('# changed after review\n')
