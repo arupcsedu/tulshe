@@ -1,5 +1,4 @@
 from datetime import timedelta
-from decimal import Decimal
 from .db import now, uid, jsonb, digest, audit
 from .errors import fail
 from . import config, billing, routing
@@ -204,21 +203,14 @@ def admit(conn,workspace,user,quote_id,key):
         member_spent=conn.execute("SELECT COALESCE(sum(max_credits-released_credits),0) n FROM jobs WHERE workspace_id=%s AND user_id=%s AND created_at>=date_trunc('day',now())",(workspace['id'],user['user_id'])).fetchone()['n']
         if member_spent+q['max_credits']>membership['daily_spend_ceiling']:fail(429,'member_spend_ceiling','Your daily workspace spending limit has been reached.')
     if q['consent'] and q['consent'].get('provider') not in workspace['provider_allowlist']:fail(403,'provider_not_allowed','This provider is disabled by the workspace administrator.')
-    pending=conn.execute("SELECT count(*) AS n FROM outbox WHERE done=false").fetchone()["n"]
-    if pending>=1000: fail(429,"overloaded","The development queue is full. Retry shortly.")
+    from . import capacity
+    resource,policy=capacity.check(conn,q)
     ident=uid("job")
     conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
     billing.reserve(conn,workspace["id"],ident,q["max_credits"],q["route"].startswith("fixture-provider"))
-    queue='encoding' if q['mode']=='export' else 'research' if 'research' in q['mode'] else 'interactive' if q['mode']=='text' else 'provider' if q['route'].startswith('fixture-provider') else 'image' if q['mode']=='image' else 'long-media' if q['mode'] in {'song','video'} else 'short-media'
+    queue=resource['task_queue']
     conn.execute("INSERT INTO outbox(job_id,task_queue) VALUES(%s,%s)",(ident,queue))
-    # Weighted finish tags serialize with admission, so a busy workspace cannot
-    # place its entire backlog ahead of another workspace on the same lane.
-    weight={'free':1,'creator':2,'pro':4,'team':10,'enterprise':10}[workspace['plan']]
-    base=conn.execute('SELECT COALESCE(min(virtual_finish),0) n FROM outbox WHERE done=false AND task_queue=%s AND job_id<>%s',(queue,ident)).fetchone()['n']
-    previous=conn.execute('INSERT INTO workspace_scheduler(workspace_id,task_queue) VALUES(%s,%s) ON CONFLICT(workspace_id,task_queue) DO UPDATE SET workspace_id=excluded.workspace_id RETURNING virtual_finish',(workspace['id'],queue)).fetchone()['virtual_finish']
-    finish=max(previous,base)+Decimal(max(1,q['max_credits']))/Decimal(weight)
-    conn.execute('UPDATE workspace_scheduler SET virtual_finish=%s WHERE workspace_id=%s AND task_queue=%s',(finish,workspace['id'],queue))
-    conn.execute('UPDATE outbox SET virtual_finish=%s WHERE job_id=%s',(finish,ident))
+    capacity.reserve(conn,ident,workspace,resource,policy)
     emit(conn,ident,"state",{"state":"queued","charge_state":"reserved","reserved_credits":q["max_credits"]})
     audit(conn,workspace["id"],user["user_id"],"job.admitted",ident,{"quote_id":quote_id,"max_credits":q["max_credits"]})
     return public_job(get_job(conn,workspace["id"],ident))
@@ -233,6 +225,8 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
     billing.settle(conn,job,charged)
     conn.execute("UPDATE jobs SET state=%s,result=%s,error=%s,reconciling=false,updated_at=now() WHERE id=%s",(state,jsonb(result) if result is not None else None,jsonb(error) if error else None,ident))
     conn.execute("UPDATE outbox SET done=true,lease_until=NULL,lease_token=NULL WHERE job_id=%s",(ident,))
+    from .capacity import release
+    release(conn,ident)
     conn.execute('UPDATE inference_attempts SET state=%s,updated_at=now() WHERE job_id=%s',(state,ident))
     from .runtime_cleanup import enqueue
     enqueue(conn,job)

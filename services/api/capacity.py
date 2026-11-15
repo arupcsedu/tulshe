@@ -1,0 +1,131 @@
+"""Durable operational admission and resource-weighted workspace scheduling.
+
+GPU estimates bound queued work. They are planning ceilings, never measured usage
+or a billing source. Actual execution occupancy is counted from fenced DB leases.
+"""
+from decimal import Decimal
+from . import config
+from .errors import fail
+
+LOCK_ID=7092123
+WEIGHTS={'free':1,'creator':2,'pro':4,'team':10,'enterprise':10}
+TERMINAL_SQL="('completed','partial','failed','cancelled')"
+
+def queue_for(q):
+    if q['mode']=='export':return 'encoding'
+    if 'research' in q['mode']:return 'research'
+    if q['route'].startswith('fixture-provider'):return 'provider'
+    if q['mode']=='text':return 'interactive'
+    if q['mode']=='image':return 'image'
+    return 'long-media' if q['mode'] in {'song','video'} else 'short-media'
+
+def requirements(q):
+    """Reserve the full allowed context, not a byte/token approximation."""
+    route=q['route'];mode=q['mode'];limits=q['limits'];params=q.get('parameters',{})
+    tokens=0;gpu=0
+    if route=='trained-smollm-cpu':pool='cpu-trained'
+    elif route=='native-vllm-text':pool='gpu-text'
+    elif route=='wikipedia-qwen38-research':pool='gpu-research'
+    elif route=='native-diffusers-image':pool='gpu-image'
+    elif route in {'native-qwen3-tts','native-acestep-music','native-kandinsky6-video','native-moss-effects'}:pool='gpu-media'
+    elif mode=='export':pool='cpu-encoding'
+    elif route.startswith('fixture-provider'):pool='external-provider'
+    elif mode=='text':pool='cpu-interactive'
+    elif 'research' in mode:pool='cpu-research'
+    else:pool='cpu-media'
+    if mode=='text':
+        tokens=limits.get('max_input_tokens',8000)+params.get('max_output_tokens',limits.get('max_output_tokens',2000))
+    elif 'research' in mode:
+        tokens=limits.get('max_model_input_tokens',16000)+limits.get('max_model_output_tokens',limits.get('max_output_tokens',6000))
+    if pool=='gpu-text':gpu=180000
+    elif pool=='gpu-research':gpu=600000 # two bounded model stages plus retrieval
+    elif pool=='gpu-image':gpu=120000
+    elif pool=='gpu-media':
+        # Separate from the real output duration/frames and authoritative usage.
+        gpu={'native-qwen3-tts':180000,'native-acestep-music':600000,'native-kandinsky6-video':300000,'native-moss-effects':180000}[route]
+    units=gpu if gpu else tokens if tokens else max(1,params.get('duration_seconds',1))*1000
+    return {'pool_id':pool,'task_queue':queue_for(q),'capability_id':q['capability_id'],'context_tokens':tokens,'estimated_gpu_millis':gpu,'work_units':units}
+
+def lock(conn):
+    # Cross-workspace and cross-lane capacity checks must serialize. Workspace
+    # locks are always acquired first, matching admission/claim/settlement order.
+    conn.execute('SELECT pg_advisory_xact_lock(%s)',(LOCK_ID,))
+
+def overload(pool,constraint):
+    fail(429,'overloaded','This model queue is at its capacity. Retry shortly.',pool_id=pool,constraint=constraint,retry_after_seconds=2)
+
+def check(conn,q):
+    lock(conn)
+    req=requirements(q)
+    policy=conn.execute('SELECT * FROM resource_pools WHERE id=%s',(req['pool_id'],)).fetchone()
+    if not policy:fail(503,'capacity_unavailable','This model has no deployed capacity policy.')
+    # Include legacy jobs created before the migration or by a previous app
+    # version. Those readers/writers may roll back without bypassing new limits.
+    rows=live_reservations(conn)
+    if len(rows)>=1000:overload(req['pool_id'],'global_jobs')
+    rows=[row for row in rows if row['pool_id']==req['pool_id']]
+    checks=[
+        ('pool_jobs',len(rows)+1,policy['max_admitted_jobs']),
+        ('capability_jobs',sum(row['capability_id']==req['capability_id'] for row in rows)+1,policy['max_capability_jobs']),
+        ('context_tokens',sum(row['context_tokens'] for row in rows)+req['context_tokens'],policy['max_admitted_tokens']),
+        ('estimated_gpu_millis',sum(row['estimated_gpu_millis'] for row in rows)+req['estimated_gpu_millis'],policy['max_admitted_gpu_millis']),
+        ('single_context_tokens',req['context_tokens'],policy['max_running_tokens']),
+    ]
+    for name,value,maximum in checks:
+        if value>maximum:overload(req['pool_id'],name)
+    return req,policy
+
+def live_reservations(conn):
+    # This bounded local control plane caps total live work at1000. Terminal
+    # rows cannot consume capacity even during an older-writer rollback.
+    rows=conn.execute(f"SELECT j.id,j.workspace_id,j.payload,w.plan,o.created_at,o.task_queue,o.virtual_finish,o.lease_until,o.done,c.pool_id,c.capability_id,c.context_tokens,c.estimated_gpu_millis,c.work_units,c.released_at FROM jobs j JOIN workspaces w ON w.id=j.workspace_id JOIN outbox o ON o.job_id=j.id LEFT JOIN job_capacity c ON c.job_id=j.id WHERE j.state NOT IN {TERMINAL_SQL}").fetchall()
+    for row in rows:
+        if row['pool_id'] is None:row.update(requirements(row['payload']))
+    return rows
+
+def reserve(conn,job_id,workspace,req,policy):
+    conn.execute('INSERT INTO job_capacity(job_id,pool_id,capability_id,task_queue,context_tokens,estimated_gpu_millis,work_units,policy_version) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)',(job_id,req['pool_id'],req['capability_id'],req['task_queue'],req['context_tokens'],req['estimated_gpu_millis'],req['work_units'],policy['policy_version']))
+    scheduler_key='pool:'+req['pool_id']
+    previous=conn.execute('INSERT INTO workspace_scheduler(workspace_id,task_queue) VALUES(%s,%s) ON CONFLICT(workspace_id,task_queue) DO UPDATE SET workspace_id=excluded.workspace_id RETURNING virtual_finish',(workspace['id'],scheduler_key)).fetchone()['virtual_finish']
+    finish=max(previous,policy['virtual_time'])+Decimal(req['work_units'])/Decimal(WEIGHTS[workspace['plan']])
+    conn.execute('UPDATE workspace_scheduler SET virtual_finish=%s WHERE workspace_id=%s AND task_queue=%s',(finish,workspace['id'],scheduler_key))
+    conn.execute('UPDATE outbox SET virtual_finish=%s WHERE job_id=%s',(finish,job_id))
+
+def claimable(conn,job,outbox):
+    lock(conn)
+    req=requirements(job['payload'])
+    # Persist old accepted jobs lazily; the accepted route is never changed.
+    stored=conn.execute('SELECT * FROM job_capacity WHERE job_id=%s',(job['id'],)).fetchone()
+    if stored:req=stored
+    policy=conn.execute('SELECT * FROM resource_pools WHERE id=%s',(req['pool_id'],)).fetchone()
+    if not policy:return False
+    rows=[row for row in live_reservations(conn) if row['pool_id']==req['pool_id']]
+    clock=conn.execute('SELECT now() n').fetchone()['n']
+    running=[row for row in rows if not row['done'] and row['lease_until'] is not None and row['lease_until']>clock and row['id']!=job['id']]
+    if len(running)>=policy['max_running_jobs']:return False
+    if sum(row['context_tokens'] for row in running)+req['context_tokens']>policy['max_running_tokens']:return False
+    plan=conn.execute('SELECT plan FROM workspaces WHERE id=%s',(job['workspace_id'],)).fetchone()['plan']
+    tier=config.PLANS[plan]['active_jobs']
+    if sum(row['workspace_id']==job['workspace_id'] for row in running)>=tier:return False
+    # Workers for speech and song/video share one physical GPU. An idle worker
+    # cannot jump another lane's eligible head on that pool.
+    waiting=[row for row in rows if not row['done'] and (row['lease_until'] is None or row['lease_until']<=clock)]
+    def eligible(row):
+        return (row['context_tokens']+sum(item['context_tokens'] for item in running)<=policy['max_running_tokens'] and sum(item['workspace_id']==row['workspace_id'] for item in running)<config.PLANS[row['plan']]['active_jobs'])
+    waiting=[row for row in waiting if eligible(row)]
+    if waiting and min(waiting,key=lambda row:(row['virtual_finish'],row['created_at'],row['id']))['id']!=job['id']:return False
+    if not stored:
+        conn.execute('INSERT INTO job_capacity(job_id,pool_id,capability_id,task_queue,context_tokens,estimated_gpu_millis,work_units,policy_version) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)',(job['id'],req['pool_id'],req['capability_id'],outbox['task_queue'],req['context_tokens'],req['estimated_gpu_millis'],req['work_units'],policy['policy_version']))
+    conn.execute('UPDATE resource_pools SET virtual_time=GREATEST(virtual_time,%s) WHERE id=%s',(outbox['virtual_finish'],req['pool_id']))
+    return True
+
+def release(conn,job_id):
+    conn.execute('UPDATE job_capacity SET released_at=COALESCE(released_at,now()) WHERE job_id=%s',(job_id,))
+
+def snapshot(conn):
+    rows=live_reservations(conn)
+    result=[]
+    for policy in conn.execute('SELECT * FROM resource_pools ORDER BY id').fetchall():
+        active=[row for row in rows if row['pool_id']==policy['id']]
+        result.append({**policy,'admitted_jobs':len(active),'admitted_tokens':sum(row['context_tokens'] for row in active),'admitted_estimated_gpu_millis':sum(row['estimated_gpu_millis'] for row in active)})
+    return result

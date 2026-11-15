@@ -37,6 +37,8 @@ def claim(queue=None,job_id=None):
             job=conn.execute("SELECT * FROM jobs WHERE id=%s FOR UPDATE",(item["job_id"],)).fetchone()
             outbox=conn.execute("SELECT * FROM outbox WHERE job_id=%s FOR UPDATE",(item["job_id"],)).fetchone()
             if job["state"] in config.TERMINAL or outbox["done"] or (outbox["workflow_id"] is not None and job_id!=job['id']) or (outbox["lease_until"] is not None and outbox["lease_until"]>now()):continue
+            from .capacity import claimable
+            if not claimable(conn,job,outbox):continue
             token=uid('lease')
             conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds',lease_token=%s,attempts=attempts+1 WHERE job_id=%s",(token,item["job_id"]))
             if job["state"]=="queued":

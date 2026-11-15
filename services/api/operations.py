@@ -129,9 +129,11 @@ def controls(request:Request):
         return {'items':conn.execute('SELECT scope,resource_id,paused,unsafe,reason_code,expires_at,updated_at FROM operations_controls ORDER BY scope,resource_id').fetchall()}
 
 def database_metrics(conn):
+    from .capacity import snapshot as capacity_snapshot
     rows=conn.execute("SELECT o.task_queue,count(*) pending,COALESCE(max(extract(epoch FROM now()-o.created_at)),0) oldest_seconds,count(*) FILTER(WHERE o.lease_until<now()) expired_leases FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE NOT o.done AND j.state NOT IN ('completed','partial','failed','cancelled') GROUP BY o.task_queue").fetchall()
     allowed={'interactive','research','image','short-media','long-media','media','provider','encoding','training'}
     result={
+      'resource_pools':capacity_snapshot(conn),
       'queues':[{'queue':row['task_queue'] if row['task_queue'] in allowed else 'unknown','pending':row['pending'],'oldest_seconds':float(row['oldest_seconds']),'expired_leases':row['expired_leases']} for row in rows],
       'unbalanced_journals':conn.execute('SELECT count(*) n FROM (SELECT j.id FROM journals j LEFT JOIN postings p ON p.journal_id=j.id GROUP BY j.id HAVING COALESCE(sum(p.credits),0)<>0 OR count(p.id)<2) x').fetchone()['n'],
       'wallet_projection_drift':conn.execute("SELECT count(*) n FROM credit_lots l WHERE l.available<>(SELECT COALESCE(sum(p.credits),0) FROM postings p WHERE p.lot_id=l.id AND p.account='available') OR l.held<>(SELECT COALESCE(sum(p.credits),0) FROM postings p WHERE p.lot_id=l.id AND p.account='held')").fetchone()['n'],
@@ -152,6 +154,9 @@ def prometheus_database(snapshot):
     for name in ('unbalanced_journals','wallet_projection_drift','terminal_unsettled','oldest_held_seconds','provider_unknown_seconds','deletion_backlog','deletion_backlog_age_seconds','safety_pending','safety_pending_age_seconds','runtime_purge_pending','runtime_purge_age_seconds'):lines.append('tulshe_'+name+' '+str(snapshot[name]))
     for row in snapshot['queues']:
         for name in ('pending','oldest_seconds','expired_leases'):lines.append(f'tulshe_queue_{name}{{queue="{row["queue"]}"}} {row[name]}')
+    for row in snapshot.get('resource_pools',[]):
+        for name in ('admitted_jobs','admitted_tokens','admitted_estimated_gpu_millis','max_admitted_jobs','max_admitted_tokens','max_running_jobs','max_running_tokens','max_admitted_gpu_millis'):
+            lines.append(f'tulshe_capacity_{name}{{pool="{row["id"]}"}} {row[name]}')
     return '\n'.join(lines)+'\n'
 
 def gpu_metrics():
