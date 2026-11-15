@@ -1665,18 +1665,19 @@
         "apps"
       ],
       "existing_evidence": [
-        "artifacts/verification/final-campaign/run.json",
-        "artifacts/verification/final-live/existing-image-browser.json",
-        "apps/web/evidence/archive-download.json"
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json",
+        "artifacts/verification/q22/run.json",
+        "artifacts/verification/final-campaign/mp4-fixed-run.json"
       ],
-      "accepted_scope": "Source contains Images/audio/video preview, renewal/download/share and project/report export flows. Independent Chromium actually displays/refetches the final one-image artifact with zero new job submissions; owner copy-MP4 and report journeys pass.",
+      "accepted_scope": "Android source contains image/audio/video preview, export/share and signed-link renewal flows. Real artifact bytes/codecs and API authorization are verified, and Android build/lint/lifecycle evidence exists; the complete Android UI media matrix has not been executed.",
       "blockers": [
         {
           "kind": "qualification",
-          "detail": "Complete native/target-browser seek/captions/share/URL-expiry/background matrix and representative media formats; iOS SDK/device acceptance remains blocked."
+          "detail": "Complete Android emulator preview/seek/captions/share/URL-expiry/background-media cases with representative formats, followed by physical-device qualification. The working emulator allows additional local coverage; iOS Mac/Xcode availability is not an Android blocker."
         }
       ],
-      "next_action": "Execute the named qualification on the exact pinned implementation."
+      "next_action": "Exercise the remaining Android media journeys on the available emulator and qualify representative physical devices separately."
     },
     {
       "id": "C3.media",
@@ -1952,6 +1953,25 @@
         }
       ],
       "next_action": "Collect and independently verify actual approved release-set measurements and human attestations."
+    },
+    {
+      "id": "C2.accessibility",
+      "implementation": "partial",
+      "implementation_paths": [
+        "apps/android"
+      ],
+      "existing_evidence": [
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json"
+      ],
+      "accepted_scope": "Android build/lint and selected actual API35 emulator privacy/lifecycle cases pass. The emulator and local toolchain are available; these results do not establish the complete Android accessibility matrix.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Complete Android large-text/font-scaling, keyboard/focus, software-keyboard, reduced-motion, captions, hit-area and screen-reader acceptance. Some automated emulator coverage is feasible locally; human TalkBack and representative physical-device acceptance are separate. No store or push identity is required for ordinary local accessibility checks."
+        }
+      ],
+      "next_action": "Extend available local emulator accessibility coverage, then record human assistive and physical-device acceptance separately."
     }
   ]
 }
