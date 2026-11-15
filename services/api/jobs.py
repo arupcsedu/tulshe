@@ -1,4 +1,5 @@
 from datetime import timedelta
+from copy import deepcopy
 from .db import now, uid, jsonb, digest, audit
 from .errors import fail
 from . import config, billing, routing
@@ -32,6 +33,7 @@ def public_job(row,*,conn=None):
     result={k:v for k,v in row.items() if k not in {"payload","idempotency_key","request_hash","user_id"}}
     result.update({k:quote[k] for k in ("capability_id","mode","model_id","route","release_id","price_version","limits")})
     if "routing" in quote: result["routing"]=quote["routing"]
+    if quote.get('parent_job_id'):result['parent_job_id']=quote['parent_job_id']
     result["event_cursor"]=f"{row['id']}:{row['event_cursor']}"
     from .retention import expired
     if quote.get('content_removed') or expired(row):
@@ -60,9 +62,43 @@ def emit(conn,job_id,event_type,data):
     conn.execute("INSERT INTO job_events(job_id,sequence,type,data) VALUES(%s,%s,%s,%s)",(job_id,seq,event_type,jsonb(data)))
     return f"{job_id}:{seq}"
 
+def draft_parent(conn,workspace,ident,project_id=None):
+    """Authorize retained original inputs independently of old quotes/results."""
+    parent=get_job(conn,workspace,ident)
+    if project_id is not None and parent['project_id']!=project_id:fail(422,'parent_project_mismatch','Use the source project for this draft, or detach its lineage.')
+    owner=project(conn,workspace,parent['project_id'])
+    if owner.get('is_archived'):fail(409,'project_archived','Restore the source project before creating a new version.')
+    accepted=parent['payload']
+    if accepted.get('mode') not in {'text','research_brief','deep_research'}:fail(422,'unsupported_parent','Only text and research jobs can be reused as input drafts.')
+    from .retention import expired
+    if accepted.get('content_removed') or expired(parent):fail(410,'parent_content_unavailable','The original input is no longer retained.')
+    from .operations import control
+    from .rights import withdrawn
+    try:
+        unavailable=bool(withdrawn(conn,accepted) or control(conn,accepted,accepted=True))
+        if accepted.get('route')=='trained-smollm-cpu':
+            from ml.pretrained_registry import configured
+            configured().read(accepted['release_id'])
+    except (ValueError,OSError):unavailable=True
+    if unavailable:fail(410,'parent_withdrawn','The source job is no longer eligible for reuse.')
+    inputs=accepted.get('input')
+    if not isinstance(inputs,dict) or not isinstance(inputs.get('prompt'),str) or not inputs['prompt'].strip() or not isinstance(inputs.get('asset_ids',[]),list):fail(410,'parent_content_unavailable','The original input is no longer retained.')
+    for asset_id in inputs.get('asset_ids',[]):
+        source=conn.execute("SELECT id FROM assets WHERE id=%s AND workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now()",(asset_id,workspace,parent['project_id'])).fetchone()
+        if not source:fail(410,'parent_source_unavailable','An original input source is no longer available.')
+    return parent
+
+def input_draft(conn,workspace,ident):
+    parent=draft_parent(conn,workspace,ident);q=parent['payload'];route=q.get('routing') or {}
+    group='text' if q['mode']=='text' else 'research'
+    return {'schema_version':'1.0.0','parent_job_id':parent['id'],'project_id':parent['project_id'],'capability_id':q['capability_id'],'mode':q['mode'],'model_id':q['model_id'],'release_id':q['release_id'],'input':deepcopy(q['input']),'parameters':deepcopy(q.get('parameters',{})),'selection':'explicit','difficulty':route.get('difficulty') if route.get('difficulty') in {'simple','standard','advanced'} else 'standard','mode_group':group,'task_type':group}
+
 def validate_quote(conn,workspace,body,*,with_routing=False):
     project(conn,workspace["id"],body["project_id"])
+    parent=body.get('parent_job_id')
+    if parent:draft_parent(conn,workspace['id'],parent,body['project_id'])
     if body.get('capability_id','').startswith('export-'):
+        if parent:fail(422,'unsupported_parent','Only text and research jobs can carry input lineage.')
         from .editing import validate_export
         cap,resolution=validate_export(conn,workspace,body)
         from .operations import assert_route
@@ -70,6 +106,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         return (cap,resolution) if with_routing else cap
     from .operations import filter_capabilities,assert_route
     cap,resolution=routing.resolve(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))["capabilities"],body)
+    if parent and cap['mode'] not in {'text','research_brief','deep_research'}:fail(422,'unsupported_parent','Only text and research jobs can carry input lineage.')
     assert_route(conn,cap)
     inputs=body["input"]
     if cap['route']=='native-conditioned-video':
@@ -163,6 +200,7 @@ def quote(conn,workspace,user,body):
     payload['partial_terms']=cap.get('partial_terms',routing.PARTIAL_TERMS)
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'])
+    if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
     for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id'):
         if cap.get(key) is not None:payload[key]=cap[key]
     if cap['route']=='native-conditioned-video':
@@ -194,6 +232,7 @@ def admit(conn,workspace,user,quote_id,key):
     if not row: fail(404,"not_found","Quote is unavailable.")
     if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
     q=row["payload"]
+    if q.get('parent_job_id'):draft_parent(conn,workspace['id'],q['parent_job_id'],q['project_id'])
     from .operations import assert_route
     assert_route(conn,q)
     if q['route']=='trained-smollm-cpu':
@@ -203,6 +242,7 @@ def admit(conn,workspace,user,quote_id,key):
         except (TrainingError,OSError,ValueError):fail(409,'release_withdrawn','The accepted adapter release is unavailable or was withdrawn. Request a fresh quote.')
     if q["price_version"]!=config.PRICE_VERSION: fail(409,"stale_quote","Prices changed; review a fresh quote.")
     immutable={"project_id":q["project_id"],"capability_id":q["capability_id"],"input":q["input"],"parameters":q["parameters"],"consent":q["consent"]}
+    if q.get('parent_job_id'):immutable['parent_job_id']=q['parent_job_id']
     cap=validate_quote(conn,workspace,immutable)
     if q['route']!='trained-smollm-cpu':
         for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id'):

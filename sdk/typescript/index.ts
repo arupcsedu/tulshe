@@ -208,6 +208,7 @@ export interface QuoteRequest {
   input: JobInput;
   parameters?: Record<string, unknown>;
   consent?: Consent | null;
+  parent_job_id?: string;
 }
 export interface Quote {
   conditioning?: ConditioningRequirements;
@@ -239,6 +240,7 @@ export interface Quote {
   template_digest?: string | null;
   upstream_revision?: string | null;
   routing?: RoutingResolution;
+  parent_job_id?: string;
   cache_profile_id?: string;
   cache_profile_digest?: string;
   deployment_cell_id?: string;
@@ -424,6 +426,7 @@ export interface Job {
   error?: ErrorDetail | null;
   routing?: RoutingResolution;
   progress?: JobProgress;
+  parent_job_id?: string;
 }
 export interface JobEvent {
   id: string;
@@ -691,6 +694,7 @@ export interface ExportedJob {
   input: JobInput | null;
   accepted_terms: Record<string, unknown>;
   progress?: JobProgress;
+  parent_job_id?: string;
 }
 export interface ExportedJobEvent {
   job_id: string;
@@ -733,6 +737,21 @@ export interface JobProgress {
   phase: string;
   completed_units: number;
   total_units: number;
+}
+export interface JobDraft {
+  schema_version: "1.0.0";
+  parent_job_id: string;
+  project_id: string;
+  capability_id: string;
+  mode: "text" | "research_brief" | "deep_research";
+  model_id: string;
+  release_id: string;
+  input: JobInput;
+  parameters: Record<string, unknown>;
+  selection: "explicit";
+  difficulty: "simple" | "standard" | "advanced";
+  mode_group: "text" | "research";
+  task_type: "text" | "research";
 }
 export interface ProjectList {
   items: Array<Project>;

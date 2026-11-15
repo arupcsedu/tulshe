@@ -40,6 +40,8 @@ def build_vectors(fixtures):
         output_text="", result=None))
     add("job-native-forward-progress", "Job", dict(job, state="processing",
         progress={"phase":"denoising","completed_units":16,"total_units":80}))
+    add("job-input-lineage", "Job", dict(job,parent_job_id="job_parent_fixture"))
+    add("quote-input-lineage", "Quote", dict(quote,parent_job_id="job_parent_fixture"))
     for state in ["uploading", "scanning", "ready", "rejected", "deleted", "expired"]:
         add("asset-" + state, "Asset", dict(asset, state=state))
     for tier in ["free", "creator", "pro", "team", "enterprise"]:

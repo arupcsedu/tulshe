@@ -59,6 +59,7 @@ class QuoteCreate(StrictModel):
     task_type: Literal['text','image','song','speech','effects','video','research']|None=None
     difficulty: Literal['simple','standard','advanced']='standard'
     selection: Literal['auto','explicit']|None=None
+    parent_job_id: str|None=Field(default=None,min_length=1,max_length=160)
 
 class JobCreate(StrictModel):
     quote_id: str
@@ -389,6 +390,13 @@ def job_get(ident:str,request:Request):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
         return jobs.public_job(jobs.get_job(conn,workspace["id"],ident),conn=conn)
+
+@app.get('/v1/jobs/{ident}/draft')
+def job_input_draft(ident:str,request:Request,response:Response):
+    response.headers['Cache-Control']='no-store'
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request,write=True)
+        return jobs.input_draft(conn,workspace['id'],ident)
 
 @app.post("/v1/jobs/{ident}/cancel")
 def job_cancel(ident:str,request:Request):

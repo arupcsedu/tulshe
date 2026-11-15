@@ -2603,6 +2603,95 @@
       }
     },
     {
+      "id": "job-input-lineage",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "Welcome to Tulshe.",
+        "parent_job_id": "job_parent_fixture",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 0,
+        "result": {
+          "assets": [],
+          "provenance": {
+            "environment_profile": "cpu-dev",
+            "synthetic": true
+          },
+          "text": "Welcome to Tulshe."
+        },
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "completed",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-input-lineage",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "parent_job_id": "job_parent_fixture",
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v3",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
       "id": "asset-uploading",
       "schema": "Asset",
       "value": {

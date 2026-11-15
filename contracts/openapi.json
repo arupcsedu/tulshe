@@ -1907,6 +1907,11 @@
           "output_text": {
             "type": "string"
           },
+          "parent_job_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
           "progress": {
             "$ref": "#/components/schemas/JobProgress"
           },
@@ -2148,6 +2153,11 @@
           "output_text": {
             "type": "string"
           },
+          "parent_job_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
           "progress": {
             "$ref": "#/components/schemas/JobProgress"
           },
@@ -2236,6 +2246,91 @@
         },
         "required": [
           "quote_id"
+        ],
+        "type": "object"
+      },
+      "JobDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "type": "string"
+          },
+          "difficulty": {
+            "enum": [
+              "simple",
+              "standard",
+              "advanced"
+            ],
+            "type": "string"
+          },
+          "input": {
+            "$ref": "#/components/schemas/JobInput"
+          },
+          "mode": {
+            "enum": [
+              "text",
+              "research_brief",
+              "deep_research"
+            ],
+            "type": "string"
+          },
+          "mode_group": {
+            "enum": [
+              "text",
+              "research"
+            ],
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "parent_job_id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "release_id": {
+            "type": "string"
+          },
+          "schema_version": {
+            "enum": [
+              "1.0.0"
+            ],
+            "type": "string"
+          },
+          "selection": {
+            "enum": [
+              "explicit"
+            ],
+            "type": "string"
+          },
+          "task_type": {
+            "enum": [
+              "text",
+              "research"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "parent_job_id",
+          "project_id",
+          "capability_id",
+          "mode",
+          "model_id",
+          "release_id",
+          "input",
+          "parameters",
+          "selection",
+          "difficulty",
+          "mode_group",
+          "task_type"
         ],
         "type": "object"
       },
@@ -3409,6 +3504,11 @@
             "additionalProperties": true,
             "type": "object"
           },
+          "parent_job_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
           "partial_terms": {
             "type": "string"
           },
@@ -3530,6 +3630,11 @@
           "parameters": {
             "additionalProperties": true,
             "type": "object"
+          },
+          "parent_job_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
           },
           "project_id": {
             "type": "string"
@@ -8331,6 +8436,145 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Insufficient eligible credits"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict or stale quote"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Expired resource or event cursor"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bounded transfer or object count exceeded"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Incompatible input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Quota or overload; honor Retry-After"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unqualified dependency"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "BearerSession": []
+          }
+        ]
+      }
+    },
+    "/v1/jobs/{job_id}/draft": {
+      "get": {
+        "description": "Scoped retained original text/research inputs for a new draft. Requires a current creating role and eligible source project. No quote, submission key or consent is reused. A later fresh quote carries immutable parent_job_id and rechecks source eligibility before admission.",
+        "operationId": "getJobDraft",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkspaceId"
+          },
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDraft"
                 }
               }
             },

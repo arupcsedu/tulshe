@@ -114,6 +114,9 @@ schemas["JobResult"]["properties"]["usage"]=ref("JobUsage")
 schemas["JobProgress"]=obj({"phase":{"type":"string","minLength":1,"maxLength":64},"completed_units":{"type":"integer","minimum":0,"maximum":1000000},"total_units":{"type":"integer","minimum":1,"maximum":1000000}},["phase","completed_units","total_units"],additionalProperties=False)
 schemas["Job"]["properties"]["progress"]=ref("JobProgress")
 schemas["ExportedJob"]["properties"]["progress"]=ref("JobProgress")
+for name in ["QuoteRequest","Quote","Job","ExportedJob"]:
+    schemas[name]["properties"]["parent_job_id"]={"type":"string","minLength":1,"maxLength":160}
+schemas["JobDraft"]=obj({"schema_version":enum(["1.0.0"]),"parent_job_id":S,"project_id":S,"capability_id":S,"mode":enum(["text","research_brief","deep_research"]),"model_id":S,"release_id":S,"input":ref("JobInput"),"parameters":ANY,"selection":enum(["explicit"]),"difficulty":enum(["simple","standard","advanced"]),"mode_group":enum(["text","research"]),"task_type":enum(["text","research"])},["schema_version","parent_job_id","project_id","capability_id","mode","model_id","release_id","input","parameters","selection","difficulty","mode_group","task_type"],additionalProperties=False)
 # Additive staff metadata must not precede the original Kotlin positional
 # constructor fields. JSON object order has no wire meaning.
 for name in ["Session","SessionSnapshot"]:
@@ -194,6 +197,7 @@ operation("/v1/quotes", "post", "createQuote", "Quote", "QuoteRequest", status=2
 operation("/v1/jobs", "post", "createJob", "Job", "JobCreate", status=201, params=[{"name": "Idempotency-Key", "in": "header", "required": True, "schema": {"type": "string", "minLength": 1, "maxLength": 128}}], description="Atomic entitlement recheck, eligible lot lock, reservation, durable job and outbox. Replayed identical key returns original job; changed body returns 409.")
 operation("/v1/jobs", "get", "listJobs", "JobList", params=pageparams)
 operation("/v1/jobs/{job_id}", "get", "getJob", "Job")
+operation("/v1/jobs/{job_id}/draft", "get", "getJobDraft", "JobDraft", description="Scoped retained original text/research inputs for a new draft. Requires a current creating role and eligible source project. No quote, submission key or consent is reused. A later fresh quote carries immutable parent_job_id and rechecks source eligibility before admission.")
 operation("/v1/jobs/{job_id}/cancel", "post", "cancelJob", "Job")
 operation("/v1/jobs/{job_id}/stop", "post", "stopText", "Job", description="Explicit text stop persists validated saved partial text. Cancellation is a separate operation.")
 operation("/v1/jobs/{job_id}/events", "get", "streamJobEvents", "JobEvent", params=[{"name": "Last-Event-ID", "in": "header", "schema": S}], description="Authenticated SSE; ID job_id:positive_sequence; monotonic per job; replay then live events. Duplicate IDs are ignored by clients. Heartbeat comments every 15 seconds. 410 replay_gap requires GET canonical snapshot then reconnect from event_cursor. Disconnect never cancels work. Poll GET /jobs/{id} when streaming unavailable.")

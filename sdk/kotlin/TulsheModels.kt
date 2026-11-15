@@ -249,6 +249,7 @@ data class QuoteRequest(
     val `input`: JobInput,
     val `parameters`: Map<String, JsonElement>? = null,
     val `consent`: Consent? = null,
+    val `parent_job_id`: String? = null,
 )
 @Serializable
 data class Quote(
@@ -281,6 +282,7 @@ data class Quote(
     val `template_digest`: String? = null,
     val `upstream_revision`: String? = null,
     val `routing`: RoutingResolution? = null,
+    val `parent_job_id`: String? = null,
     val `cache_profile_id`: String? = null,
     val `cache_profile_digest`: String? = null,
     val `deployment_cell_id`: String? = null,
@@ -481,6 +483,7 @@ data class Job(
     val `error`: ErrorDetail? = null,
     val `routing`: RoutingResolution? = null,
     val `progress`: JobProgress? = null,
+    val `parent_job_id`: String? = null,
 )
 @Serializable
 data class JobEvent(
@@ -781,6 +784,7 @@ data class ExportedJob(
     val `input`: JobInput?,
     val `accepted_terms`: Map<String, JsonElement>,
     val `progress`: JobProgress? = null,
+    val `parent_job_id`: String? = null,
 )
 @Serializable
 data class ExportedJobEvent(
@@ -828,6 +832,22 @@ data class JobProgress(
     val `phase`: String,
     val `completed_units`: Long,
     val `total_units`: Long,
+)
+@Serializable
+data class JobDraft(
+    val `schema_version`: String,
+    val `parent_job_id`: String,
+    val `project_id`: String,
+    val `capability_id`: String,
+    val `mode`: String,
+    val `model_id`: String,
+    val `release_id`: String,
+    val `input`: JobInput,
+    val `parameters`: Map<String, JsonElement>,
+    val `selection`: String,
+    val `difficulty`: String,
+    val `mode_group`: String,
+    val `task_type`: String,
 )
 @Serializable
 data class ProjectList(

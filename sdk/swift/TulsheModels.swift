@@ -908,6 +908,7 @@ public struct QuoteRequest: Codable, Sendable {
     public let `input`: JobInput
     public let `parameters`: [String: JSONValue]?
     public let `consent`: Consent?
+    public let `parent_job_id`: String?
 }
 extension QuoteRequest {
     private enum CodingKeys: String, CodingKey {
@@ -920,6 +921,7 @@ extension QuoteRequest {
         case `input`
         case `parameters`
         case `consent`
+        case `parent_job_id`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -932,6 +934,7 @@ extension QuoteRequest {
         self.`input` = try c.decode(JobInput.self, forKey: .`input`)
         self.`parameters` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`parameters`)
         self.`consent` = try c.decodeIfPresent(Consent.self, forKey: .`consent`)
+        self.`parent_job_id` = try c.decodeIfPresent(String.self, forKey: .`parent_job_id`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -944,6 +947,7 @@ extension QuoteRequest {
         try c.encode(self.`input`, forKey: .`input`)
         try c.encodeIfPresent(self.`parameters`, forKey: .`parameters`)
         try c.encodeIfPresent(self.`consent`, forKey: .`consent`)
+        try c.encodeIfPresent(self.`parent_job_id`, forKey: .`parent_job_id`)
     }
 }
 public struct Quote: Codable, Sendable {
@@ -976,6 +980,7 @@ public struct Quote: Codable, Sendable {
     public let `template_digest`: String?
     public let `upstream_revision`: String?
     public let `routing`: RoutingResolution?
+    public let `parent_job_id`: String?
     public let `cache_profile_id`: String?
     public let `cache_profile_digest`: String?
     public let `deployment_cell_id`: String?
@@ -1012,6 +1017,7 @@ extension Quote {
         case `template_digest`
         case `upstream_revision`
         case `routing`
+        case `parent_job_id`
         case `cache_profile_id`
         case `cache_profile_digest`
         case `deployment_cell_id`
@@ -1048,6 +1054,7 @@ extension Quote {
         self.`template_digest` = try c.decodeIfPresent(String.self, forKey: .`template_digest`)
         self.`upstream_revision` = try c.decodeIfPresent(String.self, forKey: .`upstream_revision`)
         self.`routing` = try c.decodeIfPresent(RoutingResolution.self, forKey: .`routing`)
+        self.`parent_job_id` = try c.decodeIfPresent(String.self, forKey: .`parent_job_id`)
         self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
         self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
         self.`deployment_cell_id` = try c.decodeIfPresent(String.self, forKey: .`deployment_cell_id`)
@@ -1084,6 +1091,7 @@ extension Quote {
         try c.encodeIfPresent(self.`template_digest`, forKey: .`template_digest`)
         try c.encodeIfPresent(self.`upstream_revision`, forKey: .`upstream_revision`)
         try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
+        try c.encodeIfPresent(self.`parent_job_id`, forKey: .`parent_job_id`)
         try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
         try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)
         try c.encodeIfPresent(self.`deployment_cell_id`, forKey: .`deployment_cell_id`)
@@ -1782,6 +1790,7 @@ public struct Job: Codable, Sendable {
     public let `error`: ErrorDetail?
     public let `routing`: RoutingResolution?
     public let `progress`: JobProgress?
+    public let `parent_job_id`: String?
 }
 extension Job {
     private enum CodingKeys: String, CodingKey {
@@ -1812,6 +1821,7 @@ extension Job {
         case `error`
         case `routing`
         case `progress`
+        case `parent_job_id`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1842,6 +1852,7 @@ extension Job {
         self.`error` = try c.decodeIfPresent(ErrorDetail.self, forKey: .`error`)
         self.`routing` = try c.decodeIfPresent(RoutingResolution.self, forKey: .`routing`)
         self.`progress` = try c.decodeIfPresent(JobProgress.self, forKey: .`progress`)
+        self.`parent_job_id` = try c.decodeIfPresent(String.self, forKey: .`parent_job_id`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1872,6 +1883,7 @@ extension Job {
         try c.encodeIfPresent(self.`error`, forKey: .`error`)
         try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
         try c.encodeIfPresent(self.`progress`, forKey: .`progress`)
+        try c.encodeIfPresent(self.`parent_job_id`, forKey: .`parent_job_id`)
     }
 }
 public struct JobEvent: Codable, Sendable {
@@ -2976,6 +2988,7 @@ public struct ExportedJob: Codable, Sendable {
     public let `input`: JobInput?
     public let `accepted_terms`: [String: JSONValue]
     public let `progress`: JobProgress?
+    public let `parent_job_id`: String?
 }
 extension ExportedJob {
     private enum CodingKeys: String, CodingKey {
@@ -3008,6 +3021,7 @@ extension ExportedJob {
         case `input`
         case `accepted_terms`
         case `progress`
+        case `parent_job_id`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -3040,6 +3054,7 @@ extension ExportedJob {
         self.`input` = try c.decode(JobInput?.self, forKey: .`input`)
         self.`accepted_terms` = try c.decode([String: JSONValue].self, forKey: .`accepted_terms`)
         self.`progress` = try c.decodeIfPresent(JobProgress.self, forKey: .`progress`)
+        self.`parent_job_id` = try c.decodeIfPresent(String.self, forKey: .`parent_job_id`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -3072,6 +3087,7 @@ extension ExportedJob {
         try c.encode(self.`input`, forKey: .`input`)
         try c.encode(self.`accepted_terms`, forKey: .`accepted_terms`)
         try c.encodeIfPresent(self.`progress`, forKey: .`progress`)
+        try c.encodeIfPresent(self.`parent_job_id`, forKey: .`parent_job_id`)
     }
 }
 public struct ExportedJobEvent: Codable, Sendable {
@@ -3260,6 +3276,70 @@ extension JobProgress {
         try c.encode(self.`phase`, forKey: .`phase`)
         try c.encode(self.`completed_units`, forKey: .`completed_units`)
         try c.encode(self.`total_units`, forKey: .`total_units`)
+    }
+}
+public struct JobDraft: Codable, Sendable {
+    public let `schema_version`: String
+    public let `parent_job_id`: String
+    public let `project_id`: String
+    public let `capability_id`: String
+    public let `mode`: String
+    public let `model_id`: String
+    public let `release_id`: String
+    public let `input`: JobInput
+    public let `parameters`: [String: JSONValue]
+    public let `selection`: String
+    public let `difficulty`: String
+    public let `mode_group`: String
+    public let `task_type`: String
+}
+extension JobDraft {
+    private enum CodingKeys: String, CodingKey {
+        case `schema_version`
+        case `parent_job_id`
+        case `project_id`
+        case `capability_id`
+        case `mode`
+        case `model_id`
+        case `release_id`
+        case `input`
+        case `parameters`
+        case `selection`
+        case `difficulty`
+        case `mode_group`
+        case `task_type`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`parent_job_id` = try c.decode(String.self, forKey: .`parent_job_id`)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+        self.`mode` = try c.decode(String.self, forKey: .`mode`)
+        self.`model_id` = try c.decode(String.self, forKey: .`model_id`)
+        self.`release_id` = try c.decode(String.self, forKey: .`release_id`)
+        self.`input` = try c.decode(JobInput.self, forKey: .`input`)
+        self.`parameters` = try c.decode([String: JSONValue].self, forKey: .`parameters`)
+        self.`selection` = try c.decode(String.self, forKey: .`selection`)
+        self.`difficulty` = try c.decode(String.self, forKey: .`difficulty`)
+        self.`mode_group` = try c.decode(String.self, forKey: .`mode_group`)
+        self.`task_type` = try c.decode(String.self, forKey: .`task_type`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`parent_job_id`, forKey: .`parent_job_id`)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encode(self.`mode`, forKey: .`mode`)
+        try c.encode(self.`model_id`, forKey: .`model_id`)
+        try c.encode(self.`release_id`, forKey: .`release_id`)
+        try c.encode(self.`input`, forKey: .`input`)
+        try c.encode(self.`parameters`, forKey: .`parameters`)
+        try c.encode(self.`selection`, forKey: .`selection`)
+        try c.encode(self.`difficulty`, forKey: .`difficulty`)
+        try c.encode(self.`mode_group`, forKey: .`mode_group`)
+        try c.encode(self.`task_type`, forKey: .`task_type`)
     }
 }
 public struct ProjectList: Codable, Sendable {

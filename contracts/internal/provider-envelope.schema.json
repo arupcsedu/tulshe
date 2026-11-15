@@ -1891,6 +1891,11 @@
           "output_text": {
             "type": "string"
           },
+          "parent_job_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
           "progress": {
             "$ref": "#/components/schemas/JobProgress"
           },
@@ -2132,6 +2137,11 @@
           "output_text": {
             "type": "string"
           },
+          "parent_job_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
           "progress": {
             "$ref": "#/components/schemas/JobProgress"
           },
@@ -2220,6 +2230,91 @@
         },
         "required": [
           "quote_id"
+        ],
+        "type": "object"
+      },
+      "JobDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "type": "string"
+          },
+          "difficulty": {
+            "enum": [
+              "simple",
+              "standard",
+              "advanced"
+            ],
+            "type": "string"
+          },
+          "input": {
+            "$ref": "#/components/schemas/JobInput"
+          },
+          "mode": {
+            "enum": [
+              "text",
+              "research_brief",
+              "deep_research"
+            ],
+            "type": "string"
+          },
+          "mode_group": {
+            "enum": [
+              "text",
+              "research"
+            ],
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "parent_job_id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "release_id": {
+            "type": "string"
+          },
+          "schema_version": {
+            "enum": [
+              "1.0.0"
+            ],
+            "type": "string"
+          },
+          "selection": {
+            "enum": [
+              "explicit"
+            ],
+            "type": "string"
+          },
+          "task_type": {
+            "enum": [
+              "text",
+              "research"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "parent_job_id",
+          "project_id",
+          "capability_id",
+          "mode",
+          "model_id",
+          "release_id",
+          "input",
+          "parameters",
+          "selection",
+          "difficulty",
+          "mode_group",
+          "task_type"
         ],
         "type": "object"
       },
@@ -3393,6 +3488,11 @@
             "additionalProperties": true,
             "type": "object"
           },
+          "parent_job_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
           "partial_terms": {
             "type": "string"
           },
@@ -3514,6 +3614,11 @@
           "parameters": {
             "additionalProperties": true,
             "type": "object"
+          },
+          "parent_job_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
           },
           "project_id": {
             "type": "string"
