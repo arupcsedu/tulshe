@@ -43,6 +43,8 @@ def requirements(q):
     elif pool=='gpu-media':
         # Separate from the real output duration/frames and authoritative usage.
         gpu={'native-qwen3-tts':180000,'native-acestep-music':600000,'native-kandinsky6-video':300000,'native-moss-effects':180000}[route]
+    if q.get('environment_profile')=='gpu-staging' and not pool.startswith('gpu-'):
+        fail(503,'capacity_unavailable','This model has no deployed GPU capacity policy.')
     units=gpu if gpu else tokens if tokens else max(1,params.get('duration_seconds',1))*1000
     return {'pool_id':pool,'task_queue':queue_for(q),'capability_id':q['capability_id'],'context_tokens':tokens,'estimated_gpu_millis':gpu,'work_units':units}
 
@@ -78,7 +80,7 @@ def check(conn,q):
 def live_reservations(conn):
     # This bounded local control plane caps total live work at1000. Terminal
     # rows cannot consume capacity even during an older-writer rollback.
-    rows=conn.execute(f"SELECT j.id,j.workspace_id,j.payload,w.plan,o.created_at,o.task_queue,o.virtual_finish,o.lease_until,o.done,c.pool_id,c.capability_id,c.context_tokens,c.estimated_gpu_millis,c.work_units,c.released_at FROM jobs j JOIN workspaces w ON w.id=j.workspace_id JOIN outbox o ON o.job_id=j.id LEFT JOIN job_capacity c ON c.job_id=j.id WHERE j.state NOT IN {TERMINAL_SQL}").fetchall()
+    rows=conn.execute(f"SELECT j.id,j.workspace_id,CASE WHEN c.job_id IS NULL THEN j.payload END payload,w.plan,o.created_at,o.task_queue,o.virtual_finish,o.lease_until,o.done,c.pool_id,c.capability_id,c.context_tokens,c.estimated_gpu_millis,c.work_units,c.released_at FROM jobs j JOIN workspaces w ON w.id=j.workspace_id JOIN outbox o ON o.job_id=j.id LEFT JOIN job_capacity c ON c.job_id=j.id WHERE j.state NOT IN {TERMINAL_SQL}").fetchall()
     for row in rows:
         if row['pool_id'] is None:row.update(requirements(row['payload']))
     return rows

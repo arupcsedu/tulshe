@@ -7,6 +7,7 @@ export function applyEvent(job:Job,event:JobEvent):Job {
   if(event.sequence<=last || event.job_id!==job.id)return job;
   const next={...job,event_cursor:event.id};
   if(terminal(job.state))return next;
+  if(!['state','token','progress','usage','result','error','snapshot','terminal'].includes(event.type))return next;
   const d=event.data;
   if(event.type==='token')next.output_text=job.output_text+String(d.token??d.delta??d.text??'');
   if(typeof d.state==='string')next.state=d.state as Job['state'];
