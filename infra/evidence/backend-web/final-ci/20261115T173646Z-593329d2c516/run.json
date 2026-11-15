@@ -1,0 +1,139 @@
+{
+  "candidate_sha": "593329d2c5161f3cda4cd3cb692db737f7a4ec45",
+  "started_utc": "2026-11-15T17:36:46.530316+00:00",
+  "command": [
+    "make",
+    "web-ci"
+  ],
+  "cwd": "/raid/arup/tulshe",
+  "source_status_before": [
+    " M artifacts/verification/web-backend/README.md",
+    " M artifacts/verification/web-backend/journeys.json",
+    " M artifacts/verification/web-backend/summary.json",
+    " M docs/dev/README.md",
+    " M tests/verification/web_backend/evidence.py",
+    " M tests/verification/web_backend/summary.py",
+    "?? artifacts/verification/web-backend/conditioned-isolated-real.json",
+    "?? artifacts/verification/web-backend/native-isolated-real.json",
+    "?? artifacts/verification/web-backend/wan-timeout.json",
+    "?? infra/evidence/backend-web/ci.json",
+    "?? infra/evidence/backend-web/gpu4-preflight-initial.json",
+    "?? infra/evidence/backend-web/image-isolation.json",
+    "?? infra/evidence/backend-web/q0-final.json",
+    "?? infra/evidence/backend-web/q0-final.txt",
+    "?? infra/evidence/backend-web/q0-final.xml",
+    "?? infra/evidence/backend-web/q0-initial.json",
+    "?? infra/evidence/backend-web/q0-initial.txt",
+    "?? infra/evidence/backend-web/q0-initial.xml",
+    "?? infra/evidence/backend-web/wan-cpu-t5-timeout.json",
+    "?? infra/evidence/backend-web/wan-initial-resources.json"
+  ],
+  "environment": "Inherited default; no runtime-env loaded. Only PYTEST_ADDOPTS=-ra adds diagnostic reporting; no native/vendor/GPU opt-ins.",
+  "inherited_task_environment_keys": [],
+  "profile": "Backend/web source checks after late Wan and strict purge acknowledgements; no iOS/Android compiler/device lane, browser execution or physical generation",
+  "production_qualified": false,
+  "status": "completed",
+  "earlier_stable_ci": "../20261115T171606Z-c61a84c4f3b3/run.json",
+  "earlier_pre_pin_ci": "../20261115T170616Z-d49d928d6550/run.json",
+  "exit_code": 0,
+  "wall_seconds": 225.055,
+  "finished_utc": "2026-11-15T17:40:31.540958+00:00",
+  "head_after": "593329d2c5161f3cda4cd3cb692db737f7a4ec45",
+  "source_status_after": [
+    " M artifacts/verification/web-backend/README.md",
+    " M artifacts/verification/web-backend/journeys.json",
+    " M artifacts/verification/web-backend/summary.json",
+    " M docs/dev/README.md",
+    " M docs/dev/backend-web-scope.md",
+    " M docs/dev/execution-queue.md",
+    " M docs/dev/implementation-status.md",
+    " M docs/dev/verification.md",
+    " M tests/verification/web_backend/evidence.py",
+    " M tests/verification/web_backend/summary.py",
+    "?? artifacts/verification/web-backend/conditioned-isolated-real.json",
+    "?? artifacts/verification/web-backend/native-isolated-real.json",
+    "?? artifacts/verification/web-backend/wan-timeout.json",
+    "?? infra/evidence/backend-web/ci.json",
+    "?? infra/evidence/backend-web/final-ci/20261115T173646Z-593329d2c516/",
+    "?? infra/evidence/backend-web/gpu4-preflight-initial.json",
+    "?? infra/evidence/backend-web/image-isolation.json",
+    "?? infra/evidence/backend-web/q0-final.json",
+    "?? infra/evidence/backend-web/q0-final.txt",
+    "?? infra/evidence/backend-web/q0-final.xml",
+    "?? infra/evidence/backend-web/q0-initial.json",
+    "?? infra/evidence/backend-web/q0-initial.txt",
+    "?? infra/evidence/backend-web/q0-initial.xml",
+    "?? infra/evidence/backend-web/wan-cpu-t5-timeout.json",
+    "?? infra/evidence/backend-web/wan-initial-resources.json"
+  ],
+  "source_content_changed_during_run": [],
+  "tracked_and_untracked_source_files_checked": 591,
+  "code_manifest_before_sha256": "13a3c003714e06807f3a4f367b4bff9217f4c2ac41336bbe93cf8cf1a2b65a6e",
+  "code_manifest_after_sha256": "13a3c003714e06807f3a4f367b4bff9217f4c2ac41336bbe93cf8cf1a2b65a6e",
+  "sanitized_log_sha256": "aa18c43e5b197daa7aafb922341cad73728bd3b7eea574ae915545e13d9ddb18",
+  "raw_log_location": "ignored private .data/final-web-ci/20261115T173646Z-593329d2c516/web-ci.raw.log",
+  "summary_lines": [
+    "PASS: 92 schemas, 12 canonical fixtures, 78 shared snapshots, 4 exact price vectors, monotonic SSE",
+    "726 passed, 290 skipped, 1 warning in 218.55s (0:03:38)",
+    " Test Files  9 passed (9)",
+    "      Tests  237 passed (237)",
+    "PASS: 4 real PostgreSQL prefixes \u2192032; concurrent upgrade, prior reader/writer rollback, financial/admin/cache invariants, idempotent re-upgrade; disposable databases dropped",
+    "12 passed in 0.40s"
+  ],
+  "python": {
+    "passed": 726,
+    "skipped": 290,
+    "warnings": 1,
+    "failed": 0,
+    "skip_details": "skips.json"
+  },
+  "web": {
+    "unit_passed": 237,
+    "unit_files_passed": 9,
+    "build": "passed",
+    "browser_execution": false
+  },
+  "contracts": {
+    "schemas": 92,
+    "fixtures": 12,
+    "shared_snapshots": 78,
+    "price_vectors": 4,
+    "generated_files_clean": true,
+    "language_compiler_roundtrip_executed": false
+  },
+  "postgresql": {
+    "status": "passed",
+    "real_disposable_database_cases": 4,
+    "prefixes": [
+      "001_control_plane.sql",
+      "014_scheduler_lanes.sql",
+      "030_push.sql",
+      "031_resource_admission.sql"
+    ],
+    "head": "032_admin_actions.sql",
+    "databases_dropped": true
+  },
+  "load_driver_tests": {
+    "passed": 12,
+    "failed": 0,
+    "physical_load_campaign": false
+  },
+  "integration_status": "Integrated default backend/web source CI after late Wan and strict purge fixes",
+  "scope_limitations": [
+    "Opt-in skips do not count as verified",
+    "No browser, mobile compiler/device, physical model/provider/GPU generation or load campaign in this target",
+    "Existing eight-cell live isolation evidence remains a separate exact-runtime snapshot"
+  ],
+  "late_fix_commits_included": [
+    "53f6339",
+    "379c334"
+  ],
+  "working_tree_note": "Two pre-existing uncommitted QA evidence generators (tests/verification/web_backend/evidence.py and summary.py) were captured in the manifests and stayed unchanged; actual dirty paths are retained above. This is a working-tree execution, not a claim of a clean checkout.",
+  "late_purge_regressions": {
+    "default_collection": true,
+    "real_postgresql_outbox_pending_then_done": "services/api/test_conditioning.py::test_private_purge_stays_durable_until_native_attempt_finishes",
+    "strict_pending_ack_vectors": "services/workers/media/native/test_conditioned_errors.py::test_active_purge_intent_is_not_completed_deletion",
+    "strict_vector_cases": 4,
+    "not_skipped": true
+  }
+}

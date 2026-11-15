@@ -1,0 +1,255 @@
+.venv/bin/python tools/contracts.py --check --validate
+/raid/arup/tulshe/tools/contracts.py:386: DeprecationWarning: jsonschema.RefResolver is deprecated as of v4.18.0, in favor of the https://github.com/python-jsonschema/referencing library, which provides more compliant referencing behavior as well as more flexible APIs for customization. A future release will remove RefResolver. Please file a feature request (on referencing) if you are missing an API for the kind of customization you need.
+  resolver = jsonschema.RefResolver.from_schema(document)
+PASS: 92 schemas, 12 canonical fixtures, 78 shared snapshots, 4 exact price vectors, monotonic SSE
+Contract generation clean
+.venv/bin/python -m pytest -q
+........................sssssssssssssssss.................sssssss....... [  7%]
+......ssssssssssssssssssssssssss.....................ssssssssss......... [ 14%]
+.......sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 21%]
+ssssssssssssssssssssssssssssssssssssssss................................ [ 28%]
+.....................sssssssssss...........ssss..sssssssssssssssss....ss [ 35%]
+s...ssssssssssssss............................sss.............sssss.ssss [ 42%]
+ssssss...ssssss.....................ssssssssssss.ss..................... [ 49%]
+..................................................ssssssssssssssssssssss [ 56%]
+sssss................................................................... [ 63%]
+........................................................................ [ 70%]
+...............sssssssssss.............................................. [ 77%]
+........................................................................ [ 85%]
+........................................................................ [ 92%]
+........................................................................ [ 99%]
+........                                                                 [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:51
+  /raid/arup/tulshe/.venv/lib/python3.12/site-packages/starlette/testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/verification/q0/test_assets.py:29: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_assets.py:43: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_assets.py:56: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_assets.py:73: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_assets.py:100: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_assets.py:109: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_cleanup.py:10: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_identity_lifecycle.py:10: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_identity_lifecycle.py:26: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_identity_lifecycle.py:40: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_identity_lifecycle.py:52: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_identity_lifecycle.py:80: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_ledger_integration.py:37: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_ledger_integration.py:57: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_ledger_integration.py:77: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_ledger_integration.py:94: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_ledger_integration.py:124: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_oidc.py:117: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_oidc.py:134: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_oidc.py:145: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_postgres_guards.py:17: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_postgres_guards.py:27: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [2] tests/verification/q0/test_postgres_guards.py:36: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_public_api.py:21: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_public_api.py:31: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_public_api.py:42: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_public_api.py:53: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_public_api.py:62: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_public_api.py:71: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_public_api.py:88: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_public_api.py:103: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_public_api.py:117: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_public_api.py:130: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [8] tests/verification/q0/test_public_api.py:149: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_purchases.py:37: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_purchases.py:52: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_purchases.py:78: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_purchases.py:90: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_purchases.py:101: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_purchases.py:111: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_purchases.py:123: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_purchases.py:135: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [6] tests/verification/q0/test_runtime_contract.py:18: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_runtime_contract.py:32: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q0/test_s3.py:31: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_s3.py:61: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_temporal.py:14: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_worker_recovery.py:72: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_worker_recovery.py:102: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_worker_recovery.py:125: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q0/test_worker_recovery.py:143: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [7] tests/verification/q0/test_worker_results.py:29: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [3] tests/verification/q0/test_worker_results.py:94: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q10/test_image_api.py:48: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [3] tests/verification/q10/test_image_api.py:62: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q10/test_image_api.py:78: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [11] tests/verification/q10/test_image_api.py:89: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q10/test_image_api.py:106: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q10/test_image_api.py:121: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q10/test_image_api.py:138: Explicit bounded GPU output lane requires TULSHE_VERIFY_IMAGE_OUTPUT=1
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:38: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:54: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:62: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:82: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:94: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:100: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [2] tests/verification/q11/test_workspace_controls.py:112: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [3] tests/verification/q11/test_workspace_controls.py:125: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:138: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:151: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [7] tests/verification/q11/test_workspace_controls.py:160: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:167: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:188: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:201: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q11/test_workspace_controls.py:214: D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API
+SKIPPED [1] tests/verification/q12/test_multipart.py:60: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q12/test_multipart.py:77: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q12/test_multipart.py:97: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q12/test_multipart.py:106: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q12/test_multipart.py:114: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q12/test_multipart.py:123: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q12/test_multipart.py:130: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q12/test_multipart.py:141: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [2] tests/verification/q13/test_editor.py:104: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q13/test_editor.py:139: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [12] tests/verification/q13/test_editor.py:153: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q13/test_editor.py:175: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [3] tests/verification/q13/test_editor.py:185: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q13/test_editor.py:220: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q13/test_editor.py:235: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q14/test_fencing.py:47: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q14/test_fencing.py:66: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q14/test_fencing.py:85: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q14/test_fencing.py:99: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q14/test_fencing.py:109: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q15/test_native_text.py:34: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q15/test_native_text.py:47: Explicit bounded native text GPU reservation required
+SKIPPED [1] tests/verification/q15/test_native_text.py:76: Explicit bounded native text GPU reservation required
+SKIPPED [5] tests/verification/q15/test_native_text.py:105: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [3] tests/verification/q15/test_native_text.py:114: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q15/test_native_text.py:120: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [2] tests/verification/q15/test_native_text.py:129: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_http.py:25: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_http.py:38: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_http.py:78: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_http.py:91: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_ledger.py:39: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_ledger.py:52: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_ledger.py:64: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_ledger.py:80: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_ledger.py:98: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_ledger.py:109: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q16/test_commerce_ledger.py:119: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q17/test_live_research.py:78: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q17/test_live_research.py:91: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q17/test_live_research.py:102: Explicit bounded live Wikipedia execution profile required
+SKIPPED [1] tests/verification/q18/test_speech_smoke.py:12: Explicit bounded native speech GPU reservation required
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:41: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [3] tests/verification/q19/test_publication_controls.py:63: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:97: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:108: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:120: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:139: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:148: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:164: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:179: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:193: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:208: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:215: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_publication_controls.py:236: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_retention_boundaries.py:10: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q19/test_retention_boundaries.py:43: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q20/test_pretrained_release.py:121: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q20/test_pretrained_release.py:137: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q20/test_pretrained_release.py:146: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q21/test_public_model_research.py:14: Explicit bounded approved public Wikipedia/local-model execution required
+SKIPPED [1] tests/verification/q21/test_research_checkpoints.py:12: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q21/test_research_checkpoints.py:30: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q21/test_research_checkpoints.py:39: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [7] tests/verification/q21/test_research_checkpoints.py:49: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q21/test_research_checkpoints.py:63: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q21/test_research_checkpoints.py:77: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q21/test_research_checkpoints.py:88: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [3] tests/verification/q22/test_public_native_media.py:16: Explicit bounded local native staging execution required
+SKIPPED [1] tests/verification/q24/test_push_concurrency.py:38: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q24/test_push_concurrency.py:63: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q24/test_push_concurrency.py:89: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q24/test_push_concurrency.py:103: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q24/test_push_concurrency.py:110: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q25/test_content_export_and_branches.py:12: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q25/test_content_export_and_branches.py:32: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [3] tests/verification/q25/test_content_export_and_branches.py:45: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q25/test_content_export_and_branches.py:64: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q25/test_content_export_and_branches.py:73: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q25/test_content_export_and_branches.py:83: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q25/test_content_export_and_branches.py:108: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q25/test_content_export_and_branches.py:125: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [2] tests/verification/q25/test_document_exports.py:62: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q26/test_rights_and_imports.py:60: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q26/test_rights_and_imports.py:86: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q26/test_rights_and_imports.py:97: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q26/test_rights_and_imports.py:108: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q28/test_supplier_ingress_and_ledger.py:63: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q29/test_capacity.py:49: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [4] tests/verification/q29/test_capacity.py:60: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q29/test_capacity.py:73: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q29/test_capacity.py:87: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q29/test_capacity.py:109: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q29/test_capacity.py:130: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [2] tests/verification/q29/test_capacity.py:151: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q29/test_capacity.py:172: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q29/test_capacity.py:199: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [11] tests/verification/q9/test_routing_api.py:19: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q9/test_routing_api.py:57: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [3] tests/verification/q9/test_routing_api.py:68: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q9/test_routing_api.py:80: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q9/test_routing_api.py:88: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [6] tests/verification/q9/test_routing_api.py:94: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q9/test_routing_api.py:109: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q9/test_routing_api.py:124: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q9/test_routing_api.py:145: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] tests/verification/q9/test_routing_api.py:160: D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL
+SKIPPED [1] services/push/tests/test_postgres.py:64: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+SKIPPED [1] services/push/tests/test_postgres.py:72: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+SKIPPED [1] services/push/tests/test_postgres.py:79: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+SKIPPED [1] services/push/tests/test_postgres.py:89: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+SKIPPED [1] services/push/tests/test_postgres.py:99: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+SKIPPED [1] services/push/tests/test_postgres.py:104: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+SKIPPED [1] services/push/tests/test_postgres.py:111: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+SKIPPED [1] services/push/tests/test_postgres.py:117: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+SKIPPED [1] services/push/tests/test_postgres.py:126: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+SKIPPED [1] services/push/tests/test_postgres.py:134: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+SKIPPED [1] services/push/tests/test_postgres.py:141: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.
+726 passed, 290 skipped, 1 warning in 218.55s (0:03:38)
+cd apps/web && npm run build && npm test -- --run
+
+> @tulshe/web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 35 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.53 kB │ gzip:   0.35 kB
+dist/assets/index-BO0AZQ80.css   38.88 kB │ gzip:   8.55 kB
+dist/assets/index-BFlQQfWX.js   371.63 kB │ gzip: 110.32 kB │ map: 1,419.55 kB
+
+✓ built in 186ms
+
+> @tulshe/web@0.1.0 test
+> vitest run --run
+
+
+ RUN  v5.1.0 /raid/arup/tulshe/apps/web
+
+
+ Test Files  9 passed (9)
+      Tests  237 passed (237)
+   Start at  12:40:27
+   Duration  282ms (tests 51%, import 30%, transform 12%, worker 7%)
+
+.venv/bin/python contracts/checks/migrations.py --output .data/contract-checks/migrations.json
+PASS: 4 real PostgreSQL prefixes →032; concurrent upgrade, prior reader/writer rollback, financial/admin/cache invariants, idempotent re-upgrade; disposable databases dropped
+.venv/bin/python -m pytest -q infra/gpu/test_text_load.py
+............                                                             [100%]
+12 passed in 0.40s
