@@ -8,7 +8,8 @@ class ProofTests(unittest.TestCase):
  def test_conditional_zero_exact_meter_and_invalid_values(self):
   usage={'prompt_tokens':1000,'completion_tokens':8,'total_tokens':1008,'prompt_tokens_details':None}
   self.assertEqual(proof.usage_record(usage,'vllm')['cached_tokens'],0)
-  with self.assertRaises(ValueError):proof.usage_record(usage,'sglang')
+  self.assertEqual(proof.usage_record(usage,'sglang')['cached_tokens'],0)
+  with self.assertRaises(ValueError):proof.usage_record({**usage,'prompt_tokens_details':{}},'sglang')
   for cached in [True,-1,1001,None]:
    with self.assertRaises(ValueError):proof.usage_record({**usage,'prompt_tokens_details':{'cached_tokens':cached}},'vllm')
   with self.assertRaises(ValueError):proof.usage_record({**usage,'completion_tokens':9},'vllm')

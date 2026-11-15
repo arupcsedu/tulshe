@@ -263,7 +263,7 @@ class TextAdapter:
                                 if isinstance(value,bool) or not isinstance(value,int) or value<0:raise TextAdapterError("INVALID_USAGE","Runtime usage must be measured nonnegative integers")
                             if inp!=expected_input_tokens or out>output_cap or total!=inp+out:raise TextAdapterError("USAGE_MISMATCH","Runtime token usage differs from the admitted tokenizer envelope")
                             details=observed.get("prompt_tokens_details")
-                            if details is None:details={'cached_tokens':0} if self.config.cache_mode=='dedicated_workspace' and self.config.cache_profile['manifest']['usage_meter']=='vllm-conditional-details-v1' else {}
+                            if details is None:details={'cached_tokens':0} if self.config.cache_mode=='dedicated_workspace' and self.config.cache_profile['manifest']['usage_meter'] in {'vllm-conditional-details-v1','sglang-conditional-details-v1'} else {}
                             if not isinstance(details,dict):raise TextAdapterError("INVALID_USAGE","Token usage details must be an object")
                             cached=details.get("cached_tokens",0)
                             if isinstance(cached,bool) or not isinstance(cached,int) or not 0<=cached<=inp:raise TextAdapterError("INVALID_USAGE","Cache usage must be bounded integer tokens")

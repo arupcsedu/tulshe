@@ -35,8 +35,8 @@ upstream HTTP reset discards the engine result; the
 shim instead checks the native boolean. SGLang checks the native flush result.
 vLLM requires `--enable-prompt-tokens-details`: this exact build omits the details
 object for zero reuse. That conditional-zero behavior is an explicit signed meter
-contract; positive reuse must be observed during qualification. SGLang requires
-`--enable-cache-report`. Unqualified/disabled profiles still reject reported reuse.
+contract; positive reuse must be observed during qualification. SGLang likewise omits zero details in the pinned usage processor and requires
+`--enable-cache-report`; its separate conditional-zero contract is signed. Unqualified/disabled profiles still reject reported reuse.
 
 The isolated launcher is `python -m infra.gpu.qualify_cache --engine vllm|sglang
 --cell-id cache-... --workspace ... --port 18320 --run`. This local maintenance

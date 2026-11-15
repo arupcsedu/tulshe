@@ -12,7 +12,7 @@ from services.workers.text_cache import PINS,control_code_digest,_atomic
 
 PROMPT=('The imaginary library has twelve blue doors. '*100)+'Reply with the number twelve only.'
 def usage_record(value,engine):
-    details=value.get('prompt_tokens_details');cached=(details or {}).get('cached_tokens',0 if engine=='vllm' else None)
+    details=value.get('prompt_tokens_details');cached=0 if details is None and engine in {'vllm','sglang'} else details.get('cached_tokens') if isinstance(details,dict) else None
     if any(type(value.get(key)) is not int for key in ['prompt_tokens','completion_tokens','total_tokens']) or not 0<value['prompt_tokens']<=1792 or not 0<=value['completion_tokens']<=8 or value['total_tokens']!=value['prompt_tokens']+value['completion_tokens'] or type(cached) is not int or not 0<=cached<=value['prompt_tokens']:raise ValueError('Authoritative dedicated cache meter is missing or unbounded')
     return {key:value[key] for key in ['prompt_tokens','completion_tokens','total_tokens']}|{'cached_tokens':cached}
 def probe(record,*,retire=False):
