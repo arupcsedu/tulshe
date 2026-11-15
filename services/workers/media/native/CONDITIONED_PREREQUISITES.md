@@ -197,3 +197,19 @@ These tests perform no model inference. Native-audio GPU evidence is a weight
 load, with no generated result yet. Wan's 225-credit engineering override is
 prepared in price v3 but has no loaded GPU worker or generated result,
 and neither profile claims human performer consent or quality.
+
+## Wan still-image boundary correction
+
+The first public Wan job failed during image preparation before model dispatch;
+all225 credits were released. A temporal media probe incorrectly rejected the
+normalized PNG because a still image has no container duration. The Wan-only
+adapter now uses the isolated image scan recipe with normalized SHA/size and
+exact1024x704 geometry. The common image core is unchanged.
+
+The original mannequin and tone passed the exact checkpoint/source gate and
+five-second excerpt check. The old temporal probe failed while the same PNG's
+full image scan passed. The corrected method produces identical normalized
+PNG bytes and passes the real CPU decoder regression. Both diagnostic runs
+had CUDA hidden, no model loading and no generation. Before/after evidence is
+retained in `evidence/conditioned-wan/png-preparation-*.json`; no failed request
+is replayed. A separate replacement runtime/fresh public job is required.

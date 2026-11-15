@@ -48,6 +48,17 @@ def test_generation_binds_original_audio_single_clip_first_frame_and_removes_hoo
 
 def test_reference_geometry_is_exact_before_native_dispatch(monkeypatch,tmp_path):
  from services.asset_processing import client
- path=tmp_path/'reference.png';monkeypatch.setattr(NativeConditionedAdapter,'_image',lambda *args:path);monkeypatch.setattr(client,'probe',lambda *args,**kwargs:{'streams':[{'width':704,'height':1024}]})
+ path=tmp_path/'reference.png';path.write_bytes(b'synthetic normalized test bytes');monkeypatch.setattr(NativeConditionedAdapter,'_image',lambda *args:path);monkeypatch.setattr(client,'validate_content',lambda *args,**kwargs:{'width':704,'height':1024})
  adapter=wan_adapter.NativeWanAdapter(profile(),asset_root=tmp_path,pipeline=object())
  with pytest.raises(MediaError,match='1024x704'):adapter._image(None,None,None)
+
+def test_actual_durationless_png_passes_isolated_still_scan_without_temporal_probe(tmp_path):
+ import hashlib
+ from PIL import Image
+ from .conditioned import LocalAsset
+ image=tmp_path/'original.png';Image.new('RGB',(1024,704),(173,127,69)).save(image)
+ source=LocalAsset('asset_original','workspace_original',image,'image/png',hashlib.sha256(image.read_bytes()).hexdigest())
+ adapter=wan_adapter.NativeWanAdapter(profile(),asset_root=tmp_path)
+ normalized=adapter._image(source,'workspace_original',tmp_path/'normalized.png')
+ assert normalized.is_file()
+ with Image.open(normalized) as decoded:assert decoded.size==(1024,704)

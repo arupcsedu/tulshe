@@ -1,0 +1,17 @@
+{
+  "fixed_source_sha256": "9c736dc2bc56389c850a4e25cb310208447c3a30bc6c6bb7792c97dc91fa6f4f",
+  "result": "passed",
+  "gpu_visible_environment": "",
+  "model_loads": 0,
+  "generation_calls": 0,
+  "reference_sha256": "ca580753bf791dc29d8188cb0350927ad72f2bca83d37ece1cf15826415b525d",
+  "master_sha256": "422981fef257ebbc12807ef93ef0e3bebec0a4fc6218a2a718cd7e74c7265e1c",
+  "normalized_sha256": "29e5ee85d988e458b12921064f216b164e6d574cec8dd610e40498be956803ba",
+  "same_normalized_bytes_as_before": true,
+  "excerpt": {
+    "frames": 120000,
+    "sample_rate": 24000,
+    "channels": 1,
+    "duration_seconds": 5.0
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "first_public_attempt": {
+    "charged_credits": 0,
+    "failure_stage": "still PNG preparation before native model dispatch",
+    "gpu_busy_percent_max_parent_observation": 0,
+    "job_id": "job_64a0648264124a0d84d8e37721b15b54",
+    "released_credits": 225,
+    "source_of_public_outcome": ".data/run/web-native-wan-initial.json",
+    "state": "failed"
+  },
+  "gpu": 1,
+  "health": {
+    "adapter_digest": "d4b08c589445a514420464259c70926956a6dd98a2e3accd66e882b3d225ff71",
+    "attention": "flash-attn2",
+    "capability_id": "video-wan22-performer",
+    "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
+    "cpu_threads": {
+      "inter_op": 2,
+      "intra_op": 4
+    },
+    "environment_profile": "gpu-staging",
+    "load_seconds": 129.45567880617455,
+    "model_id": "Wan-AI/Wan2.2-S2V-14B",
+    "native_source_revision": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+    "offload": "cpu",
+    "qualified": false,
+    "ready": true,
+    "release_id": "wan22-s2v-dab4e9c5-native-v1",
+    "resource_pool_id": "gpu-image",
+    "runtime_image_digest": "sha256:b5e45d9555fdc87799dcf724aa676df0502a83ae259a702a6e1f36d81ec42bd7",
+    "runtime_versions": {
+      "diffusers": "0.35.1",
+      "flash-attn": "2.8.3",
+      "numpy": "1.26.4",
+      "python": "3.12.13",
+      "torch": "2.10.0+cu130",
+      "transformers": "4.51.3"
+    },
+    "synthetic": false,
+    "target": "wan22-performer",
+    "upstream_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b"
+  },
+  "inference_calls": 0,
+  "initial_free_vram_mib": 63410,
+  "model_loads": 1,
+  "public_enabled": false,
+  "qualified": false,
+  "reported_idle_vram_mib": {
+    "free": 31268,
+    "scope": "Parent read-only observation includes resident FLUX/audio.",
+    "used": 49885
+  },
+  "scope": "Loaded-only130.97second startup before first public job; no generation was run by this agent.",
+  "startup_seconds": 130.97277567582205
+}

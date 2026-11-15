@@ -1,7 +1,7 @@
 """Native Wan S2V Python binding; no TTS, prompt service or alternate model."""
 from importlib.metadata import version
 from pathlib import Path
-import time
+import hashlib,time
 from .conditioned import NativeConditionedAdapter,run_private_command
 from .validation import MediaError
 
@@ -39,10 +39,13 @@ class NativeWanAdapter(NativeConditionedAdapter):
   return {'prompt':prompt,'audio':audio,'image':image,'output':output,'seed':seed}
  def _image(self,*args):
   path=super()._image(*args)
-  from services.asset_processing.client import probe,SandboxError
-  try:info=probe(path,max_width=1024,max_height=704)
+  from services.asset_processing.client import validate_content,SandboxError
+  # A still PNG has no temporal duration. Use the image scan recipe rather
+  # than the audiovisual probe, while binding normalized bytes and geometry.
+  row={'mime_type':'image/png','size_bytes':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+  try:info=validate_content(row,path)
   except SandboxError:raise MediaError('IMAGE_BOUNDS','Wan reference failed exact geometry/full decode validation') from None
-  if len(info['streams'])!=1 or (info['streams'][0].get('width'),info['streams'][0].get('height'))!=(1024,704):raise MediaError('IMAGE_BOUNDS','The initial Wan profile requires an exact1024x704 reference; no hidden crop or geometry switch')
+  if (info.get('width'),info.get('height'))!=(1024,704):raise MediaError('IMAGE_BOUNDS','The initial Wan profile requires an exact1024x704 reference; no hidden crop or geometry switch')
   return path
  def _run(self,request,*,cwd,cancelled,timeout_seconds):
   if self.pipe is None:raise MediaError('RUNTIME_UNAVAILABLE','Exact native Wan pipeline must be loaded before admission')

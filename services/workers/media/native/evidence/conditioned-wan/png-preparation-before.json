@@ -1,0 +1,56 @@
+{
+  "gpu_visible_environment": "",
+  "model_loads": 0,
+  "generation_calls": 0,
+  "stages": [
+    {
+      "name": "gate",
+      "result": "passed",
+      "seconds": 34.97977316984907
+    },
+    {
+      "name": "wan_image",
+      "result": "failed",
+      "seconds": 1.4162605977617204,
+      "class": "MediaError",
+      "code": "IMAGE_BOUNDS",
+      "message": "Wan reference failed exact geometry/full decode validation"
+    },
+    {
+      "name": "excerpt",
+      "result": "passed",
+      "seconds": 0.0010897875763475895
+    },
+    {
+      "name": "canonical_png_scan",
+      "result": "passed",
+      "metadata": {
+        "width": 1024,
+        "height": 704,
+        "full_decode": true,
+        "_sandbox": {
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "policy": "decode-cell-v1",
+          "network": "none",
+          "full_decode": true,
+          "wall_seconds": 0.2828701641410589
+        }
+      }
+    },
+    {
+      "name": "canonical_png_temporal_probe",
+      "result": "failed",
+      "class": "SandboxError",
+      "code": "sandbox_broker_rejected",
+      "message": "The isolated media processor rejected this operation."
+    }
+  ],
+  "reference_sha256": "ca580753bf791dc29d8188cb0350927ad72f2bca83d37ece1cf15826415b525d",
+  "master_sha256": "422981fef257ebbc12807ef93ef0e3bebec0a4fc6218a2a718cd7e74c7265e1c",
+  "excerpt": {
+    "frames": 120000,
+    "sample_rate": 24000,
+    "channels": 1,
+    "duration_seconds": 5.0
+  }
+}
