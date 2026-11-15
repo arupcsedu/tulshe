@@ -2,10 +2,13 @@ import {request,requestContext,apiURL,APIError} from './api';
 import type {Asset,Capabilities,UploadReservation,UploadParts,PartURL,PendingUploadList} from '../../../sdk/typescript';
 export interface PendingLocalUpload {userID:string;workspaceID:string;reservation:UploadReservation}
 const prefix='tulshe:upload:';
-const activeTransfers=new Map<string,AbortController>();const cancelled=new Set<string>();
+const activeTransfers=new Map<string,AbortController>();const cancelled=new Set<string>();const paused=new Set<string>();
 const aborted=()=>new APIError(410,'upload_aborted','Upload cancelled. Your prompt is preserved.');
 function storageKey(value:PendingLocalUpload){return `${prefix}${value.userID}:${value.workspaceID}:${value.reservation.asset.id}`;}
 function signalChange(){window.dispatchEvent(new Event('tulshe:uploads'));}
+export function activeUploadIDs(){return [...activeTransfers.keys()];}
+export function pauseUpload(id:string){if(activeTransfers.has(id)){paused.add(id);activeTransfers.get(id)?.abort();signalChange();}}
+if(typeof window!=='undefined'){window.addEventListener('offline',()=>{for(const id of activeTransfers.keys())pauseUpload(id);});window.addEventListener('tulshe:context',()=>{for(const id of activeTransfers.keys())pauseUpload(id);});}
 function store(value:PendingLocalUpload){sessionStorage.setItem(storageKey(value),JSON.stringify(value));signalChange();}
 function remove(value:PendingLocalUpload){sessionStorage.removeItem(storageKey(value));signalChange();}
 function sameContext(expected:ReturnType<typeof requestContext>){const current=requestContext();return !!expected.userID&&current.userID===expected.userID&&current.workspaceID===expected.workspaceID;}
@@ -45,26 +48,27 @@ export async function uploadFile(file:File,projectID:string,onStatus:(status:str
   const reservation=await request<UploadReservation>('/v1/assets/uploads',{method:'POST',body:JSON.stringify({project_id:projectID,filename:file.name,mime_type:mime,size_bytes:file.size,sha256,multipart:true})});assertContext(context);
   if(!reservation.multipart)throw new Error('This server did not reserve a resumable upload.');pending={...context,reservation};store(pending);
  }
- const assetID=pending.reservation.asset.id;const transfer=new AbortController();activeTransfers.set(assetID,transfer);
+ const assetID=pending.reservation.asset.id;const transfer=new AbortController();paused.delete(assetID);activeTransfers.set(assetID,transfer);signalChange();
+ const checkTransfer=()=>{assertContext(context);if(cancelled.has(assetID))throw aborted();if(paused.has(assetID))throw new APIError(409,'upload_paused','Upload paused. Choose the original file to resume its confirmed parts.');};
  try{
  let manifest=await request<UploadParts>(`/v1/assets/${encodeURIComponent(assetID)}/parts`);assertContext(context);
  if(manifest.state==='completed'){const asset=await request<Asset>(`/v1/assets/${encodeURIComponent(assetID)}`);assertContext(context);remove(pending);return asset;}
  if(Date.parse(manifest.expires_at)<=Date.now())throw new Error('This upload expired. Cancel it, then add the file again.');
  const ranges=partRanges(file.size,manifest.part_size_bytes);
  for(const range of ranges){
-  assertContext(context);if(cancelled.has(assetID))throw aborted();const observed=manifest.parts.find(part=>part.part_number===range.part_number);
+  checkTransfer();const observed=manifest.parts.find(part=>part.part_number===range.part_number);
   if(observed){if(observed.size_bytes!==range.end-range.start)throw new Error('An existing upload part has a different size. Cancel this upload and start again.');continue;}
   onStatus(`Uploading ${file.name}: part ${range.part_number} of ${ranges.length}`);
   let uploaded=false;
   for(let attempt=0;attempt<2&&!uploaded;attempt++){
-   assertContext(context);const part=await request<PartURL>(`/v1/assets/${encodeURIComponent(assetID)}/parts/${range.part_number}/url`,{method:'POST',body:'{}'});assertContext(context);
-   try{const headers=new Headers();for(const [key,value] of Object.entries(part.headers))headers.set(key,String(value));const response=await fetch(apiURL(part.url),{method:'PUT',headers,body:file.slice(range.start,range.end),credentials:'omit',signal:AbortSignal.any([transfer.signal,AbortSignal.timeout(120000)])});if(!response.ok&&![401,403,408,429,500,502,503,504].includes(response.status))throw new APIError(response.status,'upload_part_failed','An upload part was rejected. Your upload can be retried.');}catch(error){if(cancelled.has(assetID))throw aborted();if(error instanceof APIError)throw error;}
-   assertContext(context);manifest=await request<UploadParts>(`/v1/assets/${encodeURIComponent(assetID)}/parts`);assertContext(context);uploaded=manifest.parts.some(value=>value.part_number===range.part_number&&value.size_bytes===range.end-range.start);
+   checkTransfer();const part=await request<PartURL>(`/v1/assets/${encodeURIComponent(assetID)}/parts/${range.part_number}/url`,{method:'POST',body:'{}'});checkTransfer();
+   try{const headers=new Headers();for(const [key,value] of Object.entries(part.headers))headers.set(key,String(value));const response=await fetch(apiURL(part.url),{method:'PUT',headers,body:file.slice(range.start,range.end),credentials:'omit',signal:AbortSignal.any([transfer.signal,AbortSignal.timeout(120000)])});if(!response.ok&&![401,403,408,429,500,502,503,504].includes(response.status))throw new APIError(response.status,'upload_part_failed','An upload part was rejected. Your upload can be retried.');}catch(error){checkTransfer();if(error instanceof APIError)throw error;}
+   checkTransfer();manifest=await request<UploadParts>(`/v1/assets/${encodeURIComponent(assetID)}/parts`);checkTransfer();uploaded=manifest.parts.some(value=>value.part_number===range.part_number&&value.size_bytes===range.end-range.start);
   }
   if(!uploaded)throw new Error('Upload paused. Choose the original file to resume the confirmed parts.');
  }
- if(cancelled.has(assetID))throw aborted();onStatus('Scanning and validating file');assertContext(context);
+ checkTransfer();onStatus('Scanning and validating file');
  const asset=await request<Asset>(`/v1/assets/${encodeURIComponent(assetID)}/complete`,{method:'POST',body:JSON.stringify({sha256,parts:manifest.parts.sort((a,b)=>a.part_number-b.part_number).map(part=>({part_number:part.part_number,etag:part.etag}))})});assertContext(context);remove(pending);
  return asset;
- }finally{activeTransfers.delete(assetID);cancelled.delete(assetID);}
+ }finally{activeTransfers.delete(assetID);cancelled.delete(assetID);paused.delete(assetID);signalChange();}
 }

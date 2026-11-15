@@ -1,12 +1,13 @@
 import {parseSSE} from './state';
 import type {Asset,Capabilities,CreditWallet,Job,JobEvent,Project,Quote,QuoteRequest,Session} from './types';
 const API=import.meta.env.VITE_API_URL??'';
-export class APIError extends Error {constructor(public status:number, public code:string,message:string){super(message);}}
+export class APIError extends Error {constructor(public status:number, public code:string,message:string,public details?:Record<string,unknown>){super(message);}}
 let csrfToken='';let workspaceID='';let userID='';let contextEpoch=0;
 const archiveRequests=new Set<AbortController>();
-function changeContext(){contextEpoch++;for(const controller of archiveRequests)controller.abort(new APIError(409,'scope_changed','The account or workspace changed during export.'));}
+function changeContext(){contextEpoch++;if(typeof window!=='undefined')window.dispatchEvent(new Event('tulshe:context'));for(const controller of archiveRequests)controller.abort(new APIError(409,'scope_changed','The account or workspace changed during export.'));}
 export function requestContext(){return {userID,workspaceID};}
 export function requestEpoch(){return contextEpoch;}
+export function scopedTransfer(signal?:AbortSignal){const controller=new AbortController();const abort=()=>controller.abort(signal?.reason);signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();archiveRequests.add(controller);return {controller,close(){signal?.removeEventListener('abort',abort);archiveRequests.delete(controller);}};}
 export function apiURL(path:string){return path.startsWith('/')?API+path:path;}
 export function setSession(session:Session|null){const next=session?.user.id??'';if(next!==userID)changeContext();csrfToken=session?.csrf_token??'';userID=next;}
 export function setWorkspace(id:string){if(id!==workspaceID)changeContext();workspaceID=id;}
@@ -14,7 +15,7 @@ function apiProblem(status:number,body:unknown):APIError {
   const object=body&&typeof body==='object'?body as Record<string,unknown>:null;
   const detail=object?.error??object?.detail??body;
   const fields=detail&&typeof detail==='object'?detail as Record<string,unknown>:null;
-  return new APIError(status,typeof fields?.code==='string'?fields.code:'request_failed',typeof fields?.message==='string'?fields.message:typeof detail==='string'?detail:'The request could not be completed.');
+  return new APIError(status,typeof fields?.code==='string'?fields.code:'request_failed',typeof fields?.message==='string'?fields.message:typeof detail==='string'?detail:'The request could not be completed.',fields?.details&&typeof fields.details==='object'?fields.details as Record<string,unknown>:undefined);
 }
 export const MAX_ACCOUNT_ARCHIVE_BYTES=512*1024*1024;
 export async function downloadAccountArchive(signal?:AbortSignal):Promise<Blob>{
@@ -53,13 +54,13 @@ export async function downloadAccountArchive(signal?:AbortSignal):Promise<Blob>{
   }
 }
 export async function request<T>(path:string, options:RequestInit={}):Promise<T>{
-  const expected=requestContext();
+  const expected=requestContext(),origin=contextEpoch;
   const headers=new Headers(options.headers);
   if(workspaceID)headers.set('X-Workspace-ID',workspaceID);
   if(options.body && !(options.body instanceof Blob))headers.set('Content-Type','application/json');
   if(options.method && !['GET','HEAD'].includes(options.method))headers.set('X-CSRF-Token',csrfToken);
   const response=await fetch(API+path,{...options,headers,credentials:'include',cache:'no-store',signal:options.signal??AbortSignal.timeout(30000)});
-  if(expected.userID!==userID||expected.workspaceID!==workspaceID)throw new APIError(409,'scope_changed','The account or workspace changed during this request.');
+  if(origin!==contextEpoch||expected.userID!==userID||expected.workspaceID!==workspaceID)throw new APIError(409,'scope_changed','The account or workspace changed during this request.');
   if(!response.ok)throw apiProblem(response.status,await response.json().catch(()=>({})));
   if(response.status===204)return undefined as T;
   return response.json();
@@ -74,7 +75,7 @@ export const api={
   createProject:(name:string)=>request<Project>('/v1/projects',{method:'POST',body:JSON.stringify({name})}),
   jobs:()=>allPages<Job>('/v1/jobs'),
   job:(id:string)=>request<Job>('/v1/jobs/'+encodeURIComponent(id)),
-  quote:(project_id:string,capability_id:string,prompt:string,parameters:Record<string,unknown>,asset_ids:string[]=[],consent?:import('../../../sdk/typescript').Consent,routing?:Pick<QuoteRequest,'mode_group'|'difficulty'|'selection'>,music?:{lyrics?:string;style?:string})=>request<Quote>('/v1/quotes',{method:'POST',body:JSON.stringify({project_id,capability_id,input:{prompt,asset_ids,...music},parameters,consent,...routing})}),
+  quote:(project_id:string,capability_id:string,prompt:string,parameters:Record<string,unknown>,asset_ids:string[]=[],consent?:import('../../../sdk/typescript').Consent,routing?:Pick<QuoteRequest,'mode_group'|'difficulty'|'selection'>,input?:Omit<QuoteRequest['input'],'prompt'|'asset_ids'>)=>request<Quote>('/v1/quotes',{method:'POST',body:JSON.stringify({project_id,capability_id,input:{prompt,asset_ids,...input},parameters,consent,...routing})}),
   submit:(quote_id:string,key:string)=>request<Job>('/v1/jobs',{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify({quote_id})}),
   cancel:(id:string)=>request<Job>(`/v1/jobs/${encodeURIComponent(id)}/cancel`,{method:'POST',body:'{}'}),
   stop:(id:string)=>request<Job>(`/v1/jobs/${encodeURIComponent(id)}/stop`,{method:'POST',body:'{}'}),
