@@ -35,8 +35,10 @@ def check_dataset(manifest):
     if manifest["purpose"]!="training" or manifest["rights_approved"] is not True or manifest.get("revoked") is True or not manifest["license"]:raise TrainingError("RIGHTS_DENIED","Dataset rights or training purpose is not approved")
     if manifest["consent_required"] and manifest.get("consent_granted") is not True:raise TrainingError("CONSENT_REQUIRED","Purpose-specific training consent is required")
     train=manifest["train"];evaluation=manifest["evaluation"]
-    if not train or not evaluation or any(not isinstance(x,str) or not x for x in train+evaluation):raise TrainingError("EMPTY_DATASET","Nonempty text splits are required")
-    if len(set(train))!=len(train) or len(set(evaluation))!=len(evaluation) or set(train)&set(evaluation):raise TrainingError("SPLIT_LEAKAGE","Dataset must be deduplicated and evaluation must be disjoint")
+    if not isinstance(train,list) or not isinstance(evaluation,list) or not train or not evaluation or any(not isinstance(x,str) or not x for x in train+evaluation):raise TrainingError("EMPTY_DATASET","Nonempty text splits are required")
+    train_sequences=[tuple(tokens(text)) for text in train]
+    eval_sequences=[tuple(tokens(text)) for text in evaluation]
+    if len(set(train_sequences))!=len(train) or len(set(eval_sequences))!=len(evaluation) or set(train_sequences)&set(eval_sequences):raise TrainingError("SPLIT_LEAKAGE","Dataset must be deduplicated and evaluation must be disjoint")
     if manifest["workspace_namespace"]!="public-synthetic":raise TrainingError("UNQUALIFIED_PRIVATE_DATA","CPU fixture training accepts public synthetic data only")
 
 def tokens(text):return re.findall(r"[\w]+|[^\w\s]",text.lower())
