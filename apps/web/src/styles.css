@@ -7,3 +7,5 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .workspace-menu{padding:8px 0}.workspace-menu select{width:100%;padding:10px;background:#f7f9ed;border:1px solid #d2dcc1;border-radius:6px;font-size:11px}.workspace-menu label{display:block;font-size:10px;margin-bottom:5px;color:#5f6e4d}@media(max-width:760px){.workspace-menu{position:absolute;top:120px;left:72px;min-width:210px;padding:12px;background:#f7f9ed;border:1px solid #d2dcc1;border-radius:7px;z-index:10}}
+
+.provider-consent{margin:0;padding:18px 23px;border:0;border-top:1px solid #d9dece;font-size:11px;color:#5f6e4d}.provider-consent legend{padding:8px 3px 0;font-weight:600}.provider-consent p{line-height:1.7;margin:6px 0}.provider-consent label{display:flex;align-items:center;gap:8px;line-height:1.7;margin-top:12px}.provider-consent input{width:18px;height:18px;flex:none;accent-color:#5f6e4d}

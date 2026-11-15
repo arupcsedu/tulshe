@@ -24,7 +24,7 @@ export const api={
   createProject:(name:string)=>request<Project>('/v1/projects',{method:'POST',body:JSON.stringify({name})}),
   jobs:()=>request<{items:Job[]}>('/v1/jobs'),
   job:(id:string)=>request<Job>('/v1/jobs/'+encodeURIComponent(id)),
-  quote:(project_id:string,capability_id:string,prompt:string,parameters:Record<string,unknown>,asset_ids:string[]=[])=>request<Quote>('/v1/quotes',{method:'POST',body:JSON.stringify({project_id,capability_id,input:{prompt,asset_ids},parameters})}),
+  quote:(project_id:string,capability_id:string,prompt:string,parameters:Record<string,unknown>,asset_ids:string[]=[],consent?:import('../../../sdk/typescript').Consent)=>request<Quote>('/v1/quotes',{method:'POST',body:JSON.stringify({project_id,capability_id,input:{prompt,asset_ids},parameters,consent})}),
   submit:(quote_id:string,key:string)=>request<Job>('/v1/jobs',{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify({quote_id})}),
   cancel:(id:string)=>request<Job>(`/v1/jobs/${encodeURIComponent(id)}/cancel`,{method:'POST',body:'{}'}),
   stop:(id:string)=>request<Job>(`/v1/jobs/${encodeURIComponent(id)}/stop`,{method:'POST',body:'{}'}),
@@ -47,7 +47,7 @@ export async function uploadFile(file:File,project_id:string,onStatus:(status:st
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).map(b=>b.toString(16).padStart(2,'0')).join('');
   const reserved=await request<import('../../../sdk/typescript').UploadReservation>('/v1/assets/uploads',{method:'POST',body:JSON.stringify({project_id,filename:file.name,mime_type:file.type||'application/octet-stream',size_bytes:file.size,sha256:digest})});
   onStatus('Uploading');
-  const response=await fetch(reserved.upload_url.startsWith('/')?API+reserved.upload_url:reserved.upload_url,{method:'PUT',body:file,headers:{'Content-Type':file.type||'application/octet-stream'},credentials:'include'});
+  const response=await fetch(reserved.upload_url.startsWith('/')?API+reserved.upload_url:reserved.upload_url,{method:'PUT',body:file,headers:{'Content-Type':file.type||'application/octet-stream'},credentials:'omit'});
   if(!response.ok)throw new Error('Upload interrupted. Retry this file.');
   onStatus('Scanning');
   return request<Asset>(`/v1/assets/${encodeURIComponent(reserved.asset.id)}/complete`,{method:'POST',body:JSON.stringify({sha256:digest})});

@@ -6,11 +6,12 @@ The generated Kotlin serialization DTOs retain canonical snake_case and Long cre
 
 WorkManager performs bounded, checksum-bound upload, persists document access and staged upload metadata, resumes with network constraints, completes quarantine validation and never sends an unready asset in a quote. Media3 renders previews; refreshing obtains a new signed link. Browser PKCE uses Custom Tabs, exact callback/state checks and Keystore verifier/nonce storage. Live identity requires the backend exchange profile. Play Billing supports pending results, restore/requery and server verification; checkout products remain disabled until a signed test track and current storefront policy are qualified. FCM is present with auto-init disabled and no Google services configuration.
 
-Pinned tools: Gradle 8.13 (wrapper with distribution SHA256), AGP 8.9.2, Kotlin/Compose compiler 2.1.20, SDK 35, minimum SDK 26, Java 17 bytecode (Java 21 build runtime supported). The local SDK is an ignored build dependency; standard Android Studio/CI installations may be used instead.
+Pinned tools: Gradle 8.13 (wrapper with distribution SHA256), AGP 8.9.2, Kotlin/Compose compiler 2.1.20, SDK 35, minimum SDK 26, Java 17 bytecode and checksum-verified Temurin 17.0.21+9 build JDK. The local SDK is an ignored build dependency; standard Android Studio/CI installations may be used instead.
 
 ```bash
 cd apps/android
 export ANDROID_HOME="$PWD/.tools/android-sdk" # or the runner's SDK
+export JAVA_HOME="$PWD/.tools/jdk-17.0.21+9" # or another compatible JDK
 ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ./gradlew :app:connectedDebugAndroidTest
 ```
@@ -20,3 +21,5 @@ The emulator uses `http://10.0.2.2:8000` for the same CPU staging API. Only the 
 Unit tests cover expiry boundary/fail-closed parsing, scoped draft keys, unsafe deep-link rejection and 64-bit credit decoding with compatible additions. An instrumented Compose test covers sign-in/draft recreation against the local API. Hardware/emulator, TalkBack, font scaling, offline/metered recovery, process death during upload/purchase, picker denial, media export, Play Sandbox and FCM require independent native evidence. Build completion alone grants no device/store qualification. CLIENT-01–06, STORE-01 and CONTRACT-01 remain the release scenario references.
 
 Primary references checked: [AGP 8.9](https://developer.android.com/build/releases/agp-8-9-0-release-notes), [Billing integration](https://developer.android.com/google/play/billing/integrate), [Pending purchases](https://developer.android.com/reference/com/android/billingclient/api/PendingPurchasesParams.Builder), [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager), [OAuth native applications](https://www.rfc-editor.org/rfc/rfc8252).
+
+Actual local evidence: Android debug APK compilation, 4 JVM tests and lintDebug passed (Gradle exit 0), recorded in `apps/android/evidence/build.json` and `junit.xml`. A real API35 Google APIs x86_64 emulator booted using KVM in an isolated Docker runner; ADB repeatedly reported the device offline, so connected instrumentation did not run and is BLOCKED on stable emulator transport. The attempted runner is `apps/android/tools/run-emulator.sh`; no device/store pass is inferred from boot. External provider choices remain disabled in native menus until their consent review is implemented and qualified; use the web provider review for the local fixture route.

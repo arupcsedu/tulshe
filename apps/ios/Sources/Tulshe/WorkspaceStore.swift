@@ -57,6 +57,7 @@ final class WorkspaceStore: ObservableObject {
         saveDraft(); clearPrivateViews(); workspaceID = id; api.workspaceID = id
         if let user = session?.user.id { prompt = Keychain.read(DraftIdentity.key(userID: user, workspaceID: id)) ?? "" }
         await refresh()
+        if let id = Keychain.read("pending_job") { Keychain.write(nil, account: "pending_job"); await observe(id) }
     }
     func saveDraft() {
         guard !suppressDraft, let user = session?.user.id, !workspaceID.isEmpty else { return }

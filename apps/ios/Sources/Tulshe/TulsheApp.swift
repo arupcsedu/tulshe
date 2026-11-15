@@ -16,8 +16,8 @@ struct TulsheApp: App {
             RootView().environmentObject(store).tint(sage).task { await store.restore() }
                 .onChange(of: scenePhase) { _, phase in if phase == .active, store.session != nil { Task { await store.refresh() } } }
                 .onOpenURL { url in
-                    guard url.scheme == "tulshe", url.host == "job", let id = url.pathComponents.last, !id.isEmpty, store.session != nil else { return }
-                    Task { await store.observe(id) }
+                    guard url.scheme == "tulshe", url.host == "job", url.pathComponents.count == 2, let id = url.pathComponents.last, id.range(of: "^[A-Za-z0-9_\\-]+$", options: .regularExpression) != nil else { return }
+                    if store.session == nil { Keychain.write(id, account: "pending_job") } else { Task { await store.observe(id) } }
                 }
         }
     }
@@ -85,7 +85,7 @@ struct CreateView: View {
                 Text("WHAT WILL YOU MAKE TODAY?").font(.caption).tracking(2).foregroundStyle(sage)
                 Text("Give an idea\nsomewhere to go.").font(.system(.largeTitle, design: .serif))
                 Text("Local development · deterministic CPU fixtures").font(.footnote).foregroundStyle(.secondary)
-                Picker("Model and creation mode", selection: $store.capabilityID) { ForEach(store.capabilities, id: \.id) { capability in Text("\(capability.name) · \(capability.price_credits) credits").tag(capability.id) } }.pickerStyle(.menu)
+                Picker("Model and creation mode", selection: $store.capabilityID) { ForEach(store.capabilities, id: \.id) { capability in Text(capability.external == true ? "\(capability.name) · provider review required" : "\(capability.name) · \(capability.price_credits) credits").tag(capability.id).disabled(capability.external == true || capability.available == false || capability.readiness == "blocked") } }.pickerStyle(.menu)
                 TextEditor(text: $store.prompt).frame(minHeight: 180).padding(10).scrollContentBackground(.hidden).background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(.quaternary)).accessibilityLabel("Creation prompt")
                 if !store.projects.isEmpty { Picker("Save to project", selection: $store.projectID) { ForEach(store.projects, id: \.id) { Text($0.name).tag($0.id) } } }
                 HStack { Button { importing = true } label: { Label("Attach file", systemImage: "paperclip") }; Spacer(); Text(uploadStatus).font(.caption).accessibilityAddTraits(.updatesFrequently) }

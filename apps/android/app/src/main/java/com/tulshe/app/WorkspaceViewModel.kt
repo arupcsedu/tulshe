@@ -49,6 +49,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
         scope = UUID.randomUUID().toString(); stream?.cancel(); polling?.cancel(); api.workspaceID = id
         mutable.value = StudioState(session = old.session, workspaceID = id, prompt = vault.get(ClientRules.draftKey(old.session.user.id, id)).orEmpty())
         refresh()
+        vault.get("pending_link")?.let { raw -> vault.put("pending_link", null); deepLink(raw) }
         val pending = vault.get("pending:${old.session.user.id}:$id")?.split('|')
         if (pending?.size == 2) submitPending(pending[0], pending[1])
     }
