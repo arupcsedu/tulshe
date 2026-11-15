@@ -74,3 +74,26 @@ def test_account_deletion_revokes_sessions_downloads_and_active_work_but_retains
         assert job["state"] == "cancelled" and job["charge_state"] == "released"
         assert conn.execute("SELECT count(*) AS n FROM journals WHERE workspace_id=%s", (owner.workspace_id,)).fetchone()["n"] >= 3
         assert conn.execute("SELECT status FROM assets WHERE id=%s", (asset_id,)).fetchone()["status"] == "deleted"
+
+
+def test_project_deletion_cancels_holds_and_hides_prior_job_and_asset_handles(wallet_factory, verification_dsn):
+    owner = wallet_factory(allowance=100)
+    payload = b"Synthetic project deletion fixture."
+    project, reservation = reserve(owner, payload)
+    assert put(reservation, payload).status_code in (200, 201, 204)
+    asset_id = reservation["asset"]["id"]
+    assert owner.request("POST", f"/v1/assets/{asset_id}/complete", json={}).status_code == 200
+    url = owner.request("GET", f"/v1/assets/{asset_id}/download").json()["url"]
+    admitted = owner.submit(owner.quote(project))
+    assert admitted.status_code in (200, 201, 202), admitted.text
+    job_id = admitted.json()["id"]
+    assert owner.request("DELETE", f"/v1/projects/{project['id']}").status_code in (200, 204)
+    assert owner.request("GET", f"/v1/projects/{project['id']}").status_code == 404
+    assert owner.request("GET", f"/v1/jobs/{job_id}").status_code == 404
+    assert owner.request("GET", f"/v1/jobs/{job_id}/events?follow=false").status_code == 404
+    assert job_id not in [j["id"] for j in owner.request("GET", "/v1/jobs").json()["items"]]
+    assert httpx.get(url).status_code in (403, 404, 410)
+    assert owner.request("GET", "/v1/billing/credits").json()["held_credits"] == 0
+    with psycopg.connect(verification_dsn, row_factory=dict_row) as conn:
+        row = conn.execute("SELECT state,charge_state FROM jobs WHERE id=%s", (job_id,)).fetchone()
+        assert row["state"] == "cancelled" and row["charge_state"] == "released"
