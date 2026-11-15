@@ -22,6 +22,7 @@ export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVe
   return quote.capability_id === capability.id && quote.model_id === capability.model_id &&
     quote.route === capability.route && quote.release_id === capability.release_id &&
     (quote.conditioning_adapter_digest??'')===(capability.conditioning_adapter_digest??capability.conditioning?.adapter_digest??'') &&
+    ['cache_profile_id','cache_profile_digest','deployment_cell_id'].every(key=>(quote[key as keyof Quote]??'')===(capability[key as keyof Capability]??'')) &&
     quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
     (!capability.cancel_terms || quote.cancel_terms === capability.cancel_terms) &&
     (!capability.partial_terms || quote.partial_terms === capability.partial_terms) && (quote.data_handling_terms??'')===(capability.data_handling_terms??'') && (!routingVersion || quote.routing?.version === routingVersion);

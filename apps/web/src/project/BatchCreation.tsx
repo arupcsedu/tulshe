@@ -1,3 +1,4 @@
+import {storeAccountValue} from '../localPrivacy';
 import {useEffect,useRef,useState} from 'react';
 import {api,APIError,requestContext} from '../api';
 import {composerModel,creationType,sameDisplayedTerms,restoreCreation,type CreationType,type Difficulty,type PreparedCreation} from '../composer';
@@ -13,10 +14,10 @@ export default function BatchCreation({projectID,catalog,writable,onJob,onError,
  const choice=composerModel(catalog,group,difficulty,model);const cap=choice.capability;const eligible=catalog?.capabilities.filter(item=>creationType(item.mode)===group&&!item.external)??[];
  const uncertain=units.some(unit=>unit.prepared?.phase==='uncertain'||unit.prepared?.phase==='submitting');
  const maximum=units.filter(unit=>!unit.job&&unit.prompt.trim()).reduce((sum,unit)=>sum+(unit.prepared?.quote.max_credits??cap?.price_credits??0),0);
- useEffect(()=>{sessionStorage.setItem(storage,JSON.stringify({units,group,difficulty,model}));},[units,group,difficulty,model,storage]);
+ useEffect(()=>{storeAccountValue(context.userID,storage,JSON.stringify({units,group,difficulty,model}),{workspaceID:context.workspaceID,projectID});},[units,group,difficulty,model,storage]);
  function setUnit(id:string,value:Partial<Unit>){setUnits(current=>current.map(unit=>unit.id===id?{...unit,...value}:unit));}
  function settings(action:()=>void){action();setUnits(current=>current.map(unit=>unit.job?unit:{...unit,prepared:undefined,error:undefined}));}
- async function createBatch(){if(lock.current)return;lock.current=true;setBusy(true);setMessage('');let working=[...units];const current=()=>{const scope=requestContext();return alive.current&&scope.userID===context.userID&&scope.workspaceID===context.workspaceID;};function keep(){sessionStorage.setItem(storage,JSON.stringify({units:working,group,difficulty,model}));if(current())setUnits([...working]);}
+ async function createBatch(){if(lock.current)return;lock.current=true;setBusy(true);setMessage('');let working=[...units];const current=()=>{const scope=requestContext();return alive.current&&scope.userID===context.userID&&scope.workspaceID===context.workspaceID;};function keep(){storeAccountValue(context.userID,storage,JSON.stringify({units:working,group,difficulty,model}),{workspaceID:context.workspaceID,projectID});if(current())setUnits([...working]);}
   try{for(let index=0;index<working.length;index++){
    let unit=working[index];if(unit.job||!unit.prompt.trim())continue;let prepared=unit.prepared;let dispatching=false;
    try{

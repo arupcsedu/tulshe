@@ -1,4 +1,5 @@
 import {request,requestContext,apiURL,APIError} from './api';
+import {storeAccountValue} from './localPrivacy';
 import type {Asset,Capabilities,UploadReservation,UploadParts,PartURL,PendingUploadList} from '../../../sdk/typescript';
 export interface PendingLocalUpload {userID:string;workspaceID:string;reservation:UploadReservation}
 const prefix='tulshe:upload:';
@@ -9,7 +10,7 @@ function signalChange(){window.dispatchEvent(new Event('tulshe:uploads'));}
 export function activeUploadIDs(){return [...activeTransfers.keys()];}
 export function pauseUpload(id:string){if(activeTransfers.has(id)){paused.add(id);activeTransfers.get(id)?.abort();signalChange();}}
 if(typeof window!=='undefined'){window.addEventListener('offline',()=>{for(const id of activeTransfers.keys())pauseUpload(id);});window.addEventListener('tulshe:context',()=>{for(const id of activeTransfers.keys())pauseUpload(id);});}
-function store(value:PendingLocalUpload){sessionStorage.setItem(storageKey(value),JSON.stringify(value));signalChange();}
+function store(value:PendingLocalUpload){storeAccountValue(value.userID,storageKey(value),JSON.stringify(value),{workspaceID:value.workspaceID,projectID:value.reservation.asset.project_id});signalChange();}
 function remove(value:PendingLocalUpload){sessionStorage.removeItem(storageKey(value));signalChange();}
 function sameContext(expected:ReturnType<typeof requestContext>){const current=requestContext();return !!expected.userID&&current.userID===expected.userID&&current.workspaceID===expected.workspaceID;}
 function assertContext(expected:ReturnType<typeof requestContext>){if(!sameContext(expected))throw new APIError(409,'upload_scope_changed','Upload paused after the account or workspace changed. Return to its workspace to resume.');}

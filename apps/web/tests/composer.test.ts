@@ -30,6 +30,13 @@ describe('task-based creation',()=>{
   for(const change of [{max_credits:999},{model_id:'other-model'},{release_id:'changed'},{route:'other'},{price_version:'other'},{cancel_terms:'different'},{data_handling_terms:'Changed data destination'}])
    expect(sameDisplayedTerms({...quote,...change},cap,quote.price_version)).toBe(false);
  });
+ it('stops before admission when a dedicated cache namespace or signed profile changes',()=>{
+  const base=catalog.capabilities.find(item=>item.id==='text-standard')!;
+  const cap={...base,cache_profile_id:'cache-a',cache_profile_digest:'a'.repeat(64),deployment_cell_id:'cell-a'};
+  const quote={...quoteFixture,model_id:cap.model_id,cancel_terms:cap.cancel_terms,partial_terms:cap.partial_terms,cache_profile_id:cap.cache_profile_id,cache_profile_digest:cap.cache_profile_digest,deployment_cell_id:cap.deployment_cell_id} as Quote;
+  expect(sameDisplayedTerms(quote,cap,quote.price_version)).toBe(true);
+  for(const key of ['cache_profile_id','cache_profile_digest','deployment_cell_id'])expect(sameDisplayedTerms({...quote,[key]:'changed'},cap,quote.price_version)).toBe(false);
+ });
  it('recovers an interrupted dispatched request with its original key',()=>{
   const attempt={quote:quoteFixture,key:'same-submission-key',phase:'submitting'};
   expect(restoreCreation(JSON.stringify(attempt),'workspace_alpha')).toMatchObject({key:'same-submission-key',phase:'uncertain',quote:{id:quoteFixture.id}});
