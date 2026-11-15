@@ -1,5 +1,5 @@
 """Independent no-model/no-Docker regressions for image device custody."""
-import json,subprocess,threading
+import copy,json,subprocess,threading
 from pathlib import Path
 from types import SimpleNamespace
 import httpx,pytest
@@ -113,3 +113,24 @@ def test_failed_startup_never_restarts_legacy_rollback_after_device_poison(launc
     monkeypatch.setattr(runtime,'wait_ready',failed)
     with pytest.raises(RuntimeError,match='startup|FENCED|fenc'):runtime.launch(replace=True)
     assert not any(cmd[:2]==['docker','start'] for cmd in launch_world.commands),'Automatic rollback bypassed the persistent device fence'
+
+def test_stop_success_rename_failure_restores_exact_original_running_cell(launch_world,monkeypatch):
+    world=launch_world;world.old['Image']=world.old_image;world.old['Name']='/'+runtime.NAME
+    run=runtime.subprocess.run
+    monkeypatch.setattr(runtime,'inspect',lambda _:copy.deepcopy(world.old))
+    def fail_rename(args,**kwargs):
+        if args[:2]==['docker','stop']:
+            world.commands.append(args);world.old['State']['Running']=False
+            return subprocess.CompletedProcess(args,0,'','')
+        if args[:2]==['docker','rename']:
+            world.commands.append(args)
+            raise subprocess.CalledProcessError(1,args)
+        if args[:2]==['docker','start']:
+            world.commands.append(args);assert args[2]==world.old['Id'];world.old['State']['Running']=True
+            return subprocess.CompletedProcess(args,0,'','')
+        return run(args,**kwargs)
+    monkeypatch.setattr(runtime.subprocess,'run',fail_rename)
+    with pytest.raises(subprocess.CalledProcessError):runtime.launch(replace=True)
+    assert world.old['State']['Running']
+    assert ['docker','start',world.old['Id']] in world.commands
+    assert not any(args[:2]==['docker','run'] for args in world.commands)

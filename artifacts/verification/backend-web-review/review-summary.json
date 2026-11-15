@@ -4,13 +4,13 @@
     "services/api/admin.py": "f195bed0fdeeb4b6893d41145ddfb3c7a080f78768d695cb679876ba0b8fdad9",
     "services/api/capacity.py": "5e82ea4e37985b41aefdffc25b4ba78e0e96974c56b37986058babdb8afde428",
     "services/api/jobs.py": "8564e9245e7c25b6e7b1f6b8eecc35a2487a11332220ae19cca5b681aaab01e2",
-    "services/api/worker.py": "64507e0220dc1877c46e0ae0a06b5bb630d1362e6038e37992c94f77704e2d9e",
-    "infra/gpu/image_runtime.py": "f5b87907a8b0ef411e11330129ac99f83cfb92158c357fb124706ed673c579fb",
+    "services/api/worker.py": "e054c31749b5cb2a88c8f1bfdd7230a8d8ffa95f66726f526fd503e21be405bc",
+    "infra/gpu/image_runtime.py": "ca5509a008bb80ace644540012707cbf4ca65bcb2088edea327631a081848678",
     "services/workers/image/device.py": "5213aa309bdc2ef39831a75891eef2f2fad2369f0880095aa8d285e12e56bc3a",
     "services/workers/image/adapter.py": "361a6c8b4e02525d7ab920ef2b7ea29496cb092f2817398ab8408f97314fc1b5",
     "services/workers/gpu_device.py": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60"
   },
-  "tests_passed": 20,
+  "tests_passed": 21,
   "tests_skipped": 0,
   "pending": "Legacy resident deployments still require scheduled bootstrap rollout; source cross-participant fencing now passes through the authored production bootstrap.",
   "verified_fixes": [
@@ -21,7 +21,8 @@
     "Replacement attests container and proxy ownership; retires old managed proxy",
     "Existing noninternal network refused; stale source files removed",
     "Queued CPU warm actions revalidate assigned port before side effects",
-    "Failed poisoned startup never restarts unguarded legacy rollback"
+    "Failed poisoned startup never restarts unguarded legacy rollback",
+    "Successful stop followed by failed rename restores exact originally running image cell without loading a replacement"
   ],
   "other_verified_boundaries": [
     "Staff role/step-up required despite spoofed service/BFF headers",
