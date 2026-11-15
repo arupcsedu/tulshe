@@ -17,14 +17,21 @@ def cancelled(ident):
 
 def claim():
     with transaction() as conn:
-        item=conn.execute("SELECT o.job_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND o.workflow_id IS NULL AND (o.lease_until IS NULL OR o.lease_until<now()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.attempts,o.created_at FOR UPDATE OF o SKIP LOCKED LIMIT 1").fetchone()
-        if not item:return None
-        conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds',attempts=attempts+1 WHERE job_id=%s",(item["job_id"],))
-        job=conn.execute("SELECT * FROM jobs WHERE id=%s FOR UPDATE",(item["job_id"],)).fetchone()
-        if job["state"]=="queued":
-            conn.execute("UPDATE jobs SET state='processing' WHERE id=%s",(job["id"],))
-            jobs.emit(conn,job["id"],"state",{"state":"processing","step":"Starting local fixture worker"})
-        return job
+        candidates=conn.execute("SELECT o.job_id,j.workspace_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND o.workflow_id IS NULL AND (o.lease_until IS NULL OR o.lease_until<now()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.attempts,o.created_at LIMIT 20").fetchall()
+        for item in candidates:
+            # Match admission/cancel/settlement order. Locking outbox before job
+            # can deadlock a queued cancellation which already owns the job.
+            workspace=conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE SKIP LOCKED",(item["workspace_id"],)).fetchone()
+            if not workspace:continue
+            job=conn.execute("SELECT * FROM jobs WHERE id=%s FOR UPDATE",(item["job_id"],)).fetchone()
+            outbox=conn.execute("SELECT * FROM outbox WHERE job_id=%s FOR UPDATE",(item["job_id"],)).fetchone()
+            if job["state"] in config.TERMINAL or outbox["done"] or outbox["workflow_id"] is not None or (outbox["lease_until"] is not None and outbox["lease_until"]>now()):continue
+            conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds',attempts=attempts+1 WHERE job_id=%s",(item["job_id"],))
+            if job["state"]=="queued":
+                conn.execute("UPDATE jobs SET state='processing' WHERE id=%s",(job["id"],))
+                jobs.emit(conn,job["id"],"state",{"state":"processing","step":"Starting local fixture worker"})
+            return job
+        return None
 
 def _token(ident,piece):
     with transaction() as conn:
