@@ -9,7 +9,7 @@ import httpx
 from services.workers.test_text_adapter import config
 from services.workers.vllm import VLLMAdapter
 from services.workers.sglang import SGLangAdapter
-from . import text_load as load
+from infra.gpu import text_load as load
 
 def matrix(count=1,*,cancel=None):
  return {'version':1,'public_synthetic':True,'rows':[{'id':'public_'+str(index),'fixture':'arithmetic-v1','input_tokens':16,'output_tokens':16,'repetitions':1,'observation':'resident_state_unknown',**({'cancel_after_seconds':cancel} if cancel is not None else {})} for index in range(count)]}
