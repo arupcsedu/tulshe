@@ -371,6 +371,7 @@
       "runtime_image_digest": null,
       "runtime_version": "diffusers==0.37.0",
       "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
       "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted."
     },
     {
@@ -457,6 +458,7 @@
       "runtime_image_digest": null,
       "runtime_version": "diffusers==0.37.0",
       "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
       "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted."
     }
   ],

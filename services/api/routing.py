@@ -93,12 +93,15 @@ def resolve(catalog, body):
         option = _auto_option(catalog, group, task, difficulty)
         if not option["available"]:
             matched = [cap for cap in catalog if cap.get("id") in ROUTES[task][difficulty]]
-            fail(403 if matched else 503, "entitlement_required" if matched else "route_unavailable", option["reason"])
+            unavailable = "route_unavailable" if not matched or any(cap.get("unavailable_code")=="route_unavailable" for cap in matched) else "entitlement_required"
+            fail(503 if unavailable=="route_unavailable" else 403, unavailable, option["reason"])
         cap = next(cap for cap in catalog if cap["id"] == option["capability_id"])
     else:
         cap = next((cap for cap in catalog if cap["id"] == capability_id), None)
         if cap is None: fail(422, "unsupported_capability", "Choose an available model capability.")
-        if not _eligible(cap): fail(403, "entitlement_required", cap.get("unavailable_reason") or "The selected model is not currently available.")
+        if not _eligible(cap):
+            unavailable=cap.get("unavailable_code") or "entitlement_required"
+            fail(503 if unavailable=="route_unavailable" else 403, unavailable, cap.get("unavailable_reason") or "The selected model is not currently available.")
         actual_task = MODE_TASKS.get(cap.get("mode"))
         if actual_task is None: fail(422, "unsupported_task", "The selected model has no compatible composer task.")
         actual_group = TASK_GROUPS[actual_task]

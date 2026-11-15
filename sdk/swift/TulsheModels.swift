@@ -347,7 +347,53 @@ public struct Credits: Codable, Sendable {
     public let `transactions`: [CreditTransaction]
     public let `entitlements`: [String: JSONValue]?
 }
+public struct PendingUpload: Codable, Sendable {
+    public let `asset`: Asset
+    public let `upload_id`: String
+    public let `part_size_bytes`: Int64
+    public let `total_parts`: Int64
+    public let `expires_at`: String
+}
+public struct PendingUploadList: Codable, Sendable {
+    public let `items`: [PendingUpload]
+    public let `next_cursor`: String?
+}
+public struct MultipartUpload: Codable, Sendable {
+    public let `upload_id`: String
+    public let `part_size_bytes`: Int64
+    public let `total_parts`: Int64
+}
+public struct UploadPart: Codable, Sendable {
+    public let `part_number`: Int64
+    public let `size_bytes`: Int64
+    public let `sha256`: String?
+    public let `etag`: String
+}
+public struct UploadParts: Codable, Sendable {
+    public let `asset_id`: String
+    public let `upload_id`: String
+    public let `part_size_bytes`: Int64
+    public let `total_parts`: Int64
+    public let `state`: String
+    public let `expires_at`: String
+    public let `parts`: [UploadPart]
+}
+public struct PartURL: Codable, Sendable {
+    public let `part_number`: Int64
+    public let `url`: String
+    public let `expires_at`: String
+    public let `method`: String
+    public let `headers`: [String: JSONValue]
+}
+public struct CompleteUploadRequest: Codable, Sendable {
+    public let `sha256`: String?
+    public let `parts`: [[String: JSONValue]]?
+}
+public struct AbortUpload: Codable, Sendable {
+    public let `aborted`: Bool
+}
 public struct UploadRequest: Codable, Sendable {
+    public let `multipart`: Bool?
     public let `project_id`: String
     public let `filename`: String
     public let `mime_type`: String
@@ -374,6 +420,7 @@ public struct UploadReservation: Codable, Sendable {
     public let `expires_at`: String
     public let `method`: String
     public let `headers`: [String: JSONValue]?
+    public let `multipart`: MultipartUpload?
 }
 public struct AssetDownload: Codable, Sendable {
     public let `asset_id`: String

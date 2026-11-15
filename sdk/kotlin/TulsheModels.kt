@@ -359,7 +359,61 @@ data class Credits(
     val `entitlements`: Map<String, JsonElement>? = null,
 )
 @Serializable
+data class PendingUpload(
+    val `asset`: Asset,
+    val `upload_id`: String,
+    val `part_size_bytes`: Long,
+    val `total_parts`: Long,
+    val `expires_at`: String,
+)
+@Serializable
+data class PendingUploadList(
+    val `items`: List<PendingUpload>,
+    val `next_cursor`: String?,
+)
+@Serializable
+data class MultipartUpload(
+    val `upload_id`: String,
+    val `part_size_bytes`: Long,
+    val `total_parts`: Long,
+)
+@Serializable
+data class UploadPart(
+    val `part_number`: Long,
+    val `size_bytes`: Long,
+    val `sha256`: String? = null,
+    val `etag`: String,
+)
+@Serializable
+data class UploadParts(
+    val `asset_id`: String,
+    val `upload_id`: String,
+    val `part_size_bytes`: Long,
+    val `total_parts`: Long,
+    val `state`: String,
+    val `expires_at`: String,
+    val `parts`: List<UploadPart>,
+)
+@Serializable
+data class PartURL(
+    val `part_number`: Long,
+    val `url`: String,
+    val `expires_at`: String,
+    val `method`: String,
+    val `headers`: Map<String, JsonElement>,
+)
+@Serializable
+data class CompleteUploadRequest(
+    val `sha256`: String? = null,
+    val `parts`: List<Map<String, JsonElement>>? = null,
+)
+@Serializable
+data class AbortUpload(
+    val `aborted`: Boolean,
+)
+@Serializable
 data class UploadRequest(
+    val `multipart`: Boolean? = null,
     val `project_id`: String,
     val `filename`: String,
     val `mime_type`: String,
@@ -388,6 +442,7 @@ data class UploadReservation(
     val `expires_at`: String,
     val `method`: String,
     val `headers`: Map<String, JsonElement>? = null,
+    val `multipart`: MultipartUpload? = null,
 )
 @Serializable
 data class AssetDownload(

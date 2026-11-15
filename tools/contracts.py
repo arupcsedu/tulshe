@@ -63,9 +63,17 @@ schemas = {
  "CreditLot": obj({"id": S, "source": enum(["allowance", "paid"]), "available_credits": I, "held_credits": I, "expires_at": nullable(DT), "channel": S, "currency": S, "price_version": S}, ["id", "source", "available_credits", "held_credits", "expires_at"]),
  "CreditTransaction": obj({"id": S, "kind": S, "credits": {"type": "integer"}, "job_id": nullable(S), "created_at": DT, "reference": S}, ["id", "kind", "credits", "created_at"]),
  "Credits": obj({"workspace_id": S, "plan": enum(["free", "creator", "pro", "team", "enterprise"]), "price_version": S, "available_credits": I, "held_credits": I, "allowance_credits": I, "paid_credits": I, "lots": arr(ref("CreditLot")), "transactions": arr(ref("CreditTransaction")), "entitlements": ANY}, ["workspace_id", "plan", "price_version", "available_credits", "held_credits", "allowance_credits", "paid_credits", "lots", "transactions"]),
- "UploadRequest": obj({"project_id": S, "filename": S, "mime_type": enum(["audio/wav", "audio/mpeg", "video/mp4", "image/png", "image/jpeg", "text/plain"]), "size_bytes": {"type": "integer", "minimum": 1, "maximum": 20971520}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}, ["project_id", "filename", "mime_type", "size_bytes", "sha256"]),
+ "PendingUpload": obj({"asset":ref("Asset"),"upload_id":S,"part_size_bytes":I,"total_parts":I,"expires_at":DT},["asset","upload_id","part_size_bytes","total_parts","expires_at"]),
+ "PendingUploadList": listof("PendingUpload"),
+ "MultipartUpload": obj({"upload_id":S,"part_size_bytes":I,"total_parts":I},["upload_id","part_size_bytes","total_parts"]),
+ "UploadPart": obj({"part_number":{"type":"integer","minimum":1},"size_bytes":I,"sha256":S,"etag":S},["part_number","size_bytes","etag"]),
+ "UploadParts": obj({"asset_id":S,"upload_id":S,"part_size_bytes":I,"total_parts":I,"state":S,"expires_at":DT,"parts":arr(ref("UploadPart"))},["asset_id","upload_id","part_size_bytes","total_parts","state","expires_at","parts"]),
+ "PartURL": obj({"part_number":{"type":"integer","minimum":1},"url":S,"expires_at":DT,"method":enum(["PUT"]),"headers":ANY},["part_number","url","expires_at","method","headers"]),
+ "CompleteUploadRequest": obj({"sha256":S,"parts":arr(obj({"part_number":{"type":"integer","minimum":1},"etag":S},["part_number","etag"]))}),
+ "AbortUpload": obj({"aborted":B},["aborted"]),
+ "UploadRequest": obj({"multipart":B,"project_id": S, "filename": S, "mime_type": enum(["audio/wav", "audio/mpeg", "video/mp4", "image/png", "image/jpeg", "text/plain"]), "size_bytes": {"type": "integer", "minimum": 1, "maximum": 20971520}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}, ["project_id", "filename", "mime_type", "size_bytes", "sha256"]),
  "Asset": obj({"id": S, "workspace_id": S, "project_id": S, "filename": S, "mime_type": S, "size_bytes": I, "sha256": S, "state": enum(["uploading", "scanning", "ready", "rejected", "deleted", "expired"]), "created_at": DT, "expires_at": nullable(DT), "rejection_reason": nullable(S), "manifest": nullable(ref("ArtifactManifest"))}, ["id", "workspace_id", "project_id", "filename", "mime_type", "size_bytes", "sha256", "state"]),
- "UploadReservation": obj({"asset": ref("Asset"), "upload_url": S, "expires_at": DT, "method": enum(["PUT"]), "headers": ANY}, ["asset", "upload_url", "expires_at", "method"]),
+ "UploadReservation": obj({"asset": ref("Asset"), "upload_url": S, "expires_at": DT, "method": enum(["PUT"]), "headers": ANY,"multipart":ref("MultipartUpload")}, ["asset", "upload_url", "expires_at", "method"]),
  "AssetDownload": obj({"asset_id": S, "url": S, "expires_at": DT}, ["asset_id", "url", "expires_at"]),
  "PurchaseVerifyRequest": obj({"channel": enum(["fixture", "stripe", "apple", "google"]), "transaction_id": S, "product_id": S, "receipt": S}, ["channel", "transaction_id", "product_id", "receipt"]),
  "Purchase": obj({"id": S, "channel": S, "transaction_id": S, "product_id": S, "status": enum(["pending", "verified", "refunded", "revoked", "failed"]), "credits_granted": I, "workspace_id": S}, ["id", "channel", "transaction_id", "product_id", "status", "credits_granted", "workspace_id"]),
@@ -104,8 +112,13 @@ operation("/v1/projects/{project_id}", "get", "getProject", "Project")
 operation("/v1/projects/{project_id}", "patch", "updateProject", "Project", "ProjectCreate")
 operation("/v1/projects/{project_id}", "delete", "deleteProject", status=204)
 operation("/v1/assets/uploads", "post", "reserveUpload", "UploadReservation", "UploadRequest", status=201)
+operation("/v1/assets/uploads", "get", "listPendingUploads", "PendingUploadList", params=pageparams)
 operation("/v1/assets/{asset_id}", "get", "getAsset", "Asset")
-operation("/v1/assets/{asset_id}/complete", "post", "completeUpload", "Asset")
+operation("/v1/assets/{asset_id}/complete", "post", "completeUpload", "Asset", "CompleteUploadRequest")
+paths["/v1/assets/{asset_id}/complete"]["post"]["requestBody"]["required"]=False
+operation("/v1/assets/{asset_id}/parts", "get", "listUploadParts", "UploadParts")
+operation("/v1/assets/{asset_id}/parts/{part_number}/url", "post", "createPartUploadURL", "PartURL")
+operation("/v1/assets/{asset_id}/abort", "post", "abortUpload", "AbortUpload")
 operation("/v1/assets/{asset_id}/download", "get", "getAssetDownload", "AssetDownload")
 operation("/v1/assets/{asset_id}", "delete", "deleteAsset", status=204)
 operation("/v1/quotes", "post", "createQuote", "Quote", "QuoteRequest", status=201, description="Read-only quote; never reserves credits. Auto resolves eligible first-party task/difficulty routes, while an explicit ID remains exact. Freeze input, route, release, terms and price. Clients may quote internally behind one Create action; changed visible terms require another deliberate Create action, never silent submission. Reuse an accepted quote and submission key after an ambiguous response.")

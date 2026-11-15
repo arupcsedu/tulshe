@@ -323,7 +323,53 @@ export interface Credits {
   transactions: Array<CreditTransaction>;
   entitlements?: Record<string, unknown>;
 }
+export interface PendingUpload {
+  asset: Asset;
+  upload_id: string;
+  part_size_bytes: number;
+  total_parts: number;
+  expires_at: string;
+}
+export interface PendingUploadList {
+  items: Array<PendingUpload>;
+  next_cursor: string | null;
+}
+export interface MultipartUpload {
+  upload_id: string;
+  part_size_bytes: number;
+  total_parts: number;
+}
+export interface UploadPart {
+  part_number: number;
+  size_bytes: number;
+  sha256?: string;
+  etag: string;
+}
+export interface UploadParts {
+  asset_id: string;
+  upload_id: string;
+  part_size_bytes: number;
+  total_parts: number;
+  state: string;
+  expires_at: string;
+  parts: Array<UploadPart>;
+}
+export interface PartURL {
+  part_number: number;
+  url: string;
+  expires_at: string;
+  method: "PUT";
+  headers: Record<string, unknown>;
+}
+export interface CompleteUploadRequest {
+  sha256?: string;
+  parts?: Array<Record<string, unknown>>;
+}
+export interface AbortUpload {
+  aborted: boolean;
+}
 export interface UploadRequest {
+  multipart?: boolean;
   project_id: string;
   filename: string;
   mime_type: "audio/wav" | "audio/mpeg" | "video/mp4" | "image/png" | "image/jpeg" | "text/plain";
@@ -350,6 +396,7 @@ export interface UploadReservation {
   expires_at: string;
   method: "PUT";
   headers?: Record<string, unknown>;
+  multipart?: MultipartUpload;
 }
 export interface AssetDownload {
   asset_id: string;

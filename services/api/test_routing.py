@@ -13,8 +13,8 @@ class RoutingTests(unittest.TestCase):
     def test_catalog_publishes_server_owned_preview_and_identical_terms(self):
         for plan in ("free","creator","pro","team","enterprise"):
             payload=catalog.capabilities(plan)
-            self.assertEqual(payload["price_version"],"price_2026_11_v1")
-            self.assertEqual(len(payload["routing"]["auto_routes"]),18)
+            self.assertEqual(payload["price_version"],"price_2026_11_v2")
+            self.assertEqual(len(payload["routing"]["auto_routes"]),21)
             self.assertEqual([level["id"] for level in payload["routing"]["difficulty_levels"]],["simple","standard","advanced"])
             for cap in payload["capabilities"]:
                 self.assertEqual(cap["cancel_terms"],routing.CANCEL_TERMS)
@@ -65,6 +65,7 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(error.exception.status_code,422)
     def test_preview_and_quote_resolution_share_policy_and_do_not_mutate_inputs(self):
         for row in catalog.capabilities("creator")["routing"]["auto_routes"]:
+            if not row["available"]:continue
             body=self.request(row["mode_group"],row["difficulty"],task_type=row["task_type"])
             original=deepcopy(body)
             cap,meta=routing.resolve(self.caps(),body)
