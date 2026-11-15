@@ -1,7 +1,8 @@
-"""Durable reviewed-vendor boundary with real protocols and mocked transport only.
+"""Durable reviewed-vendor boundary with disabled-by-default real protocols.
 
-No paid-canary authorization exists. Non-mock HTTP transport is rejected even if
-credentials or policy flags are configured. Wallet truth stays in the API.
+Execution is disabled by default. Real HTTPS requires separate unexpired operator
+qualification/authorization evidence, account policy and durable aggregate caps.
+No such execution profile is enabled locally. Wallet truth stays in the API.
 """
 from __future__ import annotations
 import hashlib,hmac,json,os,re,sqlite3,time
@@ -33,6 +34,17 @@ class ProviderPolicy:
  rates_approved:bool=False
  credential:Callable[[],str]=field(default=lambda:'',repr=False,compare=False)
 
+@dataclass(frozen=True)
+class ExecutionProfile:
+ # Operator-owned external qualification evidence, never accepted in a tool call.
+ enabled:bool=False
+ authorization_id:str=''
+ qualification_sha256:str=''
+ expires_at:float=0
+ max_calls:int=0
+ max_spend_minor:int=0
+ provider_ids:frozenset[str]=field(default_factory=frozenset)
+
 def timestamp(value):
  try:
   parsed=datetime.fromisoformat(value.replace('Z','+00:00'))
@@ -41,9 +53,10 @@ def timestamp(value):
  except (ValueError,TypeError,AttributeError):raise ProviderError('INVALID_ENVELOPE','A UTC timestamp is required')
 
 class LiveProviderGateway:
- def __init__(self,database_path,*,policies=None,transport=None,clock=time.time,invoice_secret=None):
+ def __init__(self,database_path,*,policies=None,transport=None,clock=time.time,invoice_secret=None,execution_profile=None):
   self.path=Path(database_path);self.path.parent.mkdir(parents=True,exist_ok=True);self.clock=clock;self.transport=transport;self.invoice_secret=invoice_secret
   descriptor=os.open(self.path,os.O_CREAT|os.O_RDWR,0o600);os.close(descriptor);self.path.chmod(0o600)
+  self.execution_profile=execution_profile or ExecutionProfile()
   self.policies=policies or {p:ProviderPolicy(p) for p in ['runway','vertex-lyria']};self.adapters={'runway':RunwayVideo(),'vertex-lyria':VertexLyria()}
   with self._db() as db:
    db.executescript('''CREATE TABLE IF NOT EXISTS live_attempts(request_id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,body_hash TEXT NOT NULL,scope_json TEXT NOT NULL,state TEXT NOT NULL,remote_id TEXT,cancel_requested INTEGER NOT NULL DEFAULT0,provider_usage_json TEXT,delivered_duration_ms INTEGER,outputs_json TEXT NOT NULL DEFAULT'[]',amount_minor INTEGER,invoice_state TEXT NOT NULL DEFAULT'unknown',poll_at REAL NOT NULL DEFAULT0,error_code TEXT,payload_purged INTEGER NOT NULL DEFAULT0,updated_at REAL NOT NULL);
@@ -58,14 +71,14 @@ class LiveProviderGateway:
   except BaseException:db.rollback();raise
   finally:db.close()
  def capabilities(self):
-  return {'schema_version':'1.0.0','live_enabled':False,'environment_profile':'provider-boundary-test' if isinstance(self.transport,httpx.MockTransport) else 'provider-disabled','models':[{'provider_id':'runway','model_id':'gen4.5','mode':'video','inputs':['text'],'max_duration_ms':5000,'supports_audio':False,'available':False,'reason':'Paid canary, terms, account/region, rate and output-host approval remain required.'},{'provider_id':'vertex-lyria','model_id':'lyria-002','mode':'music','inputs':['text'],'max_duration_ms':32800,'sample_rate':48000,'available':False,'reason':'Paid canary, terms, verified region/project, rates and fixed-duration discrepancy resolution remain required.'}]}
+  return {'schema_version':'1.0.0','live_enabled':self._execution_enabled(),'environment_profile':'provider-boundary-test' if isinstance(self.transport,httpx.MockTransport) else 'provider-staging' if self._execution_enabled() else 'provider-disabled','models':[{'provider_id':'runway','model_id':'gen4.5','mode':'video','inputs':['text'],'max_duration_ms':5000,'supports_audio':False,'available':False,'reason':'Paid canary, terms, account/region, rate and output-host approval remain required.'},{'provider_id':'vertex-lyria','model_id':'lyria-002','mode':'music','inputs':['text'],'max_duration_ms':32800,'sample_rate':48000,'available':False,'reason':'Paid canary, terms, verified region/project, rates and fixed-duration discrepancy resolution remain required.'}]}
  def _row(self,db,ident,workspace):
   row=db.execute('SELECT * FROM live_attempts WHERE request_id=? AND workspace_id=?',(ident,workspace)).fetchone()
   if row is None:raise ProviderError('NOT_FOUND','Scoped provider operation is unavailable')
   return row
  def _snapshot(self,row):
   scope=json.loads(row['scope_json']);usage=json.loads(row['provider_usage_json']) if row['provider_usage_json'] else None
-  return {'request_id':row['request_id'],'workspace_id':row['workspace_id'],'provider_id':scope['provider_id'],'model_id':scope['model_id'],'state':row['state'],'remote_id':row['remote_id'],'reconciling':row['state']=='external_unknown','cancel_requested':bool(row['cancel_requested']),'provider_usage':usage,'delivered_duration_ms':row['delivered_duration_ms'],'outputs':json.loads(row['outputs_json']),'amount_minor':row['amount_minor'],'currency':scope['currency'],'fiat_reconciling':row['amount_minor'] is None,'invoice_state':row['invoice_state'],'max_spend_minor':scope['max_spend_minor'],'error':{'code':row['error_code']} if row['error_code'] else None,'payload_purged':bool(row['payload_purged']),'environment_profile':'provider-boundary-test','synthetic':True,'live_vendor_qualified':False}
+  return {'request_id':row['request_id'],'workspace_id':row['workspace_id'],'provider_id':scope['provider_id'],'model_id':scope['model_id'],'state':row['state'],'remote_id':row['remote_id'],'reconciling':row['state']=='external_unknown','cancel_requested':bool(row['cancel_requested']),'provider_usage':usage,'delivered_duration_ms':row['delivered_duration_ms'],'outputs':json.loads(row['outputs_json']),'amount_minor':row['amount_minor'],'currency':scope['currency'],'fiat_reconciling':row['amount_minor'] is None,'invoice_state':row['invoice_state'],'max_spend_minor':scope['max_spend_minor'],'error':{'code':row['error_code']} if row['error_code'] else None,'payload_purged':bool(row['payload_purged']),'environment_profile':scope.get('execution_environment','provider-boundary-test'),'synthetic':scope.get('execution_environment','provider-boundary-test')=='provider-boundary-test','live_vendor_qualified':False}
  def status(self,request_id,workspace_id):
   with self._db() as db:return self._snapshot(self._row(db,request_id,workspace_id))
  def _identity(self,envelope):
@@ -94,13 +107,20 @@ class LiveProviderGateway:
   if isinstance(consent,dict) and set(consent)!={'accepted','provider','region','policy_version','retention_policy'}:raise ProviderError('CONSENT_REQUIRED','Only exact provider consent facts are accepted')
   if not isinstance(consent,dict) or consent.get('accepted') is not True or any(consent.get(k)!=v for k,v in [('provider',provider),('region',policy.region),('policy_version',policy.terms_version),('retention_policy',policy.retention_policy)]) or not policy.terms_version or not policy.retention_policy:raise ProviderError('CONSENT_REQUIRED','Exact current provider/destination/retention consent is required')
   path,payload=adapter.prepare(e,policy)
-  # Transport injection is an engineering test boundary, not paid authorization.
-  if not isinstance(self.transport,httpx.MockTransport):raise ProviderError('PAID_CANARY_DISABLED','No live vendor calls are authorized, regardless of configured credentials')
+  self._authorize_transport(provider)
+  if not isinstance(self.transport,httpx.MockTransport) and timestamp(e['deadline'])>self.execution_profile.expires_at:raise ProviderError('DEADLINE_EXCEEDED','Accepted deadline exceeds the operator execution authorization')
   credential=policy.credential()
   if not isinstance(credential,str) or len(credential)<16 or len(credential)>8192:raise ProviderError('CREDENTIALS_MISSING','A distinct scoped provider credential is required')
   return adapter,policy,path,payload
+ def _execution_enabled(self):
+  p=self.execution_profile
+  return p.enabled is True and bool(re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}',p.authorization_id)) and bool(re.fullmatch(r'[0-9a-f]{64}',p.qualification_sha256)) and p.expires_at>self.clock() and type(p.max_calls) is int and 0<p.max_calls<=1000 and type(p.max_spend_minor) is int and p.max_spend_minor>0 and bool(p.provider_ids)
+ def _authorize_transport(self,provider):
+  if isinstance(self.transport,httpx.MockTransport):return
+  if not self._execution_enabled() or provider not in self.execution_profile.provider_ids:raise ProviderError('PAID_CANARY_DISABLED','An unexpired scoped operator execution approval and qualification record are required')
+  if self.transport is not None and not isinstance(self.transport,httpx.HTTPTransport):raise ProviderError('TRANSPORT_POLICY','Only the fixed HTTPS client transport is permitted')
  def _send(self,adapter,policy,method,path,payload=None):
-  if not isinstance(self.transport,httpx.MockTransport):raise ProviderError('PAID_CANARY_DISABLED','No live vendor transport is authorized')
+  self._authorize_transport(policy.provider_id)
   origin=adapter.origin_for(policy) if isinstance(adapter,VertexLyria) else adapter.origin
   headers=adapter.headers(policy.credential());headers['Content-Type']='application/json'
   with httpx.Client(base_url=origin,headers=headers,transport=self.transport,timeout=30,trust_env=False,follow_redirects=False) as client:
@@ -125,13 +145,16 @@ class LiveProviderGateway:
   adapter,policy,path,payload=self._validate(envelope)
   # Persist only operational scope and caps. Prompt/lyrics/credentials do not
   # belong in the provider journal or diagnostic logs.
-  scope={key:value for key,value in envelope.items() if key not in {'input','parameters','consent','asset_refs'}};scope['account_id']=policy.account_id
+  scope={key:value for key,value in envelope.items() if key not in {'input','parameters','consent','asset_refs'}};scope['account_id']=policy.account_id;scope['execution_environment']='provider-boundary-test' if isinstance(self.transport,httpx.MockTransport) else 'provider-staging';scope['execution_authorization_id']=self.execution_profile.authorization_id;scope['reviewed_cost_ceiling_minor']=policy.cost_ceiling_minor
   with self._db() as db:
    old=db.execute('SELECT * FROM live_attempts WHERE request_id=?',(ident,)).fetchone()
    if old:
     if old['workspace_id']!=workspace or old['body_hash']!=digest:raise ProviderError('IDEMPOTENCY_CONFLICT','Recorded provider input cannot change')
     return self._snapshot(old)
    if db.execute('SELECT1 FROM live_circuits WHERE provider_id=?'.replace('SELECT1','SELECT 1'),(envelope['provider_id'],)).fetchone():raise ProviderError('CIRCUIT_OPEN','Provider is suspended after a billing variance')
+   if not isinstance(self.transport,httpx.MockTransport):
+    used=db.execute("SELECT COUNT(*),COALESCE(SUM(json_extract(scope_json,'$.reviewed_cost_ceiling_minor')),0) FROM live_attempts WHERE json_extract(scope_json,'$.execution_authorization_id')=?",(self.execution_profile.authorization_id,)).fetchone()
+    if used[0]>=self.execution_profile.max_calls or used[1]+policy.cost_ceiling_minor>self.execution_profile.max_spend_minor:raise ProviderError('EXECUTION_BUDGET','The operator call/spend authorization is exhausted')
    db.execute("INSERT INTO live_attempts(request_id,workspace_id,body_hash,scope_json,state,updated_at)VALUES(?,?,?,?,'submitting',?)",(ident,workspace,digest,canonical(scope),self.clock()))
   try:
    with self._db() as db:
@@ -233,4 +256,4 @@ class LiveProviderGateway:
    elif row['amount_minor'] is None:db.execute("UPDATE live_attempts SET invoice_state='unallocated' WHERE request_id=?",(row['request_id'],))
    return self._snapshot(self._row(db,row['request_id'],row['workspace_id']))
  def audit(self):
-  with self._db() as db:return {'attempts':db.execute('SELECT COUNT(*) FROM live_attempts').fetchone()[0],'invoice_lines':db.execute('SELECT COUNT(*) FROM supplier_invoices').fetchone()[0],'live_network_authorized':False}
+  with self._db() as db:return {'attempts':db.execute('SELECT COUNT(*) FROM live_attempts').fetchone()[0],'invoice_lines':db.execute('SELECT COUNT(*) FROM supplier_invoices').fetchone()[0],'live_network_authorized':self._execution_enabled()}
