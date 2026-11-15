@@ -5,7 +5,7 @@
   "scope": "owner verification; independent QA is separate",
   "status": "PORTABLE_PASS_APPLE_SDK_BLOCKED",
   "image": "swift@sha256:9096456b6dd5f3dcb1f64152601de3d96f40e48ac98354fefa9ffa9abf2dd6bf",
-  "command": "swiftc -frontend -parse apps/ios/Sources/Tulshe/*.swift apps/ios/Tests/*.swift apps/ios/UITests/*.swift; swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/PushRules.swift apps/ios/Checks/PushSmoke.swift -o /tmp/push-check && /tmp/push-check; swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/CreateRules.swift apps/ios/Sources/Tulshe/EditorRules.swift apps/ios/Sources/Tulshe/AccountModels.swift apps/ios/Checks/AutoRoutingSmoke.swift -o /tmp/create-check && /tmp/create-check contracts/fixtures",
+  "command": "swiftc -frontend -parse apps/ios/Sources/Tulshe/*.swift apps/ios/Tests/*.swift apps/ios/UITests/*.swift && swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/PushRules.swift apps/ios/Checks/PushSmoke.swift -o /tmp/push-check && /tmp/push-check && swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/CreateRules.swift apps/ios/Sources/Tulshe/EditorRules.swift apps/ios/Sources/Tulshe/AccountModels.swift apps/ios/Checks/AutoRoutingSmoke.swift -o /tmp/create-check && /tmp/create-check contracts/fixtures",
   "exit_code": 0,
   "syntax_parse": "PASS",
   "portable_foundation_checks": 31,
@@ -37,5 +37,18 @@
     "Linux parsing cannot resolve or typecheck SwiftUI/UIKit/StoreKit/UserNotifications framework behavior.",
     "No Mac/Xcode, Apple simulator, signing credentials or physical Apple device is available.",
     "Source implements registered StoreKit ID mapping/unfinished recovery and APNs callbacks; no device/vendor/store acceptance is inferred."
+  ],
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "-v",
+    "/raid/arup/tulshe:/project",
+    "-w",
+    "/project",
+    "swift@sha256:9096456b6dd5f3dcb1f64152601de3d96f40e48ac98354fefa9ffa9abf2dd6bf",
+    "sh",
+    "-c",
+    "swiftc -frontend -parse apps/ios/Sources/Tulshe/*.swift apps/ios/Tests/*.swift apps/ios/UITests/*.swift && swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/PushRules.swift apps/ios/Checks/PushSmoke.swift -o /tmp/push-check && /tmp/push-check && swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/CreateRules.swift apps/ios/Sources/Tulshe/EditorRules.swift apps/ios/Sources/Tulshe/AccountModels.swift apps/ios/Checks/AutoRoutingSmoke.swift -o /tmp/create-check && /tmp/create-check contracts/fixtures"
   ]
 }

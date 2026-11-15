@@ -4,7 +4,7 @@
   "captured_at": "2026-11-15T07:43:18.165446+00:00",
   "scope": "owner verification; independent QA is separate",
   "status": "PASS",
-  "command": "ANDROID_SERIAL=emulator-5564 ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug connectedDebugAndroidTest",
+  "command": "apps/android/gradlew --no-daemon -p apps/android assembleDebug testDebugUnitTest lintDebug connectedDebugAndroidTest",
   "exit_code": 0,
   "jvm": {
     "passed": 30,
@@ -97,5 +97,11 @@
     "FCM build flag and server transport flags remain disabled.",
     "Play completion uses mocked verification/acknowledgement/consumption callbacks; no store API call was executed.",
     "TalkBack, font scaling, mid-generation interruption, killed upload/media and full device matrix remain unqualified."
-  ]
+  ],
+  "workdir": "/raid/arup/tulshe",
+  "environment": {
+    "ANDROID_HOME": "/raid/arup/tulshe/apps/android/.tools/android-sdk",
+    "JAVA_HOME": "/raid/arup/tulshe/apps/android/.tools/jdk-17.0.21+9",
+    "ANDROID_SERIAL": "emulator-5564"
+  }
 }
