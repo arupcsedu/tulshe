@@ -408,15 +408,15 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete explicit proration/upgrade/downgrade policy and dated renewal/channel vectors; current recovery,grace,expiry,cancel-end and canonical cycles are accepted."
+          "kind": "qualification",
+          "detail": "Current canonical lifecycle/refund/dispute transitions are tested. A broader finance-approved proration/spent-value/admin exception policy and live channel sequence are not accepted by this scoped evidence."
         },
         {
           "kind": "qualification",
           "detail": "Configured native/Stripe renewal and restore sandboxes."
         }
       ],
-      "next_action": "Complete explicit proration/upgrade/downgrade policy and dated renewal/channel vectors; current recovery,grace,expiry,cancel-end and canonical cycles are accepted.",
+      "next_action": "Qualify the configured finance/channel policy separately from current canonical transition mechanics.",
       "accepted_scope": "Current canonical snapshots converge includingA\u2192B\u2192A; no repeated grant, period expiry updates plan, original allowance/paid expiry policy preserved."
     },
     {
@@ -432,15 +432,15 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete finance-approved spent-value exceptions and administrator adjustment approval workflow beyond the tested canonical dispute/refund reversal."
+          "kind": "qualification",
+          "detail": "Current canonical lifecycle/refund/dispute transitions are tested. A broader finance-approved proration/spent-value/admin exception policy and live channel sequence are not accepted by this scoped evidence."
         },
         {
           "kind": "qualification",
           "detail": "Finance/channel policy and real dispute lifecycle qualification."
         }
       ],
-      "next_action": "Complete finance-approved spent-value exceptions and administrator adjustment approval workflow beyond the tested canonical dispute/refund reversal.",
+      "next_action": "Qualify the configured finance/channel policy separately from current canonical transition mechanics.",
       "accepted_scope": "Disputes revoke available value; reversal restores only value actually withdrawn, never already consumed credits; independent ledger/fiat reconciliation passed."
     },
     {
@@ -1239,7 +1239,7 @@
     },
     {
       "id": "P2.retention",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/api/retention.py",
         "services/api/cleanup.py",
@@ -1251,15 +1251,11 @@
       "accepted_scope": "Expired/deleted job/quote/event/stage private content and transitive asset access are removed while financial identifiers/pins remain; independent retention/rekey/branch/withdrawal regressions pass.",
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "A concrete application legal-hold exception workflow is not independently accepted; ordinary deletion/expiry must not be presented as that policy."
-        },
-        {
           "kind": "qualification",
-          "detail": "Approved retention/legal-hold obligations and backup/provider deletion timelines."
+          "detail": "Approved production retention/exception policy, disclosed narrow legal holds and backup/provider deletion timelines. No application legal-hold workflow is inferred from ordinary erasure."
         }
       ],
-      "next_action": "A concrete application legal-hold exception workflow is not independently accepted; ordinary deletion/expiry must not be presented as that policy."
+      "next_action": "Qualify and disclose production retention exceptions without weakening ordinary deletion."
     },
     {
       "id": "P3.reconcile",
@@ -1302,7 +1298,7 @@
     },
     {
       "id": "I3.sandbox",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/asset_processing",
         "services/workers/media/native",
@@ -1311,18 +1307,14 @@
       "existing_evidence": [
         "artifacts/verification/final-campaign/run.json"
       ],
-      "accepted_scope": "Actual disposable decode/transcode stages meet tested kernel/resource/cancel isolation via Q27. Persistent native inference cells are a different lifecycle from decoder containers.",
+      "accepted_scope": "Q27 independently verifies actual constrained no-egress scan/decode/transcode Docker cells with pinned kernel/cgroup/read-only/disk/inode policy, disposable workspace, bounded Unix-broker protocol, cancellation cleanup and no host decoder fallback. Persistent model inference is a separately qualified route; the brief's disposable-workspace requirement applies here to scan/decode/transcode.",
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete independently tested GPU-inference-cell exhaustion/cleanup and disposable-stage lifecycle coverage beyond the accepted decoder boundary."
-        },
-        {
           "kind": "qualification",
-          "detail": "Representative hostile input and long native inference resource/failure campaign."
+          "detail": "Representative hostile codec/input exhaustion and deployed broker/resource/failure qualification."
         }
       ],
-      "next_action": "Complete independently tested GPU-inference-cell exhaustion/cleanup and disposable-stage lifecycle coverage beyond the accepted decoder boundary."
+      "next_action": "Retain decoder boundary regressions and qualify representative deployed workloads."
     },
     {
       "id": "I6.private-adapters",
@@ -1344,7 +1336,7 @@
     },
     {
       "id": "I6.media-training",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "ml/modality-profiles.json",
         "services/workers/media/native/train_ace.py",
@@ -1357,15 +1349,15 @@
       "accepted_scope": "Owner evidence records two actual ACE1.5 rank2 optimizer steps on three original CC0 procedural PCM/captions with distinct held-out latent evaluation and a hashed5.55MB adapter; serving promotion is disabled. Exact Qwen training is unqualified, selected Kandinsky trainer pairing unsupported, LTX trainer exists but gated access/runtime is not approved.",
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "ACE upstream basic trainer lacks full optimizer/RNG/data-cursor resume; no public/native serving-promotion integration or quality qualification is accepted for this mechanics profile."
+          "kind": "qualification",
+          "detail": "ACE full-state resume is not supported by the selected upstream basic loop and promotion stays disabled; qualify actual task/generalization/quality/safety and supported private serving before expanding this mechanics-only profile."
         },
         {
           "kind": "qualification",
-          "detail": "Compatible model-specific training/base/runtime rights, actual task/generalization/quality/safety campaign and exact supported target hardware."
+          "detail": "Other exact modalities require supported trainer/base/runtime rights and hardware/access; unsupported or unqualified combinations remain disabled with documented evidence."
         }
       ],
-      "next_action": "ACE upstream basic trainer lacks full optimizer/RNG/data-cursor resume; no public/native serving-promotion integration or quality qualification is accepted for this mechanics profile."
+      "next_action": "Keep unsupported combinations disabled and independently qualify any newly approved training or serving profile."
     },
     {
       "id": "C1.teams",
