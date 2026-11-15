@@ -11,6 +11,7 @@ def fail(*args, **kwargs):
 VERSION = "routing_2026_11_v2"
 CANCEL_TERMS = "Queued cancellation releases all credits. Running work without usable output releases all credits."
 PARTIAL_TERMS = "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
+NATIVE_TEXT_PARTIAL_TERMS = "Explicit stop saves available text. This staging profile releases the hold when authoritative terminal usage is unavailable."
 DIFFICULTY_LEVELS = [
     {"id": "simple", "label": "Simple", "description": "Use the bounded entry route available for this task."},
     {"id": "standard", "label": "Standard", "description": "Use the standard route available for this task."},
