@@ -314,6 +314,11 @@ public struct Capability: Codable, Sendable {
     public let `tokenizer_digest`: String?
     public let `template_digest`: String?
     public let `upstream_revision`: String?
+    public let `cache_profile_id`: String?
+    public let `cache_profile_digest`: String?
+    public let `deployment_cell_id`: String?
+    public let `cache_qualified`: Bool?
+    public let `auto_eligible`: Bool?
 }
 extension Capability {
     private enum CodingKeys: String, CodingKey {
@@ -360,6 +365,11 @@ extension Capability {
         case `tokenizer_digest`
         case `template_digest`
         case `upstream_revision`
+        case `cache_profile_id`
+        case `cache_profile_digest`
+        case `deployment_cell_id`
+        case `cache_qualified`
+        case `auto_eligible`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -406,6 +416,11 @@ extension Capability {
         self.`tokenizer_digest` = try c.decodeIfPresent(String.self, forKey: .`tokenizer_digest`)
         self.`template_digest` = try c.decodeIfPresent(String.self, forKey: .`template_digest`)
         self.`upstream_revision` = try c.decodeIfPresent(String.self, forKey: .`upstream_revision`)
+        self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
+        self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
+        self.`deployment_cell_id` = try c.decodeIfPresent(String.self, forKey: .`deployment_cell_id`)
+        self.`cache_qualified` = try c.decodeIfPresent(Bool.self, forKey: .`cache_qualified`)
+        self.`auto_eligible` = try c.decodeIfPresent(Bool.self, forKey: .`auto_eligible`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -452,6 +467,11 @@ extension Capability {
         try c.encodeIfPresent(self.`tokenizer_digest`, forKey: .`tokenizer_digest`)
         try c.encodeIfPresent(self.`template_digest`, forKey: .`template_digest`)
         try c.encodeIfPresent(self.`upstream_revision`, forKey: .`upstream_revision`)
+        try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
+        try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)
+        try c.encodeIfPresent(self.`deployment_cell_id`, forKey: .`deployment_cell_id`)
+        try c.encodeIfPresent(self.`cache_qualified`, forKey: .`cache_qualified`)
+        try c.encodeIfPresent(self.`auto_eligible`, forKey: .`auto_eligible`)
     }
 }
 public struct DifficultyLevel: Codable, Sendable {
@@ -952,6 +972,9 @@ public struct Quote: Codable, Sendable {
     public let `template_digest`: String?
     public let `upstream_revision`: String?
     public let `routing`: RoutingResolution?
+    public let `cache_profile_id`: String?
+    public let `cache_profile_digest`: String?
+    public let `deployment_cell_id`: String?
 }
 extension Quote {
     private enum CodingKeys: String, CodingKey {
@@ -984,6 +1007,9 @@ extension Quote {
         case `template_digest`
         case `upstream_revision`
         case `routing`
+        case `cache_profile_id`
+        case `cache_profile_digest`
+        case `deployment_cell_id`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1016,6 +1042,9 @@ extension Quote {
         self.`template_digest` = try c.decodeIfPresent(String.self, forKey: .`template_digest`)
         self.`upstream_revision` = try c.decodeIfPresent(String.self, forKey: .`upstream_revision`)
         self.`routing` = try c.decodeIfPresent(RoutingResolution.self, forKey: .`routing`)
+        self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
+        self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
+        self.`deployment_cell_id` = try c.decodeIfPresent(String.self, forKey: .`deployment_cell_id`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1048,6 +1077,9 @@ extension Quote {
         try c.encodeIfPresent(self.`template_digest`, forKey: .`template_digest`)
         try c.encodeIfPresent(self.`upstream_revision`, forKey: .`upstream_revision`)
         try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
+        try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
+        try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)
+        try c.encodeIfPresent(self.`deployment_cell_id`, forKey: .`deployment_cell_id`)
     }
 }
 public struct TimelineClip: Codable, Sendable {

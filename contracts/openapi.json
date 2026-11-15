@@ -1053,7 +1053,19 @@
       "Capability": {
         "additionalProperties": true,
         "properties": {
+          "auto_eligible": {
+            "type": "boolean"
+          },
           "available": {
+            "type": "boolean"
+          },
+          "cache_profile_digest": {
+            "type": "string"
+          },
+          "cache_profile_id": {
+            "type": "string"
+          },
+          "cache_qualified": {
             "type": "boolean"
           },
           "cancel_terms": {
@@ -1086,6 +1098,9 @@
             ]
           },
           "data_handling_terms": {
+            "type": "string"
+          },
+          "deployment_cell_id": {
             "type": "string"
           },
           "environment_profile": {
@@ -3216,6 +3231,12 @@
       "Quote": {
         "additionalProperties": true,
         "properties": {
+          "cache_profile_digest": {
+            "type": "string"
+          },
+          "cache_profile_id": {
+            "type": "string"
+          },
           "cancel_terms": {
             "type": "string"
           },
@@ -3246,6 +3267,9 @@
             "type": "string"
           },
           "data_handling_terms": {
+            "type": "string"
+          },
+          "deployment_cell_id": {
             "type": "string"
           },
           "expires_at": {

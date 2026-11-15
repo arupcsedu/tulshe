@@ -98,6 +98,11 @@ export interface Capability {
   tokenizer_digest?: string | null;
   template_digest?: string | null;
   upstream_revision?: string | null;
+  cache_profile_id?: string;
+  cache_profile_digest?: string;
+  deployment_cell_id?: string;
+  cache_qualified?: boolean;
+  auto_eligible?: boolean;
 }
 export interface DifficultyLevel {
   id: "simple" | "standard" | "advanced";
@@ -233,6 +238,9 @@ export interface Quote {
   template_digest?: string | null;
   upstream_revision?: string | null;
   routing?: RoutingResolution;
+  cache_profile_id?: string;
+  cache_profile_digest?: string;
+  deployment_cell_id?: string;
 }
 export interface TimelineClip {
   asset_id: string;

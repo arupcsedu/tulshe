@@ -126,6 +126,11 @@ data class Capability(
     val `tokenizer_digest`: String? = null,
     val `template_digest`: String? = null,
     val `upstream_revision`: String? = null,
+    val `cache_profile_id`: String? = null,
+    val `cache_profile_digest`: String? = null,
+    val `deployment_cell_id`: String? = null,
+    val `cache_qualified`: Boolean? = null,
+    val `auto_eligible`: Boolean? = null,
 )
 @Serializable
 data class DifficultyLevel(
@@ -275,6 +280,9 @@ data class Quote(
     val `template_digest`: String? = null,
     val `upstream_revision`: String? = null,
     val `routing`: RoutingResolution? = null,
+    val `cache_profile_id`: String? = null,
+    val `cache_profile_digest`: String? = null,
+    val `deployment_cell_id`: String? = null,
 )
 @Serializable
 data class TimelineClip(
