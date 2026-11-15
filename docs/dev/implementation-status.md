@@ -1,5 +1,24 @@
 # Implementation status
 
+## Composer revision
+
+The user's later UI instructions supersede the original brief's separate Review
+step. Web and native Create now use a Texts/Music/Videos/Research dropdown,
+server-authored Auto model selection, Simple/Standard/Advanced difficulty and
+an optional exact model override. One Create action handles quote and admission
+internally, with maximum credits and terms inline. Changed terms stop before
+admission; an uncertain submission keeps its original quote/key for recovery.
+No new model, price, provider or production route was enabled. See ADR0003,
+docs/ux/ and tests/verification/q9/ for the updated contract and verification.
+
+Source commits: backend `e10704b`, `5a8f7f5`; web/API `8ffcd49`;
+native/shared UX `8d7daba`. Available checks pass: 10 backend routing tests,
+12 web unit tests, seven web browser cases, Android build/lint with 12 JVM tests,
+and nine portable Swift routing checks. Swift syntax passes; iOS SDK execution
+still requires Mac/Xcode. Independent Q9 results are recorded separately.
+
+## Original foundation checkpoint
+
 Development date: 14 November 2026 (America/New_York). Source baseline `aee8dad` preserves the original brief and PDF. Local integration branch: `main`. Four agents worked concurrently: lead/API/infra, contracts then research/providers/training/engines, clients/UX, and independent QA. Exclusive mutable paths on one checkout provided isolation. See Git history for later client, evidence and GPU commits.
 
 This is an implemented **local development foundation**, with real dependency tests and separate hardware/native evidence. It is not the full production release described in the brief. Missing code and unavailable external qualification are listed separately. No cloud spend, paid-provider generation, storefront purchase or public release was performed.

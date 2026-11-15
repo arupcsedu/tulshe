@@ -18,8 +18,11 @@ make worker    # terminal 2
 make web       # terminal 3: http://127.0.0.1:5173
 ```
 
-Choose **Connect workspace** and the local Alice account to create a project,
-review a quote, submit, reconnect to the job and inspect its settlement. Bob is a
+Choose **Connect workspace** and the local Alice account. Select Texts, Music,
+Videos or Research, enter a prompt, and click **Create**. Auto selects the model
+for the task and difficulty; an explicit model is optional. Maximum credits stay
+visible inline, with no separate review step. Revisit the job to inspect its
+result and settlement. Bob is a
 Free account and Sam has viewer access. Existing data is preserved when seeding.
 
 See [development commands](docs/dev/README.md), [implementation status](docs/dev/implementation-status.md),
