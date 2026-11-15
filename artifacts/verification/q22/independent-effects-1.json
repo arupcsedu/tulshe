@@ -1,0 +1,42 @@
+{
+  "evidence_source": "services/workers/media/native/evidence/effects/gpu-smoke.json",
+  "artifact_sha256": "76103dd389b53aa981d7019455e6285833340e27f7c5059018e95e776538f26e",
+  "manifest": {
+    "mime_type": "audio/wav",
+    "codec": "pcm_s16le",
+    "sample_rate": 24000,
+    "channels": 1,
+    "duration_ms": 3920,
+    "size_bytes": 188204,
+    "sha256": "76103dd389b53aa981d7019455e6285833340e27f7c5059018e95e776538f26e",
+    "schema_version": "1.0.0",
+    "model_id": "OpenMOSS-Team/MOSS-SoundEffect",
+    "release_id": "moss-effects-1cc77ff2-t523-bounded-v2",
+    "upstream_revision": "1cc77ff2357c8aa8f95fd0c6512cf3cf65860d6e",
+    "checkpoint_digest": "6d861b9bf42054deb199021c1e0aa0ffd9bfc933b4547173000af4fe37d65719",
+    "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+    "engine": "moss-soundeffect-native",
+    "environment_profile": "gpu-staging",
+    "synthetic": false,
+    "qualified": false,
+    "license": "Apache-2.0",
+    "seed": 42,
+    "codec_model_id": "OpenMOSS-Team/MOSS-Audio-Tokenizer",
+    "codec_revision": "3cd226ba2947efa357ef453bcad111b6eafba782",
+    "codec_digest": "158f27acf9e15743bd2384129b3a2462159e27d9fcac2e9a8f5a18148052972e",
+    "duration_limit_seconds": 4,
+    "completion_seconds": 2.7154415929690003,
+    "peak_allocated_bytes": 24021597696,
+    "runtime_versions": {
+      "torch": "2.10.0+cu130",
+      "transformers": "5.23.0",
+      "av": "16.1.0"
+    }
+  },
+  "full_decode": {
+    "frames": 94080,
+    "sample_rate": 24000,
+    "channels": 1
+  },
+  "scope": "Read-only independent decoding of retained actual owner smoke bytes; no new inference or semantic/human quality claim."
+}

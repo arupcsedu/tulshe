@@ -1,0 +1,15 @@
+{
+  "packet": "Q22",
+  "candidate_sha": "3becc9b9a78f1079bc0acccb9101f8dd770aea74",
+  "dirty_source": true,
+  "recording_basis": "Observed successful independent tool invocation; synthetic per-job quote and output evidence retained alongside this record. Final clean integrated rerun remains a later gate.",
+  "command": "TULSHE_VERIFY_LIVE_NATIVE=1 TULSHE_API_URL=http://127.0.0.1:8000 TULSHE_VERIFY_DATABASE_URL=<local-postgresql> TULSHE_VERIFY_EVIDENCE_DIR=artifacts/verification/q22 .venv/bin/python -m pytest -q tests/verification/q22/test_public_native_media.py",
+  "exit_code": 0,
+  "passed": 3,
+  "skipped": 0,
+  "wall_seconds": 116.71,
+  "profile": "One actual nativeACE10s/MOSS4s/Kandinsky5s job each; exactpins+hash+fullPCM/AVdecode,onecharge and cross-tenant404.",
+  "paid_upstream_calls": 0,
+  "human_quality_qualified": false,
+  "launch_qualified": false
+}

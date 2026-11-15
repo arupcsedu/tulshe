@@ -1,0 +1,45 @@
+{
+  "evidence_source": "services/workers/media/native/evidence/video/gpu-smoke.json",
+  "artifact_sha256": "ad1e09df3327f53e7c01481704305e0973d8afd037f4ee1d216d0ba6e712df22",
+  "manifest": {
+    "mime_type": "video/mp4",
+    "codec": "h264+aac",
+    "width": 864,
+    "height": 480,
+    "frame_rate": 24.0,
+    "duration_ms": 5042,
+    "audio_present": true,
+    "sample_rate": 44100,
+    "channels": 2,
+    "size_bytes": 2258591,
+    "sha256": "ad1e09df3327f53e7c01481704305e0973d8afd037f4ee1d216d0ba6e712df22",
+    "av_drift_ms": 20,
+    "frame_count": 121,
+    "schema_version": "1.0.0",
+    "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "release_id": "kandinsky6-lite-distill-4c487e8b-d043-offload-v2",
+    "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+    "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+    "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+    "engine": "diffusers-kandinsky6-native",
+    "environment_profile": "gpu-staging",
+    "synthetic": false,
+    "qualified": false,
+    "license": "Kandinsky6 MIT; component licenses retained in pinned snapshot",
+    "seed": 42,
+    "num_inference_steps": 10,
+    "completion_seconds": 105.66864420007914,
+    "peak_allocated_bytes": 24951799808,
+    "runtime_versions": {
+      "torch": "2.10.0+cu130",
+      "transformers": "5.23.0",
+      "diffusers": "0.43.0",
+      "av": "16.1.0"
+    }
+  },
+  "full_decode": {
+    "video_frames": 121,
+    "container_audio_video_offset_ms": 20
+  },
+  "scope": "Read-only independent decoding of retained actual owner smoke bytes; no new inference or semantic/human quality claim."
+}

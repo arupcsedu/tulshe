@@ -1,12 +1,12 @@
 {
   "packet": "Q9 browser",
-  "candidate_sha": "bcd7b43d74401e543f88164d5937fe3bda64e987",
-  "dirty_source": false,
+  "candidate_sha": "3becc9b9a78f1079bc0acccb9101f8dd770aea74",
+  "dirty_source": true,
   "suite_filter": null,
-  "timestamp_utc": "2026-11-15T03:30:10.026Z",
+  "timestamp_utc": "2026-11-15T06:31:05.729Z",
   "browser": "Chromium",
   "base_url": "http://127.0.0.1:5173",
-  "profile": "Live PostgreSQL-backed CPU fixtures plus explicitly injected transport/error responses",
+  "profile": "Server-owned Auto metadata; explicit PostgreSQL-backed CPU fixtures for submission/recovery; injected transport/error responses",
   "results": [
     {
       "name": "dropdown-auto-default-and-inline-price",

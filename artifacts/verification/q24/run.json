@@ -1,0 +1,25 @@
+{
+  "packet": "Q24",
+  "candidate_sha": "c38f51ee89bd30e90fbaad5d4237157c9d9529ae",
+  "dirty_source": true,
+  "started_utc": "2026-11-15T06:51:42.912699+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/q24",
+    "--junitxml=/raid/arup/tulshe/artifacts/verification/q24/junit.xml"
+  ],
+  "exit_code": 0,
+  "counts": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "environment": "Local PostgreSQL/CPU/GPU staging; per-test fixtures and opt-in flags identify actual calls.",
+  "live_native_opt_in": false,
+  "live_research_opt_in": false,
+  "launch_qualified": false
+}

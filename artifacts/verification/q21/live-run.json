@@ -1,0 +1,15 @@
+{
+  "packet": "Q21",
+  "candidate_sha": "25e115c43c2b30eeefc0d253bba421a83ee54159",
+  "dirty_source": true,
+  "recording_basis": "Observed successful independent tool invocation; synthetic per-job quote and output evidence retained alongside this record. Final clean integrated rerun remains a later gate.",
+  "command": "TULSHE_VERIFY_LIVE_RESEARCH=1 TULSHE_API_URL=http://127.0.0.1:8000 TULSHE_VERIFY_DATABASE_URL=<local-postgresql> TULSHE_VERIFY_EVIDENCE_DIR=artifacts/verification/q21 .venv/bin/python -m pytest -q tests/verification/q21/test_public_model_research.py",
+  "exit_code": 0,
+  "passed": 1,
+  "skipped": 0,
+  "wall_seconds": 10.31,
+  "profile": "One actual Wikipedia/local27B+embedding+reranker question,one search/two pages,verifiedpartialreport,twoencryptedPGstages,authoritativeusage and one80creditsettlement.",
+  "paid_upstream_calls": 0,
+  "human_quality_qualified": false,
+  "launch_qualified": false
+}
