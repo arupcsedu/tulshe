@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "public_synthetic": true,
+  "rows": [
+    {"id":"short-arithmetic","fixture":"arithmetic-v1","input_tokens":128,"output_tokens":64,"repetitions":2,"observation":"resident_state_unknown"},
+    {"id":"medium-rewrite","fixture":"rewrite-v1","input_tokens":1024,"output_tokens":128,"repetitions":2,"observation":"resident_state_unknown"},
+    {"id":"exact4096-512","fixture":"library-v1","input_tokens":4096,"output_tokens":512,"repetitions":1,"observation":"resident_state_unknown"},
+    {"id":"decimal8000-2000","fixture":"library-v1","input_tokens":8000,"output_tokens":2000,"repetitions":1,"observation":"resident_state_unknown"}
+  ]
+}
