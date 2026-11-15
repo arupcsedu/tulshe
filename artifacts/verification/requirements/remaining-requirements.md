@@ -1,6 +1,6 @@
 # Independent remaining-requirements audit
 
-Audit generated at source: `e55927faec815343bd92388f7d74fd10b3fece8b`. Baseline: `29e76f2`.
+Audit generated at source: `3589076b334d1a737d5dbb680bd523ca0cbf9c62`. Baseline: `29e76f2`.
 
 Implementation and qualification are separate. Existing evidence is historical and scoped; no row grants production readiness. Missing credentials or a Mac block only dependent qualification. Missing adapter/API/control code remains an implementation task.
 
@@ -26,9 +26,9 @@ The machine-readable authority is `remaining-requirements.json`. Images has prio
 | C1.build | partial | Run the full iOS SDK build; portable Swift rules/parser are not an iOS build.; Mac/Xcode simulator and signed iOS/device/store/push environment |
 | C1.lifecycle | partial | Complete platform lifecycle journeys against the real staging API, including rejected/resumed uploads.; Mac/Xcode simulator and signed iOS/device/store/push environment |
 | C1.media | partial | Complete native/target-browser seek/captions/share/URL-expiry/background matrix and representative media formats; iOS SDK/device acceptance remains blocked. |
-| C2.accessibility | partial | Run complete platform accessibility/large-text/media flows, not only automated web scans.; Working Android emulator/device and store/push test identities |
+| C2.accessibility | partial | Complete Android large-text/font-scaling, keyboard/focus, software-keyboard, reduced-motion, captions, hit-area and screen-reader acceptance. Some automated emulator coverage is feasible locally; human TalkBack and representative physical-device acceptance are separate. No store or push identity is required for ordinary local accessibility checks. |
 | C2.lifecycle | partial | Remaining killed upload/mid-generation/background media/deep-link matrix, physical devices and permissioned store/push identities. |
-| C2.media | partial | Complete native/target-browser seek/captions/share/URL-expiry/background matrix and representative media formats; iOS SDK/device acceptance remains blocked. |
+| C2.media | partial | Complete Android emulator preview/seek/captions/share/URL-expiry/background-media cases with representative formats, followed by physical-device qualification. The working emulator allows additional local coverage; iOS Mac/Xcode availability is not an Android blocker. |
 | C3.accessibility | partial | Human assistive/screen-reader,large-text,reduced-motion,keyboard-overlay and actual mobileSafari acceptance across all flows. |
 | C3.lifecycle | partial | Full background/offline/upload/media/deep-link/assistive matrix and actual mobileSafari; desktopWebKit is not mobileSafari. |
 | C3.media | partial | Complete native/target-browser seek/captions/share/URL-expiry/background matrix and representative media formats; iOS SDK/device acceptance remains blocked. |
