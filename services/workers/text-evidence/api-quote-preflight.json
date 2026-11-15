@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "candidate_sha": "608f24f0171698e2baad0df44176c1dfbe31651f",
+  "api_quote_status": 201,
+  "valid_utf8_bytes": 24000,
+  "dense_over_token_limit_status": 422,
+  "dense_error_code": "input_limit_exceeded",
+  "quotes_create_no_jobs": true,
+  "held_credits": 0,
+  "generation_calls": 0,
+  "real_private_tokenizer_used": true,
+  "scope": "Two actual API quote validations; no model generation, inference usage or price qualification."
+}
