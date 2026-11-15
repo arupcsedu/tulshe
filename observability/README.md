@@ -8,7 +8,7 @@ signed artifact capabilities. `redaction.operational_fields` is an allowlist for
 worker diagnostics. High-cardinality request/job IDs belong only in scoped audit
 records; tenant IDs are never public metric labels.
 
-`infra/gpu/benchmark.py` and its accompanying commands record actual hardware,
+`infra/gpu/qualify_text.py` and its accompanying commands record actual hardware,
 runtime/revision/image and completion measurements when an engine is enabled.
 Fixture token pacing, CPU codec time and tiny CPU training loss are different
 evidence from real GPU inference and must never populate an inference SLO chart.

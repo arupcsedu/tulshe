@@ -5,7 +5,7 @@ export PATH := $(NODE_BIN):$(CURDIR)/.venv/bin:$(PATH)
 .PHONY: bootstrap tools db api worker web test contracts check compose down
 bootstrap:
 	python3 -m venv .venv
-	$(PY) -m pip install -e '.[dev]' Pillow==12.0.0
+	$(PY) -m pip install -r requirements.lock
 	./tools/install-local-tools.sh
 	cd apps/web && npm ci
 tools:
