@@ -33,6 +33,11 @@ class TextClientTests(unittest.TestCase):
  def test_accepted_model_pin_cannot_switch(self):
   with self.assertRaises(TextAdapterError):generate_text('Prompt',{},job_id='job1',workspace_id='workspace1',release_id='other-release')
   self.assertEqual(FakeAdapter.count,0)
+ def test_tokenizer_template_and_upstream_pins_fail_before_journal(self):
+  for key in ['tokenizer_digest','template_digest','upstream_revision']:
+   with self.subTest(key=key),self.assertRaises(TextAdapterError) as error:
+    generate_text('Prompt',{},job_id='job1',workspace_id='workspace1',**{key:'f'*(40 if key=='upstream_revision' else 64)})
+   self.assertEqual(error.exception.code,'RELEASE_MISMATCH');self.assertEqual(FakeAdapter.count,0);self.assertFalse(self.path.exists())
  def test_empty_native_result_is_not_publishable(self):
   FakeAdapter.empty=True
   with self.assertRaises(TextAdapterError) as error:generate_text('Prompt',{},job_id='job1',workspace_id='workspace1')

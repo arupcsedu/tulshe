@@ -112,6 +112,9 @@ public struct Capability: Codable, Sendable {
     public let `data_handling_terms`: String?
     public let `limitation`: String?
     public let `research_model_pins`: [String: JSONValue]?
+    public let `tokenizer_digest`: String?
+    public let `template_digest`: String?
+    public let `upstream_revision`: String?
 }
 public struct DifficultyLevel: Codable, Sendable {
     public let `id`: String
@@ -206,6 +209,9 @@ public struct Quote: Codable, Sendable {
     public let `partial_terms`: String?
     public let `data_handling_terms`: String?
     public let `research_model_pins`: [String: JSONValue]?
+    public let `tokenizer_digest`: String?
+    public let `template_digest`: String?
+    public let `upstream_revision`: String?
     public let `routing`: RoutingResolution?
 }
 public struct TimelineClip: Codable, Sendable {

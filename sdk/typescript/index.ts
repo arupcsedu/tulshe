@@ -88,6 +88,9 @@ export interface Capability {
   data_handling_terms?: string;
   limitation?: string;
   research_model_pins?: Record<string, unknown>;
+  tokenizer_digest?: string | null;
+  template_digest?: string | null;
+  upstream_revision?: string | null;
 }
 export interface DifficultyLevel {
   id: "simple" | "standard" | "advanced";
@@ -182,6 +185,9 @@ export interface Quote {
   partial_terms?: string;
   data_handling_terms?: string;
   research_model_pins?: Record<string, unknown>;
+  tokenizer_digest?: string | null;
+  template_digest?: string | null;
+  upstream_revision?: string | null;
   routing?: RoutingResolution;
 }
 export interface TimelineClip {

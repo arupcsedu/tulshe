@@ -100,6 +100,9 @@ data class Capability(
     val `data_handling_terms`: String? = null,
     val `limitation`: String? = null,
     val `research_model_pins`: Map<String, JsonElement>? = null,
+    val `tokenizer_digest`: String? = null,
+    val `template_digest`: String? = null,
+    val `upstream_revision`: String? = null,
 )
 @Serializable
 data class DifficultyLevel(
@@ -204,6 +207,9 @@ data class Quote(
     val `partial_terms`: String? = null,
     val `data_handling_terms`: String? = null,
     val `research_model_pins`: Map<String, JsonElement>? = null,
+    val `tokenizer_digest`: String? = null,
+    val `template_digest`: String? = null,
+    val `upstream_revision`: String? = null,
     val `routing`: RoutingResolution? = null,
 )
 @Serializable
