@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "pretrained-release-bf7571961e4d3fe0",
+  "runtime_code_digest": "5cc81df2893832bdc9bac57a8748ef22cee6490994506f0eee64081f173a16e4",
+  "ambient_source_digest": "54cfac68275c98aa46f87f6d0aaff083ae315efee0266b0d71743a90609c6227",
+  "ambient_source_differs": true,
+  "immutable_bundle_mounted_read_only": true,
+  "cold_recreated_container": true,
+  "container_started_at": "2026-11-15T06:55:57.828637213Z",
+  "actual_output_tokens": 8,
+  "generation_wall_seconds": 0.49152507027611136,
+  "quality_qualified": false,
+  "production_qualified": false
+}

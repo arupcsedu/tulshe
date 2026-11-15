@@ -1,0 +1,6 @@
+{
+  "stage": "qualification_harness",
+  "error": "Wrong private endpoint /v1/generate returned404; corrected to documented /generate with strict parameters/job_id envelope.",
+  "model_called_on_initial_failure": false,
+  "preserved_failure": true
+}

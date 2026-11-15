@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "tulshe-original-locale-eval",
+  "version": "2026-11-15-v1",
+  "training_eligible": false,
+  "fixtures": [
+    {
+      "id": "en-clear",
+      "locale": "en-US",
+      "task": "speech",
+      "text": "Please place the blue cup beside the open window.",
+      "text_sha256": "10737aed6e05fa62b9ed85dc0544b83c0d9ec0c8efa11a00a99c82e8da780c76",
+      "tags": [
+        "consonants",
+        "ordinary-words"
+      ],
+      "rights": {
+        "license": "CC0-1.0",
+        "purpose": "evaluation",
+        "rights_approved": true,
+        "provenance": "Original synthetic text created for this repository; human language review is pending.",
+        "consent_required": false,
+        "revoked": false
+      },
+      "human_text_reviewed": false,
+      "reference_media": null
+    },
+    {
+      "id": "en-numbers",
+      "locale": "en-US",
+      "task": "speech",
+      "text": "The train leaves at nine thirty on the fifteenth of June.",
+      "text_sha256": "d80bc7417655561050658a43bee19ce702274ffaa378ab0584610dbecbef7663",
+      "tags": [
+        "numbers",
+        "prosody"
+      ],
+      "rights": {
+        "license": "CC0-1.0",
+        "purpose": "evaluation",
+        "rights_approved": true,
+        "provenance": "Original synthetic text created for this repository; human language review is pending.",
+        "consent_required": false,
+        "revoked": false
+      },
+      "human_text_reviewed": false,
+      "reference_media": null
+    },
+    {
+      "id": "en-lyrics",
+      "locale": "en-US",
+      "task": "song",
+      "text": "Morning light across the river,\nSilver ripples softly shine.\nEvery note becomes a promise,\nEvery quiet beat is mine.",
+      "text_sha256": "86974b75e2bad8ac8b41426bb00021f564669aa1f1e8181c07446a8e0de62ed0",
+      "tags": [
+        "original-lyrics",
+        "line-order"
+      ],
+      "rights": {
+        "license": "CC0-1.0",
+        "purpose": "evaluation",
+        "rights_approved": true,
+        "provenance": "Original synthetic text created for this repository; human language review is pending.",
+        "consent_required": false,
+        "revoked": false
+      },
+      "human_text_reviewed": false,
+      "reference_media": null
+    },
+    {
+      "id": "bn-clear",
+      "locale": "bn-BD",
+      "task": "speech",
+      "text": "সকালবেলা জানালার পাশে নীল কাপটি রাখো।",
+      "text_sha256": "98cb6cc1008b907ac2cea0fe7d40cdd0a33992428472a5829ae0168e693a2a83",
+      "tags": [
+        "consonants",
+        "ordinary-words"
+      ],
+      "rights": {
+        "license": "CC0-1.0",
+        "purpose": "evaluation",
+        "rights_approved": true,
+        "provenance": "Original synthetic text created for this repository; human language review is pending.",
+        "consent_required": false,
+        "revoked": false
+      },
+      "human_text_reviewed": false,
+      "reference_media": null
+    },
+    {
+      "id": "bn-nasal",
+      "locale": "bn-BD",
+      "task": "speech",
+      "text": "চাঁদের আলোয় নদীর জল ধীরে ধীরে ঝিলমিল করে।",
+      "text_sha256": "7817452a2dc7619ebedffd2342c9961785e00e92f5078a23c1e8e6665cccfbce",
+      "tags": [
+        "nasal-vowels",
+        "aspiration"
+      ],
+      "rights": {
+        "license": "CC0-1.0",
+        "purpose": "evaluation",
+        "rights_approved": true,
+        "provenance": "Original synthetic text created for this repository; human language review is pending.",
+        "consent_required": false,
+        "revoked": false
+      },
+      "human_text_reviewed": false,
+      "reference_media": null
+    },
+    {
+      "id": "bn-numbers",
+      "locale": "bn-BD",
+      "task": "speech",
+      "text": "পনেরোই জুন সকাল সাড়ে নয়টায় ট্রেন ছাড়বে।",
+      "text_sha256": "15e31e602632a4c5f242868c92dc1c1db9299c6e6423a11c6fd4f423d27598ed",
+      "tags": [
+        "numbers",
+        "prosody"
+      ],
+      "rights": {
+        "license": "CC0-1.0",
+        "purpose": "evaluation",
+        "rights_approved": true,
+        "provenance": "Original synthetic text created for this repository; human language review is pending.",
+        "consent_required": false,
+        "revoked": false
+      },
+      "human_text_reviewed": false,
+      "reference_media": null
+    },
+    {
+      "id": "bn-lyrics",
+      "locale": "bn-BD",
+      "task": "song",
+      "text": "নদীর জলে সকাল হাসে,\nপাতার ফাঁকে রোদের গান।\nধীরে ধীরে হাওয়া আসে,\nজেগে ওঠে নতুন প্রাণ।",
+      "text_sha256": "82e1f9196528aa540f105a1fd9b597ab99a1605bbc55348abf2285e91e1dfbc5",
+      "tags": [
+        "original-lyrics",
+        "line-order"
+      ],
+      "rights": {
+        "license": "CC0-1.0",
+        "purpose": "evaluation",
+        "rights_approved": true,
+        "provenance": "Original synthetic text created for this repository; human language review is pending.",
+        "consent_required": false,
+        "revoked": false
+      },
+      "human_text_reviewed": false,
+      "reference_media": null
+    }
+  ],
+  "qualification": {
+    "synthetic_text": true,
+    "native_speaker_audit_complete": false,
+    "bengali_generation_enabled": false,
+    "lip_sync_qualified": false
+  }
+}
