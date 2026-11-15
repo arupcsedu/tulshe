@@ -4,7 +4,7 @@ from pathlib import Path
 from uuid import uuid4
 import httpx
 import pytest
-from ml.pipeline import TrainingError,packed,write_json
+from ml.pipeline import TrainingError,packed,write_json,digest,file_digest
 from ml.pretrained_registry import Registry
 from services.api import worker
 from q0.test_ledger_integration import reconcile
@@ -13,6 +13,19 @@ ROOT=Path(__file__).resolve().parents[3]
 EXPERIMENT=ROOT/'.data/pretrained-smoke/verified/full'
 BASE=Path('/raid/arup/.cache/tulshe-models/SmolLM2-135M')
 IMAGE='vllm/vllm-openai@sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833'
+
+
+def test_registered_historical_code_bundle_matches_its_signed_release_without_ambient_source():
+    registry=Registry(ROOT/'.data/pretrained-registry');checked=[]
+    for ident in registry.state()['warm']:
+        manifest=registry.read(ident,allow_retired=True)
+        if not manifest.get('runtime_code_digest'):continue
+        code=registry.path(ident)/'code/ml'
+        assert (code/'__init__.py').is_file()
+        actual=digest({name:file_digest(code/name) for name in ['serve_pretrained.py','pretrained.py','pipeline.py']})
+        assert actual==manifest['runtime_code_digest']
+        checked.append(ident)
+    assert len(checked)>=2,'Two signed historical release code bundles are required'
 
 
 def cpu_container(script,mounts=()):
