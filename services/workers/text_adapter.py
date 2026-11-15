@@ -37,6 +37,7 @@ class RuntimeConfig:
     reserved_context_tokens:int=0
     concurrency:int=1
     cache_mode:str="disabled"
+    cache_tiers:dict=field(default_factory=dict)
     chat_template_kwargs:dict=field(default_factory=dict)
     health_path:str="/health"
     idle_timeout_seconds:float=30
@@ -49,7 +50,8 @@ class RuntimeConfig:
         for value in [self.checkpoint_digest,self.tokenizer_digest,self.template_digest]:
             if not re.fullmatch(r"[0-9a-f]{64}",value):raise TextAdapterError("UNPINNED_RELEASE","Pinned artifact digests are required")
         if not re.fullmatch(r"sha256:[0-9a-f]{64}",self.image_digest) or not re.fullmatch(r"[0-9a-f]{40}",self.upstream_revision):raise TextAdapterError("UNPINNED_RELEASE","Immutable image and upstream revisions are required")
-        if self.cache_mode not in ["disabled","dedicated_workspace"] or self.cache_mode=="dedicated_workspace" and not self.workspace_namespace:raise TextAdapterError("CACHE_ISOLATION","Private caching requires a dedicated verified workspace cell")
+        if self.cache_mode!="disabled":raise TextAdapterError("CACHE_ISOLATION","Private prefix reuse requires a separately qualified isolation and invalidation profile")
+        if not isinstance(self.cache_tiers,dict) or set(self.cache_tiers)-{'prefix','radix','host','storage','public_prefix'} or any(value!='disabled' for value in self.cache_tiers.values()):raise TextAdapterError("CACHE_ISOLATION","Unqualified cache and offload tiers must remain disabled")
         if type(self.reserved_context_tokens) is not int or not 0<=self.reserved_context_tokens<self.context_window:raise TextAdapterError("INVALID_LIMITS","Engine context overhead must be a bounded nonnegative integer")
         if self.max_input_tokens<1 or self.max_output_tokens<1 or self.context_window<1 or self.concurrency<1:raise TextAdapterError("INVALID_LIMITS","Positive runtime limits are required")
 
@@ -215,6 +217,7 @@ class TextAdapter:
                             if not isinstance(details,dict):raise TextAdapterError("INVALID_USAGE","Token usage details must be an object")
                             cached=details.get("cached_tokens",0)
                             if isinstance(cached,bool) or not isinstance(cached,int) or not 0<=cached<=inp:raise TextAdapterError("INVALID_USAGE","Cache usage must be bounded integer tokens")
+                            if cached:raise TextAdapterError("CACHE_POLICY_MISMATCH","Runtime reported prefix reuse on a disabled-cache profile")
                             usage={"input_tokens":inp,"output_tokens":out,"cached_tokens":cached,"authoritative":True}
                 finally:
                     if pending is not None:

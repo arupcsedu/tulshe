@@ -88,7 +88,17 @@ class TextAdapterTests(unittest.IsolatedAsyncioTestCase):
         events=[e async for e in adapter.stream(envelope())]
         self.assertEqual(sum(e["type"]=="token" for e in events),1)
     async def test_dedicated_workspace_cache_scope(self):
-        adapter=await self.make(cache_mode="dedicated_workspace",workspace_namespace="workspace_beta")
-        with self.assertRaises(TextAdapterError):[e async for e in adapter.stream(envelope())]
-        self.assertFalse(self.calls)
+        for scope in ["workspace_alpha","workspace_beta"]:
+            with self.assertRaises(TextAdapterError) as error:await self.make(cache_mode="dedicated_workspace",workspace_namespace=scope)
+            self.assertEqual(error.exception.code,"CACHE_ISOLATION");self.assertFalse(self.calls)
+    async def test_disabled_cache_rejects_observed_reuse_before_authoritative_events(self):
+        body=chunks(usage={"prompt_tokens":3,"completion_tokens":2,"total_tokens":5,"prompt_tokens_details":{"cached_tokens":1}})
+        for engine in ["vllm","sglang"]:
+            adapter=await self.make(engine,body=body);events=[]
+            with self.assertRaises(TextAdapterError) as error:
+                async for event in adapter.stream(envelope()):events.append(event)
+            self.assertEqual(error.exception.code,"CACHE_POLICY_MISMATCH");self.assertFalse(any(e['type'] in {'usage','terminal'} for e in events))
+    async def test_cache_offload_and_public_reuse_tiers_require_qualification(self):
+        for tier in ['prefix','radix','host','storage','public_prefix']:
+            with self.assertRaises(TextAdapterError):config(cache_tiers={tier:'enabled'})
 if __name__=="__main__":unittest.main()
