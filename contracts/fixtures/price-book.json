@@ -267,7 +267,7 @@
     },
     {
       "capability_id": "video-kandinsky6-audio",
-      "credits": 0,
+      "credits": 180,
       "limits": {
         "frame_count": 121,
         "frame_rate": 24,

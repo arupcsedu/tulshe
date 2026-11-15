@@ -9861,6 +9861,16 @@
         "operationId": "listProjectAssets",
         "parameters": [
           {
+            "description": "Include metadata-only uploading, scanning and rejected assets in the scoped project.",
+            "in": "query",
+            "name": "include_unready",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
             "$ref": "#/components/parameters/WorkspaceId"
           },
           {

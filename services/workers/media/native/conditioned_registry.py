@@ -7,6 +7,9 @@ from .conditioned import TARGETS
 from .conditioned_protocol import PROFILES,adapter_digest
 from .validation import MediaError
 
+STAGING_PROFILES={'kandinsky6-master-audio':{'price_credits':180,'checkpoint_digest':'621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560'}}
+def profile_for(target):return {**PROFILES[target],**STAGING_PROFILES.get(target,{})}
+
 def expected_adapter_digest(target):
  if target=='kandinsky6-master-audio':
   from .conditioned_audio_runtime import source_digest
@@ -19,12 +22,13 @@ def expected_adapter_digest(target):
 def resource_pool(config,target):
  pool=config.get('resource_pool_id','gpu-media' if target=='kandinsky6-image' else None)
  if pool not in {'gpu-media','gpu-image'}:raise ValueError('Exact trusted conditioned device pool required')
+ if target in {'kandinsky6-master-audio','wan22-performer'} and pool!='gpu-image':raise ValueError('This exact native release is deployed only in the shared GPU1 pool')
  return pool
 
-def configuration(target):
+def configuration(target,*,runtime_file=None):
  if target not in PROFILES:raise MediaError('UNSUPPORTED_PROFILE','Unknown conditioned target')
  try:
-  value=json.loads(Path(os.environ['TULSHE_CONDITIONED_RUNTIME_FILE']).read_text())
+  value=json.loads(Path(runtime_file or os.environ['TULSHE_CONDITIONED_RUNTIME_FILE']).read_text())
   if not isinstance(value,dict):raise ValueError()
   config=value['targets'][target]
   if not isinstance(config,dict):raise ValueError()
@@ -32,15 +36,16 @@ def configuration(target):
   config={**config,'base_url':private_origin(config['base_url']),'resource_pool_id':resource_pool(config,target)}
   secret=Path(config['token_file']).read_text().strip()
   if len(secret)<32 or config.get('adapter_digest')!=expected_adapter_digest(target) or not re.fullmatch('sha256:[0-9a-f]{64}',config.get('runtime_image_digest','')):raise ValueError()
-  expected={'model_id':TARGETS[target]['model_id'],'upstream_revision':TARGETS[target]['revision'],'release_id':PROFILES[target]['release_id']}
+  profile=profile_for(target)
+  expected={'model_id':TARGETS[target]['model_id'],'upstream_revision':TARGETS[target]['revision'],'release_id':profile['release_id']}
   if any(config.get(k)!=v for k,v in expected.items()) or not re.fullmatch('[0-9a-f]{64}',str(config.get('checkpoint_digest',''))):raise ValueError()
-  if PROFILES[target]['checkpoint_digest'] and config['checkpoint_digest']!=PROFILES[target]['checkpoint_digest']:raise ValueError()
+  if profile['checkpoint_digest'] and config['checkpoint_digest']!=profile['checkpoint_digest']:raise ValueError()
   return config,secret
  except (OSError,ValueError,KeyError,TypeError):raise MediaError('RUNTIME_UNAVAILABLE','The exact conditioned worker is not configured and enabled') from None
 
-def status(target):
+def status(target,*,runtime_file=None):
  try:
-  config,secret=configuration(target)
+  config,secret=configuration(target,runtime_file=runtime_file)
   with httpx.Client(timeout=.5,trust_env=False,follow_redirects=False) as client:response=client.get(config['base_url']+'/healthz',headers={'Authorization':'Bearer '+secret})
   candidate=response.json()
   if response.status_code!=200 or not isinstance(candidate,dict) or candidate.get('ready') is not True or candidate.get('target')!=target or any(candidate.get(k)!=config[k] for k in ['model_id','upstream_revision','release_id','checkpoint_digest','runtime_image_digest','adapter_digest']):return {}
@@ -50,7 +55,8 @@ def status(target):
 
 def capabilities(plan,retention_days,*,health=None):
  result=[];pools={}
- for target,profile in PROFILES.items():
+ for target in PROFILES:
+  profile=profile_for(target)
   spec=TARGETS[target];info=status(target) if health is None else health.get(target,{})
   try:pools[target]=resource_pool(info,target)
   except ValueError:pools[target]=None
@@ -65,7 +71,9 @@ def capabilities(plan,retention_days,*,health=None):
   result.append({'id':profile['id'],'name':label,'label':label,'mode':'video','model_id':spec['model_id'],'route':'native-conditioned-video','release_id':profile['release_id'],'readiness':'dev_ready' if ready else 'blocked','available':available,'qualified':False,'environment_profile':'gpu-staging','unavailable_reason':None if available else 'A paid plan is required.' if ready and not entitled else 'The exact image-conditioned private runtime is not enabled or healthy; retained smoke evidence does not bypass readiness.' if target=='kandinsky6-image' else spec['blocker'],'unavailable_code':None if available else 'entitlement_required' if ready else 'route_unavailable','price_credits':profile['price_credits'],'price_scope':'Provisional local engineering credits; production pricing/quality unqualified.' if profile['price_credits'] else 'Unpriced blocked candidate; zero is not a purchasable quote.','parameters':params,'limits':{'max_input_characters':2000,'max_duration_seconds':5,'max_output_bytes':20*1024*1024,'width':spec['width'],'height':spec['height'],'frame_count':spec['frames'],'frame_rate':spec['fps'],'max_reference_image_pixels':2048**2},'inputs':['text']+(['reference_image'] if spec['needs_image'] else [])+(['master_audio'] if profile['master_audio']!='unsupported' else []),'outputs':['video','audio'],'output_mime_types':['video/mp4'],'supports_reference_images':spec['needs_image'],'supports_reference_audio':spec['needs_audio'],'conditioning':conditioning,'conditioning_adapter_digest':info.get('adapter_digest'),'languages':['en'],'external':False,'provider':None,'paid_only':True,'retention_days':retention_days,'checkpoint_revision':spec['revision'],'checkpoint_digest':info.get('checkpoint_digest',profile['checkpoint_digest']),'runtime_image_digest':info.get('runtime_image_digest'),'runtime_version':'Exact private native conditioned profile; see worker health pins','license':spec['license'],'data_handling_terms':'Only the selected authorized immutable reference image and original master WAV, when supplied, are staged in the private local worker. It validates/selects the accepted five-second excerpt. Editor-only masters never condition the image model; P2 retains the unchanged original for composition. Staged inputs/outputs are purged after canonical publication or cancellation.','limitation':limitation,'partial_terms':'No unchecked or incomplete clip is published. Cancellation or unusable output releases the hold. P2 composition preserves the accepted original master.'})
  for cap in result:
   target=cap['conditioning']['target']
-  if cap['unavailable_code']=='route_unavailable' and target=='kandinsky6-master-audio':cap['unavailable_reason']='Exact checkpoint and separate Python3.13/Sage runtime are staged. Native audio-conditioned GPU execution and a priced public profile are still pending.'
+  cap['auto_eligible']=False
+  if target=='kandinsky6-master-audio':cap['limitation']='The model consumes the accepted five-second audio excerpt, converted to44100Hz mono with at most one frame of temporal zero padding. P2 retains the original master; compressed output audio is not byte-identical. Quality and lip-sync are unqualified.'
+  if cap['unavailable_code']=='route_unavailable' and target=='kandinsky6-master-audio':cap['unavailable_reason']='The exact native audio private worker is not enabled or healthy; retained staging evidence does not bypass current readiness.'
   if cap['unavailable_code']=='route_unavailable' and target=='wan22-performer':cap['unavailable_reason']='The full exact public checkpoint is staged. Private native runtime/performer mechanics and a priced profile remain pending; purpose-specific permission is required.'
   if pools[target] is not None:cap['resource_pool_id']=pools[target]
   cap['limits'].update(reference_mime_types=['image/png','image/jpeg'],min_reference_dimension=32,max_reference_width=2048,max_reference_height=2048,master_audio_mime_types=['audio/wav'],master_max_duration_seconds=120,master_sample_rates=[24000,44100,48000],master_channels=[1,2],master_sample_width_bytes=2,master_clip_duration_ms=5000,master_max_offset_ms=120000)

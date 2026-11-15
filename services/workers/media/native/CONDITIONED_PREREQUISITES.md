@@ -1,9 +1,10 @@
 # Native audio and performer staging
 
-This packet adds no GPU generation or public availability. The image-conditioned
-route's existing immutable runtime remains unchanged. Native audio and Wan are
-separate releases, remain unpriced/blocked in the public catalog, and have no
-human quality, lip-sync, load or production qualification.
+The image-conditioned route's existing immutable runtime remains unchanged.
+Native audio and Wan are separate releases. Native audio is loaded on GPU1 with
+an explicit 180-credit local engineering staging profile; its first public
+generation is pending. Wan remains unpriced/blocked. Neither has human quality,
+lip-sync, load or production qualification.
 
 ## Kandinsky native audio
 
@@ -33,6 +34,16 @@ checkpoint rehash and clean pinned native-source checks passed in 19.62 s.
 [cpu-readiness.json](evidence/conditioned-audio/cpu-readiness.json) records the
 exact lock, compiled wheel, source and package hashes and retained failure
 digests. These checks loaded no model and performed no inference.
+
+The later authorized worker startup loaded the actual native model in 95.49 s.
+GPU1 device usage rose from 16113 MiB to 16635 MiB at idle, leaving 64518 MiB free.
+The container reports 44.16 GiB / 64 GiB and 17 PIDs. The 108 memory samples cover the
+last 64 s of startup; they do not establish the complete startup or generation
+peak. [loaded-worker.json](evidence/conditioned-audio/loaded-worker.json) records
+the actual health, exact pins and zero inference calls. The approved manual
+profile is 180 local engineering credits under `price_2026_11_v3`; Auto excludes
+it. The old image target remains unchanged in the atomically merged private
+configuration, with a durable backup of its original bytes.
 
 `conditioned_audio.py` explicitly chooses A100, Sage, module offload, the audio
 encoder, and no cache/compile/beautifier. Actual DiT forward hooks check the
@@ -72,12 +83,21 @@ The guarded load command is **not part of the CPU proof**:
 .venv/bin/python infra/gpu/conditioned-audio-runtime.py --gpu 1 --load-approved
 ```
 
+After loaded health is verified, the operator merge is:
+
+```sh
+.venv/bin/python -m services.workers.media.native.conditioned_activation \
+  --current .data/conditioned-runtime/runtime.json \
+  --candidate .data/conditioned-audio/runtime.json
+```
+
 Run only in a coordinated reserved window
 after cache retirement and FLUX proof. The launcher requires 52 GiB currently free,
 has a 300 s startup bound and 2 GiB memory watchdog, and does no generation. These
 guards do not prove peak-memory safety. The private endpoint is port 18109, with
 separate service token/output storage and no-egress network. Configuration is
-`.data/conditioned-audio/runtime.json`; it is not merged into API configuration.
+`.data/conditioned-audio/runtime.json`; the operator merge preserves the existing
+image target in `.data/conditioned-runtime/runtime.json`.
 GPU1 uses `resource_pool_id:gpu-image` and must share server
 admission with FLUX before public activation. GPU4 uses `gpu-media`. New targets
 require an explicit matching trusted config/health pool. The legacy image
@@ -166,8 +186,9 @@ LTX 2.5 remains gated with a custom community license. No license acceptance or
 weights access/download is performed. The existing guarded adapter source and
 component requirements remain available without advertising an enabled route.
 
-The combined conditioned source/service/native-audio/Wan suite passes 41 CPU
+The combined conditioned source/service/native-audio/Wan/activation suite passes 47 CPU
 tests, including scoped inputs, exact pins/geometry, no attention substitution,
 cancellation, one-attempt ambiguity recovery, GPU1 drain/fence and thread bounds.
-These tests perform no model inference. No new native-audio or Wan public price,
-GPU result, performer consent or human quality qualification is claimed.
+These tests perform no model inference. Native-audio GPU evidence is a weight
+load, with no generated result yet. Wan has no public price or GPU result,
+and neither profile claims human performer consent or quality.

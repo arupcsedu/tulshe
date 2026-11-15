@@ -1,0 +1,73 @@
+{
+  "activation": {
+    "combined_runtime_sha256": "b779b101a79104aaca09e1be9f863c88aa153a3af3a73655d888b04d403adf2e",
+    "engineering_credits": 180,
+    "explicit_only": true,
+    "image_target_preserved": true,
+    "price_version": "price_2026_11_v3",
+    "public_api_reload_pending": true,
+    "resource_pool_id": "gpu-image"
+  },
+  "gpu": 1,
+  "health": {
+    "adapter_digest": "46408f76b0cf1b98b6b6600b73ab113f34d2a6ea08e530d7424987cf3959bee2",
+    "attention": "sage",
+    "capability_id": "video-kandinsky6-audio",
+    "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+    "cpu_threads": {
+      "inter_op": 2,
+      "intra_op": 4
+    },
+    "environment_profile": "gpu-staging",
+    "load_seconds": 93.55946871172637,
+    "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "native_source_revision": "73b892b730885e02ab58fbf7fc5cb10b78e1e3da",
+    "offload": "module",
+    "qualified": false,
+    "ready": true,
+    "release_id": "kandinsky6-a2av-4c487e8b-native-v1",
+    "resource_pool_id": "gpu-image",
+    "runtime_image_digest": "sha256:9251f41d02ac6ad92f10a449bab0ee4216d157da72bbd1e98ed436c70e52670a",
+    "runtime_versions": {
+      "accelerate": "1.15.0",
+      "av": "19.0.1",
+      "diffusers": "0.42.0",
+      "kandinsky-6-sr": "1.1.0",
+      "python": "3.13.9",
+      "safetensors": "0.8.0",
+      "sageattention": "2.2.0",
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "transformers": "5.18.0"
+    },
+    "synthetic": false,
+    "target": "kandinsky6-master-audio",
+    "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81"
+  },
+  "inference_calls": 0,
+  "initial_free_vram_mib": 65040,
+  "load_observations": {
+    "minimum_device_free_mib": 64518,
+    "observation_seconds": 64.29450728977099,
+    "peak_device_used_mib": 16635,
+    "samples": 108,
+    "scope": "Read-only device observations include resident FLUX. Sampling began about31seconds into95.49second startup; this is an observed lower-bound peak, not full-profile peak VRAM."
+  },
+  "model_loads": 1,
+  "public_enabled": false,
+  "qualification": {
+    "generation_executed": false,
+    "human_quality": false,
+    "lip_sync": false,
+    "production_eligible": false,
+    "successful_weight_load": true
+  },
+  "qualified": false,
+  "startup_seconds": 95.49170033400878,
+  "steady_container_observation": {
+    "docker_memory_gib": 44.16,
+    "limit_gib": 64,
+    "pids": 17,
+    "scope": "Docker stats reported memory, not exclusive process RSS."
+  }
+}

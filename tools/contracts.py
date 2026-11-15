@@ -167,7 +167,7 @@ operation("/v1/projects/{project_id}", "patch", "updateProject", "Project", "Pro
 operation("/v1/projects/{project_id}", "delete", "deleteProject", status=204)
 operation("/v1/projects/{project_id}/archive", "post", "archiveProject", "Project", "ArchiveProjectRequest")
 operation("/v1/projects/{ident}/branches", "post", "branchProject", "ProjectBranch", "ProjectBranchRequest",status=201,description="Copy an authorized retained revision and exact ready asset bytes within the same workspace; remap timeline references and preserve origin/expiry. No generation or credit charge. The initial bound is100 assets/256MiB/120seconds.")
-operation("/v1/projects/{project_id}/assets", "get", "listProjectAssets", "AssetList")
+operation("/v1/projects/{project_id}/assets", "get", "listProjectAssets", "AssetList",params=[{"in":"query","name":"include_unready","required":False,"schema":{"type":"boolean","default":False},"description":"Include metadata-only uploading, scanning and rejected assets in the scoped project."}])
 operation("/v1/projects/{project_id}/timeline", "get", "getProjectTimeline", "ProjectTimeline")
 operation("/v1/projects/{project_id}/timeline", "put", "updateProjectTimeline", "ProjectTimeline", "TimelineUpdate")
 operation("/v1/projects/{project_id}/exports/quote", "post", "createExportQuote", "Quote", "ExportQuoteRequest", status=201)

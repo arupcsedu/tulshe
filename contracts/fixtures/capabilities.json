@@ -823,6 +823,7 @@
       "unavailable_reason": "The pinned native effects worker is not ready."
     },
     {
+      "auto_eligible": false,
       "available": false,
       "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
       "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
@@ -962,9 +963,10 @@
       "unavailable_reason": "The exact image-conditioned private runtime is not enabled or healthy; retained smoke evidence does not bypass readiness."
     },
     {
+      "auto_eligible": false,
       "available": false,
       "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
-      "checkpoint_digest": null,
+      "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
       "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
       "conditioning": {
         "adapter_digest": null,
@@ -988,7 +990,7 @@
         "en"
       ],
       "license": "MIT",
-      "limitation": "Native model conditioning, not a posthoc audio mux. Performer/lip-sync and output-audio fidelity require separate qualification.",
+      "limitation": "The model consumes the accepted five-second audio excerpt, converted to44100Hz mono with at most one frame of temporal zero padding. P2 retains the original master; compressed output audio is not byte-identical. Quality and lip-sync are unqualified.",
       "limits": {
         "frame_count": 121,
         "frame_rate": 24,
@@ -1083,8 +1085,8 @@
         }
       },
       "partial_terms": "No unchecked or incomplete clip is published. Cancellation or unusable output releases the hold. P2 composition preserves the accepted original master.",
-      "price_credits": 0,
-      "price_scope": "Unpriced blocked candidate; zero is not a purchasable quote.",
+      "price_credits": 180,
+      "price_scope": "Provisional local engineering credits; production pricing/quality unqualified.",
       "provider": null,
       "qualified": false,
       "readiness": "blocked",
@@ -1096,9 +1098,10 @@
       "supports_reference_audio": true,
       "supports_reference_images": false,
       "unavailable_code": "route_unavailable",
-      "unavailable_reason": "Exact checkpoint and separate Python3.13/Sage runtime are staged. Native audio-conditioned GPU execution and a priced public profile are still pending."
+      "unavailable_reason": "The exact native audio private worker is not enabled or healthy; retained staging evidence does not bypass current readiness."
     },
     {
+      "auto_eligible": false,
       "available": false,
       "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
       "checkpoint_digest": null,
@@ -1239,6 +1242,7 @@
       "unavailable_reason": "The full exact public checkpoint is staged. Private native runtime/performer mechanics and a priced profile remain pending; purpose-specific permission is required."
     },
     {
+      "auto_eligible": false,
       "available": false,
       "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
       "checkpoint_digest": null,
