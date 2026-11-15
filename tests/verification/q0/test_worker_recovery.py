@@ -4,6 +4,7 @@ Output is explicitly synthetic; this lane proves delivery/billing mechanics only
 """
 
 from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -136,4 +137,46 @@ def test_saved_partial_spends_allowance_before_older_paid_lot(wallet_factory, ve
     assert balance["allowance_credits"] == 10 - partial["charged_credits"], "Partial first-party spend must preserve allowance-first priority even when paid lots are older"
     assert balance["paid_credits"] == 100
     assert balance["held_credits"] == 0
+    reconcile(verification_dsn, owner.workspace_id)
+
+
+def test_scheduler_claim_and_queued_cancel_do_not_deadlock(wallet_factory, verification_dsn, monkeypatch):
+    from services.api import config
+    from services.api.worker import claim
+    monkeypatch.setattr(config, "DATABASE_URL", verification_dsn)
+    owner = wallet_factory(allowance=100)
+    job = submit_text(owner)
+    with psycopg.connect(verification_dsn) as conn:
+        conn.execute("UPDATE outbox SET created_at=now()-interval '1 day' WHERE job_id=%s", (job["id"],))
+    claim_failure = None
+    with psycopg.connect(verification_dsn) as blocker:
+        blocker.execute("SELECT id FROM jobs WHERE id=%s FOR UPDATE", (job["id"],))
+        blocker_pid = blocker.info.backend_pid
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            cancelling = pool.submit(owner.request, "POST", f"/v1/jobs/{job['id']}/cancel")
+            with psycopg.connect(verification_dsn, autocommit=True) as observer:
+                deadline = time.monotonic() + 3
+                while time.monotonic() < deadline:
+                    count = observer.execute("SELECT count(*) FROM pg_stat_activity WHERE %s=ANY(pg_blocking_pids(pid))", (blocker_pid,)).fetchone()[0]
+                    if count:
+                        break
+                    time.sleep(0.01)
+                assert count, "Could not synchronize queued cancellation at job lock"
+                claiming = pool.submit(claim)
+                deadline = time.monotonic() + 2
+                while time.monotonic() < deadline and not claiming.done():
+                    count = observer.execute("SELECT count(*) FROM pg_stat_activity WHERE %s=ANY(pg_blocking_pids(pid))", (blocker_pid,)).fetchone()[0]
+                    if count >= 2:
+                        break
+                    time.sleep(0.01)
+            blocker.commit()
+            cancelled = cancelling.result(timeout=10)
+            try:
+                claiming.result(timeout=10)
+            except Exception as failure:
+                claim_failure = failure
+    if cancelled.status_code >= 400:
+        owner.request("POST", f"/v1/jobs/{job['id']}/cancel")
+    assert cancelled.status_code in (200, 202), f"Cancellation failed in scheduler lock race: {cancelled.status_code} {cancelled.text}"
+    assert claim_failure is None, f"Scheduler claim failed in cancellation lock race: {claim_failure!r}"
     reconcile(verification_dsn, owner.workspace_id)
