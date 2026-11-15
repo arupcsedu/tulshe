@@ -13,6 +13,7 @@ dependencies = ["fastapi==0.121.0", "uvicorn==0.38.0", "psycopg[binary]==3.2.12"
 dev = ["pytest==8.4.2", "pytest-asyncio==1.2.0", "jsonschema==4.25.1"]
 billing = ["app-store-server-library==3.1.2", "pyOpenSSL==25.3.0", "requests==2.34.2", "cattrs==26.2.1"]
 operations = ["opentelemetry-sdk==1.45.2", "opentelemetry-exporter-otlp-proto-http==1.45.2"]
+push = ["httpx[http2]==0.28.1", "h2==4.4.1"]
 
 [tool.setuptools.packages.find]
 include = ["services*", "ml*"]

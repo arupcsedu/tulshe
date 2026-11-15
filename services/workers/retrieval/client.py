@@ -3,7 +3,7 @@ import base64,math,os,re,time
 from pathlib import Path
 from urllib.parse import urlsplit
 import httpx
-from .pins import RELEASE,ASR_RELEASE,MODELS,TOKENIZERS,ADAPTER_DIGEST
+from .pins import RELEASE,ASR_RELEASE,MODELS,TOKENIZERS,ADAPTER_DIGEST,IMAGE
 from .runtime import RetrievalError,texts
 
 def origin():
@@ -19,9 +19,15 @@ def status():
   if len(token)<32:return {}
   with httpx.Client(timeout=.35,trust_env=False,follow_redirects=False) as client:r=client.get(origin()+'/healthz',headers={'Authorization':'Bearer '+token})
   data=r.json()
-  if r.status_code==200 and data.get('ready') is True and data.get('release_id')==RELEASE and data.get('adapter_digest')==ADAPTER_DIGEST and data.get('embedding_digest')==MODELS['embedding']['checkpoint_digest'] and data.get('reranker_digest')==MODELS['reranker']['checkpoint_digest'] and data.get('embedding_tokenizer_digest')==TOKENIZERS['embedding'] and data.get('reranker_tokenizer_digest')==TOKENIZERS['reranker']:return data
+  if r.status_code==200 and data.get('ready') is True and all(data.get(key)==value for key,value in expected_pins().items()):return data
  except Exception:pass
  return {}
+def expected_pins(*,asr=False):
+ pins={'release_id':ASR_RELEASE if asr else RELEASE,'adapter_digest':ADAPTER_DIGEST,'runtime_image_digest':IMAGE.split('@',1)[1]}
+ if asr:return {**pins,'model_id':MODELS['asr']['model_id'],'upstream_revision':MODELS['asr']['revision'],'checkpoint_digest':MODELS['asr']['checkpoint_digest'],'tokenizer_digest':TOKENIZERS['asr']}
+ for profile in ('embedding','reranker'):
+  pins.update({profile+'_model_id':MODELS[profile]['model_id'],profile+'_revision':MODELS[profile]['revision'],profile+'_digest':MODELS[profile]['checkpoint_digest'],profile+'_tokenizer_digest':TOKENIZERS[profile]})
+ return pins
 def _request_once(path,body,workspace,request_id,*,cancelled=lambda:False,_transport=None):
  if not isinstance(workspace,str) or not 1<=len(workspace)<=160 or not isinstance(request_id,str) or not 1<=len(request_id)<=200:raise RetrievalError('SCOPE_MISMATCH','A bounded trusted workspace/request identity is required')
  token=service_token()
@@ -39,12 +45,8 @@ def _request_once(path,body,workspace,request_id,*,cancelled=lambda:False,_trans
    try:result=__import__('json').loads(raw)
    except ValueError:raise RetrievalError('INVALID_RESPONSE','The retrieval result is not JSON') from None
  if not isinstance(result,dict) or result.get('request_id')!=request_id:raise RetrievalError('SCOPE_MISMATCH','The retrieval result does not match this request')
- expected=ASR_RELEASE if path=='/v1/transcribe' else RELEASE
- if not isinstance(result.get('provenance'),dict) or result['provenance'].get('release_id')!=expected:raise RetrievalError('RELEASE_MISMATCH','The retrieval result changed release')
- if result['provenance'].get('adapter_digest')!=ADAPTER_DIGEST:raise RetrievalError('RELEASE_MISMATCH','The retrieval adapter code changed')
- if path!='/v1/transcribe':
-  for key,profile in [('embedding_digest','embedding'),('reranker_digest','reranker')]:
-   if result['provenance'].get(key)!=MODELS[profile]['checkpoint_digest']:raise RetrievalError('RELEASE_MISMATCH','The retrieval model checkpoint changed')
+ provenance=result.get('provenance')
+ if not isinstance(provenance,dict) or any(provenance.get(key)!=value for key,value in expected_pins(asr=path=='/v1/transcribe').items()):raise RetrievalError('RELEASE_MISMATCH','The retrieval result changed its accepted model, tokenizer, adapter or runtime pins')
  if cancelled():raise InterruptedError('Retrieval cancelled before publication')
  return result
 def _request(*args,**kwargs):

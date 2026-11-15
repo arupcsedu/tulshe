@@ -375,6 +375,8 @@ def events(ident:str,request:Request,follow:bool=True):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
         job=jobs.get_job(conn,workspace["id"],ident)
+        from .retention import expired
+        if job['payload'].get('content_removed') or expired(job):fail(410,'job_content_expired','Hosted job content has expired. Charge history remains available.')
         from .operations import assert_route
         assert_route(conn,job['payload'],accepted=True)
         cursor=request.headers.get("last-event-id",f"{ident}:0")
@@ -393,7 +395,7 @@ def events(ident:str,request:Request,follow:bool=True):
                 _,current_ws=identity.scoped(conn,request)
                 current=jobs.get_job(conn,current_ws["id"],ident)
                 from .operations import control
-                if control(conn,current['payload'],accepted=True):return
+                if control(conn,current['payload'],accepted=True) or current['payload'].get('content_removed') or expired(current):return
                 rows=conn.execute("SELECT * FROM job_events WHERE job_id=%s AND sequence>%s ORDER BY sequence LIMIT 1000",(ident,after)).fetchall()
             for row in rows:
                 after=row["sequence"]

@@ -10,7 +10,7 @@ class ClientTests(unittest.TestCase):
   seen=[]
   def handle(req):
    seen.append(req);value=json.loads(req.content)
-   response={'request_id':value['request_id'],'vectors':[[1.]+[0.]*1023],'usage':{'input_tokens':4,'inputs':1},'provenance':{'release_id':RELEASE,'adapter_digest':ADAPTER_DIGEST,'embedding_digest':MODELS['embedding']['checkpoint_digest'],'reranker_digest':MODELS['reranker']['checkpoint_digest']}}
+   response={'request_id':value['request_id'],'vectors':[[1.]+[0.]*1023],'usage':{'input_tokens':4,'inputs':1},'provenance':client.expected_pins()}
    if change:change(response)
    return httpx.Response(status,content=json.dumps(response).encode(),headers={'Content-Type':'application/json'})
   return seen,httpx.MockTransport(handle)

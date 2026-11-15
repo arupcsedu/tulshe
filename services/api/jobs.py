@@ -34,6 +34,9 @@ def public_job(row,*,conn=None):
     result.update({k:quote[k] for k in ("capability_id","mode","model_id","route","release_id","price_version","limits")})
     if "routing" in quote: result["routing"]=quote["routing"]
     result["event_cursor"]=f"{row['id']}:{row['event_cursor']}"
+    from .retention import expired
+    if quote.get('content_removed') or expired(row):
+        result.update(result=None,output_text='',error={'code':'job_content_expired','message':'Hosted job content has expired. Charge history remains available.'})
     if conn:
         from .operations import control
         if control(conn,quote,accepted=True):

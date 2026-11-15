@@ -6,6 +6,8 @@ from . import assets,object_store,config
 from .db import transaction,audit,now
 
 def cleanup():
+    from .rekey_assets import cleanup_previous
+    cleanup_previous()
     from .runtime_cleanup import cleanup as purge_runtime_payloads,backfill
     backfill()
     purge_runtime_payloads()
@@ -45,6 +47,8 @@ def cleanup():
         for row in sealed:
             object_store.S3Store().delete(row['metadata']['quarantine_key'])
             if datetime.fromisoformat(row['metadata']['upload_link_expires_at'])<=now():conn.execute("UPDATE assets SET metadata=metadata||'{\"transport_cleaned\":true}'::jsonb WHERE id=%s",(row['id'],))
+    from .retention import cleanup as erase_retained_content
+    erase_retained_content()
     return len(rows)
 
 if __name__=='__main__':

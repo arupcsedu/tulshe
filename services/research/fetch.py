@@ -23,8 +23,13 @@ class SourcePolicy:
   if not re.fullmatch(r'[a-z0-9.-]{1,253}',self.host) or not self.license or not 1<=self.retention_days<=30 or not 256<=self.max_capture_chars<=24000:raise ResearchError('SOURCE_POLICY','An explicit bounded host/license/retention policy is required')
 
 class InertText(HTMLParser):
- def __init__(self,maximum):super().__init__(convert_charrefs=True);self.maximum=maximum;self.blocked=0;self.parts=[];self.size=0
+ def __init__(self,maximum):super().__init__(convert_charrefs=True);self.maximum=maximum;self.blocked=0;self.parts=[];self.size=0;self.capture_forbidden=False
  def handle_starttag(self,tag,attrs):
+  if tag=='meta':
+   attributes={key.casefold():(value or '').casefold() for key,value in attrs}
+   target=attributes.get('name','')
+   if target in {'robots','tulsheresearch','tulsheresearch/1.0'} or attributes.get('http-equiv')=='x-robots-tag':
+    if re.search(r'\b(?:noarchive|nosnippet)\b|\bmax-snippet\s*:\s*0\b',attributes.get('content','')):self.capture_forbidden=True
   if tag in {'script','style','iframe','object','embed','svg','form','nav','noscript'}:self.blocked+=1
  def handle_endtag(self,tag):
   if tag in {'script','style','iframe','object','embed','svg','form','nav','noscript'}:self.blocked=max(0,self.blocked-1)
@@ -103,7 +108,9 @@ class GuardedFetcher:
    policy=self.policies[urlsplit(current).hostname]
    text=data.decode('utf-8',errors='replace')
    if mime=='text/html':
-    parser=InertText(policy.max_capture_chars);parser.feed(text);text=parser.text()
+    parser=InertText(policy.max_capture_chars);parser.feed(text)
+    if parser.capture_forbidden:raise ResearchError('RETENTION_POLICY','The source prohibits this evidence capture')
+    text=parser.text()
    else:text=' '.join(text.split())[:policy.max_capture_chars]
    if not text.strip():raise ResearchError('EMPTY_SOURCE','The approved source contains no retained evidence text')
    return {'url':current,'canonical_url':current,'redirect_chain':chain,'retrieved_at':datetime.now(timezone.utc).isoformat(),'passage':text,'digest':hashlib.sha256(text.encode()).hexdigest(),'response_sha256':hashlib.sha256(data).hexdigest(),'response_bytes':len(data),'mime_type':mime,'license':policy.license,'retention_days':policy.retention_days,'capture_policy':'approved-bounded-excerpt-v1','instructions_are_data':True}
