@@ -1,0 +1,359 @@
+"""Public control plane. All wallet/job mutations share one PostgreSQL transaction."""
+import asyncio
+import hashlib
+import json
+import secrets
+from contextlib import asynccontextmanager
+from datetime import timedelta
+from typing import Any
+from fastapi import FastAPI, Request, Response, Query
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from . import config, identity, billing, jobs, assets
+from .db import transaction, migrate, now, uid, jsonb, audit
+from .seed import seed
+from .errors import fail
+from .catalog import capabilities
+
+class StrictModel(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+
+class DevSession(StrictModel):
+    user_id: str=Field(min_length=1,max_length=128)
+
+class ProjectCreate(StrictModel):
+    name: str=Field(min_length=1,max_length=160)
+
+class QuoteCreate(StrictModel):
+    project_id: str
+    capability_id: str
+    input: dict[str,Any]
+    parameters: dict[str,Any]=Field(default_factory=dict)
+    consent: dict[str,Any]|None=None
+
+class JobCreate(StrictModel):
+    quote_id: str
+
+class UploadCreate(StrictModel):
+    project_id:str
+    filename:str=Field(min_length=1,max_length=240)
+    mime_type:str
+    size_bytes:int=Field(strict=True,gt=0,le=assets.MAX_UPLOAD)
+    sha256:str=Field(pattern=r"^[0-9a-f]{64}$")
+
+@asynccontextmanager
+async def lifespan(app):
+    config.assert_profile()
+    migrate()
+    if config.PROFILE=="cpu-dev": seed()
+    yield
+
+app=FastAPI(title="Tulshe",version="0.1.0",lifespan=lifespan)
+app.add_middleware(CORSMiddleware,allow_origins=[config.WEB_ORIGIN,"http://127.0.0.1:5173"],allow_credentials=True,allow_methods=["GET","POST","PUT","PATCH","DELETE"],allow_headers=["Authorization","Content-Type","X-Workspace-ID","X-CSRF-Token","Idempotency-Key","Last-Event-ID"])
+
+@app.middleware("http")
+async def privacy_headers(request,call_next):
+    response=await call_next(request)
+    response.headers["Cache-Control"]="private, no-store"
+    response.headers["X-Content-Type-Options"]="nosniff"
+    response.headers["Referrer-Policy"]="no-referrer"
+    return response
+
+@app.exception_handler(HTTPException)
+async def http_error(request,exc):
+    error=exc.detail if isinstance(exc.detail,dict) else {"code":"request_failed","message":str(exc.detail)}
+    return JSONResponse({"error":error},status_code=exc.status_code,headers=exc.headers)
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request,exc):
+    return JSONResponse({"error":{"code":"invalid_request","message":"Some request fields are invalid.","details":{"fields":[".".join(map(str,e["loc"])) for e in exc.errors()]}}},status_code=422)
+
+@app.get("/healthz")
+def health():
+    with transaction() as conn: conn.execute("SELECT 1")
+    return {"status":"ok","profile":config.PROFILE,"version":"0.1.0"}
+
+@app.post("/v1/auth/dev-session")
+def dev_session(body:DevSession,response:Response):
+    if config.PROFILE!="cpu-dev": fail(404,"not_found","Endpoint unavailable.")
+    with transaction() as conn: result=identity.create_session(conn,body.user_id)
+    response.set_cookie("tulshe_session",result["token"],httponly=True,samesite="lax",secure=False,max_age=43200)
+    return result
+
+@app.get("/v1/me")
+def me(request:Request):
+    with transaction() as conn:
+        user=identity.authenticate(conn,request)
+        return {"user":{"id":user["user_id"],"email":user["email"],"name":user["name"]},"csrf_token":user["csrf_token"],"workspaces":identity.workspaces(conn,user["user_id"])}
+
+@app.get("/v1/workspaces")
+def workspace_list(request:Request):
+    with transaction() as conn:
+        user=identity.authenticate(conn,request)
+        return {"items":identity.workspaces(conn,user["user_id"]),"next_cursor":None}
+
+@app.post("/v1/workspaces",status_code=201)
+def create_workspace(body:ProjectCreate,request:Request):
+    with transaction() as conn:
+        user=identity.authenticate(conn,request)
+        ident=uid("workspace")
+        conn.execute("INSERT INTO workspaces(id,name,plan) VALUES(%s,%s,'free')",(ident,body.name.strip()))
+        conn.execute("INSERT INTO memberships(workspace_id,user_id,role) VALUES(%s,%s,'owner')",(ident,user["user_id"]))
+        # Promotional grants are identity-wide, never awarded on arbitrary workspace creation.
+        audit(conn,ident,user["user_id"],"workspace.created",ident)
+        return {"id":ident,"name":body.name.strip(),"plan":"free","role":"owner"}
+
+@app.post("/v1/auth/logout")
+def logout(request:Request,response:Response):
+    with transaction() as conn:
+        user=identity.authenticate(conn,request)
+        conn.execute("UPDATE sessions SET revoked_at=now() WHERE token_hash=%s",(user["token_hash"],))
+        audit(conn,None,user["user_id"],"session.revoked")
+    response.delete_cookie("tulshe_session")
+    return {"signed_out":True}
+
+@app.post("/v1/auth/refresh")
+def refresh(request:Request,response:Response):
+    with transaction() as conn:
+        user=identity.authenticate(conn,request)
+        conn.execute("SELECT token_hash FROM sessions WHERE token_hash=%s FOR UPDATE",(user["token_hash"],))
+        current=conn.execute("SELECT revoked_at FROM sessions WHERE token_hash=%s",(user["token_hash"],)).fetchone()
+        if current["revoked_at"]: fail(401,"session_replayed","This session was already rotated.")
+        conn.execute("UPDATE sessions SET revoked_at=now() WHERE token_hash=%s",(user["token_hash"],))
+        result=identity.create_session(conn,user["user_id"])
+    response.set_cookie("tulshe_session",result["token"],httponly=True,samesite="lax",secure=config.PROFILE!="cpu-dev",max_age=43200)
+    return result
+
+@app.get("/v1/capabilities")
+def catalog(request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        return capabilities(workspace["plan"])
+
+@app.get("/v1/projects")
+def projects_list(request:Request,cursor:str|None=None,limit:int=Query(30,ge=1,le=100)):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        rows=conn.execute("SELECT * FROM projects WHERE workspace_id=%s AND archived=false AND (%s::text IS NULL OR id>%s) ORDER BY id LIMIT %s",(workspace["id"],cursor,cursor,limit+1)).fetchall()
+        return {"items":rows[:limit],"next_cursor":rows[limit-1]["id"] if len(rows)>limit else None}
+
+@app.post("/v1/projects",status_code=201)
+def project_create(body:ProjectCreate,request:Request):
+    if not body.name.strip(): fail(422,"invalid_name","Enter a project name.")
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,write=True)
+        ident=uid("project")
+        row=conn.execute("INSERT INTO projects(id,workspace_id,name) VALUES(%s,%s,%s) RETURNING *",(ident,workspace["id"],body.name.strip())).fetchone()
+        conn.execute("INSERT INTO project_history(project_id,revision,snapshot) VALUES(%s,1,%s)",(ident,jsonb({"name":row["name"]})))
+        audit(conn,workspace["id"],user["user_id"],"project.created",ident)
+        return row
+
+@app.get("/v1/projects/{ident}")
+def project_get(ident:str,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        return jobs.project(conn,workspace["id"],ident)
+
+@app.patch("/v1/projects/{ident}")
+def project_edit(ident:str,body:ProjectCreate,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request,write=True)
+        jobs.project(conn,workspace["id"],ident)
+        row=conn.execute("UPDATE projects SET name=%s,revision=revision+1,updated_at=now() WHERE id=%s RETURNING *",(body.name.strip(),ident)).fetchone()
+        conn.execute("INSERT INTO project_history(project_id,revision,snapshot) VALUES(%s,%s,%s)",(ident,row["revision"],jsonb({"name":row["name"]})))
+        return row
+
+@app.get("/v1/projects/{ident}/history")
+def project_history(ident:str,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        jobs.project(conn,workspace["id"],ident)
+        return {"items":conn.execute("SELECT * FROM project_history WHERE project_id=%s ORDER BY revision DESC",(ident,)).fetchall(),"next_cursor":None}
+
+@app.delete("/v1/projects/{ident}")
+def project_delete(ident:str,request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,write=True)
+        jobs.project(conn,workspace["id"],ident)
+        conn.execute("UPDATE projects SET archived=true,updated_at=now() WHERE id=%s",(ident,))
+        conn.execute("UPDATE assets SET status='deleted' WHERE project_id=%s AND workspace_id=%s",(ident,workspace["id"]))
+        for job in conn.execute("SELECT id FROM jobs WHERE project_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(ident,)).fetchall():
+            jobs.terminal(conn,workspace["id"],job["id"],"cancelled")
+        audit(conn,workspace["id"],user["user_id"],"project.deleted",ident)
+        return {"deleted":True}
+
+@app.post("/v1/quotes",status_code=201)
+def create_quote(body:QuoteCreate,request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,write=True)
+        return jobs.quote(conn,workspace,user,body.model_dump())
+
+@app.post("/v1/jobs",status_code=202)
+def create_job(body:JobCreate,request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,write=True)
+        return jobs.admit(conn,workspace,user,body.quote_id,request.headers.get("idempotency-key"))
+
+@app.get("/v1/jobs")
+def list_jobs(request:Request,project_id:str|None=None,cursor:str|None=None,limit:int=Query(30,ge=1,le=100)):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        rows=conn.execute("SELECT * FROM jobs WHERE workspace_id=%s AND (%s::text IS NULL OR project_id=%s) AND (%s::text IS NULL OR id>%s) ORDER BY id LIMIT %s",(workspace["id"],project_id,project_id,cursor,cursor,limit+1)).fetchall()
+        return {"items":[jobs.public_job(j) for j in rows[:limit]],"next_cursor":rows[limit-1]["id"] if len(rows)>limit else None}
+
+@app.get("/v1/jobs/{ident}")
+def job_get(ident:str,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        return jobs.public_job(jobs.get_job(conn,workspace["id"],ident))
+
+@app.post("/v1/jobs/{ident}/cancel")
+def job_cancel(ident:str,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request,write=True)
+        conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],))
+        job=jobs.get_job(conn,workspace["id"],ident,True)
+        if job["state"] in config.TERMINAL:return jobs.public_job(job)
+        conn.execute("UPDATE jobs SET cancel_requested=true WHERE id=%s",(ident,))
+        if job["reconciling"]:
+            jobs.emit(conn,ident,"state",{"cancel_requested":True,"reconciling":True})
+            return jobs.public_job(jobs.get_job(conn,workspace["id"],ident))
+        return jobs.terminal(conn,workspace["id"],ident,"cancelled")
+
+@app.post("/v1/jobs/{ident}/stop")
+def job_stop(ident:str,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request,write=True)
+        conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],))
+        job=jobs.get_job(conn,workspace["id"],ident,True)
+        if job["payload"]["mode"]!="text": fail(422,"unsupported_action","Stop is only available for text streams.")
+        if job["state"] in config.TERMINAL:return jobs.public_job(job)
+        charged=max(1,min(job["max_credits"],len(job["output_text"])*job["max_credits"]//400)) if job["output_text"] else 0
+        return jobs.terminal(conn,workspace["id"],ident,"partial" if job["output_text"] else "cancelled",charged,{"text":job["output_text"],"provenance":{"synthetic":True}})
+
+@app.get("/v1/jobs/{ident}/events")
+def events(ident:str,request:Request,follow:bool=True):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        job=jobs.get_job(conn,workspace["id"],ident)
+        cursor=request.headers.get("last-event-id",f"{ident}:0")
+        try:
+            prefix,seq=cursor.rsplit(":",1)
+            after=int(seq)
+        except (ValueError,AttributeError): fail(400,"invalid_cursor","Use the last server event ID or reload the job snapshot.")
+        if prefix!=ident or after<0: fail(400,"invalid_cursor","This cursor does not belong to the job.")
+        if after>job["event_cursor"] or after<max(0,job["event_cursor"]-1000): fail(410,"replay_gap","Reload the job snapshot and resume at its event cursor.")
+    async def stream():
+        nonlocal after
+        heartbeat=0
+        for _ in range(120 if follow else 1):
+            if await request.is_disconnected():return
+            with transaction() as conn:
+                _,current_ws=identity.scoped(conn,request)
+                current=jobs.get_job(conn,current_ws["id"],ident)
+                rows=conn.execute("SELECT * FROM job_events WHERE job_id=%s AND sequence>%s ORDER BY sequence LIMIT 1000",(ident,after)).fetchall()
+            for row in rows:
+                after=row["sequence"]
+                payload={"id":f"{ident}:{after}","job_id":ident,"sequence":after,"type":row["type"],"data":row["data"],"created_at":row["created_at"].isoformat()}
+                yield f"id: {ident}:{after}\nevent: {row['type']}\ndata: {json.dumps(payload)}\n\n"
+            if current["state"] in config.TERMINAL or not follow:return
+            heartbeat+=1
+            if heartbeat%10==0:yield ": heartbeat\n\n"
+            await asyncio.sleep(.25)
+    return StreamingResponse(stream(),media_type="text/event-stream",headers={"X-Accel-Buffering":"no"})
+
+@app.get("/v1/billing/credits")
+def balance(request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        return billing.credits(conn,workspace["id"],workspace["plan"])
+
+@app.get("/v1/billing/plans")
+def plans(request:Request):
+    with transaction() as conn: identity.scoped(conn,request)
+    return {"price_version":config.PRICE_VERSION,"currency":"USD","plans":config.PLANS,"packs":[{"id":"pack_1000","amount_minor":1000,"credits":1000},{"id":"pack_3000","amount_minor":3000,"credits":3000}],"live_checkout_enabled":False}
+
+@app.post("/v1/assets/uploads",status_code=201)
+def upload_reserve(body:UploadCreate,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request,write=True)
+        return assets.reserve_upload(conn,workspace,body.model_dump(),str(request.base_url).rstrip("/"))
+
+@app.put("/v1/assets/{ident}/content")
+async def upload_content(ident:str,request:Request,expires:int,token:str):
+    assets.check_signature(ident,"upload",expires,token)
+    with transaction() as conn:
+        row=conn.execute("SELECT * FROM assets WHERE id=%s",(ident,)).fetchone()
+        if not row or row["status"]!="uploading": fail(409,"upload_unavailable","This upload is no longer writable.")
+        path=assets.path_for(row)
+    if request.headers.get("content-type","").split(";")[0]!=row["mime_type"]: fail(422,"asset_type_mismatch","The upload type differs from its reservation.")
+    path.parent.mkdir(parents=True,exist_ok=True)
+    temp=path.with_name(f"{ident}.{secrets.token_hex(8)}.upload")
+    count=0
+    try:
+        with temp.open("xb") as output:
+            async for chunk in request.stream():
+                count+=len(chunk)
+                if count>row["size_bytes"]:fail(413,"asset_size_limit","The uploaded content exceeds its reservation.")
+                output.write(chunk)
+        if count!=row["size_bytes"]: fail(422,"asset_size_mismatch","The upload was incomplete. Retry the reserved upload.")
+        with transaction() as conn:
+            locked=conn.execute("SELECT status FROM assets WHERE id=%s FOR UPDATE",(ident,)).fetchone()
+            if locked["status"]!="uploading": fail(409,"upload_unavailable","This upload is no longer writable.")
+            temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+    return {"uploaded":True,"size_bytes":count}
+
+@app.post("/v1/assets/{ident}/complete")
+def upload_complete(ident:str,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request,write=True)
+        row=assets.get_asset(conn,workspace["id"],ident)
+        conn.execute("SELECT id FROM assets WHERE id=%s FOR UPDATE",(ident,))
+        if row["status"] in {"ready","rejected"}:return assets.public_asset(row)
+        conn.execute("UPDATE assets SET status='scanning' WHERE id=%s",(ident,))
+        try:
+            metadata=assets.validate_content(row,assets.path_for(row))
+            state="ready"
+        except (ValueError,UnicodeError,FileNotFoundError,RuntimeError,Exception) as exc:
+            # Diagnostic bodies and decoder stderr never leave the quarantine boundary.
+            metadata={"rejection_reason":"The file failed integrity or format validation."}
+            state="rejected"
+        conn.execute("UPDATE assets SET status=%s,metadata=%s WHERE id=%s",(state,jsonb(metadata),ident))
+        return assets.public_asset(assets.get_asset(conn,workspace["id"],ident))
+
+@app.get("/v1/assets/{ident}")
+def asset_get(ident:str,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        return assets.public_asset(assets.get_asset(conn,workspace["id"],ident))
+
+@app.get("/v1/assets/{ident}/download")
+def asset_download(ident:str,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        return assets.download(conn,workspace["id"],ident,str(request.base_url).rstrip("/"))
+
+@app.get("/v1/assets/{ident}/download-content")
+def download_content(ident:str,expires:int,token:str):
+    assets.check_signature(ident,"download",expires,token)
+    with transaction() as conn:
+        row=conn.execute("SELECT * FROM assets WHERE id=%s AND status='ready' AND expires_at>now()",(ident,)).fetchone()
+        if not row:fail(404,"not_found","Asset is unavailable.")
+        path=assets.path_for(row)
+    if not path.exists(): fail(404,"not_found","Asset content is unavailable.")
+    return FileResponse(path,media_type=row["mime_type"],filename=row["filename"])
+
+@app.delete("/v1/assets/{ident}")
+def asset_delete(ident:str,request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,write=True)
+        row=assets.get_asset(conn,workspace["id"],ident)
+        conn.execute("UPDATE assets SET status='deleted' WHERE id=%s",(ident,))
+        audit(conn,workspace["id"],user["user_id"],"asset.deleted",ident)
+    assets.path_for(row).unlink(missing_ok=True)
+    return {"deleted":True}

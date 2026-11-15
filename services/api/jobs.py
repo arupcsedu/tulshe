@@ -1,0 +1,119 @@
+from datetime import timedelta
+from .db import now, uid, jsonb, digest, audit
+from .errors import fail
+from . import config, billing
+from .catalog import capabilities
+
+def project(conn, workspace, ident):
+    row=conn.execute("SELECT * FROM projects WHERE workspace_id=%s AND id=%s AND archived=false",(workspace,ident)).fetchone()
+    if not row: fail(404,"not_found","Project is unavailable.")
+    return row
+
+def get_job(conn,workspace,ident,lock=False):
+    row=conn.execute("SELECT * FROM jobs WHERE workspace_id=%s AND id=%s"+(" FOR UPDATE" if lock else ""),(workspace,ident)).fetchone()
+    if not row: fail(404,"not_found","Job is unavailable.")
+    return row
+
+def public_job(row):
+    quote=row["payload"]
+    result={k:v for k,v in row.items() if k not in {"payload","idempotency_key","request_hash","user_id"}}
+    result.update({k:quote[k] for k in ("capability_id","mode","model_id","route","release_id","price_version","limits")})
+    result["event_cursor"]=f"{row['id']}:{row['event_cursor']}"
+    return result
+
+def emit(conn,job_id,event_type,data):
+    row=conn.execute("UPDATE jobs SET event_cursor=event_cursor+1,updated_at=now() WHERE id=%s RETURNING event_cursor",(job_id,)).fetchone()
+    seq=row["event_cursor"]
+    conn.execute("INSERT INTO job_events(job_id,sequence,type,data) VALUES(%s,%s,%s,%s)",(job_id,seq,event_type,jsonb(data)))
+    return f"{job_id}:{seq}"
+
+def validate_quote(conn,workspace,body):
+    project(conn,workspace["id"],body["project_id"])
+    cap=next((c for c in capabilities(workspace["plan"])["capabilities"] if c["id"]==body["capability_id"]),None)
+    if not cap: fail(422,"unsupported_capability","Choose an available model capability.")
+    if not cap["available"]: fail(403,"entitlement_required",cap["unavailable_reason"])
+    inputs=body["input"]
+    prompt=inputs.get("prompt","")
+    if not isinstance(prompt,str) or not prompt.strip(): fail(422,"invalid_input","Enter a prompt or research question.")
+    max_input=cap["limits"].get("max_input_tokens",8000)
+    # Conservative UTF-8 byte envelope bounds tokenizer overhead for the fixture profile.
+    if len(prompt.encode())>max_input-128: fail(422,"input_limit_exceeded","Prompt exceeds this route's admitted input envelope.")
+    for ident in inputs.get("asset_ids",[]):
+        asset=conn.execute("SELECT * FROM assets WHERE id=%s AND workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now()",(ident,workspace["id"],body["project_id"])).fetchone()
+        if not asset: fail(422,"asset_not_ready","An attached asset is unavailable or is still being checked.")
+    # Model conditioning is gated separately from plain codec fixture generation.
+    if inputs.get("master_asset_id"):
+        fail(422,"unsupported_conditioning","Master-driven model generation has not been qualified; use the export editor for composition.")
+    params=body.get("parameters",{})
+    allowed={"max_output_tokens","duration_seconds","language","voice","instrumental","aspect_ratio","resolution","max_searches","max_pages"}
+    if set(params)-allowed: fail(422,"unsupported_parameter","This route does not support one or more selected options.",parameters=sorted(set(params)-allowed))
+    numeric_limits={"max_output_tokens":cap["limits"].get("max_output_tokens",2000),"duration_seconds":cap["limits"].get("max_duration_seconds",0),"max_searches":cap["limits"].get("max_searches",0),"max_pages":cap["limits"].get("max_pages",0)}
+    for key,limit in numeric_limits.items():
+        if key in params and (isinstance(params[key],bool) or not isinstance(params[key],int) or not 1<=params[key]<=limit):
+            fail(422,"invalid_parameter",f"{key} exceeds the admitted route limit.",maximum=limit)
+    if params.get("language","en")!="en": fail(422,"unsupported_language","This development route only declares English fixture support.")
+    if params.get("voice","stock")!="stock": fail(422,"unsupported_voice","Only the stock fixture voice is available.")
+    if params.get("aspect_ratio","16:9") not in {"16:9","9:16","1:1"}: fail(422,"invalid_parameter","Choose an admitted aspect ratio.")
+    if "resolution" in params and params["resolution"]!=cap["limits"].get("resolution"):
+        fail(422,"invalid_parameter","Resolution does not match the selected preset.")
+    external=cap["route"].startswith("fixture-provider")
+    consent=body.get("consent")
+    if external and not (isinstance(consent,dict) and consent.get("accepted") is True and consent.get("provider")=="fixture-provider" and consent.get("region")=="us" and consent.get("policy_version")=="provider_policy_v1"):
+        fail(422,"provider_consent_required","Review and accept the provider, destination and retention terms.")
+    return cap
+
+def quote(conn,workspace,user,body):
+    cap=validate_quote(conn,workspace,body)
+    balance=billing.credits(conn,workspace["id"],workspace["plan"])
+    premium=cap["route"].startswith("fixture-provider")
+    source="paid" if premium else "allowance" if balance["allowance_credits"]>=cap["price_credits"] else "mixed" if balance["allowance_credits"] else "paid"
+    ident=uid("quote")
+    payload={"id":ident,"workspace_id":workspace["id"],"project_id":body["project_id"],"capability_id":cap["id"],"mode":cap["mode"],"model_id":cap["model_id"],"route":cap["route"],"release_id":cap["release_id"],"price_version":config.PRICE_VERSION,"max_credits":cap["price_credits"],"funding_source":source,"expires_at":(now()+timedelta(minutes=5)).isoformat(),"created_at":now().isoformat(),"input":body["input"],"parameters":body.get("parameters",{}),"consent":body.get("consent"),"limits":cap["limits"],"input_digest":digest(body),"region":"us","retention_days":config.PLANS[workspace["plan"]]["retention_days"],"cancel_terms":"Queued cancellation releases all credits. Running work without usable output releases all credits.","partial_terms":"Explicit text stop saves the available partial and charges a proportional amount within the maximum.","environment_profile":"cpu-dev"}
+    conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
+    return payload
+
+def admit(conn,workspace,user,quote_id,key):
+    if not key or len(key)>128: fail(422,"idempotency_key_required","Provide a stable Idempotency-Key for this submission.")
+    # Authorization snapshots read before a blocked lock can become stale. Re-read
+    # both entitlement and membership after serializing admission.
+    workspace=conn.execute("SELECT * FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],)).fetchone()
+    membership=conn.execute("SELECT role FROM memberships WHERE workspace_id=%s AND user_id=%s",(workspace["id"],user["user_id"])).fetchone()
+    if not membership or membership["role"] not in {"owner","admin","editor"}:
+        fail(403,"permission_denied","Workspace access changed before submission. Refresh and try again.")
+    body_hash=digest({"quote_id":quote_id})
+    existing=conn.execute("SELECT * FROM jobs WHERE workspace_id=%s AND idempotency_key=%s",(workspace["id"],key)).fetchone()
+    if existing:
+        if existing["request_hash"]!=body_hash: fail(409,"idempotency_conflict","This submission key already belongs to different inputs.")
+        return public_job(existing)
+    row=conn.execute("SELECT * FROM quotes WHERE workspace_id=%s AND id=%s AND user_id=%s",(workspace["id"],quote_id,user["user_id"])).fetchone()
+    if not row: fail(404,"not_found","Quote is unavailable.")
+    if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
+    q=row["payload"]
+    if q["price_version"]!=config.PRICE_VERSION: fail(409,"stale_quote","Prices changed; review a fresh quote.")
+    validate_quote(conn,workspace,{"project_id":q["project_id"],"capability_id":q["capability_id"],"input":q["input"],"parameters":q["parameters"],"consent":q["consent"]})
+    active=conn.execute("SELECT count(*) AS n FROM jobs WHERE workspace_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(workspace["id"],)).fetchone()["n"]
+    if active>=config.PLANS[workspace["plan"]]["active_jobs"]: fail(429,"concurrency_limit","Your workspace has reached its active-job limit. Wait or cancel an active job.")
+    spent=conn.execute("SELECT COALESCE(sum(max_credits-released_credits),0) AS n FROM jobs WHERE workspace_id=%s AND created_at>=date_trunc('day',now())",(workspace["id"],)).fetchone()["n"]
+    if spent+q["max_credits"]>workspace["spend_ceiling"]: fail(429,"spend_ceiling","The workspace daily spending limit has been reached.")
+    pending=conn.execute("SELECT count(*) AS n FROM outbox WHERE done=false").fetchone()["n"]
+    if pending>=1000: fail(429,"overloaded","The development queue is full. Retry shortly.")
+    ident=uid("job")
+    conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
+    billing.reserve(conn,workspace["id"],ident,q["max_credits"],q["route"].startswith("fixture-provider"))
+    queue="research" if "research" in q["mode"] else "interactive" if q["mode"]=="text" else "provider" if q["route"].startswith("fixture-provider") else "media"
+    conn.execute("INSERT INTO outbox(job_id,task_queue) VALUES(%s,%s)",(ident,queue))
+    emit(conn,ident,"state",{"state":"queued","charge_state":"reserved","reserved_credits":q["max_credits"]})
+    audit(conn,workspace["id"],user["user_id"],"job.admitted",ident,{"quote_id":quote_id,"max_credits":q["max_credits"]})
+    return public_job(get_job(conn,workspace["id"],ident))
+
+def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
+    conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace,))
+    job=get_job(conn,workspace,ident,True)
+    if job["state"] in config.TERMINAL: return public_job(job)
+    if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
+    billing.settle(conn,job,charged)
+    conn.execute("UPDATE jobs SET state=%s,result=%s,error=%s,reconciling=false,updated_at=now() WHERE id=%s",(state,jsonb(result) if result is not None else None,jsonb(error) if error else None,ident))
+    conn.execute("UPDATE outbox SET done=true,lease_until=NULL WHERE job_id=%s",(ident,))
+    current=public_job(get_job(conn,workspace,ident))
+    emit(conn,ident,"terminal",{"state":state,"charge_state":current["charge_state"],"charged_credits":current["charged_credits"],"released_credits":current["released_credits"]})
+    return public_job(get_job(conn,workspace,ident))

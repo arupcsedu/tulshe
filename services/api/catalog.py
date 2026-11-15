@@ -1,0 +1,21 @@
+from . import config
+
+def capabilities(plan):
+    specs=[
+      ("text-standard","text","Qwen interactive · fixture",20,"fixture-vllm","fixture-text-v1",{"max_input_tokens":8000,"max_output_tokens":2000}),
+      ("research-brief","research_brief","Research Brief · frozen corpus",80,"fixture-sglang","fixture-research-v1",{"max_searches":12,"max_pages":10,"max_output_tokens":2500}),
+      ("research-deep","deep_research","Deep Research · frozen corpus",350,"fixture-sglang","fixture-research-v1",{"max_searches":60,"max_pages":20,"max_output_tokens":6000}),
+      ("song-standard","song","Song · synthetic codec test",50,"native-codec-fixture","fixture-media-v1",{"max_duration_seconds":120}),
+      ("speech-standard","speech","Speech · synthetic codec test",60,"native-codec-fixture","fixture-media-v1",{"max_duration_seconds":60}),
+      ("effects-standard","effects","Effects · synthetic codec test",50,"native-codec-fixture","fixture-media-v1",{"max_duration_seconds":30}),
+      ("video-draft","video","Draft video · synthetic codec test",225,"native-codec-fixture","fixture-media-v1",{"max_duration_seconds":5,"resolution":"720p"}),
+      ("video-quality","video","Quality video · synthetic codec test",500,"native-codec-fixture","fixture-media-v1",{"max_duration_seconds":6,"resolution":"1080p"}),
+      ("external-video","video","Approved video provider · fixture",124,"fixture-provider-video","fixture-provider-v1",{"max_duration_seconds":5,"paid_only":True}),
+      ("external-audio","song","Approved music provider · fixture",21,"fixture-provider-audio","fixture-provider-v1",{"max_duration_seconds":120,"paid_only":True}),
+    ]
+    result=[]
+    for ident,mode,label,price,route,release,limits in specs:
+        external=route.startswith("fixture-provider")
+        allowed=not(plan=="free" and (mode in {"video","deep_research"} or external))
+        result.append({"id":ident,"label":label,"name":label,"mode":mode,"model_id":ident,"route":route,"release_id":release,"price_credits":price,"readiness":"dev_ready","qualified":False,"available":allowed,"unavailable_reason":None if allowed else "A paid plan is required.","environment_profile":"cpu-dev","languages":["en"],"inputs":["text"],"outputs":["text" if mode=="text" else "report" if "research" in mode else "audio" if mode in {"song","speech","effects"} else "video"],"limits":limits,"parameters":limits,"external":external,"paid_only":external or mode in {"video","deep_research"},"retention_days":config.PLANS[plan]["retention_days"],"provider":"fixture-provider" if external else None,"provider_details": {"id":"fixture-provider","name":"Local provider simulator","region":"us","retention":"No external transfer; local deterministic test only"} if external else None})
+    return {"schema_version":"1.0.0","environment_profile":"cpu-dev","capabilities":result}

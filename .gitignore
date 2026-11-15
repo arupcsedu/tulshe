@@ -1,0 +1,17 @@
+.venv/
+.tools/
+.data/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+dist/
+.gradle/
+local.properties
+.DS_Store
+artifacts/local/
+*.log
+playwright-report/
+test-results/
+*.egg-info/
