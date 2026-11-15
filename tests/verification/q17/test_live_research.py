@@ -99,6 +99,7 @@ def test_workspace_file_and_unsupported_options_are_rejected_before_live_dispatc
     assert owner.request('GET','/v1/jobs').json()['items']==[] and owner.request('GET','/v1/billing/credits').json()['held_credits']==0
 
 
+@pytest.mark.skipif(os.getenv('TULSHE_VERIFY_LIVE_WIKIPEDIA')!='1',reason='Explicit bounded live Wikipedia execution profile required')
 def test_one_actual_bounded_wikipedia_job_retains_exact_evidence_scope_and_one_charge(wallet_factory,verification_dsn):
     owner=wallet_factory(allowance=1000);response=create_quote(owner,owner.create_project());assert response.status_code==201,response.text
     quote=response.json();key='q17-wikipedia-'+uuid4().hex

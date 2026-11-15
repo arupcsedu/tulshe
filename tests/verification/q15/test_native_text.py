@@ -1,5 +1,5 @@
 """Actual pinned Qwen public API smoke and controlled PostgreSQL failover checks."""
-import json
+import json,os
 import time
 from uuid import uuid4
 import psycopg
@@ -44,6 +44,7 @@ def test_auto_uses_real_available_cell_and_fixture_manual_override_remains_exact
     assert owner.request('GET','/v1/billing/credits').json()['held_credits']==0
 
 
+@pytest.mark.skipif(os.getenv('TULSHE_VERIFY_LIVE_TEXT')!='1',reason='Explicit bounded native text GPU reservation required')
 def test_actual_native_text_stream_usage_pins_idempotency_and_canonical_intent(wallet_factory,verification_dsn):
     owner=wallet_factory(allowance=1000);response=quote(owner,owner.create_project())
     assert response.status_code==201,response.text
@@ -72,6 +73,7 @@ def test_actual_native_text_stream_usage_pins_idempotency_and_canonical_intent(w
     reconcile(verification_dsn,owner.workspace_id)
 
 
+@pytest.mark.skipif(os.getenv('TULSHE_VERIFY_LIVE_TEXT')!='1',reason='Explicit bounded native text GPU reservation required')
 def test_real_native_stop_preserves_partial_and_releases_hold_without_authoritative_final_usage(wallet_factory,verification_dsn):
     owner=wallet_factory(allowance=1000)
     response=quote(owner,owner.create_project(),prompt='Write a numbered list of twenty different colors, with one short sentence for each color.',parameters={'max_output_tokens':64})

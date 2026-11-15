@@ -133,12 +133,17 @@ def test_free_cannot_quote_paid_video_or_deep_research(bob):
     paid = [c for c in capabilities if c["mode"] == "video" or "deep" in c["id"]]
     if not paid:
         return  # Filtering unavailable choices out of the catalog is permitted.
+    wallet=bob.request('GET','/v1/billing/credits').json()
     for capability in paid:
         response = bob.request("POST", "/v1/quotes", json={
             "project_id": project["id"], "capability_id": capability["id"],
             "input": {"prompt": "free cannot fund this route"}, "parameters": {},
         })
-        assert response.status_code in (403, 422), response.text
+        if response.status_code==503:
+            assert capability['available'] is False and capability.get('unavailable_code')=='route_unavailable'
+            assert error_code(response)=='route_unavailable',response.text
+        else:assert response.status_code in (403,422),response.text
+        assert bob.request('GET','/v1/billing/credits').json()==wallet
 
 
 @pytest.mark.parametrize("malformed", [

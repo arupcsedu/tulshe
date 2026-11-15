@@ -4,10 +4,12 @@ import hashlib,io,json,os
 from pathlib import Path
 import wave
 import httpx
+import pytest
 from q0.test_ledger_integration import reconcile
 from q13.test_editor import wait_terminal
 
 
+@pytest.mark.skipif(os.getenv('TULSHE_VERIFY_LIVE_SPEECH')!='1',reason='Explicit bounded native speech GPU reservation required')
 def test_one_actual_pinned_english_stock_voice_wav_publication(wallet_factory,verification_dsn):
     owner=wallet_factory(allowance=1000);cap=next(c for c in owner.capabilities() if c['id']=='speech-qwen3-06b')
     assert cap['available'] and cap['qualified'] is False and cap['voices']==['Ryan','Aiden']
