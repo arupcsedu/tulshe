@@ -1,0 +1,22 @@
+{
+  "packet": "Q0",
+  "timestamp_utc": "2026-11-15T01:47:06.450334+00:00",
+  "candidate_sha": "aee8dad26dd0a10c8670289bb208eb40ece960b8",
+  "dirty_source": true,
+  "runtime": "3.12.3",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/verification/q0",
+    "-q",
+    "--junitxml=/raid/arup/tulshe/artifacts/verification/q0/junit.xml"
+  ],
+  "exit_code": 0,
+  "api_url": null,
+  "profile": "CPU-dev deterministic with PostgreSQL-backed API when configured",
+  "real_gpu": "NOT RUN",
+  "native_device": "NOT RUN",
+  "provider_sandbox": "NOT RUN",
+  "production": "NOT QUALIFIED"
+}
