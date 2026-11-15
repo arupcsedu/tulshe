@@ -651,6 +651,10 @@
           "release_id": {
             "type": "string"
           },
+          "research_model_pins": {
+            "additionalProperties": true,
+            "type": "object"
+          },
           "retention_days": {
             "minimum": 0,
             "type": "integer"
@@ -1846,6 +1850,10 @@
           "release_id": {
             "type": "string"
           },
+          "research_model_pins": {
+            "additionalProperties": true,
+            "type": "object"
+          },
           "route": {
             "type": "string"
           },
@@ -1952,6 +1960,10 @@
       "ResearchReport": {
         "additionalProperties": true,
         "properties": {
+          "audit": {
+            "additionalProperties": true,
+            "type": "object"
+          },
           "budget": {
             "additionalProperties": true,
             "type": "object"
@@ -1965,6 +1977,10 @@
           "completion_reason": {
             "type": "string"
           },
+          "component_pins": {
+            "additionalProperties": true,
+            "type": "object"
+          },
           "coverage": {
             "enum": [
               "complete",
@@ -1973,6 +1989,13 @@
             ],
             "type": "string"
           },
+          "model_stages": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
           "plan": {
             "additionalProperties": true,
             "type": "object"
@@ -1980,6 +2003,13 @@
           "qualification": {
             "additionalProperties": true,
             "type": "object"
+          },
+          "retrieval_usage": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
           },
           "sources": {
             "items": {

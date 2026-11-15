@@ -36,6 +36,11 @@ def capabilities(plan,workspace_id=None):
     for cap in research_capabilities(plan,config.PLANS[plan]['retention_days']):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)
         result.append(cap)
+    from services.research.registry import model_capabilities as research_model_capabilities
+    for cap in research_model_capabilities(plan,config.PLANS[plan]['retention_days']):
+        cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
+        cap.setdefault('partial_terms',routing.PARTIAL_TERMS)
+        result.append(cap)
     from services.workers.media.native.registry import capabilities as native_media_capabilities
     for cap in native_media_capabilities(config.PLANS[plan]['retention_days'],plan=plan):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)

@@ -99,6 +99,7 @@ data class Capability(
     val `source_scope`: String? = null,
     val `data_handling_terms`: String? = null,
     val `limitation`: String? = null,
+    val `research_model_pins`: Map<String, JsonElement>? = null,
 )
 @Serializable
 data class DifficultyLevel(
@@ -202,6 +203,7 @@ data class Quote(
     val `cancel_terms`: String? = null,
     val `partial_terms`: String? = null,
     val `data_handling_terms`: String? = null,
+    val `research_model_pins`: Map<String, JsonElement>? = null,
     val `routing`: RoutingResolution? = null,
 )
 @Serializable
@@ -297,6 +299,10 @@ data class ResearchReport(
     val `budget`: Map<String, JsonElement>? = null,
     val `plan`: Map<String, JsonElement>? = null,
     val `qualification`: Map<String, JsonElement>? = null,
+    val `component_pins`: Map<String, JsonElement>? = null,
+    val `model_stages`: List<Map<String, JsonElement>>? = null,
+    val `retrieval_usage`: List<Map<String, JsonElement>>? = null,
+    val `audit`: Map<String, JsonElement>? = null,
 )
 @Serializable
 data class ArtifactManifest(

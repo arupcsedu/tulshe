@@ -111,6 +111,7 @@ public struct Capability: Codable, Sendable {
     public let `source_scope`: String?
     public let `data_handling_terms`: String?
     public let `limitation`: String?
+    public let `research_model_pins`: [String: JSONValue]?
 }
 public struct DifficultyLevel: Codable, Sendable {
     public let `id`: String
@@ -204,6 +205,7 @@ public struct Quote: Codable, Sendable {
     public let `cancel_terms`: String?
     public let `partial_terms`: String?
     public let `data_handling_terms`: String?
+    public let `research_model_pins`: [String: JSONValue]?
     public let `routing`: RoutingResolution?
 }
 public struct TimelineClip: Codable, Sendable {
@@ -287,6 +289,10 @@ public struct ResearchReport: Codable, Sendable {
     public let `budget`: [String: JSONValue]?
     public let `plan`: [String: JSONValue]?
     public let `qualification`: [String: JSONValue]?
+    public let `component_pins`: [String: JSONValue]?
+    public let `model_stages`: [[String: JSONValue]]?
+    public let `retrieval_usage`: [[String: JSONValue]]?
+    public let `audit`: [String: JSONValue]?
 }
 public struct ArtifactManifest: Codable, Sendable {
     public let `schema_version`: String

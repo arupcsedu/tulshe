@@ -87,6 +87,7 @@ export interface Capability {
   source_scope?: string;
   data_handling_terms?: string;
   limitation?: string;
+  research_model_pins?: Record<string, unknown>;
 }
 export interface DifficultyLevel {
   id: "simple" | "standard" | "advanced";
@@ -180,6 +181,7 @@ export interface Quote {
   cancel_terms?: string;
   partial_terms?: string;
   data_handling_terms?: string;
+  research_model_pins?: Record<string, unknown>;
   routing?: RoutingResolution;
 }
 export interface TimelineClip {
@@ -263,6 +265,10 @@ export interface ResearchReport {
   budget?: Record<string, unknown>;
   plan?: Record<string, unknown>;
   qualification?: Record<string, unknown>;
+  component_pins?: Record<string, unknown>;
+  model_stages?: Array<Record<string, unknown>>;
+  retrieval_usage?: Array<Record<string, unknown>>;
+  audit?: Record<string, unknown>;
 }
 export interface ArtifactManifest {
   schema_version: string;
