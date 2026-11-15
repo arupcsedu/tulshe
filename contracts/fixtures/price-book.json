@@ -305,7 +305,7 @@
     },
     {
       "capability_id": "video-wan22-performer",
-      "credits": 0,
+      "credits": 225,
       "limits": {
         "frame_count": 80,
         "frame_rate": 16,

@@ -1614,7 +1614,7 @@
             "auto_eligible": false,
             "available": false,
             "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
-            "checkpoint_digest": null,
+            "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
             "checkpoint_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b",
             "conditioning": {
               "adapter_digest": null,
@@ -1736,8 +1736,8 @@
               }
             },
             "partial_terms": "No unchecked or incomplete clip is published. Cancellation or unusable output releases the hold. P2 composition preserves the accepted original master.",
-            "price_credits": 0,
-            "price_scope": "Unpriced blocked candidate; zero is not a purchasable quote.",
+            "price_credits": 225,
+            "price_scope": "Provisional local engineering credits; production pricing/quality unqualified.",
             "provider": null,
             "qualified": false,
             "readiness": "blocked",
@@ -1749,7 +1749,7 @@
             "supports_reference_audio": true,
             "supports_reference_images": true,
             "unavailable_code": "route_unavailable",
-            "unavailable_reason": "The full exact public checkpoint is staged. Private native runtime/performer mechanics and a priced profile remain pending; purpose-specific permission is required."
+            "unavailable_reason": "The full exact checkpoint and225-credit engineering profile are staged. The exact native worker must be loaded and healthy before use; scoped performer permission is required."
           },
           {
             "auto_eligible": false,
@@ -4688,7 +4688,7 @@
             "auto_eligible": false,
             "available": false,
             "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
-            "checkpoint_digest": null,
+            "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
             "checkpoint_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b",
             "conditioning": {
               "adapter_digest": null,
@@ -4810,8 +4810,8 @@
               }
             },
             "partial_terms": "No unchecked or incomplete clip is published. Cancellation or unusable output releases the hold. P2 composition preserves the accepted original master.",
-            "price_credits": 0,
-            "price_scope": "Unpriced blocked candidate; zero is not a purchasable quote.",
+            "price_credits": 225,
+            "price_scope": "Provisional local engineering credits; production pricing/quality unqualified.",
             "provider": null,
             "qualified": false,
             "readiness": "blocked",
@@ -4823,7 +4823,7 @@
             "supports_reference_audio": true,
             "supports_reference_images": true,
             "unavailable_code": "route_unavailable",
-            "unavailable_reason": "The full exact public checkpoint is staged. Private native runtime/performer mechanics and a priced profile remain pending; purpose-specific permission is required."
+            "unavailable_reason": "The full exact checkpoint and225-credit engineering profile are staged. The exact native worker must be loaded and healthy before use; scoped performer permission is required."
           },
           {
             "auto_eligible": false,

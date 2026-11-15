@@ -3,7 +3,8 @@
 The image-conditioned route's existing immutable runtime remains unchanged.
 Native audio and Wan are separate releases. Native audio is loaded on GPU1 with
 an explicit 180-credit local engineering staging profile; its first public
-generation is pending. Wan remains unpriced/blocked. Neither has human quality,
+generation is pending. Wan has a prepared 225-credit manual engineering profile
+but remains blocked until exact loaded health. Neither has human quality,
 lip-sync, load or production qualification.
 
 ## Kandinsky native audio
@@ -102,6 +103,9 @@ GPU1 uses `resource_pool_id:gpu-image` and must share server
 admission with FLUX before public activation. GPU4 uses `gpu-media`. New targets
 require an explicit matching trusted config/health pool. The legacy image
 runtime defaults to `gpu-media` without changing its adapter digest.
+The merge helper also accepts explicit `--target wan22-performer`, preserving
+both image and audio entries. It refuses an unapproved target or missing exact
+healthy worker. Wan's private configuration has not been merged at this stage.
 GPU1 also mounts the same `.data/gpu1-shared` directory as FLUX and holds
 `/shared/gpu1.lock`, including while a cancelled native kernel drains. The
 shared device helper synchronizes loaded CUDA before physical unlock and
@@ -186,9 +190,10 @@ LTX 2.5 remains gated with a custom community license. No license acceptance or
 weights access/download is performed. The existing guarded adapter source and
 component requirements remain available without advertising an enabled route.
 
-The combined conditioned source/service/native-audio/Wan/activation suite passes 47 CPU
+The combined conditioned source/service/native-audio/Wan/activation suite passes 50 CPU
 tests, including scoped inputs, exact pins/geometry, no attention substitution,
 cancellation, one-attempt ambiguity recovery, GPU1 drain/fence and thread bounds.
 These tests perform no model inference. Native-audio GPU evidence is a weight
-load, with no generated result yet. Wan has no public price or GPU result,
+load, with no generated result yet. Wan's 225-credit engineering override is
+prepared in price v3 but has no loaded GPU worker or generated result,
 and neither profile claims human performer consent or quality.

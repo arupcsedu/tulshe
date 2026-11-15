@@ -42,3 +42,29 @@ def test_unhealthy_candidate_does_not_modify_private_runtime(tmp_path,monkeypatc
  monkeypatch.setattr(activation,'_live_configuration',unavailable)
  with pytest.raises(RuntimeError):activation.merge_runtime(current,candidate)
  assert current.read_bytes()==old and not (tmp_path/'backups').exists()
+
+def wan_health():
+ target='wan22-performer';profile=profile_for(target)
+ return {'ready':True,'target':target,'model_id':TARGETS[target]['model_id'],'upstream_revision':TARGETS[target]['revision'],'release_id':profile['release_id'],'checkpoint_digest':profile['checkpoint_digest'],'adapter_digest':expected_adapter_digest(target),'runtime_image_digest':'sha256:'+'2'*64,'resource_pool_id':'gpu-image'}
+
+def test_wan_price_is_explicit_provisional_and_needs_exact_loaded_health():
+ info=wan_health();target='wan22-performer'
+ row=next(c for c in capabilities('team',180,health={target:info}) if c['id']=='video-wan22-performer')
+ assert row['available'] and row['price_credits']==225 and row['qualified'] is False and row['auto_eligible'] is False
+ assert row['limits']['reference_exact_width']==1024 and row['limits']['reference_exact_height']==704
+ assert not next(c for c in capabilities('team',180,health={}) if c['id']==row['id'])['available']
+
+def test_wan_merge_preserves_both_prior_image_and_audio(tmp_path,monkeypatch):
+ current,candidate,image=files(tmp_path);before=json.loads(current.read_text());before['targets'][TARGET]={'already':'active-audio','token_file':'/private/existing-audio.token'};current.write_text(json.dumps(before));old=current.read_bytes();candidate.write_text(json.dumps({'schema_version':'1.0.0','targets':{'wan22-performer':wan_health()}}))
+ monkeypatch.setattr(activation,'_live_configuration',lambda path,target:json.loads(Path(path).read_text())['targets'][target]);result=activation.merge_runtime(current,candidate,target='wan22-performer');actual=json.loads(current.read_text())
+ assert set(result['preserved_targets'])=={'kandinsky6-image',TARGET} and actual['targets'][TARGET]==before['targets'][TARGET] and actual['targets']['kandinsky6-image']==image
+ assert Path(result['backup']).read_bytes()==old
+
+def test_unapproved_or_unhealthy_wan_merge_fails_without_mutation(tmp_path,monkeypatch):
+ current,candidate,_=files(tmp_path);old=current.read_bytes()
+ with pytest.raises(ValueError):activation.merge_runtime(current,candidate,target='arbitrary-model')
+ candidate.write_text(json.dumps({'schema_version':'1.0.0','targets':{'wan22-performer':wan_health()}}))
+ def unavailable(*args):raise RuntimeError('synthetic pending Wan load')
+ monkeypatch.setattr(activation,'_live_configuration',unavailable)
+ with pytest.raises(RuntimeError):activation.merge_runtime(current,candidate,target='wan22-performer')
+ assert current.read_bytes()==old and not (tmp_path/'backups').exists()

@@ -7,7 +7,7 @@ from .conditioned import TARGETS
 from .conditioned_protocol import PROFILES,adapter_digest
 from .validation import MediaError
 
-STAGING_PROFILES={'kandinsky6-master-audio':{'price_credits':180,'checkpoint_digest':'621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560'}}
+STAGING_PROFILES={'kandinsky6-master-audio':{'price_credits':180,'checkpoint_digest':'621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560'},'wan22-performer':{'price_credits':225,'checkpoint_digest':'bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260'}}
 def profile_for(target):return {**PROFILES[target],**STAGING_PROFILES.get(target,{})}
 
 def expected_adapter_digest(target):
@@ -74,7 +74,7 @@ def capabilities(plan,retention_days,*,health=None):
   cap['auto_eligible']=False
   if target=='kandinsky6-master-audio':cap['limitation']='The model consumes the accepted five-second audio excerpt, converted to44100Hz mono with at most one frame of temporal zero padding. P2 retains the original master; compressed output audio is not byte-identical. Quality and lip-sync are unqualified.'
   if cap['unavailable_code']=='route_unavailable' and target=='kandinsky6-master-audio':cap['unavailable_reason']='The exact native audio private worker is not enabled or healthy; retained staging evidence does not bypass current readiness.'
-  if cap['unavailable_code']=='route_unavailable' and target=='wan22-performer':cap['unavailable_reason']='The full exact public checkpoint is staged. Private native runtime/performer mechanics and a priced profile remain pending; purpose-specific permission is required.'
+  if cap['unavailable_code']=='route_unavailable' and target=='wan22-performer':cap['unavailable_reason']='The full exact checkpoint and225-credit engineering profile are staged. The exact native worker must be loaded and healthy before use; scoped performer permission is required.'
   if pools[target] is not None:cap['resource_pool_id']=pools[target]
   cap['limits'].update(reference_mime_types=['image/png','image/jpeg'],min_reference_dimension=32,max_reference_width=2048,max_reference_height=2048,master_audio_mime_types=['audio/wav'],master_max_duration_seconds=120,master_sample_rates=[24000,44100,48000],master_channels=[1,2],master_sample_width_bytes=2,master_clip_duration_ms=5000,master_max_offset_ms=120000)
   if target=='wan22-performer':cap['limits'].update(reference_exact_width=1024,reference_exact_height=704)
