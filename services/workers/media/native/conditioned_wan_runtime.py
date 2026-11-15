@@ -19,7 +19,7 @@ class NativeWanGenerator(GPU1ConditionedGenerator):
   with serial('/shared/gpu1.lock'):
    self.cpu_threads=configure_cpu_threads();adapter.load()
   super().__init__(profile,root=root,adapter=adapter);self.source_digest=source_digest();self.load_seconds=time.monotonic()-started
- def health(self):return {**super().health(),'cpu_threads':self.cpu_threads,'runtime_versions':runtime_versions(),'attention':'flash-attn2','offload':'cpu','native_source_revision':'1ea34ff48f87168174e12956e200b1d908b1c5ff'}
+ def health(self):return {**super().health(),'cpu_threads':self.cpu_threads,'runtime_versions':runtime_versions(),'attention':'flash-attn2','offload':'cpu','text_encoder_placement':'cuda-bfloat16-staged-before-denoiser','initial_denoiser_placement':'cpu','native_source_revision':'1ea34ff48f87168174e12956e200b1d908b1c5ff'}
  def generate_job(self,*args,**kwargs):
   value=super().generate_job(*args,**kwargs);value.update(model_conditions_on_audio=True,reference_geometry_policy='Exact1024x704 original reference; no hidden resize/crop.',native_audio_policy='Native Wan consumes the accepted five-second excerpt as wav2vec conditioning; original excerpt is then muxed for output assembly. AAC is not byte-identical master audio.')
   return value

@@ -24,7 +24,13 @@ def load_pipeline(profile):
  from wan.configs import WAN_CONFIGS
  from wan.modules.attention import FLASH_ATTN_2_AVAILABLE,FLASH_ATTN_3_AVAILABLE
  if FLASH_ATTN_2_AVAILABLE is not True or FLASH_ATTN_3_AVAILABLE is not False:raise MediaError('RUNTIME_MISMATCH','The Wan profile requires exact FA2, with no alternate attention kernel')
- return wan.WanS2V(config=WAN_CONFIGS['s2v-14B'],checkpoint_dir=str(profile.model_path),device_id=0,rank=0,t5_fsdp=False,dit_fsdp=False,use_sp=False,t5_cpu=True,init_on_cpu=True,convert_model_dtype=True)
+ pipe=wan.WanS2V(config=WAN_CONFIGS['s2v-14B'],checkpoint_dir=str(profile.model_path),device_id=0,rank=0,t5_fsdp=False,dit_fsdp=False,use_sp=False,t5_cpu=False,init_on_cpu=True,convert_model_dtype=True)
+ # Upstream constructs DiT on CUDA despite init_on_cpu=True. Release it before
+ # the native GPU-T5 stage; generate(offload_model=True) returns T5 to CPU
+ # before loading DiT. Keep the checkpoint's BF16 precision on both stages.
+ pipe.noise_model.cpu()
+ torch.cuda.empty_cache()
+ return pipe
 
 class NativeWanAdapter(NativeConditionedAdapter):
  def __init__(self,profile,*,asset_root,pipeline=None):
@@ -51,12 +57,18 @@ class NativeWanAdapter(NativeConditionedAdapter):
   if self.pipe is None:raise MediaError('RUNTIME_UNAVAILABLE','Exact native Wan pipeline must be loaded before admission')
   started=time.monotonic()
   def boundary(_module,_args):
-   if cancelled():raise InterruptedError('Wan cancelled before a native denoising forward pass')
-   if time.monotonic()-started>timeout_seconds:raise MediaError('INFERENCE_TIMEOUT','Wan denoising exceeded its exact execution bound')
-  hook=self.pipe.noise_model.register_forward_pre_hook(boundary)
+   if cancelled():raise InterruptedError('Wan cancelled before a native forward pass')
+   if time.monotonic()-started>timeout_seconds:raise MediaError('INFERENCE_TIMEOUT','Wan preprocessing or denoising exceeded its exact execution bound')
+  hooks=[]
   try:
+   # Both text contexts precede denoising. Check each native T5 block as well
+   # as DiT, so stop/deadline is not deferred until the first denoising step.
+   text=self.pipe.text_encoder.model
+   for module in [text,*text.blocks,self.pipe.noise_model]:hooks.append(module.register_forward_pre_hook(boundary))
+   boundary(None,None)
    video=self.pipe.generate(input_prompt=request['prompt'],ref_image_path=str(request['image']),audio_path=str(request['audio']),enable_tts=False,tts_prompt_audio=None,tts_prompt_text=None,tts_text=None,num_repeat=1,pose_video=None,max_area=1024*704,infer_frames=80,shift=3,sample_solver='unipc',sampling_steps=40,guide_scale=4.5,seed=request['seed'],offload_model=True,init_first_frame=True)
-  finally:hook.remove()
+  finally:
+   for hook in reversed(hooks):hook.remove()
   if cancelled():raise InterruptedError('Wan cancelled before output encoding')
   from wan.utils.utils import save_video
   silent=Path(request['output']).with_suffix('.native-silent.mp4')

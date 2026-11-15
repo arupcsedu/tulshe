@@ -9,14 +9,16 @@ from .validation import MediaError
 
 def profile():return ConditionedProfile('wan22-performer',Path('/models'),Path('/source'),'0'*64,'sha256:'+'1'*64)
 def bind(monkeypatch,*,fa3=False):
- constructor=Mock(return_value='pinned-pipeline');monkeypatch.setattr(wan_adapter,'runtime_versions',lambda:wan_adapter.PACKAGES)
- monkeypatch.setitem(sys.modules,'torch',types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda:True,get_device_capability=lambda:(8,0))))
+ trace=[];pipe=types.SimpleNamespace(noise_model=types.SimpleNamespace(cpu=lambda:trace.append('denoiser-cpu')))
+ constructor=Mock(side_effect=lambda **kwargs:(trace.append('constructor') or pipe));constructor.trace=trace;constructor.pipeline=pipe;monkeypatch.setattr(wan_adapter,'runtime_versions',lambda:wan_adapter.PACKAGES)
+ monkeypatch.setitem(sys.modules,'torch',types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda:True,get_device_capability=lambda:(8,0),empty_cache=lambda:trace.append('empty-cache'))))
  monkeypatch.setitem(sys.modules,'wan',types.SimpleNamespace(WanS2V=constructor));monkeypatch.setitem(sys.modules,'wan.configs',types.SimpleNamespace(WAN_CONFIGS={'s2v-14B':'native-config'}));monkeypatch.setitem(sys.modules,'wan.modules.attention',types.SimpleNamespace(FLASH_ATTN_2_AVAILABLE=True,FLASH_ATTN_3_AVAILABLE=fa3))
  return constructor
 
-def test_exact_native_factory_uses_cpu_t5_and_cpu_initialization(monkeypatch):
- constructor=bind(monkeypatch);assert wan_adapter.load_pipeline(profile())=='pinned-pipeline'
- assert constructor.call_args.kwargs=={'config':'native-config','checkpoint_dir':'/models','device_id':0,'rank':0,'t5_fsdp':False,'dit_fsdp':False,'use_sp':False,'t5_cpu':True,'init_on_cpu':True,'convert_model_dtype':True}
+def test_exact_native_factory_stages_gpu_t5_after_explicit_denoiser_cpu_offload(monkeypatch):
+ constructor=bind(monkeypatch);assert wan_adapter.load_pipeline(profile()) is constructor.pipeline
+ assert constructor.call_args.kwargs=={'config':'native-config','checkpoint_dir':'/models','device_id':0,'rank':0,'t5_fsdp':False,'dit_fsdp':False,'use_sp':False,'t5_cpu':False,'init_on_cpu':True,'convert_model_dtype':True}
+ assert constructor.trace==['constructor','denoiser-cpu','empty-cache']
 
 def test_an_alternate_attention_engine_cannot_silently_replace_fa2(monkeypatch):
  constructor=bind(monkeypatch,fa3=True)
@@ -28,8 +30,10 @@ def test_generation_binds_original_audio_single_clip_first_frame_and_removes_hoo
  hooks=[];removed=[];encoded=[];muxed=[]
  class Video:
   def __getitem__(self,key):return 'synthetic-frames'
- def generate(**kwargs):hooks[0](None,None);return Video()
- pipe=types.SimpleNamespace(noise_model=types.SimpleNamespace(register_forward_pre_hook=lambda hook:(hooks.append(hook) or types.SimpleNamespace(remove=lambda:removed.append(True)))),generate=Mock(side_effect=generate))
+ def generate(**kwargs):hooks[-1](None,None);return Video()
+ module=lambda:types.SimpleNamespace(register_forward_pre_hook=lambda hook:(hooks.append(hook) or types.SimpleNamespace(remove=lambda:removed.append(True))))
+ text=module();text.blocks=[module(),module()]
+ pipe=types.SimpleNamespace(text_encoder=types.SimpleNamespace(model=text),noise_model=module(),generate=Mock(side_effect=generate))
  adapter=wan_adapter.NativeWanAdapter(profile(),asset_root=tmp_path,pipeline=pipe)
  def encode(**kwargs):encoded.append(kwargs);Path(kwargs['save_file']).write_bytes(b'synthetic temporary encoding')
  monkeypatch.setitem(sys.modules,'wan.utils.utils',types.SimpleNamespace(save_video=encode));monkeypatch.setattr(wan_adapter,'run_private_command',lambda argv,**kwargs:muxed.append(argv))
@@ -44,7 +48,22 @@ def test_generation_binds_original_audio_single_clip_first_frame_and_removes_hoo
   assert kwargs['num_repeat']==1 and kwargs['init_first_frame'] is True and kwargs['infer_frames']==80 and kwargs['sampling_steps']==40
   assert kwargs['enable_tts'] is False and kwargs['pose_video'] is None and kwargs['tts_text'] is None
   assert '-shortest' in muxed[0] and str(tmp_path/'accepted.wav') in muxed[0]
- assert removed==[True] and not (tmp_path/'output.native-silent.mp4').exists()
+ assert removed==[True]*4 and not (tmp_path/'output.native-silent.mp4').exists()
+
+@pytest.mark.parametrize('stop',['cancel','deadline'])
+def test_stop_is_checked_inside_text_blocks_before_denoising(monkeypatch,tmp_path,stop):
+ hooks=[];removed=[];state={'clock':0,'cancel':False};monkeypatch.setattr(wan_adapter.time,'monotonic',lambda:state['clock'])
+ def module():return types.SimpleNamespace(register_forward_pre_hook=lambda hook:(hooks.append(hook) or types.SimpleNamespace(remove=lambda:removed.append(True))))
+ text=module();text.blocks=[module()]
+ def generate(**kwargs):
+  state.update(clock=601 if stop=='deadline' else 0,cancel=stop=='cancel')
+  hooks[1](None,None) # native T5 block boundary, before any DiT forward.
+  raise AssertionError('A stopped text stage reached denoising')
+ pipe=types.SimpleNamespace(text_encoder=types.SimpleNamespace(model=text),noise_model=module(),generate=generate)
+ adapter=wan_adapter.NativeWanAdapter(profile(),asset_root=tmp_path,pipeline=pipe)
+ error=MediaError if stop=='deadline' else InterruptedError
+ with pytest.raises(error):adapter._run(adapter.command('Synthetic.',tmp_path/'audio',tmp_path/'image',tmp_path/'out',42),cwd=tmp_path,cancelled=lambda:state['cancel'],timeout_seconds=600)
+ assert removed==[True]*3
 
 def test_reference_geometry_is_exact_before_native_dispatch(monkeypatch,tmp_path):
  from services.asset_processing import client
