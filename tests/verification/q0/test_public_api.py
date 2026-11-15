@@ -139,3 +139,23 @@ def test_free_cannot_quote_paid_video_or_deep_research(bob):
             "input": {"prompt": "free cannot fund this route"}, "parameters": {},
         })
         assert response.status_code in (403, 422), response.text
+
+
+@pytest.mark.parametrize("malformed", [
+    {"prompt": None},
+    {"prompt": 123},
+    {"prompt": "Valid synthetic prompt", "asset_ids": "not-a-list"},
+    {"prompt": "Valid synthetic prompt", "asset_ids": [123]},
+    {"prompt": "Valid synthetic prompt", "asset_ids": [{"id": "asset"}]},
+    {"prompt": "Valid synthetic prompt", "lyrics": {"text": "not-a-string"}},
+    {"prompt": "Valid synthetic prompt", "style": ["not-a-string"]},
+    {"prompt": "Valid synthetic prompt", "master_offset_ms": True},
+])
+def test_malformed_nested_inputs_are_typed_422_without_wallet_side_effects(wallet_factory, malformed):
+    owner = wallet_factory(allowance=100)
+    project = owner.create_project()
+    before = owner.request("GET", "/v1/billing/credits").json()
+    response = owner.request("POST", "/v1/quotes", json={"project_id": project["id"], "capability_id": "text-standard", "input": malformed, "parameters": {}})
+    assert response.status_code == 422, response.text
+    assert error_code(response) == "invalid_request"
+    assert owner.request("GET", "/v1/billing/credits").json() == before

@@ -24,13 +24,13 @@ Baseline: `aee8dad`. Scope: Q1–Q8 review design and independent checks over th
 | LEDGER-03 | D0 + D1 + D2 | test_reference.py:124/46/86/21 exact floors; paid-only admission402 | Frozen economics covered; live rate/store qualification blocked |
 | LEDGER-04 | D1 | test_worker_recovery.py, test_provider_gateway.py: terminal/replay/retry | Effective outcome and settlement mechanics covered |
 | LEDGER-05 | D1 + D2 | test_purchases.py:8-way callback replay, refund before/after grant, old-plan refund | Signed fixture reducer covered; live channels separate |
-| LLM-01 | D0 + D2 | test_text_adapters.py: both engines, Unicode, tokenizer/usage/caps | HTTP fixtures covered; exact GPU runtime blocked |
+| LLM-01 | D0 + D2 | test_text_adapters.py: both engines, Unicode, tokenizer/usage/caps | HTTP fixtures covered; one actual vLLM9B smoke reviewed; full profiles and SGLang remain separate |
 | LLM-02 | D0 + D1 + D2 | test_text_adapters.py + test_worker_recovery.py | Prefill cancellation and server transport recovery covered; GPU loss separate |
 | MEDIA-01 | D1 + D2 | test_worker_results.py: real stereo WAV encode/decode | Synthetic tones qualify codec mechanics only |
 | MEDIA-02 | D1 + D2 | test_worker_results.py:720p portrait/1080p square H264/AAC | Packaging/aspect checked; actual model/audio-driven quality blocked |
 | RESEARCH-01 | D0 + D1 + D2 | test_research.py, test_worker_results.py: claims/digests/conflicts | Frozen extractive evidence covered; live query/human audit blocked |
 | RESEARCH-02 | D0 + D1 | test_research.py: unavailable source counts, page exhaustion, cancellation | Bounded frozen workflow covered |
-| MCP-01 | D0 + D1 + D2 | test_provider_gateway.py, test_worker_results.py: consent/cap/paid envelope | Provider simulator covered; actual MCP transport/vendor sandbox blocked |
+| MCP-01 | D0 + D1 + D2 | test_provider_gateway.py, test_worker_results.py: consent/cap/paid envelope | Actual MCP SDK loopback auth/schema/tools covered by test_mcp_transport.py; live vendor sandbox blocked |
 | MCP-02 | D0 + D1 + D2 | test_provider_gateway.py: lost ack,40 submit calls,restart,late callback | Original simulator attempt covered; actual vendor semantics blocked |
 | SAFETY-01 | D0 + D1 + D2 | test_identity_lifecycle.py + test_training_release.py: consent/deletion/rights | Functional boundaries covered; production moderation evaluation blocked |
 | ML-01 | D0 + D2 | test_training_release.py: actual tiny LoRA optimization, rights/signatures/eval | CPU mechanics covered; licensed production model qualification blocked |

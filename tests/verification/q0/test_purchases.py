@@ -130,3 +130,13 @@ def test_refunding_replaced_plan_preserves_the_current_verified_subscription(wal
     refunded = webhook(owner, creator, "refunded", 2)
     assert refunded.status_code == 200, refunded.text
     assert owner.request("GET", "/v1/billing/credits").json()["plan"] == "pro", "A refund for a replaced plan cannot revoke a newer verified plan"
+
+
+def test_late_verification_of_older_plan_cannot_downgrade_newer_verified_plan(wallet_factory):
+    owner = wallet_factory(allowance=0, paid=0, plan="free")
+    old_creator = checkout(owner, "plan_creator")
+    new_pro = checkout(owner, "plan_pro")
+    assert webhook(owner, new_pro, "verified", 1).status_code == 200
+    assert owner.request("GET", "/v1/billing/credits").json()["plan"] == "pro"
+    assert webhook(owner, old_creator, "verified", 1).status_code == 200
+    assert owner.request("GET", "/v1/billing/credits").json()["plan"] == "pro", "Current plan projection must converge by canonical subscription order rather than notification arrival"
