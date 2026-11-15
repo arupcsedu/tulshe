@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "model_id": "ACE-Step/Ace-Step1.5",
+  "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+  "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+  "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+  "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01",
+  "environment_profile": "gpu-training-mechanics",
+  "qualified": false,
+  "promotion_allowed": false,
+  "max_optimizer_steps": 2,
+  "wall_seconds_cap": 300,
+  "money_minor_cap": 0,
+  "state": "failed",
+  "full_state_resume_supported": false,
+  "error_code": "KeyError",
+  "completion_seconds": 5.573603010270745,
+  "gpu_seconds_upper_bound": 5.573603010270745
+}

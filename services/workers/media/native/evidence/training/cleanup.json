@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Only original synthetic experiment PCM and cached native tensors",
+  "removed": [
+    {
+      "path": ".data/ace-training-proof/run-v2/dataset/train_a.wav",
+      "size_bytes": 960044
+    },
+    {
+      "path": ".data/ace-training-proof/run-v2/dataset/eval_c.wav",
+      "size_bytes": 960044
+    },
+    {
+      "path": ".data/ace-training-proof/run-v2/dataset/train_b.wav",
+      "size_bytes": 960044
+    },
+    {
+      "path": ".data/ace-training-proof/run-v3/dataset/train_a.wav",
+      "size_bytes": 960044
+    },
+    {
+      "path": ".data/ace-training-proof/run-v3/dataset/eval_c.wav",
+      "size_bytes": 960044
+    },
+    {
+      "path": ".data/ace-training-proof/run-v3/dataset/train_b.wav",
+      "size_bytes": 960044
+    },
+    {
+      "path": ".data/ace-training-proof/run-v3/tensors/eval/eval_c.pt",
+      "size_bytes": 3201550
+    },
+    {
+      "path": ".data/ace-training-proof/run-v3/tensors/train/train_a.pt",
+      "size_bytes": 3201689
+    },
+    {
+      "path": ".data/ace-training-proof/run-v3/tensors/train/train_b.pt",
+      "size_bytes": 3201689
+    },
+    {
+      "path": ".data/ace-training-proof/run-v4/dataset/train_a.wav",
+      "size_bytes": 960044
+    },
+    {
+      "path": ".data/ace-training-proof/run-v4/dataset/eval_c.wav",
+      "size_bytes": 960044
+    },
+    {
+      "path": ".data/ace-training-proof/run-v4/dataset/train_b.wav",
+      "size_bytes": 960044
+    },
+    {
+      "path": ".data/ace-training-proof/run-v4/tensors/eval/eval_c.pt",
+      "size_bytes": 3201550
+    },
+    {
+      "path": ".data/ace-training-proof/run-v4/tensors/train/train_a.pt",
+      "size_bytes": 3201689
+    },
+    {
+      "path": ".data/ace-training-proof/run-v4/tensors/train/train_b.pt",
+      "size_bytes": 3201689
+    }
+  ],
+  "adapter_and_hash_receipts_retained": true,
+  "production_data_accessed": false
+}

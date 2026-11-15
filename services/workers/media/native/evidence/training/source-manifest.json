@@ -1,0 +1,7 @@
+{
+  "services/workers/media/native/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "services/workers/media/native/music.py": "1c68ddb9c6fe26217eb2fde14904f316f3c9fe9fafdc3da9e53fb8c45c58f57b",
+  "services/workers/media/native/pins.py": "ce01222ee8fb8f28d9120ba755910ace647822aa48e3e131a3d9e7423ec56e69",
+  "services/workers/media/native/train_ace.py": "305a799d66140bea22f0b5dbca2c3de1df414cecf9dc7a659f2858bad18410cf",
+  "services/workers/media/native/validation.py": "921bebd4753de3714a83d70f4becb4085f395deaabb4223176ecc1dd2b7f5cc8"
+}

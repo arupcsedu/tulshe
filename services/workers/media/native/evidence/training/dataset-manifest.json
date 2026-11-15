@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "ace-original-cc0-tones-v1",
+  "production_data": false,
+  "rows": [
+    {
+      "id": "train_a",
+      "path": "train_a.wav",
+      "sha256": "85177b0996fa4c536902f66da9d51a7cae57d19d1d26fd1835b8500993329542",
+      "split": "train",
+      "caption": "Original synthetic 220Hz instrumental tone pattern.",
+      "duration_seconds": 5,
+      "license": "CC0-1.0",
+      "purpose": "adapter-training-mechanics",
+      "synthetic": true,
+      "consent_required": false,
+      "region": "local",
+      "retention": "delete-after-experiment"
+    },
+    {
+      "id": "train_b",
+      "path": "train_b.wav",
+      "sha256": "67c9e2178ef62a71f840ff38fd4d2747abbdef370dd55770d3ff2c0c133271d5",
+      "split": "train",
+      "caption": "Original synthetic 330Hz instrumental tone pattern.",
+      "duration_seconds": 5,
+      "license": "CC0-1.0",
+      "purpose": "adapter-training-mechanics",
+      "synthetic": true,
+      "consent_required": false,
+      "region": "local",
+      "retention": "delete-after-experiment"
+    },
+    {
+      "id": "eval_c",
+      "path": "eval_c.wav",
+      "sha256": "40f3c911cef3e7a897e68f5db39efb3109e3ff6577a2c8e3fd7df876d65d6fde",
+      "split": "eval",
+      "caption": "Original synthetic 550Hz instrumental tone pattern.",
+      "duration_seconds": 5,
+      "license": "CC0-1.0",
+      "purpose": "adapter-training-mechanics",
+      "synthetic": true,
+      "consent_required": false,
+      "region": "local",
+      "retention": "delete-after-experiment"
+    }
+  ]
+}

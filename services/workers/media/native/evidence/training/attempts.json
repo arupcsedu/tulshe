@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "attempts": [
+    {
+      "attempt": "initial-nonroot-bind-preflight",
+      "phase": "unwritable-work-bind",
+      "state": "failed",
+      "optimizer_steps": 0,
+      "log_sha256": "02f7bf7846f6b771b0abf90cd5e94d77138aeb39ef49440d6ce7ab8996a3545f"
+    },
+    {
+      "attempt": "run-v1",
+      "phase": "cache-username-preflight",
+      "state": "failed",
+      "optimizer_steps": 0,
+      "completion_seconds": 5.573603010270745,
+      "source_sha256": null
+    },
+    {
+      "attempt": "run-v2",
+      "phase": "missing-TorchAudio-file-decoder",
+      "state": "failed",
+      "optimizer_steps": 0,
+      "completion_seconds": 25.151076121255755,
+      "source_sha256": null
+    },
+    {
+      "attempt": "run-v3",
+      "phase": "upstream-safe-root-workdir",
+      "state": "failed",
+      "optimizer_steps": 0,
+      "completion_seconds": 27.063817152753472,
+      "source_sha256": "305a799d66140bea22f0b5dbca2c3de1df414cecf9dc7a659f2858bad18410cf"
+    },
+    {
+      "attempt": "run-v4",
+      "phase": "completed-two-step-native-LoRA",
+      "state": "completed",
+      "optimizer_steps": 2,
+      "completion_seconds": 28.519734703935683,
+      "source_sha256": "305a799d66140bea22f0b5dbca2c3de1df414cecf9dc7a659f2858bad18410cf"
+    }
+  ],
+  "actual_optimizer_run_count": 1,
+  "completed_optimizer_runs": 1,
+  "failed_preflights_or_preprocessing": 4,
+  "qualification": "Two real optimizer steps, no music/listening/resume/serving qualification."
+}

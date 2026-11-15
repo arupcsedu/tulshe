@@ -1,9 +1,95 @@
 {
   "schema_version": "1.0.0",
   "profiles": [
-    {"id":"cpu-tiny-text","model_id":"tulshe-tiny-bigram-v1","trainer":"repository-reference-sgd-lora","enabled":true,"profile":"cpu-training","quality_qualified":false,"gpu_seconds_cap":0,"money_minor_cap":0,"rights":"CC0-1.0 synthetic repository corpus"},
-    {"id":"text-qwen-lora","model_id":"Qwen3.5-9B candidate","enabled":false,"reason":"Exact locally available checkpoint/tokenizer/template digests, approved license and compatible pinned trainer/runtime not supplied; no substitute model downloaded."},
-    {"id":"song-adapter","model_id":"ACE-Step 1.5 candidate","enabled":false,"reason":"Requires exact upstream-supported trainer/base/codec revisions, rights-cleared paired audio/text corpus, independent listening evaluation and isolated GPU budget."},
-    {"id":"video-adapter","model_id":"Kandinsky candidate","enabled":false,"reason":"Requires upstream-confirmed supported training interface, pinned component licenses, rights-cleared audiovisual pairs, decode/sync evaluation and isolated GPU budget."}
+    {
+      "id": "cpu-tiny-text",
+      "model_id": "tulshe-tiny-bigram-v1",
+      "trainer": "repository-reference-sgd-lora",
+      "enabled": true,
+      "profile": "cpu-training",
+      "quality_qualified": false,
+      "gpu_seconds_cap": 0,
+      "money_minor_cap": 0,
+      "rights": "CC0-1.0 synthetic repository corpus"
+    },
+    {
+      "id": "cpu-pretrained-smollm-lora",
+      "model_id": "HuggingFaceTB/SmolLM2-135M",
+      "upstream_revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "checkpoint_digest": "41ba402c79f59abd6ae1b20f376fdc654bb6974d4eee3f435e83990aef258f81",
+      "trainer": "ml.pretrained",
+      "enabled": true,
+      "profile": "cpu-pretrained-lora",
+      "quality_qualified": false,
+      "gpu_seconds_cap": 0,
+      "money_minor_cap": 0,
+      "rights": "Approved original CC0 synthetic text only",
+      "full_state_resume_supported": true,
+      "release_controls": "Signed registry, independently recomputed evaluation, explicit canary/rollback and pinned private serving; production quality remains unqualified"
+    },
+    {
+      "id": "text-qwen-lora",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "enabled": false,
+      "support_status": "training-profile-not-qualified",
+      "reason": "Exact inference checkpoint is staged, but a Qwen-specific trainer/runtime/base pairing and bounded training/evaluation profile have not been selected and exercised. This is not a claim that upstream fine-tuning is unsupported."
+    },
+    {
+      "id": "song-adapter",
+      "model_id": "ACE-Step/Ace-Step1.5",
+      "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+      "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+      "trainer": "acestep.training.trainer.LoRATrainer",
+      "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+      "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01",
+      "enabled": true,
+      "profile": "gpu-training-mechanics",
+      "support_status": "upstream-supported-and-two-step-mechanics-executed",
+      "quality_qualified": false,
+      "serving_promotion_allowed": false,
+      "full_state_resume_supported": false,
+      "adapter_rank": 2,
+      "optimizer_steps_cap": 2,
+      "wall_seconds_cap": 300,
+      "money_minor_cap": 0,
+      "rights": "Three original CC0-1.0 procedural PCM/caption objects, two train and one distinct held-out; no production data",
+      "entrypoint": "services.workers.media.native.train_ace",
+      "launcher": "infra/gpu/train-acestep.py",
+      "evidence": "services/workers/media/native/evidence/training/gpu-smoke.json",
+      "reason": "Measured upstream basic loop saves actual PEFT adapters but does not checkpoint full optimizer/RNG/data-cursor state. Synthetic latent-loss mechanics do not qualify listening quality, generalization or serving promotion.",
+      "upstream_evidence": [
+        "https://github.com/ace-step/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/acestep/training/trainer.py",
+        "https://github.com/ace-step/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/docs/en/LoRA_Training_Tutorial.md"
+      ]
+    },
+    {
+      "id": "video-adapter",
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "source_revision": "73b892b730885e02ab58fbf7fc5cb10b78e1e3da",
+      "trainer": null,
+      "enabled": false,
+      "support_status": "unsupported-selected-upstream-trainer-pairing",
+      "reason": "The exact official Kandinsky source tree supplies inference and pretrain checkpoint configurations, but no trainer, training entry point or adapter-training guide. A pretrain-named checkpoint is not a runnable trainer. No supported trainer/base pairing has been substituted or invented.",
+      "upstream_evidence": [
+        "https://github.com/kandinskylab/kandinsky-6/tree/73b892b730885e02ab58fbf7fc5cb10b78e1e3da",
+        "https://github.com/kandinskylab/kandinsky-6/blob/73b892b730885e02ab58fbf7fc5cb10b78e1e3da/README.md"
+      ]
+    },
+    {
+      "id": "video-ltx25-lora",
+      "model_id": "Lightricks/LTX-2.5",
+      "upstream_revision": "49b093a39c19169a8a81721dcc541e07e945232f",
+      "source_revision": "f0f2f8607189c78a72420b2b63cb1975b5eca179",
+      "trainer": "ltx-trainer",
+      "enabled": false,
+      "support_status": "upstream-trainer-present-access-and-runtime-blocked",
+      "reason": "Official repository contains LoRA/full-finetune trainer and task recipes, including audio-to-video. The exact2.5 gated weights/custom license access, selected component manifest, isolated trainer/runtime pairing and bounded training/quality experiment remain unapproved/unexecuted. This is an access/qualification block, not an unsupported-trainer claim.",
+      "upstream_evidence": [
+        "https://github.com/Lightricks/LTX-2/blob/f0f2f8607189c78a72420b2b63cb1975b5eca179/packages/ltx-trainer/README.md",
+        "https://huggingface.co/Lightricks/LTX-2.5/tree/49b093a39c19169a8a81721dcc541e07e945232f"
+      ]
+    }
   ]
 }

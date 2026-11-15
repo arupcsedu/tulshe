@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "model_id": "ACE-Step/Ace-Step1.5",
+  "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+  "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+  "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+  "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01",
+  "environment_profile": "gpu-training-mechanics",
+  "qualified": false,
+  "promotion_allowed": false,
+  "max_optimizer_steps": 2,
+  "wall_seconds_cap": 300,
+  "money_minor_cap": 0,
+  "state": "completed",
+  "full_state_resume_supported": false,
+  "adapter_source_sha256": "305a799d66140bea22f0b5dbca2c3de1df414cecf9dc7a659f2858bad18410cf",
+  "pcm_reader": "bounded-standard-library-PCM16; upstream native VAE and conditioning encoder unchanged",
+  "dataset_manifest_sha256": "8bb067d45090c78f577f27bfb68a4e28307a6d6d826438742f9243bec3e36ae3",
+  "preprocessing": {
+    "train": {
+      "status": "\u2705 Preprocessed 2/2 samples to /training/tensors/train",
+      "progress": [
+        "Preprocessing 1/2: train_a.wav",
+        "Preprocessing 2/2: train_b.wav"
+      ]
+    },
+    "eval": {
+      "status": "\u2705 Preprocessed 1/1 samples to /training/tensors/eval",
+      "progress": [
+        "Preprocessing 1/1: eval_c.wav"
+      ]
+    }
+  },
+  "history": [
+    {
+      "step": 1,
+      "loss": 0.4368385076522827
+    },
+    {
+      "step": 2,
+      "loss": 0.30753886699676514
+    }
+  ],
+  "heldout_latent_loss_before": 1.5496587753295898,
+  "heldout_latent_loss_after": 1.5494542121887207,
+  "adapter_delta_squared": 0.006138076960723993,
+  "trainable_parameters": 1376256,
+  "adapter_artifacts": [
+    {
+      "path": "adapter/final/adapter/README.md",
+      "sha256": "e9c8caf91e3facbc38e57fde013ace858762fc2f9a3cdf9ae193103cf467eb44",
+      "size_bytes": 5218
+    },
+    {
+      "path": "adapter/final/adapter/adapter_config.json",
+      "sha256": "8fc3867e5cd7cb9b0a27330aa8b0c37b69978dc0e94255b63c269ce0569889c8",
+      "size_bytes": 1035
+    },
+    {
+      "path": "adapter/final/adapter/adapter_model.safetensors",
+      "sha256": "b212297aa58923d54eabf141a86e083f23423b894a17fcd61e9b279b4dbf4971",
+      "size_bytes": 5553328
+    }
+  ],
+  "peak_allocated_bytes": 7825463808,
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "torch_version": "2.10.0+cu130",
+  "runtime_versions": {
+    "peft": "0.18.1",
+    "transformers": "4.57.3"
+  },
+  "quality_qualification": "Only two-step synthetic latent-loss and artifact mechanics; no listening quality, generalization, resume or serving qualification.",
+  "completion_seconds": 28.519734703935683,
+  "gpu_seconds_upper_bound": 28.519734703935683
+}
