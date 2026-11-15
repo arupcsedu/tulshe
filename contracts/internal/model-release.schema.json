@@ -808,6 +808,16 @@
               }
             ]
           },
+          "safety_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sha256": {
             "type": "string"
           },
@@ -1198,6 +1208,9 @@
           "research_model_pins": {
             "additionalProperties": true,
             "type": "object"
+          },
+          "resource_pool_id": {
+            "type": "string"
           },
           "retention_days": {
             "minimum": 0,
@@ -3363,6 +3376,9 @@
           "research_model_pins": {
             "additionalProperties": true,
             "type": "object"
+          },
+          "resource_pool_id": {
+            "type": "string"
           },
           "route": {
             "type": "string"

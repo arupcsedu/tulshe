@@ -1,0 +1,15 @@
+FROM tulshe-media:kandinsky6-d043
+# Every dependency below was staged from the exact upstream frozen consumer
+# lock and the separately pinned SM80 Sage source. No build-time network/GPU.
+COPY python/ /opt/python/
+COPY env/ /opt/native/
+COPY source/ /opt/kandinsky-src/
+COPY services/ /app/services/
+COPY sandbox/ /app/infra/sandbox/
+COPY git-debs/ /tmp/git-debs/
+RUN dpkg -i /tmp/git-debs/*.deb && rm -rf /tmp/git-debs
+RUN rm -f /opt/native/bin/python /opt/native/bin/python3 /opt/native/bin/python3.13 && /opt/python/bin/python3.13 -m venv --without-pip /opt/native && git config --system --add safe.directory /opt/kandinsky-src
+ENV PATH=/opt/native/bin:/usr/local/cuda/bin:/usr/bin:/bin PYTHONPATH=/app:/opt/kandinsky-src HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false CUDA_VISIBLE_DEVICES=""
+WORKDIR /app
+ENTRYPOINT []
+CMD ["/opt/native/bin/python", "-c", "from services.workers.media.native.conditioned_audio import runtime_versions; from services.workers.media.native.conditioned_audio_runtime import NativeAudioGenerator; from services.workers.media.native.conditioned_server import create_app; from kandinsky.pipeline.config import load_config; from kandinsky.runtime.kernels.attention_engine import SelfAttentionEngine; c=load_config(['a100-80gb','lite-distill']); assert c.attention.engine=='sage'; assert SelfAttentionEngine('sage').get_attention() is not None; print(runtime_versions()); print('CPU_IMPORT_READY_NO_GPU_OR_INFERENCE')"]

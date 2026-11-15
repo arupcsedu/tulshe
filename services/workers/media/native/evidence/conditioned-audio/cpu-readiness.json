@@ -1,0 +1,80 @@
+{
+  "attention": "sage",
+  "base_image_id": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+  "build_attempts": [
+    {
+      "log_sha256": "79a46f79475952d0ee24eeeede60fb78a25fa079836151fa0ce86cf34505b8ca",
+      "reason": "Sage C++17 conflicts with Torch2.14 C++20 and CUDA wheel include path absent",
+      "result": "failed",
+      "stage": "sage1"
+    },
+    {
+      "reason": "Explicit supported CXX/NVCC append flags and pinned wheel include paths",
+      "result": "passed",
+      "stage": "sage2"
+    },
+    {
+      "log_sha256": "26707a78d3ff8b5e2b364e6c59c7426742ef740cddd3d5a443823273071c3924",
+      "reason": "Base lacked Git required by exact clean-source gate",
+      "result": "failed",
+      "stage": "runtime_source2"
+    },
+    {
+      "reason": "Pinned offline Git prerequisites installed, exact source gate passed",
+      "result": "passed",
+      "stage": "runtime_source3"
+    }
+  ],
+  "compiler_flags": {
+    "CXX_APPEND_FLAGS": "-std=c++20",
+    "NVCC_APPEND_FLAGS": "-std=c++20 --threads=2",
+    "TORCH_CUDA_ARCH_LIST": "8.0"
+  },
+  "cpu_full_source_weight_gate_passed": true,
+  "cpu_full_source_weight_gate_seconds": 21.103882950730622,
+  "cpu_import_ready": true,
+  "cpu_import_seconds": 19.902404427994043,
+  "device_preset": "a100-80gb",
+  "gate_gpu_approval_flags": "True only to exercise source/hash permission checks inside a container without GPU attachment; this is not GPU execution/qualification.",
+  "gpu_attached": false,
+  "image_id": "sha256:241ff09ad3419dad3089c24b6a62abe9b4109ce202d935f446191bce6bc58392",
+  "inference_calls": 0,
+  "model_loads": 0,
+  "native_source": "73b892b730885e02ab58fbf7fc5cb10b78e1e3da",
+  "native_source_url": "https://github.com/kandinskylab/kandinsky-6/tree/73b892b730885e02ab58fbf7fc5cb10b78e1e3da",
+  "offload": "module",
+  "production_eligible": false,
+  "public_enabled": false,
+  "python": "3.13.9",
+  "qualified": false,
+  "sage_source": "eb615cf6cf4d221338033340ee2de1c37fbdba4a",
+  "sage_source_url": "https://github.com/thu-ml/SageAttention/tree/eb615cf6cf4d221338033340ee2de1c37fbdba4a",
+  "sage_wheel_sha256": "dd064f18d999d1ed00a5d54f0b11002064fad0ecd2baa81a8d9d1c99bfc35ff2",
+  "schema_version": "1.0.0",
+  "source_sha256": {
+    "Dockerfile.conditioned-audio": "044429277417108b359173dedeb733924a0b9b21cd695703ddefe2124a8ae32b",
+    "conditioned-audio-requirements.txt": "4b33bd1e3e07787a163287929f3a8e74c824f9d56f872bb4082fb43eafe6f051",
+    "conditioned_audio.py": "fdc3f0204358671dcb1328a0ea077df095b78f47f4473700982d2199a3c43caf",
+    "conditioned_audio_runtime.py": "21b62ede428d4d35060c6b4e5bf5307eb6e6d6b0c5913c149111bdc657c95d51"
+  },
+  "staged_git_debs": [
+    {
+      "file": "git-man_1%3a2.34.1-1ubuntu1.18_all.deb",
+      "sha256": "342f24d0ef1e546afac4adfca447fb469fed2c091d436e8f6ff8f6609780bf81",
+      "size_bytes": 953588
+    },
+    {
+      "file": "git_1%3a2.34.1-1ubuntu1.18_amd64.deb",
+      "sha256": "9551f894b8acd4a748ecec4a63678e359b9f05d2bbe7227584e2b9e8bb42ef88",
+      "size_bytes": 3174390
+    },
+    {
+      "file": "liberror-perl_0.17029-1_all.deb",
+      "sha256": "13c044def376282cd2a6a4b21e5ec829a6ac8aecd745183df22570e320cec08e",
+      "size_bytes": 26460
+    }
+  ],
+  "upstream_lock_sha256": "aa14c58a1fd546b60f098505478ba3712871cb312fbf4424bbcfea80d8731ddb",
+  "uv_executable_sha256": "83f28650272b5543e939debbc7a5578d087952399fd945e9267b1db0ccc27d33",
+  "uv_version": "0.9.9"
+}

@@ -129,6 +129,7 @@ data class Capability(
     val `cache_profile_id`: String? = null,
     val `cache_profile_digest`: String? = null,
     val `deployment_cell_id`: String? = null,
+    val `resource_pool_id`: String? = null,
     val `cache_qualified`: Boolean? = null,
     val `auto_eligible`: Boolean? = null,
 )
@@ -283,6 +284,7 @@ data class Quote(
     val `cache_profile_id`: String? = null,
     val `cache_profile_digest`: String? = null,
     val `deployment_cell_id`: String? = null,
+    val `resource_pool_id`: String? = null,
 )
 @Serializable
 data class TimelineClip(
@@ -608,6 +610,7 @@ data class Asset(
     val `expires_at`: String? = null,
     val `rejection_reason`: String? = null,
     val `manifest`: ArtifactManifest? = null,
+    val `safety_case_id`: String? = null,
 )
 @Serializable
 data class UploadReservation(

@@ -17,13 +17,13 @@ Kandinsky's [pinned native generation modes](https://github.com/kandinskylab/kan
 
 `NativeConditionedAdapter.generate(prompt, output_path, *, workspace_id, job_id, master=None, reference=None, master_offset_ms=0, duration_ms=5000, seed=42, performer_consent=None, cancelled=...)` returns a quarantined MP4 manifest. Master/reference assets are typed `LocalAsset` values with workspace, immutable SHA, local canonical path and MIME. The adapter rejects cross-workspace assets, symlinks, mismatched SHA/MIME/pixels, truncated PCM, out-of-bounds excerpts, incompatible references and undeclared duration. Excerpts are private temporary files and disappear after completion or failure. The original master is rehashed after inference and stays unchanged; the manifest returns its ID, offset and SHA so P2 can use the original master in final composition. This states preservation of the source asset, not bit-identical AAC compression of a shot's audio track.
 
-Enabling a future private cell requires explicit license/access approval, an asserted exact runtime image, offline Hub flags, clean exact upstream source, a verified complete weight manifest and approved exact GPU profile. The wrapper performs one inference attempt, kills its subprocess group on cancellation/deadline, has no retries, and removes output after cancellation or validation failure. Image normalization and output FFprobe/frame/geometry/codec/AV-sync/full-decode checks now run through the pinned no-egress decoder container with no host fallback. The model receives only that sanitized canonical image. These checks precede the quarantined result. Shared server/API/worker integration and active conditioned catalog entries remain absent by design until these tests pass on an actual qualified cell.
+Enabling a private cell requires explicit license/access approval, an asserted exact runtime image, offline Hub flags, clean exact upstream source, a verified complete weight manifest and approved exact GPU profile. The wrapper performs one inference attempt, kills its subprocess group on cancellation/deadline, has no retries, and removes output after cancellation or validation failure. Image normalization and output FFprobe/frame/geometry/codec/AV-sync/full-decode checks run through the pinned no-egress decoder container with no host fallback. The model receives only that sanitized canonical image. These checks precede the quarantined result. The image route now has shared server/API/worker integration and the actual web proof below; LTX, Wan and native-audio candidates retain their explicit availability gates.
 
 ```sh
 .venv/bin/python -m unittest services.workers.media.native.test_conditioned -q
 ```
 
-Current evidence: 13 owned CPU source-boundary tests, zero LTX/Wan/native-audio GPU generations, no gated downloads, no additional GPU/runtime changes.
+Initial source-boundary evidence:13 CPU tests, with13 additional private-service/client tests below (26 total). There have been zero LTX/Wan/native-audio GPU generations and no gated downloads. The separate actual image-conditioned web job is recorded below.
 
 
 ## Public app and private worker boundary

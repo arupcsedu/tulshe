@@ -317,6 +317,7 @@ public struct Capability: Codable, Sendable {
     public let `cache_profile_id`: String?
     public let `cache_profile_digest`: String?
     public let `deployment_cell_id`: String?
+    public let `resource_pool_id`: String?
     public let `cache_qualified`: Bool?
     public let `auto_eligible`: Bool?
 }
@@ -368,6 +369,7 @@ extension Capability {
         case `cache_profile_id`
         case `cache_profile_digest`
         case `deployment_cell_id`
+        case `resource_pool_id`
         case `cache_qualified`
         case `auto_eligible`
     }
@@ -419,6 +421,7 @@ extension Capability {
         self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
         self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
         self.`deployment_cell_id` = try c.decodeIfPresent(String.self, forKey: .`deployment_cell_id`)
+        self.`resource_pool_id` = try c.decodeIfPresent(String.self, forKey: .`resource_pool_id`)
         self.`cache_qualified` = try c.decodeIfPresent(Bool.self, forKey: .`cache_qualified`)
         self.`auto_eligible` = try c.decodeIfPresent(Bool.self, forKey: .`auto_eligible`)
     }
@@ -470,6 +473,7 @@ extension Capability {
         try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
         try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)
         try c.encodeIfPresent(self.`deployment_cell_id`, forKey: .`deployment_cell_id`)
+        try c.encodeIfPresent(self.`resource_pool_id`, forKey: .`resource_pool_id`)
         try c.encodeIfPresent(self.`cache_qualified`, forKey: .`cache_qualified`)
         try c.encodeIfPresent(self.`auto_eligible`, forKey: .`auto_eligible`)
     }
@@ -975,6 +979,7 @@ public struct Quote: Codable, Sendable {
     public let `cache_profile_id`: String?
     public let `cache_profile_digest`: String?
     public let `deployment_cell_id`: String?
+    public let `resource_pool_id`: String?
 }
 extension Quote {
     private enum CodingKeys: String, CodingKey {
@@ -1010,6 +1015,7 @@ extension Quote {
         case `cache_profile_id`
         case `cache_profile_digest`
         case `deployment_cell_id`
+        case `resource_pool_id`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1045,6 +1051,7 @@ extension Quote {
         self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
         self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
         self.`deployment_cell_id` = try c.decodeIfPresent(String.self, forKey: .`deployment_cell_id`)
+        self.`resource_pool_id` = try c.decodeIfPresent(String.self, forKey: .`resource_pool_id`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1080,6 +1087,7 @@ extension Quote {
         try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
         try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)
         try c.encodeIfPresent(self.`deployment_cell_id`, forKey: .`deployment_cell_id`)
+        try c.encodeIfPresent(self.`resource_pool_id`, forKey: .`resource_pool_id`)
     }
 }
 public struct TimelineClip: Codable, Sendable {
@@ -2332,6 +2340,7 @@ public struct Asset: Codable, Sendable {
     public let `expires_at`: String?
     public let `rejection_reason`: String?
     public let `manifest`: ArtifactManifest?
+    public let `safety_case_id`: String?
 }
 extension Asset {
     private enum CodingKeys: String, CodingKey {
@@ -2348,6 +2357,7 @@ extension Asset {
         case `expires_at`
         case `rejection_reason`
         case `manifest`
+        case `safety_case_id`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -2364,6 +2374,7 @@ extension Asset {
         self.`expires_at` = try c.decodeIfPresent(String.self, forKey: .`expires_at`)
         self.`rejection_reason` = try c.decodeIfPresent(String.self, forKey: .`rejection_reason`)
         self.`manifest` = try c.decodeIfPresent(ArtifactManifest.self, forKey: .`manifest`)
+        self.`safety_case_id` = try c.decodeIfPresent(String.self, forKey: .`safety_case_id`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -2380,6 +2391,7 @@ extension Asset {
         try c.encodeIfPresent(self.`expires_at`, forKey: .`expires_at`)
         try c.encodeIfPresent(self.`rejection_reason`, forKey: .`rejection_reason`)
         try c.encodeIfPresent(self.`manifest`, forKey: .`manifest`)
+        try c.encodeIfPresent(self.`safety_case_id`, forKey: .`safety_case_id`)
     }
 }
 public struct UploadReservation: Codable, Sendable {

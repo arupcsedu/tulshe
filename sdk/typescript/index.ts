@@ -101,6 +101,7 @@ export interface Capability {
   cache_profile_id?: string;
   cache_profile_digest?: string;
   deployment_cell_id?: string;
+  resource_pool_id?: string;
   cache_qualified?: boolean;
   auto_eligible?: boolean;
 }
@@ -241,6 +242,7 @@ export interface Quote {
   cache_profile_id?: string;
   cache_profile_digest?: string;
   deployment_cell_id?: string;
+  resource_pool_id?: string;
 }
 export interface TimelineClip {
   asset_id: string;
@@ -535,6 +537,7 @@ export interface Asset {
   expires_at?: string | null;
   rejection_reason?: string | null;
   manifest?: ArtifactManifest | null;
+  safety_case_id?: string | null;
 }
 export interface UploadReservation {
   asset: Asset;

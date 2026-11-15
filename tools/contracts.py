@@ -110,9 +110,10 @@ schemas["AccountExport"]=obj({"schema_version":enum(["1.0.0"]),"user":ref("Expor
 
 schemas["JobUsage"]=obj({"input_tokens":I,"output_tokens":I,"cached_tokens":I,"total_tokens":I,"authoritative":B,"scope":S,"unknown_stages":arr(S)},["input_tokens","output_tokens","authoritative"])
 schemas["JobResult"]["properties"]["usage"]=ref("JobUsage")
+schemas["Asset"]["properties"]["safety_case_id"]=nullable(S)
 
 for item in ["Capability", "Quote"]:
-    schemas[item]["properties"].update({"cache_profile_id":S,"cache_profile_digest":S,"deployment_cell_id":S})
+    schemas[item]["properties"].update({"cache_profile_id":S,"cache_profile_digest":S,"deployment_cell_id":S,"resource_pool_id":S})
 schemas["Capability"]["properties"].update({"cache_qualified":B,"auto_eligible":B})
 
 for item in ["Project", "Workspace", "Job", "Asset", "CreditTransaction", "Purchase"]:

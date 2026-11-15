@@ -951,6 +951,7 @@
       "qualified": false,
       "readiness": "blocked",
       "release_id": "kandinsky6-i2av-4c487e8b-d043-v1",
+      "resource_pool_id": "gpu-media",
       "retention_days": 30,
       "route": "native-conditioned-video",
       "runtime_image_digest": null,

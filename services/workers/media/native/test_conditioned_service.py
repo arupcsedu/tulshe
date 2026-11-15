@@ -122,6 +122,13 @@ def test_client_lost_ack_uses_one_submit_then_full_sandbox_decode_and_exact_line
  result=generate_conditioned(value['prompt'],{},output,**arguments)
  assert output.read_bytes()==path.read_bytes() and result['decode_sandbox']['full_decode'] and len(posts)==1
  assert result['license']=='MIT' and result['upstream_revision']==TARGETS[TARGET]['revision']
+ assert len(posts)==1
+ with pytest.raises(MediaError,match='device pool'):generate_conditioned(value['prompt'],{},output,resource_pool_id='gpu-image',**arguments)
+ assert len(posts)==1 # Accepted placement drift fails before any submit.
+ info['resource_pool_id']='gpu-image'
+ with pytest.raises(MediaError,match='device pool'):generate_conditioned(value['prompt'],{},output,**arguments)
+ assert len(posts)==1
+ info.pop('resource_pool_id')
  output.unlink();meta['reference_source_sha256']='changed'
  with pytest.raises(MediaError):generate_conditioned(value['prompt'],{},output,**arguments)
  assert not output.exists() and not output.with_suffix('.mp4.quarantine').exists()
