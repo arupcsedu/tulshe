@@ -6,6 +6,8 @@ from . import assets,object_store,config
 from .db import transaction,audit,now
 
 def cleanup():
+    from .data_export import cleanup_stale
+    cleanup_stale()
     from .rekey_assets import cleanup_previous
     cleanup_previous()
     from .runtime_cleanup import cleanup as purge_runtime_payloads,backfill

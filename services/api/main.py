@@ -91,6 +91,9 @@ async def lifespan(app):
     migrate()
     if config.PROFILE=="cpu-dev": seed()
     if object_store.enabled():object_store.S3Store().ensure_bucket()
+    if config.PROFILE!='cpu-dev':
+        from .operations import readiness
+        if not readiness()['ready']:raise RuntimeError('The deployment has unmet private readiness gates')
     yield
 
 app=FastAPI(title="Tulshe",version="0.1.0",lifespan=lifespan)
@@ -242,6 +245,8 @@ def logout(request:Request,response:Response):
     with transaction() as conn:
         user=identity.authenticate(conn,request)
         conn.execute("UPDATE sessions SET revoked_at=now() WHERE token_hash=%s",(user["token_hash"],))
+        from .notifications import service as notification_service
+        notification_service().store.revoke_session(conn,user['token_hash'])
         audit(conn,None,user["user_id"],"session.revoked")
     response.delete_cookie("tulshe_session")
     return {"signed_out":True}
@@ -254,6 +259,8 @@ def refresh(request:Request,response:Response):
         current=conn.execute("SELECT revoked_at FROM sessions WHERE token_hash=%s",(user["token_hash"],)).fetchone()
         if current["revoked_at"]: fail(401,"session_replayed","This session was already rotated.")
         conn.execute("UPDATE sessions SET revoked_at=now() WHERE token_hash=%s",(user["token_hash"],))
+        from .notifications import service as notification_service
+        notification_service().store.revoke_session(conn,user['token_hash'])
         result=identity.create_session(conn,user["user_id"],auth_time=user['auth_time'],amr=user['amr'])
     response.set_cookie("tulshe_session",result["token"],httponly=True,samesite="lax",secure=config.PROFILE!="cpu-dev",max_age=43200)
     return result
@@ -279,7 +286,7 @@ def project_create(body:ProjectCreate,request:Request):
         user,workspace=identity.scoped(conn,request,write=True)
         ident=uid("project")
         row=conn.execute("INSERT INTO projects(id,workspace_id,name) VALUES(%s,%s,%s) RETURNING *",(ident,workspace["id"],body.name.strip())).fetchone()
-        conn.execute("INSERT INTO project_history(project_id,revision,snapshot) VALUES(%s,1,%s)",(ident,jsonb({"name":row["name"]})))
+        conn.execute("INSERT INTO project_history(project_id,revision,snapshot) VALUES(%s,1,%s)",(ident,jsonb({"name":row["name"],'timeline':row['timeline'],'is_archived':row['is_archived']})))
         audit(conn,workspace["id"],user["user_id"],"project.created",ident)
         return row
 
@@ -291,11 +298,12 @@ def project_get(ident:str,request:Request):
 
 @app.patch("/v1/projects/{ident}")
 def project_edit(ident:str,body:ProjectCreate,request:Request):
+    if not body.name.strip():fail(422,'invalid_name','Enter a project name.')
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request,write=True)
         jobs.project(conn,workspace["id"],ident)
         row=conn.execute("UPDATE projects SET name=%s,revision=revision+1,updated_at=now() WHERE id=%s RETURNING *",(body.name.strip(),ident)).fetchone()
-        conn.execute("INSERT INTO project_history(project_id,revision,snapshot) VALUES(%s,%s,%s)",(ident,row["revision"],jsonb({"name":row["name"]})))
+        conn.execute("INSERT INTO project_history(project_id,revision,snapshot) VALUES(%s,%s,%s)",(ident,row["revision"],jsonb({"name":row["name"],'timeline':row['timeline'],'is_archived':row['is_archived']})))
         return row
 
 @app.get("/v1/projects/{ident}/history")
@@ -311,7 +319,8 @@ def project_delete(ident:str,request:Request):
         user,workspace=identity.scoped(conn,request,write=True)
         conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace['id'],))
         jobs.project(conn,workspace["id"],ident)
-        conn.execute("UPDATE assets SET status='deleted',metadata=metadata||jsonb_build_object('deleted_at',now()::text) WHERE project_id=%s AND workspace_id=%s",(ident,workspace["id"]))
+        for asset in conn.execute('SELECT id FROM assets WHERE project_id=%s AND workspace_id=%s',(ident,workspace['id'])).fetchall():
+            assets.tombstone(conn,workspace['id'],asset['id'])
         for job in conn.execute("SELECT id FROM jobs WHERE project_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(ident,)).fetchall():
             jobs.terminal(conn,workspace["id"],job["id"],"cancelled")
         conn.execute("UPDATE projects SET archived=true,updated_at=now() WHERE id=%s",(ident,))
@@ -587,14 +596,24 @@ def report_output(body:dict,request:Request):
         conn.execute("INSERT INTO policy_reports(id,workspace_id,user_id,resource_id,reason) VALUES(%s,%s,%s,%s,%s)",(report_id,workspace["id"],user["user_id"],ident,reason))
         return {"id":report_id,"status":"received"}
 
+@app.get("/v1/account/export/archive")
+def account_export_archive(request:Request,workspace_id:str|None=None,project_id:str|None=None):
+    from .data_export import prepare
+    from starlette.background import BackgroundTask
+    import shutil
+    path,directory=prepare(request,workspace_id=workspace_id,project_id=project_id)
+    return FileResponse(path,media_type='application/zip',filename='tulshe-account.zip',background=BackgroundTask(shutil.rmtree,directory,ignore_errors=True),headers={'Cache-Control':'no-store'})
+
 @app.get("/v1/account/export")
 def account_export(request:Request):
     with transaction() as conn:
         user=identity.authenticate(conn,request)
         from .teams import require_stepup
         require_stepup(conn,user)
+        from .data_export import snapshot
+        content,_=snapshot(conn,user)
         audit(conn,None,user['user_id'],'account.exported')
-        return {"user":{"id":user["user_id"],"email":user["email"],"name":user["name"]},"workspaces":identity.workspaces(conn,user["user_id"]),"projects":conn.execute("SELECT p.* FROM projects p JOIN memberships m ON m.workspace_id=p.workspace_id WHERE m.user_id=%s",(user["user_id"],)).fetchall(),"assets":conn.execute("SELECT a.id,a.workspace_id,a.project_id,a.filename,a.mime_type,a.size_bytes,a.checksum,a.status,a.created_at,a.expires_at FROM assets a JOIN memberships m ON m.workspace_id=a.workspace_id WHERE m.user_id=%s",(user['user_id'],)).fetchall(),"jobs":conn.execute('SELECT id,workspace_id,project_id,state,charge_state,max_credits,charged_credits,created_at FROM jobs WHERE user_id=%s',(user['user_id'],)).fetchall(),"training_opt_in":False,"asset_bytes":"Request authorized asset download links before expiry."}
+        return {**content,'archive_url':str(request.base_url).rstrip('/')+'/v1/account/export/archive','archive_limits':{'max_bytes':536870912,'max_entries_per_section':1000,'deadline_seconds':120,'storage':'memory-backed; removed after response or bounded crash cleanup'}}
 
 @app.delete("/v1/account")
 def account_delete(request:Request):
@@ -602,7 +621,7 @@ def account_delete(request:Request):
         user=identity.authenticate(conn,request)
         from .teams import require_stepup
         require_stepup(conn,user)
-        for workspace in identity.workspaces(conn,user["user_id"]):
+        for workspace in sorted(identity.workspaces(conn,user["user_id"]),key=lambda value:value['id']):
             if workspace["role"]=="owner":
                 conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],))
                 counts=conn.execute("SELECT count(*) members,count(*) FILTER (WHERE role='owner') owners FROM memberships WHERE workspace_id=%s",(workspace['id'],)).fetchone()
@@ -613,16 +632,25 @@ def account_delete(request:Request):
                 conn.execute("UPDATE projects SET archived=true WHERE workspace_id=%s",(workspace["id"],))
         conn.execute("UPDATE users SET deleted_at=now(),email=%s,name='Deleted account' WHERE id=%s",(f"deleted-{uid('subject')}@example.invalid",user["user_id"]))
         conn.execute("UPDATE sessions SET revoked_at=now() WHERE user_id=%s",(user["user_id"],))
+        from .notifications import service as notification_service
+        notification_service().store.revoke_user(conn,user['user_id'])
         conn.execute("DELETE FROM memberships WHERE user_id=%s",(user["user_id"],))
         audit(conn,None,user["user_id"],"account.deleted",user["user_id"])
         return {"deleted":True,"cleanup_scheduled":True,"financial_records_retained":True}
 
 # Versioned modules use the same session/tenant/transaction boundaries.
+from services.push.routes import create_router as create_push_router
+from .notifications import service as notification_service
+app.include_router(create_push_router(notification_service(),identity.authenticate,transaction,fail))
 from .teams import router as team_router
 app.include_router(team_router)
 from .multipart import router as multipart_router
 app.include_router(multipart_router)
 app.include_router(editing_router)
+from .branching import router as branching_router
+app.include_router(branching_router)
+from .provider_reconciliation import router as provider_reconciliation_router
+app.include_router(provider_reconciliation_router)
 from .commerce import router as commerce_router
 app.include_router(commerce_router)
 from .operations import router as operations_router

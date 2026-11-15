@@ -191,6 +191,9 @@ def readiness():
     checks['moderation']=safety.readiness()
     checks['moderation_mode']=checks['moderation']['mode']
     if not checks['moderation']['ready']:problems.append('moderation_unavailable')
+    from services.asset_processing.client import readiness as media_readiness
+    checks['media_processing']=media_readiness()
+    if not checks['media_processing'].get('ready'):problems.append('media_processor_unavailable')
     if config.PROFILE!='cpu-dev':
         if checks['moderation_mode']!='required' or not os.getenv('TULSHE_SAFETY_URL'):problems.append('moderation_required')
         if os.getenv('TULSHE_DATABASE_ENCRYPTION_AT_REST')!='verified':problems.append('database_storage_encryption_unverified')

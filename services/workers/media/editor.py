@@ -35,6 +35,12 @@ def _export(job,cancelled,stack):
     path=folder/f'export.{fmt}'
     if cancelled():raise InterruptedError('Export cancelled')
     lineage=[]
+    if fmt in {'md','pdf'}:
+        from services.api.jobs import get_job
+        from .documents import export as export_document
+        with transaction() as conn:report_job=get_job(conn,workspace,q['input']['report_job_id'])
+        mime,metadata=export_document(report_job['result']['report'],fmt,path,cancelled)
+        return path,mime,{**metadata,'source_job_id':report_job['id']}
     if fmt=='html':
         from services.api.jobs import get_job
         with transaction() as conn:report_job=get_job(conn,workspace,q['input']['report_job_id'])

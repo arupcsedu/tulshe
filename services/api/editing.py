@@ -61,7 +61,7 @@ class TimelineUpdate(Strict):
     base_revision:int=Field(strict=True,ge=1)
     timeline:Timeline
 class ExportCreate(Strict):
-    format:Literal['mp4','wav','mp3','html']
+    format:Literal['mp4','wav','mp3','html','md','pdf']
     timeline_revision:int|None=Field(default=None,strict=True,ge=1)
     report_job_id:str|None=None
 
@@ -123,19 +123,32 @@ def save_timeline(ident:str,body:TimelineUpdate,request:Request):
 
 def validate_export(conn,workspace,body):
     ident=body['capability_id'];fmt=ident.removeprefix('export-')
-    if fmt not in {'mp4','wav','mp3','html'}:fail(422,'unsupported_export','Choose a supported export format.')
+    if fmt not in {'mp4','wav','mp3','html','md','pdf'}:fail(422,'unsupported_export','Choose a supported export format.')
     project_id=body['project_id'];inputs=body['input']
     if body.get('parameters'):fail(422,'unsupported_parameter','Export settings are frozen in the timeline snapshot.')
-    if fmt=='html':
+    if fmt in {'html','md','pdf'}:
         report=jobs.get_job(conn,workspace['id'],inputs.get('report_job_id',''))
+        from .retention import expired
+        if expired(report) or report['payload'].get('content_removed'):fail(410,'job_content_expired','This report content has expired.')
         if report['project_id']!=project_id or report['state'] not in {'completed','partial'} or not (report['result'] or {}).get('report'):fail(422,'report_unavailable','Choose a completed research report in this project.')
     else:
         timeline=validate_timeline(conn,workspace['id'],project_id,inputs.get('timeline',{}),require_clips=True)
         if fmt in {'wav','mp3'} and not timeline['master_asset_id']:
             if any(not source(conn,workspace['id'],project_id,clip['asset_id'])['mime_type'].startswith('audio/') for clip in timeline['clips']):fail(422,'audio_source_required','Audio export needs audio clips or a selected master.')
-    cap={'id':ident,'mode':'export','model_id':'ffmpeg-editor-v1' if fmt!='html' else 'report-html-v1','route':'editor-export','release_id':'editor-export-v1','price_credits':5,'limits':{'max_duration_seconds':180,'max_clips':16,'max_output_bytes':134217728},'environment_profile':'cpu-dev'}
+    cap={'id':ident,'mode':'export','model_id':'ffmpeg-editor-v1' if fmt not in {'html','md','pdf'} else 'report-document-v1','route':'editor-export','release_id':'editor-export-v1','price_credits':5,'limits':{'max_duration_seconds':180,'max_clips':16,'max_output_bytes':134217728},'environment_profile':'cpu-dev'}
     resolution={'version':'editor-v1','selection':'explicit','capability_id':ident,'difficulty':'standard','mode_group':'export','task_type':'export','limitation':None,'reason':'Immutable project export snapshot'}
     return cap,resolution
+
+def source_expiry(conn,workspace,body):
+    """Derived exports cannot extend the original hosted retention window."""
+    from datetime import timedelta
+    if body['capability_id'] in {'export-html','export-md','export-pdf'}:
+        row=jobs.get_job(conn,workspace,body['input']['report_job_id'])
+        return row['created_at']+timedelta(days=row['payload']['retention_days'])
+    timeline=body['input']['timeline']
+    identifiers={clip['asset_id'] for clip in timeline['clips']}
+    if timeline.get('master_asset_id'):identifiers.add(timeline['master_asset_id'])
+    return min(source(conn,workspace,body['project_id'],ident)['expires_at'] for ident in identifiers)
 
 @router.post('/v1/projects/{ident}/exports/quote',status_code=201)
 def quote_export(ident:str,body:ExportCreate,request:Request):

@@ -220,6 +220,10 @@ def _publish(job,result,path,mime,metadata):
             current=jobs.internal_job(conn,workspace,ident,True)
             if not _owns(conn,job):raise LeaseLost('Artifact scan lease was superseded')
             if current['state'] in config.TERMINAL:return
+            if q['route']=='editor-export':
+                from .editing import validate_export,source_expiry
+                validate_export(conn,{'id':workspace},q)
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(conn,workspace,q)).isoformat()
             decision=safety.check_output(conn,job,artifact_path=path,metadata=manifest)
             if decision.status=='block':
                 jobs.terminal(conn,workspace,ident,'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()});return
@@ -235,8 +239,9 @@ def _publish(job,result,path,mime,metadata):
             from .operations import assert_route
             assert_route(conn,q,accepted=True)
             if q['route']=='editor-export':
-                from .editing import validate_export
+                from .editing import validate_export,source_expiry
                 validate_export(conn,{'id':workspace},q)
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(conn,workspace,q)).isoformat()
             conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",(asset_id,workspace,q['project_id'],'ready' if decision.status=='allow' else 'scanning',f"{q['mode']}-{ident}{path.suffix}",mime,manifest['size_bytes'],manifest['sha256'],object_key,jsonb(stored_metadata),manifest['expires_at']))
             result['assets']=[manifest]
             safety.bind_artifact(conn,decision,asset_id)

@@ -2,7 +2,7 @@ SHELL := /bin/bash
 PY := .venv/bin/python
 NODE_BIN := $(CURDIR)/.tools/node-v22.23.5-linux-x64/bin
 export PATH := $(NODE_BIN):$(CURDIR)/.venv/bin:$(PATH)
-.PHONY: bootstrap tools db api worker web test contracts check compose down
+.PHONY: bootstrap tools db api worker web test contracts check compose down sandbox
 bootstrap:
 	python3 -m venv .venv
 	$(PY) -m pip install -r requirements.lock
@@ -10,6 +10,8 @@ bootstrap:
 	cd apps/web && npm ci
 tools:
 	./tools/install-local-tools.sh
+sandbox:
+	$(PY) -m infra.sandbox.build
 db:
 	@$(PY) -c 'import psycopg; psycopg.connect("postgresql://tulshe:tulshe_dev_only@127.0.0.1:55432/tulshe").close()' 2>/dev/null || ./tools/compose -f infra/compose.yaml up -d --wait postgres
 	$(PY) -m services.api.seed

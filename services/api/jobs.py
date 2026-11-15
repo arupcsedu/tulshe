@@ -224,5 +224,7 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
     from .runtime_cleanup import enqueue
     enqueue(conn,job)
     current=public_job(internal_job(conn,workspace,ident),conn=conn)
-    emit(conn,ident,"terminal",{"state":state,"charge_state":current["charge_state"],"charged_credits":current["charged_credits"],"released_credits":current["released_credits"]})
+    cursor=emit(conn,ident,"terminal",{"state":state,"charge_state":current["charge_state"],"charged_credits":current["charged_credits"],"released_credits":current["released_credits"]})
+    from .notifications import service as notification_service
+    notification_service().enqueue_job_state(conn,ident,int(cursor.rsplit(':',1)[1]),state)
     return public_job(internal_job(conn,workspace,ident),conn=conn)
