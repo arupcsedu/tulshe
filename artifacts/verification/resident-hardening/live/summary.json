@@ -1,0 +1,16 @@
+{
+  "live_cells_passed": 8,
+  "checks_passed": 176,
+  "immutable_source_file_comparisons_passed": 576,
+  "checks_per_cell": 22,
+  "pins_all_match": true,
+  "source_version_scope": "Existing8cells retain their saved72-file source manifests from before the later Wan-only corrections; unused Wan modules in these layers are not silently replaced.",
+  "new_wan_cpu_tests_passed": 55,
+  "new_wan_physical_inference_qualified": false,
+  "inspection_source_sha256": "58e9c30d978c112d607fdf8918c324067d69e07b793116977076c84dd3c00bf6",
+  "method_correction": "Initial NVML-index==kernel-minor assertion was corrected without changing deployment; the initial checker failure is retained.",
+  "model_calls": 0,
+  "resident_mutations": 0,
+  "source_snapshot": "isolation.json",
+  "production_qualified": false
+}

@@ -1,0 +1,5 @@
+{
+  "initial_check_correction": "Initial audit incorrectly equated NVML GPU index with Linux character-device minor. Host NVML order differs from /dev/nvidia minor numbering. No runtime setting changed; final audit verifies exact host-index GPU UUID plus one visible physical character device. Initial failure preserved as checker evidence.",
+  "deployment_mutations": 0,
+  "generation_calls": 0
+}

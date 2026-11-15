@@ -1,0 +1,428 @@
+{
+  "timestamp_utc": "2026-11-15T17:27:47.953371+00:00",
+  "reviewer_sha": "c1d4262f168403361baa7b7abbe825ffc74615da",
+  "scope": "Read-only Docker/network/process inspection, authenticated GETs, CPU-only python -S source hashing and read-only nvidia-smi identity queries. No generation, model import, model download, mutation, restart or registry changes. Raw Env/Cmd and keys stay unexported.",
+  "cells": [
+    {
+      "cell": "tulshe-text-gpu0",
+      "target": "vllm",
+      "gpu": 0,
+      "visible_physical_device_minors": [
+        4
+      ],
+      "gpu_uuid_sha256": "5739b5accbb91a2e11b246c09a655d456d8fe96c0e575fd069a8fd3bf59d362d",
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "plan_id": "00f696543b2b69ac6d08bcab68af2b6f12b20c952fcdb0aef1db807e8ed168dd",
+      "checks": {
+        "exact_image_plan_label": true,
+        "running_healthy_process": true,
+        "exact_wrapper_command": true,
+        "unprivileged_readonly": true,
+        "bounded_resources": true,
+        "bounded_tmpfs": true,
+        "no_host_namespaces": true,
+        "exact_scoped_mounts": true,
+        "no_inline_credentials": true,
+        "thread_bounds": true,
+        "owned_internal_network": true,
+        "no_published_ports_external_dns": true,
+        "gpu_device_request": true,
+        "owned_loopback_proxy": true,
+        "all_immutable_source_bytes": true,
+        "probe_cpu_only": true,
+        "mounted_private_identity": true,
+        "gpu_character_devices": true,
+        "exact_gpu_uuid": true,
+        "private_auth_boundary": true,
+        "pinned_native_health": true,
+        "exact_stopped_rollback_retained": true
+      },
+      "passed": true,
+      "source_files_compared": 72,
+      "current_host_source_drift": [
+        "services/workers/media/native/conditioned_wan.py",
+        "services/workers/media/native/conditioned_wan_runtime.py"
+      ],
+      "source_scope": "Exact saved build manifest; later host Wan correction is separate and never substituted into these running cells.",
+      "unauthorized_status": 401,
+      "authorized_status": 200,
+      "resource_limits": {
+        "cpus": 8,
+        "memory_gib": 64,
+        "pids": 2048,
+        "tmpfs_gib": 4
+      },
+      "model_calls": 0
+    },
+    {
+      "cell": "tulshe-research-gpu2",
+      "target": "sglang",
+      "gpu": 2,
+      "visible_physical_device_minors": [
+        2
+      ],
+      "gpu_uuid_sha256": "d4b36531cc631f3a1896f2bc6cb6b8a715bc852673cfd49d35dc7da614728fb5",
+      "runtime_image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "plan_id": "e42127e5f68be17cf63749e4f8046bae9b3cd56d024ecfa0e3f5b2625ec123f4",
+      "checks": {
+        "exact_image_plan_label": true,
+        "running_healthy_process": true,
+        "exact_wrapper_command": true,
+        "unprivileged_readonly": true,
+        "bounded_resources": true,
+        "bounded_tmpfs": true,
+        "no_host_namespaces": true,
+        "exact_scoped_mounts": true,
+        "no_inline_credentials": true,
+        "thread_bounds": true,
+        "owned_internal_network": true,
+        "no_published_ports_external_dns": true,
+        "gpu_device_request": true,
+        "owned_loopback_proxy": true,
+        "all_immutable_source_bytes": true,
+        "probe_cpu_only": true,
+        "mounted_private_identity": true,
+        "gpu_character_devices": true,
+        "exact_gpu_uuid": true,
+        "private_auth_boundary": true,
+        "pinned_native_health": true,
+        "exact_stopped_rollback_retained": true
+      },
+      "passed": true,
+      "source_files_compared": 72,
+      "current_host_source_drift": [
+        "services/workers/media/native/conditioned_wan.py",
+        "services/workers/media/native/conditioned_wan_runtime.py"
+      ],
+      "source_scope": "Exact saved build manifest; later host Wan correction is separate and never substituted into these running cells.",
+      "unauthorized_status": 401,
+      "authorized_status": 200,
+      "resource_limits": {
+        "cpus": 8,
+        "memory_gib": 96,
+        "pids": 2048,
+        "tmpfs_gib": 4
+      },
+      "model_calls": 0
+    },
+    {
+      "cell": "tulshe-research-tokenizer",
+      "target": "tokenizer",
+      "gpu": null,
+      "visible_physical_device_minors": [],
+      "gpu_uuid_sha256": null,
+      "runtime_image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "plan_id": "df80ce86f6b2db49dfe75d2a21b9888c7c492230a297062162cfebd46c672015",
+      "checks": {
+        "exact_image_plan_label": true,
+        "running_healthy_process": true,
+        "exact_wrapper_command": true,
+        "unprivileged_readonly": true,
+        "bounded_resources": true,
+        "bounded_tmpfs": true,
+        "no_host_namespaces": true,
+        "exact_scoped_mounts": true,
+        "no_inline_credentials": true,
+        "thread_bounds": true,
+        "owned_internal_network": true,
+        "no_published_ports_external_dns": true,
+        "gpu_device_request": true,
+        "owned_loopback_proxy": true,
+        "all_immutable_source_bytes": true,
+        "probe_cpu_only": true,
+        "mounted_private_identity": true,
+        "gpu_character_devices": true,
+        "exact_gpu_uuid": true,
+        "private_auth_boundary": true,
+        "pinned_native_health": true,
+        "exact_stopped_rollback_retained": true
+      },
+      "passed": true,
+      "source_files_compared": 72,
+      "current_host_source_drift": [
+        "services/workers/media/native/conditioned_wan.py",
+        "services/workers/media/native/conditioned_wan_runtime.py"
+      ],
+      "source_scope": "Exact saved build manifest; later host Wan correction is separate and never substituted into these running cells.",
+      "unauthorized_status": 401,
+      "authorized_status": 200,
+      "resource_limits": {
+        "cpus": 4,
+        "memory_gib": 8,
+        "pids": 512,
+        "tmpfs_gib": 4
+      },
+      "model_calls": 0
+    },
+    {
+      "cell": "tulshe-speech-gpu4",
+      "target": "media",
+      "gpu": 4,
+      "visible_physical_device_minors": [
+        1
+      ],
+      "gpu_uuid_sha256": "2a060df180fa562803cfbd94ca049dba7ba57cd0afdf6b438611da99cd27414d",
+      "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "plan_id": "10385cd051d463a0695dabf261288e8d1ab783dfde110e66b47efbb88ed0b5cf",
+      "checks": {
+        "exact_image_plan_label": true,
+        "running_healthy_process": true,
+        "exact_wrapper_command": true,
+        "unprivileged_readonly": true,
+        "bounded_resources": true,
+        "bounded_tmpfs": true,
+        "no_host_namespaces": true,
+        "exact_scoped_mounts": true,
+        "no_inline_credentials": true,
+        "thread_bounds": true,
+        "owned_internal_network": true,
+        "no_published_ports_external_dns": true,
+        "gpu_device_request": true,
+        "owned_loopback_proxy": true,
+        "all_immutable_source_bytes": true,
+        "probe_cpu_only": true,
+        "mounted_private_identity": true,
+        "gpu_character_devices": true,
+        "exact_gpu_uuid": true,
+        "private_auth_boundary": true,
+        "pinned_native_health": true,
+        "exact_stopped_rollback_retained": true
+      },
+      "passed": true,
+      "source_files_compared": 72,
+      "current_host_source_drift": [
+        "services/workers/media/native/conditioned_wan.py",
+        "services/workers/media/native/conditioned_wan_runtime.py"
+      ],
+      "source_scope": "Exact saved build manifest; later host Wan correction is separate and never substituted into these running cells.",
+      "unauthorized_status": 401,
+      "authorized_status": 200,
+      "resource_limits": {
+        "cpus": 8,
+        "memory_gib": 64,
+        "pids": 1024,
+        "tmpfs_gib": 4
+      },
+      "model_calls": 0
+    },
+    {
+      "cell": "tulshe-music-gpu4",
+      "target": "media",
+      "gpu": 4,
+      "visible_physical_device_minors": [
+        1
+      ],
+      "gpu_uuid_sha256": "2a060df180fa562803cfbd94ca049dba7ba57cd0afdf6b438611da99cd27414d",
+      "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "plan_id": "ddafc3b2cae8622baef1a66f65f704e5d1c0d7eaae9ed68b8f887e5c54403047",
+      "checks": {
+        "exact_image_plan_label": true,
+        "running_healthy_process": true,
+        "exact_wrapper_command": true,
+        "unprivileged_readonly": true,
+        "bounded_resources": true,
+        "bounded_tmpfs": true,
+        "no_host_namespaces": true,
+        "exact_scoped_mounts": true,
+        "no_inline_credentials": true,
+        "thread_bounds": true,
+        "owned_internal_network": true,
+        "no_published_ports_external_dns": true,
+        "gpu_device_request": true,
+        "owned_loopback_proxy": true,
+        "all_immutable_source_bytes": true,
+        "probe_cpu_only": true,
+        "mounted_private_identity": true,
+        "gpu_character_devices": true,
+        "exact_gpu_uuid": true,
+        "private_auth_boundary": true,
+        "pinned_native_health": true,
+        "exact_stopped_rollback_retained": true
+      },
+      "passed": true,
+      "source_files_compared": 72,
+      "current_host_source_drift": [
+        "services/workers/media/native/conditioned_wan.py",
+        "services/workers/media/native/conditioned_wan_runtime.py"
+      ],
+      "source_scope": "Exact saved build manifest; later host Wan correction is separate and never substituted into these running cells.",
+      "unauthorized_status": 401,
+      "authorized_status": 200,
+      "resource_limits": {
+        "cpus": 8,
+        "memory_gib": 64,
+        "pids": 1024,
+        "tmpfs_gib": 4
+      },
+      "model_calls": 0
+    },
+    {
+      "cell": "tulshe-effects-gpu4",
+      "target": "media",
+      "gpu": 4,
+      "visible_physical_device_minors": [
+        1
+      ],
+      "gpu_uuid_sha256": "2a060df180fa562803cfbd94ca049dba7ba57cd0afdf6b438611da99cd27414d",
+      "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "plan_id": "722a523a5cd5beac08603eb54892f2908f9e260d81c29f0e5218df8504661eaf",
+      "checks": {
+        "exact_image_plan_label": true,
+        "running_healthy_process": true,
+        "exact_wrapper_command": true,
+        "unprivileged_readonly": true,
+        "bounded_resources": true,
+        "bounded_tmpfs": true,
+        "no_host_namespaces": true,
+        "exact_scoped_mounts": true,
+        "no_inline_credentials": true,
+        "thread_bounds": true,
+        "owned_internal_network": true,
+        "no_published_ports_external_dns": true,
+        "gpu_device_request": true,
+        "owned_loopback_proxy": true,
+        "all_immutable_source_bytes": true,
+        "probe_cpu_only": true,
+        "mounted_private_identity": true,
+        "gpu_character_devices": true,
+        "exact_gpu_uuid": true,
+        "private_auth_boundary": true,
+        "pinned_native_health": true,
+        "exact_stopped_rollback_retained": true
+      },
+      "passed": true,
+      "source_files_compared": 72,
+      "current_host_source_drift": [
+        "services/workers/media/native/conditioned_wan.py",
+        "services/workers/media/native/conditioned_wan_runtime.py"
+      ],
+      "source_scope": "Exact saved build manifest; later host Wan correction is separate and never substituted into these running cells.",
+      "unauthorized_status": 401,
+      "authorized_status": 200,
+      "resource_limits": {
+        "cpus": 8,
+        "memory_gib": 64,
+        "pids": 1024,
+        "tmpfs_gib": 4
+      },
+      "model_calls": 0
+    },
+    {
+      "cell": "tulshe-video-gpu4",
+      "target": "media",
+      "gpu": 4,
+      "visible_physical_device_minors": [
+        1
+      ],
+      "gpu_uuid_sha256": "2a060df180fa562803cfbd94ca049dba7ba57cd0afdf6b438611da99cd27414d",
+      "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "plan_id": "7c18eee56cd262959d4b424cc5ba971d60c49f9651d631dcfa0d817e0ee8938b",
+      "checks": {
+        "exact_image_plan_label": true,
+        "running_healthy_process": true,
+        "exact_wrapper_command": true,
+        "unprivileged_readonly": true,
+        "bounded_resources": true,
+        "bounded_tmpfs": true,
+        "no_host_namespaces": true,
+        "exact_scoped_mounts": true,
+        "no_inline_credentials": true,
+        "thread_bounds": true,
+        "owned_internal_network": true,
+        "no_published_ports_external_dns": true,
+        "gpu_device_request": true,
+        "owned_loopback_proxy": true,
+        "all_immutable_source_bytes": true,
+        "probe_cpu_only": true,
+        "mounted_private_identity": true,
+        "gpu_character_devices": true,
+        "exact_gpu_uuid": true,
+        "private_auth_boundary": true,
+        "pinned_native_health": true,
+        "exact_stopped_rollback_retained": true
+      },
+      "passed": true,
+      "source_files_compared": 72,
+      "current_host_source_drift": [
+        "services/workers/media/native/conditioned_wan.py",
+        "services/workers/media/native/conditioned_wan_runtime.py"
+      ],
+      "source_scope": "Exact saved build manifest; later host Wan correction is separate and never substituted into these running cells.",
+      "unauthorized_status": 401,
+      "authorized_status": 200,
+      "resource_limits": {
+        "cpus": 8,
+        "memory_gib": 64,
+        "pids": 1024,
+        "tmpfs_gib": 4
+      },
+      "model_calls": 0
+    },
+    {
+      "cell": "tulshe-conditioned-image-gpu4",
+      "target": "conditioned",
+      "gpu": 4,
+      "visible_physical_device_minors": [
+        1
+      ],
+      "gpu_uuid_sha256": "2a060df180fa562803cfbd94ca049dba7ba57cd0afdf6b438611da99cd27414d",
+      "runtime_image_digest": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "plan_id": "3689031e0261e114ba36362abaa86c8e2e358369c8a4527f344e462a26c6776c",
+      "checks": {
+        "exact_image_plan_label": true,
+        "running_healthy_process": true,
+        "exact_wrapper_command": true,
+        "unprivileged_readonly": true,
+        "bounded_resources": true,
+        "bounded_tmpfs": true,
+        "no_host_namespaces": true,
+        "exact_scoped_mounts": true,
+        "no_inline_credentials": true,
+        "thread_bounds": true,
+        "owned_internal_network": true,
+        "no_published_ports_external_dns": true,
+        "gpu_device_request": true,
+        "owned_loopback_proxy": true,
+        "all_immutable_source_bytes": true,
+        "probe_cpu_only": true,
+        "mounted_private_identity": true,
+        "gpu_character_devices": true,
+        "exact_gpu_uuid": true,
+        "private_auth_boundary": true,
+        "pinned_native_health": true,
+        "exact_stopped_rollback_retained": true
+      },
+      "passed": true,
+      "source_files_compared": 72,
+      "current_host_source_drift": [
+        "services/workers/media/native/conditioned_wan.py",
+        "services/workers/media/native/conditioned_wan_runtime.py"
+      ],
+      "source_scope": "Exact saved build manifest; later host Wan correction is separate and never substituted into these running cells.",
+      "unauthorized_status": 401,
+      "authorized_status": 200,
+      "resource_limits": {
+        "cpus": 8,
+        "memory_gib": 64,
+        "pids": 1024,
+        "tmpfs_gib": 4
+      },
+      "model_calls": 0
+    }
+  ],
+  "pins": {
+    "tulshe-text-gpu0": {
+      "configured_image_matches": true,
+      "shared_cache_disabled": true
+    },
+    "tulshe-research-gpu2": {
+      "configured_image_matches": true,
+      "shared_cache_disabled": true
+    },
+    "tulshe-conditioned-image-gpu4": {
+      "configured_image_matches": true
+    }
+  },
+  "passed": true,
+  "production_qualified": false
+}

@@ -1,0 +1,55 @@
+{
+  "correction_commit": "53f6339",
+  "reviewer_sha": "aae95195a12d792c3601b1d6eef88f98030362a3",
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "services/workers/media/native/test_conditioned_activation.py",
+    "services/workers/media/native/test_conditioned_wan.py",
+    "services/workers/media/native/test_conditioned_audio.py",
+    "services/workers/media/native/test_conditioned_service.py",
+    "services/workers/media/native/test_conditioned.py",
+    "services/workers/media/native/test_conditioned_wan_recovery.py",
+    "--tb=short"
+  ],
+  "exit_code": 0,
+  "passed": 55,
+  "warnings": 1,
+  "wall_seconds": 6.93,
+  "warning_scope": "Starlette testclient dependency deprecation",
+  "contract_command": [
+    ".venv/bin/python",
+    "tools/contracts.py",
+    "--check",
+    "--validate"
+  ],
+  "contracts": {
+    "exit_code": 0,
+    "schemas": 92,
+    "canonical_fixtures": 12,
+    "shared_snapshots": 78,
+    "exact_price_vectors": 4,
+    "generated_clean": true
+  },
+  "test_source_sha256": {
+    "services/workers/media/native/test_conditioned_activation.py": "7b1ea915876e3ab709573209f9f7636a047af3af670884d5d73d95335ff7edfe",
+    "services/workers/media/native/test_conditioned_wan.py": "d244b196100f9466a533e089610fc461454050d2da0f949cff1772061739f1ac",
+    "services/workers/media/native/test_conditioned_audio.py": "f92a4e2c6390f8204d67523b2e1614be34df9403dc520d3c0b3dd05ce6369727",
+    "services/workers/media/native/test_conditioned_service.py": "48fe67851d942994177b568a0e5be1f4eccc7f41e1b1073e79ed726e25a84523",
+    "services/workers/media/native/test_conditioned.py": "063da45cd3beb5ff9f5475badc1ac1638a0c7e8fdc9465e5adf0ee71f71269cd",
+    "services/workers/media/native/test_conditioned_wan_recovery.py": "4ba11e58d9f0fa83c329e0e0ba4800371596f6550d1caaae3594c3af5a3177e9"
+  },
+  "model_calls": 0,
+  "runtime_mutations": 0,
+  "scope": "CPU synthetic/fake-pipeline tests after the final GPU-T5/initial-DiT-offload and owner-locked abandoned-payload recovery correction. Does not qualify new Wan physical output, deadline, quality or memory behavior.",
+  "previous_check": {
+    "correction_commit": "c1d4262",
+    "passed": 53,
+    "wall_seconds": 6.99,
+    "contracts_passed": true
+  },
+  "full_web_ci_reference": "infra/evidence/backend-web/final-ci/20261115T171606Z-c61a84c4f3b3/run.json",
+  "production_qualified": false
+}
