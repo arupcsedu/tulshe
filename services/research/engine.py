@@ -59,9 +59,10 @@ def canonical_url(url: str, allowed_hosts: set[str] | None = None) -> str:
     if host not in allowed_hosts: raise ResearchError("URL_POLICY", "Source host is outside the approved read-only corpus")
     try:
         ip = ipaddress.ip_address(host)
-        if not ip.is_global: raise ResearchError("URL_POLICY", "Private addresses are forbidden")
     except ValueError:
-        pass
+        ip = None
+    if ip is not None and not ip.is_global:
+        raise ResearchError("URL_POLICY", "Private addresses are forbidden")
     return urlunsplit(("https", host, parts.path or "/", parts.query, ""))
 
 
