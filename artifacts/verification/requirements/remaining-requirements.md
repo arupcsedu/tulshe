@@ -1,6 +1,6 @@
 # Independent remaining-requirements audit
 
-Audit generated at source: `2d846eac63c876d216b82bc082148d28a09c251d`. Baseline: `29e76f2`.
+Audit generated at source: `e55927faec815343bd92388f7d74fd10b3fece8b`. Baseline: `29e76f2`.
 
 Implementation and qualification are separate. Existing evidence is historical and scoped; no row grants production readiness. Missing credentials or a Mac block only dependent qualification. Missing adapter/API/control code remains an implementation task.
 

@@ -1,13 +1,9 @@
 {
   "schema_version": "1.0.0",
   "baseline_commit": "29e76f2",
-  "audited_commit": "2d846eac63c876d216b82bc082148d28a09c251d",
-  "dirty_source": true,
-  "source_changes": [
-    " M docs/dev/execution-queue.md",
-    " M docs/dev/implementation-status.md",
-    " M docs/dev/verification.md"
-  ],
+  "audited_commit": "e55927faec815343bd92388f7d74fd10b3fece8b",
+  "dirty_source": false,
+  "source_changes": [],
   "audit_basis": "Baseline29e76f2 plus individually accepted deltas in tests/verification/requirements/accepted.json. Evidence identifies source/dirty-state limitations; unverified in-flight changes remain uncredited.",
   "accepted_updates": 92,
   "source": "docs/tulshe-dev.md",
