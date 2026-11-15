@@ -1,7 +1,7 @@
 import type {Job, JobEvent, Quote} from './types';
 export const terminal = (state:string) => ['completed','partial','failed','cancelled'].includes(state);
 export const stateCopy:Record<string,string> = {queued:'In the queue',processing:'Creating',validating:'Checking the result',completed:'Ready',partial:'Partial result',failed:'Could not finish',cancelled:'Cancelled'};
-export function quoteExpired(quote:Quote, now=Date.now()):boolean {return new Date(quote.expires_at).getTime()<=now;}
+export function quoteExpired(quote:Quote, now=Date.now()):boolean {const expiry=new Date(quote.expires_at).getTime();return !Number.isFinite(expiry)||expiry<=now;}
 export function applyEvent(job:Job,event:JobEvent):Job {
   const last=Number(job.event_cursor?.split(':').pop()??0);
   if(event.sequence<=last || event.job_id!==job.id)return job;
