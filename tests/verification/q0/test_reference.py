@@ -64,3 +64,14 @@ def test_over_cap_settlement_is_rejected_without_changing_hold():
     with pytest.raises(ValueError):
         wallet.terminal("j", 21)
     assert wallet.held == 20
+
+
+def test_implementation_price_floor_matches_independent_fraction_oracle():
+    from services.api.billing import premium_floor as implementation_floor
+
+    rng = random.Random(314159)
+    for _ in range(300):
+        cost = str(rng.randint(0, 1000000) / 1000000)
+        fee = str(rng.randint(0, 80) / 100)
+        margin = str(rng.randint(0, 60) / 100)
+        assert implementation_floor(cost, channel_fee=fee, margin=margin) == premium_floor(cost, fee=fee, margin=margin)
