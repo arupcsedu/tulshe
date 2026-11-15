@@ -1,0 +1,1 @@
+<resources><style name="Theme.Tulshe" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:fontFamily">sans</item><item name="android:colorAccent">#5F6E4D</item><item name="android:windowLightStatusBar">true</item><item name="android:statusBarColor">#F6F5F1</item><item name="android:navigationBarColor">#F6F5F1</item></style></resources>

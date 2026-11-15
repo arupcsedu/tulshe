@@ -1,0 +1,208 @@
+import SwiftUI
+import AVKit
+import UniformTypeIdentifiers
+
+private let ink = Color(red: 0.16, green: 0.18, blue: 0.14)
+private let sage = Color(red: 0.35, green: 0.43, blue: 0.27)
+private let paper = Color(red: 0.97, green: 0.97, blue: 0.94)
+
+@main
+struct TulsheApp: App {
+    @StateObject private var store = WorkspaceStore()
+    @UIApplicationDelegateAdaptor(NotificationBridge.self) private var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
+    var body: some Scene {
+        WindowGroup {
+            RootView().environmentObject(store).tint(sage).task { await store.restore() }
+                .onChange(of: scenePhase) { _, phase in if phase == .active, store.session != nil { Task { await store.refresh() } } }
+                .onOpenURL { url in
+                    guard url.scheme == "tulshe", url.host == "job", let id = url.pathComponents.last, !id.isEmpty, store.session != nil else { return }
+                    Task { await store.observe(id) }
+                }
+        }
+    }
+}
+struct RootView: View {
+    @EnvironmentObject var store: WorkspaceStore
+    @State private var section = 0
+    @Environment(\.horizontalSizeClass) private var size
+    var body: some View {
+        Group {
+            if store.session == nil { SignInView() }
+            else if size == .regular {
+                NavigationSplitView {
+                    List(selection: $section) { Label("Create", systemImage: "sparkles").tag(0); Label("Projects", systemImage: "folder").tag(1); Label("Jobs", systemImage: "list.bullet.rectangle").tag(2); Label("Account", systemImage: "person.crop.circle").tag(3) }.navigationTitle("tulshe.")
+                } detail: { NavigationStack { page(section).toolbar { workspacePicker } } }
+            } else {
+                TabView(selection: $section) {
+                    NavigationStack { CreateView().toolbar { workspacePicker } }.tabItem { Label("Create", systemImage: "sparkles") }.tag(0)
+                    NavigationStack { ProjectsView().toolbar { workspacePicker } }.tabItem { Label("Projects", systemImage: "folder") }.tag(1)
+                    NavigationStack { JobsView().toolbar { workspacePicker } }.tabItem { Label("Jobs", systemImage: "list.bullet.rectangle") }.tag(2)
+                    NavigationStack { AccountView().toolbar { workspacePicker } }.tabItem { Label("Account", systemImage: "person.crop.circle") }.tag(3)
+                }
+            }
+        }.foregroundStyle(ink).background(paper)
+            .alert("A little interruption", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) { Button("OK") { store.error = nil } } message: { Text(store.error ?? "") }
+            .sheet(isPresented: Binding(get: { store.quote != nil }, set: { if !$0 { store.quote = nil } })) { QuoteReview() }
+            .sheet(item: Binding(get: { store.selectedJob.map(JobPresentation.init) }, set: { if $0 == nil { store.selectedJob = nil } })) { item in NavigationStack { JobView().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { store.selectedJob = nil } } } }.environmentObject(store).id(item.id) }
+    }
+    @ViewBuilder func page(_ index: Int) -> some View { switch index { case 1: ProjectsView(); case 2: JobsView(); case 3: AccountView(); default: CreateView() } }
+    @ToolbarContentBuilder var workspacePicker: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu { ForEach(store.session?.workspaces ?? [], id: \.id) { workspace in Button(workspace.name) { Task { await store.switchWorkspace(workspace.id) } } } } label: { Label(store.workspace?.name ?? "Workspace", systemImage: "square.stack.3d.up") }.accessibilityLabel("Switch workspace")
+        }
+    }
+}
+struct JobPresentation: Identifiable { let id: String; init(_ job: Job) { id = job.id } }
+struct SignInView: View {
+    @EnvironmentObject var store: WorkspaceStore
+    var body: some View {
+        VStack(alignment: .leading, spacing: 25) {
+            Text("tulshe.").font(.system(.largeTitle, design: .serif).bold())
+            Spacer()
+            Image(systemName: "sparkles").font(.largeTitle).foregroundStyle(sage)
+            Text("A little space\nfor big ideas.").font(.system(size: 48, weight: .regular, design: .serif)).minimumScaleFactor(0.7)
+            Text("Words, sound, moving images. Your work, together in one private workspace.").font(.body).foregroundStyle(.secondary)
+            #if DEBUG
+            Text("LOCAL DEVELOPMENT ACCOUNTS").font(.caption).foregroundStyle(sage)
+            ForEach([("user_alice", "Alice · Alpha Studio"), ("user_bob", "Bob · Beta Studio"), ("user_viewer", "Viewer · Alpha Studio")], id: \.0) { user in Button(user.1) { Task { await store.loginFixture(user.0) } }.buttonStyle(.borderedProminent).disabled(store.busy) }
+            #else
+            Text("Sign-in is unavailable until this build has a qualified identity provider.").font(.body)
+            #endif
+            Spacer()
+            Text("Private by default. Your work is excluded from training.").font(.footnote).foregroundStyle(.secondary)
+        }.padding(30).frame(maxWidth: 620, maxHeight: .infinity, alignment: .leading).background(paper)
+    }
+}
+struct CreateView: View {
+    @EnvironmentObject var store: WorkspaceStore
+    @State private var importing = false
+    @State private var uploadStatus = ""
+    
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                Text("WHAT WILL YOU MAKE TODAY?").font(.caption).tracking(2).foregroundStyle(sage)
+                Text("Give an idea\nsomewhere to go.").font(.system(.largeTitle, design: .serif))
+                Text("Local development · deterministic CPU fixtures").font(.footnote).foregroundStyle(.secondary)
+                Picker("Model and creation mode", selection: $store.capabilityID) { ForEach(store.capabilities, id: \.id) { capability in Text("\(capability.name) · \(capability.price_credits) credits").tag(capability.id) } }.pickerStyle(.menu)
+                TextEditor(text: $store.prompt).frame(minHeight: 180).padding(10).scrollContentBackground(.hidden).background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(.quaternary)).accessibilityLabel("Creation prompt")
+                if !store.projects.isEmpty { Picker("Save to project", selection: $store.projectID) { ForEach(store.projects, id: \.id) { Text($0.name).tag($0.id) } } }
+                HStack { Button { importing = true } label: { Label("Attach file", systemImage: "paperclip") }; Spacer(); Text(uploadStatus).font(.caption).accessibilityAddTraits(.updatesFrequently) }
+                ForEach(store.inputAssets, id: \.id) { asset in Label("\(asset.filename) · \(asset.state)", systemImage: asset.state == "ready" ? "checkmark.circle" : "clock").font(.footnote) }
+                if let capability = store.selectedCapability { Text("Maximum \(capability.price_credits) credits. Review the route, quote and cancellation terms before submitting.").font(.footnote).foregroundStyle(.secondary) }
+                Button { Task { await store.review() } } label: { HStack { Text(store.busy ? "Preparing…" : "Review creation"); Spacer(); Image(systemName: "arrow.right") }.padding(9) }.buttonStyle(.borderedProminent).disabled(store.busy || store.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !store.canCreate || store.inputAssets.contains { $0.state != "ready" })
+            }.padding(24).frame(maxWidth: 820)
+        }.navigationTitle("Create").background(paper)
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .pdf, .image, .audio, .movie]) { result in
+            if case .success(let url) = result { Task { await upload(url) } }
+        }
+    }
+    private func upload(_ url: URL) async {
+        let workspaceID = store.workspaceID
+        guard url.startAccessingSecurityScopedResource() else { return }; defer { url.stopAccessingSecurityScopedResource() }
+        do {
+            if store.projectID.isEmpty { await store.createProject("Untitled creation") }
+            uploadStatus = "Uploading"
+            let asset = try await BackgroundUploads.shared.upload(file: url, projectID: store.projectID, api: store.api)
+            guard store.workspaceID == workspaceID else { return }
+            store.inputAssets.append(asset); uploadStatus = asset.state == "ready" ? "Ready" : "Awaiting validation"
+        } catch { store.handle(error); uploadStatus = "Upload interrupted. Try again." }
+    }
+}
+struct QuoteReview: View {
+    @EnvironmentObject var store: WorkspaceStore
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            if let quote = store.quote {
+                Form {
+                    Section("Your creation") { Text(quote.model_id); Text(quote.input.prompt).font(.body); LabeledContent("Maximum charge", value: "\(quote.max_credits) credits"); LabeledContent("Funding", value: quote.funding_source); LabeledContent("Route", value: quote.route); LabeledContent("Price version", value: quote.price_version) }
+                    Section("Before you start") { Text(quote.cancel_terms ?? "The server records the final cancellation and settlement."); Text(quote.partial_terms ?? "Unused credits return to their original funding source.") }
+                    Section { TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let expired = DraftIdentity.quoteExpired(quote, now: context.date)
+                        if expired { Text("This quote expired. Return to your draft and review again.").foregroundStyle(.red) }
+                        Button(store.busy ? "Submitting…" : "Create now") { Task { await store.submit() } }.disabled(expired || store.busy || (store.wallet?.available_credits ?? 0) < quote.max_credits)
+                    } }
+                }.navigationTitle("Review creation").toolbar { ToolbarItem(placement: .cancellationAction) { Button("Keep editing") { dismiss() } } }
+            }
+        }
+    }
+}
+struct ProjectsView: View {
+    @EnvironmentObject var store: WorkspaceStore
+    @State private var name = ""
+    var body: some View {
+        List {
+            Section { HStack { TextField("New project name", text: $name); Button("Create") { Task { await store.createProject(name); name = "" } }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !store.canCreate) } }
+            Section("Your projects") { ForEach(store.projects, id: \.id) { project in VStack(alignment: .leading, spacing: 7) { Text(project.name).font(.headline); Text("Version \(project.revision)").font(.caption).foregroundStyle(.secondary); ForEach(store.jobs.filter { $0.project_id == project.id }, id: \.id) { job in Button("\(job.mode) · \(job.state)") { Task { await store.observe(job.id) } } } } } }
+        }.navigationTitle("Projects").refreshable { await store.refresh() }
+    }
+}
+struct JobsView: View {
+    @EnvironmentObject var store: WorkspaceStore
+    var body: some View {
+        List {
+            if store.jobs.isEmpty { ContentUnavailableView("A little quiet here", systemImage: "sparkles", description: Text("Your creations will arrive here, whichever device starts them.")) }
+            ForEach(store.jobs, id: \.id) { job in Button { Task { await store.observe(job.id) } } label: { VStack(alignment: .leading, spacing: 7) { HStack { Text(job.mode.replacingOccurrences(of: "_", with: " ")).font(.headline); Spacer(); Text(job.reconciling ? "Reconciling" : job.state).font(.caption) }; Text("\(job.charged_credits) spent · \(job.released_credits) released").font(.caption).foregroundStyle(.secondary) } }.padding(.vertical, 6) }
+        }.navigationTitle("Jobs").refreshable { await store.refresh() }
+    }
+}
+struct JobView: View {
+    @EnvironmentObject var store: WorkspaceStore
+    @State private var selectedSource: Source?
+    var body: some View {
+        ScrollView {
+            if let job = store.selectedJob {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text(job.reconciling ? "Awaiting provider reconciliation" : job.state.capitalized).font(.system(.largeTitle, design: .serif)).accessibilityAddTraits(.isHeader)
+                    Text("\(job.max_credits) reserved · \(job.charged_credits) spent · \(job.released_credits) released").font(.footnote)
+                    if !store.connectionMessage.isEmpty { Text(store.connectionMessage).font(.footnote).foregroundStyle(.secondary) }
+                    if !DraftIdentity.terminal(job.state) { Button(store.cancellationPending ? "Request pending…" : job.mode == "text" ? "Stop and save" : "Cancel job") { Task { await store.cancel() } }.disabled(store.cancellationPending) }
+                    if !store.streamedText.isEmpty { Text(store.streamedText).textSelection(.enabled).font(.body).accessibilityLabel("Generated text"); ShareLink(item: store.streamedText) { Label("Share text", systemImage: "square.and.arrow.up") } }
+                    if let error = job.error { Text(error.message).foregroundStyle(.red) }
+                    if let report = job.result?.report {
+                        Text(report.title).font(.title2); Text(report.summary)
+                        if report.coverage != "complete" { Label("Incomplete report · \(report.completion_reason.replacingOccurrences(of: "_", with: " "))", systemImage: "info.circle").font(.footnote) }
+                        ForEach(report.claims, id: \.id) { claim in VStack(alignment: .leading, spacing: 9) { Text(claim.text); if claim.conflict == true { Text("Conflicting evidence").font(.caption) }; ForEach(claim.source_ids, id: \.self) { id in if let source = report.sources.first(where: { $0.id == id }) { Button { selectedSource = source } label: { Label(source.title, systemImage: "doc.text.magnifyingglass").font(.footnote) } } } }.padding(.vertical, 8) }
+                        if !report.unresolved_questions.isEmpty { Text("Open questions").font(.headline); ForEach(report.unresolved_questions, id: \.self) { Text($0).font(.footnote) } }
+                        if let data = try? JSONEncoder().encode(report), let text = String(data: data, encoding: .utf8) { ShareLink("Export research evidence", item: text) }
+                    }
+                    ForEach(job.result?.assets ?? [], id: \.asset_id) { manifest in MediaResult(manifest: manifest) }
+                    Text("Pinned release: \(job.release_id)").font(.caption2).foregroundStyle(.secondary)
+                }.padding(24)
+            }
+        }.navigationTitle("Creation").background(paper)
+            .sheet(item: Binding(get: { selectedSource.map(SourcePresentation.init) }, set: { if $0 == nil { selectedSource = nil } })) { _ in if let source = selectedSource { NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 18) { Text(source.title).font(.title2); Text(source.passage).textSelection(.enabled); Text("Retrieved: \(source.retrieved_at)").font(.caption); if let date = source.published_at { Text("Published: \(date)").font(.caption) }; if let url = URL(string: source.url), ["https", "http"].contains(url.scheme ?? "") { Link("Open original source", destination: url) }; Text(source.digest).font(.caption2).textSelection(.enabled) }.padding(24) }.navigationTitle("Source evidence").toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { selectedSource = nil } } } } } }
+    }
+}
+struct SourcePresentation: Identifiable { let id: String; init(_ source: Source) { id = source.id } }
+struct MediaResult: View {
+    let manifest: ArtifactManifest
+    @EnvironmentObject var store: WorkspaceStore
+    @State private var url: URL?
+    @State private var player: AVPlayer?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let player { VideoPlayer(player: player).frame(minHeight: manifest.mime_type.hasPrefix("video/") ? 230 : 70).accessibilityLabel("Generated media preview") }
+            Text("\(manifest.mime_type) · \((manifest.duration_ms ?? 0) / 1000) seconds").font(.footnote)
+            Text(manifest.synthetic ? "Synthetic codec fixture" : "Model output").font(.caption)
+            if let url { ShareLink(item: url) { Label("Share or download", systemImage: "square.and.arrow.up") } }
+            Button("Refresh preview link") { Task { await refreshLink() } }
+        }.task { await refreshLink() }.onDisappear { player?.pause() }
+    }
+    func refreshLink() async { do { let link: AssetDownload = try await store.api.request("/v1/assets/\(manifest.asset_id)/download"); if let value = URL(string: link.url) { url = value; player = AVPlayer(url: value) } } catch { store.handle(error) } }
+}
+struct AccountView: View {
+    @EnvironmentObject var store: WorkspaceStore
+    @State private var deletion = false
+    @State private var exportText: String?
+    var body: some View {
+        Form {
+            Section("Your workspace") { Text(store.workspace?.name ?? ""); Text(store.session?.user.email ?? ""); LabeledContent("Plan", value: store.wallet?.plan.capitalized ?? ""); LabeledContent("Available credits", value: "\(store.wallet?.available_credits ?? 0)"); LabeledContent("Active holds", value: "\(store.wallet?.held_credits ?? 0)") }
+            Section("Credit history") { ForEach(store.wallet?.transactions ?? [], id: \.id) { entry in LabeledContent(entry.kind.replacingOccurrences(of: "_", with: " "), value: "\(entry.credits) credits") } }
+            Section("Purchases") { Text("Store checkout is disabled until approved products, server verification and storefront qualification are configured.").font(.footnote); Button("Restore purchases") { Task { do { try await NativeCommerce.restore(api: store.api); await store.refresh() } catch { store.handle(error) } } } }
+            Section("Privacy and access") { Text("Your prompts, uploads and outputs are excluded from model training by default.").font(.footnote); Button("Export account data") { Task { do { let value: JSONValue = try await store.api.request("/v1/account/export"); exportText = String(data: try JSONEncoder().encode(value), encoding: .utf8) } catch { store.handle(error) } } }; if let exportText { ShareLink("Share account export", item: exportText) }; Button("Delete account", role: .destructive) { deletion = true }; Button("Sign out") { Task { await store.logout() } } }
+        }.navigationTitle("Account").confirmationDialog("Delete this account? Export your work before continuing.", isPresented: $deletion, titleVisibility: .visible) { Button("Delete account", role: .destructive) { Task { do { let _: EmptyResponse = try await store.api.request("/v1/account", method: "DELETE"); store.session = nil; Keychain.write(nil, account: "session") } catch { store.handle(error) } } }; Button("Keep account", role: .cancel) {} }
+    }
+}
