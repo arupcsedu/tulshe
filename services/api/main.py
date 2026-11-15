@@ -5,7 +5,7 @@ import json
 import secrets
 from contextlib import asynccontextmanager
 from datetime import timedelta
-from typing import Any
+from typing import Any, Literal
 from fastapi import FastAPI, Request, Response, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse, FileResponse, RedirectResponse
@@ -42,6 +42,10 @@ class QuoteCreate(StrictModel):
     input: JobInput
     parameters: dict[str,Any]=Field(default_factory=dict)
     consent: dict[str,Any]|None=None
+    mode_group: Literal['text','music','video','research']|None=None
+    task_type: Literal['text','song','speech','effects','video','research']|None=None
+    difficulty: Literal['simple','standard','advanced']='standard'
+    selection: Literal['auto','explicit']|None=None
 
 class JobCreate(StrictModel):
     quote_id: str

@@ -1,5 +1,5 @@
 import {parseSSE} from './state';
-import type {Asset,Capability,CreditWallet,Job,JobEvent,Project,Quote,Session} from './types';
+import type {Asset,Capabilities,CreditWallet,Job,JobEvent,Project,Quote,QuoteRequest,Session} from './types';
 const API=import.meta.env.VITE_API_URL??'';
 export class APIError extends Error {constructor(public status:number, public code:string,message:string){super(message);}}
 let csrfToken='';let workspaceID='';
@@ -10,7 +10,7 @@ export async function request<T>(path:string, options:RequestInit={}):Promise<T>
   if(workspaceID)headers.set('X-Workspace-ID',workspaceID);
   if(options.body && !(options.body instanceof Blob))headers.set('Content-Type','application/json');
   if(options.method && !['GET','HEAD'].includes(options.method))headers.set('X-CSRF-Token',csrfToken);
-  const response=await fetch(API+path,{...options,headers,credentials:'include',cache:'no-store'});
+  const response=await fetch(API+path,{...options,headers,credentials:'include',cache:'no-store',signal:options.signal??AbortSignal.timeout(30000)});
   if(!response.ok){const body=await response.json().catch(()=>({})); const detail=body.error??body.detail??body;throw new APIError(response.status,typeof detail==='object'?detail.code??'request_failed':'request_failed',typeof detail==='object'?detail.message??'The request could not be completed.':String(detail));}
   if(response.status===204)return undefined as T;
   return response.json();
@@ -19,12 +19,12 @@ export const api={
   me:()=>request<Session>('/v1/me'),
   login:(user_id:string)=>request<Session>('/v1/auth/dev-session',{method:'POST',body:JSON.stringify({user_id})}),
   logout:()=>request<void>('/v1/auth/logout',{method:'POST'}),
-  capabilities:()=>request<{capabilities:Capability[]}>('/v1/capabilities'),
+  capabilities:()=>request<Capabilities>('/v1/capabilities'),
   projects:()=>request<{items:Project[]}>('/v1/projects'),
   createProject:(name:string)=>request<Project>('/v1/projects',{method:'POST',body:JSON.stringify({name})}),
   jobs:()=>request<{items:Job[]}>('/v1/jobs'),
   job:(id:string)=>request<Job>('/v1/jobs/'+encodeURIComponent(id)),
-  quote:(project_id:string,capability_id:string,prompt:string,parameters:Record<string,unknown>,asset_ids:string[]=[],consent?:import('../../../sdk/typescript').Consent)=>request<Quote>('/v1/quotes',{method:'POST',body:JSON.stringify({project_id,capability_id,input:{prompt,asset_ids},parameters,consent})}),
+  quote:(project_id:string,capability_id:string,prompt:string,parameters:Record<string,unknown>,asset_ids:string[]=[],consent?:import('../../../sdk/typescript').Consent,routing?:Pick<QuoteRequest,'mode_group'|'difficulty'|'selection'>)=>request<Quote>('/v1/quotes',{method:'POST',body:JSON.stringify({project_id,capability_id,input:{prompt,asset_ids},parameters,consent,...routing})}),
   submit:(quote_id:string,key:string)=>request<Job>('/v1/jobs',{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify({quote_id})}),
   cancel:(id:string)=>request<Job>(`/v1/jobs/${encodeURIComponent(id)}/cancel`,{method:'POST',body:'{}'}),
   stop:(id:string)=>request<Job>(`/v1/jobs/${encodeURIComponent(id)}/stop`,{method:'POST',body:'{}'}),
