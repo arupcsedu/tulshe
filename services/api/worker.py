@@ -51,8 +51,17 @@ def claim(queue=None,job_id=None):
 
 def _token(ident,piece,job=None):
     with transaction() as conn:
-        row=conn.execute("SELECT state FROM jobs WHERE id=%s FOR UPDATE",(ident,)).fetchone()
-        if row["state"] in config.TERMINAL:return False
+        # Stream writes participate in the same workspace -> job order as stop,
+        # cancel and settlement. A job-first token write can deadlock a stop
+        # which already owns the workspace mutation lock.
+        workspace=job.get('workspace_id') if job else None
+        if not workspace:
+            scope=conn.execute('SELECT workspace_id FROM jobs WHERE id=%s',(ident,)).fetchone()
+            if not scope:return False
+            workspace=scope['workspace_id']
+        conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+        row=conn.execute("SELECT state FROM jobs WHERE id=%s AND workspace_id=%s FOR UPDATE",(ident,workspace)).fetchone()
+        if not row or row["state"] in config.TERMINAL:return False
         if job and not _owns(conn,job):raise LeaseLost('A newer worker owns this attempt')
         if job:
             from .operations import control
