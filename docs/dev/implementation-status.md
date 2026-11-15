@@ -15,7 +15,11 @@ Source commits: backend `e10704b`, `5a8f7f5`; web/API `8ffcd49`;
 native/shared UX `8d7daba`. Available checks pass: 10 backend routing tests,
 12 web unit tests, seven web browser cases, Android build/lint with 12 JVM tests,
 and nine portable Swift routing checks. Swift syntax passes; iOS SDK execution
-still requires Mac/Xcode. Independent Q9 results are recorded separately.
+still requires Mac/Xcode. Independent verification of clean source `bcd7b43`
+passed 34/34 routing/API cases, 30/30 relevant legacy API/ledger/contract cases,
+and 11/11 Chromium cases. Evidence commit `79328a7` and
+`artifacts/verification/q9/` record the commands, screenshots and qualification
+boundaries. The local web/API services remain on ports 5173/8000.
 
 ## Original foundation checkpoint
 
