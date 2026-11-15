@@ -533,6 +533,9 @@ data class Purchase(
     val `status`: String,
     val `credits_granted`: Long,
     val `workspace_id`: String,
+    val `period_end`: String? = null,
+    val `cancel_at_period_end`: Boolean? = null,
+    val `fiat_verified`: Boolean? = null,
 )
 @Serializable
 data class WebhookAck(
@@ -562,5 +565,10 @@ data class AssetList(
 @Serializable
 data class CreditTransactionList(
     val `items`: List<CreditTransaction>,
+    val `next_cursor`: String?,
+)
+@Serializable
+data class PurchaseList(
+    val `items`: List<Purchase>,
     val `next_cursor`: String?,
 )

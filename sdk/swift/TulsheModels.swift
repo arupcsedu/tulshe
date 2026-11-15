@@ -500,6 +500,9 @@ public struct Purchase: Codable, Sendable {
     public let `status`: String
     public let `credits_granted`: Int64
     public let `workspace_id`: String
+    public let `period_end`: String?
+    public let `cancel_at_period_end`: Bool?
+    public let `fiat_verified`: Bool?
 }
 public struct WebhookAck: Codable, Sendable {
     public let `received`: Bool
@@ -523,5 +526,9 @@ public struct AssetList: Codable, Sendable {
 }
 public struct CreditTransactionList: Codable, Sendable {
     public let `items`: [CreditTransaction]
+    public let `next_cursor`: String?
+}
+public struct PurchaseList: Codable, Sendable {
+    public let `items`: [Purchase]
     public let `next_cursor`: String?
 }

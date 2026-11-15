@@ -1596,6 +1596,9 @@
       "Purchase": {
         "additionalProperties": true,
         "properties": {
+          "cancel_at_period_end": {
+            "type": "boolean"
+          },
           "channel": {
             "type": "string"
           },
@@ -1603,8 +1606,22 @@
             "minimum": 0,
             "type": "integer"
           },
+          "fiat_verified": {
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "product_id": {
             "type": "string"
@@ -1613,9 +1630,12 @@
             "enum": [
               "pending",
               "verified",
+              "grace",
               "refunded",
               "revoked",
-              "failed"
+              "failed",
+              "expired",
+              "cancelled"
             ],
             "type": "string"
           },
@@ -1634,6 +1654,32 @@
           "status",
           "credits_granted",
           "workspace_id"
+        ],
+        "type": "object"
+      },
+      "PurchaseList": {
+        "additionalProperties": true,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Purchase"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
         ],
         "type": "object"
       },

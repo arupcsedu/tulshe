@@ -85,10 +85,10 @@ schemas = {
  "UploadReservation": obj({"asset": ref("Asset"), "upload_url": S, "expires_at": DT, "method": enum(["PUT"]), "headers": ANY,"multipart":ref("MultipartUpload")}, ["asset", "upload_url", "expires_at", "method"]),
  "AssetDownload": obj({"asset_id": S, "url": S, "expires_at": DT}, ["asset_id", "url", "expires_at"]),
  "PurchaseVerifyRequest": obj({"channel": enum(["fixture", "stripe", "apple", "google"]), "transaction_id": S, "product_id": S, "receipt": S}, ["channel", "transaction_id", "product_id", "receipt"]),
- "Purchase": obj({"id": S, "channel": S, "transaction_id": S, "product_id": S, "status": enum(["pending", "verified", "refunded", "revoked", "failed"]), "credits_granted": I, "workspace_id": S}, ["id", "channel", "transaction_id", "product_id", "status", "credits_granted", "workspace_id"]),
+ "Purchase": obj({"id": S, "channel": S, "transaction_id": S, "product_id": S, "status": enum(["pending", "verified", "grace", "refunded", "revoked", "failed", "expired", "cancelled"]), "credits_granted": I, "workspace_id": S, "period_end": nullable(DT), "cancel_at_period_end": B, "fiat_verified": B}, ["id", "channel", "transaction_id", "product_id", "status", "credits_granted", "workspace_id"]),
  "WebhookAck": obj({"received": B, "duplicate": B}, ["received", "duplicate"]),
 }
-for item in ["Project", "Workspace", "Job", "Asset", "CreditTransaction"]:
+for item in ["Project", "Workspace", "Job", "Asset", "CreditTransaction", "Purchase"]:
     schemas[f"{item}List"] = listof(item)
 
 paths = {}
@@ -144,6 +144,7 @@ operation("/v1/jobs/{job_id}/stop", "post", "stopText", "Job", description="Expl
 operation("/v1/jobs/{job_id}/events", "get", "streamJobEvents", "JobEvent", params=[{"name": "Last-Event-ID", "in": "header", "schema": S}], description="Authenticated SSE; ID job_id:positive_sequence; monotonic per job; replay then live events. Duplicate IDs are ignored by clients. Heartbeat comments every 15 seconds. 410 replay_gap requires GET canonical snapshot then reconnect from event_cursor. Disconnect never cancels work. Poll GET /jobs/{id} when streaming unavailable.")
 paths["/v1/jobs/{job_id}/events"]["get"]["responses"]["200"]["content"] = {"text/event-stream": {"schema": {"type": "string"}, "example": "id: job_fixture:1\nevent: state\ndata: {\"id\":\"job_fixture:1\",\"job_id\":\"job_fixture\",\"sequence\":1,\"type\":\"state\",\"data\":{\"state\":\"queued\"},\"created_at\":\"2026-11-14T20:00:00Z\"}\n\n"}}
 operation("/v1/billing/credits", "get", "getCredits", "Credits")
+operation("/v1/purchases", "get", "listPurchases", "PurchaseList")
 operation("/v1/purchases/verify", "post", "verifyPurchase", "Purchase", "PurchaseVerifyRequest")
 operation("/webhooks/{channel}", "post", "acceptWebhook", "WebhookAck", scoped=False, description="Channel-specific authenticated signature and replay-window verification; durable inbox dedupe before value grant. Live adapters fail closed until configured.")
 paths["/webhooks/{channel}"]["post"]["security"] = []

@@ -473,9 +473,12 @@ export interface Purchase {
   channel: string;
   transaction_id: string;
   product_id: string;
-  status: "pending" | "verified" | "refunded" | "revoked" | "failed";
+  status: "pending" | "verified" | "grace" | "refunded" | "revoked" | "failed" | "expired" | "cancelled";
   credits_granted: number;
   workspace_id: string;
+  period_end?: string | null;
+  cancel_at_period_end?: boolean;
+  fiat_verified?: boolean;
 }
 export interface WebhookAck {
   received: boolean;
@@ -499,6 +502,10 @@ export interface AssetList {
 }
 export interface CreditTransactionList {
   items: Array<CreditTransaction>;
+  next_cursor: string | null;
+}
+export interface PurchaseList {
+  items: Array<Purchase>;
   next_cursor: string | null;
 }
 
