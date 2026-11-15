@@ -1,0 +1,28 @@
+{
+  "synthetic_fixture": true,
+  "moderation_quality_qualified": false,
+  "private_runtime": "isolated API8022, own SQL schema/data/keys/worker; separate Vite5174",
+  "generation_count": 7,
+  "job_states": {
+    "validating": 1,
+    "completed": 6
+  },
+  "completed_jobs": 6,
+  "completed_jobs_exactly_one_generation": true,
+  "completed_jobs_have_published_hash": true,
+  "output_scans": 7,
+  "upload_scans": 6,
+  "browser_cases_passed": 9,
+  "engines": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "browser_evidence": "artifacts/verification/web-backend/safety-web.json",
+  "generation_scope": "CPU fixture generator counter; no GPU or native model calls",
+  "schema_teardown_pending": false,
+  "schema_dropped": true,
+  "fixture_api_stopped": true,
+  "remaining_fixture_schemas": 0,
+  "retained_initial_fixture_job": "One initial harness attempt remained held and was removed with the disposable schema; six successful browser jobs each generated once."
+}
