@@ -50,6 +50,10 @@ def test_cpu_build_is_source_only_and_refuses_extra_private_context_file(world,m
     assert receipt['cpu_only_filesystem_audit'] and receipt['gpu_calls']==0
     run=next(args for args in calls if args[:2]==['run','--rm']);assert '--gpus' not in run and 'NVIDIA_VISIBLE_DEVICES=void' in run and '--read-only' in run
     assert not any(args[0] in {'stop','start','rename','rm'} for args in calls)
+    newer=copy.deepcopy(plan);newer['observed_idle_pids']=42;newer['plan_id']=hard.digest({key:value for key,value in newer.items() if key!='plan_id'})
+    hard.stage(newer)
+    assert hard.private_json(state/plan['cell']/'build-history'/(plan['plan_id']+'.json'))==receipt
+    assert hard.private_json(state/plan['cell']/'build.json')['plan_id']==newer['plan_id']
     context=next((state/plan['cell']).glob('source-*'));(context/'services/.env').write_text('synthetic-secret=do-not-copy')
     before=len(calls)
     with pytest.raises(hard.HardeningError):hard.stage(plan)

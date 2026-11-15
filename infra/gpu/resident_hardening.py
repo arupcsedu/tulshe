@@ -178,7 +178,13 @@ def stage(plan):
  paths=['/workspace/.data','/app/.data','/opt/tulshe/.data','/workspace/.env','/app/.env','/opt/tulshe/.env',str(ROOT/'.data'),str(ROOT/'.env')]
  script='import json,os;print(json.dumps({"private_app_paths_present":[p for p in '+repr(paths)+' if os.path.lexists(p)]}))'
  checked=json.loads(docker(['run','--rm','--runtime','runc','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--memory','256m','--cpus','1','--pids-limit','32','-e','NVIDIA_VISIBLE_DEVICES=void','--entrypoint',plan['python'],image,'-S','-c',script],timeout=30));require(checked['private_app_paths_present']==[],'BAKED_PRIVATE_APP_PATH_REFUSED')
- receipt={'version':1,'cell':plan['cell'],'plan_id':plan['plan_id'],'runtime_image_digest':image,'source_only':True,'gpu_calls':0,'cpu_only_filesystem_audit':True};private_write(cell/'build.json',receipt);return receipt
+ receipt={'version':1,'cell':plan['cell'],'plan_id':plan['plan_id'],'runtime_image_digest':image,'source_only':True,'gpu_calls':0,'cpu_only_filesystem_audit':True};history=cell/'build-history'
+ if (cell/'build.json').exists():
+  previous=private_json(cell/'build.json');prior=history/(previous['plan_id']+'.json')
+  if not prior.exists():private_write(prior,previous)
+ archived=history/(plan['plan_id']+'.json')
+ if not archived.exists():private_write(archived,receipt)
+ private_write(cell/'build.json',receipt);return receipt
 
 def launch_args(plan,image):
  args=['run','-d','--name',plan['cell'],'--label',LABEL+'='+plan['cell'],'--label','com.tulshe.resident-plan='+plan['plan_id'],'--network',plan['network'],'--dns','127.0.0.1','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user',f'{os.getuid()}:{os.getgid()}','--cpus',str(plan['cpus']),'--memory',str(plan['memory_gib'])+'g','--memory-swap',str(plan['memory_gib'])+'g','--pids-limit',str(plan['pids_limit']),'--shm-size',str(plan['shm_gib'])+'g','--tmpfs','/tmp:rw,exec,nosuid,nodev,size='+str(plan['tmpfs_gib'])+'g,uid='+str(os.getuid())+',gid='+str(os.getgid())+',mode=0700','--workdir','/runtime']
@@ -298,7 +304,7 @@ def _apply(plan,*,maintenance_confirmed=False):
  rollback=plan['cell']+'-rollback-'+secrets.token_hex(5);pin_state=None
  try:
   stop_proxy(plan);stop_legacy_proxy(plan);docker(['stop','--time','30',old['Id']],timeout=40);docker(['rename',old['Id'],rollback])
-  docker(launch_args(plan,image));current=inspect(plan['cell']);ensure_proxy(plan,current);ready(plan,image);pin_state=update_pins(plan,image);result={'cell':plan['cell'],'ready':True,'runtime_image_digest':image,'rollback_container':rollback,'source_only':True,'readonly_root':True,'internal_network':True,'generation_calls':0,'configuration_updates_required':({'path_env':'TULSHE_CONDITIONED_RUNTIME_FILE','json_pointer':'/targets/kandinsky6-image/runtime_image_digest','value':image,'before_public_traffic':True} if plan['target']=='conditioned' else None)};private_write(STATE/plan['cell']/'launch.json',result);return result
+  docker(launch_args(plan,image));current=inspect(plan['cell']);ensure_proxy(plan,current);ready(plan,image);pin_state=update_pins(plan,image);result={'cell':plan['cell'],'ready':True,'runtime_image_digest':image,'rollback_container':rollback,'source_only':True,'readonly_root':True,'internal_network':True,'generation_calls':0,'generation_count_scope':'Explicit controller requests only; engine-internal startup warmup is not metered.','configuration_updates_required':({'path_env':'TULSHE_CONDITIONED_RUNTIME_FILE','json_pointer':'/targets/kandinsky6-image/runtime_image_digest','value':image,'before_public_traffic':True} if plan['target']=='conditioned' else None)};private_write(STATE/plan['cell']/'launch.json',result);return result
  except BaseException:
   pin_conflict=False
   if pin_state:

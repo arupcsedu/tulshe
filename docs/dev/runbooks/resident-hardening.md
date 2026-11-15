@@ -75,3 +75,11 @@ live authenticated health. For conditioned image, root must atomically update
 `targets.kandinsky6-image.runtime_image_digest`, preserving audio/Wan entries,
 before public traffic resumes. A completed private clone does not authorize
 public inference, quality, fleet or production SLO claims.
+
+The final eight CPU-only layers and reviewed plan IDs are recorded in
+`artifacts/verification/resident-hardening/source-builds.json`. Private plans,
+originals and build receipts remain under `.data/resident-hardening/`.
+Replanning archives previous receipts by plan ID; it does not replace the exact
+original snapshot. Startup may perform engine-internal warmup, so a controller
+receipt with zero explicit generation requests does not claim zero startup GPU
+work. The source packet has not itself replaced any resident cell.
