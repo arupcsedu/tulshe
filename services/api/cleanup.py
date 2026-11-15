@@ -6,6 +6,10 @@ from . import assets,object_store,config
 from .db import transaction,audit,now
 
 def cleanup():
+    from .rights import cleanup as retire_withdrawn_sources
+    retire_withdrawn_sources()
+    from .notifications import service as notification_service
+    with transaction() as conn:notification_service().store.expire(conn,now())
     from .data_export import cleanup_stale
     cleanup_stale()
     from .rekey_assets import cleanup_previous
@@ -22,6 +26,8 @@ def cleanup():
         for row in rows:
             if row["metadata"].get("cleaned"):continue
             conn.execute("UPDATE assets SET status=CASE WHEN status IN ('deleted','rejected') THEN status ELSE 'expired' END WHERE id=%s",(row["id"],))
+            from .rights import enqueue_asset
+            enqueue_asset(conn,row['workspace_id'],[row['id']])
             assets.path_for(row).unlink(missing_ok=True)
             if row['metadata'].get('storage_backend')=='s3' or object_store.enabled():object_store.S3Store().delete(row["object_key"])
             shutil.rmtree(config.DATA_ROOT/'upload-parts'/row['workspace_id']/row['id'],ignore_errors=True)

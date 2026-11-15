@@ -51,6 +51,13 @@ def _token(ident,piece,job=None):
         row=conn.execute("SELECT state FROM jobs WHERE id=%s FOR UPDATE",(ident,)).fetchone()
         if row["state"] in config.TERMINAL:return False
         if job and not _owns(conn,job):raise LeaseLost('A newer worker owns this attempt')
+        if job:
+            from .operations import control
+            from .rights import withdrawn
+            if control(conn,job['payload'],accepted=True) or withdrawn(conn,job['payload']):
+                conn.execute("UPDATE jobs SET output_text='',result=NULL WHERE id=%s",(ident,))
+                job['_held_chunks']=[]
+                return False
         if job and job.get('_hold_text'):
             job.setdefault('_held_chunks',[]).append(piece)
             return True

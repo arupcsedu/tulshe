@@ -404,7 +404,8 @@ def events(ident:str,request:Request,follow:bool=True):
                 _,current_ws=identity.scoped(conn,request)
                 current=jobs.get_job(conn,current_ws["id"],ident)
                 from .operations import control
-                if control(conn,current['payload'],accepted=True) or current['payload'].get('content_removed') or expired(current):return
+                from .rights import withdrawn
+                if withdrawn(conn,current['payload']) or control(conn,current['payload'],accepted=True) or current['payload'].get('content_removed') or expired(current):return
                 rows=conn.execute("SELECT * FROM job_events WHERE job_id=%s AND sequence>%s ORDER BY sequence LIMIT 1000",(ident,after)).fetchall()
             for row in rows:
                 after=row["sequence"]
@@ -628,12 +629,16 @@ def account_delete(request:Request):
                 if counts['owners']>1:continue
                 if counts['members']>1:fail(409,'ownership_transfer_required','Assign another workspace owner or remove its other members before deleting your account.')
                 for job in conn.execute("SELECT id FROM jobs WHERE workspace_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(workspace["id"],)).fetchall():jobs.terminal(conn,workspace["id"],job["id"],"cancelled")
-                conn.execute("UPDATE assets SET status='deleted',metadata=metadata||jsonb_build_object('deleted_at',now()::text) WHERE workspace_id=%s",(workspace["id"],))
+                from .rights import enqueue_asset
+                affected=conn.execute("UPDATE assets SET status='deleted',metadata=metadata||jsonb_build_object('deleted_at',now()::text) WHERE workspace_id=%s RETURNING id",(workspace["id"],)).fetchall()
+                enqueue_asset(conn,workspace['id'],[row['id'] for row in affected])
                 conn.execute("UPDATE projects SET archived=true WHERE workspace_id=%s",(workspace["id"],))
         conn.execute("UPDATE users SET deleted_at=now(),email=%s,name='Deleted account' WHERE id=%s",(f"deleted-{uid('subject')}@example.invalid",user["user_id"]))
         conn.execute("UPDATE sessions SET revoked_at=now() WHERE user_id=%s",(user["user_id"],))
         from .notifications import service as notification_service
         notification_service().store.revoke_user(conn,user['user_id'])
+        from .rights import enqueue_account
+        enqueue_account(conn,user['user_id'])
         conn.execute("DELETE FROM memberships WHERE user_id=%s",(user["user_id"],))
         audit(conn,None,user["user_id"],"account.deleted",user["user_id"])
         return {"deleted":True,"cleanup_scheduled":True,"financial_records_retained":True}

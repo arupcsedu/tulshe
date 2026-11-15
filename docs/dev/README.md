@@ -52,6 +52,7 @@ without downloading models or contacting paid services.
 ```sh
 make bootstrap
 make db
+make sandbox
 make api
 # Other terminals:
 make worker
@@ -72,7 +73,10 @@ export PATH="$PWD/.venv/bin:$PWD/.tools/node-v22.23.5-linux-x64/bin:$PATH"
 
 SeaweedFS provides S3-compatible storage at `127.0.0.1:59000` with local fixture
 credentials `tulshe_dev` / `tulshe_dev_storage_only`. Set
-`TULSHE_STORAGE_BACKEND=s3` for the appropriate API/worker process. Both single PUT
+`TULSHE_STORAGE_BACKEND=s3` for the appropriate API/worker process. Uploads and editorial codec work run in a pinned no-egress decoder container;
+`make sandbox` builds its public dependencies and exact runtime pin. Deployment
+containers use the authenticated private broker described in
+`runbooks/decode-sandbox.md`, with no Docker access in the API. Both single PUT
 and resumable 5 MiB multipart uploads are supported. Confirmed parts can be
 reconciled after reload or an ambiguous acknowledgment. Validated bytes are sealed
 away from upload presigns; new canonical objects are envelope encrypted when the
@@ -121,6 +125,12 @@ Mounted keys encrypt canonical objects, safety reasons and checkpoints; plaintex
 media editing/downloads use bounded temporary storage. The cleanup service revokes
 and removes expired/deleted bytes, erases terminal prompt/result/event content,
 purges private runtime payloads and retains financial IDs, pins and charges.
+Account export includes a bounded ZIP of retained prompts/results/events and exact
+original asset bytes, using private memory-backed storage removed after delivery.
+Projects can copy a saved revision with immutable source lineage and no inference
+or credit charge. Research reports export as HTML, Markdown or PDF, preserving
+claims, sources and complete provenance.
+
 `services.api.rekey_assets` converts older objects and retries previous-key cleanup;
 it reports unavailable/corrupt originals separately without replacing their metadata.
 Backups, writer fencing, failover and load-planning exercises are documented under

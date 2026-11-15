@@ -39,8 +39,9 @@ def public_job(row,*,conn=None):
         result.update(result=None,output_text='',error={'code':'job_content_expired','message':'Hosted job content has expired. Charge history remains available.'})
     if conn:
         from .operations import control
-        if control(conn,quote,accepted=True):
-            result.update(result=None,output_text='',error={'code':'result_withdrawn','message':'This output is unavailable while its model or provider is quarantined. Your charge history remains visible.'})
+        from .rights import withdrawn
+        if withdrawn(conn,quote) or control(conn,quote,accepted=True):
+            result.update(result=None,output_text='',error={'code':'result_withdrawn','message':'This output is unavailable because its model or source eligibility changed. Your charge history remains visible.'})
     return result
 
 def emit(conn,job_id,event_type,data):

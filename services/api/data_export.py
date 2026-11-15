@@ -28,7 +28,7 @@ def snapshot(conn,user,*,workspace_id=None,project_id=None):
     for row in rows:
         public=jobs.public_job(row,conn=conn)
         removed=public.get('error',{}).get('code') in {'job_content_expired','result_withdrawn'} if public.get('error') else False
-        output.append({**public,'input':None if row['payload'].get('content_removed') else row['payload'].get('input'),'accepted_terms':{k:v for k,v in row['payload'].items() if k not in {'input','consent'}}})
+        output.append({**public,'input':None if removed or row['payload'].get('content_removed') else row['payload'].get('input'),'accepted_terms':{k:v for k,v in row['payload'].items() if k not in {'input','consent'}}})
         if not removed:
             remaining=MAX_EVENTS-len(events)
             group=conn.execute('SELECT sequence,type,data,created_at FROM job_events WHERE job_id=%s ORDER BY sequence LIMIT %s',(row['id'],remaining+1)).fetchall()

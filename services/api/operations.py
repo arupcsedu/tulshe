@@ -87,6 +87,8 @@ def control(conn,cap,*,accepted=False):
     return None
 
 def assert_route(conn,cap,*,accepted=False):
+    from .rights import assert_allowed
+    assert_allowed(conn,cap)
     if control(conn,cap,accepted=accepted):fail(503,'route_suspended','This model or provider is temporarily unavailable. No alternate route was submitted.')
 
 def filter_capabilities(conn,payload):

@@ -39,8 +39,9 @@ def branch(ident:str,body:BranchCreate,request:Request):
                 asset_id=mapping[original['id']]
                 metadata={key:value for key,value in original['metadata'].items() if key not in {'encryption','quarantine_key','upload_link_expires_at','cleaned','transport_cleaned','previous_object_keys'}}
                 old_manifest=metadata.get('manifest') or {}
-                metadata['manifest']={**old_manifest,'asset_id':asset_id,'source_assets':[{'asset_id':original['id'],'sha256':original['checksum']}],
-                    'copied_from':{'project_id':ident,'revision':revision,'asset_id':original['id'],'sha256':original['checksum']}}
+                expires=min(original['expires_at'],now()+timedelta(days=min(config.PLANS[workspace['plan']]['retention_days'],workspace.get('retention_days') or 180)))
+                metadata['manifest']={**old_manifest,'asset_id':asset_id,'project_id':new_id,'workspace_id':workspace['id'],'created_at':now().isoformat(),'expires_at':expires.isoformat(),'source_assets':[{'asset_id':original['id'],'sha256':original['checksum']}],
+                    'copied_from':{'project_id':ident,'revision':revision,'asset_id':original['id'],'sha256':original['checksum'],'generated_at':old_manifest.get('created_at')}}
                 row={**original,'id':asset_id,'project_id':new_id,'object_key':workspace['id']+'/'+asset_id,'metadata':metadata}
                 memory=Path(os.getenv('TULSHE_PLAINTEXT_TMPDIR','/dev/shm/tulshe'));memory.mkdir(mode=0o700,parents=True,exist_ok=True)
                 if memory.stat().st_mode&0o077:raise ValueError('Copy scratch must be private')
@@ -48,7 +49,6 @@ def branch(ident:str,body:BranchCreate,request:Request):
                 try:
                     with assets.plaintext(original) as clear:shutil.copyfile(clear,temporary)
                     path,key,stored=assets.persist_validated(row,temporary);target_files.append((path,key,stored.get('storage_backend')=='s3'))
-                    expires=min(original['expires_at'],now()+timedelta(days=min(config.PLANS[workspace['plan']]['retention_days'],workspace.get('retention_days') or 180)))
                     conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) VALUES(%s,%s,%s,'ready',%s,%s,%s,%s,%s,%s,%s)",(asset_id,workspace['id'],new_id,original['filename'],original['mime_type'],original['size_bytes'],original['checksum'],key,jsonb(stored),expires))
                 finally:temporary.unlink(missing_ok=True)
             copied={**timeline,'clips':[{**clip,'asset_id':mapping[clip['asset_id']]} for clip in timeline['clips']],

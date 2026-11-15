@@ -1,0 +1,43 @@
+"""Durable source/account withdrawal and immediate dependent-release blocking."""
+from .db import transaction,uid
+from .errors import fail
+
+
+def store():
+    from ml.lineage import configured
+    return configured()
+
+def enqueue_asset(conn,workspace,assets):
+    for ident in assets:
+        conn.execute("INSERT INTO rights_withdrawals(id,event_key,kind,subject_id,workspace_id) VALUES(%s,%s,'asset',%s,%s) ON CONFLICT(event_key) DO NOTHING",(uid('rights'),'asset:'+ident,ident,workspace))
+
+def enqueue_account(conn,user):
+    conn.execute("INSERT INTO rights_withdrawals(id,event_key,kind,subject_id) VALUES(%s,%s,'account',%s) ON CONFLICT(event_key) DO NOTHING",(uid('rights'),'account:'+user,user))
+
+def withdrawn(conn,cap):
+    if cap.get('route')!='trained-smollm-cpu':return False
+    lineage=store();release=cap['release_id'];dependencies=lineage.dependencies(release)
+    if lineage.is_withdrawn(release):return True
+    sources=dependencies.get('source_ids',[]);accounts=dependencies.get('account_ids',[])
+    if not sources and not accounts:return False
+    return bool(conn.execute("SELECT 1 FROM rights_withdrawals WHERE (kind='asset' AND subject_id=ANY(%s)) OR (kind='account' AND subject_id=ANY(%s)) LIMIT 1",(sources,accounts)).fetchone())
+
+def assert_allowed(conn,cap):
+    if withdrawn(conn,cap):fail(503,'release_retired','This model release was withdrawn because a dependent source or consent is no longer eligible.')
+
+def cleanup(limit=100):
+    from ml.pretrained_registry import configured
+    lineage=store();registry=None;processed=0
+    lineage.expire()
+    with transaction() as conn:
+        rows=conn.execute("SELECT * FROM rights_withdrawals WHERE state='pending' ORDER BY created_at,id LIMIT %s FOR UPDATE SKIP LOCKED",(limit,)).fetchall()
+        for row in rows:
+            try:
+                if row['kind']=='asset':lineage.withdraw_source(source_id=row['subject_id'],event_id=row['event_key'])
+                else:lineage.withdraw_account(row['subject_id'],event_id=row['event_key'])
+                if registry is None:registry=configured()
+                lineage.apply_withdrawals(registry)
+                conn.execute("UPDATE rights_withdrawals SET state='done',attempts=attempts+1,last_error_class=NULL,updated_at=now() WHERE id=%s",(row['id'],));processed+=1
+            except Exception as error:conn.execute('UPDATE rights_withdrawals SET attempts=attempts+1,last_error_class=%s,updated_at=now() WHERE id=%s',(type(error).__name__[:80],row['id']))
+    lineage.apply_withdrawals(registry or configured())
+    return processed
