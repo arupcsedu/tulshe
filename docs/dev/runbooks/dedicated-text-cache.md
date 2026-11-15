@@ -69,3 +69,13 @@ services.workers.test_text_adapter services.workers.test_text_client
 services.workers.test_text_registry`, then
 `pytest -q services/api/test_cache_lifecycle.py`. Database tests create and drop
 disposable schemas; they never reset the active app database.
+
+After the complete aggregate proof passes for the current control SHA, explicitly
+register an already running immutable cell with
+`python -m infra.gpu.register_cache --launch-record PRIVATE/launch.json --proof
+PUBLIC/qualified.json --workspace-id EXACT_WORKSPACE --ttl-seconds 900 --run`.
+The registrar verifies the running Docker identity and authenticated control
+identity, signs the exact profile, and prints only its non-secret pins/expiry.
+It cannot rebind the launch workspace. Missing `--run`, a changed workspace or an
+invalid TTL fails before control-store/network access. Registration provisions
+one explicit workspace capability; it does not enable caches on shared cells.
