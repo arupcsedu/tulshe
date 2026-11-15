@@ -16,7 +16,7 @@ def private(path,value):
     with os.fdopen(fd,'w') as stream:json.dump(value,stream,indent=2);stream.write('\n')
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--root',required=True,type=Path);args=parser.parse_args();root=args.root.resolve();root.mkdir(mode=0o700,parents=True,exist_ok=True);root.chmod(0o700)
+    parser=argparse.ArgumentParser();parser.add_argument('--root',required=True,type=Path);parser.add_argument('--providers',action='store_true');args=parser.parse_args();root=args.root.resolve();root.mkdir(mode=0o700,parents=True,exist_ok=True);root.chmod(0o700)
     if any(root.iterdir()):raise ValueError('Use an empty private fixture root.')
     project=Path(__file__).resolve().parents[3];base=os.getenv('TULSHE_VERIFY_DATABASE_URL','postgresql://tulshe:tulshe_dev_only@127.0.0.1:55432/tulshe');schema='web_branch_'+uuid.uuid4().hex
     for key in list(os.environ):
@@ -28,6 +28,10 @@ def main():
     from services.api import config,db,crypto,worker
     from services.api.billing import grant
     from services.api.main import app
+    provider_state=None
+    if args.providers:
+        from providers import configure
+        provider_state=configure(root/'providers')
     crypto.create_keyring(root/'keys.json');config.DATA_ROOT.mkdir(mode=0o700,parents=True,exist_ok=True);db.migrate()
     suffix=uuid.uuid4().hex[:12];workspace='branch_workspace_'+suffix;other='branch_foreign_workspace_'+suffix;actors={name:{'user':'branch_'+name+'_'+suffix,'workspace':other if name=='foreign' else workspace,'name':'Branch '+name} for name in ['owner','viewer','foreign']}
     with db.transaction() as conn:
@@ -35,14 +39,16 @@ def main():
         for actor in actors.values():conn.execute('INSERT INTO users(id,email,name,allowance_issued) VALUES(%s,%s,%s,true)',(actor['user'],actor['user']+'@example.test',actor['name']))
         for wid in [workspace,other]:
             conn.execute("INSERT INTO workspaces(id,name,plan) VALUES(%s,%s,'team')",(wid,wid));grant(conn,wid,'allowance',10000,'synthetic-branch:'+wid,db.now()+timedelta(days=1))
+            if args.providers:
+                grant(conn,wid,'paid',10000,'synthetic-provider-paid:'+wid,db.now()+timedelta(days=1));conn.execute("UPDATE workspaces SET provider_allowlist='[\"runway\",\"vertex-lyria\"]'::jsonb WHERE id=%s",(wid,))
         for name,actor in actors.items():conn.execute('INSERT INTO memberships(workspace_id,user_id,role) VALUES(%s,%s,%s)',(actor['workspace'],actor['user'],'viewer' if name=='viewer' else 'owner'))
     stopping=threading.Event();counts={};original=worker._execute
     def execute(job,lost):
-        if job['payload']['route'] not in {'fixture-vllm','fixture-sglang'} or job['payload']['mode'] not in {'text','research_brief','deep_research'}:raise RuntimeError('Only CPU text and frozen research fixtures are permitted')
+        if not ((job['payload']['route'] in {'fixture-vllm','fixture-sglang'} and job['payload']['mode'] in {'text','research_brief','deep_research'}) or (args.providers and job['payload']['route'] in {'live-provider-runway','live-provider-vertex-lyria'})):raise RuntimeError('Only CPU text and frozen research fixtures are permitted')
         counts[job['id']]=counts.get(job['id'],0)+1;return original(job,lost)
     worker._execute=execute
     @app.get('/__fixture__/status')
-    def status():return {'synthetic_fixture':True,'physical_model_calls':0,'executions':dict(counts),'schema':schema}
+    def status():return {'synthetic_fixture':True,'physical_model_calls':0,'executions':dict(counts),'schema':schema,'providers':provider_state}
     import uvicorn
     server=uvicorn.Server(uvicorn.Config(app,host='127.0.0.1',port=8023,access_log=False,log_level='warning'))
     def loop():
