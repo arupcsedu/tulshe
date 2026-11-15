@@ -25,8 +25,22 @@ def withdrawn(conn,cap):
 def assert_allowed(conn,cap):
     if withdrawn(conn,cap):fail(503,'release_retired','This model release was withdrawn because a dependent source or consent is no longer eligible.')
 
+def backfill(limit=1000):
+    with transaction() as conn:
+        assets=conn.execute("""INSERT INTO rights_withdrawals(id,event_key,kind,subject_id,workspace_id)
+          SELECT 'rights_backfill_'||md5('asset:'||a.id),'asset:'||a.id,'asset',a.id,a.workspace_id FROM assets a
+          WHERE (a.status IN ('deleted','expired','rejected') OR a.expires_at<=now())
+          AND NOT EXISTS(SELECT 1 FROM rights_withdrawals w WHERE w.event_key='asset:'||a.id)
+          LIMIT %s ON CONFLICT(event_key) DO NOTHING""",(limit,)).rowcount
+        accounts=conn.execute("""INSERT INTO rights_withdrawals(id,event_key,kind,subject_id)
+          SELECT 'rights_backfill_'||md5('account:'||u.id),'account:'||u.id,'account',u.id FROM users u
+          WHERE u.deleted_at IS NOT NULL AND NOT EXISTS(SELECT 1 FROM rights_withdrawals w WHERE w.event_key='account:'||u.id)
+          LIMIT %s ON CONFLICT(event_key) DO NOTHING""",(limit,)).rowcount
+    return assets+accounts
+
 def cleanup(limit=100):
     from ml.pretrained_registry import configured
+    backfill()
     lineage=store();registry=None;processed=0
     lineage.expire()
     with transaction() as conn:
