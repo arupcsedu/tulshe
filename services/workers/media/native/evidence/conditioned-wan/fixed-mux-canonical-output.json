@@ -1,0 +1,78 @@
+{
+  "accepted_pins": {
+    "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
+    "conditioning_adapter_digest": "1c4b785ce545fa8d502ac44e286a27a4595306a19c246e08f66322b226c500d6",
+    "model_id": "Wan-AI/Wan2.2-S2V-14B",
+    "release_id": "wan22-s2v-dab4e9c5-native-v1",
+    "runtime_image_digest": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff"
+  },
+  "asset_id": "asset_f213156a35e34566883f8dd375a1993a",
+  "asset_state": "ready",
+  "audio_duration_seconds": "5",
+  "av_drift_ms": 0.0,
+  "canonical_state": "completed",
+  "decoded": {
+    "_sandbox": {
+      "full_decode": true,
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "network": "none",
+      "policy": "decode-cell-v1",
+      "wall_seconds": 0.826651468873024
+    },
+    "format": {
+      "bit_rate": "2694721",
+      "duration": "5.000000",
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "size": "1684201"
+    },
+    "full_decode": true,
+    "streams": [
+      {
+        "avg_frame_rate": "16/1",
+        "codec_name": "h264",
+        "codec_type": "video",
+        "duration": "5.000000",
+        "height": 704,
+        "index": 0,
+        "nb_frames": "80",
+        "nb_read_frames": "80",
+        "r_frame_rate": "16/1",
+        "time_base": "1/16384",
+        "width": 1024
+      },
+      {
+        "avg_frame_rate": "0/0",
+        "channel_layout": "mono",
+        "channels": 1,
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "duration": "5.000000",
+        "index": 1,
+        "nb_frames": "119",
+        "nb_read_frames": "118",
+        "r_frame_rate": "0/0",
+        "sample_rate": "24000",
+        "time_base": "1/24000"
+      }
+    ]
+  },
+  "encrypted_canonical_object": true,
+  "frame_count": 80,
+  "frames_per_second": 16,
+  "height": 704,
+  "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+  "matches_canonical_checksum": true,
+  "matches_job_manifest": true,
+  "new_generation_calls": 0,
+  "new_model_loads": 0,
+  "production_eligible": false,
+  "qualification": false,
+  "schema_version": "1.0.0",
+  "scope": "Independent canonical stored-byte verification through configured tenant/resource-bound plaintext context and complete pinned sandbox decode. No browser, lip-sync, human quality, SLO or production qualification claim.",
+  "sha256": "5a045c0b050d867ee2ccb53584f434eea745dbe7739347008f7a10ed42f2923d",
+  "size_bytes": 1684201,
+  "status": "passed",
+  "verified_at_utc": "2026-11-15T20:33:30.098429+00:00",
+  "video_duration_seconds": "5",
+  "width": 1024
+}
