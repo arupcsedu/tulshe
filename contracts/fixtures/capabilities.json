@@ -460,6 +460,122 @@
       "supports_reference_images": false,
       "unavailable_code": "route_unavailable",
       "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted."
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "data_handling_terms": "The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. Results are captured Wikipedia summaries, not full-web research or independent corroboration.",
+      "environment_profile": "live-read-only",
+      "external": false,
+      "id": "research-live-brief",
+      "inputs": [
+        "text"
+      ],
+      "label": "Wikipedia Brief · live read-only",
+      "languages": [
+        "en"
+      ],
+      "license": "Captured Wikipedia text: CC-BY-SA-4.0; Wikipedia contributors",
+      "limits": {
+        "max_output_tokens": 2500,
+        "max_pages": 10,
+        "max_searches": 12
+      },
+      "mode": "research_brief",
+      "model_id": "wikipedia-summary-extractive",
+      "name": "Wikipedia Brief · live read-only",
+      "outputs": [
+        "report"
+      ],
+      "paid_only": false,
+      "parameters": {
+        "max_pages": {
+          "default": 10,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Page budget",
+          "type": "integer"
+        },
+        "max_searches": {
+          "default": 12,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Search budget",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 80,
+      "price_scope": "provisional local engineering price; no paid search API",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "wikipedia-research-v1",
+      "retention_days": 30,
+      "route": "wikipedia-readonly",
+      "source_scope": "English Wikipedia summaries only",
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The explicit Wikipedia read-only profile is disabled."
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "data_handling_terms": "The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. Results are captured Wikipedia summaries, not full-web research or independent corroboration.",
+      "environment_profile": "live-read-only",
+      "external": false,
+      "id": "research-live-deep",
+      "inputs": [
+        "text"
+      ],
+      "label": "Wikipedia Deep · live read-only",
+      "languages": [
+        "en"
+      ],
+      "license": "Captured Wikipedia text: CC-BY-SA-4.0; Wikipedia contributors",
+      "limits": {
+        "max_output_tokens": 6000,
+        "max_pages": 20,
+        "max_searches": 60
+      },
+      "mode": "deep_research",
+      "model_id": "wikipedia-summary-extractive",
+      "name": "Wikipedia Deep · live read-only",
+      "outputs": [
+        "report"
+      ],
+      "paid_only": true,
+      "parameters": {
+        "max_pages": {
+          "default": 20,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Page budget",
+          "type": "integer"
+        },
+        "max_searches": {
+          "default": 60,
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Search budget",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 350,
+      "price_scope": "provisional local engineering price; no paid search API",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "wikipedia-research-v1",
+      "retention_days": 30,
+      "route": "wikipedia-readonly",
+      "source_scope": "English Wikipedia summaries only",
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The explicit Wikipedia read-only profile is disabled."
     }
   ],
   "catalog_version": "catalog_2026_11_v1",
@@ -632,27 +748,27 @@
         "available": true,
         "capability_id": "research-brief",
         "difficulty": "simple",
-        "limitation": "Research uses a frozen synthetic corpus; no live web search is enabled.",
+        "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
         "mode_group": "research",
-        "reason": "Using the bounded Research Brief route.",
+        "reason": "Using the disclosed frozen-corpus research fixture.",
         "task_type": "research"
       },
       {
         "available": true,
         "capability_id": "research-brief",
         "difficulty": "standard",
-        "limitation": "Research uses a frozen synthetic corpus; no live web search is enabled.",
+        "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
         "mode_group": "research",
-        "reason": "Using the bounded Research Brief route.",
+        "reason": "Using the disclosed frozen-corpus research fixture.",
         "task_type": "research"
       },
       {
         "available": true,
         "capability_id": "research-deep",
         "difficulty": "advanced",
-        "limitation": "Research uses a frozen synthetic corpus; no live web search is enabled.",
+        "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
         "mode_group": "research",
-        "reason": "Advanced uses Deep Research.",
+        "reason": "Using the disclosed frozen-corpus research fixture.",
         "task_type": "research"
       }
     ],

@@ -94,6 +94,8 @@ data class Capability(
     val `runtime_version`: String? = null,
     val `license`: String? = null,
     val `price_scope`: String? = null,
+    val `source_scope`: String? = null,
+    val `data_handling_terms`: String? = null,
 )
 @Serializable
 data class DifficultyLevel(
@@ -196,6 +198,7 @@ data class Quote(
     val `consent`: Consent? = null,
     val `cancel_terms`: String? = null,
     val `partial_terms`: String? = null,
+    val `data_handling_terms`: String? = null,
     val `routing`: RoutingResolution? = null,
 )
 @Serializable
@@ -265,6 +268,11 @@ data class Source(
     val `digest`: String,
     val `canonical_url`: String? = null,
     val `conflict`: Boolean? = null,
+    val `modified_at`: String? = null,
+    val `revision`: String? = null,
+    val `version_url`: String? = null,
+    val `license`: String? = null,
+    val `attribution`: String? = null,
 )
 @Serializable
 data class Claim(
@@ -284,6 +292,8 @@ data class ResearchReport(
     val `completion_reason`: String,
     val `unresolved_questions`: List<String>,
     val `budget`: Map<String, JsonElement>? = null,
+    val `plan`: Map<String, JsonElement>? = null,
+    val `qualification`: Map<String, JsonElement>? = null,
 )
 @Serializable
 data class ArtifactManifest(

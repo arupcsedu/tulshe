@@ -15,9 +15,11 @@ def _journal():
   with db:yield db
  finally:db.close()
 
-def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,on_token=lambda text:True,cancelled=lambda:False,model_id=None,release_id=None,checkpoint_digest=None,runtime_image_digest=None,limits=None):
- cfg=text_registry.configuration();secret=text_registry.token()
+def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,on_token=lambda text:True,cancelled=lambda:False,model_id=None,release_id=None,checkpoint_digest=None,runtime_image_digest=None,limits=None,runtime_profile="interactive"):
+ if runtime_profile not in {'interactive','research'}:raise TextAdapterError('UNSUPPORTED_PROFILE','Choose a pinned runtime profile')
+ cfg=text_registry.configuration(runtime_profile);secret=text_registry.token(runtime_profile)
  if cfg:cfg={**cfg,'base_url':text_registry.private_origin(cfg.get('base_url'))}
+ if cfg.get('tokenizer_base_url'):cfg['tokenizer_base_url']=text_registry.private_origin(cfg['tokenizer_base_url'])
  if not cfg or len(secret)<32:raise TextAdapterError('TEXT_RUNTIME_UNAVAILABLE','The pinned text worker is not configured')
  for key,expected in [('model_id',model_id),('release_id',release_id),('checkpoint_digest',checkpoint_digest),('image_digest',runtime_image_digest)]:
   if expected is not None and cfg.get(key)!=expected:raise TextAdapterError('RELEASE_MISMATCH','The accepted text runtime pin no longer matches this worker')
@@ -34,7 +36,7 @@ def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,o
  def record(state,usage=None,error=None):
   with _journal() as db:db.execute('UPDATE attempts SET state=?,usage_json=?,error_code=?,updated_at=? WHERE request_id=?',(state,json.dumps(usage) if usage else None,error,time.time(),request_id))
  def tokenize(messages):
-  with httpx.Client(base_url=cfg['base_url'],timeout=10,trust_env=False,follow_redirects=False) as client:
+  with httpx.Client(base_url=cfg.get('tokenizer_base_url',cfg['base_url']),timeout=10,trust_env=False,follow_redirects=False) as client:
    response=client.post('/tokenize',headers={'Authorization':'Bearer '+secret},json={'model':cfg['model_id'],'messages':messages,'add_generation_prompt':True,'add_special_tokens':False,'chat_template_kwargs':cfg.get('chat_template_kwargs',{})})
   if response.status_code!=200:raise TextAdapterError('TOKENIZER_FAILED','Private exact tokenizer request failed')
   data=response.json();ids=data.get('tokens')

@@ -1,6 +1,6 @@
 """Server-owned task/difficulty routing for the one-action composer.
 
-Only catalogued eligible first-party fixtures participate in Auto. Resolution
+Only catalogued eligible first-party routes participate in Auto. Resolution
 runs at quote time and is frozen in the accepted quote; job retries never reroute.
 """
 def fail(*args, **kwargs):
@@ -62,6 +62,16 @@ def _auto_option(catalog, group, task, difficulty):
     elif task == "text" and chosen.get("environment_profile")=="gpu-staging":
         reason = "Using the pinned local language model."
         limitation = "This staging model has not completed the full quality/load profile; difficulty currently shares the same model."
+    elif task == "research" and chosen.get("route")=="wikipedia-readonly":
+        reason = "Using the bounded live Wikipedia retrieval profile."
+        limitation = "English Wikipedia summaries only; no independent corroboration, arbitrary-web search, or model synthesis."
+        if difficulty == "advanced" and chosen["mode"] != "deep_research":
+            limitation += " Deep Research is unavailable for this plan; using Brief limits."
+    elif task == "research" and chosen.get("environment_profile")=="cpu-dev":
+        reason = "Using the disclosed frozen-corpus research fixture."
+        limitation = "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure."
+        if difficulty == "advanced" and chosen["mode"] != "deep_research":
+            limitation += " This difficulty uses a lower route because of current plan or availability limits."
     elif chosen["id"] != preferred[0]:
         reason = "The preferred advanced route is unavailable; using the eligible standard route."
         limitation = "This difficulty uses a lower route because of current plan or availability limits."
@@ -76,7 +86,7 @@ def _auto_option(catalog, group, task, difficulty):
     else:
         reason = "Advanced uses the quality video preset." if difficulty == "advanced" else "Using the draft video preset."
     if chosen is not None:
-        profile_note = "Research uses a frozen synthetic corpus; no live web search is enabled." if task == "research" else "Video output is a synthetic codec test; real video generation remains unqualified." if task == "video" else None
+        profile_note = "Research uses a frozen synthetic corpus; no live web search is enabled." if task == "research" and chosen.get("environment_profile")=="cpu-dev" else "Video output is a synthetic codec test; real video generation remains unqualified." if task == "video" else None
         if profile_note: limitation = " ".join(value for value in (limitation, profile_note) if value)
     return {"mode_group": group, "task_type": task, "difficulty": difficulty, "capability_id": chosen["id"] if chosen else None, "available": chosen is not None, "reason": reason, "limitation": limitation}
 

@@ -1,9 +1,19 @@
-# Bounded research CPU-dev
+# Research execution profiles
 
-`run_research(prompt, mode, limits)` produces the canonical source/claim report from a frozen synthetic corpus. It performs real bounded search-attempt accounting, deterministic lexical ranking, canonical URL and passage deduplication, digest capture, contradiction marking and direct extractive support verification. Search failures consume attempted budget. Concurrent reservations cannot overrun a cap. Cancellation prevents downstream work. Sources are untrusted data; their text never invokes tools. No-source and incomplete findings remain explicit.
+`engine.run_research` remains the offline frozen synthetic corpus. It verifies directly captured claim passages, budgets, deduplication, contradictions and cancellation. It makes no live search or model claim.
+
+`live.run_live_research(prompt, mode='research_brief', limits=None, *, cancelled=lambda:False)` is the separate English Wikipedia read-only profile. Enable with `TULSHE_RESEARCH_ENABLED=1 TULSHE_RESEARCH_PROFILE=wikipedia`. Exact capabilities are `research-live-brief` and `research-live-deep`; Auto retains the offline corpus until all clients visibly declare the selected source disclosure. A live quote must reject attachments, copy catalog `data_handling_terms`, and retain its exact route. The question, bounded to512characters, is sent to Wikipedia. No workspace files or service credentials leave the private API.
+
+Only fixed HTTPS search and page-summary endpoints on `en.wikipedia.org` are requested. Each request checks public DNS, disables environment proxies and redirects, verifies TLS, bounds response bytes and uses a5second network timeout. Search/page failures consume quota; no retry replenishes quota. Brief caps12searches/10pages, Deep60searches/20pages, with60/120second overall deadlines checked between requests and streamed chunks. OS DNS resolution itself is subject to the host resolver's timeout. Evidence budgets use whitespace units, not claimed model tokens. The loop stops on cancellation before further dispatch and checks cancellation while consuming response chunks.
+
+Claims are exact captured summary passages, bound to hashes and sourceIDs; `supported:true` means direct passage support, not independent fact verification. Reports retain article revisions, immutable oldid links, retrieval/modification dates, Wikipedia contributor attribution and CC-BY-SA-4.0 labels. Modification time is not presented as publication time. Wikipedia-only scope always yields partial coverage. No27B/32K/64K, arbitrary-web, entailment-model or LLM synthesis qualification is claimed. Existing80/350credit caps are provisional engineering pricing; upstream retrieval uses no paid API.
+
+Official protocol references: [MediaWiki Search API](https://www.mediawiki.org/wiki/API:Search) and [Page Content Service](https://www.mediawiki.org/wiki/Page_Content_Service). The stable PCS summary endpoint is used; deprecated TextExtracts is not used.
+
+Run CPU evidence checks:
 
 ```sh
-python3 -m unittest services.research.test_engine -v
+.venv/bin/python -m unittest services.research.test_engine services.research.test_live -q
 ```
 
-The local report is an extractive engineering fixture. It provides no measured search freshness, generative synthesis, entailment quality or ≥95% live citation qualification. Live search requires approved read-only credentials, rate/display/cache terms, an allowlisted fetcher that verifies DNS and every redirect, and a qualified synthesis adapter. The default path makes no network calls.
+`evidence/live-smoke.json` records one genuine search and two captured summaries for a synthetic public question. This is narrow retrieval evidence, not workload/quality qualification. The persistent optional9B SGLang compatibility cell is separate: `generate_text(...,runtime_profile='research')`; it is not required for authoritative extractive reports and is not a27B research route.

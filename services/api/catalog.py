@@ -32,6 +32,10 @@ def capabilities(plan):
     native_text=text_capability(config.PLANS[plan]["retention_days"])
     native_text.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)
     result.append(native_text)
+    from services.research.registry import capabilities as research_capabilities
+    for cap in research_capabilities(plan,config.PLANS[plan]['retention_days']):
+        cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)
+        result.append(cap)
     from services.workers.image.registry import capabilities as image_capabilities
     for cap in image_capabilities(plan,config.PLANS[plan]["retention_days"]):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)

@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0.0",
+  "profile": "live-read-only",
+  "synthetic_prompt": true,
+  "started_at": "2026-11-14",
+  "wall_seconds": 0.36930178478360176,
+  "report": {
+    "title": "Solar power",
+    "summary": "Solar power, also known as solar electricity, is the conversion of energy from sunlight into electricity, either directly using photovoltaics (PV) or indirectly using concentrated solar power. Solar panels use the photovoltaic effect to convert light into an electric current. Concentrated solar power systems use lenses or mirrors and solar tracking systems to focus a large area of sunlight to a hot spot, often to drive a steam turbine.\n\nSolar energy is the radiant energy from the Sun's light and heat, which can be harnessed using a range of technologies such as solar electricity, solar thermal energy and solar architecture. It is an essential source of renewable energy, and its technologies are broadly characterized as either passive solar or active solar depending on how they capture and distribute solar energy or convert it into solar power. Active solar techniques include the use of photovoltaic systems, concentrated solar power, and solar water heating to harness the energy. Passive solar techniques include designing a building for better daylighting, selecting materials with favorable thermal mass or light-dispersing properties, and organizing spaces that naturally circulate air.",
+    "claims": [
+      {
+        "id": "claim_1",
+        "text": "Solar power, also known as solar electricity, is the conversion of energy from sunlight into electricity, either directly using photovoltaics (PV) or indirectly using concentrated solar power. Solar panels use the photovoltaic effect to convert light into an electric current. Concentrated solar power systems use lenses or mirrors and solar tracking systems to focus a large area of sunlight to a hot spot, often to drive a steam turbine.",
+        "source_ids": [
+          "wiki_en_13690575"
+        ],
+        "supported": true,
+        "conflict": false
+      },
+      {
+        "id": "claim_2",
+        "text": "Solar energy is the radiant energy from the Sun's light and heat, which can be harnessed using a range of technologies such as solar electricity, solar thermal energy and solar architecture. It is an essential source of renewable energy, and its technologies are broadly characterized as either passive solar or active solar depending on how they capture and distribute solar energy or convert it into solar power. Active solar techniques include the use of photovoltaic systems, concentrated solar power, and solar water heating to harness the energy. Passive solar techniques include designing a building for better daylighting, selecting materials with favorable thermal mass or light-dispersing properties, and organizing spaces that naturally circulate air.",
+        "source_ids": [
+          "wiki_en_27743"
+        ],
+        "supported": true,
+        "conflict": false
+      }
+    ],
+    "sources": [
+      {
+        "id": "wiki_en_13690575",
+        "title": "Solar power",
+        "url": "https://en.wikipedia.org/wiki/Solar_power",
+        "canonical_url": "https://en.wikipedia.org/wiki/Solar_power",
+        "published_at": null,
+        "retrieved_at": "2026-11-15T04:45:51.390838Z",
+        "modified_at": "2026-11-12T05:49:20Z",
+        "revision": "1385169508",
+        "version_url": "https://en.wikipedia.org/w/index.php?oldid=1385169508",
+        "passage": "Solar power, also known as solar electricity, is the conversion of energy from sunlight into electricity, either directly using photovoltaics (PV) or indirectly using concentrated solar power. Solar panels use the photovoltaic effect to convert light into an electric current. Concentrated solar power systems use lenses or mirrors and solar tracking systems to focus a large area of sunlight to a hot spot, often to drive a steam turbine.",
+        "digest": "c496d06ced6998b1d634dbdfef5f1c7066cf3bc473012269be3e84da8c5067f7",
+        "conflict": false,
+        "license": "CC-BY-SA-4.0",
+        "attribution": "Wikipedia contributors"
+      },
+      {
+        "id": "wiki_en_27743",
+        "title": "Solar energy",
+        "url": "https://en.wikipedia.org/wiki/Solar_energy",
+        "canonical_url": "https://en.wikipedia.org/wiki/Solar_energy",
+        "published_at": null,
+        "retrieved_at": "2026-11-15T04:45:51.419100Z",
+        "modified_at": "2026-10-25T02:58:32Z",
+        "revision": "1381838072",
+        "version_url": "https://en.wikipedia.org/w/index.php?oldid=1381838072",
+        "passage": "Solar energy is the radiant energy from the Sun's light and heat, which can be harnessed using a range of technologies such as solar electricity, solar thermal energy and solar architecture. It is an essential source of renewable energy, and its technologies are broadly characterized as either passive solar or active solar depending on how they capture and distribute solar energy or convert it into solar power. Active solar techniques include the use of photovoltaic systems, concentrated solar power, and solar water heating to harness the energy. Passive solar techniques include designing a building for better daylighting, selecting materials with favorable thermal mass or light-dispersing properties, and organizing spaces that naturally circulate air.",
+        "digest": "8503137d304628aecde3d820f88b4deb74498d1c44f3272dc6d37233cc134acd",
+        "conflict": false,
+        "license": "CC-BY-SA-4.0",
+        "attribution": "Wikipedia contributors"
+      }
+    ],
+    "coverage": "partial",
+    "completion_reason": "page_budget_exhausted",
+    "unresolved_questions": [
+      "This report captures English Wikipedia summaries only. It does not cover the entire web, independently corroborate claims, or establish that a question is fully answered. Wikipedia contributors retain attribution under CC BY-SA; inspect linked revisions before reuse.",
+      "Research stopped before all candidate summaries were checked: page_budget_exhausted"
+    ],
+    "budget": {
+      "searches_used": 1,
+      "searches_limit": 1,
+      "pages_used": 2,
+      "pages_limit": 2,
+      "tokens_used": 182,
+      "tokens_limit": 12000
+    },
+    "plan": {
+      "question": "Solar power",
+      "mode": "research_brief",
+      "branches": [
+        "search English Wikipedia",
+        "capture immutable revision references",
+        "verify exact captured passages"
+      ],
+      "read_only": true,
+      "corpus_version": "wikipedia-summary-v1",
+      "synthesis": "extractive-live",
+      "search_query": "Solar power",
+      "source_scope": "English Wikipedia only",
+      "query_disclosure": "The question (up to 512 characters) is sent to Wikipedia. No workspace files are sent."
+    },
+    "qualification": {
+      "profile": "live-read-only",
+      "synthetic_corpus": false,
+      "live_search": true,
+      "llm_synthesis": false,
+      "independent_corroboration": false,
+      "source_scope": "English Wikipedia only",
+      "paid_upstream_calls": false,
+      "qualified": false
+    }
+  },
+  "source_hashes": {
+    "services/research/live.py": "6db1488415575cea68ece5133d78759736733db6d5596560eb1ba760da798926",
+    "services/research/engine.py": "c2d450fedfeef41846b7bdab4b8824f58f51567c5feb278bf93350922a6e4ba2"
+  },
+  "qualification": "Actual bounded Wikipedia search+summary capture only; no full-web, model synthesis, quality or 27B claim"
+}

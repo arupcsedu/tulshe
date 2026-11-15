@@ -175,6 +175,26 @@
         "max_width": 1024
       },
       "mode": "image"
+    },
+    {
+      "capability_id": "research-live-brief",
+      "credits": 80,
+      "limits": {
+        "max_output_tokens": 2500,
+        "max_pages": 10,
+        "max_searches": 12
+      },
+      "mode": "research_brief"
+    },
+    {
+      "capability_id": "research-live-deep",
+      "credits": 350,
+      "limits": {
+        "max_output_tokens": 6000,
+        "max_pages": 20,
+        "max_searches": 60
+      },
+      "mode": "deep_research"
     }
   ],
   "store_eligibility_verified": false,

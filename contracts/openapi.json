@@ -504,6 +504,9 @@
           "checkpoint_revision": {
             "type": "string"
           },
+          "data_handling_terms": {
+            "type": "string"
+          },
           "environment_profile": {
             "type": "string"
           },
@@ -627,6 +630,9 @@
             ]
           },
           "runtime_version": {
+            "type": "string"
+          },
+          "source_scope": {
             "type": "string"
           },
           "supports_reference_images": {
@@ -1681,6 +1687,9 @@
             "format": "date-time",
             "type": "string"
           },
+          "data_handling_terms": {
+            "type": "string"
+          },
           "expires_at": {
             "format": "date-time",
             "type": "string"
@@ -1870,6 +1879,14 @@
             ],
             "type": "string"
           },
+          "plan": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "qualification": {
+            "additionalProperties": true,
+            "type": "object"
+          },
           "sources": {
             "items": {
               "$ref": "#/components/schemas/Source"
@@ -2052,6 +2069,9 @@
       "Source": {
         "additionalProperties": true,
         "properties": {
+          "attribution": {
+            "type": "string"
+          },
           "canonical_url": {
             "type": "string"
           },
@@ -2063,6 +2083,20 @@
           },
           "id": {
             "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "modified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "passage": {
             "type": "string"
@@ -2082,10 +2116,16 @@
             "format": "date-time",
             "type": "string"
           },
+          "revision": {
+            "type": "string"
+          },
           "title": {
             "type": "string"
           },
           "url": {
+            "type": "string"
+          },
+          "version_url": {
             "type": "string"
           }
         },

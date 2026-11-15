@@ -73,11 +73,11 @@ def _integer_limit(limits: dict, names: tuple[str, ...], ceiling: int) -> int:
     return value
 
 
-def verify_report(report: dict) -> None:
+def verify_report(report: dict, *, allowed_hosts: set[str] | None = None) -> None:
     sources = {source["id"]:source for source in report["sources"]}
     if len(sources) != len(report["sources"]): raise ResearchError("DUPLICATE_SOURCE", "Source IDs must be unique")
     for source in sources.values():
-        canonical_url(source["url"])
+        canonical_url(source["url"], allowed_hosts)
         if hashlib.sha256(source["passage"].encode()).hexdigest() != source["digest"]:
             raise ResearchError("EVIDENCE_INTEGRITY", "Evidence digest does not match captured passage")
     for claim in report["claims"]:

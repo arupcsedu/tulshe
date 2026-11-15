@@ -82,6 +82,8 @@ export interface Capability {
   runtime_version?: string;
   license?: string;
   price_scope?: string;
+  source_scope?: string;
+  data_handling_terms?: string;
 }
 export interface DifficultyLevel {
   id: "simple" | "standard" | "advanced";
@@ -174,6 +176,7 @@ export interface Quote {
   consent?: Consent | null;
   cancel_terms?: string;
   partial_terms?: string;
+  data_handling_terms?: string;
   routing?: RoutingResolution;
 }
 export interface TimelineClip {
@@ -233,6 +236,11 @@ export interface Source {
   digest: string;
   canonical_url?: string;
   conflict?: boolean;
+  modified_at?: string | null;
+  revision?: string;
+  version_url?: string;
+  license?: string;
+  attribution?: string;
 }
 export interface Claim {
   id: string;
@@ -250,6 +258,8 @@ export interface ResearchReport {
   completion_reason: string;
   unresolved_questions: Array<string>;
   budget?: Record<string, unknown>;
+  plan?: Record<string, unknown>;
+  qualification?: Record<string, unknown>;
 }
 export interface ArtifactManifest {
   schema_version: string;

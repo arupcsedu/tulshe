@@ -5,8 +5,8 @@ from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parents[2]
 MODEL_ID='Qwen/Qwen3.5-9B';RELEASE_ID='qwen35-9b-c2022362-vllm-0191'
 _CACHE={'at':0.0,'value':{}};_LOCK=threading.Lock()
-def token():
- file=Path(os.getenv('TULSHE_TEXT_TOKEN_FILE',str(ROOT/'.data/text-runtime.token')))
+def token(profile="interactive"):
+ file=Path(os.getenv('TULSHE_RESEARCH_TOKEN_FILE' if profile=='research' else 'TULSHE_TEXT_TOKEN_FILE',str(ROOT/('.data/research-runtime.token' if profile=='research' else '.data/text-runtime.token'))))
  return file.read_text().strip() if file.is_file() else ''
 def private_origin(value):
  if not isinstance(value,str) or len(value)>256:raise ValueError('Private text origin must be a bounded URL')
@@ -15,10 +15,12 @@ def private_origin(value):
   raise ValueError('Only an approved private text origin is permitted')
  if parsed.port is not None and not 1<=parsed.port<=65535:raise ValueError('Invalid private text port')
  return value.rstrip('/')
-def configuration():
- file=Path(os.getenv('TULSHE_TEXT_RUNTIME_FILE',str(ROOT/'.data/text-runtime.json')))
+def configuration(profile="interactive"):
+ file=Path(os.getenv('TULSHE_RESEARCH_RUNTIME_FILE' if profile=='research' else 'TULSHE_TEXT_RUNTIME_FILE',str(ROOT/('.data/research-runtime.json' if profile=='research' else '.data/text-runtime.json'))))
  value=json.loads(file.read_text()) if file.is_file() else {}
- if value:value['base_url']=private_origin(value.get('base_url'))
+ if value:
+  value['base_url']=private_origin(value.get('base_url'))
+  if value.get('tokenizer_base_url'):value['tokenizer_base_url']=private_origin(value['tokenizer_base_url'])
  return value
 def status():
  if os.getenv('TULSHE_TEXT_ENABLED')!='1':return {}
