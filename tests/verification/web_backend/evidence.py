@@ -31,6 +31,8 @@ REPORTS={
  'budget-chromium':'progress-budget-chromium-fixed','budget-firefox':'progress-budget-firefox','budget-webkit':'progress-budget-webkit',
  'active-progress-chromium':'progress-active-chromium','active-progress-firefox':'progress-active-firefox','active-progress-webkit':'progress-active-webkit',
  'native-wan-full-budget':'native-wan-temporal-3000-chromium','native-audio-refreshed-budget':'native-audio-budget-chromium',
+ 'branch-chromium':'branch-accepted-chromium','branch-firefox':'branch-accepted-firefox','branch-webkit':'branch-accepted-webkit',
+ 'branch-cwd-initial':'branch-isolated-chromium-initial-cwd','branch-cwd-second':'branch-isolated-final-chromium',
 }
 
 def specs(suite):
