@@ -120,3 +120,28 @@ def test_safety_hold_retains_capacity_terminal_release_and_legacy_jobs_count(poo
     assert denied.value.status_code==429
     finish(first)
     assert admit(other)['state']=='queued'
+
+def test_unscoped_claim_reaches_available_pool_beyond_fifty_blocked_candidates(pool):
+    # Valid independent pool backlog: the first four text leases saturate their
+    # execution pool. Fifty more accepted text jobs must not hide an eligible
+    # media job from the default unscoped dispatcher. No worker is executed.
+    with transaction() as conn:
+        conn.execute("UPDATE resource_pools SET max_capability_jobs=64 WHERE id='cpu-interactive'")
+        conn.execute("UPDATE resource_pools SET virtual_time=1000000 WHERE id='cpu-media'")
+    owners=[account('team') for _ in range(6)]
+    for owner in owners:
+        for _ in range(9):admit(owner)
+    for _ in range(4):
+        claimed=worker.claim()
+        assert claimed is not None and claimed['payload']['mode']=='text'
+    media_owner=account('team')
+    media=admit(media_owner,quote(media_owner,'song-standard',{'duration_seconds':1}))
+    with transaction() as conn:
+        assert conn.execute("SELECT count(*) n FROM outbox WHERE lease_until IS NULL").fetchone()['n']==51
+    claimed=worker.claim()
+    if claimed is None:
+        # Establish that it is eligible on the same database, not blocked by
+        # credits, workspace concurrency, its resource pool or another lane.
+        explicit=worker.claim(queue='long-media')
+        assert explicit is not None and explicit['id']==media['id']
+    assert claimed is not None and claimed['id']==media['id'], 'Default claim hid available media capacity behind 50 saturated text candidates'
