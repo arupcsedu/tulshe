@@ -1,0 +1,18 @@
+{
+  "packet": "Q9 browser",
+  "candidate_sha": "5a8f7f5822485dfeeb97fa2c70ceae5ef278e9da",
+  "dirty_source": true,
+  "suite_filter": "explicit-model-identity",
+  "timestamp_utc": "2026-11-15T03:27:23.672Z",
+  "browser": "Chromium",
+  "base_url": "http://127.0.0.1:5173",
+  "profile": "Live PostgreSQL-backed CPU fixtures plus explicitly injected transport/error responses",
+  "results": [
+    {
+      "name": "explicit-model-identity-drift-cannot-admit-under-old-selection",
+      "status": "PASS"
+    }
+  ],
+  "live_model_quality": "NOT QUALIFIED",
+  "native_device": "NOT RUN"
+}

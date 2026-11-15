@@ -1,0 +1,17 @@
+{
+  "candidate_sha": "bcd7b43d74401e543f88164d5937fe3bda64e987",
+  "dirty_source": false,
+  "timestamp_utc": "2026-11-15T03:31:47.488252+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/verification/q0/test_public_api.py",
+    "tests/verification/q0/test_ledger_integration.py",
+    "tests/verification/q0/test_runtime_contract.py",
+    "-q",
+    "--junitxml=/raid/arup/tulshe/artifacts/verification/q9/legacy-junit.xml"
+  ],
+  "exit_code": 0,
+  "scope": "Legacy public authorization, quote/admission, idempotency, ledger and response-contract regressions against new routing"
+}

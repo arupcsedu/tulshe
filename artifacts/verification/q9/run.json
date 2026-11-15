@@ -1,0 +1,18 @@
+{
+  "packet": "Q9",
+  "candidate_sha": "bcd7b43d74401e543f88164d5937fe3bda64e987",
+  "dirty_source": false,
+  "timestamp_utc": "2026-11-15T03:30:05.583302+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/verification/q9",
+    "-q",
+    "--junitxml=/raid/arup/tulshe/artifacts/verification/q9/junit.xml"
+  ],
+  "exit_code": 0,
+  "api_url": "http://127.0.0.1:8000",
+  "profile": "PostgreSQL-backed CPU-dev API with deterministic routes",
+  "live_model_quality": "NOT QUALIFIED"
+}

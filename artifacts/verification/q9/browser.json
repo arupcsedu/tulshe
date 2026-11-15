@@ -1,0 +1,58 @@
+{
+  "packet": "Q9 browser",
+  "candidate_sha": "bcd7b43d74401e543f88164d5937fe3bda64e987",
+  "dirty_source": false,
+  "suite_filter": null,
+  "timestamp_utc": "2026-11-15T03:30:10.026Z",
+  "browser": "Chromium",
+  "base_url": "http://127.0.0.1:5173",
+  "profile": "Live PostgreSQL-backed CPU fixtures plus explicitly injected transport/error responses",
+  "results": [
+    {
+      "name": "dropdown-auto-default-and-inline-price",
+      "status": "PASS"
+    },
+    {
+      "name": "difficulty-and-explicit-override-follow-server-route",
+      "status": "PASS"
+    },
+    {
+      "name": "explicit-music-subtask-is-not-replaced-by-song-default",
+      "status": "PASS"
+    },
+    {
+      "name": "explicit-model-identity-drift-cannot-admit-under-old-selection",
+      "status": "PASS"
+    },
+    {
+      "name": "changed-terms-pause-admission-and-edit-invalidates-quote",
+      "status": "PASS"
+    },
+    {
+      "name": "one-action-and-rapid-repeat-admit-one-job",
+      "status": "PASS"
+    },
+    {
+      "name": "lost-admission-ack-retries-original-quote-and-key",
+      "status": "PASS"
+    },
+    {
+      "name": "stale-quote-preserves-draft-and-requires-fresh-inline-cost",
+      "status": "PASS"
+    },
+    {
+      "name": "insufficient-credit-error-keeps-editable-draft",
+      "status": "PASS"
+    },
+    {
+      "name": "expired-session-masks-and-restores-scoped-draft",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard-mobile-reflow-and-accessibility",
+      "status": "PASS"
+    }
+  ],
+  "live_model_quality": "NOT QUALIFIED",
+  "native_device": "NOT RUN"
+}
