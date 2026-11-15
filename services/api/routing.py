@@ -8,7 +8,7 @@ def fail(*args, **kwargs):
     from .errors import fail as api_fail
     return api_fail(*args, **kwargs)
 
-VERSION = "routing_2026_11_v1"
+VERSION = "routing_2026_11_v2"
 CANCEL_TERMS = "Queued cancellation releases all credits. Running work without usable output releases all credits."
 PARTIAL_TERMS = "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
 DIFFICULTY_LEVELS = [
@@ -16,10 +16,11 @@ DIFFICULTY_LEVELS = [
     {"id": "standard", "label": "Standard", "description": "Use the standard route available for this task."},
     {"id": "advanced", "label": "Advanced", "description": "Use the broader research or quality video preset when eligible; other tasks may share one model."},
 ]
-TASK_GROUPS = {"text": "text", "song": "music", "speech": "music", "effects": "music", "video": "video", "research": "research"}
-GROUP_DEFAULTS = {"text": "text", "music": "song", "video": "video", "research": "research"}
-MODE_TASKS = {"text": "text", "song": "song", "speech": "speech", "effects": "effects", "video": "video", "research_brief": "research", "deep_research": "research"}
+TASK_GROUPS = {"image": "image", "text": "text", "song": "music", "speech": "music", "effects": "music", "video": "video", "research": "research"}
+GROUP_DEFAULTS = {"image": "image", "text": "text", "music": "song", "video": "video", "research": "research"}
+MODE_TASKS = {"image": "image", "text": "text", "song": "song", "speech": "speech", "effects": "effects", "video": "video", "research_brief": "research", "deep_research": "research"}
 ROUTES = {
+    "image": {level: ["image-flux-klein"] for level in ("simple", "standard", "advanced")},
     "text": {"simple": ["text-standard"], "standard": ["text-standard"], "advanced": ["text-standard"]},
     "song": {level: ["song-standard"] for level in ("simple", "standard", "advanced")},
     "speech": {level: ["speech-standard"] for level in ("simple", "standard", "advanced")},
@@ -40,7 +41,7 @@ def _request_options(body):
         fail(422, "invalid_difficulty", "Choose Simple, Standard or Advanced difficulty.")
     group, task = body.get("mode_group"), body.get("task_type")
     if group is not None and (not isinstance(group, str) or group not in GROUP_DEFAULTS):
-        fail(422, "invalid_mode_group", "Choose Texts, Music, Videos or Research.")
+        fail(422, "invalid_mode_group", "Choose Texts, Images, Music, Videos or Research.")
     if task is not None and (not isinstance(task, str) or task not in TASK_GROUPS):
         fail(422, "unsupported_task", "Choose a supported task in the selected mode.")
     if group is not None and task is not None and TASK_GROUPS[task] != group:
@@ -61,6 +62,9 @@ def _auto_option(catalog, group, task, difficulty):
     elif task in {"text", "song", "speech", "effects"}:
         reason = "Using the available first-party route for this task."
         limitation = "Only one local fixture model is available for this task; difficulty does not change its model."
+    elif task == "image":
+        reason = "Using the compatible first-party image model."
+        limitation = "One image model is ready in this staging profile; difficulty does not change models. Dimensions control the image size."
     elif task == "research":
         reason = "Advanced uses Deep Research." if difficulty == "advanced" else "Using the bounded Research Brief route."
     else:

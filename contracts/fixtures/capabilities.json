@@ -286,12 +286,211 @@
       "readiness": "dev_ready",
       "release_id": "fixture-provider-v1",
       "route": "fixture-mcp"
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "checkpoint_digest": null,
+      "checkpoint_revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "image-flux-klein",
+      "inputs": [
+        "text"
+      ],
+      "label": "FLUX.2 Klein 4B",
+      "languages": [
+        "en"
+      ],
+      "license": "Apache-2.0",
+      "limits": {
+        "dimension_multiple": 32,
+        "max_height": 1024,
+        "max_images": 1,
+        "max_input_tokens": 8000,
+        "max_output_bytes": 8388608,
+        "max_pixels": 1048576,
+        "max_steps": 4,
+        "max_width": 1024
+      },
+      "mode": "image",
+      "model_id": "black-forest-labs/FLUX.2-klein-4B",
+      "name": "FLUX.2 Klein 4B",
+      "output_mime_types": [
+        "image/png"
+      ],
+      "outputs": [
+        "image"
+      ],
+      "paid_only": false,
+      "parameters": {
+        "height": {
+          "default": 512,
+          "maximum": 1024,
+          "minimum": 256,
+          "multipleOf": 32,
+          "title": "Height (pixels)",
+          "type": "integer"
+        },
+        "num_inference_steps": {
+          "default": 4,
+          "enum": [
+            4
+          ],
+          "maximum": 4,
+          "minimum": 4,
+          "title": "Model inference steps",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 0,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "default": 512,
+          "maximum": 1024,
+          "minimum": 256,
+          "multipleOf": 32,
+          "title": "Width (pixels)",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 20,
+      "price_scope": "Provisional local/staging engineering credits; production pricing is unqualified.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "flux2-klein-e7b7dc27-d037-v1",
+      "retention_days": 30,
+      "route": "native-diffusers-image",
+      "runtime_image_digest": null,
+      "runtime_version": "diffusers==0.37.0",
+      "supports_reference_images": false,
+      "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted."
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "checkpoint_digest": null,
+      "checkpoint_revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "image-z-turbo",
+      "inputs": [
+        "text"
+      ],
+      "label": "Z-Image Turbo",
+      "languages": [
+        "en"
+      ],
+      "license": "Apache-2.0",
+      "limits": {
+        "dimension_multiple": 32,
+        "max_height": 1024,
+        "max_images": 1,
+        "max_input_tokens": 8000,
+        "max_output_bytes": 8388608,
+        "max_pixels": 1048576,
+        "max_steps": 9,
+        "max_width": 1024
+      },
+      "mode": "image",
+      "model_id": "Tongyi-MAI/Z-Image-Turbo",
+      "name": "Z-Image Turbo",
+      "output_mime_types": [
+        "image/png"
+      ],
+      "outputs": [
+        "image"
+      ],
+      "paid_only": false,
+      "parameters": {
+        "height": {
+          "default": 512,
+          "maximum": 1024,
+          "minimum": 256,
+          "multipleOf": 32,
+          "title": "Height (pixels)",
+          "type": "integer"
+        },
+        "num_inference_steps": {
+          "default": 9,
+          "enum": [
+            9
+          ],
+          "maximum": 9,
+          "minimum": 9,
+          "title": "Model inference steps",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 0,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "default": 512,
+          "maximum": 1024,
+          "minimum": 256,
+          "multipleOf": 32,
+          "title": "Width (pixels)",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 20,
+      "price_scope": "Provisional local/staging engineering credits; production pricing is unqualified.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "z-image-turbo-f332072a-d037-v1",
+      "retention_days": 30,
+      "route": "native-diffusers-image",
+      "runtime_image_digest": null,
+      "runtime_version": "diffusers==0.37.0",
+      "supports_reference_images": false,
+      "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted."
     }
   ],
   "catalog_version": "catalog_2026_11_v1",
-  "price_version": "price_2026_11_v1",
+  "price_version": "price_2026_11_v2",
   "routing": {
     "auto_routes": [
+      {
+        "available": false,
+        "capability_id": null,
+        "difficulty": "simple",
+        "limitation": null,
+        "mode_group": "image",
+        "reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+        "task_type": "image"
+      },
+      {
+        "available": false,
+        "capability_id": null,
+        "difficulty": "standard",
+        "limitation": null,
+        "mode_group": "image",
+        "reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+        "task_type": "image"
+      },
+      {
+        "available": false,
+        "capability_id": null,
+        "difficulty": "advanced",
+        "limitation": null,
+        "mode_group": "image",
+        "reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+        "task_type": "image"
+      },
       {
         "available": true,
         "capability_id": "text-standard",
@@ -472,7 +671,20 @@
         "label": "Advanced"
       }
     ],
-    "version": "routing_2026_11_v1"
+    "version": "routing_2026_11_v2"
   },
-  "schema_version": "1.0.0"
+  "schema_version": "1.0.0",
+  "uploads": {
+    "allowed_mime_types": [
+      "audio/mpeg",
+      "audio/wav",
+      "image/jpeg",
+      "image/png",
+      "text/plain",
+      "video/mp4"
+    ],
+    "max_size_bytes": 20971520,
+    "multipart_part_size_bytes": 5242880,
+    "part_size_bytes": 5242880
+  }
 }

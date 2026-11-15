@@ -95,6 +95,16 @@ public struct Capability: Codable, Sendable {
     public let `provider_details`: [String: JSONValue]?
     public let `cancel_terms`: String?
     public let `partial_terms`: String?
+    public let `inputs`: [String]?
+    public let `outputs`: [String]?
+    public let `output_mime_types`: [String]?
+    public let `supports_reference_images`: Bool?
+    public let `checkpoint_revision`: String?
+    public let `checkpoint_digest`: String?
+    public let `runtime_image_digest`: String?
+    public let `runtime_version`: String?
+    public let `license`: String?
+    public let `price_scope`: String?
 }
 public struct DifficultyLevel: Codable, Sendable {
     public let `id`: String
@@ -125,12 +135,19 @@ public struct RoutingResolution: Codable, Sendable {
     public let `reason`: String
     public let `limitation`: String?
 }
+public struct UploadPolicy: Codable, Sendable {
+    public let `max_size_bytes`: Int64
+    public let `part_size_bytes`: Int64
+    public let `multipart_part_size_bytes`: Int64?
+    public let `allowed_mime_types`: [String]
+}
 public struct Capabilities: Codable, Sendable {
     public let `schema_version`: String
     public let `catalog_version`: String?
     public let `price_version`: String?
     public let `capabilities`: [Capability]
     public let `routing`: RoutingPreview?
+    public let `uploads`: UploadPolicy?
 }
 public struct Consent: Codable, Sendable {
     public let `accepted`: Bool
@@ -182,6 +199,16 @@ public struct Quote: Codable, Sendable {
     public let `partial_terms`: String?
     public let `routing`: RoutingResolution?
 }
+public struct ImageSettings: Codable, Sendable {
+    public let `width`: Int64?
+    public let `height`: Int64?
+    public let `num_inference_steps`: Int64?
+    public let `seed`: Int64?
+}
+public struct ImageInput: Codable, Sendable {
+    public let `prompt`: String
+    public let `asset_ids`: [String]?
+}
 public struct JobCreate: Codable, Sendable {
     public let `quote_id`: String
 }
@@ -222,6 +249,14 @@ public struct ArtifactManifest: Codable, Sendable {
     public let `mime_type`: String
     public let `sha256`: String
     public let `size_bytes`: Int64
+    public let `color_mode`: String?
+    public let `image_format`: String?
+    public let `num_inference_steps`: Int64?
+    public let `seed`: Int64?
+    public let `upstream_revision`: String?
+    public let `checkpoint_digest`: String?
+    public let `runtime_image_digest`: String?
+    public let `runtime_versions`: [String: JSONValue]?
     public let `duration_ms`: Int64?
     public let `width`: Int64?
     public let `height`: Int64?

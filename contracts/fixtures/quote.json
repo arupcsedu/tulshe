@@ -20,7 +20,7 @@
   "model_id": "fixture-text",
   "parameters": {},
   "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-  "price_version": "price_2026_11_v1",
+  "price_version": "price_2026_11_v2",
   "project_id": "project_fixture",
   "release_id": "fixture-text-v1",
   "route": "fixture-vllm",
@@ -32,7 +32,7 @@
     "reason": "Using your explicitly selected model.",
     "selection": "explicit",
     "task_type": "text",
-    "version": "routing_2026_11_v1"
+    "version": "routing_2026_11_v2"
   },
   "workspace_id": "workspace_alpha"
 }

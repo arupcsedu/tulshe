@@ -1,5 +1,5 @@
 {
-  "$id": "https://tulshe.local/contracts/1.0.0/12f2b1c550f8",
+  "$id": "https://tulshe.local/contracts/1.0.0/ac2e38297a19",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
   "components": {
@@ -24,7 +24,18 @@
             "minimum": 0,
             "type": "integer"
           },
+          "checkpoint_digest": {
+            "type": "string"
+          },
           "codec": {
+            "type": "string"
+          },
+          "color_mode": {
+            "enum": [
+              "RGB",
+              "RGBA",
+              "L"
+            ],
             "type": "string"
           },
           "created_at": {
@@ -51,6 +62,13 @@
           "height": {
             "minimum": 0,
             "type": "integer"
+          },
+          "image_format": {
+            "enum": [
+              "PNG",
+              "JPEG"
+            ],
+            "type": "string"
           },
           "job_id": {
             "type": "string"
@@ -84,11 +102,22 @@
           "model_id": {
             "type": "string"
           },
+          "num_inference_steps": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "project_id": {
             "type": "string"
           },
           "release_id": {
             "type": "string"
+          },
+          "runtime_image_digest": {
+            "type": "string"
+          },
+          "runtime_versions": {
+            "additionalProperties": true,
+            "type": "object"
           },
           "sample_rate": {
             "minimum": 0,
@@ -96,6 +125,10 @@
           },
           "schema_version": {
             "type": "string"
+          },
+          "seed": {
+            "minimum": 0,
+            "type": "integer"
           },
           "sha256": {
             "type": "string"
@@ -106,6 +139,9 @@
           },
           "synthetic": {
             "type": "boolean"
+          },
+          "upstream_revision": {
+            "type": "string"
           },
           "width": {
             "minimum": 0,
@@ -298,6 +334,7 @@
           "mode_group": {
             "enum": [
               "text",
+              "image",
               "music",
               "video",
               "research"
@@ -310,6 +347,7 @@
           "task_type": {
             "enum": [
               "text",
+              "image",
               "song",
               "speech",
               "effects",
@@ -350,6 +388,9 @@
           },
           "schema_version": {
             "type": "string"
+          },
+          "uploads": {
+            "$ref": "#/components/schemas/UploadPolicy"
           }
         },
         "required": [
@@ -367,6 +408,19 @@
           "cancel_terms": {
             "type": "string"
           },
+          "checkpoint_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checkpoint_revision": {
+            "type": "string"
+          },
           "environment_profile": {
             "type": "string"
           },
@@ -376,11 +430,20 @@
           "id": {
             "type": "string"
           },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "languages": {
             "items": {
               "type": "string"
             },
             "type": "array"
+          },
+          "license": {
+            "type": "string"
           },
           "limits": {
             "additionalProperties": true,
@@ -388,6 +451,7 @@
           },
           "mode": {
             "enum": [
+              "image",
               "text",
               "speech",
               "song",
@@ -404,6 +468,18 @@
           "name": {
             "type": "string"
           },
+          "output_mime_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "outputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "paid_only": {
             "type": "boolean"
           },
@@ -417,6 +493,9 @@
           "price_credits": {
             "minimum": 0,
             "type": "integer"
+          },
+          "price_scope": {
+            "type": "string"
           },
           "provider": {
             "anyOf": [
@@ -453,6 +532,22 @@
           },
           "route": {
             "type": "string"
+          },
+          "runtime_image_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runtime_version": {
+            "type": "string"
+          },
+          "supports_reference_images": {
+            "type": "boolean"
           },
           "unavailable_reason": {
             "anyOf": [
@@ -800,6 +895,61 @@
         ],
         "type": "object"
       },
+      "ImageInput": {
+        "additionalProperties": true,
+        "properties": {
+          "asset_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 0,
+            "type": "array"
+          },
+          "prompt": {
+            "maxLength": 8000,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "type": "object"
+      },
+      "ImageSettings": {
+        "additionalProperties": true,
+        "properties": {
+          "height": {
+            "default": 512,
+            "maximum": 1024,
+            "minimum": 256,
+            "multipleOf": 32,
+            "type": "integer"
+          },
+          "num_inference_steps": {
+            "enum": [
+              4,
+              9
+            ],
+            "type": "integer"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "width": {
+            "default": 512,
+            "maximum": 1024,
+            "minimum": 256,
+            "multipleOf": 32,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
       "Job": {
         "additionalProperties": true,
         "properties": {
@@ -847,6 +997,7 @@
           },
           "mode": {
             "enum": [
+              "image",
               "text",
               "speech",
               "song",
@@ -1285,6 +1436,7 @@
           },
           "mode": {
             "enum": [
+              "image",
               "text",
               "speech",
               "song",
@@ -1376,6 +1528,7 @@
           "mode_group": {
             "enum": [
               "text",
+              "image",
               "music",
               "video",
               "research"
@@ -1399,6 +1552,7 @@
           "task_type": {
             "enum": [
               "text",
+              "image",
               "song",
               "speech",
               "effects",
@@ -1522,6 +1676,7 @@
           "mode_group": {
             "enum": [
               "text",
+              "image",
               "music",
               "video",
               "research"
@@ -1541,6 +1696,7 @@
           "task_type": {
             "enum": [
               "text",
+              "image",
               "song",
               "speech",
               "effects",
@@ -1664,6 +1820,35 @@
         ],
         "type": "object"
       },
+      "UploadPolicy": {
+        "additionalProperties": true,
+        "properties": {
+          "allowed_mime_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "max_size_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "multipart_part_size_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "part_size_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "max_size_bytes",
+          "part_size_bytes",
+          "allowed_mime_types"
+        ],
+        "type": "object"
+      },
       "UploadRequest": {
         "additionalProperties": true,
         "properties": {
@@ -1677,8 +1862,7 @@
               "video/mp4",
               "image/png",
               "image/jpeg",
-              "text/plain",
-              "application/pdf"
+              "text/plain"
             ],
             "type": "string"
           },
@@ -1690,7 +1874,7 @@
             "type": "string"
           },
           "size_bytes": {
-            "maximum": 52428800,
+            "maximum": 20971520,
             "minimum": 1,
             "type": "integer"
           }
@@ -1911,6 +2095,7 @@
     },
     "mode": {
       "enum": [
+        "image",
         "text",
         "speech",
         "song",

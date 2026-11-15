@@ -83,6 +83,16 @@ data class Capability(
     val `provider_details`: Map<String, JsonElement>? = null,
     val `cancel_terms`: String? = null,
     val `partial_terms`: String? = null,
+    val `inputs`: List<String>? = null,
+    val `outputs`: List<String>? = null,
+    val `output_mime_types`: List<String>? = null,
+    val `supports_reference_images`: Boolean? = null,
+    val `checkpoint_revision`: String? = null,
+    val `checkpoint_digest`: String? = null,
+    val `runtime_image_digest`: String? = null,
+    val `runtime_version`: String? = null,
+    val `license`: String? = null,
+    val `price_scope`: String? = null,
 )
 @Serializable
 data class DifficultyLevel(
@@ -118,12 +128,20 @@ data class RoutingResolution(
     val `limitation`: String?,
 )
 @Serializable
+data class UploadPolicy(
+    val `max_size_bytes`: Long,
+    val `part_size_bytes`: Long,
+    val `multipart_part_size_bytes`: Long? = null,
+    val `allowed_mime_types`: List<String>,
+)
+@Serializable
 data class Capabilities(
     val `schema_version`: String,
     val `catalog_version`: String? = null,
     val `price_version`: String? = null,
     val `capabilities`: List<Capability>,
     val `routing`: RoutingPreview? = null,
+    val `uploads`: UploadPolicy? = null,
 )
 @Serializable
 data class Consent(
@@ -180,6 +198,18 @@ data class Quote(
     val `routing`: RoutingResolution? = null,
 )
 @Serializable
+data class ImageSettings(
+    val `width`: Long? = null,
+    val `height`: Long? = null,
+    val `num_inference_steps`: Long? = null,
+    val `seed`: Long? = null,
+)
+@Serializable
+data class ImageInput(
+    val `prompt`: String,
+    val `asset_ids`: List<String>? = null,
+)
+@Serializable
 data class JobCreate(
     val `quote_id`: String,
 )
@@ -224,6 +254,14 @@ data class ArtifactManifest(
     val `mime_type`: String,
     val `sha256`: String,
     val `size_bytes`: Long,
+    val `color_mode`: String? = null,
+    val `image_format`: String? = null,
+    val `num_inference_steps`: Long? = null,
+    val `seed`: Long? = null,
+    val `upstream_revision`: String? = null,
+    val `checkpoint_digest`: String? = null,
+    val `runtime_image_digest`: String? = null,
+    val `runtime_versions`: Map<String, JsonElement>? = null,
     val `duration_ms`: Long? = null,
     val `width`: Long? = null,
     val `height`: Long? = null,

@@ -145,6 +145,36 @@
         "duration_seconds": 120
       },
       "mode": "song"
+    },
+    {
+      "capability_id": "image-flux-klein",
+      "credits": 20,
+      "limits": {
+        "dimension_multiple": 32,
+        "max_height": 1024,
+        "max_images": 1,
+        "max_input_tokens": 8000,
+        "max_output_bytes": 8388608,
+        "max_pixels": 1048576,
+        "max_steps": 4,
+        "max_width": 1024
+      },
+      "mode": "image"
+    },
+    {
+      "capability_id": "image-z-turbo",
+      "credits": 20,
+      "limits": {
+        "dimension_multiple": 32,
+        "max_height": 1024,
+        "max_images": 1,
+        "max_input_tokens": 8000,
+        "max_output_bytes": 8388608,
+        "max_pixels": 1048576,
+        "max_steps": 9,
+        "max_width": 1024
+      },
+      "mode": "image"
     }
   ],
   "store_eligibility_verified": false,
@@ -185,5 +215,5 @@
       "retention_days": null
     }
   ],
-  "version": "price_2026_11_v1"
+  "version": "price_2026_11_v2"
 }
