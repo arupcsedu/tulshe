@@ -1,0 +1,47 @@
+{
+  "source_commit": "f17507c2497ebff030d0114da3dbbd383c4d6b8b",
+  "kind": "final-bounded-thread-image-cell-snapshot",
+  "generation_probe": false,
+  "ready": true,
+  "runtime_image_digest": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+  "source_image_verified": true,
+  "read_only_root": true,
+  "cap_drop": [
+    "ALL"
+  ],
+  "security_opt": [
+    "no-new-privileges"
+  ],
+  "pids_limit": 256,
+  "memory_bytes": 34359738368,
+  "cpus": 8.0,
+  "networks": [
+    "tulshe-image-private"
+  ],
+  "mounts": [
+    {
+      "destination": "/run/image.token",
+      "read_write": false,
+      "whole_project": false
+    },
+    {
+      "destination": "/shared",
+      "read_write": true,
+      "whole_project": false
+    },
+    {
+      "destination": "/models",
+      "read_write": false,
+      "whole_project": false
+    },
+    {
+      "destination": "/runtime",
+      "read_write": true,
+      "whole_project": false
+    }
+  ],
+  "public_generation_proof": "artifacts/verification/web-backend/native-real.json",
+  "known_failed_first_cold_call": "job_764535651d7b4197a9de77aee06f9a2d",
+  "positive_fresh_call": "job_06291cbf10f34b3e9ad5776ee8c3c6a9",
+  "production_qualified": false
+}
