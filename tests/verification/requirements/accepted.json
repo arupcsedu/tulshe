@@ -254,27 +254,25 @@
     },
     {
       "id": "P4.fairness",
-      "implementation": "partial",
+      "implementation": "implemented",
+      "accepted_scope": "Q29 independently proves realPG crossworkspace pool races,typed token/GPU-planning reservations,no-effect429,same-key replay,terminal release,held/legacy accounting,shared-lane live-lease head gating,and25continuously-backlogged4:1Pro/Free service opportunities. PlanningGPUms are not measured usage or customer credits. A later owner liveness regression corrects generic-worker scan beyond50blocked candidates.",
       "implementation_paths": [
+        "services/api/capacity.py",
         "services/api/jobs.py",
         "services/api/worker.py",
-        "services/api/migrations/014_scheduler_lanes.sql"
+        "services/api/migrations/031_resource_admission.sql"
       ],
       "existing_evidence": [
-        "artifacts/verification/q14/run.json"
+        "artifacts/verification/final-campaign/focused-run.json",
+        "services/api/test_capacity.py"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Independently measure weighted per-lane fairness and add capacity/resource admission beyond active-job and monetary limits."
-        },
-        {
           "kind": "qualification",
-          "detail": "Representative mixed-load and dependency-failure traces."
+          "detail": "Representative resource-backed native/GPU/provider mixed-load,failure/fairness and per-route cost/throughput qualification."
         }
       ],
-      "next_action": "Independently measure weighted per-lane fairness and add capacity/resource admission beyond active-job and monetary limits.",
-      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
+      "next_action": "Execute the named qualification on the exact accepted implementation."
     },
     {
       "id": "P4.live-dispatch",
@@ -821,50 +819,44 @@
     },
     {
       "id": "I4.synthesis",
-      "implementation": "partial",
+      "implementation": "implemented",
+      "accepted_scope": "Bounded27Bplanning,approvedWikipedia capture,hybrid ranking,exact-quote selection and independent source verification are implemented. V2adds20source/12fact/32pair explicit date/value comparisons,possible-disagreement flags,source/claim recomputation and evidence-triggered1/3Brief/Deep followups under2/4queries. Cancellation provenance distinguishes prepared and actual durable attempts;v2comparison deletion cannot downgrade to legacy. No semantic contradiction,independent corroboration or general-web/full-report quality is inferred.",
       "implementation_paths": [
         "services/research/model.py",
+        "services/research/relations.py",
         "services/api/research_checkpoint.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q21/run.json"
+        "artifacts/verification/final-campaign/focused-run.json",
+        "artifacts/verification/final-live-v2/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete broader approved-source report synthesis,contradiction/corroboration and independent entailment/material-coverage evaluation beyond narrow Wikipedia exact-quote partial reports."
-        },
-        {
           "kind": "qualification",
-          "detail": "Human support/coverage annotation,approved source corpus and full-report release campaign."
+          "detail": "Broader approved-source and semantic entailment/corroboration/full-report profile requires separately implemented/qualified scope; currentquotes explicitly disclose narrowpartial Wikipedia evidence."
         }
       ],
-      "next_action": "Complete broader approved-source report synthesis,contradiction/corroboration and independent entailment/material-coverage evaluation beyond narrow Wikipedia exact-quote partial reports.",
-      "accepted_scope": "Exact pinned27B plans searches and selects captured quotations; independent verifier rejects unknown IDs,changed evidence and paraphrases. Fenced encrypted stages never reinfer after uncertainty and durable attempt limits survive replay."
+      "next_action": "Execute the named qualification on the exact accepted implementation."
     },
     {
       "id": "I4.audit",
       "implementation": "partial",
+      "accepted_scope": "Hash-bound reviewer/corpus audit machinery exists and distinguishes synthetic fixtures from independent human attestations. Actual reports retain source/passage/version hashes,cost/usage/timing and explicitpartialstatus. Quantitative citation support/material coverage targets have not been human-qualified.",
       "implementation_paths": [
         "services/research/audit.py",
         "services/research/evidence"
       ],
       "existing_evidence": [
-        "artifacts/verification/q21/run.json",
-        "services/research/evidence/model-smoke.json"
+        "artifacts/verification/final-campaign/focused-run.json",
+        "artifacts/verification/final-live-v2/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Execute independently labeled release-set audit with support/material-coverage/full-report,cost and latency denominators; framework and tiny smokes alone do not satisfy quantitative gates."
-        },
-        {
           "kind": "qualification",
-          "detail": "Independent reviewers and permissioned representative live sources."
+          "detail": "Independent human release-set labels and approved representative corpus; report sample size/full-partial denominators,cost and median/P95 before claiming95%/90%targets."
         }
       ],
-      "next_action": "Execute independently labeled release-set audit with support/material-coverage/full-report,cost and latency denominators; framework and tiny smokes alone do not satisfy quantitative gates.",
-      "accepted_scope": "Audit framework distinguishes synthetic labels from hash-bound human attestations; actual reports explicitly remain partial and human_audited:false."
+      "next_action": "Execute the named qualification on the exact accepted implementation."
     },
     {
       "id": "I5.transport-lifecycle",
@@ -1470,22 +1462,24 @@
     {
       "id": "C3.lifecycle",
       "implementation": "partial",
+      "accepted_scope": "Same11independent direct-create/recovery/privacy/keyboard/390px/axe cases pass actual Chromium,Firefox and WebKit. Real multipart reload/ZIP/copy-MP4/MD-PDF owner journeys are separately scoped. Private official WebKit dependencies do not alter system packages or cached browsers.",
       "implementation_paths": [
-        "apps/web"
+        "apps/web",
+        "tests/verification/q9/browser.mjs"
       ],
       "existing_evidence": [
-        "artifacts/verification/final-campaign/run.json",
-        "artifacts/verification/q9/browser.json",
+        "artifacts/verification/q9/chromium/browser.json",
+        "artifacts/verification/q9/firefox/browser.json",
+        "artifacts/verification/q9/webkit/browser.json",
         "apps/web/evidence/archive-download.json"
       ],
-      "accepted_scope": "Independent Chromium Q9 covers401masking/restoration, lost admission acknowledgement, exactquote/key reuse, draft preservation and mobile/focus. Owner browser journeys additionally resume multipart after reload and abort account export on scope/unmount/logout.",
       "blockers": [
         {
           "kind": "qualification",
-          "detail": "Remaining complete background/offline/upload/stream/deep-link matrix across Firefox/WebKit/mobile Safari and assistive tools."
+          "detail": "Full background/offline/upload/media/deep-link/assistive matrix and actual mobileSafari; desktopWebKit is not mobileSafari."
         }
       ],
-      "next_action": "Execute the named qualification on the exact pinned implementation."
+      "next_action": "Execute the named qualification on the exact accepted implementation."
     },
     {
       "id": "C1.commerce",
@@ -1724,6 +1718,129 @@
         }
       ],
       "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "F0.roundtrip",
+      "implementation": "implemented",
+      "accepted_scope": "Owner corpus executes78current snapshots and76legacy-consumer reads per language in real TypeScript/Node,Kotlin serialization/JVM and LinuxSwift/Foundation, with234schema-validated roundtrips. Required-nullable preservation,strictLong,recovery/events/pins/expiry/identity vectors are explicit. TypeScript interfaces erase; JSONSchema supplies runtime structural validation.",
+      "implementation_paths": [
+        "contracts/checks",
+        "contracts/fixtures/contract-vectors.json",
+        "sdk"
+      ],
+      "existing_evidence": [
+        "contracts/checks/evidence/languages.json",
+        "infra/evidence/final/check.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "LinuxSwift is not an AppleSDK/native app build; independently qualify store/device flows separately."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact accepted implementation."
+    },
+    {
+      "id": "F0.migrations",
+      "implementation": "implemented",
+      "accepted_scope": "Actual disposable PostgreSQL migrations upgrade prefixes001/014/030to031 and exercise prior explicit SQL reader/writer projections on head, plus retained-content/financial invariants. This is selected schema/application compatibility, not proof that an unmodified old binary enforces new capacity policy.",
+      "implementation_paths": [
+        "contracts/checks/migrations.py",
+        "contracts/checks/migrations/previous-app.sql",
+        "services/api/migrations"
+      ],
+      "existing_evidence": [
+        "contracts/checks/evidence/migrations.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Deployment-specific upgrade/rollback with backups and writer fencing; old binaries require documented policy review/drain rather than inferred enforcement."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact accepted implementation."
+    },
+    {
+      "id": "I1.structured",
+      "implementation": "implemented",
+      "accepted_scope": "Pinned opt-in JSON/tool stream parser machinery exists with schema/tool digest allowlists,exact engine/component/settings authority,full-request token overhead,complete-result buffering and typed fail-closed errors. IndependentQ31has29mechanics negatives/positives; boolean minimum-bound finding is fixed. Current runtime profiles omit parser qualification and expose no structured guarantee.",
+      "implementation_paths": [
+        "services/workers/text_parsing.py",
+        "services/workers/text_adapter.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/focused-run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Actual exact-engine/parser/schema/tool corpus and statistical success/latency/quality qualification before profile activation; no engine/tool call was made by Q31."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact accepted implementation."
+    },
+    {
+      "id": "I2.structured",
+      "implementation": "implemented",
+      "accepted_scope": "Pinned opt-in JSON/tool stream parser machinery exists with schema/tool digest allowlists,exact engine/component/settings authority,full-request token overhead,complete-result buffering and typed fail-closed errors. IndependentQ31has29mechanics negatives/positives; boolean minimum-bound finding is fixed. Current runtime profiles omit parser qualification and expose no structured guarantee.",
+      "implementation_paths": [
+        "services/workers/text_parsing.py",
+        "services/workers/text_adapter.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/focused-run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Actual exact-engine/parser/schema/tool corpus and statistical success/latency/quality qualification before profile activation; no engine/tool call was made by Q31."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact accepted implementation."
+    },
+    {
+      "id": "C3.accessibility",
+      "implementation": "partial",
+      "accepted_scope": "Independent11-case suites include keyboard/focus,390px reflow and automatedaxe checks in actual Chromium,Firefox and WebKit. New resource/editor/account flows have scoped owner browser evidence. Automated scans do not establish screen-reader/large-text/caption usability.",
+      "implementation_paths": [
+        "apps/web",
+        "tests/verification/q9/browser.mjs"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q9/chromium/browser.json",
+        "artifacts/verification/q9/firefox/browser.json",
+        "artifacts/verification/q9/webkit/browser.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Human assistive/screen-reader,large-text,reduced-motion,keyboard-overlay and actual mobileSafari acceptance across all flows."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact accepted implementation."
+    },
+    {
+      "id": "EXECUTION.integration",
+      "implementation": "partial",
+      "accepted_scope": "Local source integrates contracts,identity/assets/billing/jobs,actualenabled model/retrieval profiles,media/editor,exports,safety/encryption/rights,private operations and client surfaces. IndependentQ0baseline141passes; expandedbaseline329passes/9explicitphysicalskips; finalfocused91passes/1separatelyexecutedresearchskip; browser33passes. Literal worker-scan liveness fix receives focused recovery evidence separately. These are scoped source/runtime records,not one combined blanket release qualification.",
+      "implementation_paths": [
+        "tests/verification",
+        "artifacts/verification",
+        "docs/dev"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/final-campaign/focused-run.json",
+        "artifacts/verification/final-campaign/browsers.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Complete cross-client/native-device,representative exact-model,provider/store and production-like failure/load qualification for each enabled release profile."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact accepted implementation."
     }
   ]
 }
