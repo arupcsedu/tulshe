@@ -1,5 +1,5 @@
 """Private persistent Wan GPU1 cell with exact pins and physical drain/fence."""
-import argparse,hashlib,json,os,time
+import argparse,fcntl,hashlib,json,os,shutil,stat,time
 from pathlib import Path
 from services.workers.gpu_device import serial
 from .conditioned import ConditionedProfile
@@ -11,6 +11,30 @@ from .validation import MediaError
 def source_digest():
  root=Path(__file__).parent
  return digest({'common':adapter_digest(),'gpu_device':hashlib.sha256((root.parents[1]/'gpu_device.py').read_bytes()).hexdigest(),**{name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in ['conditioned_wan.py','conditioned_wan_runtime.py','conditioned_native_runtime.py']}})
+
+def prune_abandoned_payloads(store):
+ """Before serving, remove native temporary payloads under the owned store."""
+ if store.cancels:raise MediaError('STORE_ACTIVE','Cannot recover payloads while an attempt is active')
+ rootfd=os.open(store.root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+ try:
+  actual=os.fstat(store.owner.fileno());expected=os.stat('.owner.lock',dir_fd=rootfd,follow_symlinks=False)
+  if not stat.S_ISREG(actual.st_mode) or (actual.st_dev,actual.st_ino)!=(expected.st_dev,expected.st_ino):raise MediaError('STORE_OWNED','The exact store owner lock is required')
+  try:fcntl.flock(store.owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
+  except BlockingIOError:raise MediaError('STORE_OWNED','Another private worker owns these durable attempts') from None
+  if not shutil.rmtree.avoids_symlink_attacks:raise MediaError('RUNTIME_MISMATCH','Descriptor-safe payload recovery is required')
+  removed=0
+  with os.scandir(rootfd) as entries:
+   for entry in entries:
+    if entry.name.startswith('conditioned-') and entry.is_dir(follow_symlinks=False):
+     shutil.rmtree(entry.name,dir_fd=rootfd);removed+=1
+  return removed
+ finally:os.close(rootfd)
+
+def startup_app(generator,root,token):
+ from .conditioned_server import create_app
+ app=create_app(generator,root,token)
+ app.state.abandoned_payloads_removed=prune_abandoned_payloads(app.state.store)
+ return app
 
 class NativeWanGenerator(GPU1ConditionedGenerator):
  def __init__(self,profile,*,root):
@@ -26,7 +50,6 @@ class NativeWanGenerator(GPU1ConditionedGenerator):
 
 if __name__=='__main__':
  import uvicorn
- from .conditioned_server import create_app
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--profile-file',required=True);p.add_argument('--root',required=True);p.add_argument('--port',type=int,default=18110);args=p.parse_args();config=json.loads(Path(args.profile_file).read_text())
  profile=ConditionedProfile(target=config['target'],model_path=Path(config['model_path']),source_path=Path(config['source_path']),checkpoint_digest=config['checkpoint_digest'],runtime_image_digest=os.environ['TULSHE_RUNTIME_IMAGE_DIGEST'],enabled=config.get('enabled') is True,license_approved=config.get('license_approved') is True,isolated_offline_runtime=True,gpu_profile_approved=config.get('execution_approved') is True,python_path='/opt/wan/bin/python')
- generator=NativeWanGenerator(profile,root=Path(args.root)/'inputs');token=Path(os.environ['TULSHE_CONDITIONED_TOKEN_FILE']).read_text().strip();uvicorn.run(create_app(generator,Path(args.root)/'attempts',token),host='0.0.0.0',port=args.port,access_log=False,log_level='warning')
+ generator=NativeWanGenerator(profile,root=Path(args.root)/'inputs');token=Path(os.environ['TULSHE_CONDITIONED_TOKEN_FILE']).read_text().strip();uvicorn.run(startup_app(generator,Path(args.root)/'attempts',token),host='0.0.0.0',port=args.port,access_log=False,log_level='warning')
