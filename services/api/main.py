@@ -278,7 +278,7 @@ def project_delete(ident:str,request:Request):
 def create_quote(body:QuoteCreate,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request,write=True)
-        return jobs.quote(conn,workspace,user,body.model_dump())
+        return jobs.quote(conn,workspace,user,body.model_dump(exclude_none=True))
 
 @app.post("/v1/jobs",status_code=202)
 def create_job(body:JobCreate,request:Request):
