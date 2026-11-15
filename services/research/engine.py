@@ -73,9 +73,9 @@ def _integer_limit(limits: dict, names: tuple[str, ...], ceiling: int) -> int:
     return value
 
 
-def verify_report(report: dict, *, allowed_hosts: set[str] | None = None) -> None:
+def verify_report(report: dict, *, allowed_hosts: set[str] | None = None, source_relation_policy: str | None = None) -> None:
     from .relations import verify as verify_relations
-    if not verify_relations(report):raise ResearchError('EVIDENCE_RELATION_INTEGRITY','Source comparisons differ from the captured evidence or displayed flags')
+    if not verify_relations(report,expected_policy=source_relation_policy):raise ResearchError('EVIDENCE_RELATION_INTEGRITY','Source comparisons differ from the captured evidence or displayed flags')
     sources = {source["id"]:source for source in report["sources"]}
     if len(sources) != len(report["sources"]): raise ResearchError("DUPLICATE_SOURCE", "Source IDs must be unique")
     for source in sources.values():

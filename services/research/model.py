@@ -259,5 +259,5 @@ def run_model_research(prompt,mode='research_brief',limits=None,*,job_id,workspa
    'independent_corroboration':False,'entailment_model':False,'source_scope':'English Wikipedia summaries only','human_audited':False,'qualified':False,'paid_upstream_calls':False},
   'component_pins':component_pins(),'model_stages':stages,'retrieval_usage':retrieval_usage,'evidence_relations':relations,
   'audit':{'verified_claims':len(claims),'rejected_model_findings':rejected,'retained_sources':len(sources),'claim_support_method':'exact-source-substring-and-sha256','source_relation_method':RELATION_VERSION,'relation_assessment':'bounded-patterns-only','independent_corroboration':False,'material_coverage':'not_human_audited','wall_seconds':time.monotonic()-started,'paid_upstream_calls':0}}
- verify_report(report,allowed_hosts={HOST})
+ verify_report(report,allowed_hosts={HOST},source_relation_policy=RELATION_VERSION)
  return report

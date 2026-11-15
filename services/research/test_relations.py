@@ -23,6 +23,13 @@ class SourceRelationsTests(unittest.TestCase):
   for field,value in [('source_digest','a'*64),('quote','Fabricated uncaptured founding statement.'),('value','1903')]:
    bad=copy.deepcopy(report);bad['evidence_relations'][0]['evidence'][0][field]=value
    with self.assertRaises(ResearchError):verify_report(bad,allowed_hosts={'en.wikipedia.org'})
+  legacy=copy.deepcopy(report);legacy.pop('evidence_relations')
+  verify_report(legacy,allowed_hosts={'en.wikipedia.org'})
+  from .model import component_pins
+  legacy['component_pins']=component_pins()
+  with self.assertRaises(ResearchError):verify_report(legacy,allowed_hosts={'en.wikipedia.org'})
+  legacy.pop('component_pins')
+  with self.assertRaises(ResearchError):verify_report(legacy,allowed_hosts={'en.wikipedia.org'},source_relation_policy='explicit-source-facts-v1')
  def test_numeric_normalization_dates_units_and_entities_do_not_manufacture_independence(self):
   one=source(1,'Sample City has a population of 1,000 people as of 2020. First source.')
   two=source(2,'Sample City has a population of 1000 residents as of 2020. Another source.')

@@ -24,9 +24,9 @@ web:
 contracts:
 	$(PY) tools/contracts.py --check --validate
 contracts-roundtrip: contracts
-	$(PY) contracts/checks/run.py
+	$(PY) contracts/checks/run.py --output .data/contract-checks/languages.json
 migrations-compat:
-	$(PY) contracts/checks/migrations.py --output contracts/checks/evidence/migrations.json
+	$(PY) contracts/checks/migrations.py --output .data/contract-checks/migrations.json
 test:
 	$(PY) -m pytest -q
 check: contracts test
