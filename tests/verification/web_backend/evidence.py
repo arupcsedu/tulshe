@@ -23,9 +23,14 @@ REPORTS={
  'dedicated-cache-initial':'cache-web','dedicated-cache-fixed':'cache-web-fixed',
  'native-audio-selector-initial':'native-audio-chromium','native-audio':'native-audio-chromium-fixed',
  'native-wan-initial':'native-wan-chromium','native-wan':'native-wan-chromium-fixed',
+ 'native-wan-gpu-t5':'native-wan-gpu-t5-chromium',
  'boundaries-initial':'boundaries-chromium','boundaries-setup-initial':'boundaries-chromium-fixed',
  'boundaries-chromium':'batch-chromium-fixed','boundaries-firefox':'boundaries-firefox','boundaries-webkit':'boundaries-webkit',
+ 'native-isolation-gpu0':'native-isolation-gpu0','native-isolation-gpu2':'native-isolation-gpu2','native-isolation-gpu4':'native-isolation-gpu4','conditioned-isolation':'conditioned-isolation-chromium',
  'parity-chromium':'parity-chromium','parity-firefox':'parity-firefox','parity-webkit':'parity-webkit',
+ 'budget-chromium':'progress-budget-chromium-fixed','budget-firefox':'progress-budget-firefox','budget-webkit':'progress-budget-webkit',
+ 'active-progress-chromium':'progress-active-chromium','active-progress-firefox':'progress-active-firefox','active-progress-webkit':'progress-active-webkit',
+ 'native-wan-full-budget':'native-wan-temporal-3000-chromium','native-audio-refreshed-budget':'native-audio-budget-chromium',
 }
 
 def specs(suite):
@@ -70,7 +75,7 @@ def main():
     'browser_report':'journeys.json#reports.image-runtime-initial'},
    'image_runtime_fresh_success':{'job_id':'job_06291cbf10f34b3e9ad5776ee8c3c6a9','browser_report':'journeys.json#reports.image-runtime-fixed'},
    'qualification':'Point integration through actual web Create and local native engines. No semantic/fidelity/human quality, sustained load, fleet or production qualification.'},indent=2)+'\n')
- for source,target in [('web-cache-result.json','cache-real.json'),('web-music-training.json','music-training-real.json'),('web-native-audio-result.json','native-audio-real.json'),('web-native-wan-result.json','native-wan-real.json')]:
+ for source,target in [('web-cache-result.json','cache-real.json'),('web-music-training.json','music-training-real.json'),('web-native-audio-result.json','native-audio-real.json'),('web-native-wan-result.json','native-wan-real.json'),('web-native-wan-job.json','wan-current-admission.json'),('web-native-wan-progress.json','wan-active-progress.json')]:
   path=ROOT/'.data/run'/source
   if path.exists():(OUT/target).write_text(json.dumps(json.loads(path.read_text()),indent=2)+'\n')
  print(json.dumps({'reports':len(reports),'output':str(OUT.relative_to(ROOT))}))
