@@ -1,0 +1,220 @@
+{
+  "profile": "isolated-cpu-staging",
+  "models": {
+    "embedding": {
+      "model_id": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "license": "Apache-2.0",
+      "checkpoint_digest": "2281c35f66a8cd77076b3fdf14243feaf071f1cfa5811f6a93e67220aef69362"
+    },
+    "reranker": {
+      "model_id": "Qwen/Qwen3-Reranker-0.6B",
+      "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+      "license": "Apache-2.0",
+      "checkpoint_digest": "79190ad90811d715f5e5dd3f9fdd86f708441d86193de8d630afd83a0e12d03b"
+    },
+    "asr": {
+      "model_id": "openai/whisper-tiny.en",
+      "revision": "87c7102498dcde7456f24cfd30239ca606ed9063",
+      "license": "Apache-2.0",
+      "checkpoint_digest": "facf8ba9459e749b8efe373b10bc7560cfaaf45f94dbacf4b8ff5d65d3ad3c28"
+    }
+  },
+  "tokenizer_digests": {
+    "embedding": "51d8e1a35e88d4fa55c98161920ba75fba0dc331bff904a00fcdeb69764e8f72",
+    "reranker": "8765ead82c2f66f0234cd784a67d12eb762cee8b65215de0b3b32d7ac04e735e",
+    "asr": "864ac2e216b826d017e24913d9fe3a5f6cb981c9ce95ed27a00020676557df1e"
+  },
+  "retrieval_release_id": "qwen3-retrieval-06b-cpu-t550-v1",
+  "asr_release_id": "whisper-tiny-en-cpu-t550-v1",
+  "runtime_image": "vllm/vllm-openai@sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+  "runtime": {
+    "ready": true,
+    "release_id": "qwen3-retrieval-06b-cpu-t550-v1",
+    "adapter_digest": "ff1f75a5607153829df2fbef4357cf633dd7aedd5fe965b4e8a5722b2c78940e",
+    "runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+    "embedding_model_id": "Qwen/Qwen3-Embedding-0.6B",
+    "embedding_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "embedding_digest": "2281c35f66a8cd77076b3fdf14243feaf071f1cfa5811f6a93e67220aef69362",
+    "embedding_tokenizer_digest": "51d8e1a35e88d4fa55c98161920ba75fba0dc331bff904a00fcdeb69764e8f72",
+    "reranker_model_id": "Qwen/Qwen3-Reranker-0.6B",
+    "reranker_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+    "reranker_digest": "79190ad90811d715f5e5dd3f9fdd86f708441d86193de8d630afd83a0e12d03b",
+    "reranker_tokenizer_digest": "8765ead82c2f66f0234cd784a67d12eb762cee8b65215de0b3b32d7ac04e735e",
+    "dimensions": 1024,
+    "max_tokens_per_input": 2048,
+    "max_batch": 20,
+    "load_seconds": 3.1655032127164304,
+    "runtime_versions": {
+      "torch": "2.10.0+cu130",
+      "transformers": "5.5.0",
+      "safetensors": "0.7.0"
+    },
+    "device": "cpu",
+    "qualified": false,
+    "cache": "request-local-only",
+    "asr": {
+      "ready": true,
+      "release_id": "whisper-tiny-en-cpu-t550-v1",
+      "adapter_digest": "ff1f75a5607153829df2fbef4357cf633dd7aedd5fe965b4e8a5722b2c78940e",
+      "model_id": "openai/whisper-tiny.en",
+      "upstream_revision": "87c7102498dcde7456f24cfd30239ca606ed9063",
+      "checkpoint_digest": "facf8ba9459e749b8efe373b10bc7560cfaaf45f94dbacf4b8ff5d65d3ad3c28",
+      "tokenizer_digest": "864ac2e216b826d017e24913d9fe3a5f6cb981c9ce95ed27a00020676557df1e",
+      "runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+      "sample_rate": 16000,
+      "language": "en",
+      "max_duration_seconds": 30,
+      "device": "cpu",
+      "qualified": false
+    }
+  },
+  "retrieval_records": [
+    {
+      "fixture_id": "public-fact-0",
+      "expected_relevant_index": 0,
+      "embedding_cosines": [
+        0.7619720611551652,
+        0.07734152826094275
+      ],
+      "reranker_scores": [
+        0.9949894547462463,
+        1.9831566532957368e-05
+      ],
+      "passed": true,
+      "usage": {
+        "query": {
+          "input_tokens": 27,
+          "inputs": 1
+        },
+        "documents": {
+          "input_tokens": 23,
+          "inputs": 2
+        },
+        "reranker": {
+          "input_tokens": 177,
+          "pairs": 2
+        }
+      },
+      "wall_seconds": 1.602027001325041
+    },
+    {
+      "fixture_id": "public-fact-1",
+      "expected_relevant_index": 0,
+      "embedding_cosines": [
+        0.5804914109910555,
+        0.053132530764031814
+      ],
+      "reranker_scores": [
+        0.4775184392929077,
+        4.039312989334576e-05
+      ],
+      "passed": true,
+      "usage": {
+        "query": {
+          "input_tokens": 27,
+          "inputs": 1
+        },
+        "documents": {
+          "input_tokens": 20,
+          "inputs": 2
+        },
+        "reranker": {
+          "input_tokens": 174,
+          "pairs": 2
+        }
+      },
+      "wall_seconds": 1.4922908297739923
+    }
+  ],
+  "retrieval_passed": 2,
+  "asr_records": [
+    {
+      "fixture_id": "synthetic-tts-0",
+      "input_sha256": "854199e65192853fbd095f7d96aa138d6ac32ee6334bb7d7b7901ae110bf3584",
+      "reference": "Welcome to Tulshe. This original speech is generated locally.",
+      "transcript": " Welcome to Toge, this original speech is generated locally.",
+      "normalized_word_error_rate": 0.1111111111111111,
+      "usage": {
+        "input_samples": 116480,
+        "input_duration_ms": 7280,
+        "output_tokens": 12
+      },
+      "completion_seconds": 0.4519578069448471,
+      "provenance": {
+        "ready": true,
+        "release_id": "whisper-tiny-en-cpu-t550-v1",
+        "adapter_digest": "ff1f75a5607153829df2fbef4357cf633dd7aedd5fe965b4e8a5722b2c78940e",
+        "model_id": "openai/whisper-tiny.en",
+        "upstream_revision": "87c7102498dcde7456f24cfd30239ca606ed9063",
+        "checkpoint_digest": "facf8ba9459e749b8efe373b10bc7560cfaaf45f94dbacf4b8ff5d65d3ad3c28",
+        "tokenizer_digest": "864ac2e216b826d017e24913d9fe3a5f6cb981c9ce95ed27a00020676557df1e",
+        "runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "sample_rate": 16000,
+        "language": "en",
+        "max_duration_seconds": 30,
+        "device": "cpu",
+        "qualified": false
+      }
+    },
+    {
+      "fixture_id": "synthetic-tts-1",
+      "input_sha256": "a524bf9ad53468bb92818e8c21c1bb7478a9cfcfde684a36fc0d7706927026b6",
+      "reference": "The library opens at nine. Please return your books on Friday.",
+      "transcript": " The library opens at 9. Please return your books on Friday.",
+      "normalized_word_error_rate": 0.09090909090909091,
+      "usage": {
+        "input_samples": 65280,
+        "input_duration_ms": 4080,
+        "output_tokens": 13
+      },
+      "completion_seconds": 0.46486595971509814,
+      "provenance": {
+        "ready": true,
+        "release_id": "whisper-tiny-en-cpu-t550-v1",
+        "adapter_digest": "ff1f75a5607153829df2fbef4357cf633dd7aedd5fe965b4e8a5722b2c78940e",
+        "model_id": "openai/whisper-tiny.en",
+        "upstream_revision": "87c7102498dcde7456f24cfd30239ca606ed9063",
+        "checkpoint_digest": "facf8ba9459e749b8efe373b10bc7560cfaaf45f94dbacf4b8ff5d65d3ad3c28",
+        "tokenizer_digest": "864ac2e216b826d017e24913d9fe3a5f6cb981c9ce95ed27a00020676557df1e",
+        "runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "sample_rate": 16000,
+        "language": "en",
+        "max_duration_seconds": 30,
+        "device": "cpu",
+        "qualified": false
+      }
+    },
+    {
+      "fixture_id": "synthetic-original-song",
+      "input_sha256": "f96d0d306f6c42046816c5d0586c3e9e3366e1e33b501771ba7b447985e0d190",
+      "reference": "The morning light is on the hill The little stream is running still A brand new day, a brand new song We carry hope and walk along",
+      "transcript": " The morning light is on the hill, the little stream. The brand new day, your brand new song, we carry hope in walking home.",
+      "normalized_word_error_rate": 0.2962962962962963,
+      "usage": {
+        "input_samples": 320000,
+        "input_duration_ms": 20000,
+        "output_tokens": 29
+      },
+      "completion_seconds": 0.735941847320646,
+      "provenance": {
+        "ready": true,
+        "release_id": "whisper-tiny-en-cpu-t550-v1",
+        "adapter_digest": "ff1f75a5607153829df2fbef4357cf633dd7aedd5fe965b4e8a5722b2c78940e",
+        "model_id": "openai/whisper-tiny.en",
+        "upstream_revision": "87c7102498dcde7456f24cfd30239ca606ed9063",
+        "checkpoint_digest": "facf8ba9459e749b8efe373b10bc7560cfaaf45f94dbacf4b8ff5d65d3ad3c28",
+        "tokenizer_digest": "864ac2e216b826d017e24913d9fe3a5f6cb981c9ce95ed27a00020676557df1e",
+        "runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "sample_rate": 16000,
+        "language": "en",
+        "max_duration_seconds": 30,
+        "device": "cpu",
+        "qualified": false
+      }
+    }
+  ],
+  "paid_upstream_calls": 0,
+  "qualified": false,
+  "limits": "Two hand-authored relevance pairs and synthetic native TTS/music samples. Automatic transcript comparison only; no human, native-speaker, general-domain or production qualification."
+}

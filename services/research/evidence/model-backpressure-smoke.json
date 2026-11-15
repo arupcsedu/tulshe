@@ -1,0 +1,725 @@
+{
+  "run_id": "owned-final-20261115c",
+  "profile": "research-staging",
+  "admitted": 3,
+  "successful_verified_reports": 3,
+  "full_reports": 0,
+  "partial_reports": 3,
+  "paid_upstream_calls": 0,
+  "human_audited": false,
+  "qualified": false,
+  "limitations": "Small public narrow Wikipedia question set, automated exact-quote checks only; no general-web, full-coverage, human support/coverage or load qualification. The first fixture records a single busy CPU service rejection during overlapping qualification; a verified evidence fallback was delivered without retry. Other fixtures used genuine dense retrieval/reranking.",
+  "records": [
+    {
+      "fixture_id": "public-question-0",
+      "question": "How do solar panels generate electricity?",
+      "wall_seconds": 5.8194037061184645,
+      "tool_attempts": {
+        "search": 1,
+        "page": 2,
+        "evidence_unit": 95,
+        "embedding_input": 1
+      },
+      "report": {
+        "title": "How do solar panels generate electricity?",
+        "summary": "A solar panel is a device that converts sunlight into electricity by using multiple solar modules that consist of photovoltaic (PV) cells. PV cells are made of materials that produce excited electrons when exposed to light. These electrons flow through a circuit and produce direct current electricity, which can be used to power various devices or be stored in batteries.",
+        "claims": [
+          {
+            "id": "claim_1",
+            "text": "A solar panel is a device that converts sunlight into electricity by using multiple solar modules that consist of photovoltaic (PV) cells. PV cells are made of materials that produce excited electrons when exposed to light. These electrons flow through a circuit and produce direct current electricity, which can be used to power various devices or be stored in batteries.",
+            "source_ids": [
+              "wiki_en_3507365"
+            ],
+            "supported": true,
+            "conflict": false
+          }
+        ],
+        "sources": [
+          {
+            "id": "wiki_en_4526198",
+            "title": "Solar panels on spacecraft",
+            "url": "https://en.wikipedia.org/wiki/Solar_panels_on_spacecraft",
+            "canonical_url": "https://en.wikipedia.org/wiki/Solar_panels_on_spacecraft",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T06:14:13.250946Z",
+            "modified_at": "2026-10-26T23:06:27Z",
+            "revision": "1382152080",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1382152080",
+            "passage": "Photovoltaic solar panels are the power source for almost all spacecraft ever launched. Modern spacecraft typically use multi-junction solar cell and gallium arsenide-based panels. The first solar-powered spacecraft was Vanguard 1, the second artificial satellite.",
+            "digest": "f46a3cd80a2144f0d7fd7ff8a4e7081f770b197ba45539dd82b2d9028e3005b2",
+            "conflict": false,
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Wikipedia contributors"
+          },
+          {
+            "id": "wiki_en_3507365",
+            "title": "Solar panel",
+            "url": "https://en.wikipedia.org/wiki/Solar_panel",
+            "canonical_url": "https://en.wikipedia.org/wiki/Solar_panel",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T06:14:13.369740Z",
+            "modified_at": "2026-10-27T14:58:09Z",
+            "revision": "1382245832",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1382245832",
+            "passage": "A solar panel is a device that converts sunlight into electricity by using multiple solar modules that consist of photovoltaic (PV) cells. PV cells are made of materials that produce excited electrons when exposed to light. These electrons flow through a circuit and produce direct current electricity, which can be used to power various devices or be stored in batteries.",
+            "digest": "188fdb915988f1ba77413a326e8e57f895f77321a7abf050738dc1561b539ea7",
+            "conflict": false,
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Wikipedia contributors"
+          }
+        ],
+        "coverage": "partial",
+        "completion_reason": "retrieval_budget_exhausted",
+        "unresolved_questions": [
+          "This report captures English Wikipedia summaries only. It does not cover the entire web, independently corroborate claims, or establish that a question is fully answered. Wikipedia contributors retain attribution under CC BY-SA; inspect linked revisions before reuse.",
+          "Local model ranking was incomplete: RETRIEVAL_FAILED"
+        ],
+        "budget": {
+          "searches_used": 1,
+          "searches_limit": 1,
+          "pages_used": 2,
+          "pages_limit": 2,
+          "tokens_used": 95,
+          "tokens_limit": 12000
+        },
+        "plan": {
+          "question": "How do solar panels generate electricity?",
+          "mode": "research_brief",
+          "branches": [
+            "bounded local query planning",
+            "Wikipedia evidence capture",
+            "hybrid retrieval and local reranking",
+            "local exact-quote selection",
+            "independent source verification"
+          ],
+          "read_only": true,
+          "corpus_version": "wikipedia-summary-v1",
+          "synthesis": "model-selected-verified-quotes",
+          "source_scope": "English Wikipedia summaries only",
+          "query_disclosure": "The bounded question and up to four derived search queries (each at most 512 characters) are sent to English Wikipedia. No workspace files are sent. Planning, ranking and quote selection run locally. Results contain verified captured Wikipedia quotations; unsupported model wording is omitted. This does not establish independent corroboration or full-web coverage.",
+          "partial_terms": "Verified captured evidence may be delivered and charged up to the quoted maximum when model stages are incomplete. No automatic model re-inference occurs. No usable verified findings means zero charge.",
+          "search_queries": [
+            "How do solar panels generate electricity?",
+            "Photovoltaic effect"
+          ],
+          "ranking": "bounded-lexical-evidence-fallback"
+        },
+        "qualification": {
+          "profile": "research-staging",
+          "synthetic_corpus": false,
+          "live_search": true,
+          "llm_synthesis": true,
+          "synthesis_kind": "model-selected-exact-quotes",
+          "independent_corroboration": false,
+          "entailment_model": false,
+          "source_scope": "English Wikipedia summaries only",
+          "human_audited": false,
+          "qualified": false,
+          "paid_upstream_calls": false
+        },
+        "component_pins": {
+          "pipeline_release_id": "wikipedia-qwen38-verified-quotes-v1",
+          "pipeline_digest": "d47272c5894495a7f13c13a6038a5be1de912046a65847cbd1999120472b0c50",
+          "language_model": {
+            "model_id": "Qwen/Qwen3.8-27B",
+            "release_id": "qwen38-27b-37561816-sglang-0519",
+            "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+            "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+            "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+            "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+            "runtime_image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+          },
+          "retrieval_release_id": "qwen3-retrieval-06b-cpu-t550-v1",
+          "retrieval_runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+          "retrieval_adapter_digest": "5b953af8c24bf45f31673a4ca5875ceeaf147c33164c705e78b8f726c26ef353",
+          "embedding": {
+            "model_id": "Qwen/Qwen3-Embedding-0.6B",
+            "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+            "license": "Apache-2.0",
+            "checkpoint_digest": "2281c35f66a8cd77076b3fdf14243feaf071f1cfa5811f6a93e67220aef69362",
+            "tokenizer_digest": "51d8e1a35e88d4fa55c98161920ba75fba0dc331bff904a00fcdeb69764e8f72",
+            "dimensions": 1024
+          },
+          "reranker": {
+            "model_id": "Qwen/Qwen3-Reranker-0.6B",
+            "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+            "license": "Apache-2.0",
+            "checkpoint_digest": "79190ad90811d715f5e5dd3f9fdd86f708441d86193de8d630afd83a0e12d03b",
+            "tokenizer_digest": "8765ead82c2f66f0234cd784a67d12eb762cee8b65215de0b3b32d7ac04e735e"
+          },
+          "verifier": "exact-source-substring-sha256-v1",
+          "index_policy": "workspace-request-local-v1"
+        },
+        "model_stages": [
+          {
+            "stage": "plan",
+            "state": "completed",
+            "usage": {
+              "input_tokens": 82,
+              "output_tokens": 28,
+              "total_tokens": 110,
+              "authoritative": true
+            },
+            "time_to_first_token_seconds": 0.11046542972326279,
+            "completion_seconds": 1.079335446935147
+          },
+          {
+            "stage": "synthesis",
+            "state": "completed",
+            "usage": {
+              "input_tokens": 303,
+              "output_tokens": 112,
+              "total_tokens": 415,
+              "authoritative": true
+            },
+            "time_to_first_token_seconds": 0.11449516797438264,
+            "completion_seconds": 3.957476151175797
+          }
+        ],
+        "retrieval_usage": [],
+        "audit": {
+          "verified_claims": 1,
+          "rejected_model_findings": 0,
+          "retained_sources": 2,
+          "claim_support_method": "exact-source-substring-and-sha256",
+          "material_coverage": "not_human_audited",
+          "wall_seconds": 5.819338473025709,
+          "paid_upstream_calls": 0
+        }
+      },
+      "checkpoint_states": {
+        "plan": "completed",
+        "synthesis": "completed"
+      }
+    },
+    {
+      "fixture_id": "public-question-1",
+      "question": "What is the capital city of France and where is it located?",
+      "wall_seconds": 13.69691351102665,
+      "tool_attempts": {
+        "search": 1,
+        "page": 2,
+        "evidence_unit": 267,
+        "embedding_input": 3,
+        "rerank_pair": 2
+      },
+      "report": {
+        "title": "What is the capital city of France and where is it located?",
+        "summary": "Paris is the capital and largest city of France, with an estimated city population of 2.04 million in an area of 105.4\u00a0km2 (40.7\u00a0sq\u00a0mi), as of January\u00a02026, and a metropolitan population of 13.3 million (2023). Located on the Seine in the centre of the \u00cele-de-France region, it is the largest metropolitan area and fourth-most populous city in the European Union (EU). Paris is nicknamed the \"City of Light\" mainly due to its leading role in the Age of Enlightenment.\n\nLondon is the capital and largest city of England and the United Kingdom, with a population of 9.14 million people in 2025. Its wider metropolitan area is the largest in Western Europe, with a population of 15.4\u00a0million. London stands on the River Thames in southeast England, at the head of a 50-mile (80\u00a0km) tidal estuary down to the North Sea, and has been a major settlement for nearly 2,000\u00a0years. Its ancient core and financial centre, the City of London, was founded by the Romans as Londinium and has retained its medieval boundaries. The City of Westminster, to the west of the City of London, has been the site of the national government and parliament for centuries. London grew rapidly in the 19th century, becoming the world's largest city at the time. Since the 19th century the name \"L",
+        "claims": [
+          {
+            "id": "claim_1",
+            "text": "Paris is the capital and largest city of France, with an estimated city population of 2.04 million in an area of 105.4\u00a0km2 (40.7\u00a0sq\u00a0mi), as of January\u00a02026, and a metropolitan population of 13.3 million (2023). Located on the Seine in the centre of the \u00cele-de-France region, it is the largest metropolitan area and fourth-most populous city in the European Union (EU). Paris is nicknamed the \"City of Light\" mainly due to its leading role in the Age of Enlightenment.",
+            "source_ids": [
+              "wiki_en_22989"
+            ],
+            "supported": true,
+            "conflict": false
+          },
+          {
+            "id": "claim_2",
+            "text": "London is the capital and largest city of England and the United Kingdom, with a population of 9.14 million people in 2025. Its wider metropolitan area is the largest in Western Europe, with a population of 15.4\u00a0million. London stands on the River Thames in southeast England, at the head of a 50-mile (80\u00a0km) tidal estuary down to the North Sea, and has been a major settlement for nearly 2,000\u00a0years. Its ancient core and financial centre, the City of London, was founded by the Romans as Londinium and has retained its medieval boundaries. The City of Westminster, to the west of the City of London, has been the site of the national government and parliament for centuries. London grew rapidly in the 19th century, becoming the world's largest city at the time. Since the 19th century the name \"L",
+            "source_ids": [
+              "wiki_en_17867"
+            ],
+            "supported": true,
+            "conflict": false
+          }
+        ],
+        "sources": [
+          {
+            "id": "wiki_en_17867",
+            "title": "London",
+            "url": "https://en.wikipedia.org/wiki/London",
+            "canonical_url": "https://en.wikipedia.org/wiki/London",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T06:14:19.095633Z",
+            "modified_at": "2026-11-15T02:16:24Z",
+            "revision": "1385755561",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1385755561",
+            "passage": "London is the capital and largest city of England and the United Kingdom, with a population of 9.14 million people in 2025. Its wider metropolitan area is the largest in Western Europe, with a population of 15.4\u00a0million. London stands on the River Thames in southeast England, at the head of a 50-mile (80\u00a0km) tidal estuary down to the North Sea, and has been a major settlement for nearly 2,000\u00a0years. Its ancient core and financial centre, the City of London, was founded by the Romans as Londinium and has retained its medieval boundaries. The City of Westminster, to the west of the City of London, has been the site of the national government and parliament for centuries. London grew rapidly in the 19th century, becoming the world's largest city at the time. Since the 19th century the name \"London\" has referred to the metropolis around the City of London, historically split among the counties of Middlesex, Essex, Surrey, Kent and Hertfordshire. Since 1965 it has largely comprised the administrative area of Greater London, governed by 33 local authorities and the Greater London Authority.",
+            "digest": "4b6f787a54540233e1437246e552ba18a8b7d37427fa69fdb980581dc4c33bd8",
+            "conflict": false,
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Wikipedia contributors"
+          },
+          {
+            "id": "wiki_en_22989",
+            "title": "Paris",
+            "url": "https://en.wikipedia.org/wiki/Paris",
+            "canonical_url": "https://en.wikipedia.org/wiki/Paris",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T06:14:19.201519Z",
+            "modified_at": "2026-11-12T23:00:18Z",
+            "revision": "1385351351",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1385351351",
+            "passage": "Paris is the capital and largest city of France, with an estimated city population of 2.04 million in an area of 105.4\u00a0km2 (40.7\u00a0sq\u00a0mi), as of January\u00a02026, and a metropolitan population of 13.3 million (2023). Located on the Seine in the centre of the \u00cele-de-France region, it is the largest metropolitan area and fourth-most populous city in the European Union (EU). Paris is nicknamed the \"City of Light\" mainly due to its leading role in the Age of Enlightenment.",
+            "digest": "232266c56ae4bb4ad59800c57f8abea1efeeada3d1437148d84376efc5bd7dca",
+            "conflict": false,
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Wikipedia contributors"
+          }
+        ],
+        "coverage": "partial",
+        "completion_reason": "retrieval_budget_exhausted",
+        "unresolved_questions": [
+          "This report captures English Wikipedia summaries only. It does not cover the entire web, independently corroborate claims, or establish that a question is fully answered. Wikipedia contributors retain attribution under CC BY-SA; inspect linked revisions before reuse.",
+          "1 proposed model findings were omitted because exact source verification failed.",
+          "Showing captured evidence excerpts because no model-selected finding passed every check."
+        ],
+        "budget": {
+          "searches_used": 1,
+          "searches_limit": 1,
+          "pages_used": 2,
+          "pages_limit": 2,
+          "tokens_used": 267,
+          "tokens_limit": 12000
+        },
+        "plan": {
+          "question": "What is the capital city of France and where is it located?",
+          "mode": "research_brief",
+          "branches": [
+            "bounded local query planning",
+            "Wikipedia evidence capture",
+            "hybrid retrieval and local reranking",
+            "local exact-quote selection",
+            "independent source verification"
+          ],
+          "read_only": true,
+          "corpus_version": "wikipedia-summary-v1",
+          "synthesis": "model-selected-verified-quotes",
+          "source_scope": "English Wikipedia summaries only",
+          "query_disclosure": "The bounded question and up to four derived search queries (each at most 512 characters) are sent to English Wikipedia. No workspace files are sent. Planning, ranking and quote selection run locally. Results contain verified captured Wikipedia quotations; unsupported model wording is omitted. This does not establish independent corroboration or full-web coverage.",
+          "partial_terms": "Verified captured evidence may be delivered and charged up to the quoted maximum when model stages are incomplete. No automatic model re-inference occurs. No usable verified findings means zero charge.",
+          "search_queries": [
+            "What is the capital city of France and where is it located?",
+            "Capital of France"
+          ],
+          "index_generation": "index-90f8cc0819acfa1055d805167194d8f7",
+          "index_version": {
+            "embedding_model_id": "Qwen/Qwen3-Embedding-0.6B",
+            "embedding_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+            "embedding_digest": "2281c35f66a8cd77076b3fdf14243feaf071f1cfa5811f6a93e67220aef69362",
+            "tokenizer_digest": "51d8e1a35e88d4fa55c98161920ba75fba0dc331bff904a00fcdeb69764e8f72",
+            "dimensions": 1024,
+            "query_template": "qwen3-instruct-query-last-token-l2-v1",
+            "text_transform": "exact-utf8-no-truncate-v1"
+          },
+          "ranking": "qwen3-embedding-bm25-qwen3-reranker"
+        },
+        "qualification": {
+          "profile": "research-staging",
+          "synthetic_corpus": false,
+          "live_search": true,
+          "llm_synthesis": false,
+          "synthesis_kind": "captured-evidence-fallback",
+          "independent_corroboration": false,
+          "entailment_model": false,
+          "source_scope": "English Wikipedia summaries only",
+          "human_audited": false,
+          "qualified": false,
+          "paid_upstream_calls": false
+        },
+        "component_pins": {
+          "pipeline_release_id": "wikipedia-qwen38-verified-quotes-v1",
+          "pipeline_digest": "d47272c5894495a7f13c13a6038a5be1de912046a65847cbd1999120472b0c50",
+          "language_model": {
+            "model_id": "Qwen/Qwen3.8-27B",
+            "release_id": "qwen38-27b-37561816-sglang-0519",
+            "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+            "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+            "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+            "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+            "runtime_image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+          },
+          "retrieval_release_id": "qwen3-retrieval-06b-cpu-t550-v1",
+          "retrieval_runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+          "retrieval_adapter_digest": "5b953af8c24bf45f31673a4ca5875ceeaf147c33164c705e78b8f726c26ef353",
+          "embedding": {
+            "model_id": "Qwen/Qwen3-Embedding-0.6B",
+            "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+            "license": "Apache-2.0",
+            "checkpoint_digest": "2281c35f66a8cd77076b3fdf14243feaf071f1cfa5811f6a93e67220aef69362",
+            "tokenizer_digest": "51d8e1a35e88d4fa55c98161920ba75fba0dc331bff904a00fcdeb69764e8f72",
+            "dimensions": 1024
+          },
+          "reranker": {
+            "model_id": "Qwen/Qwen3-Reranker-0.6B",
+            "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+            "license": "Apache-2.0",
+            "checkpoint_digest": "79190ad90811d715f5e5dd3f9fdd86f708441d86193de8d630afd83a0e12d03b",
+            "tokenizer_digest": "8765ead82c2f66f0234cd784a67d12eb762cee8b65215de0b3b32d7ac04e735e"
+          },
+          "verifier": "exact-source-substring-sha256-v1",
+          "index_policy": "workspace-request-local-v1"
+        },
+        "model_stages": [
+          {
+            "stage": "plan",
+            "state": "completed",
+            "usage": {
+              "input_tokens": 88,
+              "output_tokens": 29,
+              "total_tokens": 117,
+              "authoritative": true
+            },
+            "time_to_first_token_seconds": 0.06359090190380812,
+            "completion_seconds": 1.0324698202311993
+          },
+          {
+            "stage": "synthesis",
+            "state": "completed",
+            "usage": {
+              "input_tokens": 569,
+              "output_tokens": 144,
+              "total_tokens": 713,
+              "authoritative": true
+            },
+            "time_to_first_token_seconds": 0.22655849810689688,
+            "completion_seconds": 5.178779607173055
+          }
+        ],
+        "retrieval_usage": [
+          {
+            "stage": "embedding_query",
+            "input_tokens": 33,
+            "inputs": 1
+          },
+          {
+            "stage": "embedding_documents",
+            "input_tokens": 384,
+            "inputs": 2
+          },
+          {
+            "stage": "reranker",
+            "input_tokens": 550,
+            "pairs": 2
+          }
+        ],
+        "audit": {
+          "verified_claims": 2,
+          "rejected_model_findings": 1,
+          "retained_sources": 2,
+          "claim_support_method": "exact-source-substring-and-sha256",
+          "material_coverage": "not_human_audited",
+          "wall_seconds": 13.696809725370258,
+          "paid_upstream_calls": 0
+        }
+      },
+      "checkpoint_states": {
+        "plan": "completed",
+        "synthesis": "completed"
+      }
+    },
+    {
+      "fixture_id": "public-question-2",
+      "question": "Explain photovoltaic solar power: electricity generation, storage, grid connection, environmental impacts and comparison with solar thermal energy.",
+      "wall_seconds": 32.065157919190824,
+      "tool_attempts": {
+        "search": 4,
+        "page": 10,
+        "evidence_unit": 445,
+        "embedding_input": 7,
+        "rerank_pair": 6
+      },
+      "report": {
+        "title": "Explain photovoltaic solar power: electricity generation, storage, grid connection, environmental impacts and comparison with solar thermal energy.",
+        "summary": "A solar panel is a device that converts sunlight into electricity by using multiple solar modules that consist of photovoltaic (PV) cells. PV cells are made of materials that produce excited electrons when exposed to light. These electrons flow through a circuit and produce direct current electricity, which can be used to power various devices or be stored in batteries.\n\nA photovoltaic power station, also known as a solar park, solar farm, or solar power plant, is a large-scale grid-connected photovoltaic power system designed for the supply of merchant power. They are different from most building-mounted and other decentralized solar power because they supply power at the utility level, rather than to a local user or users.\n\nSecond-generation technologies are market-ready and are being deployed at the present time; they include solar heating, photovoltaics, wind power, solar thermal power stations, and modern forms of bioenergy.\n\nSolar water heating (SWH) is heating water by sunlight, using a solar thermal collector. A variety of configurations are available at varying cost to provide solutions in different climates and latitudes. SWHs are widely used for residential and some industrial applications.\n\nDifferent methods of electricity generation can incur a variety of different costs, which can be divided into three general categories: 1) wholesale costs, or all costs paid by utilities associated with acquiring and distributing electricity to consumers, 2) retail costs paid by consumers, and 3) external costs, or externalities, imposed on society.",
+        "claims": [
+          {
+            "id": "claim_1",
+            "text": "A solar panel is a device that converts sunlight into electricity by using multiple solar modules that consist of photovoltaic (PV) cells. PV cells are made of materials that produce excited electrons when exposed to light. These electrons flow through a circuit and produce direct current electricity, which can be used to power various devices or be stored in batteries.",
+            "source_ids": [
+              "wiki_en_3507365"
+            ],
+            "supported": true,
+            "conflict": false
+          },
+          {
+            "id": "claim_2",
+            "text": "A photovoltaic power station, also known as a solar park, solar farm, or solar power plant, is a large-scale grid-connected photovoltaic power system designed for the supply of merchant power. They are different from most building-mounted and other decentralized solar power because they supply power at the utility level, rather than to a local user or users.",
+            "source_ids": [
+              "wiki_en_34779206"
+            ],
+            "supported": true,
+            "conflict": false
+          },
+          {
+            "id": "claim_3",
+            "text": "Second-generation technologies are market-ready and are being deployed at the present time; they include solar heating, photovoltaics, wind power, solar thermal power stations, and modern forms of bioenergy.",
+            "source_ids": [
+              "wiki_en_10418624"
+            ],
+            "supported": true,
+            "conflict": false
+          },
+          {
+            "id": "claim_4",
+            "text": "Solar water heating (SWH) is heating water by sunlight, using a solar thermal collector. A variety of configurations are available at varying cost to provide solutions in different climates and latitudes. SWHs are widely used for residential and some industrial applications.",
+            "source_ids": [
+              "wiki_en_533423"
+            ],
+            "supported": true,
+            "conflict": false
+          },
+          {
+            "id": "claim_5",
+            "text": "Different methods of electricity generation can incur a variety of different costs, which can be divided into three general categories: 1) wholesale costs, or all costs paid by utilities associated with acquiring and distributing electricity to consumers, 2) retail costs paid by consumers, and 3) external costs, or externalities, imposed on society.",
+            "source_ids": [
+              "wiki_en_24400357"
+            ],
+            "supported": true,
+            "conflict": false
+          }
+        ],
+        "sources": [
+          {
+            "id": "wiki_en_3507365",
+            "title": "Solar panel",
+            "url": "https://en.wikipedia.org/wiki/Solar_panel",
+            "canonical_url": "https://en.wikipedia.org/wiki/Solar_panel",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T06:14:33.842436Z",
+            "modified_at": "2026-10-27T14:58:09Z",
+            "revision": "1382245832",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1382245832",
+            "passage": "A solar panel is a device that converts sunlight into electricity by using multiple solar modules that consist of photovoltaic (PV) cells. PV cells are made of materials that produce excited electrons when exposed to light. These electrons flow through a circuit and produce direct current electricity, which can be used to power various devices or be stored in batteries.",
+            "digest": "188fdb915988f1ba77413a326e8e57f895f77321a7abf050738dc1561b539ea7",
+            "conflict": false,
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Wikipedia contributors"
+          },
+          {
+            "id": "wiki_en_533423",
+            "title": "Solar water heating",
+            "url": "https://en.wikipedia.org/wiki/Solar_water_heating",
+            "canonical_url": "https://en.wikipedia.org/wiki/Solar_water_heating",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T06:14:33.957160Z",
+            "modified_at": "2026-10-17T10:17:29Z",
+            "revision": "1380705597",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1380705597",
+            "passage": "Solar water heating (SWH) is heating water by sunlight, using a solar thermal collector. A variety of configurations are available at varying cost to provide solutions in different climates and latitudes. SWHs are widely used for residential and some industrial applications.",
+            "digest": "ee8f5c24d9d99f78f5f7de56d2bf1ca2e972054b4e9c38119d08f095dead7f70",
+            "conflict": false,
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Wikipedia contributors"
+          },
+          {
+            "id": "wiki_en_34779206",
+            "title": "Photovoltaic power station",
+            "url": "https://en.wikipedia.org/wiki/Photovoltaic_power_station",
+            "canonical_url": "https://en.wikipedia.org/wiki/Photovoltaic_power_station",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T06:14:34.071928Z",
+            "modified_at": "2026-10-25T09:19:43Z",
+            "revision": "1381872563",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1381872563",
+            "passage": "A photovoltaic power station, also known as a solar park, solar farm, or solar power plant, is a large-scale grid-connected photovoltaic power system designed for the supply of merchant power. They are different from most building-mounted and other decentralized solar power because they supply power at the utility level, rather than to a local user or users. Utility-scale solar is sometimes used to describe this type of project.",
+            "digest": "97e127f4c02cd750ee7f641572f6ffe21910cee2d9a9c1ebd1aa7d3231ed3403",
+            "conflict": false,
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Wikipedia contributors"
+          },
+          {
+            "id": "wiki_en_10418624",
+            "title": "Renewable energy commercialization",
+            "url": "https://en.wikipedia.org/wiki/Renewable_energy_commercialization",
+            "canonical_url": "https://en.wikipedia.org/wiki/Renewable_energy_commercialization",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T06:14:34.184222Z",
+            "modified_at": "2026-11-07T17:38:09Z",
+            "revision": "1384310207",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1384310207",
+            "passage": "Renewable energy commercialization involves the deployment of three generations of renewable energy technologies dating back more than 100 years. First-generation technologies, which are already mature and economically competitive, include biomass, hydroelectricity, geothermal power and heat. Second-generation technologies are market-ready and are being deployed at the present time; they include solar heating, photovoltaics, wind power, solar thermal power stations, and modern forms of bioenergy. Third-generation technologies require continued R&D efforts in order to make large contributions on a global scale and include advanced biomass gasification, hot-dry-rock geothermal power, and ocean energy. In 2019, nearly 75% of new installed electricity generation capacity used renewable energy and the International Energy Agency (IEA) has predicted that by 2025, renewable capacity will meet 35% of global power generation.",
+            "digest": "55bbbd37b3c407dc90bfb4c1a6d6a09685c90b17ed212c996f8607cc398fc055",
+            "conflict": false,
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Wikipedia contributors"
+          },
+          {
+            "id": "wiki_en_24400357",
+            "title": "Cost of electricity by source",
+            "url": "https://en.wikipedia.org/wiki/Cost_of_electricity_by_source",
+            "canonical_url": "https://en.wikipedia.org/wiki/Cost_of_electricity_by_source",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T06:14:34.289174Z",
+            "modified_at": "2026-10-31T17:42:32Z",
+            "revision": "1383040149",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1383040149",
+            "passage": "\n\nDifferent methods of electricity generation can incur a variety of different costs, which can be divided into three general categories: 1) wholesale costs, or all costs paid by utilities associated with acquiring and distributing electricity to consumers, 2) retail costs paid by consumers, and 3) external costs, or externalities, imposed on society.",
+            "digest": "1f5e9e2116d0f67015880101326eaf05650ff9b13c8b9dcf3e69fe213f719f82",
+            "conflict": false,
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Wikipedia contributors"
+          },
+          {
+            "id": "wiki_en_9540",
+            "title": "Electricity generation",
+            "url": "https://en.wikipedia.org/wiki/Electricity_generation",
+            "canonical_url": "https://en.wikipedia.org/wiki/Electricity_generation",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T06:14:35.676241Z",
+            "modified_at": "2026-11-07T18:53:28Z",
+            "revision": "1384323589",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1384323589",
+            "passage": "Electricity generation is the process of generating electric power from sources of primary energy. For utilities in the electric power industry, it is the stage prior to its delivery to end users or its storage, using for example, the pumped-storage method.",
+            "digest": "781188bc6aadc7690705dec36430630a3dc04dc973de6b9e67148ff7c1554f86",
+            "conflict": false,
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Wikipedia contributors"
+          }
+        ],
+        "coverage": "partial",
+        "completion_reason": "scope_limited_wikipedia",
+        "unresolved_questions": [
+          "This report captures English Wikipedia summaries only. It does not cover the entire web, independently corroborate claims, or establish that a question is fully answered. Wikipedia contributors retain attribution under CC BY-SA; inspect linked revisions before reuse."
+        ],
+        "budget": {
+          "searches_used": 4,
+          "searches_limit": 4,
+          "pages_used": 10,
+          "pages_limit": 20,
+          "tokens_used": 445,
+          "tokens_limit": 32000
+        },
+        "plan": {
+          "question": "Explain photovoltaic solar power: electricity generation, storage, grid connection, environmental impacts and comparison with solar thermal energy.",
+          "mode": "deep_research",
+          "branches": [
+            "bounded local query planning",
+            "Wikipedia evidence capture",
+            "hybrid retrieval and local reranking",
+            "local exact-quote selection",
+            "independent source verification"
+          ],
+          "read_only": true,
+          "corpus_version": "wikipedia-summary-v1",
+          "synthesis": "model-selected-verified-quotes",
+          "source_scope": "English Wikipedia summaries only",
+          "query_disclosure": "The bounded question and up to four derived search queries (each at most 512 characters) are sent to English Wikipedia. No workspace files are sent. Planning, ranking and quote selection run locally. Results contain verified captured Wikipedia quotations; unsupported model wording is omitted. This does not establish independent corroboration or full-web coverage.",
+          "partial_terms": "Verified captured evidence may be delivered and charged up to the quoted maximum when model stages are incomplete. No automatic model re-inference occurs. No usable verified findings means zero charge.",
+          "search_queries": [
+            "Explain photovoltaic solar power: electricity generation, storage, grid connection, environmental impacts and comparison with solar thermal energy.",
+            "Photovoltaic power generation principles and efficiency",
+            "Solar energy storage systems and grid integration",
+            "Environmental impact of photovoltaic solar power"
+          ],
+          "index_generation": "index-d5375425f422fc4928444e1076efa946",
+          "index_version": {
+            "embedding_model_id": "Qwen/Qwen3-Embedding-0.6B",
+            "embedding_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+            "embedding_digest": "2281c35f66a8cd77076b3fdf14243feaf071f1cfa5811f6a93e67220aef69362",
+            "tokenizer_digest": "51d8e1a35e88d4fa55c98161920ba75fba0dc331bff904a00fcdeb69764e8f72",
+            "dimensions": 1024,
+            "query_template": "qwen3-instruct-query-last-token-l2-v1",
+            "text_transform": "exact-utf8-no-truncate-v1"
+          },
+          "ranking": "qwen3-embedding-bm25-qwen3-reranker"
+        },
+        "qualification": {
+          "profile": "research-staging",
+          "synthetic_corpus": false,
+          "live_search": true,
+          "llm_synthesis": true,
+          "synthesis_kind": "model-selected-exact-quotes",
+          "independent_corroboration": false,
+          "entailment_model": false,
+          "source_scope": "English Wikipedia summaries only",
+          "human_audited": false,
+          "qualified": false,
+          "paid_upstream_calls": false
+        },
+        "component_pins": {
+          "pipeline_release_id": "wikipedia-qwen38-verified-quotes-v1",
+          "pipeline_digest": "d47272c5894495a7f13c13a6038a5be1de912046a65847cbd1999120472b0c50",
+          "language_model": {
+            "model_id": "Qwen/Qwen3.8-27B",
+            "release_id": "qwen38-27b-37561816-sglang-0519",
+            "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+            "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+            "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+            "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+            "runtime_image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+          },
+          "retrieval_release_id": "qwen3-retrieval-06b-cpu-t550-v1",
+          "retrieval_runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+          "retrieval_adapter_digest": "5b953af8c24bf45f31673a4ca5875ceeaf147c33164c705e78b8f726c26ef353",
+          "embedding": {
+            "model_id": "Qwen/Qwen3-Embedding-0.6B",
+            "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+            "license": "Apache-2.0",
+            "checkpoint_digest": "2281c35f66a8cd77076b3fdf14243feaf071f1cfa5811f6a93e67220aef69362",
+            "tokenizer_digest": "51d8e1a35e88d4fa55c98161920ba75fba0dc331bff904a00fcdeb69764e8f72",
+            "dimensions": 1024
+          },
+          "reranker": {
+            "model_id": "Qwen/Qwen3-Reranker-0.6B",
+            "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+            "license": "Apache-2.0",
+            "checkpoint_digest": "79190ad90811d715f5e5dd3f9fdd86f708441d86193de8d630afd83a0e12d03b",
+            "tokenizer_digest": "8765ead82c2f66f0234cd784a67d12eb762cee8b65215de0b3b32d7ac04e735e"
+          },
+          "verifier": "exact-source-substring-sha256-v1",
+          "index_policy": "workspace-request-local-v1"
+        },
+        "model_stages": [
+          {
+            "stage": "plan",
+            "state": "completed",
+            "usage": {
+              "input_tokens": 100,
+              "output_tokens": 61,
+              "total_tokens": 161,
+              "authoritative": true
+            },
+            "time_to_first_token_seconds": 0.06387035874649882,
+            "completion_seconds": 2.1406339909881353
+          },
+          {
+            "stage": "synthesis",
+            "state": "completed",
+            "usage": {
+              "input_tokens": 789,
+              "output_tokens": 462,
+              "total_tokens": 1251,
+              "authoritative": true
+            },
+            "time_to_first_token_seconds": 0.289286017883569,
+            "completion_seconds": 16.265597760211676
+          }
+        ],
+        "retrieval_usage": [
+          {
+            "stage": "embedding_query",
+            "input_tokens": 45,
+            "inputs": 1
+          },
+          {
+            "stage": "embedding_documents",
+            "input_tokens": 505,
+            "inputs": 6
+          },
+          {
+            "stage": "reranker",
+            "input_tokens": 1066,
+            "pairs": 6
+          }
+        ],
+        "audit": {
+          "verified_claims": 5,
+          "rejected_model_findings": 0,
+          "retained_sources": 6,
+          "claim_support_method": "exact-source-substring-and-sha256",
+          "material_coverage": "not_human_audited",
+          "wall_seconds": 32.06488231243566,
+          "paid_upstream_calls": 0
+        }
+      },
+      "checkpoint_states": {
+        "plan": "completed",
+        "synthesis": "completed"
+      }
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import json
 import socket
 import time
 from datetime import datetime, timezone
-from urllib.parse import quote
+from urllib.parse import quote,urlencode
 from typing import Callable
 import httpx
 from .engine import ResearchBudget, ResearchError, _integer_limit, canonical_url, verify_report
@@ -32,9 +32,18 @@ def _public_dns(host):
         raise ResearchError('URL_POLICY', 'Research DNS must resolve only to public addresses')
 
 
-def _json_get(client, path, params, *, deadline, cancelled, resolver):
+def _json_get(client, path, params, *, deadline, cancelled, resolver, pinned=False):
     if cancelled(): raise ResearchError('CANCELLED', 'Research was cancelled')
     if time.monotonic() >= deadline: raise ResearchError('DEADLINE', 'Research deadline expired')
+    if pinned:
+        from .fetch import pinned_get
+        code,headers,captured=pinned_get(ORIGIN+path+('?' + urlencode(params) if params else ''),deadline=deadline,cancelled=cancelled,maximum=MAX_RESPONSE_BYTES,accept='application/json')
+        if code!=200:raise ResearchError('SOURCE_UNAVAILABLE','The approved source did not return usable evidence')
+        if 'application/json' not in headers.get('content-type','').lower():raise ResearchError('MALFORMED_SOURCE','Expected a JSON evidence response')
+        try:data=json.loads(captured)
+        except (ValueError,UnicodeDecodeError):raise ResearchError('MALFORMED_SOURCE','Evidence was not a JSON object') from None
+        if not isinstance(data,dict):raise ResearchError('MALFORMED_SOURCE','Evidence was not a JSON object')
+        return data
     resolver(HOST)
     # Fixed origin and path; redirects never gain authority to select a URL.
     with client.stream('GET', ORIGIN + path, params=params, headers={'User-Agent': USER_AGENT, 'Accept':'application/json'}) as response:
@@ -59,7 +68,8 @@ def _json_get(client, path, params, *, deadline, cancelled, resolver):
 def run_live_research(prompt: str, mode: str = 'research_brief', limits: dict | None = None, *,
                       cancelled: Callable[[],bool] = lambda: False,
                       now: Callable[[],datetime] = lambda: datetime.now(timezone.utc),
-                      _transport=None, _resolver=_public_dns) -> dict:
+                      _transport=None, _resolver=_public_dns, _budget=None,
+                      _deadline=None, _single_search=False) -> dict:
     """Retrieve captured summaries; transport/resolver injection is for CPU tests.
 
     Every search/page attempt consumes quota before network dispatch, including
@@ -71,11 +81,11 @@ def run_live_research(prompt: str, mode: str = 'research_brief', limits: dict | 
     if not isinstance(prompt,str) or not prompt.strip() or len(prompt)>32000:
         raise ResearchError('INVALID_INPUT','A bounded research question is required')
     limits=limits or {};deep=mode=='deep_research'
-    budget=ResearchBudget(_integer_limit(limits,('searches','max_searches'),60 if deep else 12),
+    budget=_budget or ResearchBudget(_integer_limit(limits,('searches','max_searches'),60 if deep else 12),
                           _integer_limit(limits,('pages','max_pages'),20 if deep else 10),
                           _integer_limit(limits,('tokens','max_tokens'),32000 if deep else 12000))
     query=prompt.strip()[:512]
-    deadline=time.monotonic()+(120 if deep else 60)
+    deadline=_deadline or time.monotonic()+(120 if deep else 60)
     sources=[];claims=[];seen=set();seen_results=set();unresolved=[SCOPE_NOTE]
     reason='scope_limited_wikipedia';offset=0
     plan={'question':prompt,'mode':mode,'branches':['search English Wikipedia','capture immutable revision references','verify exact captured passages'],
@@ -91,7 +101,7 @@ def run_live_research(prompt: str, mode: str = 'research_brief', limits: dict | 
             if budget.pages_used>=budget.page_limit:reason='page_budget_exhausted';break
             if not budget.reserve('search'):reason='search_budget_exhausted';break
             try:
-                search=_json_get(client,'/w/api.php',{'action':'query','list':'search','srsearch':query,'srlimit':min(5,budget.page_limit-budget.pages_used),'sroffset':offset,'format':'json','formatversion':2},deadline=deadline,cancelled=cancelled,resolver=_resolver)
+                search=_json_get(client,'/w/api.php',{'action':'query','list':'search','srsearch':query,'srlimit':min(5,budget.page_limit-budget.pages_used),'sroffset':offset,'format':'json','formatversion':2},deadline=deadline,cancelled=cancelled,resolver=_resolver,pinned=_transport is None)
                 query_result=search.get('query');rows=query_result.get('search',[]) if isinstance(query_result,dict) else None
                 if not isinstance(rows,list):raise ResearchError('MALFORMED_SOURCE','Malformed search results')
             except (ResearchError,httpx.HTTPError,OSError) as exc:
@@ -106,7 +116,7 @@ def run_live_research(prompt: str, mode: str = 'research_brief', limits: dict | 
                 seen_results.add(ident)
                 if not budget.reserve('page'):reason='page_budget_exhausted';break
                 try:
-                    data=_json_get(client,'/api/rest_v1/page/summary/'+quote(title,safe=''),None,deadline=deadline,cancelled=cancelled,resolver=_resolver)
+                    data=_json_get(client,'/api/rest_v1/page/summary/'+quote(title,safe=''),None,deadline=deadline,cancelled=cancelled,resolver=_resolver,pinned=_transport is None)
                     passage=data.get('extract');revision=data.get('revision')
                     if data.get('pageid')!=ident or not isinstance(passage,str) or not passage.strip() or len(passage)>MAX_PASSAGE_CHARS:
                         raise ResearchError('MALFORMED_SOURCE','Summary identity or passage is invalid')
@@ -129,6 +139,7 @@ def run_live_research(prompt: str, mode: str = 'research_brief', limits: dict | 
                     if stop(code):reason=stop(code);break
                     unresolved.append('Wikipedia summary unavailable for '+title+': '+code)
             if reason in {'cancelled','deadline_exhausted','token_budget_exhausted','page_budget_exhausted'}:break
+            if _single_search:break
             continuation_data=search.get('continue');continuation=continuation_data.get('sroffset') if isinstance(continuation_data,dict) else None
             if not rows or isinstance(continuation,bool) or not isinstance(continuation,int) or continuation<=offset:break
             offset=continuation
