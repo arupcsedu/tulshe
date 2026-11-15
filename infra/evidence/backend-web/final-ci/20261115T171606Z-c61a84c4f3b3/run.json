@@ -1,0 +1,114 @@
+{
+  "candidate_sha": "c61a84c4f3b3365921c0c7c55d778b599cdde138",
+  "started_utc": "2026-11-15T17:16:06.917983+00:00",
+  "command": [
+    "make",
+    "web-ci"
+  ],
+  "cwd": "/raid/arup/tulshe",
+  "source_status_before": [
+    " M docs/dev/README.md",
+    " M services/workers/media/native/CONDITIONED_PREREQUISITES.md",
+    " M services/workers/media/native/evidence/conditioned-wan/cpu-readiness.json",
+    "?? infra/evidence/backend-web/ci.json",
+    "?? infra/evidence/backend-web/gpu4-preflight-initial.json",
+    "?? infra/evidence/backend-web/image-isolation.json",
+    "?? infra/evidence/backend-web/q0-final.json",
+    "?? infra/evidence/backend-web/q0-final.txt",
+    "?? infra/evidence/backend-web/q0-final.xml",
+    "?? infra/evidence/backend-web/q0-initial.json",
+    "?? infra/evidence/backend-web/q0-initial.txt",
+    "?? infra/evidence/backend-web/q0-initial.xml",
+    "?? infra/evidence/backend-web/wan-initial-resources.json",
+    "?? services/workers/media/native/evidence/conditioned-audio/web-job-smoke.json",
+    "?? services/workers/media/native/evidence/conditioned-wan/cpu-readiness-before-png-fix.json",
+    "?? services/workers/media/native/evidence/conditioned-wan/loaded-worker-after-png-fix.json"
+  ],
+  "environment": "Inherited default; no runtime-env loaded. Only PYTEST_ADDOPTS=-ra adds diagnostic reporting; no native/vendor/GPU opt-ins.",
+  "inherited_task_environment_keys": [],
+  "profile": "Backend/web source checks; no iOS/Android compiler/device lane, browser execution or physical generation",
+  "production_qualified": false,
+  "status": "completed",
+  "exit_code": 0,
+  "wall_seconds": 223.845,
+  "finished_utc": "2026-11-15T17:19:50.718433+00:00",
+  "head_after": "c61a84c4f3b3365921c0c7c55d778b599cdde138",
+  "source_status_after": [
+    " M docs/dev/README.md",
+    " M services/workers/media/native/CONDITIONED_PREREQUISITES.md",
+    " M services/workers/media/native/evidence/conditioned-wan/cpu-readiness.json",
+    "?? infra/evidence/backend-web/ci.json",
+    "?? infra/evidence/backend-web/final-ci/20261115T171606Z-c61a84c4f3b3/",
+    "?? infra/evidence/backend-web/gpu4-preflight-initial.json",
+    "?? infra/evidence/backend-web/image-isolation.json",
+    "?? infra/evidence/backend-web/q0-final.json",
+    "?? infra/evidence/backend-web/q0-final.txt",
+    "?? infra/evidence/backend-web/q0-final.xml",
+    "?? infra/evidence/backend-web/q0-initial.json",
+    "?? infra/evidence/backend-web/q0-initial.txt",
+    "?? infra/evidence/backend-web/q0-initial.xml",
+    "?? infra/evidence/backend-web/wan-initial-resources.json",
+    "?? services/workers/media/native/evidence/conditioned-audio/web-job-smoke.json",
+    "?? services/workers/media/native/evidence/conditioned-wan/cpu-readiness-before-png-fix.json",
+    "?? services/workers/media/native/evidence/conditioned-wan/loaded-worker-after-png-fix.json"
+  ],
+  "source_content_changed_during_run": [],
+  "tracked_and_untracked_source_files_checked": 589,
+  "source_content_manifest_sha256": "c9083a9384a387d72c8bc498abdd1a5f671415b0eea4f6cfc1362d4e2ce92a66",
+  "sanitized_log_sha256": "6882ac46ee75fca07eef81219ec1c43b3d0240c6730a7f4ca73e62d572d8a201",
+  "raw_log_location": "ignored private .data/final-web-ci/20261115T171606Z-c61a84c4f3b3/web-ci.raw.log",
+  "summary_lines": [
+    "PASS: 92 schemas, 12 canonical fixtures, 78 shared snapshots, 4 exact price vectors, monotonic SSE",
+    "717 passed, 290 skipped, 1 warning in 217.41s (0:03:37)",
+    " Test Files  9 passed (9)",
+    "      Tests  237 passed (237)",
+    "PASS: 4 real PostgreSQL prefixes \u2192032; concurrent upgrade, prior reader/writer rollback, financial/admin/cache invariants, idempotent re-upgrade; disposable databases dropped",
+    "12 passed in 0.39s"
+  ],
+  "python": {
+    "passed": 717,
+    "skipped": 290,
+    "warnings": 1,
+    "skip_details": "skips.json",
+    "failed": 0
+  },
+  "web": {
+    "unit_passed": 237,
+    "unit_files_passed": 9,
+    "build": "passed",
+    "browser_execution": false
+  },
+  "contracts": {
+    "schemas": 92,
+    "fixtures": 12,
+    "shared_snapshots": 78,
+    "price_vectors": 4,
+    "generated_files_clean": true,
+    "language_compiler_roundtrip_executed": false
+  },
+  "postgresql": {
+    "status": "passed",
+    "real_disposable_database_cases": 4,
+    "prefixes": [
+      "001_control_plane.sql",
+      "014_scheduler_lanes.sql",
+      "030_push.sql",
+      "031_resource_admission.sql"
+    ],
+    "head": "032_admin_actions.sql",
+    "databases_dropped": true
+  },
+  "load_driver_tests": {
+    "passed": 12,
+    "physical_load_campaign": false,
+    "failed": 0
+  },
+  "integration_status": "Final default backend/web source CI after research pin and canonical-mount fixes",
+  "earlier_pre_pin_evidence": "../20261115T170616Z-d49d928d6550/run.json",
+  "scope_limitations": [
+    "No browser, iOS or Android compilation/device execution in this make target",
+    "No physical model/provider/GPU calls or load campaigns in this CI",
+    "Opt-in skips do not count as verified; separate live browser/runtime evidence belongs to its explicit campaigns",
+    "Any later Wan or other source correction requires affected-source verification and is outside this SHA"
+  ]
+}
