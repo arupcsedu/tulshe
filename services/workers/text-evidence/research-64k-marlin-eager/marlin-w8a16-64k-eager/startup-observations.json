@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "qualification_stream_requests_sent": 0,
+  "readiness_http_503_observations": 228,
+  "out_of_memory_observed": false,
+  "traceback_observed": false,
+  "sanitized_log_sha256": "b967e7f49c69a44302163683beb144de7104c355144d3662a1972c7f49b6d0c9",
+  "markers": [
+    "[2026-11-15 07:50:30] Detected fp8 checkpoint.",
+    "[2026-11-15 07:50:37] Your GPU does not have native support for FP8 computation but FP8 quantization is being used. Weight-only FP8 compression will be used leveraging the Marlin kernel. This may degrade performance for compute-heavy workloads.",
+    "[2026-11-15 07:50:45] Load weight end. elapsed=15.25 s, type=Qwen3_5ForConditionalGeneration, quant=fp8, fmt=e4m3, avail mem=49.77 GB, mem usage=28.97 GB.",
+    "[2026-11-15 07:50:47] Mamba Cache is allocated. max_mamba_cache_size: 1, conv_state size: 0.01GB, ssm_state size: 0.28GB ",
+    "[2026-11-15 07:50:47] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 65536, K size: 2.00 GB, V size: 2.00 GB",
+    "[2026-11-15 07:50:47] Memory pool end. avail mem=45.42 GB",
+    "[2026-11-15 07:50:47] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).",
+    "[2026-11-15 07:50:48] Engine startup timings (s): load_weight=15.25, kv_cache_allocation=0.41, scheduler_e2e=20.34, cuda_graph={prefill=0.00, decode=0.00, target_verify=0.00, draft_prefill=0.00, draft_decode=0.00, draft_extend=0.00}, tokenizer_e2e=31.90",
+    "[2026-11-15 07:50:48] INFO:     Application startup complete."
+  ]
+}

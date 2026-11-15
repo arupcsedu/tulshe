@@ -34,6 +34,7 @@ class RuntimeConfig:
     max_input_tokens:int=8000
     max_output_tokens:int=2000
     context_window:int=10000
+    reserved_context_tokens:int=0
     concurrency:int=1
     cache_mode:str="disabled"
     chat_template_kwargs:dict=field(default_factory=dict)
@@ -49,6 +50,7 @@ class RuntimeConfig:
             if not re.fullmatch(r"[0-9a-f]{64}",value):raise TextAdapterError("UNPINNED_RELEASE","Pinned artifact digests are required")
         if not re.fullmatch(r"sha256:[0-9a-f]{64}",self.image_digest) or not re.fullmatch(r"[0-9a-f]{40}",self.upstream_revision):raise TextAdapterError("UNPINNED_RELEASE","Immutable image and upstream revisions are required")
         if self.cache_mode not in ["disabled","dedicated_workspace"] or self.cache_mode=="dedicated_workspace" and not self.workspace_namespace:raise TextAdapterError("CACHE_ISOLATION","Private caching requires a dedicated verified workspace cell")
+        if type(self.reserved_context_tokens) is not int or not 0<=self.reserved_context_tokens<self.context_window:raise TextAdapterError("INVALID_LIMITS","Engine context overhead must be a bounded nonnegative integer")
         if self.max_input_tokens<1 or self.max_output_tokens<1 or self.context_window<1 or self.concurrency<1:raise TextAdapterError("INVALID_LIMITS","Positive runtime limits are required")
 
 class TextAdapter:
@@ -109,7 +111,7 @@ class TextAdapter:
         try:prompt_tokens=self.tokenize_chat(messages)
         except Exception:raise TextAdapterError("TOKENIZER_FAILED","Pinned tokenizer failed to render the request") from None
         if not isinstance(prompt_tokens,(list,tuple)) or any(isinstance(token,bool) or not isinstance(token,int) or token<0 for token in prompt_tokens):raise TextAdapterError("TOKENIZER_FAILED","Tokenizer must return actual integer token IDs")
-        if len(prompt_tokens)>input_cap or len(prompt_tokens)+requested>self.config.context_window:raise TextAdapterError("TOKEN_LIMIT","Templated request exceeds admitted context")
+        if len(prompt_tokens)>input_cap or len(prompt_tokens)+requested+self.config.reserved_context_tokens>self.config.context_window:raise TextAdapterError("TOKEN_LIMIT","Templated request exceeds admitted context")
         body={"model":self.config.model_id,"messages":messages,"stream":True,"stream_options":{"include_usage":True},"max_tokens":requested}
         for name,default in [("temperature",0.7),("top_p",0.8)]:
             value=parameters.get(name,default)

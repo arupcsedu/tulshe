@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "canonical_research_configuration_unchanged": true,
+  "canonical_research_config_sha256": "658721a34b84848b46f889009c511bec8560cd75de237460d3cc5ca6beb8e533",
+  "cells": [
+    {
+      "profile": "interactive",
+      "healthy": true,
+      "model_id_matches": true,
+      "model_id": "Qwen/Qwen3.5-9B",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "context_window": 10000,
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+      "container_image_matches": true,
+      "selected_engine_flags": {}
+    },
+    {
+      "profile": "research",
+      "healthy": true,
+      "model_id_matches": true,
+      "model_id": "Qwen/Qwen3.8-27B",
+      "release_id": "qwen38-27b-37561816-sglang-0519",
+      "context_window": 32768,
+      "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+      "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+      "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+      "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+      "runtime_image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+      "container_image_matches": true,
+      "selected_engine_flags": {
+        "--dtype": "bfloat16",
+        "--context-length": "32768",
+        "--max-running-requests": "1",
+        "--max-total-tokens": "32768"
+      }
+    }
+  ],
+  "no_generation_request_sent": true
+}

@@ -44,6 +44,15 @@ class TextAdapterTests(unittest.IsolatedAsyncioTestCase):
         adapter=await self.make();request=envelope();request["limits"]["input_tokens"]=2
         with self.assertRaises(TextAdapterError):[e async for e in adapter.stream(request)]
         self.assertEqual(len(self.calls),0)
+    async def test_declared_engine_guard_counts_before_dispatch(self):
+        adapter=await self.make(engine="sglang",context_window=20,reserved_context_tokens=2)
+        request=envelope()
+        with self.assertRaises(TextAdapterError) as caught:[e async for e in adapter.stream(request)]
+        self.assertEqual(caught.exception.code,"TOKEN_LIMIT");self.assertFalse(self.calls)
+        request["parameters"]={"max_output_tokens":15}
+        events=[e async for e in adapter.stream(request)];self.assertEqual(events[-1]["data"]["state"],"completed");self.assertEqual(len(self.calls),1)
+        for invalid in [True,-1,20]:
+            with self.assertRaises(TextAdapterError):config(context_window=20,reserved_context_tokens=invalid)
     async def test_replay_never_starts_second_inference(self):
         adapter=await self.make();[e async for e in adapter.stream(envelope())]
         with self.assertRaises(TextAdapterError):[e async for e in adapter.stream(envelope())]

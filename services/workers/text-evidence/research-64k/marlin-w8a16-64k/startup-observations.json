@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "qualification_stream_requests_sent": 0,
+  "readiness_http_503_observations": 0,
+  "out_of_memory_observed": false,
+  "traceback_observed": false,
+  "sanitized_log_sha256": "f5ca344a9394ded1dcd3bdd1b26853f9d4b20dd186ff43f7e3a1cc77a235bf73",
+  "markers": [
+    "[2026-11-15 07:38:49] Detected fp8 checkpoint.",
+    "[2026-11-15 07:38:56] Your GPU does not have native support for FP8 computation but FP8 quantization is being used. Weight-only FP8 compression will be used leveraging the Marlin kernel. This may degrade performance for compute-heavy workloads.",
+    "[2026-11-15 07:39:04] Load weight end. elapsed=15.24 s, type=Qwen3_5ForConditionalGeneration, quant=fp8, fmt=e4m3, avail mem=49.77 GB, mem usage=28.97 GB.",
+    "[2026-11-15 07:39:05] Mamba Cache is allocated. max_mamba_cache_size: 1, conv_state size: 0.01GB, ssm_state size: 0.28GB ",
+    "[2026-11-15 07:39:05] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 65536, K size: 2.00 GB, V size: 2.00 GB",
+    "[2026-11-15 07:39:05] Memory pool end. avail mem=45.42 GB",
+    "[2026-11-15 07:39:05] Capture target prefill CUDA graph begin. backend=breakable, num_tokens=[4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024, 1280, 1536, 1792, 2048], avail mem=45.03 GB"
+  ]
+}
