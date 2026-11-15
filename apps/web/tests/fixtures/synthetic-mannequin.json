@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "subject_id": "synthetic-mannequin-v1",
+  "evidence_id": "cc0-original-mannequin-animation-v1",
+  "license": "CC0-1.0",
+  "creator": "Tulshe repository procedural fixture",
+  "original": true,
+  "real_person_likeness": false,
+  "biometric_or_human_consent_qualification": false,
+  "permission": "The repository fixture creator dedicates this original fictional wooden mannequin artwork to CC0 and authorizes the bounded local animation test using this image and original synthetic tone. This is a rights record for synthetic artwork, not a claim of human consent verification.",
+  "width": 1024,
+  "height": 704,
+  "sha256": "ca580753bf791dc29d8188cb0350927ad72f2bca83d37ece1cf15826415b525d",
+  "generator": "synthetic-mannequin.py"
+}
