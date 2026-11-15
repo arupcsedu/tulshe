@@ -5,6 +5,7 @@ import time
 import threading
 import os
 import json
+import re
 from datetime import timedelta
 from . import config,jobs,assets,object_store,capacity
 from .db import transaction,now,uid,jsonb
@@ -15,6 +16,14 @@ def cancelled(ident):
         return not row or row["cancel_requested"] or row["state"] in config.TERMINAL
 
 class LeaseLost(RuntimeError):pass
+
+def failure_details(error):
+    """Keep a bounded native status code after private payload cleanup."""
+    from services.workers.media.native.validation import MediaError
+    details={'class':type(error).__name__}
+    if isinstance(error,MediaError) and isinstance(error.code,str) and re.fullmatch(r'[A-Z][A-Z0-9_]{0,79}',error.code):
+        details['reason_code']=error.code
+    return details
 
 def attempt_folder(job):
     return config.DATA_ROOT/'scratch'/job['id']/job.get('_lease_token','controlled-direct')
@@ -243,7 +252,7 @@ def _execute(job,lost):
             conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
             current=jobs.internal_job(conn,workspace,ident,True)
             if _owns(conn,job):
-                error={"code":"worker_failed","message":"The worker could not validate a complete result. Your hold was released.","details":{"class":type(exc).__name__}}
+                error={"code":"worker_failed","message":"The worker could not validate a complete result. Your hold was released.","details":failure_details(exc)}
                 if native_text and current['output_text']:jobs.terminal(conn,workspace,ident,'partial',0,{'text':current['output_text'],'provenance':result['provenance'],'notice':'Saved partial text; no automatic inference replay or charge without final usage.'},error)
                 else:jobs.terminal(conn,workspace,ident,"failed",error=error)
 

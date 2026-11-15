@@ -1,6 +1,6 @@
 """One-submit conditioned client with immutable scoped sources and strict decode."""
 from __future__ import annotations
-import base64,hashlib,json,os,time
+import base64,hashlib,json,os,re,time
 from pathlib import Path
 import httpx
 from .conditioned import LocalAsset,validate_conditioned_video,TARGETS
@@ -62,7 +62,10 @@ def generate_conditioned(prompt,parameters,output_path,*,target,job_id,workspace
     if code!=200:raise MediaError('STATUS_FAILED','Conditioned receipt is unavailable')
    except httpx.TransportError:continue
   if state['state']=='cancelled':raise InterruptedError('Conditioned attempt cancelled')
-  if state['state']!='completed':raise MediaError('GENERATION_FAILED','Native conditioned output was not completed and validated')
+  if state['state']!='completed':
+   error=state.get('error');reason=error.get('code') if isinstance(error,dict) else None
+   if not isinstance(reason,str) or not re.fullmatch(r'[A-Z][A-Z0-9_]{0,79}',reason):reason='GENERATION_FAILED'
+   raise MediaError(reason,'Native conditioned output was not completed and validated')
   metadata=state.get('metadata');encoded=state.get('video_base64')
   if not isinstance(metadata,dict) or any(metadata.get('conditioning_adapter_digest' if key=='adapter_digest' else key)!=value for key,value in pins.items()) or metadata.get('conditioning_target')!=target:raise MediaError('MANIFEST_MISMATCH','Conditioned output provenance differs from accepted components')
   if metadata.get('performer_consent_digest')!=(digest(performer_consent) if performer_consent is not None else None):raise MediaError('MANIFEST_MISMATCH','Conditioned output consent differs from the accepted purpose-specific record')
