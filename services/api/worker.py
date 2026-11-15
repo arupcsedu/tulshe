@@ -6,7 +6,7 @@ import threading
 import os
 import json
 import re
-from datetime import timedelta
+from datetime import datetime,timedelta,timezone
 from . import config,jobs,assets,object_store,capacity
 from .db import transaction,now,uid,jsonb
 
@@ -16,6 +16,7 @@ def cancelled(ident):
         return not row or row["cancel_requested"] or row["state"] in config.TERMINAL
 
 class LeaseLost(RuntimeError):pass
+class _ClaimWindowClosed(Exception):pass
 
 PROGRESS_PHASES={'preparing':0,'text_encoding':1,'denoising':2,'encoding':3,'completed':4,'failed':4,'cancelled':4}
 
@@ -57,7 +58,14 @@ def _owns(conn,job):
     if not token:return True # Direct, explicitly controlled owner tests.
     return bool(conn.execute('SELECT 1 FROM outbox WHERE job_id=%s AND lease_token=%s AND done=false AND lease_until>now()',(job['id'],token)).fetchone())
 
-def claim(queue=None,job_id=None):
+def claim(queue=None,job_id=None,*,start_before=None):
+    if start_before is not None:
+        if not isinstance(start_before,datetime) or start_before.utcoffset() is None:raise ValueError('Claim cutoff must be an aware absolute datetime')
+        start_before=start_before.astimezone(timezone.utc)
+    try:return _claim(queue,job_id,start_before)
+    except _ClaimWindowClosed:return None
+
+def _claim(queue,job_id,start_before):
     with transaction() as conn:
         from .operations import assert_writer
         assert_writer(conn)
@@ -72,9 +80,14 @@ def claim(queue=None,job_id=None):
             job=conn.execute("SELECT * FROM jobs WHERE id=%s FOR UPDATE",(item["job_id"],)).fetchone()
             outbox=conn.execute("SELECT * FROM outbox WHERE job_id=%s FOR UPDATE",(item["job_id"],)).fetchone()
             if job["state"] in config.TERMINAL or outbox["done"] or (outbox["workflow_id"] is not None and job_id!=job['id']) or (outbox["lease_until"] is not None and outbox["lease_until"]>now()):continue
+            if start_before is not None and not conn.execute('SELECT clock_timestamp()<%s AS open',(start_before,)).fetchone()['open']:raise _ClaimWindowClosed()
             if not capacity.claimable(conn,job,outbox):continue
             token=uid('lease')
-            conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds',lease_token=%s,attempts=attempts+1 WHERE job_id=%s",(token,item["job_id"]))
+            updated=conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds',lease_token=%s,attempts=attempts+1 WHERE job_id=%s AND (%s::timestamptz IS NULL OR clock_timestamp()<%s::timestamptz) RETURNING job_id",(token,item["job_id"],start_before,start_before)).fetchone()
+            # claimable advances the fair-share clock and may lazily create a
+            # capacity row. Crossing the cutoff must roll those changes back,
+            # not merely skip the processing transition below.
+            if not updated:raise _ClaimWindowClosed()
             if job["state"]=="queued":
                 conn.execute("UPDATE jobs SET state='processing' WHERE id=%s",(job["id"],))
                 jobs.emit(conn,job["id"],"state",{"state":"processing","step":"Starting the pinned worker"})
@@ -141,7 +154,6 @@ def execute(job):
 def _execute(job,lost):
     ident=job["id"];workspace=job["workspace_id"];q=job["payload"]
     def interrupted():return lost.is_set() or cancelled(ident)
-    if interrupted():return
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
     trained_text=q['mode']=='text' and q['route']=='trained-smollm-cpu' and q['environment_profile']=='cpu-pretrained-staging'
     native_text=(q['mode']=='text' and (q['route'],q['environment_profile']) in {('native-vllm-text','gpu-staging'),('native-dedicated-text','gpu-dedicated-cache')}) or trained_text
@@ -153,6 +165,7 @@ def _execute(job,lost):
     native_export=q['mode']=='export' and q['route']=='editor-export'
     result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
+        if interrupted():raise InterruptedError('Work was cancelled before worker execution')
         from .operations import assert_route
         with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
