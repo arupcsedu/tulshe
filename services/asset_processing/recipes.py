@@ -24,6 +24,7 @@ FILTERS={
  'crop':r'[0-9]{1,4}:[0-9]{1,4}','setsar':r'1','fps':r'(?:24|25|30)','format':r'(?:yuv420p|rgb24)',
  'fade':r't=(?:in|out):st='+NUMBER+r':d='+NUMBER,
  'afade':r't=(?:in|out):st='+NUMBER+r':d='+NUMBER,'aresample':r'(?:16000|24000|44100|48000)',
+ 'apad':r'whole_len=[1-9][0-9]{0,6}','atrim':r'end_sample=[1-9][0-9]{0,6}',
  'subtitles':FILE+r':fontsdir=/opt/fonts',
 }
 def _filters(value):
@@ -31,6 +32,7 @@ def _filters(value):
  for item in value.split(','):
   kind,separator,parameters=item.partition('=')
   if not separator or kind not in FILTERS or not re.fullmatch(FILTERS[kind],parameters):raise RecipeError('Unsupported filter recipe')
+  if kind in {'apad','atrim'} and int(parameters.split('=')[1])>8640000:raise RecipeError('Audio sample bound exceeded')
   result.append({'kind':kind,'parameters':parameters})
  if not 1<=len(result)<=12:raise RecipeError('Filter count exceeded')
  return result

@@ -25,6 +25,24 @@ def _stamp(ms):
     seconds,millis=divmod(ms,1000);minutes,seconds=divmod(seconds,60);hours,minutes=divmod(minutes,60)
     return f'{hours:02}:{minutes:02}:{seconds:02},{millis:03}'
 
+def _concat_segments(segments,target,cancelled,*,video=False):
+    listing=target.with_suffix('.txt');listing.write_text(''.join(f"file '{path.name}'\n" for path in segments))
+    args=['-f','concat','-safe','1','-i',str(listing)]
+    # Copying per-segment AAC packets carries encoder priming across the join
+    # and can produce nonmonotonic DTS. Video and canonical PCM join separately.
+    args+=['-map','0:v:0','-c:v','copy'] if video else ['-map','0:a:0','-c:a','copy']
+    run([*args,str(target)],cancelled)
+
+def _clip_audio(original,row,clip,target,cancelled):
+    seconds=clip['duration_ms']/1000;frames=clip['duration_ms']*48
+    has_audio=row['mime_type'].startswith('audio/') or any(s.get('codec_type')=='audio' for s in row['metadata'].get('probe',{}).get('streams',[])) or bool(row['metadata'].get('manifest',{}).get('audio_present'))
+    args=['-ss',str(clip['offset_ms']/1000),'-i',str(original)] if has_audio else ['-i',str(original),'-f','lavfi','-i','anullsrc=r=48000:cl=stereo']
+    audio_index='0:a:0' if has_audio else '1:a:0'
+    filters=['aresample=48000',f'apad=whole_len={frames}',f'atrim=end_sample={frames}']
+    if clip['fade_in_ms']:filters.append(f"afade=t=in:st=0:d={clip['fade_in_ms']/1000}")
+    if clip['fade_out_ms']:filters.append(f"afade=t=out:st={seconds-clip['fade_out_ms']/1000}:d={clip['fade_out_ms']/1000}")
+    run([*args,'-map',audio_index,'-t',str(seconds),'-vn','-af',','.join(filters),'-ar','48000','-ac','2','-c:a','pcm_s16le',str(target)],cancelled)
+
 def export(job,cancelled=lambda:False):
     with ExitStack() as stack:return _export(job,cancelled,stack)
 
@@ -55,7 +73,7 @@ def _export(job,cancelled,stack):
         metadata={'mime_type':'text/html','size_bytes':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'source_job_id':report_job['id'],'report_export':True}
         return path,'text/html',metadata
     timeline=q['input']['timeline'];width=timeline['width'];height=timeline['height'];duration=sum(c['duration_ms'] for c in timeline['clips'])/1000
-    segments=[]
+    segments=[];audio_segments=[]
     for index,clip in enumerate(timeline['clips']):
         if cancelled():raise InterruptedError('Export cancelled')
         original,row=materialize(workspace,project_id,clip['asset_id'],stack)
@@ -66,17 +84,12 @@ def _export(job,cancelled,stack):
             args=['-loop','1','-i',str(original)] if row['mime_type'].startswith('image/') else ['-ss',str(offset),'-i',str(original)]
             if row['mime_type'].startswith('audio/'):
                 args=['-f','lavfi','-i',f'color=c=black:s={width}x{height}:r=24','-ss',str(offset),'-i',str(original)]
-                video_index='0:v:0';audio_index='1:a:0'
-            else:
-                video_index='0:v:0';audio_index='0:a:0'
-                # Every segment gets a normalized silent track if its source has no audio.
-                has_audio=not row['mime_type'].startswith('image/') and any(s.get('codec_type')=='audio' for s in row['metadata'].get('probe',{}).get('streams',[]))
-                has_audio=has_audio or bool(row['metadata'].get('manifest',{}).get('audio_present'))
-                if not has_audio:args+=['-f','lavfi','-i','anullsrc=r=48000:cl=stereo'];audio_index='1:a:0'
             filters=[f'scale={width}:{height}:force_original_aspect_ratio=increase',f'crop={width}:{height}','setsar=1','fps=24','format=yuv420p']
             if clip['fade_in_ms']:filters.append(f"fade=t=in:st=0:d={clip['fade_in_ms']/1000}")
             if clip['fade_out_ms']:filters.append(f"fade=t=out:st={seconds-clip['fade_out_ms']/1000}:d={clip['fade_out_ms']/1000}")
-            args+=['-map',video_index,'-map',audio_index,'-vf',','.join(filters),'-t',str(seconds),'-c:v','libx264','-preset','veryfast','-threads','2','-c:a','aac','-ar','48000','-ac','2',str(segment)]
+            args+=['-map','0:v:0','-vf',','.join(filters),'-t',str(seconds),'-c:v','libx264','-preset','veryfast','-threads','2',str(segment)]
+            if not timeline['master_asset_id']:
+                audio=folder/f'clip-{index:02}.wav';_clip_audio(original,row,clip,audio,cancelled);audio_segments.append(audio)
         else:
             if timeline['master_asset_id']:continue
             filters=['aresample=48000']
@@ -91,12 +104,13 @@ def _export(job,cancelled,stack):
     else:master_pin=None
     joined=folder/('joined.mp4' if fmt=='mp4' else 'joined.wav')
     if segments:
-        listing=folder/'clips.txt';listing.write_text(''.join(f"file '{p.name}'\n" for p in segments))
-        run(['-f','concat','-safe','1','-i',str(listing),'-c','copy',str(joined)],cancelled)
+        _concat_segments(segments,joined,cancelled,video=fmt=='mp4')
     if fmt=='mp4':
         args=['-i',str(joined)]
         if master:args+=['-ss',str(timeline['master_offset_ms']/1000),'-i',str(master)]
-        args+=['-map','0:v:0','-map','1:a:0' if master else '0:a:0','-t',str(duration)]
+        else:
+            joined_audio=folder/'joined-audio.wav';_concat_segments(audio_segments,joined_audio,cancelled);args+=['-i',str(joined_audio)]
+        args+=['-map','0:v:0','-map','1:a:0','-t',str(duration)]
         if timeline['captions']:
             captions=folder/'captions.srt'
             captions.write_text(''.join(f"{i+1}\n{_stamp(c['start_ms'])} --> {_stamp(c['end_ms'])}\n{c['text'].replace(chr(13),'')}\n\n" for i,c in enumerate(timeline['captions'])),encoding='utf-8')
