@@ -76,6 +76,8 @@ export interface Capability {
   outputs?: Array<string>;
   output_mime_types?: Array<string>;
   supports_reference_images?: boolean;
+  supports_reference_audio?: boolean;
+  voices?: Array<string>;
   checkpoint_revision?: string;
   checkpoint_digest?: string | null;
   runtime_image_digest?: string | null;
@@ -278,6 +280,9 @@ export interface ArtifactManifest {
   checkpoint_digest?: string;
   runtime_image_digest?: string;
   runtime_versions?: Record<string, unknown>;
+  voice?: string;
+  language?: string;
+  duration_limit_seconds?: number;
   duration_ms?: number;
   width?: number;
   height?: number;

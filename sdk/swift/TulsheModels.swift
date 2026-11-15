@@ -100,6 +100,8 @@ public struct Capability: Codable, Sendable {
     public let `outputs`: [String]?
     public let `output_mime_types`: [String]?
     public let `supports_reference_images`: Bool?
+    public let `supports_reference_audio`: Bool?
+    public let `voices`: [String]?
     public let `checkpoint_revision`: String?
     public let `checkpoint_digest`: String?
     public let `runtime_image_digest`: String?
@@ -302,6 +304,9 @@ public struct ArtifactManifest: Codable, Sendable {
     public let `checkpoint_digest`: String?
     public let `runtime_image_digest`: String?
     public let `runtime_versions`: [String: JSONValue]?
+    public let `voice`: String?
+    public let `language`: String?
+    public let `duration_limit_seconds`: Int64?
     public let `duration_ms`: Int64?
     public let `width`: Int64?
     public let `height`: Int64?

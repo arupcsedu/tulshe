@@ -23,7 +23,7 @@ ROUTES = {
     "image": {level: ["image-flux-klein"] for level in ("simple", "standard", "advanced")},
     "text": {level: ["text-qwen35-9b", "text-standard"] for level in ("simple", "standard", "advanced")},
     "song": {level: ["song-standard"] for level in ("simple", "standard", "advanced")},
-    "speech": {level: ["speech-standard"] for level in ("simple", "standard", "advanced")},
+    "speech": {level: ["speech-qwen3-06b", "speech-standard"] for level in ("simple", "standard", "advanced")},
     "effects": {level: ["effects-standard"] for level in ("simple", "standard", "advanced")},
     "video": {"simple": ["video-draft"], "standard": ["video-draft"], "advanced": ["video-quality", "video-draft"]},
     "research": {"simple": ["research-brief"], "standard": ["research-brief"], "advanced": ["research-deep", "research-brief"]},
@@ -72,6 +72,12 @@ def _auto_option(catalog, group, task, difficulty):
         limitation = "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure."
         if difficulty == "advanced" and chosen["mode"] != "deep_research":
             limitation += " This difficulty uses a lower route because of current plan or availability limits."
+    elif task == "speech" and chosen.get("route")=="native-qwen3-tts":
+        reason = "Using the pinned local stock-voice speech model."
+        limitation = "English stock voices only; maximum duration may stop generation before all text is spoken. Full speech quality/load qualification remains open."
+    elif task == "speech":
+        reason = "The native speech model is unavailable; using the disclosed CPU codec fixture."
+        limitation = "This synthetic audio fixture does not speak the requested text; difficulty does not change its model."
     elif chosen["id"] != preferred[0]:
         reason = "The preferred advanced route is unavailable; using the eligible standard route."
         limitation = "This difficulty uses a lower route because of current plan or availability limits."

@@ -19,7 +19,7 @@ def runtime_status():
    from urllib.parse import urlsplit
    endpoint=os.getenv('TULSHE_IMAGE_URL','http://127.0.0.1:18101').rstrip('/')
    url=urlsplit(endpoint)
-   if url.scheme!='http' or url.hostname not in {'127.0.0.1','localhost','image-worker','image-worker.internal'} or url.username or url.password or url.path:raise ValueError('Image worker must be an approved private local origin')
+   if url.scheme!='http' or url.hostname not in {'127.0.0.1','localhost','image-worker','image-worker.internal'} or url.username or url.password or url.path or url.query or url.fragment:raise ValueError('Image worker must be an approved private local origin')
    token=service_token()
    if len(token)<32:raise ValueError('Missing private image service credential')
    with httpx.Client(timeout=0.35,trust_env=False,follow_redirects=False) as client:

@@ -82,6 +82,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "duration_limit_seconds": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "duration_ms": {
             "minimum": 0,
             "type": "integer"
@@ -111,6 +115,9 @@
             "type": "string"
           },
           "job_id": {
+            "type": "string"
+          },
+          "language": {
             "type": "string"
           },
           "license": {
@@ -181,6 +188,9 @@
             "type": "boolean"
           },
           "upstream_revision": {
+            "type": "string"
+          },
+          "voice": {
             "type": "string"
           },
           "width": {
@@ -635,6 +645,9 @@
           "source_scope": {
             "type": "string"
           },
+          "supports_reference_audio": {
+            "type": "boolean"
+          },
           "supports_reference_images": {
             "type": "boolean"
           },
@@ -647,6 +660,12 @@
                 "type": "null"
               }
             ]
+          },
+          "voices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [

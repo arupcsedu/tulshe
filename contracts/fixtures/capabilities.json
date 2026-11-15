@@ -464,6 +464,94 @@
     {
       "available": false,
       "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+      "checkpoint_revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "speech-qwen3-06b",
+      "inputs": [
+        "text"
+      ],
+      "label": "Qwen3-TTS0.6B · local stock voices",
+      "languages": [
+        "en"
+      ],
+      "license": "Apache-2.0",
+      "limitation": "English stock voices only. A maximum duration can stop generation before all text is spoken; no cloned voice, emotion instruction or Bengali quality claim.",
+      "limits": {
+        "channels": 1,
+        "max_duration_seconds": 60,
+        "max_input_characters": 1000,
+        "max_output_bytes": 2880044,
+        "sample_rate": 24000
+      },
+      "mode": "speech",
+      "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "name": "Qwen3-TTS0.6B · local stock voices",
+      "output_mime_types": [
+        "audio/wav"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "paid_only": false,
+      "parameters": {
+        "duration_seconds": {
+          "default": 15,
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Maximum duration (seconds)",
+          "type": "integer"
+        },
+        "language": {
+          "default": "en",
+          "enum": [
+            "en"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "seed": {
+          "default": 0,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "voice": {
+          "default": "Ryan",
+          "enum": [
+            "Ryan",
+            "Aiden"
+          ],
+          "title": "Stock voice",
+          "type": "string"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 60,
+      "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "qwen3tts-06b-85e237c1-011-v1",
+      "retention_days": 30,
+      "route": "native-qwen3-tts",
+      "runtime_image_digest": null,
+      "runtime_version": "qwen-tts==0.1.1",
+      "supports_reference_audio": false,
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The pinned native stock-voice worker is not ready.",
+      "voices": [
+        "Ryan",
+        "Aiden"
+      ]
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "data_handling_terms": "The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. Results are captured Wikipedia summaries, not full-web research or independent corroboration.",
       "environment_profile": "live-read-only",
       "external": false,
@@ -667,27 +755,27 @@
         "available": true,
         "capability_id": "speech-standard",
         "difficulty": "simple",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This synthetic audio fixture does not speak the requested text; difficulty does not change its model.",
         "mode_group": "music",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The native speech model is unavailable; using the disclosed CPU codec fixture.",
         "task_type": "speech"
       },
       {
         "available": true,
         "capability_id": "speech-standard",
         "difficulty": "standard",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This synthetic audio fixture does not speak the requested text; difficulty does not change its model.",
         "mode_group": "music",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The native speech model is unavailable; using the disclosed CPU codec fixture.",
         "task_type": "speech"
       },
       {
         "available": true,
         "capability_id": "speech-standard",
         "difficulty": "advanced",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This synthetic audio fixture does not speak the requested text; difficulty does not change its model.",
         "mode_group": "music",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The native speech model is unavailable; using the disclosed CPU codec fixture.",
         "task_type": "speech"
       },
       {

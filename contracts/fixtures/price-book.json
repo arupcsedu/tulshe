@@ -177,6 +177,18 @@
       "mode": "image"
     },
     {
+      "capability_id": "speech-qwen3-06b",
+      "credits": 60,
+      "limits": {
+        "channels": 1,
+        "max_duration_seconds": 60,
+        "max_input_characters": 1000,
+        "max_output_bytes": 2880044,
+        "sample_rate": 24000
+      },
+      "mode": "speech"
+    },
+    {
       "capability_id": "research-live-brief",
       "credits": 80,
       "limits": {

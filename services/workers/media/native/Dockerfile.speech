@@ -1,0 +1,4 @@
+FROM vllm/vllm-openai@sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833
+RUN /usr/bin/python3 -m pip install --no-cache-dir --no-deps qwen-tts==0.1.1 && /usr/bin/python3 -m pip install --no-cache-dir transformers==4.57.3 accelerate==1.12.0 librosa==0.11.0 soundfile==0.13.1 sox==1.5.0 onnxruntime==1.23.2
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+ENTRYPOINT ["/usr/bin/python3"]

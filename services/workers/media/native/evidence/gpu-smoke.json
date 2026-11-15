@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "profile": "gpu-staging",
+  "hardware": "4, GPU-65be4c86-ba09-d1e9-808c-982249492645, NVIDIA A100-SXM4-80GB, 580.178.04, 1",
+  "model": {
+    "ready": true,
+    "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+    "release_id": "qwen3tts-06b-85e237c1-011-v1",
+    "upstream_revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+    "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+    "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd",
+    "load_seconds": 2.4643696676939726,
+    "runtime_versions": {
+      "qwen-tts": "0.1.1",
+      "torch": "2.10.0+cu130",
+      "transformers": "4.57.3",
+      "accelerate": "1.12.0",
+      "soundfile": "0.13.1"
+    },
+    "voices": [
+      "Ryan",
+      "Aiden"
+    ],
+    "languages": [
+      "en"
+    ],
+    "reference_audio": false,
+    "qualified": false
+  },
+  "startup_seconds": 14.915189350955188,
+  "admitted": 3,
+  "successful": 3,
+  "failed": 0,
+  "concurrency": 1,
+  "records": [
+    {
+      "state": "completed",
+      "voice": "Ryan",
+      "synthetic_input": "Welcome to Tulshe. This original speech is generated locally.",
+      "wall_seconds": 12.545793579891324,
+      "manifest": {
+        "mime_type": "audio/wav",
+        "codec": "pcm_s16le",
+        "sample_rate": 24000,
+        "channels": 1,
+        "duration_ms": 7280,
+        "size_bytes": 349484,
+        "sha256": "854199e65192853fbd095f7d96aa138d6ac32ee6334bb7d7b7901ae110bf3584",
+        "schema_version": "1.0.0",
+        "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+        "release_id": "qwen3tts-06b-85e237c1-011-v1",
+        "upstream_revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+        "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+        "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd",
+        "engine": "qwen-tts-native",
+        "environment_profile": "gpu-staging",
+        "synthetic": false,
+        "qualified": false,
+        "license": "Apache-2.0",
+        "voice": "Ryan",
+        "language": "en",
+        "seed": 42,
+        "duration_limit_seconds": 15,
+        "completion_seconds": 12.357678526081145,
+        "peak_allocated_bytes": 2391838208,
+        "runtime_versions": {
+          "qwen-tts": "0.1.1",
+          "torch": "2.10.0+cu130",
+          "transformers": "4.57.3",
+          "accelerate": "1.12.0",
+          "soundfile": "0.13.1"
+        }
+      }
+    },
+    {
+      "state": "completed",
+      "voice": "Aiden",
+      "synthetic_input": "The library opens at nine. Please return your books on Friday.",
+      "wall_seconds": 6.581968346145004,
+      "manifest": {
+        "mime_type": "audio/wav",
+        "codec": "pcm_s16le",
+        "sample_rate": 24000,
+        "channels": 1,
+        "duration_ms": 4080,
+        "size_bytes": 195884,
+        "sha256": "a524bf9ad53468bb92818e8c21c1bb7478a9cfcfde684a36fc0d7706927026b6",
+        "schema_version": "1.0.0",
+        "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+        "release_id": "qwen3tts-06b-85e237c1-011-v1",
+        "upstream_revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+        "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+        "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd",
+        "engine": "qwen-tts-native",
+        "environment_profile": "gpu-staging",
+        "synthetic": false,
+        "qualified": false,
+        "license": "Apache-2.0",
+        "voice": "Aiden",
+        "language": "en",
+        "seed": 42,
+        "duration_limit_seconds": 15,
+        "completion_seconds": 6.529566664714366,
+        "peak_allocated_bytes": 2292446208,
+        "runtime_versions": {
+          "qwen-tts": "0.1.1",
+          "torch": "2.10.0+cu130",
+          "transformers": "4.57.3",
+          "accelerate": "1.12.0",
+          "soundfile": "0.13.1"
+        }
+      }
+    },
+    {
+      "state": "completed",
+      "voice": "Ryan",
+      "synthetic_input": "One two three four five six seven eight nine ten.",
+      "wall_seconds": 3.097764284349978,
+      "manifest": {
+        "mime_type": "audio/wav",
+        "codec": "pcm_s16le",
+        "sample_rate": 24000,
+        "channels": 1,
+        "duration_ms": 1840,
+        "size_bytes": 88364,
+        "sha256": "8c70f374dcd97c34739ea026249343a3d3f63678e2563a24791e3a4371d57709",
+        "schema_version": "1.0.0",
+        "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+        "release_id": "qwen3tts-06b-85e237c1-011-v1",
+        "upstream_revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+        "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+        "runtime_image_digest": "sha256:f2bb9d558b40e4816cfcd9f21ff72fb2a0d25fdbebcc86c2aba227efc31a86bd",
+        "engine": "qwen-tts-native",
+        "environment_profile": "gpu-staging",
+        "synthetic": false,
+        "qualified": false,
+        "license": "Apache-2.0",
+        "voice": "Ryan",
+        "language": "en",
+        "seed": 42,
+        "duration_limit_seconds": 2,
+        "completion_seconds": 2.976382087916136,
+        "peak_allocated_bytes": 2223296000,
+        "runtime_versions": {
+          "qwen-tts": "0.1.1",
+          "torch": "2.10.0+cu130",
+          "transformers": "4.57.3",
+          "accelerate": "1.12.0",
+          "soundfile": "0.13.1"
+        }
+      }
+    }
+  ],
+  "quality_qualified": false,
+  "production_eligible": false,
+  "worker_persistent": true,
+  "candidate_sha": "93926584ff36ed26ba72171048320d209aeb95fe",
+  "dirty_source": true,
+  "source_sha256": {
+    "services/workers/media/native/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "services/workers/media/native/client.py": "355e440afa9f7c883a0fe414eb0531ee3a4bdc5c9efe1506aa33591c04691b15",
+    "services/workers/media/native/registry.py": "bf03ec10d5d02779f94368407efefa72dfb71015d99ec879b12a806bbbe19ec7",
+    "services/workers/media/native/server.py": "8562b4bf03bdf2f34d9461346230ff546eeaf0e0894248bfa7f7ae611b9402c4",
+    "services/workers/media/native/speech.py": "987319b42c981d75171d9975bffd3cebe70fdfba6eb2c19a57d4acf5cfd40df6",
+    "services/workers/media/native/stage_speech.py": "a2c80debd1ae4c337584ca8b119b79281a2351b14838b8c53cb1daf07347fb53",
+    "services/workers/media/native/test_native.py": "ae9868ebbfcc8305523e5bf41ec28c65a3166477cda47b725918ccc4c201933e",
+    "services/workers/media/native/validation.py": "921bebd4753de3714a83d70f4becb4085f395deaabb4223176ecc1dd2b7f5cc8"
+  }
+}

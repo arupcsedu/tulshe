@@ -11,7 +11,7 @@ def generate_image(prompt,parameters,output_path,*,capability_id='image-flux-kle
  endpoint=os.getenv('TULSHE_IMAGE_URL','http://127.0.0.1:18101').rstrip('/');token=service_token()
  from urllib.parse import urlsplit
  url=urlsplit(endpoint)
- if url.scheme!='http' or url.hostname not in {'127.0.0.1','localhost','image-worker','image-worker.internal'} or url.username or url.password or url.path:raise ImageError('IMAGE_ENDPOINT_POLICY','Only a configured private image origin is allowed')
+ if url.scheme!='http' or url.hostname not in {'127.0.0.1','localhost','image-worker','image-worker.internal'} or url.username or url.password or url.path or url.query or url.fragment:raise ImageError('IMAGE_ENDPOINT_POLICY','Only a configured private image origin is allowed')
  if len(token)<32:raise ImageError('IMAGE_SERVICE_AUTH','Private image service identity is unavailable')
  body={'schema_version':'1.0.0','request_id':request_id,'job_id':job_id,'workspace_id':workspace_id,'model_id':model_id or model['model_id'],'release_id':release_id or model['release_id'],'prompt':prompt,'parameters':values,'checkpoint_digest':checkpoint_digest,'runtime_image_digest':runtime_image_digest}
  headers={'Authorization':'Bearer '+token};deadline=time.monotonic()+180
