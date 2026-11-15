@@ -1719,6 +1719,7 @@ public struct JobResult: Codable, Sendable {
     public let `assets`: [ArtifactManifest]?
     public let `report`: ResearchReport?
     public let `provenance`: [String: JSONValue]?
+    public let `usage`: JobUsage?
 }
 extension JobResult {
     private enum CodingKeys: String, CodingKey {
@@ -1726,6 +1727,7 @@ extension JobResult {
         case `assets`
         case `report`
         case `provenance`
+        case `usage`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1733,6 +1735,7 @@ extension JobResult {
         self.`assets` = try c.decodeIfPresent([ArtifactManifest].self, forKey: .`assets`)
         self.`report` = try c.decodeIfPresent(ResearchReport.self, forKey: .`report`)
         self.`provenance` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`provenance`)
+        self.`usage` = try c.decodeIfPresent(JobUsage.self, forKey: .`usage`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1740,6 +1743,7 @@ extension JobResult {
         try c.encodeIfPresent(self.`assets`, forKey: .`assets`)
         try c.encodeIfPresent(self.`report`, forKey: .`report`)
         try c.encodeIfPresent(self.`provenance`, forKey: .`provenance`)
+        try c.encodeIfPresent(self.`usage`, forKey: .`usage`)
     }
 }
 public struct Job: Codable, Sendable {
@@ -3172,6 +3176,46 @@ extension AccountExport {
         try c.encode(self.`scope`, forKey: .`scope`)
         try c.encodeIfPresent(self.`archive_url`, forKey: .`archive_url`)
         try c.encodeIfPresent(self.`archive_limits`, forKey: .`archive_limits`)
+    }
+}
+public struct JobUsage: Codable, Sendable {
+    public let `input_tokens`: Int64
+    public let `output_tokens`: Int64
+    public let `cached_tokens`: Int64?
+    public let `total_tokens`: Int64?
+    public let `authoritative`: Bool
+    public let `scope`: String?
+    public let `unknown_stages`: [String]?
+}
+extension JobUsage {
+    private enum CodingKeys: String, CodingKey {
+        case `input_tokens`
+        case `output_tokens`
+        case `cached_tokens`
+        case `total_tokens`
+        case `authoritative`
+        case `scope`
+        case `unknown_stages`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`input_tokens` = try c.decode(Int64.self, forKey: .`input_tokens`)
+        self.`output_tokens` = try c.decode(Int64.self, forKey: .`output_tokens`)
+        self.`cached_tokens` = try c.decodeIfPresent(Int64.self, forKey: .`cached_tokens`)
+        self.`total_tokens` = try c.decodeIfPresent(Int64.self, forKey: .`total_tokens`)
+        self.`authoritative` = try c.decode(Bool.self, forKey: .`authoritative`)
+        self.`scope` = try c.decodeIfPresent(String.self, forKey: .`scope`)
+        self.`unknown_stages` = try c.decodeIfPresent([String].self, forKey: .`unknown_stages`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`input_tokens`, forKey: .`input_tokens`)
+        try c.encode(self.`output_tokens`, forKey: .`output_tokens`)
+        try c.encodeIfPresent(self.`cached_tokens`, forKey: .`cached_tokens`)
+        try c.encodeIfPresent(self.`total_tokens`, forKey: .`total_tokens`)
+        try c.encode(self.`authoritative`, forKey: .`authoritative`)
+        try c.encodeIfPresent(self.`scope`, forKey: .`scope`)
+        try c.encodeIfPresent(self.`unknown_stages`, forKey: .`unknown_stages`)
     }
 }
 public struct ProjectList: Codable, Sendable {

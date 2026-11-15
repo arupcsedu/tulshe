@@ -392,6 +392,7 @@ export interface JobResult {
   assets?: Array<ArtifactManifest>;
   report?: ResearchReport;
   provenance?: Record<string, unknown>;
+  usage?: JobUsage;
 }
 export interface Job {
   conditioning?: ConditioningRequirements;
@@ -713,6 +714,15 @@ export interface AccountExport {
   scope: string;
   archive_url?: string;
   archive_limits?: ArchiveLimits;
+}
+export interface JobUsage {
+  input_tokens: number;
+  output_tokens: number;
+  cached_tokens?: number;
+  total_tokens?: number;
+  authoritative: boolean;
+  scope?: string;
+  unknown_stages?: Array<string>;
 }
 export interface ProjectList {
   items: Array<Project>;

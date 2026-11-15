@@ -108,6 +108,9 @@ schemas["ExportedJobEvent"]=obj({"job_id":S,"sequence":{"type":"integer","minimu
 schemas["ArchiveLimits"]=obj({"max_bytes":I,"max_entries_per_section":I,"deadline_seconds":I,"storage":S},["max_bytes","max_entries_per_section","deadline_seconds","storage"])
 schemas["AccountExport"]=obj({"schema_version":enum(["1.0.0"]),"user":ref("ExportAccountIdentity"),"user_id":S,"workspaces":arr(ref("Workspace")),"projects":arr(ref("Project")),"project_history":arr(ref("ProjectHistoryEntry")),"jobs":arr(ref("ExportedJob")),"job_events":arr(ref("ExportedJobEvent")),"assets":arr(ref("Asset")),"training_opt_in":{"type":"boolean","const":False},"scope":S,"archive_url":S,"archive_limits":ref("ArchiveLimits")},["schema_version","user","user_id","workspaces","projects","project_history","jobs","job_events","assets","training_opt_in","scope"])
 
+schemas["JobUsage"]=obj({"input_tokens":I,"output_tokens":I,"cached_tokens":I,"total_tokens":I,"authoritative":B,"scope":S,"unknown_stages":arr(S)},["input_tokens","output_tokens","authoritative"])
+schemas["JobResult"]["properties"]["usage"]=ref("JobUsage")
+
 for item in ["Capability", "Quote"]:
     schemas[item]["properties"].update({"cache_profile_id":S,"cache_profile_digest":S,"deployment_cell_id":S})
 schemas["Capability"]["properties"].update({"cache_qualified":B,"auto_eligible":B})

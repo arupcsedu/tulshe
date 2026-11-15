@@ -2380,9 +2380,51 @@
           },
           "text": {
             "type": "string"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/JobUsage"
           }
         },
         "required": [],
+        "type": "object"
+      },
+      "JobUsage": {
+        "additionalProperties": true,
+        "properties": {
+          "authoritative": {
+            "type": "boolean"
+          },
+          "cached_tokens": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input_tokens": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "output_tokens": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "total_tokens": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unknown_stages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "output_tokens",
+          "authoritative"
+        ],
         "type": "object"
       },
       "MultipartUpload": {

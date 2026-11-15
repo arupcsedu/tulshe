@@ -448,6 +448,7 @@ data class JobResult(
     val `assets`: List<ArtifactManifest>? = null,
     val `report`: ResearchReport? = null,
     val `provenance`: Map<String, JsonElement>? = null,
+    val `usage`: JobUsage? = null,
 )
 @Serializable
 data class Job(
@@ -806,6 +807,16 @@ data class AccountExport(
     val `scope`: String,
     val `archive_url`: String? = null,
     val `archive_limits`: ArchiveLimits? = null,
+)
+@Serializable
+data class JobUsage(
+    val `input_tokens`: Long,
+    val `output_tokens`: Long,
+    val `cached_tokens`: Long? = null,
+    val `total_tokens`: Long? = null,
+    val `authoritative`: Boolean,
+    val `scope`: String? = null,
+    val `unknown_stages`: List<String>? = null,
 )
 @Serializable
 data class ProjectList(
