@@ -92,6 +92,7 @@ public struct Capability: Codable, Sendable {
     public let `provider`: String?
     public let `retention_days`: Int64?
     public let `paid_only`: Bool?
+    public let `provider_details`: [String: JSONValue]?
 }
 public struct Capabilities: Codable, Sendable {
     public let `schema_version`: String

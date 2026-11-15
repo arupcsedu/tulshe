@@ -129,6 +129,22 @@
         "width": 1920
       },
       "mode": "video"
+    },
+    {
+      "capability_id": "external-video",
+      "credits": 124,
+      "limits": {
+        "duration_seconds": 5
+      },
+      "mode": "video"
+    },
+    {
+      "capability_id": "external-audio",
+      "credits": 21,
+      "limits": {
+        "duration_seconds": 120
+      },
+      "mode": "song"
     }
   ],
   "store_eligibility_verified": false,

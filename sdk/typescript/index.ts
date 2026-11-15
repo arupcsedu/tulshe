@@ -23,7 +23,7 @@ export interface Workspace {
   plan: "free" | "creator" | "pro" | "team" | "enterprise";
 }
 export interface DevSessionRequest {
-  user_id: "user_alice" | "user_bob" | "user_viewer";
+  user_id: string;
 }
 export interface Session {
   user: User;
@@ -68,6 +68,7 @@ export interface Capability {
   provider?: string | null;
   retention_days?: number;
   paid_only?: boolean;
+  provider_details?: Record<string, unknown>;
 }
 export interface Capabilities {
   schema_version: string;

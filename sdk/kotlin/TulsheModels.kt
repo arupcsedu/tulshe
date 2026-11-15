@@ -80,6 +80,7 @@ data class Capability(
     val `provider`: String? = null,
     val `retention_days`: Long? = null,
     val `paid_only`: Boolean? = null,
+    val `provider_details`: Map<String, JsonElement>? = null,
 )
 @Serializable
 data class Capabilities(

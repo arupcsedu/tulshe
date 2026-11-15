@@ -363,6 +363,10 @@
               }
             ]
           },
+          "provider_details": {
+            "additionalProperties": true,
+            "type": "object"
+          },
           "qualified": {
             "type": "boolean"
           },
@@ -656,11 +660,12 @@
         "additionalProperties": true,
         "properties": {
           "user_id": {
-            "enum": [
+            "examples": [
               "user_alice",
               "user_bob",
               "user_viewer"
             ],
+            "minLength": 1,
             "type": "string"
           }
         },

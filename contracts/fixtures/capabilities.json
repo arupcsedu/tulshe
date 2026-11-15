@@ -206,6 +206,66 @@
       "retention_days": 30,
       "route": "native-codec-fixture",
       "unavailable_reason": null
+    },
+    {
+      "available": true,
+      "environment_profile": "cpu-dev",
+      "external": true,
+      "id": "external-video",
+      "languages": [
+        "en"
+      ],
+      "limits": {
+        "duration_seconds": 5
+      },
+      "mode": "video",
+      "model_id": "external-video-fixture",
+      "name": "External Video fixture",
+      "paid_only": true,
+      "parameters": {},
+      "price_credits": 124,
+      "provider": "fixture-provider",
+      "provider_details": {
+        "data_destination": "local deterministic fixture",
+        "live_enabled": false,
+        "policy_version": "fixture-consent-v1",
+        "region": "us",
+        "retention_policy": "fixture-no-external-transfer"
+      },
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "fixture-provider-v1",
+      "route": "fixture-mcp"
+    },
+    {
+      "available": true,
+      "environment_profile": "cpu-dev",
+      "external": true,
+      "id": "external-audio",
+      "languages": [
+        "en"
+      ],
+      "limits": {
+        "duration_seconds": 120
+      },
+      "mode": "song",
+      "model_id": "external-audio-fixture",
+      "name": "External Audio fixture",
+      "paid_only": true,
+      "parameters": {},
+      "price_credits": 21,
+      "provider": "fixture-provider",
+      "provider_details": {
+        "data_destination": "local deterministic fixture",
+        "live_enabled": false,
+        "policy_version": "fixture-consent-v1",
+        "region": "us",
+        "retention_policy": "fixture-no-external-transfer"
+      },
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "fixture-provider-v1",
+      "route": "fixture-mcp"
     }
   ],
   "catalog_version": "catalog_2026_11_v1",
