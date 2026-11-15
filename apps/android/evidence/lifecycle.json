@@ -1,0 +1,101 @@
+{
+  "client_source_commit": "5e2a889c88da08de95d4b7c2ac57d63398e36ea0",
+  "api_source_commit": "2b5d063",
+  "captured_at": "2026-11-15T07:43:18.165446+00:00",
+  "scope": "owner verification; independent QA is separate",
+  "status": "PASS",
+  "command": "ANDROID_SERIAL=emulator-5564 ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug connectedDebugAndroidTest",
+  "exit_code": 0,
+  "jvm": {
+    "passed": 30,
+    "failures": 0,
+    "suites": [
+      {
+        "name": "com.tulshe.app.PushRulesTest",
+        "tests": 6,
+        "failures": 0
+      },
+      {
+        "name": "com.tulshe.app.PlayCompletionTest",
+        "tests": 7,
+        "failures": 0
+      },
+      {
+        "name": "com.tulshe.app.NativeCreateRulesTest",
+        "tests": 9,
+        "failures": 0
+      },
+      {
+        "name": "com.tulshe.app.EditorRulesTest",
+        "tests": 4,
+        "failures": 0
+      },
+      {
+        "name": "com.tulshe.app.ClientRulesTest",
+        "tests": 4,
+        "failures": 0
+      }
+    ]
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 27
+  },
+  "instrumentation": {
+    "serial": "emulator-5564",
+    "api_level": 35,
+    "passed": 5,
+    "failures": 0,
+    "cases": [
+      "notificationForDifferentAccountIsRejected",
+      "fixtureSignInAndDraftSurviveActivityRecreation",
+      "logoutMasksDraftAndAnotherAccountCannotRestoreIt",
+      "unqualifiedNotificationsRemainDisabledWithoutPermissionPrompt",
+      "viewerCannotGenerate"
+    ]
+  },
+  "host_recovery": {
+    "command": "python3 apps/android/tools/device-recovery.py",
+    "exit_code": 0,
+    "status": "PASS",
+    "assertions": [
+      "new PID after actual force-stop",
+      "authenticated scoped draft restored",
+      "Wi-Fi/data disabled and guest host unreachable before offline edit",
+      "offline edit retained after reconnect and another process death"
+    ]
+  },
+  "sdk_sha256": "7566bfc039b4b9998006c4338eb3a79384b06c59dd5b59249d1368a339e810e4",
+  "source_sha256": {
+    "apps/android/app/src/androidTest/java/com/tulshe/app/StudioUiTest.kt": "316b68c9586552c40788b3be5fc9c7b524fb98f02d4e222e262fed69a7ec7976",
+    "apps/android/app/src/debug/AndroidManifest.xml": "4ab6542ff5269e27fdb4ca6a728eb2c2db7cdd6b04226274bf2b552271f61262",
+    "apps/android/app/src/main/AndroidManifest.xml": "559b788406591b61f5d29983f1cbd854ba4ed35d6f7918461711ab1da80c3929",
+    "apps/android/app/src/main/java/com/tulshe/app/AccountWorkspace.kt": "4a1c0129131d44d8b5ab989fcfab2053207a6e9ab1cb43c6b2296d6ab57632f4",
+    "apps/android/app/src/main/java/com/tulshe/app/Api.kt": "d757af29a92dd29678eb9d7f2dd9e0129b2f9f05c301734e82e624f41fae8b76",
+    "apps/android/app/src/main/java/com/tulshe/app/CreateRules.kt": "65f3118cdc760a8d46c01b7bd3557a92aa25765957c3668cbc975543accb6380",
+    "apps/android/app/src/main/java/com/tulshe/app/EditorRules.kt": "7d9e9095b5ea36d317f6faa34e6766cf4f3444b175387d88f4fb9fdcd6c443d4",
+    "apps/android/app/src/main/java/com/tulshe/app/MainActivity.kt": "57aa354910af2ff440074f5cd7cfa7c25006c2d7d11f86c28c97d0437f01f42f",
+    "apps/android/app/src/main/java/com/tulshe/app/PlatformServices.kt": "976d9bac8a99eb2be8894e41de10400e134993bc042aeae1ef414034bd1f5ce2",
+    "apps/android/app/src/main/java/com/tulshe/app/PlayCompletion.kt": "bc41d70ea8ce6b471add04f5d0bf706fe1468b802f4181434b84a7d69fbae483",
+    "apps/android/app/src/main/java/com/tulshe/app/ProjectWorkspace.kt": "a829b29e44ea554c095619b949649e10030c55e7fe16485882be79ab739ff76b",
+    "apps/android/app/src/main/java/com/tulshe/app/PushLifecycle.kt": "14e11c2e18da4cf3edd41462b8c69349c095748151f30cdcf9b6ad7acd6f2ffa",
+    "apps/android/app/src/main/java/com/tulshe/app/PushRules.kt": "5c77c5c9310436416a117cd353ea4f82a6716237e174f6ffb27aeb835c558de3",
+    "apps/android/app/src/main/java/com/tulshe/app/PushSettings.kt": "be67cf082f43a1ae3fdf24af8f08297d97bfa16a4d18fab705b282514f2beb29",
+    "apps/android/app/src/main/java/com/tulshe/app/ResourceReport.kt": "830cdb995c474bfc524f5cc6bb58c842f093e08e0cb40f865f665ac3354e4723",
+    "apps/android/app/src/main/java/com/tulshe/app/WorkspaceViewModel.kt": "93be6bdea0099d938ced8a3ecadcd2cd5d39dc82a095087a1106a39e4a545196",
+    "apps/android/app/src/main/res/values/styles.xml": "16adeb28d7b3a5874bc2c40b5b339588274dc0276e75d73cc7df3e0c850d26f1",
+    "apps/android/app/src/main/res/xml/file_paths.xml": "fe791959d746a6132daf70be7315aad2c43517d23465981df0313e12225192bd",
+    "apps/android/app/src/test/java/com/tulshe/app/ClientRulesTest.kt": "64ce7211be71d81767f9755bb0a297cb4017d6780596cbe50a91fa1e1d3c997a",
+    "apps/android/app/src/test/java/com/tulshe/app/EditorRulesTest.kt": "0c7f091515e03015449ba211a60a0f39f703d6cef0047c3234fa7fab4c95661c",
+    "apps/android/app/src/test/java/com/tulshe/app/NativeCreateRulesTest.kt": "fa17f87ff559890c7c5a08ab50d2d1879839c6deea46b444e022eb5ed163d550",
+    "apps/android/app/src/test/java/com/tulshe/app/PlayCompletionTest.kt": "4db2c5106e4292524f80056825a9ea609ec3684f3a2d486e54f3606eb00bdb8c",
+    "apps/android/app/src/test/java/com/tulshe/app/PushRulesTest.kt": "cb27de3180558587105b73808f11ca1bfabe1c62c0000639975ba04e2a0c67dd"
+  },
+  "device_recovery_script_sha256": "635028c65d69844b9778f6979c54637cbce3eb13a0413d51eaf57f5796cf8e90",
+  "limitations": [
+    "No physical device or signed test track was used.",
+    "FCM build flag and server transport flags remain disabled.",
+    "Play completion uses mocked verification/acknowledgement/consumption callbacks; no store API call was executed.",
+    "TalkBack, font scaling, mid-generation interruption, killed upload/media and full device matrix remain unqualified."
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "client_source_commit": "5e2a889c88da08de95d4b7c2ac57d63398e36ea0",
+  "api_source_commit": "2b5d063",
+  "captured_at": "2026-11-15T07:43:18.165446+00:00",
+  "scope": "owner verification; independent QA is separate",
+  "status": "PORTABLE_PASS_APPLE_SDK_BLOCKED",
+  "image": "swift@sha256:9096456b6dd5f3dcb1f64152601de3d96f40e48ac98354fefa9ffa9abf2dd6bf",
+  "command": "swiftc -frontend -parse apps/ios/Sources/Tulshe/*.swift apps/ios/Tests/*.swift apps/ios/UITests/*.swift; swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/PushRules.swift apps/ios/Checks/PushSmoke.swift -o /tmp/push-check && /tmp/push-check; swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/CreateRules.swift apps/ios/Sources/Tulshe/EditorRules.swift apps/ios/Sources/Tulshe/AccountModels.swift apps/ios/Checks/AutoRoutingSmoke.swift -o /tmp/create-check && /tmp/create-check contracts/fixtures",
+  "exit_code": 0,
+  "syntax_parse": "PASS",
+  "portable_foundation_checks": 31,
+  "portable_push_checks": 11,
+  "sdk_sha256": "ed16cb5dbee188075744565a3a8142b0df45693ec631c32da7f6e7edaff99712",
+  "source_sha256": {
+    "apps/ios/Sources/Tulshe/API.swift": "82ee8769b6c403cc3e9c3bbcb48c9fc851983c1709ec2954db53a415b0f83fa7",
+    "apps/ios/Sources/Tulshe/AccountModels.swift": "905a2c55bb759458be75b77be0f7ba33566a1a4b54dab0f32f39e676849ebde8",
+    "apps/ios/Sources/Tulshe/AccountWorkspace.swift": "6d1002daf80dcc7910ace32f063e9f7049049b5b957e0d0156948d1f7589322e",
+    "apps/ios/Sources/Tulshe/CreateRules.swift": "ac3f0b3d53f813a125a230f2462376fed81370cf2b4255cf70f545a94d4668e8",
+    "apps/ios/Sources/Tulshe/EditorRules.swift": "ff35a2be83f4d443463aafa0a46e5aa55c0246b739c63ac9da0e3de902e5d515",
+    "apps/ios/Sources/Tulshe/MultipartTransfers.swift": "a7c15ddd4d72de4cb79f36746c0280f3d0efdb81490b55efcce4861c0a33d9b6",
+    "apps/ios/Sources/Tulshe/PlatformServices.swift": "86f1a2a1ab1f47af2d8cdacf721f076f4d18480b10cd022b50710815c68601ee",
+    "apps/ios/Sources/Tulshe/ProjectWorkspace.swift": "b288b4883b6febaf37b0acde74bc73546a40f2cb84b5953d37ab383bfc843b09",
+    "apps/ios/Sources/Tulshe/PushLifecycle.swift": "cee1ed4068a39ac225c36827f2cb0bad91fc17b8b1d95790068669c5240a8ac5",
+    "apps/ios/Sources/Tulshe/PushRules.swift": "e65b00d0bd5120c86a0a21358a613b3c5bc162484def9264e90c833f7a063f91",
+    "apps/ios/Sources/Tulshe/ResourceReport.swift": "1363c07a3ea919a1865021a4f0155d70df40ee2a5a138aef4fb2e101d77090e9",
+    "apps/ios/Sources/Tulshe/TulsheApp.swift": "7dad9207b357375539e65d9c788019f59f3d604dd67e2682b98bbb8afa0734fd",
+    "apps/ios/Sources/Tulshe/WorkspaceStore.swift": "58635a311108a0b4cb304f1f64b675722219fce56021948e7597d89cbdde5690"
+  },
+  "limits": {
+    "apple_sdk_typecheck": "BLOCKED",
+    "xcode_build": "BLOCKED",
+    "simulator_ui": "BLOCKED",
+    "signed_apns": "BLOCKED",
+    "storekit_sandbox": "BLOCKED"
+  },
+  "limitations": [
+    "Linux parsing cannot resolve or typecheck SwiftUI/UIKit/StoreKit/UserNotifications framework behavior.",
+    "No Mac/Xcode, Apple simulator, signing credentials or physical Apple device is available.",
+    "Source implements registered StoreKit ID mapping/unfinished recovery and APNs callbacks; no device/vendor/store acceptance is inferred."
+  ]
+}
