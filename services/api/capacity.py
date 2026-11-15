@@ -28,7 +28,10 @@ def requirements(q):
     elif route in {'native-vllm-text','native-dedicated-text'}:pool='gpu-text'
     elif route=='wikipedia-qwen38-research':pool='gpu-research'
     elif route=='native-diffusers-image':pool='gpu-image'
-    elif route in {'native-qwen3-tts','native-acestep-music','native-kandinsky6-video','native-conditioned-video','native-moss-effects'}:pool='gpu-media'
+    elif route=='native-conditioned-video':
+        pool=q.get('resource_pool_id','gpu-media')
+        if pool not in {'gpu-media','gpu-image'}:fail(503,'capacity_unavailable','This conditioned worker has no approved physical device pool.')
+    elif route in {'native-qwen3-tts','native-acestep-music','native-kandinsky6-video','native-moss-effects'}:pool='gpu-media'
     elif mode=='export':pool='cpu-encoding'
     elif route.startswith('fixture-provider'):pool='external-provider'
     elif mode=='text':pool='cpu-interactive'
@@ -40,7 +43,7 @@ def requirements(q):
         tokens=limits.get('max_model_input_tokens',16000)+limits.get('max_model_output_tokens',limits.get('max_output_tokens',6000))
     if pool=='gpu-text':gpu=180000
     elif pool=='gpu-research':gpu=600000 # two bounded model stages plus retrieval
-    elif pool=='gpu-image':gpu=120000
+    elif pool=='gpu-image':gpu=600000 if route=='native-conditioned-video' else 120000
     elif pool=='gpu-media':
         # Separate from the real output duration/frames and authoritative usage.
         gpu={'native-qwen3-tts':180000,'native-acestep-music':600000,'native-kandinsky6-video':300000,'native-conditioned-video':300000,'native-moss-effects':180000}[route]

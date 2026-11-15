@@ -8,15 +8,17 @@ from .errors import fail
 
 router=APIRouter()
 @router.get('/v1/projects/{ident}/assets')
-def project_assets(ident:str,request:Request):
+def project_assets(ident:str,request:Request,include_unready:bool=False):
     from .assets import public_asset,assert_safe
     from fastapi import HTTPException
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
         jobs.project(conn,workspace['id'],ident)
-        rows=conn.execute("SELECT * FROM assets WHERE workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now() ORDER BY created_at DESC,id LIMIT 100",(workspace['id'],ident)).fetchall()
+        rows=conn.execute("SELECT * FROM assets WHERE workspace_id=%s AND project_id=%s AND (status='ready' OR (%s AND status IN ('uploading','scanning','rejected'))) AND expires_at>now() ORDER BY created_at DESC,id LIMIT 100",(workspace['id'],ident,include_unready)).fetchall()
         visible=[]
         for row in rows:
+            if row['status']!='ready':
+                visible.append(public_asset(row));continue
             try:assert_safe(conn,row)
             except HTTPException as error:
                 if isinstance(error.detail,dict) and error.detail.get('code')=='route_suspended':continue
@@ -136,6 +138,7 @@ def validate_export(conn,workspace,body):
         if fmt in {'wav','mp3'} and not timeline['master_asset_id']:
             if any(not source(conn,workspace['id'],project_id,clip['asset_id'])['mime_type'].startswith('audio/') for clip in timeline['clips']):fail(422,'audio_source_required','Audio export needs audio clips or a selected master.')
     cap={'id':ident,'mode':'export','model_id':'ffmpeg-editor-v1' if fmt not in {'html','md','pdf'} else 'report-document-v1','route':'editor-export','release_id':'editor-export-v1','price_credits':5,'limits':{'max_duration_seconds':180,'max_clips':16,'max_output_bytes':134217728},'environment_profile':'cpu-dev'}
+    if fmt in {'mp4','wav','mp3'}:cap['limits'].update(audio_sample_rate=48000,audio_channels=2)
     resolution={'version':'editor-v1','selection':'explicit','capability_id':ident,'difficulty':'standard','mode_group':'export','task_type':'export','limitation':None,'reason':'Immutable project export snapshot'}
     return cap,resolution
 

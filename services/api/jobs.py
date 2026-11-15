@@ -71,7 +71,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if not isinstance(prompt,str) or not prompt.strip(): fail(422,"invalid_input","Enter a prompt or research question.")
     max_input=cap["limits"].get("max_input_tokens",8000)
     # Conservative UTF-8 byte envelope bounds tokenizer overhead for the fixture profile.
-    if cap['route']!='native-vllm-text' and len(prompt.encode())>max_input-128: fail(422,"input_limit_exceeded","Prompt exceeds this route's admitted input envelope.")
+    if cap['route'] not in {'native-vllm-text','native-dedicated-text'} and len(prompt.encode())>max_input-128: fail(422,"input_limit_exceeded","Prompt exceeds this route's admitted input envelope.")
     if len(prompt.encode())>131072:fail(422,'input_limit_exceeded','Prompt exceeds the bounded transport size.')
     for ident in inputs.get("asset_ids",[]):
         asset=conn.execute("SELECT * FROM assets WHERE id=%s AND workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now()",(ident,workspace["id"],body["project_id"])).fetchone()
@@ -152,7 +152,7 @@ def quote(conn,workspace,user,body):
     payload['partial_terms']=cap.get('partial_terms',routing.PARTIAL_TERMS)
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'])
-    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest'):
+    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id'):
         if cap.get(key) is not None:payload[key]=cap[key]
     if cap['route']=='native-conditioned-video':
         from .conditioning import validate_quote as validate_conditioning
@@ -194,7 +194,7 @@ def admit(conn,workspace,user,quote_id,key):
     immutable={"project_id":q["project_id"],"capability_id":q["capability_id"],"input":q["input"],"parameters":q["parameters"],"consent":q["consent"]}
     cap=validate_quote(conn,workspace,immutable)
     if q['route']!='trained-smollm-cpu':
-        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest'):
+        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id'):
             if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
     if q['route']=='native-conditioned-video':
         from .conditioning import validate_accepted

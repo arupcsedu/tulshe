@@ -150,7 +150,7 @@ def _execute(job,lost):
                 if not inserted:raise ValueError('A durable conditioning intent already exists; never replay inference after failover')
             path=attempt_folder(job)/'video.mp4'
             with local_sources(q) as sources:
-                metadata=generate_conditioned(q['input']['prompt'],q['parameters'],path,target=q['conditioning']['target'],job_id=ident,workspace_id=workspace,request_id=ident,reference=sources.get('reference'),master=sources.get('master'),conditioning_refs=q['conditioning_refs'],performer_consent=q['input'].get('performer_consent'),master_offset_ms=q['input'].get('master_offset_ms') or 0,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q['checkpoint_digest'],runtime_image_digest=q['runtime_image_digest'],conditioning_adapter_digest=q['conditioning_adapter_digest'],cancelled=interrupted)
+                metadata=generate_conditioned(q['input']['prompt'],q['parameters'],path,target=q['conditioning']['target'],job_id=ident,workspace_id=workspace,request_id=ident,reference=sources.get('reference'),master=sources.get('master'),conditioning_refs=q['conditioning_refs'],performer_consent=q['input'].get('performer_consent'),master_offset_ms=q['input'].get('master_offset_ms') or 0,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q['checkpoint_digest'],runtime_image_digest=q['runtime_image_digest'],conditioning_adapter_digest=q['conditioning_adapter_digest'],resource_pool_id=q.get('resource_pool_id'),cancelled=interrupted)
             metadata['source_assets']=[{'asset_id':ref['asset_id'],'sha256':ref['sha256']} for role,ref in q['conditioning_refs'].items() if role in {'reference','master'}]
             result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','conditioning_adapter_digest','conditioning_target')})
             _publish(job,result,path,'video/mp4',metadata)
@@ -320,6 +320,12 @@ def _finish(conn,job,result,*,safety_decision=None):
     if current["state"] in config.TERMINAL:return
     if current['cancel_requested']:
         jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled');return
+    if current['payload']['route']=='native-dedicated-text':
+        # A source deletion/retirement may fence the namespace after the bridge
+        # completed its stream. Recheck immutable scope before final settlement.
+        from services.workers.text_registry import dedicated_configuration
+        accepted=current['payload']
+        dedicated_configuration(job['workspace_id'],accepted['cache_profile_id'],cache_profile_digest=accepted['cache_profile_digest'],deployment_cell_id=accepted['deployment_cell_id'])
     from .operations import assert_route
     assert_route(conn,current['payload'],accepted=True)
     from . import safety

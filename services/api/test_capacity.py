@@ -6,7 +6,7 @@ import pytest
 from fastapi import HTTPException
 from . import capacity,config,jobs,safety,worker
 from .billing import grant
-from .db import transaction,uid,now
+from .db import transaction,uid,now,jsonb
 from .test_publication_safety import actor
 
 @pytest.fixture
@@ -59,6 +59,29 @@ def test_cross_workspace_admission_limit_serializes_and_rejected_job_has_no_hold
     assert admit(owners[0],quotes[0],key='new-after-free-capacity')['state']=='queued'
     with transaction() as conn:
         assert conn.execute('SELECT count(*) n FROM job_capacity WHERE released_at IS NULL').fetchone()['n']==2
+
+def test_gpu1_image_and_conditioned_video_share_one_execution_slot(pool,monkeypatch):
+    # This isolates scheduling of already-admitted immutable envelopes. Separate
+    # quote suites check the actual model/source/consent eligibility boundary.
+    owners=[account('team'),account('team')];accepted=[]
+    from . import conditioning
+    monkeypatch.setattr(conditioning,'validate_accepted',lambda *_a:None)
+    original_validate=jobs.validate_quote
+    for owner,mode,route in zip(owners,['image','video'],['native-diffusers-image','native-conditioned-video']):
+        monkeypatch.setattr(jobs,'validate_quote',original_validate)
+        old=quote(owner);q={**old,'id':uid('capacity_quote'),'mode':mode,'capability_id':'capacity-'+mode,'model_id':'synthetic-'+mode,'route':route,'environment_profile':'gpu-staging','resource_pool_id':'gpu-image','parameters':{},'limits':{}}
+        with transaction() as conn:conn.execute('INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)',(q['id'],owner['workspace_id'],owner['user']['user_id'],owner['project_id'],jsonb(q),q['expires_at']))
+        monkeypatch.setattr(jobs,'validate_quote',lambda *_args,_cap=q,**_kwargs:_cap)
+        accepted.append(admit(owner,q))
+    image,conditioned=accepted
+    first=worker.claim(queue='image');assert first['id']==image['id']
+    assert worker.claim(queue='long-media') is None
+    with transaction() as conn:
+        rows=conn.execute('SELECT pool_id,estimated_gpu_millis FROM job_capacity ORDER BY estimated_gpu_millis').fetchall()
+        assert [row['pool_id'] for row in rows]==['gpu-image','gpu-image']
+        assert [row['estimated_gpu_millis'] for row in rows]==[120000,600000]
+    finish(first)
+    assert worker.claim(queue='long-media')['id']==conditioned['id']
 
 def test_context_budget_idempotency_and_insufficient_wallet_are_atomic(pool):
     first=account();second=account();empty=account(credits=0)

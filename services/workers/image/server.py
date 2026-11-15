@@ -122,6 +122,8 @@ def create_app(generator,token,root):
 
 def main():
  import uvicorn
+ import torch
+ torch.set_num_threads(int(os.getenv('TULSHE_IMAGE_CPU_THREADS','4')));torch.set_num_interop_threads(1)
  p=argparse.ArgumentParser();p.add_argument('--model-path',required=True);p.add_argument('--capability-id',default='image-flux-klein');p.add_argument('--root',required=True);p.add_argument('--port',type=int,default=18101);args=p.parse_args()
  token=Path(os.environ['TULSHE_IMAGE_TOKEN_FILE']).read_text().strip();generator=NativeImageGenerator(args.model_path,capability_id=args.capability_id,runtime_image_digest=os.environ['TULSHE_IMAGE_RUNTIME_DIGEST'])
  uvicorn.run(create_app(generator,token,args.root),host='0.0.0.0',port=args.port,access_log=False,log_level='warning')

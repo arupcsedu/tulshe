@@ -63,3 +63,29 @@ def test_plain_text_never_silently_ignores_conditioning_fields(conditioned):
         workspace=conn.execute("SELECT * FROM workspaces WHERE id='workspaceA'").fetchone()
         jobs.validate_quote(conn,workspace,body)
     assert caught.value.detail['code']=='unsupported_conditioning'
+
+def test_exact_model_reference_dimensions_are_enforced_before_admission(conditioned):
+    _,body=conditioned
+    cap={'conditioning':{'target':'kandinsky6-image'},'limits':{'reference_exact_width':1024,'reference_exact_height':704}}
+    with db.transaction() as conn:
+        with pytest.raises(HTTPException) as caught:conditioning.resolve(conn,'workspaceA','projectA',body['input'],cap)
+        assert caught.value.detail['code']=='unsupported_conditioning'
+        conn.execute("UPDATE assets SET metadata=%s WHERE id='imageA'",(db.jsonb({'width':1024,'height':704}),))
+        assert conditioning.resolve(conn,'workspaceA','projectA',body['input'],cap)['reference']['asset_id']=='imageA'
+        assert conn.execute('SELECT count(*) n FROM reservations').fetchone()['n']==0
+
+def test_project_asset_unready_listing_is_scoped_metadata_only(conditioned):
+    from .editing import router
+    env,_=conditioned;env['client'].app.include_router(router)
+    with db.transaction() as conn:
+        conn.execute("UPDATE assets SET status='scanning',metadata=metadata||%s WHERE id='imageA'",(db.jsonb({'safety_case_id':'case-fixture'}),))
+        conn.execute("UPDATE assets SET status='rejected' WHERE id='audioA'")
+    url='/v1/projects/projectA/assets'
+    assert env['client'].get(url,headers=env['headers']()).json()['items']==[]
+    response=env['client'].get(url+'?include_unready=true',headers=env['headers']())
+    assert response.status_code==200
+    rows={row['id']:row for row in response.json()['items']}
+    assert set(rows)=={'imageA','audioA'} and rows['imageA']['state']=='scanning'
+    assert rows['imageA']['safety_case_id']=='case-fixture'
+    assert all(not ({'object_key','url','token','encryption'}&row.keys()) for row in rows.values())
+    assert env['client'].get(url+'?include_unready=true',headers=env['headers']('other','workspaceB')).status_code==404

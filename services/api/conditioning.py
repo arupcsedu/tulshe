@@ -23,6 +23,10 @@ def resolve(conn,workspace,project_id,inputs,cap):
             width=meta.get('width',0);height=meta.get('height',0)
             if row['mime_type'] not in {'image/png','image/jpeg'} or not 32<=width<=2048 or not 32<=height<=2048:
                 fail(422,'unsupported_conditioning','Select a validated PNG or JPEG between32and2048pixels on each side.')
+            limits=cap.get('limits',{})
+            exact_width=limits.get('reference_exact_width');exact_height=limits.get('reference_exact_height')
+            if (exact_width is not None and width!=exact_width) or (exact_height is not None and height!=exact_height):
+                fail(422,'unsupported_conditioning',f'This model requires a reference image exactly {exact_width} × {exact_height} pixels.')
         else:
             probe=meta.get('probe',{});duration=meta.get('duration_ms') or round(float(probe.get('format',{}).get('duration',0))*1000);offset=inputs.get('master_offset_ms') or 0
             audio=next((s for s in probe.get('streams',[]) if s.get('codec_type')=='audio'),meta)

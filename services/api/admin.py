@@ -130,6 +130,7 @@ def validate_action(body):
         if type(p.get('port')) is not int or not 18200<=p['port']<=18209:fail(422,'invalid_port','Choose a reserved local CPU cell port.')
         from ml.pretrained_registry import configured
         warm=configured().state()['warm']
+        if p['release_id'] in warm and warm[p['release_id']]!=p['port']:fail(409,'cell_port_pinned','This existing cell is bound to its recorded port.')
         if p['port']<18204 and warm.get(p['release_id'])!=p['port']:fail(422,'invalid_port','Ports18200through18203 are reserved for their existing releases.')
         if any(ident!=p['release_id'] and port==p['port'] for ident,port in warm.items()):fail(409,'port_in_use','This CPU cell port belongs to a different release.')
     if kind=='registry.promote' and (type(p.get('percentage',100)) is not int or p.get('percentage',100) not in {1,5,25,50,100}):fail(422,'invalid_percentage','Choose an approved local canary percentage.')
@@ -216,6 +217,7 @@ def run_once():
         from ml.pretrained_registry import configured
         from ml.pipeline import TrainingError
         registry=configured();p=row['parameters'];kind=row['kind']
+        validate_action(ActionCreate(kind=kind,parameters=p))
         if kind.startswith('registry.'):
             from .cache_lifecycle import enqueue
             state=registry.state()
