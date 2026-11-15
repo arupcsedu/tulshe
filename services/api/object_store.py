@@ -1,5 +1,5 @@
 """S3-compatible quarantine storage, with scoped presigning and bounded reads."""
-import os
+import os,tempfile
 from pathlib import Path
 import boto3
 from botocore.config import Config
@@ -36,10 +36,11 @@ class S3Store:
         encryption=row.get('metadata',{}).get('encryption');expected_size=encryption['ciphertext_size'] if encryption else row['size_bytes'];expected_mime='application/x-tulshe-envelope' if encryption else row['mime_type']
         if response["ContentLength"]!=expected_size or response.get("ContentType","").split(";")[0]!=expected_mime:
             response["Body"].close();raise ValueError("Object metadata differs from reservation")
-        path.parent.mkdir(parents=True,exist_ok=True)
-        temporary=path.with_suffix(".fetching")
-        count=0
+        temporary=None;count=0
         try:
+            path.parent.mkdir(parents=True,exist_ok=True)
+            descriptor,name=tempfile.mkstemp(prefix=path.name+'.',suffix='.fetching',dir=path.parent)
+            os.close(descriptor);temporary=Path(name)
             with temporary.open("wb") as output:
                 for chunk in response["Body"].iter_chunks(65536):
                     count+=len(chunk)
@@ -51,7 +52,8 @@ class S3Store:
                 if hashlib.sha256(temporary.read_bytes()).hexdigest()!=encryption['ciphertext_sha256']:raise ValueError('Ciphertext integrity failed')
             temporary.replace(path)
         finally:
-            response["Body"].close();temporary.unlink(missing_ok=True)
+            response["Body"].close()
+            if temporary:temporary.unlink(missing_ok=True)
 
     def delete(self,key):self.client.delete_object(Bucket=self.bucket,Key=key)
 

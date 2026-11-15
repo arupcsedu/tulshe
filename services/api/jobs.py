@@ -66,7 +66,8 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if not isinstance(prompt,str) or not prompt.strip(): fail(422,"invalid_input","Enter a prompt or research question.")
     max_input=cap["limits"].get("max_input_tokens",8000)
     # Conservative UTF-8 byte envelope bounds tokenizer overhead for the fixture profile.
-    if len(prompt.encode())>max_input-128: fail(422,"input_limit_exceeded","Prompt exceeds this route's admitted input envelope.")
+    if cap['route']!='native-vllm-text' and len(prompt.encode())>max_input-128: fail(422,"input_limit_exceeded","Prompt exceeds this route's admitted input envelope.")
+    if len(prompt.encode())>131072:fail(422,'input_limit_exceeded','Prompt exceeds the bounded transport size.')
     for ident in inputs.get("asset_ids",[]):
         asset=conn.execute("SELECT * FROM assets WHERE id=%s AND workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now()",(ident,workspace["id"],body["project_id"])).fetchone()
         if not asset: fail(422,"asset_not_ready","An attached asset is unavailable or is still being checked.")
@@ -120,6 +121,11 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if params.get("aspect_ratio","16:9") not in {"16:9","9:16","1:1"}: fail(422,"invalid_parameter","Choose an admitted aspect ratio.")
     if "resolution" in params and params["resolution"]!=cap["limits"].get("resolution"):
         fail(422,"invalid_parameter","Resolution does not match the selected preset.")
+    if cap['route']=='native-vllm-text':
+        from services.workers.text_preflight import input_tokens
+        from services.workers.text_adapter import TextAdapterError
+        try:input_tokens(prompt,cap,params)
+        except TextAdapterError as error:fail(422 if error.code=='TOKEN_LIMIT' else 503,'input_limit_exceeded' if error.code=='TOKEN_LIMIT' else 'tokenizer_unavailable','The exact model input envelope could not be admitted.',reason_code=error.code)
     external=cap["route"].startswith("fixture-provider")
     consent=body.get("consent")
     if external and not (isinstance(consent,dict) and consent.get("accepted") is True and consent.get("provider")=="fixture-provider" and consent.get("region")=="us" and consent.get("policy_version")=="fixture-consent-v1"):
@@ -179,6 +185,9 @@ def admit(conn,workspace,user,quote_id,key):
     if q["price_version"]!=config.PRICE_VERSION: fail(409,"stale_quote","Prices changed; review a fresh quote.")
     immutable={"project_id":q["project_id"],"capability_id":q["capability_id"],"input":q["input"],"parameters":q["parameters"],"consent":q["consent"]}
     cap=validate_quote(conn,workspace,immutable)
+    if q['route']!='trained-smollm-cpu':
+        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision'):
+            if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
     if q.get('research_model_pins') and q['research_model_pins']!=cap.get('research_model_pins'):fail(409,'release_withdrawn','The accepted research pipeline changed. Request a fresh quote before starting it.')
     if cap['route']!='editor-export':
         from .safety import check_input

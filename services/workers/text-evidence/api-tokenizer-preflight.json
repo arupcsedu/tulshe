@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "source_commit_base": "3c7da353192436c9bd5005b0732571748994c077",
+  "source_sha256": "be585a2a9e280cc23cf6b171d14427959f30c44efebdf0c9fc529400920129d2",
+  "profile": "native-vllm-text",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "fixture": "First24000characters of repeated original public sentence: A clear public synthetic sentence about a river. ",
+  "utf8_bytes": 24000,
+  "actual_templated_input_tokens": 4419,
+  "actual_private_tokenizer_call": true,
+  "generation_calls": 0,
+  "quotes_or_jobs_created": 0,
+  "credits_reserved": 0,
+  "scope": "One actual stateless tokenizer preflight; no generation, model quality, throughput or monetary claim."
+}
