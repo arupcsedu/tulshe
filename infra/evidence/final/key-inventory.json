@@ -1,0 +1,14 @@
+{
+  "key_reference_counts": {
+    "key-47c3b6447f0dd5e3": 2,
+    "key-d50438849da670b1": 3,
+    "key-e9078b75e8c3591a": 3,
+    "key-f04b0a7f9052a08d": 9623
+  },
+  "unknown_key_reference_ids": [],
+  "invalid_encrypted_headers": 0,
+  "retained_encrypted_backups": 5,
+  "scope": "Current objects,backup envelopes,encrypted trace spools and encrypted database records; backup inner-record archives and independent lineage/payment/signing keys require separate recovery custody.",
+  "source_sha": "5abfed5c6a14ecfac16143963275efb8f9e09d2f",
+  "keyrings_checked": 2
+}
