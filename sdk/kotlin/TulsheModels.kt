@@ -354,6 +354,12 @@ data class ArtifactManifest(
     val `synthetic`: Boolean,
     val `master_asset_id`: String? = null,
     val `master_offset_ms`: Long? = null,
+    val `master_source_sha256`: String? = null,
+    val `master_source_unchanged`: Boolean? = null,
+    val `master_audio_preserved`: Boolean? = null,
+    val `audio_preservation_policy`: String? = null,
+    val `reference_asset_id`: String? = null,
+    val `conditioning_target`: String? = null,
     val `license`: String? = null,
     val `created_at`: String? = null,
     val `expires_at`: String? = null,
@@ -557,6 +563,71 @@ data class Purchase(
     val `period_end`: String? = null,
     val `cancel_at_period_end`: Boolean? = null,
     val `fiat_verified`: Boolean? = null,
+)
+@Serializable
+data class PushPlatform(
+    val `enabled`: Boolean,
+    val `app_ids`: List<String>,
+    val `provider`: String,
+    val `environment`: String,
+    val `reason`: String?,
+)
+@Serializable
+data class PushPlatforms(
+    val `ios`: PushPlatform? = null,
+    val `android`: PushPlatform? = null,
+)
+@Serializable
+data class PushConfiguration(
+    val `schema_version`: String,
+    val `enabled`: Boolean,
+    val `delivery_enabled`: Boolean,
+    val `consent_version`: String,
+    val `notify_states`: List<String>,
+    val `payload_version`: String,
+    val `token_max_age_days`: Long,
+    val `platforms`: PushPlatforms,
+)
+@Serializable
+data class PushRegistrationRequest(
+    val `installation_id`: String,
+    val `device_secret`: String,
+    val `binding_id`: String,
+    val `revocation_secret`: String,
+    val `client_revision`: Long,
+    val `platform`: String,
+    val `app_id`: String,
+    val `token`: String,
+    val `workspace_ids`: List<String>,
+    val `permission`: String,
+    val `consent_version`: String,
+)
+@Serializable
+data class PushRegistration(
+    val `installation_id`: String,
+    val `binding_id`: String,
+    val `client_revision`: Long,
+    val `token_revision`: Long,
+    val `platform`: String,
+    val `enabled`: Boolean,
+    val `workspace_ids`: List<String>,
+)
+@Serializable
+data class PushRevokeRequest(
+    val `binding_id`: String,
+    val `revocation_secret`: String,
+    val `client_revision`: Long,
+    val `workspace_id`: String? = null,
+)
+@Serializable
+data class JobPushPayload(
+    val `version`: String,
+    val `event_id`: String,
+    val `installation_id`: String,
+    val `binding_id`: String,
+    val `job_id`: String,
+    val `workspace_id`: String,
+    val `state`: String,
 )
 @Serializable
 data class WebhookAck(

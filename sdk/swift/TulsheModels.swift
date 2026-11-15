@@ -343,6 +343,12 @@ public struct ArtifactManifest: Codable, Sendable {
     public let `synthetic`: Bool
     public let `master_asset_id`: String?
     public let `master_offset_ms`: Int64?
+    public let `master_source_sha256`: String?
+    public let `master_source_unchanged`: Bool?
+    public let `master_audio_preserved`: Bool?
+    public let `audio_preservation_policy`: String?
+    public let `reference_asset_id`: String?
+    public let `conditioning_target`: String?
     public let `license`: String?
     public let `created_at`: String?
     public let `expires_at`: String?
@@ -524,6 +530,64 @@ public struct Purchase: Codable, Sendable {
     public let `period_end`: String?
     public let `cancel_at_period_end`: Bool?
     public let `fiat_verified`: Bool?
+}
+public struct PushPlatform: Codable, Sendable {
+    public let `enabled`: Bool
+    public let `app_ids`: [String]
+    public let `provider`: String
+    public let `environment`: String
+    public let `reason`: String?
+}
+public struct PushPlatforms: Codable, Sendable {
+    public let `ios`: PushPlatform?
+    public let `android`: PushPlatform?
+}
+public struct PushConfiguration: Codable, Sendable {
+    public let `schema_version`: String
+    public let `enabled`: Bool
+    public let `delivery_enabled`: Bool
+    public let `consent_version`: String
+    public let `notify_states`: [String]
+    public let `payload_version`: String
+    public let `token_max_age_days`: Int64
+    public let `platforms`: PushPlatforms
+}
+public struct PushRegistrationRequest: Codable, Sendable {
+    public let `installation_id`: String
+    public let `device_secret`: String
+    public let `binding_id`: String
+    public let `revocation_secret`: String
+    public let `client_revision`: Int64
+    public let `platform`: String
+    public let `app_id`: String
+    public let `token`: String
+    public let `workspace_ids`: [String]
+    public let `permission`: String
+    public let `consent_version`: String
+}
+public struct PushRegistration: Codable, Sendable {
+    public let `installation_id`: String
+    public let `binding_id`: String
+    public let `client_revision`: Int64
+    public let `token_revision`: Int64
+    public let `platform`: String
+    public let `enabled`: Bool
+    public let `workspace_ids`: [String]
+}
+public struct PushRevokeRequest: Codable, Sendable {
+    public let `binding_id`: String
+    public let `revocation_secret`: String
+    public let `client_revision`: Int64
+    public let `workspace_id`: String?
+}
+public struct JobPushPayload: Codable, Sendable {
+    public let `version`: String
+    public let `event_id`: String
+    public let `installation_id`: String
+    public let `binding_id`: String
+    public let `job_id`: String
+    public let `workspace_id`: String
+    public let `state`: String
 }
 public struct WebhookAck: Codable, Sendable {
     public let `received`: Bool

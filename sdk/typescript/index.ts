@@ -318,7 +318,13 @@ export interface ArtifactManifest {
   environment_profile: string;
   synthetic: boolean;
   master_asset_id?: string | null;
-  master_offset_ms?: number;
+  master_offset_ms?: number | null;
+  master_source_sha256?: string | null;
+  master_source_unchanged?: boolean;
+  master_audio_preserved?: boolean;
+  audio_preservation_policy?: string | null;
+  reference_asset_id?: string | null;
+  conditioning_target?: string;
   license?: string;
   created_at?: string;
   expires_at?: string;
@@ -500,6 +506,64 @@ export interface Purchase {
   period_end?: string | null;
   cancel_at_period_end?: boolean;
   fiat_verified?: boolean;
+}
+export interface PushPlatform {
+  enabled: boolean;
+  app_ids: Array<string>;
+  provider: "apns" | "fcm";
+  environment: string;
+  reason: string | null;
+}
+export interface PushPlatforms {
+  ios?: PushPlatform;
+  android?: PushPlatform;
+}
+export interface PushConfiguration {
+  schema_version: "1.0.0";
+  enabled: boolean;
+  delivery_enabled: boolean;
+  consent_version: "push-job-status-v1";
+  notify_states: Array<"completed" | "partial" | "failed" | "cancelled">;
+  payload_version: "1";
+  token_max_age_days: number;
+  platforms: PushPlatforms;
+}
+export interface PushRegistrationRequest {
+  installation_id: string;
+  device_secret: string;
+  binding_id: string;
+  revocation_secret: string;
+  client_revision: number;
+  platform: "ios" | "android";
+  app_id: string;
+  token: string;
+  workspace_ids: Array<string>;
+  permission: "granted";
+  consent_version: "push-job-status-v1";
+}
+export interface PushRegistration {
+  installation_id: string;
+  binding_id: string;
+  client_revision: number;
+  token_revision: number;
+  platform: "ios" | "android";
+  enabled: boolean;
+  workspace_ids: Array<string>;
+}
+export interface PushRevokeRequest {
+  binding_id: string;
+  revocation_secret: string;
+  client_revision: number;
+  workspace_id?: string;
+}
+export interface JobPushPayload {
+  version: "1";
+  event_id: string;
+  installation_id: string;
+  binding_id: string;
+  job_id: string;
+  workspace_id: string;
+  state: "completed" | "partial" | "failed" | "cancelled";
 }
 export interface WebhookAck {
   received: boolean;
