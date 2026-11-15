@@ -25,6 +25,20 @@ python3 infra/gpu/stage_text.py \
 
 The result records actual model/image/tokenizer/template digests, hardware/driver, measured TTFT and completion, peak VRAM, allocated inference GPU-seconds, success/failure denominators and explicit `slo_qualified:false`. Runtime/harness logs are sanitized. Kernel-integrated GPU time is not measured; allocated one-GPU inference wall time is named explicitly. Startup latency and its peak memory are separate from request time. These five prompts do not qualify production latency or 8k/2k limits.
 
-SGLang uses the same script and corpus with `--engine sglang`, an independently installed exact `image@sha256`, its own GPU reservation/port and the same checkpoint for a paired 9B comparison. A pinned SGLang image has not been supplied; the script refuses to pull or guess one. Qualify the 27B research target and 32K/64K envelopes separately.
+SGLang uses the same script and corpus with `--engine sglang`, an independently installed exact `image@sha256`, its own GPU reservation/port and the same checkpoint for a paired 9B comparison. The actual paired smoke uses the independently pulled official `lmsysorg/sglang@sha256:b2947675b7736f6e51b18d0f1ef248fba904058b3c5340b2cf69db8b60f5a346` image (SGLang 0.5.9, torch 2.9.1+cu130, transformers 4.57.1). The script itself refuses to pull or guess an image. Qualify the 27B research target and 32K/64K envelopes separately.
 
 `compose.vllm.yaml` and `compose.sglang.yaml` provide independent long-running staging definitions. Required environment values have no mutable defaults. Use the exact installed engine's CLI help before enabling a different build. The observed vLLM build uses `--no-enable-prefix-caching`; newer documentation may name that flag differently. Supply secrets through the explicit environment profile, never in Git. A production network should enforce mTLS/private service ingress and guarded egress; the loopback smoke is local development evidence only.
+
+Reproduce the paired SGLang 9B smoke after reserving GPU1:
+
+```sh
+python3 infra/gpu/stage_text.py \
+  --engine sglang \
+  --image lmsysorg/sglang@sha256:b2947675b7736f6e51b18d0f1ef248fba904058b3c5340b2cf69db8b60f5a346 \
+  --model-path /raid/arup/.cache/tulshe-models/Qwen3.5-9B/c202236235762e1c871ad0ccb60c8ee5ba337b9a \
+  --release-id qwen35-9b-c2022362-sglang-059 \
+  --gpu-index 1 --port 18001 --samples 5 \
+  --output infra/gpu/evidence/sglang-qwen35-9b
+```
+
+The observed vLLM launch uses eager execution; the SGLang launch uses its default CUDA graphs. Their measured values are smoke observations, not a controlled capacity ranking. See the full comparison limitations in `docs/dev/model-compatibility.md`.
