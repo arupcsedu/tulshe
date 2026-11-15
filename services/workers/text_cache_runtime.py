@@ -72,7 +72,7 @@ def main():
   original=server.build_app
   def build(*values,**kwargs):
    app=original(*values,**kwargs)
-   async def reset():return await app.state.engine_client.reset_prefix_cache(reset_running_requests=False,reset_connector=True)
+   async def reset():return await app.state.engine_client.reset_prefix_cache(reset_running_requests=False,reset_connector=False)
    return Guard(app,config,inference,control,reset)
   server.build_app=build;server.cli_env_setup();argument_parser=server.make_arg_parser(server.FlexibleArgumentParser());options=argument_parser.parse_args([*flags,'--api-key',inference]);server.validate_parsed_serve_args(options);uvloop.run(server.run_server(options))
  else:

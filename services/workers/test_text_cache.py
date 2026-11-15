@@ -27,6 +27,12 @@ class CacheStoreTests(CacheFixture,unittest.TestCase):
   with self.assertRaises(CacheError):self.store.acquire(cfg,'workspace_alpha',time.time()+30)
   self.assertEqual(other.invalidate('workspace_alpha',event_id='asset:one',reason='asset_deleted'),result)
   with self.assertRaises(CacheError):other.invalidate('workspace_beta',event_id='asset:one',reason='asset_deleted')
+ def test_control_schema_preserves_old_three_column_writer_and_migrates_side_index(self):
+  with self.store.connection() as db:
+   db.execute("INSERT INTO invalidations VALUES('old-process','old-scope',0)");db.execute("ALTER TABLE invalidations ADD COLUMN cell_ids TEXT NOT NULL DEFAULT '[]'");db.execute("UPDATE invalidations SET cell_ids='[\"cache-alpha\"]' WHERE event_id='old-process'")
+  other=DedicatedCacheStore(self.store.root)
+  with other.connection() as db:
+   self.assertEqual(len(list(db.execute('PRAGMA table_info(invalidations)'))),3);self.assertEqual(json.loads(db.execute("SELECT cell_ids FROM invalidation_cells WHERE event_id='old-process'").fetchone()[0]),['cache-alpha']);db.execute("INSERT INTO invalidations VALUES('old-process-after-upgrade','scope-two',0)")
  def test_signature_pin_ttl_scope_and_immutable_cell(self):
   changed=copy.deepcopy(self.cfg);changed['cache_profile']['manifest']['workspace_namespace']='workspace_beta'
   with self.assertRaises(TextAdapterError):RuntimeConfig(**changed)
@@ -38,6 +44,7 @@ class CacheStoreTests(CacheFixture,unittest.TestCase):
   self.store.invalidate(release_id=self.raw['release_id'],event_id='release:one',reason='release_changed');self.assertEqual(self.store.status()[0]['state'],'retired')
  def test_workspace_only_catalog_and_changed_profile_are_not_rebound(self):
   from . import text_registry
+  ready=patch.object(text_registry,'dedicated_ready',return_value=True);ready.start();self.addCleanup(ready.stop)
   self.assertEqual(text_registry.dedicated_capabilities(7,'workspace_beta'),[]);cap=text_registry.dedicated_capabilities(7,'workspace_alpha')[0];self.assertFalse(cap['auto_eligible']);self.assertEqual(cap['deployment_cell_id'],'cache-alpha')
   with self.assertRaises(TextAdapterError):text_registry.dedicated_configuration('workspace_beta',cap['cache_profile_id'])
   with self.assertRaises(TextAdapterError):text_registry.dedicated_configuration('workspace_alpha',cap['cache_profile_id'],cache_profile_digest='f'*64)

@@ -59,10 +59,22 @@ def dedicated_token(workspace_id,cache_profile_id):
  from .text_cache import configured,_token
  return _token(configured().resolve(workspace_id,cache_profile_id)['service_token_file'])
 
+def dedicated_ready(row):
+ try:
+  import httpx
+  from .text_cache import _token,PINS,digest,control_code_digest
+  cfg=json.loads(row['config'])
+  with httpx.Client(base_url=cfg['base_url'],headers={'Authorization':'Bearer '+_token(row['control_token_file'])},timeout=.35,trust_env=False,follow_redirects=False) as client:
+   response=client.get('/internal/cache/status');value=response.json()
+  return response.status_code==200 and value['state']=='active' and value['cell_id']==row['id'] and value['workspace_namespace']==row['workspace'] and value['pins_sha256']==digest({key:cfg[key] for key in PINS}) and value['control_code_sha256']==control_code_digest()
+ except Exception:return False
+
 def dedicated_capabilities(retention_days,workspace_id):
  if not workspace_id:return []
  try:
   from .text_cache import configured
-  row=configured().resolve(workspace_id);cfg=dedicated_configuration(workspace_id,row['profile_id']);maximum=cfg['max_output_tokens']
+  row=configured().resolve(workspace_id)
+  if not dedicated_ready(row):return []
+  cfg=dedicated_configuration(workspace_id,row['profile_id']);maximum=cfg['max_output_tokens']
   return [{'id':'text-dedicated-cache','name':'Qwen · workspace cache','label':'Qwen · workspace cache','mode':'text','model_id':cfg['model_id'],'route':'native-dedicated-text','release_id':cfg['release_id'],'price_credits':20,'readiness':'dev_ready','qualified':False,'cache_qualified':True,'available':True,'auto_eligible':False,'environment_profile':'gpu-dedicated-cache','languages':['en'],'inputs':['text'],'outputs':['text'],'supports_reference_images':False,'external':False,'paid_only':False,'retention_days':retention_days,'provider':None,'provider_details':{},'limits':{'max_input_tokens':cfg['max_input_tokens'],'max_output_tokens':maximum},'parameters':{'max_output_tokens':{'type':'integer','minimum':1,'maximum':maximum,'default':min(maximum,32),'title':'Maximum output tokens'}},'checkpoint_digest':cfg['checkpoint_digest'],'runtime_image_digest':cfg['image_digest'],'tokenizer_digest':cfg['tokenizer_digest'],'template_digest':cfg['template_digest'],'upstream_revision':cfg['upstream_revision'],'cache_profile_id':row['profile_id'],'cache_profile_digest':row['profile_digest'],'deployment_cell_id':row['id']}]
  except Exception:return []

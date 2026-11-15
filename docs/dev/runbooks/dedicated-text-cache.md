@@ -28,7 +28,10 @@ Expired cells follow the same retirement path. There is no automatic reactivatio
 The private engine shim denies native administrative routes, checks distinct
 inference/control credentials and exact workspace/release headers, counts the
 whole streaming response, drains before reset, and retires after a successful
-native reset. The pinned vLLM upstream HTTP reset discards the engine result; the
+native reset. For vLLM with every external connector/offload tier disabled, reset uses
+`reset_running_requests=False, reset_connector=False`; asking to reset a
+nonexistent connector returns false in this exact build. The pinned vLLM
+upstream HTTP reset discards the engine result; the
 shim instead checks the native boolean. SGLang checks the native flush result.
 vLLM requires `--enable-prompt-tokens-details`: this exact build omits the details
 object for zero reuse. That conditional-zero behavior is an explicit signed meter

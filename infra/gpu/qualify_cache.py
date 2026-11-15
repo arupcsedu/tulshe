@@ -38,12 +38,13 @@ def launch(engine,cell_id,workspace,port,*,gpu=1):
  if subprocess.run(['docker','network','inspect',network],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:run(['docker','network','create','--internal',network],timeout=10)
  command=['docker','run','-d','--name',name,'--network',network,'--gpus','device='+str(gpu),'--shm-size','2g','-p',f'127.0.0.1:{port}:8000',*common,'--entrypoint',image_python,image,'-m','services.workers.text_cache_runtime','--engine',engine,'--cell-config','/cell/cell.json',*flags]
  started=time.monotonic();container=run(command,timeout=30).stdout.strip();private_ip=json.loads(run(['docker','inspect',container],timeout=5).stdout)[0]['NetworkSettings']['Networks'][network]['IPAddress'];cfg['base_url']='http://'+private_ip+':8000';(folder/'cell.json').write_text(json.dumps(cfg,indent=2)+'\n');record={'config':cfg,'container_id':container,'folder':str(folder),'flags':flags,'gpu':gpu,'image':image,'control_code_sha256':control_code_digest(),'auxiliary_container_ids':[]};(folder/'launch.json').write_text(json.dumps(record,indent=2)+'\n')
- if engine=='sglang':
-  cfg['tokenizer_base_url']=f'http://127.0.0.1:{port+10}'
-  token_command=['docker','run','-d','--name',name+'-tokenizer','--network',network,'-p',f'127.0.0.1:{port+10}:{port+10}',*common,'-e','TULSHE_TOKENIZER_TOKEN_FILE=/cell/inference.token','-e','TULSHE_CACHE_CELL_CONFIG_FILE=/cell/cell.json','--entrypoint',image_python,image,'-m','services.workers.text_tokenizer','--model-path','/models','--model-id',cfg['model_id'],'--port',str(port+10),'--context-window','2048']
-  record['auxiliary_container_ids'].append(run(token_command,timeout=30).stdout.strip());token_ip=json.loads(run(['docker','inspect',record['auxiliary_container_ids'][-1]],timeout=5).stdout)[0]['NetworkSettings']['Networks'][network]['IPAddress'];cfg['tokenizer_base_url']='http://'+token_ip+':'+str(port+10);(folder/'cell.json').write_text(json.dumps(cfg,indent=2)+'\n');record['config']=cfg;(folder/'launch.json').write_text(json.dumps(record,indent=2)+'\n')
  headers={'Authorization':'Bearer '+(folder/'inference.token').read_text().strip(),'X-Workspace-ID':workspace,'X-Release-ID':cfg['release_id']}
+ ready=False
  try:
+  if engine=='sglang':
+   cfg['tokenizer_base_url']=f'http://127.0.0.1:{port+10}'
+   token_command=['docker','run','-d','--name',name+'-tokenizer','--network',network,'-p',f'127.0.0.1:{port+10}:{port+10}',*common,'-e','TULSHE_TOKENIZER_TOKEN_FILE=/cell/inference.token','-e','TULSHE_CACHE_CELL_CONFIG_FILE=/cell/cell.json','--entrypoint',image_python,image,'-m','services.workers.text_tokenizer','--model-path','/models','--model-id',cfg['model_id'],'--port',str(port+10),'--context-window','2048']
+   record['auxiliary_container_ids'].append(run(token_command,timeout=30).stdout.strip());token_ip=json.loads(run(['docker','inspect',record['auxiliary_container_ids'][-1]],timeout=5).stdout)[0]['NetworkSettings']['Networks'][network]['IPAddress'];cfg['tokenizer_base_url']='http://'+token_ip+':'+str(port+10);(folder/'cell.json').write_text(json.dumps(cfg,indent=2)+'\n');record['config']=cfg;(folder/'launch.json').write_text(json.dumps(record,indent=2)+'\n')
   with httpx.Client(timeout=2,trust_env=False) as client:
    while time.monotonic()-started<300:
     if run(['docker','inspect','--format','{{.State.Running}}',container],timeout=5).stdout.strip()!='true':raise RuntimeError('Dedicated candidate exited before readiness')
@@ -53,11 +54,12 @@ def launch(engine,cell_id,workspace,port,*,gpu=1):
     except httpx.HTTPError:pass
     time.sleep(1)
    else:raise TimeoutError('Dedicated candidate startup exceeded300s')
-  record['startup_seconds']=time.monotonic()-started;(folder/'launch.json').write_text(json.dumps(record,indent=2)+'\n');return record
+  ready=True;record['startup_seconds']=time.monotonic()-started;(folder/'launch.json').write_text(json.dumps(record,indent=2)+'\n');return record
  finally:
   logs=subprocess.run(['docker','logs',container],capture_output=True,text=True);text=logs.stdout+logs.stderr
   for name in ['inference.token','control.token']:text=text.replace((folder/name).read_text().strip(),'[REDACTED]')
   (folder/'startup.log').write_text(text)
+  if not ready:cleanup(record)
 def cleanup(record):
  for ident in [record['container_id'],*record.get('auxiliary_container_ids',[])]:subprocess.run(['docker','rm','--force',ident],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=30)
 def main():

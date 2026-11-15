@@ -67,8 +67,9 @@ class DedicatedCacheStore:
   require(not key.stat().st_mode&0o077 and not key.is_symlink(),'CACHE_AUTHORITY');self.key=serialization.load_pem_private_key(key.read_bytes(),None);public=self.key.public_key().public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo)
   if not (self.root/'authority-public.pem').exists():_atomic(self.root/'authority-public.pem',public)
   with self.connection() as db:
-   db.executescript('CREATE TABLE IF NOT EXISTS cells(id TEXT PRIMARY KEY,workspace TEXT NOT NULL,release_id TEXT NOT NULL,profile_id TEXT UNIQUE NOT NULL,profile_digest TEXT NOT NULL,config TEXT NOT NULL,service_token_file TEXT NOT NULL,control_token_file TEXT NOT NULL,container_id TEXT UNIQUE NOT NULL,state TEXT NOT NULL,epoch INTEGER NOT NULL DEFAULT 0,expires_at REAL NOT NULL,purge_state TEXT NOT NULL DEFAULT \'none\',owner TEXT,claim_until REAL,error_code TEXT,reset_verified INTEGER NOT NULL DEFAULT 0,purge_verified INTEGER NOT NULL DEFAULT 0);CREATE TABLE IF NOT EXISTS leases(token TEXT PRIMARY KEY,cell_id TEXT NOT NULL,expires_at REAL NOT NULL);CREATE TABLE IF NOT EXISTS invalidations(event_id TEXT PRIMARY KEY,scope_hash TEXT NOT NULL,created_at REAL NOT NULL,cell_ids TEXT NOT NULL DEFAULT \'[]\');')
-   if 'cell_ids' not in {row[1] for row in db.execute('PRAGMA table_info(invalidations)')}:db.execute("ALTER TABLE invalidations ADD COLUMN cell_ids TEXT NOT NULL DEFAULT '[]'")
+   db.executescript('CREATE TABLE IF NOT EXISTS cells(id TEXT PRIMARY KEY,workspace TEXT NOT NULL,release_id TEXT NOT NULL,profile_id TEXT UNIQUE NOT NULL,profile_digest TEXT NOT NULL,config TEXT NOT NULL,service_token_file TEXT NOT NULL,control_token_file TEXT NOT NULL,container_id TEXT UNIQUE NOT NULL,state TEXT NOT NULL,epoch INTEGER NOT NULL DEFAULT 0,expires_at REAL NOT NULL,purge_state TEXT NOT NULL DEFAULT \'none\',owner TEXT,claim_until REAL,error_code TEXT,reset_verified INTEGER NOT NULL DEFAULT 0,purge_verified INTEGER NOT NULL DEFAULT 0);CREATE TABLE IF NOT EXISTS leases(token TEXT PRIMARY KEY,cell_id TEXT NOT NULL,expires_at REAL NOT NULL);CREATE TABLE IF NOT EXISTS invalidations(event_id TEXT PRIMARY KEY,scope_hash TEXT NOT NULL,created_at REAL NOT NULL);CREATE TABLE IF NOT EXISTS invalidation_cells(event_id TEXT PRIMARY KEY,cell_ids TEXT NOT NULL);')
+   if 'cell_ids' in {row[1] for row in db.execute('PRAGMA table_info(invalidations)')}:
+    db.execute('INSERT OR IGNORE INTO invalidation_cells SELECT event_id,cell_ids FROM invalidations');db.execute('ALTER TABLE invalidations DROP COLUMN cell_ids')
   self.path.chmod(0o600)
  @contextlib.contextmanager
  def connection(self):
@@ -120,11 +121,13 @@ class DedicatedCacheStore:
   for key,value in [('workspace',workspace_id),('release_id',release_id)]:
    if value is not None:conditions.append(key+'=?');args.append(value)
   with self.connection() as db:
-   db.execute('BEGIN IMMEDIATE');old=db.execute('SELECT scope_hash,cell_ids FROM invalidations WHERE event_id=?',(event_id,)).fetchone()
+   db.execute('BEGIN IMMEDIATE');old=db.execute('SELECT scope_hash,cell_ids FROM invalidations LEFT JOIN invalidation_cells USING(event_id) WHERE event_id=?',(event_id,)).fetchone()
    if old:
-    require(old[0]==scope,'CACHE_EVENT_CONFLICT');ids=json.loads(old['cell_ids']);return {'retired':len(ids),'cell_ids':ids}
+    require(old[0]==scope,'CACHE_EVENT_CONFLICT')
+    if old['cell_ids'] is not None:
+     ids=json.loads(old['cell_ids']);return {'retired':len(ids),'cell_ids':ids}
    rows=db.execute('SELECT id FROM cells WHERE '+' AND '.join(conditions),args).fetchall()
-   db.execute('INSERT INTO invalidations(event_id,scope_hash,created_at,cell_ids) VALUES(?,?,?,?)',(event_id,scope,time.time(),json.dumps([row['id'] for row in rows])))
+   db.execute('INSERT OR IGNORE INTO invalidations VALUES(?,?,?)',(event_id,scope,time.time()));db.execute('INSERT INTO invalidation_cells VALUES(?,?)',(event_id,json.dumps([row['id'] for row in rows])))
    db.execute("UPDATE cells SET state='retired',epoch=epoch+1,purge_state=CASE WHEN purge_verified=1 THEN 'done' ELSE 'pending' END WHERE "+' AND '.join(conditions)+" AND state!='retired'",args)
   return {'retired':len(rows),'cell_ids':[row['id'] for row in rows]}
  def status(self,workspace_id=None):
