@@ -47,3 +47,5 @@ SHA or execution-file hashes. They therefore establish recorded runtime smoke,
 not a source-SHA-pinned qualification. A release campaign must capture those
 source identifiers before execution; current source hashes cannot prove which
 evolving harness revision produced a past sample.
+
+Final independent integration: clean source `03f8023`, Q0 **141/141 passed**, zero skips/failures with all D1 dependencies enabled; independent Chromium **4/4 passed**. Evidence commit `43ae2f5`. The final handoff commits after that source contain documentation and evidence only.

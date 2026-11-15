@@ -19,10 +19,10 @@ This is an implemented **local development foundation**, with real dependency te
 | I4 | research / F0 / d414af2 | Bounded extractive frozen corpus,dedup,conflicts,no-source,cancel,provenance PASS | services/research + independent tests; live search/fetch,learned ranking/synthesis,human audit open |
 | I5 | providers / F0,P3 / 1959381,09c7b5e,25ead95 | Durable async simulator,consent/caps,lost ack,callback/cancel and real authenticated MCP SDK handshake/list/call PASS | independent gateway/MCP tests; real vendor adapters/terms and sustained transport qualification open |
 | I6 | training / F0 / 85385e9,06a957a | Actual tiny CPU LoRA,exact resume,recomputed eval,signed registration,canary/pin/rollback/retire PASS | ml/ and independent tests; pretrained Qwen SFT and music/video training remain disabled |
-| C1 | clients / SDK,API / 18b17f9 + followups | SwiftUI source,XcodeGen and test targets created; no native compile pass | docs/ux/ios.md; BLOCKED on Mac/Xcode,then devices,StoreKit,APNs and accessibility |
+| C1 | clients / SDK,API / 18b17f9 + followups | SwiftUI source,XcodeGen,test targets and actual Swift parser-only PASS; no iOS SDK compile pass | docs/ux/ios.md; BLOCKED on Mac/Xcode,then devices,StoreKit,APNs and accessibility |
 | C2 | clients / SDK,API / 18b17f9 + followups | Actual assembleDebug,4 JVM tests and lintDebug PASS; emulator tracked separately | apps/android/evidence/; signed device,Play,FCM and accessibility matrix remain open |
-| C3 | clients / SDK,API / 18b17f9 + followups | React/TS build,state tests,Chromium journeys and mobile axe PASS | apps/web/evidence/,independent q3; Firefox/WebKit/mobile Safari and broader cases remain open |
-| Q1-Q8 | independent verifier / integrated candidates / e0f9fa0,5a9fbc1,f91538a + evidence | Expanded Q0 reported130/130 PASS with real PG,Temporal,S3,MCP; final runner records exact candidate/dirty state | artifacts/verification/q0/{run.json,junit.xml,pytest.txt}; q3 browser evidence;q5 GPU artifact review |
+| C3 | clients / SDK,API / 18b17f9 + followups | React/TS build,5 state tests,6 owned browser checks,mobile axe and4 independent Chromium cases PASS | apps/web/evidence/,independent q3; Firefox/WebKit/mobile Safari and broader cases remain open |
+| Q1-Q8 | independent verifier / integrated candidates / e0f9fa0,5a9fbc1,f91538a + evidence | Final Q0 141/141 PASS,no skips on clean source03f8023; actual PG,Temporal,S3,MCP; evidence43ae2f5 | artifacts/verification/q0/{run.json,junit.xml,pytest.txt}; q3 browser evidence;q5 GPU artifact review |
 
 ## Environment and qualification
 
