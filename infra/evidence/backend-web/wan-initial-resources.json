@@ -1,0 +1,18 @@
+{
+  "kind": "initial-failed-Wan-web-proof",
+  "job_id": "job_64a0648264124a0d84d8e37721b15b54",
+  "source_commit": "421a586",
+  "runtime_image_digest": "sha256:b5e45d9555fdc87799dcf724aa676df0502a83ae259a702a6e1f36d81ec42bd7",
+  "state": "failed",
+  "charged_credits": 0,
+  "released_credits": 225,
+  "sample_count": 744,
+  "peak_device_used_mib": 49885,
+  "maximum_observed_utilization_percent": 0,
+  "scope": "Samples started near completion of initial model loading, include failed first public request and subsequent idle; no observable generation GPU activity. They are not a continuous model-loading peak measurement.",
+  "cause": "Temporal media probe rejects a normalized PNG without duration; native image preparation fails before model inference.",
+  "diagnostic": "CPU-only _gate, _image, _excerpt; no model load or generation replay.",
+  "raw_samples_private_path": ".data/conditioned-wan/initial-proof-resource-samples.jsonl",
+  "raw_samples_sha256": "43ec3fd05bebc77b87e912103112374a911abd19df1ccb5bfab661db508852d7",
+  "production_qualified": false
+}

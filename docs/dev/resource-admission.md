@@ -22,6 +22,19 @@ model usage, GPU telemetry, delivered-cost measurement or integer wallet account
 Limits must be changed through a reviewed deployment migration, based on independent
 measurements before increasing production exposure.
 
+Migration033 sets the local `gpu-image` admitted-work ceiling to6,000,000
+estimated GPU milliseconds. A newly quoted explicit Wan performer job reserves
+3,000,000, matching its server-declared3000-second execution limit. Other GPU1
+conditioned jobs retain600,000 and FLUX120,000. GPU1 permits one live execution
+and shares a physical CUDA-draining mutex across its cells. Two long Wan holds
+can fill the planning ceiling; a concurrent excess admission fails atomically.
+Legacy accepted envelopes retain their recorded budget. This slow explicit
+engineering profile remains outside Auto and does not qualify the fast-video SLO.
+New native Temporal work waits on a durable timer before starting inference.
+Its one-hour admission-to-claim cutoff uses the database wall clock in the atomic
+lease update. An expired claim rolls back fair-share and lazy capacity mutations;
+queue timeout or cancellation releases the hold without an inference call.
+
 Claims enforce live execution slots and aggregate context tokens using database
 lease timestamps. Atomic expiry/reclaim changes the lease token; an old worker
 cannot publish or settle. Terminal settlement releases the durable capacity record
@@ -50,6 +63,7 @@ Run the owner checks with:
 
 ```sh
 .venv/bin/python -m pytest -q services/api/test_capacity.py
+.venv/bin/python -m pytest -q tests/verification/backend_web_longjobs
 ```
 
 The tests use isolated full-migration PostgreSQL schemas, real synchronized

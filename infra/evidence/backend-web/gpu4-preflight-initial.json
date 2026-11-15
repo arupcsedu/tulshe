@@ -1,0 +1,10 @@
+{
+  "kind": "GPU4-pre-mutation-attestation-rejection",
+  "original_containers_stopped": 0,
+  "generation_calls": 0,
+  "exact_container_ids_unchanged": true,
+  "image_config_hostconfig_unchanged": true,
+  "mount_contents_equal_when_sorted_by_destination": true,
+  "cause": "Docker inspect Mounts order varies across reads; raw list ordering made the original fingerprint unstable. Guard rejected before any model cell was stopped.",
+  "remediation": "Canonicalize only mount ordering with versioned receipt/plan compatibility; retain all mount source/destination/mode checks and exact IDs."
+}

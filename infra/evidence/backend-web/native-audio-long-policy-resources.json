@@ -1,0 +1,16 @@
+{
+  "job_id": "job_696d13efe9c648dfafcf9ba909dc2f07",
+  "runtime_image_digest": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+  "sample_count": 282,
+  "peak_device_used_mib": 46503,
+  "minimum_device_free_mib": 34650,
+  "last_device_used_mib": 18753,
+  "scope": "Device-total GPU1 includes resident FLUX and loaded/offloaded Wan. Not per-process GPU-seconds. Read-only sample campaign spans this one browser generation and idle after completion.",
+  "private_samples_path": ".data/conditioned-audio/long-policy-resource-samples.jsonl",
+  "private_samples_sha256": "107e3e365877a778108f43f471de9df85da9052590f21f8a1ddb862a3006c6a4",
+  "new_job_submission_count": 1,
+  "state": "completed",
+  "charged_credits": 180,
+  "released_credits": 0,
+  "production_qualified": false
+}

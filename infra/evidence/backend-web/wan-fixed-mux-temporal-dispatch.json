@@ -1,0 +1,14 @@
+{
+  "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+  "workflow_id": "tulshe-job_cf71b290becf4fa9b08e1ce67a959438",
+  "run_id": "01a1e0c1-8868-7e19-859d-068a84e630a6",
+  "dispatched_once": true,
+  "timestamp_utc": "2026-11-15T19:49:02.204314+00:00",
+  "task_queue": "tulshe-long-media",
+  "native_execution_seconds": 3000,
+  "native_activity_max_attempts": 1,
+  "runtime_image_digest": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+  "conditioning_adapter_digest": "1c4b785ce545fa8d502ac44e286a27a4595306a19c246e08f66322b226c500d6",
+  "prior_failed_jobs_replayed": false,
+  "mux_change_only": "Explicit5s audiovisual duration; unchanged40steps/80nativeforwards/80frames/16fps/weights/seed."
+}

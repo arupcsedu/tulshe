@@ -1,0 +1,19 @@
+{
+  "kind": "third-Wan-web-attempt-native-deadline",
+  "job_id": "job_83a7d56fb2f043328eeae61cdd294971",
+  "runtime_image_digest": "sha256:6802f225d5e448858778334457c29440a0a47f3e0c548e6918d787d99258d5a0",
+  "state": "failed",
+  "reason_code": "INFERENCE_TIMEOUT",
+  "charged_credits": 0,
+  "released_credits": 225,
+  "generation_replayed": false,
+  "observations": "GPU text encoding completed. Native denoising reached8/40 steps at527 seconds, then stopped at the existing600-second native deadline. Browser terminal observed at610.481 seconds. No usable video was published.",
+  "scope": "Read-only device-total GPU1 samples include idle FLUX/audio and controlled Wan execution. These are not per-process GPU-seconds.",
+  "sample_count": 844,
+  "peak_device_used_mib": 76401,
+  "minimum_device_free_mib": 4752,
+  "private_samples_sha256": "29f2e94b89fc97a2753b12af37e124b7ff093ba50c3abe8fac2bf2cb727beffb",
+  "private_samples_path": ".data/conditioned-wan/gpu-t5-resource-samples.jsonl",
+  "remediation": "Explicit server-declared3000-second Wan profile with unchanged40 steps, measured progress, capacity reservation, native Temporal single attempt and no inference replay. Separate fresh verification required.",
+  "production_qualified": false
+}

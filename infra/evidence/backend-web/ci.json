@@ -1,0 +1,128 @@
+{
+  "candidate_sha": "172abd52a326a675b90e43425aefd19b635cec29",
+  "source_status": [
+    " M docs/dev/README.md",
+    "?? artifacts/verification/text-cache/",
+    "?? artifacts/verification/text-load-bounded/",
+    "?? artifacts/verification/web-backend/",
+    "?? infra/gpu/conditioned-stage.py",
+    "?? services/workers/media/native/conditioned_audio.py",
+    "?? services/workers/media/native/test_conditioned_audio.py",
+    "?? tests/verification/web_backend/"
+  ],
+  "command": [
+    "make",
+    "web-ci"
+  ],
+  "started_unix": 1794755714.0154161,
+  "native_client_execution": false,
+  "live_browser_execution": false,
+  "exit_code": 0,
+  "wall_seconds": 221.01115083694458,
+  "profile": "Backend/web only; no iOS or Android compiler/device lane",
+  "dirty_source": true,
+  "python": {
+    "passed": 653,
+    "skipped": 290,
+    "skip_scope": "Explicit service/model/native/paid opt-ins; not counted as verified"
+  },
+  "web": {
+    "unit_passed": 234,
+    "build": "passed"
+  },
+  "contracts": {
+    "schemas": 91,
+    "fixtures": 12,
+    "shared_snapshots": 78,
+    "mobile_runtime_execution": false
+  },
+  "postgresql": {
+    "prefixes": [
+      "001",
+      "014",
+      "030",
+      "031"
+    ],
+    "head": "032",
+    "passed": true
+  },
+  "load_driver_tests": 12,
+  "production_qualified": false,
+  "logs": {
+    "initial-python.log": "6940143345fd38a1b4be643d488ffdf85b7271236e029934fd595744b31e4f7c",
+    "web-ci.log": "34fc19ea11b4d7c9ff3ca0bdae08ee63c592a9be7f0630e0941ada4fc340c349"
+  },
+  "initial_regression": {
+    "passed": 647,
+    "skipped": 290,
+    "failed": 1,
+    "cause": "Generic terms assertion did not include the newly declared conditioned-video cancellation and partial terms. Route-specific policy assertions were added; corrected web-ci passed.",
+    "source": {
+      "candidate_sha": "a037dc7272dd8121433f9825ee3e8a29e11de0e2",
+      "source_status": [
+        " M apps/web/playwright.config.ts",
+        " M apps/web/src/App.tsx",
+        " M apps/web/src/account/AccountCenter.tsx",
+        " M apps/web/src/api.ts",
+        " M apps/web/src/composer.ts",
+        " M apps/web/src/project/ProjectDetail.tsx",
+        " M apps/web/src/styles.css",
+        " M apps/web/src/uploads.ts",
+        " M contracts/fixtures/capabilities.json",
+        " M contracts/fixtures/contract-vectors.json",
+        " M contracts/fixtures/price-book.json",
+        " M contracts/internal/model-release.schema.json",
+        " M contracts/internal/provider-envelope.schema.json",
+        " M contracts/internal/worker-envelope.schema.json",
+        " M contracts/openapi.json",
+        " M docs/dev/README.md",
+        " M docs/dev/model-compatibility.md",
+        " M ml/lineage.py",
+        " M ml/pretrained_registry.py",
+        " M ml/test_lineage.py",
+        " M sdk/kotlin/TulsheModels.kt",
+        " M sdk/swift/TulsheModels.swift",
+        " M sdk/typescript/index.ts",
+        " M services/api/admin.py",
+        " M services/api/main.py",
+        " M services/api/rights.py",
+        " M services/api/test_auth_browser.py",
+        " M services/api/test_cache_lifecycle.py",
+        " M services/workers/media/native/CONDITIONING.md",
+        " M tools/contracts.py",
+        "?? apps/web/src/AssetViewer.tsx",
+        "?? apps/web/src/DisplayPreferences.tsx",
+        "?? apps/web/src/SafetyCase.tsx",
+        "?? apps/web/src/admin/",
+        "?? apps/web/src/artifacts.ts",
+        "?? apps/web/src/auth.ts",
+        "?? apps/web/src/conditioning.ts",
+        "?? apps/web/tests/artifacts.test.ts",
+        "?? apps/web/tests/browser/backend-account.spec.ts",
+        "?? apps/web/tests/browser/backend-admin.spec.ts",
+        "?? apps/web/tests/browser/backend-conditioned.spec.ts",
+        "?? apps/web/tests/browser/backend-fixtures.ts",
+        "?? apps/web/tests/browser/backend-identity.spec.ts",
+        "?? apps/web/tests/browser/backend-native.spec.ts",
+        "?? apps/web/tests/browser/backend-web.spec.ts",
+        "?? apps/web/tests/conditioning.test.ts",
+        "?? artifacts/verification/text-cache/",
+        "?? artifacts/verification/web-backend/",
+        "?? infra/gpu/conditioned-runtime.py",
+        "?? infra/gpu/conditioned_proxy.py",
+        "?? ml/test_pretrained_routing.py",
+        "?? services/workers/media/native/Dockerfile.conditioned",
+        "?? services/workers/media/native/conditioned_client.py",
+        "?? services/workers/media/native/conditioned_protocol.py",
+        "?? services/workers/media/native/conditioned_registry.py",
+        "?? services/workers/media/native/conditioned_runtime.py",
+        "?? services/workers/media/native/conditioned_server.py",
+        "?? services/workers/media/native/evidence/conditioned-image/",
+        "?? services/workers/media/native/fixtures/",
+        "?? services/workers/media/native/test_conditioned_service.py",
+        "?? tests/verification/web_backend/"
+      ],
+      "profile": "default Python regression; explicit physical/service suites run separately"
+    }
+  }
+}

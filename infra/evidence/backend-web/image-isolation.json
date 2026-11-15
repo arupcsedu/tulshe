@@ -1,0 +1,25 @@
+{
+  "ready": true,
+  "runtime_image_digest": "sha256:87ebc04c8871117e6028ef3d3c75ba290f7d30ff833ceb035d2c03bb3f37b686",
+  "image_matches_container": true,
+  "readonly_root": true,
+  "internal_network": true,
+  "network_owned": true,
+  "dns": [
+    "127.0.0.1"
+  ],
+  "cap_drop": [
+    "ALL"
+  ],
+  "pids_limit": 256,
+  "source_only": true,
+  "mount_destinations": [
+    "/models",
+    "/runtime",
+    "/run/image.token",
+    "/shared"
+  ],
+  "shared_gpu_mutex": true,
+  "generation_calls": 0,
+  "qualified": false
+}

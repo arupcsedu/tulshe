@@ -1,5 +1,85 @@
 # Verification and qualification
 
+## Current backend/web pass
+
+The active scope is independent of iOS/Android client execution. The later browser
+inventory matches110 OpenAPI operations with no unmapped route;88 map to verified
+web families,2 are unconfigured external checkout/portal surfaces, and20 are
+explicit native/service boundaries. See
+[the scoped browser report](../../artifacts/verification/web-backend/README.md).
+
+- Browser workflow matrix:93 desktop cases across Chromium/Firefox/WebKit:
+ 57 baseline application,9 isolated synthetic moderation,6 execution-budget,
+ 3 actual native-progress recovery,12 input-draft/research-version and6 mocked
+ canonical-provider cases. A separate main-server CPU branch sanity passes.
+ Isolated schemas/servers are removed after each campaign. Moderation fixtures
+ test custody/publication, while provider fixtures deny real HTTP transport;
+ neither establishes human moderation or actual supplier execution.
+- Fresh full real-service Q0:141 passed, no skips. The first14 synthetic OIDC
+  failures came from inheriting the configured localhost-only endpoint allowlist;
+  a test-only fixture now isolates its synthetic issuer. Both runs are preserved
+  under `infra/evidence/backend-web/q0-{initial,final}.*`.
+- The later full Q0 at `0cc8f58` passes141/141 on migration033 in77.83s with
+  actual PostgreSQL, Temporal and S3. Its separate record is
+  `infra/evidence/backend-web/q0-long-policy-20261115T182130Z/`.
+- Final-scope Q0 at `49fc189` passes141/141 in81.44s with the current actual
+  PostgreSQL, Temporal and S3-backed API. See
+  `infra/evidence/backend-web/q0-final-scope-20261115T194531Z/`.
+- Long native execution:37 earlier focused owner checks,13 later worker/capacity
+  checks and69 independent CPU cases pass, with separate overlapping denominators,
+  covering strict3000s/600s budgets, shared capacity races, measured progress,
+  current positive lease fencing, legacy Temporal arguments, no inference replay,
+  cancellation-wins settlement and pending purge acknowledgement. The independent
+  records are `artifacts/verification/backend-web-longjobs/review.json`,
+  `queue-followup.json` and the cancellation/cutoff follow-up. Three additional
+  cases pass against the actual Temporal server with disposable PostgreSQL and
+  unique queues: busy-slot release, queued API cancellation and direct workflow
+  cancellation. Synthetic execution stubs establish orchestration without models.
+- Current contracts validate94 schemas,12 fixtures,83 snapshots and four price
+  vectors. All249 portable TS/Kotlin/Linux Swift roundtrips and81 frozen
+  previous-consumer snapshots per language pass. Five actual database prefixes upgrade through033 with prior
+  SQL reader/writer, financial, administrative and capacity checks; Apple/Android
+  application builds are outside this backend/web campaign.
+- Final integrated CI at `49fc189`:869 Python passes/293 explicit opt-in skips,
+  web build/290 tests, current contracts, five migration paths through033 and12
+  workload-driver cases. All627 code hashes stayed unchanged during the run;
+  later `28a0315` wrote only native startup evidence. Exact logs/manifests are in
+  `infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/`.
+  The following one-line account-input rendering correction at `6e0a720` has
+  its own passing build/290-unit check; the full backend CI is not relabelled as
+  executed after that commit.
+- Independent live runtime isolation:8 cells,176 checks and576 saved-source
+  comparisons passed. Original stopped rollback cells and initial mount-order/
+  physical-device-checker failures were retained. Fresh browser outputs verify
+  the new pins in `native-isolated-real.json` and
+  `conditioned-isolated-real.json`; earlier output records remain separate.
+- Two refreshed GPU1 cells pass64 additional read-only isolation/auth/device/
+  rollback checks, repeated against fixed Wan8117 in
+  `artifacts/verification/backend-web-runtime/gpu1-after-mux.json`. These are
+  separate runtime snapshots rather than128 unique isolation assertions.
+- Native audio-conditioned video has actual full playback, hash, original-master
+  lineage and180-credit settlement on refreshed audio278. Four Wan admissions
+  failed with225 released each: PNG preparation, CPU-T5 timeout,600s GPU-T5
+  timeout and final decode after80 native forwards. Exact CPU reproduction
+  identifies136ms AAC truncation from `-shortest`; Wan-only explicit5s mux
+  passes24 focused CPU cases with0ms drift. Original failed bytes were purged.
+  Fresh fixed8117/1c4b output verification remains pending; no failed job is replayed.
+- Original input lineage passes9 owner API cases,8 independent cases and the
+  scoped browser matrix. Canonical provider source passes77 focused source
+  integration cases and an independent24-case draft/provider batch with separate
+  denominators. Real protocol HTTP is mocked, typed MCP and the strict decoder
+  execute locally, fiat stays unknown and only paid credit lots fund those jobs.
+- Strict pending private purge acknowledgements receive a real PostgreSQL
+  outbox retry check, and owner-locked native restart cleanup has isolated CPU
+  regression coverage. Financial projections and journals are checked again
+  after live jobs finish.
+
+These are separate, sometimes overlapping denominators. They are not summed into
+a blanket qualification or substituted for real provider/store accounts, human
+quality evidence, native devices or representative fleet/SLO measurements.
+
+## Earlier whole-product evidence
+
 D0 means deterministic boundaries; D1 means real local services; D2 means exact
 hardware/native/sandbox execution; D3 means launch qualification. A pass applies to
 the recorded source/profile and denominator. A skipped test or mocked supplier

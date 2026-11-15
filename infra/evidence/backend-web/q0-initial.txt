@@ -1,0 +1,424 @@
+....................FFFFFFFFFFFFFF...................................... [ 51%]
+.....................................................................    [100%]
+=================================== FAILURES ===================================
+_______ test_valid_signed_oidc_exchange_forwards_exact_pkce_and_redirect _______
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+
+    def test_valid_signed_oidc_exchange_forwards_exact_pkce_and_redirect(signing_key):
+>       adapter, http, observed = issuer_adapter(signing_key)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa5d9a0>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_______ test_signed_but_ineligible_identity_claims_are_rejected[change0] _______
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+change = {'iss': 'https://another-issuer.example.test'}
+
+    @pytest.mark.parametrize("change", [{"iss": "https://another-issuer.example.test"}, {"aud": "someone-else"}, {"nonce": "wrong-nonce-which-is-long"}, {"exp": 1}, {"azp": "someone-else"}, {"aud": [CLIENT, "another-client"]}, {"sub": ""}])
+    def test_signed_but_ineligible_identity_claims_are_rejected(signing_key, change):
+>       adapter, http, _ = issuer_adapter(signing_key, claim_changes=change)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaba49e0>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_______ test_signed_but_ineligible_identity_claims_are_rejected[change1] _______
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+change = {'aud': 'someone-else'}
+
+    @pytest.mark.parametrize("change", [{"iss": "https://another-issuer.example.test"}, {"aud": "someone-else"}, {"nonce": "wrong-nonce-which-is-long"}, {"exp": 1}, {"azp": "someone-else"}, {"aud": [CLIENT, "another-client"]}, {"sub": ""}])
+    def test_signed_but_ineligible_identity_claims_are_rejected(signing_key, change):
+>       adapter, http, _ = issuer_adapter(signing_key, claim_changes=change)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa3f980>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_______ test_signed_but_ineligible_identity_claims_are_rejected[change2] _______
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+change = {'nonce': 'wrong-nonce-which-is-long'}
+
+    @pytest.mark.parametrize("change", [{"iss": "https://another-issuer.example.test"}, {"aud": "someone-else"}, {"nonce": "wrong-nonce-which-is-long"}, {"exp": 1}, {"azp": "someone-else"}, {"aud": [CLIENT, "another-client"]}, {"sub": ""}])
+    def test_signed_but_ineligible_identity_claims_are_rejected(signing_key, change):
+>       adapter, http, _ = issuer_adapter(signing_key, claim_changes=change)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa54d10>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_______ test_signed_but_ineligible_identity_claims_are_rejected[change3] _______
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+change = {'exp': 1}
+
+    @pytest.mark.parametrize("change", [{"iss": "https://another-issuer.example.test"}, {"aud": "someone-else"}, {"nonce": "wrong-nonce-which-is-long"}, {"exp": 1}, {"azp": "someone-else"}, {"aud": [CLIENT, "another-client"]}, {"sub": ""}])
+    def test_signed_but_ineligible_identity_claims_are_rejected(signing_key, change):
+>       adapter, http, _ = issuer_adapter(signing_key, claim_changes=change)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa57a10>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_______ test_signed_but_ineligible_identity_claims_are_rejected[change4] _______
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+change = {'azp': 'someone-else'}
+
+    @pytest.mark.parametrize("change", [{"iss": "https://another-issuer.example.test"}, {"aud": "someone-else"}, {"nonce": "wrong-nonce-which-is-long"}, {"exp": 1}, {"azp": "someone-else"}, {"aud": [CLIENT, "another-client"]}, {"sub": ""}])
+    def test_signed_but_ineligible_identity_claims_are_rejected(signing_key, change):
+>       adapter, http, _ = issuer_adapter(signing_key, claim_changes=change)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa572c0>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_______ test_signed_but_ineligible_identity_claims_are_rejected[change5] _______
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+change = {'aud': ['qa-native-client', 'another-client']}
+
+    @pytest.mark.parametrize("change", [{"iss": "https://another-issuer.example.test"}, {"aud": "someone-else"}, {"nonce": "wrong-nonce-which-is-long"}, {"exp": 1}, {"azp": "someone-else"}, {"aud": [CLIENT, "another-client"]}, {"sub": ""}])
+    def test_signed_but_ineligible_identity_claims_are_rejected(signing_key, change):
+>       adapter, http, _ = issuer_adapter(signing_key, claim_changes=change)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa9b320>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_______ test_signed_but_ineligible_identity_claims_are_rejected[change6] _______
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+change = {'sub': ''}
+
+    @pytest.mark.parametrize("change", [{"iss": "https://another-issuer.example.test"}, {"aud": "someone-else"}, {"nonce": "wrong-nonce-which-is-long"}, {"exp": 1}, {"azp": "someone-else"}, {"aud": [CLIENT, "another-client"]}, {"sub": ""}])
+    def test_signed_but_ineligible_identity_claims_are_rejected(signing_key, change):
+>       adapter, http, _ = issuer_adapter(signing_key, claim_changes=change)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa55790>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_ test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call[redirect_uri-https://attacker.example.test/callback] _
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+field = 'redirect_uri', value = 'https://attacker.example.test/callback'
+
+    @pytest.mark.parametrize("field,value", [("redirect_uri", "https://attacker.example.test/callback"), ("client_id", "unregistered"), ("code_verifier", "short"), ("nonce", "short")])
+    def test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call(signing_key, field, value):
+>       adapter, http, observed = issuer_adapter(signing_key)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa570e0>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_ test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call[client_id-unregistered] _
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+field = 'client_id', value = 'unregistered'
+
+    @pytest.mark.parametrize("field,value", [("redirect_uri", "https://attacker.example.test/callback"), ("client_id", "unregistered"), ("code_verifier", "short"), ("nonce", "short")])
+    def test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call(signing_key, field, value):
+>       adapter, http, observed = issuer_adapter(signing_key)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa3e030>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_ test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call[code_verifier-short] _
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+field = 'code_verifier', value = 'short'
+
+    @pytest.mark.parametrize("field,value", [("redirect_uri", "https://attacker.example.test/callback"), ("client_id", "unregistered"), ("code_verifier", "short"), ("nonce", "short")])
+    def test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call(signing_key, field, value):
+>       adapter, http, observed = issuer_adapter(signing_key)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa3f740>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_ test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call[nonce-short] _
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+field = 'nonce', value = 'short'
+
+    @pytest.mark.parametrize("field,value", [("redirect_uri", "https://attacker.example.test/callback"), ("client_id", "unregistered"), ("code_verifier", "short"), ("nonce", "short")])
+    def test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call(signing_key, field, value):
+>       adapter, http, observed = issuer_adapter(signing_key)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eac21430>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+_______ test_issuer_timeout_is_a_typed_retryable_identity_error[/token] ________
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+path = '/token'
+
+    @pytest.mark.parametrize("path", ["/token", "/jwks"])
+    def test_issuer_timeout_is_a_typed_retryable_identity_error(signing_key, path):
+>       adapter, http, _ = issuer_adapter(signing_key, fail_path=path)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eac23590>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+________ test_issuer_timeout_is_a_typed_retryable_identity_error[/jwks] ________
+
+signing_key = (<cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey object at 0x7530eaa8ceb0>, {'alg': 'RS256', 'e': 'AQAB', 'key_ops': ['verify'], 'kid': 'qa-signing-key', ...})
+path = '/jwks'
+
+    @pytest.mark.parametrize("path", ["/token", "/jwks"])
+    def test_issuer_timeout_is_a_typed_retryable_identity_error(signing_key, path):
+>       adapter, http, _ = issuer_adapter(signing_key, fail_path=path)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q0/test_oidc.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/verification/q0/test_oidc.py:55: in issuer_adapter
+    adapter = OIDCAdapter(issuer=ISSUER, token_endpoint=ISSUER + "/token", jwks_url=ISSUER + "/jwks", clients={CLIENT: [REDIRECT]}, http=http)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.api.oidc.OIDCAdapter object at 0x7530eaa3e750>
+
+    def __init__(self,*,issuer,token_endpoint,jwks_url,clients,client_secret=None,http=None):
+        self.issuer=issuer;self.token_endpoint=token_endpoint;self.jwks_url=jwks_url;self.clients=clients;self.client_secret=client_secret
+        allowed=set(os.getenv("OIDC_ENDPOINT_HOSTS",urlsplit(issuer).hostname or "").split(","))
+        for url in (issuer,token_endpoint,jwks_url):
+            part=urlsplit(url)
+>           if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: OIDC endpoints must use approved HTTPS hosts
+
+services/api/oidc.py:20: ValueError
+- generated xml file: /raid/arup/tulshe/infra/evidence/backend-web/q0-final.xml -
+=========================== short test summary info ============================
+FAILED tests/verification/q0/test_oidc.py::test_valid_signed_oidc_exchange_forwards_exact_pkce_and_redirect
+FAILED tests/verification/q0/test_oidc.py::test_signed_but_ineligible_identity_claims_are_rejected[change0]
+FAILED tests/verification/q0/test_oidc.py::test_signed_but_ineligible_identity_claims_are_rejected[change1]
+FAILED tests/verification/q0/test_oidc.py::test_signed_but_ineligible_identity_claims_are_rejected[change2]
+FAILED tests/verification/q0/test_oidc.py::test_signed_but_ineligible_identity_claims_are_rejected[change3]
+FAILED tests/verification/q0/test_oidc.py::test_signed_but_ineligible_identity_claims_are_rejected[change4]
+FAILED tests/verification/q0/test_oidc.py::test_signed_but_ineligible_identity_claims_are_rejected[change5]
+FAILED tests/verification/q0/test_oidc.py::test_signed_but_ineligible_identity_claims_are_rejected[change6]
+FAILED tests/verification/q0/test_oidc.py::test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call[redirect_uri-https://attacker.example.test/callback]
+FAILED tests/verification/q0/test_oidc.py::test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call[client_id-unregistered]
+FAILED tests/verification/q0/test_oidc.py::test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call[code_verifier-short]
+FAILED tests/verification/q0/test_oidc.py::test_unregistered_redirect_and_invalid_pkce_fail_before_issuer_call[nonce-short]
+FAILED tests/verification/q0/test_oidc.py::test_issuer_timeout_is_a_typed_retryable_identity_error[/token]
+FAILED tests/verification/q0/test_oidc.py::test_issuer_timeout_is_a_typed_retryable_identity_error[/jwks]
+14 failed, 127 passed in 78.29s (0:01:18)

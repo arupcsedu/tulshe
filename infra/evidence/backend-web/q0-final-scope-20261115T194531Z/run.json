@@ -1,0 +1,21 @@
+{
+  "candidate_sha": "49fc1896538a154de64c0587bdb09ef649ea6928",
+  "source_tree_dirty": true,
+  "source_note": "Product/test source frozen at49fc189; docs and evidence may change. Native image refresh is loaded-only, with its model capability paused.",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/verification/q0",
+    "-q",
+    "--junitxml=/raid/arup/tulshe/infra/evidence/backend-web/q0-final-scope-20261115T194531Z/junit.xml"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 82.427,
+  "migration_head": "033_long_native_capacity.sql",
+  "profile": "Local CPU fixtures through actual PostgreSQL,Temporal,S3; no real supplier/model/mobile execution",
+  "generic_workers_stopped": true,
+  "temporal_interactive_running": true,
+  "log_sha256": "25d69748207c6f665b5083ccf1f774dab2768779bf959364bc6a5dd064af8ce9",
+  "production_qualified": false
+}

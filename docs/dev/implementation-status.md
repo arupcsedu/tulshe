@@ -1,5 +1,37 @@
 # Implementation status
 
+The active instruction is **backend functionality implemented and verified through
+the web client**, excluding work dependent on an iOS/Android client. The sections
+below the current table preserve the earlier whole-product checkpoint; the
+193-row audit and its45 partial rows remain historical evidence rather than a
+current backend-only completion count.
+
+| Current backend/web packet | Owner/source | Executed evidence |
+| --- | --- | --- |
+| Staff BFF and durable actions | Root; `2d97ed2`, `613a51a`, `f17507c` | Current staff/session/step-up checks, bounded training/registration/warm/canary/rollback, controls, local purchase events, reconciliation, support grants, writer epochs, encrypted restore and key inventory through web; no service keys in browser |
+| Identity and privacy | Root/web verifier; local TLS issuer and `032f2ba` | Actual Keycloak sign-in/reload/link/unlink/logout, Mailpit password recovery, real TOTP step-up, session revocation, account/team/export/deletion and browser-local content erasure |
+| Asset/editor web completion | Web verifier; `8ecc5dd`, `032f2ba` | Multipart context-death/offline recovery; metadata-only quarantine; seek, captions, URL renewal, SHA256/Ed25519 downloads; versions/copies/archive/deletion; exact master excerpt and MP4/WAV/MP3/HTML/MD/PDF |
+| Original input drafts and research versions | Contracts/web/root; `77a388d`, `ff36323`, `fd7e5f7` | Scoped retained original prompt/model/parameters restored without a hold, consent or old submission key; fresh quote binds immutable parent lineage. Nine owner and eight independent API cases;12 isolated browser cases across three engines plus a separate main-server CPU sanity |
+| Canonical external protocol bridge | Operations/contracts/root; `31fbe81`, `5cf7a1f`, `1aca709`, `5dfe0ed` | Disabled-by-default reviewed profiles connect paid quotes to five typed MCP handlers, strict decoded encrypted publication, original-attempt reconciliation/cancel and durable purge. Both actual protocol shapes use MockTransport only; six browser cases across three engines and independent policy/concurrency/canonical checks pass. No supplier activation or paid call |
+| Physical device admission and isolated runtimes | Root/operations; `093cabb`, `f17507c`, `6699714`, `e21d33c`, `4d0f45e` | Eight live replacement cells pass176 isolation checks and576 immutable source comparisons. Source-only layers, scoped mounts, read-only roots, private networks, bounded resources, stopped exact rollback cells, CUDA drain/fault fences; no display GPU3 |
+| Dedicated private caches | Operations/web verifier; through `22354fd` | Both actual engines prove reuse/isolation/reset/replacement/destruction. Actual web usage0→528 cached tokens and source deletion retires/destroys its cell. All test cells are retired; future qualification windows require an exclusive drained GPU |
+| Native and conditioned models | Contracts/root/web verifier; through `b16b3dd` | Original10 native browser profiles plus9 fresh post-isolation proofs; reference-conditioned and refreshed native audio-conditioned playback/hash/lineage/settlement. Four distinct Wan failures released900 credits, including full80-forward output-decode failure. Exact CPU mux reproduction identifies136ms audio drift; explicit5s mux passes unchanged strict decode. Fresh fixed8117/1c4b runtime output verification is separate; no LTX gated download |
+| Durable private payload erasure | Root; `379c334` | Active purge intent stays pending until the native boundary confirms release; actual PostgreSQL retry regression. Owner-locked Wan restart cleanup preserves receipts and removes abandoned staging |
+| Bounded long native jobs | Contracts/root/independent operations; `d0d3da8`, `0cc8f58`, `4a70b4b`, `83bff23`, `c0ae2a8` | Explicit Wan3000s/audio600s budgets, atomic admission-to-claim cutoff, measured leased progress, durable capacity waits and canonical cancellation/failure cleanup. Independent69 CPU cases plus3 actual Temporal queue/cancellation cases pass; owner13 worker/capacity cases and earlier37 focused cases have separate denominators. Unchanged40-step output proof is separate |
+| Independent browser acceptance | Web verifier; `d49d928` and later evidence | 66 desktop cases:57 main application and9 isolated synthetic moderation cases across Chromium/Firefox/WebKit; canonical held result released without reinference |
+| Integrated regression | Root/operations | Final49fc189 web CI:869 Python/293 explicit skips,290 web units/build,94 schemas/12 fixtures/83 snapshots/four prices, five actual migration prefixes through033 and12 workload checks. Fresh final-scope real-service Q0141/141 at49fc189. Separate249 portable roundtrips;6e0a720 account rendering follow-up passes targeted build/290 units. Exact source manifests and overlapping denominators remain separate |
+
+Current results and qualification boundaries are indexed in
+[backend/web scope](backend-web-scope.md),
+[browser evidence](../../artifacts/verification/web-backend/README.md),
+[live runtime isolation](../../artifacts/verification/resident-hardening/live/summary.json)
+and [verification](verification.md). Existing accepted jobs retain their original
+component pins and maximum charges. Current engineering models remain
+`qualified:false`; a workflow or immutable runtime pass is not a human quality,
+supplier financial, fleet SLO or production release qualification.
+
+## Earlier whole-product checkpoint
+
 The current local application includes the user's revised composer: **Texts,
 Images, Music, Videos and Research** in one task dropdown, automatic compatible
 model selection, Simple/Standard/Advanced difficulty and an explicit model override.

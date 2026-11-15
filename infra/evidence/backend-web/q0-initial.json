@@ -1,0 +1,36 @@
+{
+  "packet": "backend-web-full-Q0",
+  "source_commit": "669971419c85971ef47e5d1604aeb7096fe77da3",
+  "source_tree_dirty": true,
+  "source_changes": [
+    " M apps/web/src/SafetyCase.tsx",
+    " M apps/web/src/project/ProjectDetail.tsx",
+    " M docs/dev/README.md",
+    "?? tests/verification/conditioned_resident_review/",
+    "?? tests/verification/web_backend/",
+    "?? tests/verification/web_safety/",
+    "?? tests/verification/web_safety_browser/"
+  ],
+  "timestamp_utc": "2026-11-15T16:56:43.979820+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/verification/q0",
+    "-q",
+    "--junitxml=/raid/arup/tulshe/infra/evidence/backend-web/q0-final.xml"
+  ],
+  "exit_code": 1,
+  "services": [
+    "PostgreSQL",
+    "local Temporal",
+    "S3-compatible object store",
+    "API8000",
+    "S3 API8001"
+  ],
+  "managed_generic_workers_stopped": true,
+  "temporal_interactive_worker_running": true,
+  "profile": "Local CPU fixtures through real services; no native GPU or vendor generation",
+  "log_sha256": "8b7c32599fb645cd30809990d406f645c954450093c79d69a46509d01845b1b7",
+  "production_qualified": false
+}

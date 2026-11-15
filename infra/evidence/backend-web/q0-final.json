@@ -1,0 +1,36 @@
+{
+  "packet": "backend-web-full-Q0",
+  "source_commit": "032f2ba64df8ee7e8d755c37138a7eee1a184820",
+  "source_tree_dirty": true,
+  "source_changes": [
+    " M docs/dev/README.md",
+    " M infra/gpu/resident_hardening.py",
+    "?? tests/verification/conditioned_resident_review/",
+    "?? tests/verification/web_backend/",
+    "?? tests/verification/web_safety/",
+    "?? tests/verification/web_safety_browser/"
+  ],
+  "timestamp_utc": "2026-11-15T16:59:15.721506+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/verification/q0",
+    "-q",
+    "--junitxml=/raid/arup/tulshe/infra/evidence/backend-web/q0-final.xml"
+  ],
+  "exit_code": 0,
+  "services": [
+    "PostgreSQL",
+    "local Temporal",
+    "S3-compatible object store",
+    "API8000",
+    "S3 API8001"
+  ],
+  "managed_generic_workers_stopped": true,
+  "temporal_interactive_worker_running": true,
+  "profile": "Local CPU fixtures through real services; no native GPU or vendor generation",
+  "initial_failure": "q0-initial.json;14 synthetic OIDC fixture tests inherited localhost-only deployment allowlist. Test-only monkeypatch isolates fixture issuer without changing live policy.",
+  "log_sha256": "2b85aee06251d0ac69ab2ade18a2ae3576d595687f498fbcac9b22ee4a03fecd",
+  "production_qualified": false
+}

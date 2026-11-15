@@ -9,7 +9,7 @@ conflicts are recorded under `docs/dev/decisions/`. Development uses local Git
 Forward the private server ports over SSH, using your existing server account:
 
 ```sh
-ssh -N -L 5173:127.0.0.1:5173 -L 8000:127.0.0.1:8000 YOUR_USER@73.251.38.252
+ssh -N -L 5173:127.0.0.1:5173 -L 8000:127.0.0.1:8000 -L 18443:127.0.0.1:18443 -L 18025:127.0.0.1:18025 arup@73.251.38.252
 ```
 
 Then open **http://localhost:5173** locally. Keep that SSH session open. The Vite
@@ -19,6 +19,18 @@ Texts, Images, Music, Videos and Research, Auto model selection, difficulty and 
 optional compatible override. Select Images and Create to generate a real PNG.
 There is no Review button. All prices in this staging instance are provisional
 engineering credits. Do not expose the development fixture login publicly.
+
+Use Alice for the ordinary Creator workspace. For backend administration, sign
+out, choose **Local operator**, open **Staff**, choose **Verify local staff
+identity**, then **Refresh staff status**. Training, registry, cache, route
+controls, local purchase simulation, support access and recovery drills use
+server-authorized staff actions; service credentials stay on the server.
+
+The additional forwards support the local TLS identity provider on18443 and
+recovery mailbox on18025. Use `localhost` consistently for cookie/callback
+origins. The certificate, recovery and real OTP procedure is in
+[the local identity runbook](runbooks/local-web-identity.md). Development fixture
+sign-in remains available without that provider workflow.
 
 ## Existing configured server
 
@@ -34,6 +46,9 @@ cells. API is 8000, S3-backed API 8001, web 5173. Workers have separate interact
 research, image, short-media, long-media, provider and encoding lanes; legacy media
 is retained to drain old jobs. Restart only after checking active work. Temporal
 has a separate `temporal-interactive` service; its relay/worker commands are below.
+The optional `temporal-long-media` service accepts the same opaque dispatch IDs
+with server-recorded native execution budgets. Keep a single coordinated owner
+for each queued job when switching between the generic and Temporal workers.
 
 The configured instance explicitly enables local FLUX images, Qwen text and stock
 speech, ACE-Step music, MOSS effects, Kandinsky short SD video, Wikipedia research
@@ -42,6 +57,13 @@ health/pins. These staging profiles have not passed full quality/safety/load gat
 Research's live/model options disclose that the bounded question and derived
 queries go to Wikipedia; Auto retains its frozen-corpus fixture. External providers,
 purchases and push delivery remain disabled until their profiles are qualified.
+
+Videos also exposes explicit reference-conditioned and native audio-conditioned
+engineering profiles when their exact runtime is healthy. Wan performer clips
+require an exact1024×704 permission-cleared reference and a PCM master excerpt;
+the web quote discloses up to50 minutes of local generation and shows measured
+native passes while running. The model preserves its40-step preset. These routes
+remain outside Auto and do not imply a quality, lip-sync or fast-video SLO pass.
 
 ## Bootstrap another local development instance
 

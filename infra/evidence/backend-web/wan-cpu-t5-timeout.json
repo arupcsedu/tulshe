@@ -1,0 +1,23 @@
+{
+  "kind": "second-Wan-web-attempt-timeout",
+  "job_id": "job_e008f9c7c1e0466aa4df06b22ad9f88e",
+  "runtime_image_digest": "sha256:1dfced4a1d49a07e138d99b7a6de4688806cdc908d3e8b14b1bf373c99541f41",
+  "state": "failed",
+  "reason_code": "ATTEMPT_UNKNOWN",
+  "charged_credits": 0,
+  "released_credits": 225,
+  "generation_replayed": false,
+  "observations": "Image preparation passed; native VAE GPU work was observed, followed by sustained CPU activity without denoising progress. Source executes BF16 T5 contexts on CPU; EPYC7742 lacks native BF16 acceleration. This is a source-confirmed path and consistent observations, not a captured Python stack.",
+  "scope": "Read-only device-total samples include the attempt and controlled stop/start transition, with idle resident FLUX/audio. Not a per-process GPU-seconds meter.",
+  "sample_count": 938,
+  "peak_device_used_mib": 64549,
+  "minimum_device_free_mib": 16604,
+  "private_samples_sha256": "e56f07787ae64c7157288f761858cc774c4e7aeeab3c9fe041dabaefd1b631ba",
+  "private_samples_path": ".data/conditioned-wan/cpu-t5-timeout-resource-samples.jsonl",
+  "manual_exact_Wan_stop_after_terminal": true,
+  "post_stop_used_mib": 17743,
+  "post_stop_free_mib": 63410,
+  "other_gpu1_model_cells_stopped": false,
+  "remediation": "Upstream GPU-T5 binding with DiT offloaded before text encoding; same weights, BF16, output preset and600s bound.",
+  "production_qualified": false
+}

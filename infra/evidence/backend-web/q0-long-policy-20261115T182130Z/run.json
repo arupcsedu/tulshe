@@ -1,0 +1,21 @@
+{
+  "candidate_sha": "0cc8f58a6d8247545c8844084dc03474a12dac22",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/verification/q0",
+    "-q",
+    "--junitxml=/raid/arup/tulshe/infra/evidence/backend-web/q0-long-policy-20261115T182130Z/junit.xml"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 78.766,
+  "migration_head": "033_long_native_capacity.sql",
+  "profile": "Local CPU fixtures through actual PostgreSQL,Temporal,S3; native/vendor/mobile execution not invoked",
+  "generic_workers_stopped": true,
+  "temporal_interactive_running": true,
+  "log_sha256": "df5baab75ef628462acb8de0bc6ea0a94d8431ac866cf9077049aa87ab5c2e32",
+  "production_qualified": false,
+  "source_tree_dirty": true,
+  "source_note": "Control-plane/backend source at candidate SHA; concurrent web/progress test and documentation authoring. This is not a clean whole-tree campaign."
+}
