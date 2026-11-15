@@ -21,7 +21,7 @@ mkdirSync(out,{recursive:true});
 const sha=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
 const dirty=!!execFileSync('git',['status','--porcelain','--','.',':!artifacts/verification'],{cwd:root,encoding:'utf8'}).trim();
 let browser;
-try{browser=await playwright[engine].launch({headless:true});}
+try{browser=await playwright[engine].launch({headless:true,...(process.env.TULSHE_PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.TULSHE_PLAYWRIGHT_EXECUTABLE_PATH}:{})});}
 catch(error){
  const report={packet:'Q9 browser launch',candidate_sha:sha,dirty_source:dirty,browser:engine,status:'BLOCKED',error:String(error).slice(0,16000)};
  writeFileSync(path.join(out,'launch.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));process.exit(2);
