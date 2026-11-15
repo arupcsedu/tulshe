@@ -1,0 +1,988 @@
+{
+  "counted_as_passed": false,
+  "details": [
+    {
+      "count": 3,
+      "path": "tests/verification/backend_web_longjobs/test_temporal_server.py",
+      "reason": "Explicit local Temporal/disposable-schema synthetic long-job queue lane; no models"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_assets.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_assets.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_assets.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_assets.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_assets.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_assets.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_cleanup.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_identity_lifecycle.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_identity_lifecycle.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_identity_lifecycle.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_identity_lifecycle.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_identity_lifecycle.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_ledger_integration.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_ledger_integration.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_ledger_integration.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_ledger_integration.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_ledger_integration.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_oidc.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_oidc.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_oidc.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_postgres_guards.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_postgres_guards.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 2,
+      "path": "tests/verification/q0/test_postgres_guards.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 8,
+      "path": "tests/verification/q0/test_public_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_purchases.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_purchases.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_purchases.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_purchases.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_purchases.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_purchases.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_purchases.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_purchases.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 6,
+      "path": "tests/verification/q0/test_runtime_contract.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_runtime_contract.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_s3.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_s3.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_temporal.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_worker_recovery.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_worker_recovery.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_worker_recovery.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q0/test_worker_recovery.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 7,
+      "path": "tests/verification/q0/test_worker_results.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 3,
+      "path": "tests/verification/q0/test_worker_results.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q10/test_image_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 3,
+      "path": "tests/verification/q10/test_image_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q10/test_image_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 11,
+      "path": "tests/verification/q10/test_image_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q10/test_image_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q10/test_image_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q10/test_image_api.py",
+      "reason": "Explicit bounded GPU output lane requires TULSHE_VERIFY_IMAGE_OUTPUT=1"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 2,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 3,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 7,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q11/test_workspace_controls.py",
+      "reason": "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q12/test_multipart.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q12/test_multipart.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q12/test_multipart.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q12/test_multipart.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q12/test_multipart.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q12/test_multipart.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q12/test_multipart.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q12/test_multipart.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 2,
+      "path": "tests/verification/q13/test_editor.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q13/test_editor.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 12,
+      "path": "tests/verification/q13/test_editor.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q13/test_editor.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 3,
+      "path": "tests/verification/q13/test_editor.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q13/test_editor.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q13/test_editor.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q14/test_fencing.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q14/test_fencing.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q14/test_fencing.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q14/test_fencing.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q14/test_fencing.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q15/test_native_text.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q15/test_native_text.py",
+      "reason": "Explicit bounded native text GPU reservation required"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q15/test_native_text.py",
+      "reason": "Explicit bounded native text GPU reservation required"
+    },
+    {
+      "count": 5,
+      "path": "tests/verification/q15/test_native_text.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 3,
+      "path": "tests/verification/q15/test_native_text.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q15/test_native_text.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 2,
+      "path": "tests/verification/q15/test_native_text.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_http.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_http.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_http.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_http.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_ledger.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_ledger.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_ledger.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_ledger.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_ledger.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_ledger.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q16/test_commerce_ledger.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q17/test_live_research.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q17/test_live_research.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q17/test_live_research.py",
+      "reason": "Explicit bounded live Wikipedia execution profile required"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q18/test_speech_smoke.py",
+      "reason": "Explicit bounded native speech GPU reservation required"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 3,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_publication_controls.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_retention_boundaries.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q19/test_retention_boundaries.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q20/test_pretrained_release.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q20/test_pretrained_release.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q20/test_pretrained_release.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q21/test_public_model_research.py",
+      "reason": "Explicit bounded approved public Wikipedia/local-model execution required"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q21/test_research_checkpoints.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q21/test_research_checkpoints.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q21/test_research_checkpoints.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 7,
+      "path": "tests/verification/q21/test_research_checkpoints.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q21/test_research_checkpoints.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q21/test_research_checkpoints.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q21/test_research_checkpoints.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 3,
+      "path": "tests/verification/q22/test_public_native_media.py",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q24/test_push_concurrency.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q24/test_push_concurrency.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q24/test_push_concurrency.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q24/test_push_concurrency.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q24/test_push_concurrency.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q25/test_content_export_and_branches.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q25/test_content_export_and_branches.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 3,
+      "path": "tests/verification/q25/test_content_export_and_branches.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q25/test_content_export_and_branches.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q25/test_content_export_and_branches.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q25/test_content_export_and_branches.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q25/test_content_export_and_branches.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q25/test_content_export_and_branches.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 2,
+      "path": "tests/verification/q25/test_document_exports.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q26/test_rights_and_imports.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q26/test_rights_and_imports.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q26/test_rights_and_imports.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q26/test_rights_and_imports.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q28/test_supplier_ingress_and_ledger.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q29/test_capacity.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 4,
+      "path": "tests/verification/q29/test_capacity.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q29/test_capacity.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q29/test_capacity.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q29/test_capacity.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q29/test_capacity.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 2,
+      "path": "tests/verification/q29/test_capacity.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q29/test_capacity.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q29/test_capacity.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 11,
+      "path": "tests/verification/q9/test_routing_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q9/test_routing_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 3,
+      "path": "tests/verification/q9/test_routing_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q9/test_routing_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q9/test_routing_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 6,
+      "path": "tests/verification/q9/test_routing_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q9/test_routing_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q9/test_routing_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q9/test_routing_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "tests/verification/q9/test_routing_api.py",
+      "reason": "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL"
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "count": 1,
+      "path": "services/push/tests/test_postgres.py",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    }
+  ],
+  "reasons": {
+    "D1 ledger fixture requires explicit TULSHE_VERIFY_DATABASE_URL for local disposable PostgreSQL": 235,
+    "D1 requires explicit TULSHE_API_URL for disposable PostgreSQL-backed CPU-dev API": 35,
+    "Explicit bounded GPU output lane requires TULSHE_VERIFY_IMAGE_OUTPUT=1": 1,
+    "Explicit bounded approved public Wikipedia/local-model execution required": 1,
+    "Explicit bounded live Wikipedia execution profile required": 1,
+    "Explicit bounded local native staging execution required": 3,
+    "Explicit bounded native speech GPU reservation required": 1,
+    "Explicit bounded native text GPU reservation required": 2,
+    "Explicit local Temporal/disposable-schema synthetic long-job queue lane; no models": 3,
+    "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.": 11
+  },
+  "skipped_tests": 293
+}
