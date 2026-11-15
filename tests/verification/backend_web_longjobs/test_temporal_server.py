@@ -3,6 +3,7 @@ import asyncio,json,os,time,uuid
 from pathlib import Path
 import pytest
 from temporalio.client import Client
+from temporalio.client import WorkflowFailureError
 from temporalio.worker import Worker
 from temporalio.api.enums.v1 import EventType
 from services.worker_control import temporal_worker as temporal
@@ -12,7 +13,7 @@ from services.api.db import transaction
 pytestmark=pytest.mark.skipif(os.getenv('TULSHE_VERIFY_TEMPORAL_LONGJOBS')!='1',reason='Explicit local Temporal/disposable-schema synthetic long-job queue lane; no models')
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize('outcome',['release_slot','cancel_waiter'])
+@pytest.mark.parametrize('outcome',['release_slot','cancel_waiter','cancel_workflow'])
 async def test_real_temporal_timer_preserves_native_budget_and_executes_at_most_once(long_world,monkeypatch,outcome):
     first=long_world['admit'](long_world['quote'](),'real-temporal-first');second=long_world['admit'](long_world['quote'](),'real-temporal-second');assert worker.claim(job_id=first['id'])
     calls=[]
@@ -44,12 +45,16 @@ async def test_real_temporal_timer_preserves_native_budget_and_executes_at_most_
                 row=conn.execute('SELECT state FROM jobs WHERE id=%s',(second['id'],)).fetchone();assert row['state']=='queued'
                 assert conn.execute('SELECT attempts FROM outbox WHERE job_id=%s',(second['id'],)).fetchone()['attempts']==0
                 assert conn.execute('SELECT sum(held) n FROM credit_lots').fetchone()['n']==40
-                jobs.terminal(conn,'workspaceA',first['id'] if outcome=='release_slot' else second['id'],'cancelled')
+                if outcome!='cancel_workflow':jobs.terminal(conn,'workspaceA',first['id'] if outcome=='release_slot' else second['id'],'cancelled')
             expected='completed' if outcome=='release_slot' else 'cancelled'
-            assert await asyncio.wait_for(handle.result(),30)==expected;finished=True
+            if outcome=='cancel_workflow':
+                await handle.cancel()
+                with pytest.raises(WorkflowFailureError):await asyncio.wait_for(handle.result(),30)
+            else:assert await asyncio.wait_for(handle.result(),30)==expected
+            finished=True
             history=await handle.fetch_history();timers=[event for event in history.events if event.event_type==EventType.EVENT_TYPE_TIMER_STARTED];scheduled=[event.activity_task_scheduled_event_attributes for event in history.events if event.event_type==EventType.EVENT_TYPE_ACTIVITY_TASK_SCHEDULED and event.activity_task_scheduled_event_attributes.activity_type.name=='execute_existing_job']
             assert timers and all(event.timer_started_event_attributes.start_to_fire_timeout.seconds==temporal.NATIVE_QUEUE_POLL_SECONDS for event in timers)
-            assert len(scheduled)>=2 and all(event.start_to_close_timeout.seconds==3060 and event.retry_policy.maximum_attempts==1 for event in scheduled)
+            assert len(scheduled)>=(1 if outcome=='cancel_workflow' else 2) and all(event.start_to_close_timeout.seconds==3060 and event.retry_policy.maximum_attempts==1 for event in scheduled)
             assert calls==([second['id']] if outcome=='release_slot' else [])
             with transaction() as conn:
                 row=conn.execute('SELECT state,charged_credits,released_credits FROM jobs WHERE id=%s',(second['id'],)).fetchone()

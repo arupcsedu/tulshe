@@ -1,0 +1,124 @@
+{
+  "scope": "Independent final native queue/cancellation/cutoff verification with disposable PostgreSQL schemas, virtual workflow timers and explicitly opted-in actual local Temporal on unique taskqueues. No native model/GPU execution or main service mutations.",
+  "root_source_commits": [
+    "83bff23",
+    "4a70b4b"
+  ],
+  "candidate_sha": "83bff2306c4eea29f96dab07f08583ed1e58115f",
+  "cpu": {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/verification/backend_web_longjobs",
+      "--tb=short"
+    ],
+    "passed": 69,
+    "skipped": 3,
+    "warnings": 1,
+    "wall_seconds": 39.3,
+    "log": "cancellation-cutoff-cpu.log",
+    "skip_scope": "Only the three explicitly opted-in actualTemporal cases; verified separately below."
+  },
+  "actual_temporal": {
+    "command": "TULSHE_VERIFY_TEMPORAL_LONGJOBS=1 TULSHE_TEMPORAL_LONGJOBS_EVIDENCE_DIR=artifacts/verification/backend-web-longjobs/temporal-final .venv/bin/python -m pytest -q tests/verification/backend_web_longjobs/test_temporal_server.py --tb=short",
+    "passed": 3,
+    "failed": 0,
+    "warnings": 1,
+    "wall_seconds": 13.78,
+    "log": "cancellation-cutoff-temporal.log",
+    "cases": {
+      "cancel_waiter": {
+        "profile": "Actual local Temporal server, unique worker taskqueue, disposable PostgreSQL schema and synthetic execute stub",
+        "outcome": "cancel_waiter",
+        "real_timer_events": 1,
+        "scheduled_execution_activities": 2,
+        "start_to_close_seconds": [
+          3060,
+          3060
+        ],
+        "native_maximum_attempts": [
+          1,
+          1
+        ],
+        "synthetic_execute_calls": 0,
+        "settlements": 1,
+        "charged_fixture_credits": 0,
+        "released_fixture_credits": 20,
+        "wall_seconds": 5.187,
+        "real_model_calls": 0,
+        "real_gpu_calls": 0,
+        "actual_wan_output_qualified": false
+      },
+      "release_slot": {
+        "profile": "Actual local Temporal server, unique worker taskqueue, disposable PostgreSQL schema and synthetic execute stub",
+        "outcome": "release_slot",
+        "real_timer_events": 1,
+        "scheduled_execution_activities": 2,
+        "start_to_close_seconds": [
+          3060,
+          3060
+        ],
+        "native_maximum_attempts": [
+          1,
+          1
+        ],
+        "synthetic_execute_calls": 1,
+        "settlements": 1,
+        "charged_fixture_credits": 20,
+        "released_fixture_credits": 0,
+        "wall_seconds": 5.374,
+        "real_model_calls": 0,
+        "real_gpu_calls": 0,
+        "actual_wan_output_qualified": false
+      },
+      "cancel_workflow": {
+        "profile": "Actual local Temporal server, unique worker taskqueue, disposable PostgreSQL schema and synthetic execute stub",
+        "outcome": "cancel_workflow",
+        "real_timer_events": 1,
+        "scheduled_execution_activities": 1,
+        "start_to_close_seconds": [
+          3060
+        ],
+        "native_maximum_attempts": [
+          1
+        ],
+        "synthetic_execute_calls": 0,
+        "settlements": 1,
+        "charged_fixture_credits": 0,
+        "released_fixture_credits": 20,
+        "wall_seconds": 0.26,
+        "real_model_calls": 0,
+        "real_gpu_calls": 0,
+        "actual_wan_output_qualified": false
+      }
+    }
+  },
+  "verified_additions": [
+    "Direct workflow cancellation during durable queue sleep and activity await shields canonical native cancellation",
+    "Actual local workflow.cancel during real TimerStarted produces one canonical cancelled/refunded settlement with zero synthetic execute calls",
+    "Past queue cutoff leaves zero claim attempts; first dispatch older than created_at+3600 produces private expired marker with no inference",
+    "Deadline crossing after real capacity.claimable virtual_time/lazy-row writes rolls back entire transaction before processing/lease transition",
+    "Initial synchronous worker interruption refunds the current lease owner once; a stale lease cannot settle a newer owner",
+    "Native argument shape remains [opaquejobID,True]; legacy one-argument native activity busy behavior remains intact"
+  ],
+  "source_sha256": {
+    "services/worker_control/temporal_worker.py": "4a34405d49e529a91863f840531b03659d40d8fa812cb376463261ef7e2e238d",
+    "services/api/worker.py": "95639acede1014a5dd381fc4ebab6e85f7c821eaddea135d5984fe61f5d210ef"
+  },
+  "test_sha256": {
+    "tests/verification/backend_web_longjobs/conftest.py": "06ea409dd3e7071dd82fb8f44d2efecb909a26ab016185849e8cd591bbddef9d",
+    "tests/verification/backend_web_longjobs/test_finalizer.py": "671f6146924169c461045ceab9cfd613dfb073e3c982030d6f026b20ca2e90dd",
+    "tests/verification/backend_web_longjobs/test_temporal_server.py": "08e51cc463b83501c0a8a890c12180e93b493fb382c7dc27f0d912e729dfc5b7",
+    "tests/verification/backend_web_longjobs/test_progress.py": "ea49b2a1279d14d000701e8da66493b0bd9ad35e8640113c71e50de2b9a1b63b",
+    "tests/verification/backend_web_longjobs/test_private_client.py": "262c2cd7f7ce28b06f5433b557915afed70fc7f017b325b08c9b1bf6d99438e8",
+    "tests/verification/backend_web_longjobs/test_temporal.py": "9b6a120e561c0b633623197eee030d86059aa01ab83be566bc67e0a5d965292a",
+    "tests/verification/backend_web_longjobs/test_budget_capacity.py": "45da7677c16c013b7f17865ac097e118e546744acaa5c0e67c05c9628cb2d117",
+    "tests/verification/backend_web_longjobs/test_temporal_queue.py": "50f08ab2c1751c7cebfc378437d40b43e3f1ae84fd0d5590fd1706b0f5fd06be",
+    "tests/verification/backend_web_longjobs/test_claim_cutoff.py": "dccab5463513305cb257da031690f3b1db07d2fa27ec1a3771eb6b66c09a9092"
+  },
+  "model_calls": 0,
+  "actual_wan_output_qualified": false,
+  "production_qualified": false
+}

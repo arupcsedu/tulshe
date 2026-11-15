@@ -1,5 +1,6 @@
 """A busy pool is a pre-inference queue phase, not a native execution failure."""
 from datetime import datetime,timedelta,timezone
+import asyncio
 import pytest
 from temporalio.exceptions import ActivityError
 from services.worker_control import temporal_worker as temporal
@@ -81,3 +82,30 @@ async def test_legacy_one_argument_native_activity_keeps_old_busy_behavior(long_
     with transaction() as conn:
         assert conn.execute('SELECT state FROM jobs WHERE id=%s',(second['id'],)).fetchone()['state']=='queued'
         assert conn.execute('SELECT sum(held) n FROM credit_lots').fetchone()['n']==40
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('stage',['sleep','activity'])
+async def test_direct_workflow_cancellation_shields_canonical_native_finalization(monkeypatch,stage):
+    names=[]
+    async def activity(name,*args,**options):
+        names.append(name)
+        if name=='execute_existing_job':
+            if stage=='activity':raise asyncio.CancelledError()
+            return temporal.WAITING_FOR_CAPACITY
+        assert name=='fail_native_job' and options['args']==['synthetic-cancelled-job','native_cancelled'];return 'cancelled'
+    async def sleep(_delay):raise asyncio.CancelledError()
+    monkeypatch.setattr(temporal.workflow,'execute_activity',activity);monkeypatch.setattr(temporal.workflow,'sleep',sleep);monkeypatch.setattr(temporal.workflow,'now',lambda:datetime(2026,1,1,tzinfo=timezone.utc))
+    with pytest.raises(asyncio.CancelledError):await temporal.TulsheJob().run('synthetic-cancelled-job',3000,True)
+    assert names==['execute_existing_job','fail_native_job']
+
+@pytest.mark.asyncio
+async def test_expired_private_marker_finalizes_without_timer_or_another_execution(monkeypatch):
+    names=[]
+    async def activity(name,*args,**options):
+        names.append(name)
+        if name=='execute_existing_job':return temporal.QUEUE_DEADLINE_EXPIRED
+        assert name=='fail_native_job' and options['args']==['synthetic-expired-job','native_queue_timeout'];return 'failed'
+    async def sleep(_delay):pytest.fail('Expired queue entry started another timer')
+    monkeypatch.setattr(temporal.workflow,'execute_activity',activity);monkeypatch.setattr(temporal.workflow,'sleep',sleep);monkeypatch.setattr(temporal.workflow,'now',lambda:datetime(2026,1,1,tzinfo=timezone.utc))
+    assert await temporal.TulsheJob().run('synthetic-expired-job',3000,True)=='failed'
+    assert names==['execute_existing_job','fail_native_job']

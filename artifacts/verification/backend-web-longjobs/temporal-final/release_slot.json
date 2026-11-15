@@ -1,0 +1,22 @@
+{
+  "profile": "Actual local Temporal server, unique worker taskqueue, disposable PostgreSQL schema and synthetic execute stub",
+  "outcome": "release_slot",
+  "real_timer_events": 1,
+  "scheduled_execution_activities": 2,
+  "start_to_close_seconds": [
+    3060,
+    3060
+  ],
+  "native_maximum_attempts": [
+    1,
+    1
+  ],
+  "synthetic_execute_calls": 1,
+  "settlements": 1,
+  "charged_fixture_credits": 20,
+  "released_fixture_credits": 0,
+  "wall_seconds": 5.374,
+  "real_model_calls": 0,
+  "real_gpu_calls": 0,
+  "actual_wan_output_qualified": false
+}
