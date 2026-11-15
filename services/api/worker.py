@@ -2,6 +2,7 @@
 import argparse
 import shutil
 import time
+import threading
 from datetime import timedelta
 from . import config,jobs,assets,object_store
 from .db import transaction,now,uid,jsonb
@@ -11,9 +12,19 @@ def cancelled(ident):
         row=conn.execute("SELECT state,cancel_requested FROM jobs WHERE id=%s",(ident,)).fetchone()
         return not row or row["cancel_requested"] or row["state"] in config.TERMINAL
 
-def claim():
+class LeaseLost(RuntimeError):pass
+
+def attempt_folder(job):
+    return config.DATA_ROOT/'scratch'/job['id']/job.get('_lease_token','controlled-direct')
+
+def _owns(conn,job):
+    token=job.get('_lease_token')
+    if not token:return True # Direct, explicitly controlled owner tests.
+    return bool(conn.execute('SELECT 1 FROM outbox WHERE job_id=%s AND lease_token=%s AND done=false AND lease_until>now()',(job['id'],token)).fetchone())
+
+def claim(queue=None,job_id=None):
     with transaction() as conn:
-        candidates=conn.execute("SELECT o.job_id,j.workspace_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND o.workflow_id IS NULL AND (o.lease_until IS NULL OR o.lease_until<now()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.attempts,o.created_at LIMIT 20").fetchall()
+        candidates=conn.execute("SELECT o.job_id,j.workspace_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND (o.workflow_id IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.task_queue=%s) AND (o.lease_until IS NULL OR o.lease_until<now()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.virtual_finish,o.attempts,o.created_at LIMIT 50",(job_id,job_id,job_id,queue,queue)).fetchall()
         for item in candidates:
             # Match admission/cancel/settlement order. Locking outbox before job
             # can deadlock a queued cancellation which already owns the job.
@@ -21,40 +32,63 @@ def claim():
             if not workspace:continue
             job=conn.execute("SELECT * FROM jobs WHERE id=%s FOR UPDATE",(item["job_id"],)).fetchone()
             outbox=conn.execute("SELECT * FROM outbox WHERE job_id=%s FOR UPDATE",(item["job_id"],)).fetchone()
-            if job["state"] in config.TERMINAL or outbox["done"] or outbox["workflow_id"] is not None or (outbox["lease_until"] is not None and outbox["lease_until"]>now()):continue
-            conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds',attempts=attempts+1 WHERE job_id=%s",(item["job_id"],))
+            if job["state"] in config.TERMINAL or outbox["done"] or (outbox["workflow_id"] is not None and job_id!=job['id']) or (outbox["lease_until"] is not None and outbox["lease_until"]>now()):continue
+            token=uid('lease')
+            conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds',lease_token=%s,attempts=attempts+1 WHERE job_id=%s",(token,item["job_id"]))
             if job["state"]=="queued":
                 conn.execute("UPDATE jobs SET state='processing' WHERE id=%s",(job["id"],))
-                jobs.emit(conn,job["id"],"state",{"state":"processing","step":"Starting local fixture worker"})
+                jobs.emit(conn,job["id"],"state",{"state":"processing","step":"Starting the pinned worker"})
+            job['_lease_token']=token
             return job
         return None
 
-def _token(ident,piece):
+def _token(ident,piece,job=None):
     with transaction() as conn:
         row=conn.execute("SELECT state FROM jobs WHERE id=%s FOR UPDATE",(ident,)).fetchone()
         if row["state"] in config.TERMINAL:return False
+        if job and not _owns(conn,job):raise LeaseLost('A newer worker owns this attempt')
         conn.execute("UPDATE jobs SET output_text=output_text||%s WHERE id=%s",(piece,ident))
         jobs.emit(conn,ident,"token",{"text":piece})
         return True
 
 def execute(job):
+    """Renew a fenced lease while slow engine or codec calls are in flight."""
+    stop=threading.Event();lost=threading.Event()
+    def renew():
+        while not stop.wait(10):
+            try:
+                with transaction() as conn:
+                    updated=conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds' WHERE job_id=%s AND lease_token=%s AND lease_until>now() AND done=false RETURNING job_id",(job['id'],job.get('_lease_token'))).fetchone()
+                if not updated:lost.set();return
+            except Exception:lost.set();return
+    heartbeat=threading.Thread(target=renew,daemon=True)
+    if job.get('_lease_token'):heartbeat.start()
+    try:return _execute(job,lost)
+    finally:stop.set();heartbeat.join(timeout=1) if heartbeat.is_alive() else None
+
+def _execute(job,lost):
     ident=job["id"];workspace=job["workspace_id"];q=job["payload"]
-    if cancelled(ident):return
+    def interrupted():return lost.is_set() or cancelled(ident)
+    if interrupted():return
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not native_image,"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    native_text=q['mode']=='text' and q['route']=='native-vllm-text' and q['environment_profile']=='gpu-staging'
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
-        if q['environment_profile']!='cpu-dev' and not native_image:raise ValueError('No qualified adapter for the pinned execution profile')
-        if native_image:
+        if q['environment_profile']!='cpu-dev' and not (native_image or native_text):raise ValueError('No qualified adapter for the pinned execution profile')
+        if native_text:
+            from services.workers.text_client import generate_text
+            result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])}))
+        elif native_image:
             from services.workers.image.client import generate_image
-            folder=config.DATA_ROOT/'scratch'/ident
+            folder=attempt_folder(job)
             path=folder/'image.png'
-            metadata=generate_image(q['input']['prompt'],q['parameters'],path,capability_id=q['capability_id'],request_id=ident,job_id=ident,workspace_id=workspace,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),cancelled=lambda:cancelled(ident))
+            metadata=generate_image(q['input']['prompt'],q['parameters'],path,capability_id=q['capability_id'],request_id=ident,job_id=ident,workspace_id=workspace,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),cancelled=interrupted)
             result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision') if key in metadata})
             _publish(job,result,path,'image/png',metadata)
             return
         elif q['mode']=='export' and q['route']=='editor-export':
             from services.workers.media.editor import export
-            path,mime,metadata=export(job,lambda:cancelled(ident))
+            path,mime,metadata=export(job,interrupted)
             result['provenance'].update(synthetic=False,engine='ffmpeg-editor-v1',license='Source rights and provenance retained in the export manifest')
             _publish(job,result,path,mime,metadata)
             return
@@ -66,13 +100,13 @@ def execute(job):
                 current=conn.execute("SELECT output_text FROM jobs WHERE id=%s",(ident,)).fetchone()["output_text"]
             if not text.startswith(current):raise ValueError("Stored output is incompatible with pinned fixture release")
             for pos in range(len(current),len(text),16):
-                if cancelled(ident) or not _token(ident,text[pos:pos+16]):return
+                if interrupted() or not _token(ident,text[pos:pos+16],job):return
                 time.sleep(.025)
             result["text"]=text
         elif "research" in q["mode"]:
             from services.research.engine import run_research
             limits={**q["limits"],**q["parameters"]}
-            result["report"]=run_research(q["input"]["prompt"],q["mode"],limits,cancelled=lambda:cancelled(ident))
+            result["report"]=run_research(q["input"]["prompt"],q["mode"],limits,cancelled=interrupted)
         else:
             if q["route"].startswith("fixture-provider"):
                 from .provider_bridge import run_provider
@@ -82,17 +116,27 @@ def execute(job):
             from services.workers.media.codec import generate,describe
             params={**q["parameters"]}
             if q["capability_id"]=="video-quality":params["resolution"]="1080p"
-            folder=config.DATA_ROOT/"scratch"/ident
-            path,mime,metadata=generate(folder,q["mode"],params,cancelled=lambda:cancelled(ident))
+            folder=attempt_folder(job)
+            path,mime,metadata=generate(folder,q["mode"],params,cancelled=interrupted)
             manifest=describe(path,mime,metadata)
             manifest['license']='Synthetic local codec test; no generated speech, lyrics or model quality claim'
             _publish(job,result,path,mime,manifest)
             return
         with transaction() as conn:_finish(conn,job,result)
     except InterruptedError:
-        with transaction() as conn:jobs.terminal(conn,workspace,ident,"cancelled")
+        with transaction() as conn:
+            conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+            jobs.get_job(conn,workspace,ident,True)
+            if _owns(conn,job):jobs.terminal(conn,workspace,ident,"cancelled")
+    except LeaseLost:pass
     except Exception as exc:
-        with transaction() as conn:jobs.terminal(conn,workspace,ident,"failed",error={"code":"worker_failed","message":"The local worker could not validate a usable result. Your hold was released.","details":{"class":type(exc).__name__}})
+        with transaction() as conn:
+            conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+            current=jobs.get_job(conn,workspace,ident,True)
+            if _owns(conn,job):
+                error={"code":"worker_failed","message":"The worker could not validate a complete result. Your hold was released.","details":{"class":type(exc).__name__}}
+                if native_text and current['output_text']:jobs.terminal(conn,workspace,ident,'partial',0,{'text':current['output_text'],'provenance':result['provenance'],'notice':'Saved partial text; no automatic inference replay or charge without final usage.'},error)
+                else:jobs.terminal(conn,workspace,ident,"failed",error=error)
 
 def _publish(job,result,path,mime,metadata):
     """Commit verified bytes and result together, after cancellation arbitration."""
@@ -106,6 +150,7 @@ def _publish(job,result,path,mime,metadata):
         with transaction() as conn:
             conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
             current=jobs.get_job(conn,workspace,ident,True)
+            if not _owns(conn,job):raise LeaseLost('The export lease was superseded')
             if current['state'] in config.TERMINAL:return
             if current['cancel_requested']:
                 jobs.terminal(conn,workspace,ident,'cancelled');return
@@ -117,11 +162,12 @@ def _publish(job,result,path,mime,metadata):
         if not published:
             target.unlink(missing_ok=True)
             if object_store.enabled():object_store.S3Store().delete(object_key)
-        shutil.rmtree(config.DATA_ROOT/'scratch'/ident,ignore_errors=True)
+        shutil.rmtree(attempt_folder(job),ignore_errors=True)
 
 def _finish(conn,job,result):
     conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(job["workspace_id"],))
     current=jobs.get_job(conn,job["workspace_id"],job["id"],True)
+    if not _owns(conn,job):raise LeaseLost('The terminal lease was superseded')
     if current["state"] in config.TERMINAL:return
     if current['cancel_requested']:
         jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled');return
@@ -132,8 +178,8 @@ def _finish(conn,job,result):
     jobs.emit(conn,job["id"],"result",result)
     jobs.terminal(conn,job["workspace_id"],job["id"],state,charged,result)
 
-def run_once():
-    job=claim()
+def run_once(queue=None):
+    job=claim(queue)
     if not job:return False
     execute(job)
     return True
@@ -141,10 +187,11 @@ def run_once():
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--once",action="store_true");parser.add_argument("--drain",action="store_true")
+    parser.add_argument('--queue',choices=['interactive','research','media','provider','encoding','training'])
     args=parser.parse_args()
     if config.PROFILE!="cpu-dev":raise SystemExit("Use the qualified engine-specific runtime for non-fixture execution")
     while True:
-        worked=run_once()
+        worked=run_once(args.queue)
         if args.once or (args.drain and not worked):return
         if not worked:time.sleep(.25)
 

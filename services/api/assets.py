@@ -25,7 +25,11 @@ def binary(name):
     raise RuntimeError(f"{name} is required for real codec validation. Run make tools.")
 
 def public_asset(row):
-    return {"id":row["id"],"workspace_id":row["workspace_id"],"project_id":row["project_id"],"filename":row["filename"],"mime_type":row["mime_type"],"size_bytes":row["size_bytes"],"sha256":row["checksum"],"state":row["status"],"created_at":row["created_at"],"expires_at":row["expires_at"],"rejection_reason":row["metadata"].get("rejection_reason"),"manifest":row["metadata"].get("manifest")}
+    result={"id":row["id"],"workspace_id":row["workspace_id"],"project_id":row["project_id"],"filename":row["filename"],"mime_type":row["mime_type"],"size_bytes":row["size_bytes"],"sha256":row["checksum"],"state":row["status"],"created_at":row["created_at"],"expires_at":row["expires_at"],"rejection_reason":row["metadata"].get("rejection_reason"),"manifest":row["metadata"].get("manifest")}
+    metadata=row['metadata'];probe=metadata.get('probe',{});streams=probe.get('streams',[])
+    video=next((s for s in streams if s.get('codec_type')=='video'),{})
+    result['technical']={key:value for key,value in {'duration_ms':round(float(probe.get('format',{}).get('duration',0))*1000) or None,'width':metadata.get('width',video.get('width')),'height':metadata.get('height',video.get('height'))}.items() if value is not None}
+    return result
 
 def get_asset(conn,workspace,ident):
     row=conn.execute("SELECT * FROM assets WHERE id=%s AND workspace_id=%s",(ident,workspace)).fetchone()
@@ -49,7 +53,7 @@ def check_signature(ident,purpose,expires,signature):
 def reserve_upload(conn,workspace,body,base_url):
     project(conn,workspace["id"],body["project_id"])
     if body["mime_type"] not in ALLOWED_MIME: fail(422,"unsupported_asset_type","This local profile does not accept that file format.")
-    if not 0<body["size_bytes"]<=MAX_UPLOAD: fail(422,"asset_size_limit","Choose a file between 1 byte and 20 MB.")
+    if not 0<body["size_bytes"]<=MAX_UPLOAD: fail(422,"asset_size_limit","Choose a file between 1 byte and 20 MiB.")
     if not re.fullmatch(r"[0-9a-f]{64}",body["sha256"]): fail(422,"invalid_checksum","Provide a lowercase SHA-256 checksum.")
     ident=uid("asset")
     expires=int((now()+timedelta(minutes=15)).timestamp())

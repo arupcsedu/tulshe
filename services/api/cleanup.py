@@ -40,4 +40,13 @@ def cleanup():
             if datetime.fromisoformat(row['metadata']['upload_link_expires_at'])<=now():conn.execute("UPDATE assets SET metadata=metadata||'{\"transport_cleaned\":true}'::jsonb WHERE id=%s",(row['id'],))
     return len(rows)
 
-if __name__=="__main__":print({"processed":cleanup()})
+if __name__=='__main__':
+    import time
+    parser=argparse.ArgumentParser();parser.add_argument('--watch',action='store_true');args=parser.parse_args()
+    while True:
+        try:print({'processed':cleanup()},flush=True)
+        except Exception as error:
+            print({'cleanup_error':type(error).__name__},flush=True)
+            if not args.watch:raise
+        if not args.watch:break
+        time.sleep(30)

@@ -9,6 +9,7 @@ def gateway():
     return ProviderGateway(config.DATA_ROOT/"provider-fixture.sqlite")
 
 def run_provider(job):
+    from .worker import _owns,LeaseLost
     q=job["payload"]
     ident=job["id"]
     audio=q["route"]=="fixture-provider-audio"
@@ -16,6 +17,7 @@ def run_provider(job):
     with transaction() as conn:
         conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(job["workspace_id"],))
         current=jobs.get_job(conn,job["workspace_id"],ident,True)
+        if not _owns(conn,job):raise LeaseLost('Provider lease was superseded')
         if current["state"] in config.TERMINAL:return None
         conn.execute("UPDATE jobs SET reconciling=true WHERE id=%s",(ident,))
         jobs.emit(conn,ident,"progress",{"step":"Submitting authorized local provider fixture","reconciling":True})
@@ -26,7 +28,11 @@ def run_provider(job):
         if current["cancel_requested"]:service.cancel(envelope["request_id"])
     operation=service.poll(envelope["request_id"])
     if operation["state"]=="cancelled":
-        with transaction() as conn:jobs.terminal(conn,job["workspace_id"],ident,"cancelled")
+        with transaction() as conn:
+            conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(job['workspace_id'],))
+            jobs.get_job(conn,job['workspace_id'],ident,True)
+            if not _owns(conn,job):raise LeaseLost('Provider lease was superseded')
+            jobs.terminal(conn,job["workspace_id"],ident,"cancelled")
         return None
     if operation["state"] not in {"completed","failed"}:operation=service.complete_fixture(envelope["request_id"])
     if operation["state"]!="completed":raise ValueError("Provider failed")

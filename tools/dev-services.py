@@ -16,7 +16,12 @@ NODE=ROOT/".tools"/"node-v22.23.5-linux-x64"/"bin"
 SERVICES={
     "api":([str(PY),"-m","uvicorn","services.api.main:app","--host","127.0.0.1","--port","8000","--no-access-log"],ROOT,{}),
     "api-s3":([str(PY),"-m","uvicorn","services.api.main:app","--host","127.0.0.1","--port","8001","--no-access-log"],ROOT,{"TULSHE_STORAGE_BACKEND":"s3"}),
-    "worker":([str(PY),"-m","services.api.worker"],ROOT,{}),
+    "worker":([str(PY),"-m","services.api.worker","--queue","interactive"],ROOT,{}),
+    "worker-media":([str(PY),"-m","services.api.worker","--queue","media"],ROOT,{}),
+    "worker-research":([str(PY),"-m","services.api.worker","--queue","research"],ROOT,{}),
+    "worker-provider":([str(PY),"-m","services.api.worker","--queue","provider"],ROOT,{}),
+    "worker-encoding":([str(PY),"-m","services.api.worker","--queue","encoding"],ROOT,{}),
+    "cleanup":([str(PY),"-m","services.api.cleanup","--watch"],ROOT,{}),
     "web":([str(NODE/"node"),"node_modules/vite/bin/vite.js","--host","127.0.0.1"],ROOT/"apps"/"web",{}),
     "temporal-interactive":([str(PY),"-m","services.worker_control.temporal_worker","worker","--queue","interactive"],ROOT,{}),
 }
@@ -61,7 +66,7 @@ def stop(name):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("action",choices=["start","stop","restart","status"]);p.add_argument("services",nargs="*",choices=list(SERVICES)+["all"])
-    args=p.parse_args();names=args.services or ["api","worker","web"]
+    args=p.parse_args();names=args.services or ["api","worker","worker-media","worker-research","worker-provider","worker-encoding","cleanup","web"]
     if "all" in names:names=list(SERVICES)
     for name in names:
         if args.action in {"stop","restart"}:stop(name)

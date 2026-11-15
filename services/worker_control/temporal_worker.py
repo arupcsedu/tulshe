@@ -14,20 +14,19 @@ from temporalio.worker import Worker
 class TulsheJob:
     @workflow.run
     async def run(self,job_id:str)->str:
-        return await workflow.execute_activity("execute_existing_job",job_id,start_to_close_timeout=timedelta(minutes=10),heartbeat_timeout=timedelta(seconds=15),retry_policy=RetryPolicy(initial_interval=timedelta(seconds=1),maximum_interval=timedelta(seconds=10),maximum_attempts=3))
+        return await workflow.execute_activity("execute_existing_job",job_id,start_to_close_timeout=timedelta(minutes=10),schedule_to_close_timeout=timedelta(minutes=15),heartbeat_timeout=timedelta(seconds=15),retry_policy=RetryPolicy(initial_interval=timedelta(seconds=1),maximum_interval=timedelta(seconds=10)))
 
 @activity.defn(name="execute_existing_job")
 async def execute_existing_job(job_id:str)->str:
     from services.api.db import transaction
     from services.api import config,jobs
-    from services.api.worker import execute
+    from services.api.worker import execute,claim
     with transaction() as conn:
         row=conn.execute("SELECT * FROM jobs WHERE id=%s FOR UPDATE",(job_id,)).fetchone()
         if not row:raise ValueError("Job does not exist")
         if row["state"] in config.TERMINAL:return row["state"]
-        if row["state"]=="queued":
-            conn.execute("UPDATE jobs SET state='processing' WHERE id=%s",(job_id,))
-            jobs.emit(conn,job_id,"state",{"state":"processing","step":"Running durable Temporal activity"})
+    row=claim(job_id=job_id)
+    if not row:raise RuntimeError('Another activity still owns the unexpired execution lease')
     task=asyncio.create_task(asyncio.to_thread(execute,row))
     try:
         while not task.done():

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from decimal import Decimal
 from .db import now, uid, jsonb, digest, audit
 from .errors import fail
 from . import config, billing, routing
@@ -46,6 +47,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         if not asset: fail(422,"asset_not_ready","An attached asset is unavailable or is still being checked.")
     if cap['mode']=='image' and inputs.get('asset_ids') and not cap.get('supports_reference_images',False):
         fail(422,'unsupported_conditioning','This image model currently accepts text prompts only.')
+    if cap['route']=='native-vllm-text' and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
     # Model conditioning is gated separately from plain codec fixture generation.
     if inputs.get("master_asset_id"):
         fail(422,"unsupported_conditioning","Master-driven model generation has not been qualified; use the export editor for composition.")
@@ -81,6 +83,7 @@ def quote(conn,workspace,user,body):
     ident=uid("quote")
     payload={"id":ident,"workspace_id":workspace["id"],"project_id":body["project_id"],"capability_id":cap["id"],"mode":cap["mode"],"model_id":cap["model_id"],"route":cap["route"],"release_id":cap["release_id"],"price_version":config.PRICE_VERSION,"max_credits":cap["price_credits"],"funding_source":source,"expires_at":(now()+timedelta(minutes=5)).isoformat(),"created_at":now().isoformat(),"input":body["input"],"parameters":body.get("parameters",{}),"consent":body.get("consent"),"limits":cap["limits"],"input_digest":digest(body),"region":"us","retention_days":config.PLANS[workspace["plan"]]["retention_days"],"cancel_terms":routing.CANCEL_TERMS,"partial_terms":routing.PARTIAL_TERMS,"routing":resolution,"environment_profile":"cpu-dev"}
     payload['environment_profile']=cap.get('environment_profile','cpu-dev')
+    if cap['route']=='native-vllm-text':payload['partial_terms']='Explicit stop saves available text. This staging profile releases the hold when authoritative terminal usage is unavailable.'
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'])
     for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license'):
         if cap.get(key) is not None:payload[key]=cap[key]
@@ -124,6 +127,14 @@ def admit(conn,workspace,user,quote_id,key):
     billing.reserve(conn,workspace["id"],ident,q["max_credits"],q["route"].startswith("fixture-provider"))
     queue="encoding" if q['mode']=='export' else "research" if "research" in q["mode"] else "interactive" if q["mode"]=="text" else "provider" if q["route"].startswith("fixture-provider") else "media"
     conn.execute("INSERT INTO outbox(job_id,task_queue) VALUES(%s,%s)",(ident,queue))
+    # Weighted finish tags serialize with admission, so a busy workspace cannot
+    # place its entire backlog ahead of another workspace on the same lane.
+    weight={'free':1,'creator':2,'pro':4,'team':10,'enterprise':10}[workspace['plan']]
+    base=conn.execute('SELECT COALESCE(min(virtual_finish),0) n FROM outbox WHERE done=false AND task_queue=%s AND job_id<>%s',(queue,ident)).fetchone()['n']
+    previous=conn.execute('INSERT INTO workspace_scheduler(workspace_id,task_queue) VALUES(%s,%s) ON CONFLICT(workspace_id,task_queue) DO UPDATE SET workspace_id=excluded.workspace_id RETURNING virtual_finish',(workspace['id'],queue)).fetchone()['virtual_finish']
+    finish=max(previous,base)+Decimal(max(1,q['max_credits']))/Decimal(weight)
+    conn.execute('UPDATE workspace_scheduler SET virtual_finish=%s WHERE workspace_id=%s AND task_queue=%s',(finish,workspace['id'],queue))
+    conn.execute('UPDATE outbox SET virtual_finish=%s WHERE job_id=%s',(finish,ident))
     emit(conn,ident,"state",{"state":"queued","charge_state":"reserved","reserved_credits":q["max_credits"]})
     audit(conn,workspace["id"],user["user_id"],"job.admitted",ident,{"quote_id":quote_id,"max_credits":q["max_credits"]})
     return public_job(get_job(conn,workspace["id"],ident))
@@ -135,7 +146,7 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
     billing.settle(conn,job,charged)
     conn.execute("UPDATE jobs SET state=%s,result=%s,error=%s,reconciling=false,updated_at=now() WHERE id=%s",(state,jsonb(result) if result is not None else None,jsonb(error) if error else None,ident))
-    conn.execute("UPDATE outbox SET done=true,lease_until=NULL WHERE job_id=%s",(ident,))
+    conn.execute("UPDATE outbox SET done=true,lease_until=NULL,lease_token=NULL WHERE job_id=%s",(ident,))
     current=public_job(get_job(conn,workspace,ident))
     emit(conn,ident,"terminal",{"state":state,"charge_state":current["charge_state"],"charged_credits":current["charged_credits"],"released_credits":current["released_credits"]})
     return public_job(get_job(conn,workspace,ident))

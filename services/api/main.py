@@ -351,8 +351,9 @@ def job_stop(ident:str,request:Request):
         job=jobs.get_job(conn,workspace["id"],ident,True)
         if job["payload"]["mode"]!="text": fail(422,"unsupported_action","Stop is only available for text streams.")
         if job["state"] in config.TERMINAL:return jobs.public_job(job)
-        charged=max(1,min(job["max_credits"],len(job["output_text"])*job["max_credits"]//400)) if job["output_text"] else 0
-        return jobs.terminal(conn,workspace["id"],ident,"partial" if job["output_text"] else "cancelled",charged,{"text":job["output_text"],"provenance":{"synthetic":True}})
+        native=job['payload']['route']=='native-vllm-text'
+        charged=max(1,min(job["max_credits"],len(job["output_text"])*job["max_credits"]//400)) if job["output_text"] and not native else 0
+        return jobs.terminal(conn,workspace["id"],ident,"partial" if job["output_text"] else "cancelled",charged,{"text":job["output_text"],"provenance":{"synthetic":not native,'environment_profile':job['payload']['environment_profile'],'model_id':job['payload']['model_id'],'release_id':job['payload']['release_id']}})
 
 @app.get("/v1/jobs/{ident}/events")
 def events(ident:str,request:Request,follow:bool=True):
@@ -459,7 +460,7 @@ def upload_complete(ident:str,request:Request,completion:UploadComplete|None=Bod
             # Diagnostic bodies and decoder stderr never leave the quarantine boundary.
             metadata={"rejection_reason":"The file failed integrity or format validation."}
             state="rejected"
-        conn.execute("UPDATE assets SET status=%s,metadata=%s WHERE id=%s",(state,jsonb(metadata),ident))
+        conn.execute("UPDATE assets SET status=%s,metadata=%s WHERE id=%s",(state,jsonb({**row['metadata'],**metadata}),ident))
         return assets.public_asset(assets.get_asset(conn,workspace["id"],ident))
 
 @app.get('/v1/assets/uploads')
