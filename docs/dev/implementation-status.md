@@ -60,3 +60,12 @@ stills. The original failed campaign is retained. The later default Q9–Q28 cam
 passed329cases with9explicit physical opt-in skips; separate final actual image
 and narrow model-research checks passed2/2. These denominators overlap other
 packets and are not added together as a single total.
+
+The final complete local CI subsequently passed601Python tests with290explicit
+dependency/physical skips, web build/222tests, all three portable contract lanes,
+prior-schema migrations and12offline workload tests. A fresh full real-service
+Q0 run passed141/141; focused post-fix recovery passed30/30, and independent new
+offline-tool checks passed21/21. Source snapshots and initial failures remain in
+their separate evidence records. Blinded paired-promotion and configurable
+real-engine load tools now exist; actual reviewer/model/load campaigns remain
+open qualification work and all current profiles retain their stated limits.

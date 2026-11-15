@@ -121,12 +121,20 @@ portable Swift tests and syntax checks do not establish an iOS SDK build. Actual
 store, push, identity recovery and physical-device accessibility have separate
 credentials and qualification evidence.
 
-`make ci` runs the default checks, all three portable contract languages and real
-prior-version PostgreSQL migration compatibility. It requires the provisioned
+`make ci` runs the default checks (including the offline promotion audit), all
+three portable contract languages, real prior-version PostgreSQL migration
+compatibility and the offline load-driver suite. It requires the provisioned
 Android JVM toolchain, pinned Linux Swift Docker image and database create rights
 described in contracts/checks/README.md. Missing tools fail explicitly. This local
 CI entrypoint creates no remote repository, pull request or publication, and it
 does not substitute portable checks for Apple SDK, device or physical model gates.
+
+Model-load tooling is documented in infra/gpu/TEXT_LOAD.md. Its default command
+only inspects a public-fixture plan: live dispatch requires explicit --run,
+private credentials and a new durable output receipt. Paired release-gate tooling
+is documented in docs/ml-promotion-audit.md; it checks supplied measurements and
+signed blinded observations and never promotes a live release. Neither tool's
+synthetic tests establish model quality, measured capacity or human review.
 
 ## Operational boundaries
 

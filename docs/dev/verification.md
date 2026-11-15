@@ -21,6 +21,7 @@ The independent verification packets cover:
 | Q29 | Isolated real-PostgreSQL pool/per-capability/token/GPU-planning quotas, synchronized cross-workspace races, idempotency/atomic denials, held-review/legacy accounting, weighted service and live-lease gating |
 | Q30 | Source-bound possible-discrepancy comparisons, tamper/downgrade rejection, bounded evidence-triggered follow-ups, source/date/unit noncomparability and cancellation provenance |
 | Q31 | Qualified parser authority/pins, strict schema primitive/cardinality types, malformed JSON/tool identities and tool-result data isolation; no engine or tool execution |
+| Q32 / Q33 | Offline real-adapter load-driver scheduling/denominators/receipts and blinded paired-promotion accounting, independent signatures, exact delivered costs and fixture nonqualification; no actual load campaign or human review |
 
 Committed evidence resides beside each packet under `artifacts/verification/`;
 actual model measurements also live under `infra/gpu/evidence/`, worker evidence,
@@ -39,7 +40,7 @@ emulator gate is now resolved, with instrumented execution tracked separately.
 Portable Swift tests and syntax pass; iOS SDK compilation still needs Mac/Xcode.
 Client-owned and independent test counts describe different denominators.
 
-The final integrated make check at clean6f3b17a passed549Python tests with289
+The earlier integrated make check at clean6f3b17a passed549Python tests with289
 explicit dependency/physical skips, plus the web build/222tests. Separate focused
 Q21/Q29/Q30/Q31 acceptance passed91cases/1explicit actual-research skip; the
 separate newly changed v2research case then passed through the actual API/model
@@ -51,8 +52,22 @@ and overlap scopes. Do not add overlapping denominators or count skips as passes
 Later read-only review reproduced a generic worker liveness failure:50blocked
 candidates in one saturated resource pool hid eligible work in another. ee92c10
 uses the full1000-admission bound; the allocated real-PostgreSQL owner suite
-passed6/6 after the reproduced failure. Final focused worker acceptance is
-recorded separately rather than rerunning unrelated model/browser campaigns.
+passed6/6 after the reproduced failure. The next public recovery run exposed a
+stream/Stop deadlock.1666dd6 makes token writes take workspace then job locks,
+matching Stop and settlement; its deterministic synchronized regression passes.
+Final focused recovery/actual Temporal/fencing/capacity/Stop acceptance passed
+30/30 with no skips. Initial28/1 failure and its wait graph remain preserved.
+
+The final full real-service Q0 run passed141/141 with no skips at clean3c99b88,
+including PostgreSQL, Temporal and S3, then restored the managed worker. Final
+Q32/Q33 passed21/21 offline on the same source. The subsequent full make ci at
+clean4aa3bc9 passed601Python tests/290explicit opt-in or dependency skips, the web
+build/222tests,234current cross-language roundtrips,76previous-consumer snapshots
+per language, all three migration prefixes and12load-driver tests. The only
+source correction after3c99b88 was an absolute import in the standalone harness
+test. Its initial CI collection failure and fully passing rerun are both retained
+under infra/evidence/final/ci-initial.json and ci.json. No model, purchase or vendor
+call was made by these final CI/Q0/offline lanes.
 
 Run `make contracts`, affected owner tests and the relevant independent packets
 on a stable source SHA. D1 tests require explicit API/S3/Temporal URLs and DSN,
