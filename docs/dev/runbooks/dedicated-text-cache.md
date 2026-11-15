@@ -79,3 +79,10 @@ identity, signs the exact profile, and prints only its non-secret pins/expiry.
 It cannot rebind the launch workspace. Missing `--run`, a changed workspace or an
 invalid TTL fails before control-store/network access. Registration provisions
 one explicit workspace capability; it does not enable caches on shared cells.
+
+All API, worker and cleanup processes in this local profile must use the same
+private `TULSHE_TEXT_CACHE_ROOT` control store. Cross-process fencing was tested
+on this one host. Multi-host cache controllers, network-filesystem SQLite locks,
+fleet reuse and regional failover are not qualified by this packet. Restoring a
+registry backup never restores a warm cache; provision a fresh empty cell and
+qualify its immutable profile again.

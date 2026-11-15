@@ -1,0 +1,794 @@
+{
+  "public_synthetic": true,
+  "model_comparison_paired": false,
+  "scope": "Bounded source-backed operational smoke, not saturation or production qualification. vLLM9B and SGLang27B are different checkpoints; no engine winner inferred. Shared canonical caches remained disabled.",
+  "per_engine_max_generation_requests": 6,
+  "per_request_output_token_ceiling": 32,
+  "nominal_concurrency": 1,
+  "paid_provider_cost_usd": "0",
+  "kernel_gpu_seconds": null,
+  "production_slo_qualified": false,
+  "cache_qualification_separate": "../text-cache/",
+  "campaigns": [
+    {
+      "engine": "vllm",
+      "mode": "rate",
+      "pins": {
+        "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+        "engine": "vllm",
+        "image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "model_id": "Qwen/Qwen3.5-9B",
+        "release_id": "qwen35-9b-c2022362-vllm-0191",
+        "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+        "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+      },
+      "limits": {
+        "cache_mode": "disabled",
+        "concurrency": 1,
+        "context_window": 10000,
+        "input_tokens": 8000,
+        "output_tokens": 2000
+      },
+      "denominators": {
+        "planned": 3,
+        "offered": 3,
+        "started": 3,
+        "transport_attempts": 3,
+        "admitted_streams": 3,
+        "outcomes": {
+          "backpressure": 0,
+          "cancelled": 0,
+          "failed": 0,
+          "not_started": 0,
+          "partial": 0,
+          "success": 3,
+          "timeout": 0
+        },
+        "terminal_causes": {
+          "backpressure": 0,
+          "campaign_deadline": 0,
+          "cancelled": 0,
+          "completed": 3,
+          "failed": 0,
+          "preparation": 0,
+          "timeout": 0
+        },
+        "proportions_ci95": {
+          "admission_of_offered": {
+            "confidence": 0.95,
+            "estimate": 1.0,
+            "lower": 0.4385029682449546,
+            "method": "Wilson",
+            "successes": 3,
+            "total": 3,
+            "upper": 1
+          },
+          "completion_of_admitted": {
+            "confidence": 0.95,
+            "estimate": 1.0,
+            "lower": 0.4385029682449546,
+            "method": "Wilson",
+            "successes": 3,
+            "total": 3,
+            "upper": 1
+          },
+          "goodput_of_offered": {
+            "confidence": 0.95,
+            "estimate": 1.0,
+            "lower": 0.4385029682449546,
+            "method": "Wilson",
+            "successes": 3,
+            "total": 3,
+            "upper": 1
+          }
+        }
+      },
+      "actual_usage": {
+        "authoritative_requests": 3,
+        "input_tokens": 5248,
+        "not_dispatched_requests": 0,
+        "output_tokens": 96,
+        "unknown_dispatched_requests": 0
+      },
+      "queue_seconds": {
+        "method": "nearest_rank",
+        "p50": 0.4654682297259569,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "p95": 0.9228091491386294,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": 0.4654682297259569,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "ttft_seconds": {
+        "method": "nearest_rank",
+        "p50": 0.5656167496927083,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "p95": 1.2763334498740733,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": 0.5656167496927083,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "decode_seconds": {
+        "method": "nearest_rank",
+        "p50": 0.858009597286582,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "p95": 0.8596600270830095,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": 0.858009597286582,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "end_to_end_seconds": {
+        "method": "nearest_rank",
+        "p50": 1.4236263469792902,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "p95": 2.1297357850708067,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": 1.4236263469792902,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "gpu_cost": {
+        "declared_allocation_observation_window_gpu_seconds": 3.289948082063347,
+        "declared_gpu_count": 1,
+        "external_provider_cost_usd": "0",
+        "hourly_tariff_usd": null,
+        "kernel_gpu_seconds": null,
+        "max_cost_usd": "0",
+        "request_proxies_nonadditive_due_to_overlap": true,
+        "reserved_hardware_cost_estimate_usd": null,
+        "scope": "Declared allocation observation window only; shared traffic/kernel attribution and post-cancel server release are unmeasured."
+      },
+      "goodput": {
+        "output_tokens_per_second": 30.653130933377426,
+        "quality_predicates": "Exact12 for arithmetic; nonempty only otherwise. No human response-quality claim.",
+        "requests_per_second": 0.9579103416680446,
+        "successful_requests_within_declared_slo": 3
+      }
+    },
+    {
+      "engine": "vllm",
+      "mode": "burst",
+      "pins": {
+        "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+        "engine": "vllm",
+        "image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "model_id": "Qwen/Qwen3.5-9B",
+        "release_id": "qwen35-9b-c2022362-vllm-0191",
+        "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+        "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+      },
+      "limits": {
+        "cache_mode": "disabled",
+        "concurrency": 1,
+        "context_window": 10000,
+        "input_tokens": 8000,
+        "output_tokens": 2000
+      },
+      "denominators": {
+        "planned": 3,
+        "offered": 3,
+        "started": 3,
+        "transport_attempts": 3,
+        "admitted_streams": 3,
+        "outcomes": {
+          "backpressure": 0,
+          "cancelled": 1,
+          "failed": 0,
+          "not_started": 0,
+          "partial": 0,
+          "success": 2,
+          "timeout": 0
+        },
+        "terminal_causes": {
+          "backpressure": 0,
+          "campaign_deadline": 0,
+          "cancelled": 1,
+          "completed": 2,
+          "failed": 0,
+          "preparation": 0,
+          "timeout": 0
+        },
+        "proportions_ci95": {
+          "admission_of_offered": {
+            "confidence": 0.95,
+            "estimate": 1.0,
+            "lower": 0.4385029682449546,
+            "method": "Wilson",
+            "successes": 3,
+            "total": 3,
+            "upper": 1
+          },
+          "completion_of_admitted": {
+            "confidence": 0.95,
+            "estimate": 0.6666666666666666,
+            "lower": 0.2076596008020477,
+            "method": "Wilson",
+            "successes": 2,
+            "total": 3,
+            "upper": 0.9385080552796037
+          },
+          "goodput_of_offered": {
+            "confidence": 0.95,
+            "estimate": 0.6666666666666666,
+            "lower": 0.2076596008020477,
+            "method": "Wilson",
+            "successes": 2,
+            "total": 3,
+            "upper": 0.9385080552796037
+          }
+        }
+      },
+      "actual_usage": {
+        "authoritative_requests": 2,
+        "input_tokens": 4224,
+        "not_dispatched_requests": 0,
+        "output_tokens": 64,
+        "unknown_dispatched_requests": 1
+      },
+      "queue_seconds": {
+        "method": "nearest_rank",
+        "p50": 0.9529141788370907,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "p95": 2.1622796612791717,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": 0.9529141788370907,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "ttft_seconds": {
+        "method": "nearest_rank",
+        "p50": 0.09115832718089223,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "p95": 1.3030992378480732,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "samples": 2
+      },
+      "decode_seconds": {
+        "method": "nearest_rank",
+        "p50": 0.859129308257252,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "p95": 0.8619587318971753,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "samples": 2
+      },
+      "end_to_end_seconds": {
+        "method": "nearest_rank",
+        "p50": 2.162228546105325,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "p95": 2.222737279254943,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "gpu_cost": {
+        "declared_allocation_observation_window_gpu_seconds": 2.377533056307584,
+        "declared_gpu_count": 1,
+        "external_provider_cost_usd": "0",
+        "hourly_tariff_usd": null,
+        "kernel_gpu_seconds": null,
+        "max_cost_usd": "0",
+        "request_proxies_nonadditive_due_to_overlap": true,
+        "reserved_hardware_cost_estimate_usd": null,
+        "scope": "Declared allocation observation window only; shared traffic/kernel attribution and post-cancel server release are unmeasured."
+      },
+      "goodput": {
+        "output_tokens_per_second": 28.78498425391881,
+        "quality_predicates": "Exact12 for arithmetic; nonempty only otherwise. No human response-quality claim.",
+        "requests_per_second": 0.8995307579349628,
+        "successful_requests_within_declared_slo": 2
+      }
+    },
+    {
+      "engine": "sglang",
+      "mode": "rate",
+      "pins": {
+        "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+        "engine": "sglang",
+        "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "model_id": "Qwen/Qwen3.8-27B",
+        "release_id": "qwen38-27b-37561816-sglang-0519",
+        "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+        "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+      },
+      "limits": {
+        "cache_mode": "disabled",
+        "concurrency": 1,
+        "context_window": 32768,
+        "input_tokens": 30000,
+        "output_tokens": 2000
+      },
+      "denominators": {
+        "planned": 3,
+        "offered": 3,
+        "started": 3,
+        "transport_attempts": 3,
+        "admitted_streams": 3,
+        "outcomes": {
+          "backpressure": 0,
+          "cancelled": 0,
+          "failed": 0,
+          "not_started": 0,
+          "partial": 0,
+          "success": 3,
+          "timeout": 0
+        },
+        "terminal_causes": {
+          "backpressure": 0,
+          "campaign_deadline": 0,
+          "cancelled": 0,
+          "completed": 3,
+          "failed": 0,
+          "preparation": 0,
+          "timeout": 0
+        },
+        "proportions_ci95": {
+          "admission_of_offered": {
+            "confidence": 0.95,
+            "estimate": 1.0,
+            "lower": 0.4385029682449546,
+            "method": "Wilson",
+            "successes": 3,
+            "total": 3,
+            "upper": 1
+          },
+          "completion_of_admitted": {
+            "confidence": 0.95,
+            "estimate": 1.0,
+            "lower": 0.4385029682449546,
+            "method": "Wilson",
+            "successes": 3,
+            "total": 3,
+            "upper": 1
+          },
+          "goodput_of_offered": {
+            "confidence": 0.95,
+            "estimate": 0.6666666666666666,
+            "lower": 0.2076596008020477,
+            "method": "Wilson",
+            "successes": 2,
+            "total": 3,
+            "upper": 0.9385080552796037
+          }
+        }
+      },
+      "actual_usage": {
+        "authoritative_requests": 3,
+        "input_tokens": 5248,
+        "not_dispatched_requests": 0,
+        "output_tokens": 96,
+        "unknown_dispatched_requests": 0
+      },
+      "queue_seconds": {
+        "method": "nearest_rank",
+        "p50": 0.661588498391211,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "p95": 1.5455450303852558,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": 0.661588498391211,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "ttft_seconds": {
+        "method": "nearest_rank",
+        "p50": 0.9716133819893003,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "p95": 2.643955836072564,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": 0.9716133819893003,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "decode_seconds": {
+        "method": "nearest_rank",
+        "p50": 1.079460320994258,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "p95": 1.0814074692316353,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": 1.079460320994258,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "end_to_end_seconds": {
+        "method": "nearest_rank",
+        "p50": 2.04611065518111,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "p95": 3.723416157066822,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": 2.04611065518111,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "gpu_cost": {
+        "declared_allocation_observation_window_gpu_seconds": 5.875299961306155,
+        "declared_gpu_count": 1,
+        "external_provider_cost_usd": "0",
+        "hourly_tariff_usd": null,
+        "kernel_gpu_seconds": null,
+        "max_cost_usd": "0",
+        "request_proxies_nonadditive_due_to_overlap": true,
+        "reserved_hardware_cost_estimate_usd": null,
+        "scope": "Declared allocation observation window only; shared traffic/kernel attribution and post-cancel server release are unmeasured."
+      },
+      "goodput": {
+        "output_tokens_per_second": 13.545606642001443,
+        "quality_predicates": "Exact12 for arithmetic; nonempty only otherwise. No human response-quality claim.",
+        "requests_per_second": 0.4233002075625451,
+        "successful_requests_within_declared_slo": 2
+      }
+    },
+    {
+      "engine": "sglang",
+      "mode": "burst",
+      "pins": {
+        "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+        "engine": "sglang",
+        "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "model_id": "Qwen/Qwen3.8-27B",
+        "release_id": "qwen38-27b-37561816-sglang-0519",
+        "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+        "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+      },
+      "limits": {
+        "cache_mode": "disabled",
+        "concurrency": 1,
+        "context_window": 32768,
+        "input_tokens": 30000,
+        "output_tokens": 2000
+      },
+      "denominators": {
+        "planned": 3,
+        "offered": 3,
+        "started": 3,
+        "transport_attempts": 3,
+        "admitted_streams": 2,
+        "outcomes": {
+          "backpressure": 0,
+          "cancelled": 1,
+          "failed": 0,
+          "not_started": 0,
+          "partial": 0,
+          "success": 2,
+          "timeout": 0
+        },
+        "terminal_causes": {
+          "backpressure": 0,
+          "campaign_deadline": 0,
+          "cancelled": 1,
+          "completed": 2,
+          "failed": 0,
+          "preparation": 0,
+          "timeout": 0
+        },
+        "proportions_ci95": {
+          "admission_of_offered": {
+            "confidence": 0.95,
+            "estimate": 0.6666666666666666,
+            "lower": 0.2076596008020477,
+            "method": "Wilson",
+            "successes": 2,
+            "total": 3,
+            "upper": 0.9385080552796037
+          },
+          "completion_of_admitted": {
+            "confidence": 0.95,
+            "estimate": 1.0,
+            "lower": 0.34238022750665303,
+            "method": "Wilson",
+            "successes": 2,
+            "total": 2,
+            "upper": 1
+          },
+          "goodput_of_offered": {
+            "confidence": 0.95,
+            "estimate": 0.6666666666666666,
+            "lower": 0.2076596008020477,
+            "method": "Wilson",
+            "successes": 2,
+            "total": 3,
+            "upper": 0.9385080552796037
+          }
+        }
+      },
+      "actual_usage": {
+        "authoritative_requests": 2,
+        "input_tokens": 4224,
+        "not_dispatched_requests": 0,
+        "output_tokens": 64,
+        "unknown_dispatched_requests": 1
+      },
+      "queue_seconds": {
+        "method": "nearest_rank",
+        "p50": 1.1364963692612946,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "p95": 3.317079822998494,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 0,
+          "confidence": 0.95,
+          "lower": 1.1364963692612946,
+          "method": "exact binomial/order statistic",
+          "reason": "sample too small for a finite two-sided bound",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "ttft_seconds": {
+        "method": "nearest_rank",
+        "p50": 0.06344267958775163,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "p95": 2.237353395204991,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "samples": 2
+      },
+      "decode_seconds": {
+        "method": "nearest_rank",
+        "p50": 1.0732573419809341,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "p95": 1.079675932880491,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "samples": 2
+      },
+      "end_to_end_seconds": {
+        "method": "nearest_rank",
+        "p50": 3.317029328085482,
+        "p50_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "p95": 3.3690709290094674,
+        "p95_ci95": {
+          "assumption": "Independent identically distributed uncensored requests; no production qualification.",
+          "censored": 1,
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact binomial/order statistic",
+          "reason": "censored outcomes",
+          "upper": null
+        },
+        "samples": 3
+      },
+      "gpu_cost": {
+        "declared_allocation_observation_window_gpu_seconds": 4.517235689796507,
+        "declared_gpu_count": 1,
+        "external_provider_cost_usd": "0",
+        "hourly_tariff_usd": null,
+        "kernel_gpu_seconds": null,
+        "max_cost_usd": "0",
+        "request_proxies_nonadditive_due_to_overlap": true,
+        "reserved_hardware_cost_estimate_usd": null,
+        "scope": "Declared allocation observation window only; shared traffic/kernel attribution and post-cancel server release are unmeasured."
+      },
+      "goodput": {
+        "output_tokens_per_second": 18.99254867654037,
+        "quality_predicates": "Exact12 for arithmetic; nonempty only otherwise. No human response-quality claim.",
+        "requests_per_second": 0.5935171461418866,
+        "successful_requests_within_declared_slo": 2
+      }
+    }
+  ]
+}

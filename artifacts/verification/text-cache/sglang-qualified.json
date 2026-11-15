@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "public_synthetic": true,
+  "pins": {
+    "engine": "sglang",
+    "model_id": "Qwen/Qwen3.5-9B",
+    "release_id": "qwen35-9b-sglang-dedicated-cache-v1",
+    "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+    "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+    "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  },
+  "limits": {
+    "max_input_tokens": 1792,
+    "max_output_tokens": 128,
+    "context_window": 2048,
+    "concurrency": 1
+  },
+  "control_code_sha256": "cceb65927d0ceff1e22b22545c0a1efc4700481b0ae84a12a21ddea3c47df8a5",
+  "checks": {
+    "reuse_observed": true,
+    "cross_workspace_denied": true,
+    "release_denied": true,
+    "native_reset_verified": true,
+    "destroyed_cell_absent": true,
+    "replacement_zero_cached": true,
+    "deletion_denied": true,
+    "namespace_immutable": true
+  },
+  "qualification_scope": "exact engine/control shim/pins/limits, immutable workspace cells; verified native reset then destruction and separately measured fresh namespace",
+  "alpha": {
+    "limits": {
+      "max_input_tokens": 1792,
+      "max_output_tokens": 128,
+      "context_window": 2048,
+      "concurrency": 1
+    },
+    "pins": {
+      "engine": "sglang",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "release_id": "qwen35-9b-sglang-dedicated-cache-v1",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+      "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    },
+    "control_code_sha256": "cceb65927d0ceff1e22b22545c0a1efc4700481b0ae84a12a21ddea3c47df8a5",
+    "usage": [
+      {
+        "prompt_tokens": 819,
+        "completion_tokens": 3,
+        "total_tokens": 822,
+        "cached_tokens": 0
+      },
+      {
+        "prompt_tokens": 819,
+        "completion_tokens": 3,
+        "total_tokens": 822,
+        "cached_tokens": 768
+      }
+    ],
+    "http_statuses": {
+      "wrong_workspace": 403,
+      "wrong_release": 409,
+      "native_admin_denied": 404,
+      "native_reset": 200,
+      "native_reset_verified": true,
+      "retired_request": 409
+    },
+    "client_generation_calls": 2,
+    "rejected_generation_calls": 3,
+    "elapsed_seconds": 2.6654327111318707,
+    "co_resident_image": true,
+    "isolated_slo_qualified": false
+  },
+  "replacement": {
+    "limits": {
+      "max_input_tokens": 1792,
+      "max_output_tokens": 128,
+      "context_window": 2048,
+      "concurrency": 1
+    },
+    "pins": {
+      "engine": "sglang",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "release_id": "qwen35-9b-sglang-dedicated-cache-v1",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+      "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    },
+    "control_code_sha256": "cceb65927d0ceff1e22b22545c0a1efc4700481b0ae84a12a21ddea3c47df8a5",
+    "usage": [
+      {
+        "prompt_tokens": 819,
+        "completion_tokens": 3,
+        "total_tokens": 822,
+        "cached_tokens": 0
+      },
+      {
+        "prompt_tokens": 819,
+        "completion_tokens": 3,
+        "total_tokens": 822,
+        "cached_tokens": 768
+      }
+    ],
+    "http_statuses": {
+      "wrong_workspace": 403,
+      "wrong_release": 409,
+      "native_admin_denied": 404,
+      "native_reset": 200,
+      "native_reset_verified": true,
+      "retired_request": 409
+    },
+    "client_generation_calls": 2,
+    "rejected_generation_calls": 3,
+    "elapsed_seconds": 2.691174928098917,
+    "co_resident_image": true,
+    "isolated_slo_qualified": false
+  },
+  "production_slo_qualified": false,
+  "quality_qualified": false
+}

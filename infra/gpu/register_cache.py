@@ -7,7 +7,7 @@ def main(argv=None):
     parser=argparse.ArgumentParser();parser.add_argument('--launch-record',type=Path,required=True);parser.add_argument('--proof',type=Path,required=True);parser.add_argument('--workspace-id',required=True);parser.add_argument('--ttl-seconds',type=int,default=900);parser.add_argument('--run',action='store_true');args=parser.parse_args(argv)
     if not args.run:raise SystemExit('Explicit --run is required to expose a qualified workspace cache profile')
     if not 60<=args.ttl_seconds<=3600:raise ValueError('Cache profile TTL must be between60 and3600 seconds')
-    if args.launch_record.is_symlink() or args.launch_record.stat().st_size>1048576:raise ValueError('Launch record must be a bounded regular private file')
+    if args.launch_record.is_symlink() or not args.launch_record.is_file() or args.launch_record.stat().st_size>1048576:raise ValueError('Launch record must be a bounded regular private file')
     record=json.loads(args.launch_record.read_text());cfg=record['config'];folder=Path(record['folder'])
     if cfg['workspace_namespace']!=args.workspace_id:raise ValueError('A cache cell cannot be rebound to another workspace')
     cfg={**cfg,'auxiliary_container_ids':record.get('auxiliary_container_ids',[])}

@@ -1,0 +1,103 @@
+{
+  "public_synthetic": true,
+  "scope": "Owned GPU1 isolated candidate attempts; canonical services never restarted. Startup failures are distinct from generation outcomes.",
+  "co_resident_image_model": true,
+  "initial_gpu1_resident_memory_mib": 16113,
+  "paid_provider_calls": 0,
+  "production_slo_qualified": false,
+  "attempts": [
+    {
+      "stage": "vllm-startup-1",
+      "generation_calls": 0,
+      "outcome": "failed",
+      "bounded_error": "readonly tempfile path; corrected private TMPDIR"
+    },
+    {
+      "stage": "vllm-startup-2",
+      "generation_calls": 0,
+      "outcome": "failed",
+      "bounded_error": "private tmpfs noexec prevented trusted Triton library loading; corrected exec only on private runtime tmpfs"
+    },
+    {
+      "stage": "vllm-startup-3",
+      "generation_calls": 0,
+      "outcome": "startup ingress timeout",
+      "bounded_error": "Docker internal network does not publish ports; use signed private bridge origin"
+    },
+    {
+      "stage": "vllm-meter-discovery",
+      "generation_calls": 1,
+      "outcome": "meter incomplete_unknown",
+      "output_token_ceiling": 8,
+      "bounded_error": "report flag absent; exact positive/conditional-zero usage contract added"
+    },
+    {
+      "stage": "vllm-source-mount-correction",
+      "generation_calls": 0,
+      "outcome": "operator retired",
+      "bounded_error": "source mount narrowed to workers only; earlier candidate mounts removed"
+    },
+    {
+      "stage": "vllm-native-reset-discovery",
+      "generation_calls": 2,
+      "outcome": "generation success, reset unverified",
+      "bounded_error": "nonexistent external connector reset returns false; host/storage/connector tiers disabled and local reset flag corrected"
+    },
+    {
+      "stage": "vllm-historical-alpha",
+      "generation_calls": 2,
+      "outcome": "passed",
+      "evidence": "vllm-alpha-v7.json"
+    },
+    {
+      "stage": "vllm-historical-replacement",
+      "generation_calls": 2,
+      "outcome": "passed",
+      "evidence": "vllm-beta.json"
+    },
+    {
+      "stage": "sglang-state-budget-discovery",
+      "generation_calls": 0,
+      "outcome": "failed before readiness",
+      "bounded_error": "hybrid Radix needs5 state slots/request;2 gavecapacity0; fixed16slots within GPU budget"
+    },
+    {
+      "stage": "sglang-language-only-discovery",
+      "generation_calls": 0,
+      "outcome": "failed before readiness",
+      "bounded_error": "language-model-only flag exists but does not support Qwen3.5; removed"
+    },
+    {
+      "stage": "sglang-wrapper-discovery",
+      "generation_calls": 0,
+      "outcome": "failed before readiness",
+      "bounded_error": "lifespan metadata writes needed forwarding; fixed and added regression"
+    },
+    {
+      "stage": "sglang-current-alpha",
+      "generation_calls": 2,
+      "outcome": "passed",
+      "evidence": "sglang-alpha-v4.json"
+    },
+    {
+      "stage": "sglang-current-replacement",
+      "generation_calls": 2,
+      "outcome": "passed",
+      "evidence": "sglang-beta.json"
+    },
+    {
+      "stage": "vllm-current-alpha",
+      "generation_calls": 2,
+      "outcome": "passed",
+      "evidence": "vllm-current-alpha.json"
+    },
+    {
+      "stage": "vllm-current-replacement",
+      "generation_calls": 2,
+      "outcome": "passed",
+      "evidence": "vllm-current-replacement.json"
+    }
+  ],
+  "generation_call_ceiling_including_incomplete": 15,
+  "startup_failure_generation_calls": 0
+}

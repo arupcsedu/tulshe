@@ -1,0 +1,18 @@
+{
+  "cell_kind": "dedicated_public_qualification",
+  "gpu": 1,
+  "readonly_root": true,
+  "dropped_all_capabilities": true,
+  "no_new_privileges": true,
+  "source_scope_is_workers_only": true,
+  "readonly_model": true,
+  "readonly_cell_credentials": true,
+  "no_application_credential_env": true,
+  "pids_limit": 1024,
+  "memory_limit_bytes": 68719476736,
+  "cpu_limit_nanocpus": 8000000000,
+  "native_controls_auth_separate": true,
+  "network_internal": true,
+  "private_kv_cache_host_storage_offload_disabled": true,
+  "canonical_services_restarted": false
+}
