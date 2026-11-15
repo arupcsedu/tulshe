@@ -1,14 +1,13 @@
 """Resumable envelope conversion; originals survive until metadata commits."""
 import argparse
-from pathlib import Path
 import os
-from . import assets,config,crypto,object_store
+from . import assets,crypto,object_store
 from .db import transaction,jsonb,audit
 
 def convert(limit=100):
     if not crypto.enabled():raise ValueError('Explicit object encryption must be enabled')
     active,_=crypto.configured().read()
-    converted=0
+    converted=0;failures=[]
     with transaction() as conn:
         conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('tulshe-asset-rewrite',0))")
         rows=conn.execute("""SELECT * FROM assets WHERE status='ready' AND expires_at>now()
@@ -20,20 +19,22 @@ def convert(limit=100):
             temporary=target.with_name(target.name+'.'+os.urandom(8).hex())
             remote=row['metadata'].get('storage_backend')=='s3'
             try:
-                with assets.plaintext(row) as clear:encryption=crypto.encrypt_file(clear,temporary,context='artifact:'+row['workspace_id']+':'+row['id'])
-                if encryption['plaintext_size']!=row['size_bytes'] or encryption['plaintext_sha256']!=row['checksum']:raise ValueError('Artifact changed during envelope conversion')
-                if remote:object_store.S3Store().put_file(new_key,temporary,'application/x-tulshe-envelope')
-                temporary.replace(target)
-                previous=list(row['metadata'].get('previous_object_keys',[]))
-                if old_key!=new_key and old_key not in previous:previous.append(old_key)
-                metadata={**row['metadata'],'encryption':encryption,'previous_object_keys':previous}
-                conn.execute('UPDATE assets SET object_key=%s,metadata=%s WHERE id=%s',(new_key,jsonb(metadata),row['id']))
-                audit(conn,row['workspace_id'],None,'asset.envelope_converted',row['id'],{'key_id':active})
+                with conn.transaction():
+                    with assets.plaintext(row) as clear:encryption=crypto.encrypt_file(clear,temporary,context='artifact:'+row['workspace_id']+':'+row['id'])
+                    if encryption['plaintext_size']!=row['size_bytes'] or encryption['plaintext_sha256']!=row['checksum']:raise ValueError('Artifact changed during envelope conversion')
+                    if remote:object_store.S3Store().put_file(new_key,temporary,'application/x-tulshe-envelope')
+                    temporary.replace(target)
+                    previous=list(row['metadata'].get('previous_object_keys',[]))
+                    if old_key!=new_key and old_key not in previous:previous.append(old_key)
+                    metadata={**row['metadata'],'encryption':encryption,'previous_object_keys':previous}
+                    conn.execute('UPDATE assets SET object_key=%s,metadata=%s WHERE id=%s',(new_key,jsonb(metadata),row['id']))
+                    audit(conn,row['workspace_id'],None,'asset.envelope_converted',row['id'],{'key_id':active})
                 converted+=1
+            except Exception as error:failures.append({'asset_id':row['id'],'error_class':type(error).__name__})
             finally:temporary.unlink(missing_ok=True)
     # If this phase fails/crashes, metadata retains the cleanup intent for retry.
     cleanup_previous(limit)
-    return converted
+    return {'converted':converted,'failed':len(failures),'failures':failures}
 
 def cleanup_previous(limit=100):
     cleaned=0
@@ -51,4 +52,4 @@ def cleanup_previous(limit=100):
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--limit',type=int,default=100);args=parser.parse_args()
     if not 1<=args.limit<=1000:parser.error('limit must be between 1 and 1000')
-    print({'converted':convert(args.limit)})
+    print(convert(args.limit))

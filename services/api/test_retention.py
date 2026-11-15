@@ -66,6 +66,6 @@ def test_old_plaintext_conversion_recovers_cleanup_and_preserves_exact_bytes(act
     with assets.plaintext(new) as path:assert path.read_bytes()==clear
     monkeypatch.setattr(rekey_assets,'cleanup_previous',real_cleanup)
     assert real_cleanup()==1 and not old_path.exists()
-    assert rekey_assets.convert()==0
+    assert rekey_assets.convert()['converted']==0
     delivered=client.get(client.get('/v1/assets/'+old['id']+'/download').json()['url'])
     assert delivered.status_code==200 and delivered.content==clear

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "converted_preexisting_objects": 196,
+  "readable_encrypted_ready_objects": 267,
+  "unavailable_legacy_fixture_originals": 8,
+  "legacy_error_class": "FileNotFoundError",
+  "remote_original_recovery_attempted": true,
+  "originals_recreated": false,
+  "previous_object_cleanup_pending": 0,
+  "key_material_recorded": false,
+  "production_qualified": false,
+  "source_commit_base": "25e115c",
+  "execution_source_hashes": {
+    "services/api/rekey_assets.py": "80ceb2ee9b91e295f0c8ed7663e6c35a5be98a9060484df13e4423a405af42ce",
+    "services/api/assets.py": "cdc9bdbceef9883d234345718a8686aec2d04c423da9bee32b051d60aaac2112",
+    "services/api/crypto.py": "8e10c56574342caf22aab1e7d84af4acbceb67b9eca956a6ce44e4caeff622e6"
+  }
+}

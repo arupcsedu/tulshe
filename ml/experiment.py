@@ -13,6 +13,7 @@ def verify(run_id,*,base=None):
     root=Path(__file__).resolve().parents[1]
     base=Path(base or '/raid/arup/.cache/tulshe-models/SmolLM2-135M').resolve()
     if not base.is_dir():raise ValueError('Stage the exact pinned public SmolLM2 snapshot first')
+    if subprocess.run(['docker','image','inspect',IMAGE],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:raise ValueError('Stage the pinned experiment image before running the offline exercise')
     output=root/'.data'/'pretrained-smoke'/run_id
     output.mkdir(parents=True,exist_ok=False)
     name='tulshe-pretrained-'+run_id

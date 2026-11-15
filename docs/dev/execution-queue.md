@@ -1,30 +1,22 @@
 # Remaining implementation execution queue
 
-The user requested Images first, then recursive completion of the remaining brief.
-Continue from Git baseline `29e76f2`; preserve the simplified one-Create UX. This
-queue distinguishes missing implementation from hardware/account qualification.
-Four concurrent agents are active using exclusive mutable paths and one separate
-independent verifier. Do not stop at another foundation-only checkpoint.
+The user's request is Images first, followed by recursive execution of the brief.
+The simple one-Create composer is preserved. No additional user permission is
+needed for authorized local implementation, isolated public-model smokes or tests.
 
-| Wave / packet | Owner | Work / dependency | State and evidence |
-|---|---|---|---|
-| IMG-F0 / IMG-I3 | model/contracts agent | Image contracts, catalog, native Diffusers adapter, pinned public weights and GPU1 run | Active; FLUX.2-klein-4B primary, Z-Image-Turbo candidate |
-| IMG-C1–C3 | clients agent | Images task, compatible picker/settings, preview/download on all clients | Active against generated bindings |
-| IMG-Q10 | independent QA | Tenant/quote/format/actual artifact/browser image acceptance and brief coverage matrix | Active |
-| IMG integration | lead | Job/asset publication, image limits, explicit runtime profiles, price version | Active; image provisional local/staging price20 credits |
-| I1 / I2 integration | lead | Persist real pinned vLLM/SGLang runtime, connect app jobs, measure accepted text profiles | Queued after Images is wired; GPU0 assigned lead, GPU1 image agent |
-| P1 remainder | lead | Team/invites/roles/spend, step-up, identity links/revocation/support access | Runnable |
-| P2 remainder | lead | Resumable multipart, timeline/trim/captions/master preservation and export jobs | Runnable |
-| P3 remainder | lead then delegated | Real channel verification adapters and canonical full subscription/credit reducer | Runnable offline adapter tests; live sandbox requires external accounts |
-| I3 remainder | model agent after Images | Native speech/song/effects/video adapters; qualified public checkpoint smoke | Runnable implementation; exact compatible weights/quality gates separate |
-| I4/I5 remainder | delegated after Image baseline | Guarded live read-only search/retrieval/synthesis, real approved provider adapters | Runnable offline; credentials/terms needed for live calls |
-| I6 remainder | delegated | Pretrained LoRA/SFT, rights/eval/release wiring and retirement | Runnable capped local model path; media trainer availability checked upstream |
-| P4/P5 remainder | lead | Fairness/fencing/budgets/metrics, safety/retention, encryption/restore/chaos/load | Runnable locally; no fleet/SLO qualification inferred |
-| C1–C3 remainder | clients agent | Wire new backend modules and complete all independent local/native lanes | Runnable; Apple SDK/signing/device gates remain external |
-| Q1–Q8 / M3 | independent QA + lead | Verify each candidate and integrated SHA; maintain exact unfinished prerequisites | Continuous |
+| Packet | Current state | Next action |
+| --- | --- | --- |
+| Images / composer | Implemented all three clients; native FLUX GPU, API, browser and compatibility checks passed | Retain integrated regression coverage |
+| P1 / P2 / P3 | Team/security controls, multipart/editor/export, full credit lifecycle and official verification adapters implemented and independently exercised | Actual issuer/store accounts and sandbox qualification are external |
+| P4 / P5 | Lease fencing/fair queues, encrypted safe publication, private controls, metrics/alerts, restore/failover/drain implemented | Finish final integrated checks and deployment-specific qualification list |
+| I1 / I2 / I4 | Real 9B/27B, separate retrieval/ASR and bounded model research implemented; actual app research passes with encrypted stage checkpoints | Human audit, 64K/FP8, representative load and broader approved source coverage |
+| I3 | Native speech/song/effects/SD audiovisual operational; independent real API files decoded successfully | Contracts owner implementing gated LTX/Wan and conditioning source boundaries; human/locale/load tests separate |
+| I5 | Actual Runway/Lyria protocols and MCP boundaries implemented; no paid calls | Contracts owner completing controlled live execution source and safe video ingest; activation stays disabled |
+| I6 | Actual pretrained text LoRA, signed executable releases and pinned API jobs implemented | Final exact modality-training support matrix and external data/quality prerequisites |
+| Push | Clients owner implementing native callbacks plus durable APNs/FCM module | Root wires routes, terminal/session hooks and independent verification after packet lands |
+| M3 / QA | Independent Q19–Q23 and updated 193-row brief audit in progress | Final clean source/build/check/evidence campaign and exact handoff |
 
-All paid services, production deployment, purchases, signing and gated downloads
-remain disabled without their explicit execution profiles and credentials. Public
-ungated local model downloads and isolated A100 tests are authorized. Missing live
-access must not prevent offline implementation or independent negative/recovery
-tests. Model compatibility and launch readiness are separate from implemented code.
+The existing Android emulator boots but its ADB transport remains a qualification
+blocker under investigation. iOS SDK/simulator execution requires macOS/Xcode.
+Store, OIDC, push and supplier services require registered accounts and credentials;
+local injected tests cannot satisfy those external qualification gates.

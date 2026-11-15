@@ -19,7 +19,7 @@ def test_synthetic_safety_deletion_provider_and_queue_incidents_are_isolated():
 
 def test_rendered_staging_has_pins_identities_private_admin_tmpfs_and_no_secret_values():
     value=render(image='registry.example/tulshe@sha256:'+'a'*64,namespace='tulshe-staging',region='us-east-1',storage_class='approved-kms-storage',writer_cell='cell-a',writer_epoch=2,vault_address='https://vault.internal:8200')
-    deployments=[item for item in value['items'] if item['kind']=='Deployment'];assert len(deployments)==6
+    deployments=[item for item in value['items'] if item['kind']=='Deployment'];assert len(deployments)==9
     accounts=set()
     for item in deployments:
         spec=item['spec']['template']['spec'];accounts.add(spec['serviceAccountName']);assert spec['automountServiceAccountToken'] is False
@@ -28,7 +28,7 @@ def test_rendered_staging_has_pins_identities_private_admin_tmpfs_and_no_secret_
         assert container['securityContext']['capabilities']['drop']==['ALL']
         assert container['resources']['limits']['memory']=='2Gi'
         assert any(volume.get('emptyDir',{}).get('medium')=='Memory' for volume in spec['volumes'])
-    assert len(accounts)==6
+    assert len(accounts)==9
     api=next(item for item in deployments if item['metadata']['name']=='tulshe-api')
     assert 'readiness' in api['spec']['template']['spec']['containers'][0]['readinessProbe']['exec']['command'][-1]
     assert any(item['kind']=='NetworkPolicy' and item['metadata']['name']=='default-deny' for item in value['items'])

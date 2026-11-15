@@ -1,6 +1,10 @@
 # Model and runtime compatibility
 
-Evidence date: 2026-11-14. An implemented adapter, a real-engine smoke, a workload qualification and production eligibility are separate statuses. Default API capabilities remain deterministic CPU-dev fixtures. No stage result automatically activates a customer route.
+Evidence spans 2026-11-14–15. An implemented adapter, real-engine smoke, workload qualification and production eligibility are separate statuses. A fresh CPU-dev configuration uses fixtures; the current explicitly configured local server enables the healthy native staging routes described later in this document. No evidence automatically activates a customer route.
+
+## Historical foundation measurements
+
+The following table and original short-smoke paragraphs record the initial checkpoint. Later sections supersede their implementation/availability state while preserving the measured denominators.
 
 | Route | Executable / checkpoint | Current evidence | Remaining gate |
 |---|---|---|---|
@@ -65,3 +69,9 @@ ACE-Step1.5 Turbo now has a pinned native DiT route, optional music LM disabled.
 No native720p/1080p qualification, source-audio conditioning or performer lip-sync is inferred. `Lightricks/LTX-2.5@49b093a39c19169a8a81721dcc541e07e945232f` exists, reports gated:auto and a custom license; no weights were downloaded or terms accepted. Its200.85GB repository includes multiple variants and is not a minimal deployment estimate. `Wan-AI/Wan2.2-S2V-14B@dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b` is public ungated Apache-2.0,49.15GB, but its separate native runtime/performer-conditioned workflow is not qualified by the SD text-to-AV run. These are exact access/qualification states, not claims that the upstream targets are nonexistent.
 
 Conditioned native source adapters now exist for exact LTX2.5 audio-to-video, Wan2.2-S2V performer input, Kandinsky Diffusers image input and Kandinsky native source-audio input. Their13CPU tests use injected model boundaries and real synthetic codec decode; availability stays disabled pending the separate access/runtime/GPU/consent gates. See [conditioned source boundaries](../../services/workers/media/native/CONDITIONING.md). No new model smoke or source-audio/lip-sync qualification is inferred.
+
+## Integrated retrieval and pretrained releases
+
+Pinned Qwen3 embedding/reranking and separate Whisper CPU ASR now execute in their own network-isolated cell. Model-backed research uses exact Qwen3.8-27B planning and verified exact-quote selection, with encrypted durable checkpoints and explicit unknown-stage usage scope. Actual public application research passed the narrow Wikipedia partial-report case. See `docs/research/implementation.md` and independent Q21; this does not establish full-web coverage or human support/coverage targets.
+
+Actual SmolLM2-135M pretrained LoRA and independently recomputed evaluation now execute in isolated offline CPU cells. Signed executable releases bind immutable serving code and retain in-flight quote pins through promotion and rollback. Seven training checks and independent API/release/resume tests pass. This explicit engineering proof never becomes Auto and has no general response-quality claim. See `ml/README.md` and independent Q20.
