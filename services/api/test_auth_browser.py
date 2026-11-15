@@ -4,7 +4,7 @@ from fastapi import HTTPException
 import pytest
 from .test_operations import environment
 from . import db,identity,oidc,config
-from .main import oidc_callback
+from .main import oidc_callback,oidc_start
 
 @pytest.fixture
 def callback(environment):
@@ -38,3 +38,17 @@ def test_invalid_state_never_redirects_even_with_provider_error(callback):
     env,_=callback
     response=env['client'].get('/v1/auth/oidc/callback',params={'state':'forged-state','error':'access_denied'},follow_redirects=False)
     assert response.status_code==401 and 'location' not in response.headers
+
+def test_expired_link_verification_returns_app_without_starting_provider_flow(environment,monkeypatch):
+    env=environment;c=env['client'];c.app.add_api_route('/v1/auth/oidc/start',oidc_start,methods=['GET'])
+    class Provider:
+        issuer='https://issuer.example.test'
+        clients={'web':['http://localhost:5173/callback']}
+        def __init__(self):self.http=self
+        def close(self):pass
+    monkeypatch.setattr(oidc,'configured',Provider)
+    monkeypatch.setenv('OIDC_WEB_CLIENT_ID','web');monkeypatch.setenv('OIDC_WEB_REDIRECT_URI','http://localhost:5173/callback');monkeypatch.setenv('OIDC_AUTHORIZATION_ENDPOINT','https://issuer.example.test/auth')
+    with db.transaction() as conn:conn.execute("DELETE FROM session_stepups WHERE token_hash=%s",(identity.token_hash(env['sessions']['owner']['token']),))
+    response=c.get('/v1/auth/oidc/start?purpose=link',headers=env['headers'](),follow_redirects=False)
+    assert response.status_code==307 and response.headers['location']==config.WEB_ORIGIN+'/?auth_error=step_up_required'
+    with db.transaction() as conn:assert conn.execute('SELECT count(*) n FROM oidc_flows').fetchone()['n']==0

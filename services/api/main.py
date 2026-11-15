@@ -167,12 +167,19 @@ def oidc_start(request:Request,return_to:str="/",purpose:Literal['sign_in','step
     if not return_to.startswith("/") or return_to.startswith("//") or "\\" in return_to or urlsplit(return_to).netloc:fail(422,"invalid_return_route","Choose a route inside the app.")
     state=secrets.token_urlsafe(32);nonce=secrets.token_urlsafe(32);verifier=secrets.token_urlsafe(48)
     challenge=base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
-    with transaction() as conn:
-        session=identity.authenticate(conn,request) if purpose in {'step_up','link'} else None
-        if purpose=='link':
-            from .teams import require_stepup
-            require_stepup(conn,session)
-        conn.execute("INSERT INTO oidc_flows(state_hash,nonce,verifier,return_to,expires_at,purpose,session_hash) VALUES(%s,%s,%s,%s,%s,%s,%s)",(identity.token_hash(state),nonce,verifier,return_to,now()+timedelta(minutes=5),purpose,session['token_hash'] if session else None))
+    try:
+        with transaction() as conn:
+            session=identity.authenticate(conn,request) if purpose in {'step_up','link'} else None
+            if purpose=='link':
+                from .teams import require_stepup
+                require_stepup(conn,session)
+            conn.execute("INSERT INTO oidc_flows(state_hash,nonce,verifier,return_to,expires_at,purpose,session_hash) VALUES(%s,%s,%s,%s,%s,%s,%s)",(identity.token_hash(state),nonce,verifier,return_to,now()+timedelta(minutes=5),purpose,session['token_hash'] if session else None))
+    except HTTPException as exc:
+        code=exc.detail.get('code') if isinstance(exc.detail,dict) else None
+        if code not in {'step_up_required','unauthenticated'}:raise
+        response=RedirectResponse(config.WEB_ORIGIN+'/?auth_error='+code)
+        response.delete_cookie('tulshe_oidc_state')
+        return response
     params={"response_type":"code","client_id":client,"redirect_uri":redirect,"scope":"openid profile email","state":state,"nonce":nonce,"code_challenge":challenge,"code_challenge_method":"S256"}
     if purpose=='step_up':params.update(prompt='login',max_age='0',acr_values=os.getenv('OIDC_STEP_UP_ACR','urn:mace:incommon:iap:silver'))
     if purpose=='link':params.update(prompt='login',max_age='0')
@@ -346,6 +353,8 @@ def project_delete(ident:str,request:Request):
         user,workspace=identity.scoped(conn,request,write=True)
         conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace['id'],))
         jobs.project(conn,workspace["id"],ident)
+        from .cache_lifecycle import enqueue as invalidate_cache
+        invalidate_cache(conn,workspace['id'],event_key='cache:project:'+ident,reason='project_deleted')
         for asset in conn.execute('SELECT id FROM assets WHERE project_id=%s AND workspace_id=%s',(ident,workspace['id'])).fetchall():
             assets.tombstone(conn,workspace['id'],asset['id'])
         for job in conn.execute("SELECT id FROM jobs WHERE project_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(ident,)).fetchall():

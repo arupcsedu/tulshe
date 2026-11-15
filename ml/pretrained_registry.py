@@ -90,13 +90,17 @@ class Registry:
         if response.status_code!=200 or health.get('release_id')!=ident or health.get('adapter_sha256')!=manifest['adapter_sha256'] or health.get('checkpoint_digest')!=manifest['checkpoint_digest'] or health.get('model_id')!=MODEL or health.get('runtime_code_digest')!=manifest.get('runtime_code_digest') or health.get('ready') is not True:raise TrainingError('COLD_CANDIDATE','The exact candidate cell is not warm and healthy')
         with self.locked():state=self.state();state['warm'][ident]=port;write_json(self.root/'routing.json',state)
     def rollout(self,ident,percentage=100):
-        manifest=self.read(ident)
         if percentage not in {1,5,25,50,100}:raise TrainingError('CANARY_POLICY','Use approved sticky cohort percentages')
         with self.locked():
             state=self.state()
+            self.read(ident)
             if ident not in state['warm'] or state['paused']:raise TrainingError('COLD_CANDIDATE','Unhealthy or paused candidates cannot receive traffic')
             if percentage==100:
-                if state['current']==ident:return state
+                if state['current']==ident:
+                    if not state['canary']:return state
+                    state.update(canary=None,percentage=0,last_action='canary_rollback',rolled_back_from=state['canary'])
+                    write_json(self.root/'routing.json',state)
+                    return state
                 state.update(previous=state['current'],current=ident,canary=None,percentage=0,last_action='promote')
             else:
                 if not state['current']:raise TrainingError('ROLLBACK_REQUIRED','A warm baseline is required before a canary')
@@ -112,7 +116,11 @@ class Registry:
     def rollback(self):
         with self.locked():
             state=self.state()
-            if state.get('last_action')=='rollback':return state
+            if state['canary']:
+                old=state['canary'];self.read(state['current'])
+                state.update(canary=None,percentage=0,last_action='canary_rollback',rolled_back_from=old)
+                write_json(self.root/'routing.json',state);return state
+            if state.get('last_action') in {'rollback','canary_rollback'}:return state
             if not state['previous']:raise TrainingError('ROLLBACK_REQUIRED','No previous warm safe release is registered')
             self.read(state['previous']);old=state['current'];target=state['previous']
             state.update(current=target,previous=target,canary=None,percentage=0,last_action='rollback',rolled_back_from=old)

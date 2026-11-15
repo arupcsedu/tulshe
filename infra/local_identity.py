@@ -85,8 +85,18 @@ def configure_mfa(client):
     if not path.exists():private(path,json.dumps({'username':'mfa.creator@example.test','password':secrets.token_urlsafe(24),'totp_secret':base64.b32encode(secrets.token_bytes(20)).decode().rstrip('=')},indent=2)+'\n')
     user=json.loads(path.read_text())
     existing=call('GET','/users',params={'username':user['username'],'exact':'true'}).json()
+    if existing:
+        credentials=call('GET','/users/'+existing[0]['id']+'/credentials').json()
+        otp=next((item for item in credentials if item['type']=='otp'),None)
+        if otp and json.loads(otp['credentialData']).get('secretEncoding') is None and not user.get('legacy_utf8_key_wrapped'):
+            # The initial local fixture omitted Keycloak's encoding field. Keep
+            # its actual credential unchanged and express that UTF-8 key as a
+            # standard Base32 seed for authenticators and the acceptance test.
+            user['totp_secret']=base64.b32encode(user['totp_secret'].encode()).decode().rstrip('=')
+            user['legacy_utf8_key_wrapped']=True
+            private(path,json.dumps(user,indent=2)+'\n')
     if not existing:
-        call('POST','/users',json={'username':user['username'],'email':user['username'],'emailVerified':True,'enabled':True,'firstName':'MFA','lastName':'Creator','credentials':[{'type':'password','value':user['password'],'temporary':False},{'type':'otp','userLabel':'Local acceptance TOTP','secretData':json.dumps({'value':user['totp_secret']}),'credentialData':json.dumps({'subType':'totp','digits':6,'counter':0,'period':30,'algorithm':'HmacSHA1'})}]})
+        call('POST','/users',json={'username':user['username'],'email':user['username'],'emailVerified':True,'enabled':True,'firstName':'MFA','lastName':'Creator','credentials':[{'type':'password','value':user['password'],'temporary':False},{'type':'otp','userLabel':'Local acceptance TOTP','secretData':json.dumps({'value':user['totp_secret']}),'credentialData':json.dumps({'subType':'totp','digits':6,'counter':0,'period':30,'algorithm':'HmacSHA1','secretEncoding':'BASE32'})}]})
     client_id=call('GET','/clients',params={'clientId':'tulshe-web'}).json()[0]['id']
     mappers=call('GET',f'/clients/{client_id}/protocol-mappers/models').json()
     if not any(item['protocolMapper']=='oidc-amr-mapper' for item in mappers):call('POST',f'/clients/{client_id}/protocol-mappers/models',json={'name':'Real completed authenticator AMR','protocol':'openid-connect','protocolMapper':'oidc-amr-mapper','config':{'id.token.claim':'true','access.token.claim':'true'}})

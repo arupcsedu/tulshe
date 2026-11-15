@@ -33,7 +33,9 @@ def capabilities(plan,workspace_id=None):
     native_text.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)
     result.append(native_text)
     from services.workers.text_registry import dedicated_capabilities
-    result.extend(dedicated_capabilities(config.PLANS[plan]['retention_days'],workspace_id))
+    for cap in dedicated_capabilities(config.PLANS[plan]['retention_days'],workspace_id):
+        cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)
+        result.append(cap)
     from services.research.registry import capabilities as research_capabilities
     for cap in research_capabilities(plan,config.PLANS[plan]['retention_days']):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)

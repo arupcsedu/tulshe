@@ -216,6 +216,12 @@ def run_once():
         from ml.pretrained_registry import configured
         from ml.pipeline import TrainingError
         registry=configured();p=row['parameters'];kind=row['kind']
+        if kind.startswith('registry.'):
+            from .cache_lifecycle import enqueue
+            state=registry.state()
+            releases={value for value in [state.get('current'),state.get('previous'),state.get('canary'),p.get('release_id'),*state.get('warm',{})] if value}
+            with transaction() as conn:
+                for release in releases:enqueue(conn,release_id=release,event_key=row['id']+':'+release,reason='registry_change')
         if kind=='training.verify':
             from ml.experiment import verify
             value=verify(row['id'])
