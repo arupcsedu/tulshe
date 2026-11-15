@@ -1,0 +1,198 @@
+{
+  "synthetic_prompt": true,
+  "user_id": "qa_user_d378fb67477a4f068bc6f096189bcf5a",
+  "workspace_id": "qa_workspace_d378fb67477a4f068bc6f096189bcf5a",
+  "job_id": "job_85c24c5dcb03406099f40123fd68b249",
+  "quote": {
+    "id": "quote_a642da389ad74157a13e7c652a78d1d8",
+    "workspace_id": "qa_workspace_d378fb67477a4f068bc6f096189bcf5a",
+    "project_id": "project_d5d35a3e7ed44a66994d03dda7598237",
+    "capability_id": "research-live-brief",
+    "mode": "research_brief",
+    "model_id": "wikipedia-summary-extractive",
+    "route": "wikipedia-readonly",
+    "release_id": "wikipedia-research-v1",
+    "price_version": "price_2026_11_v2",
+    "max_credits": 80,
+    "funding_source": "allowance",
+    "expires_at": "2026-11-15T04:58:15.509183+00:00",
+    "created_at": "2026-11-15T04:53:15.509195+00:00",
+    "input": {
+      "prompt": "Photosynthesis",
+      "asset_ids": []
+    },
+    "parameters": {
+      "max_searches": 1,
+      "max_pages": 2
+    },
+    "consent": null,
+    "limits": {
+      "max_searches": 12,
+      "max_pages": 10,
+      "max_output_tokens": 2500
+    },
+    "input_digest": "accf4fe995535c97b28c446f4abc216e01083b95a8c8912a014c1fd93a7f2aa2",
+    "region": "us",
+    "retention_days": 180,
+    "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+    "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+    "routing": {
+      "version": "routing_2026_11_v2",
+      "selection": "explicit",
+      "mode_group": "research",
+      "task_type": "research",
+      "difficulty": "standard",
+      "capability_id": "research-live-brief",
+      "reason": "Using your explicitly selected model.",
+      "limitation": "Difficulty does not replace an explicitly selected model."
+    },
+    "environment_profile": "live-read-only",
+    "license": "Captured Wikipedia text: CC-BY-SA-4.0; Wikipedia contributors",
+    "data_handling_terms": "The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. Results are captured Wikipedia summaries, not full-web research or independent corroboration."
+  },
+  "job": {
+    "id": "job_85c24c5dcb03406099f40123fd68b249",
+    "workspace_id": "qa_workspace_d378fb67477a4f068bc6f096189bcf5a",
+    "project_id": "project_d5d35a3e7ed44a66994d03dda7598237",
+    "quote_id": "quote_a642da389ad74157a13e7c652a78d1d8",
+    "state": "partial",
+    "charge_state": "settled",
+    "reconciling": false,
+    "cancel_requested": false,
+    "output_text": "",
+    "result": {
+      "report": {
+        "plan": {
+          "mode": "research_brief",
+          "branches": [
+            "search English Wikipedia",
+            "capture immutable revision references",
+            "verify exact captured passages"
+          ],
+          "question": "Photosynthesis",
+          "read_only": true,
+          "synthesis": "extractive-live",
+          "search_query": "Photosynthesis",
+          "source_scope": "English Wikipedia only",
+          "corpus_version": "wikipedia-summary-v1",
+          "query_disclosure": "The question (up to 512 characters) is sent to Wikipedia. No workspace files are sent."
+        },
+        "title": "Photosynthesis",
+        "budget": {
+          "pages_used": 2,
+          "pages_limit": 2,
+          "tokens_used": 132,
+          "tokens_limit": 12000,
+          "searches_used": 1,
+          "searches_limit": 1
+        },
+        "claims": [
+          {
+            "id": "claim_1",
+            "text": "Photosynthesis is a system of biological processes by which photopigment-bearing autotrophic organisms, such as most plants, algae and cyanobacteria, convert light energy\u2014typically from sunlight\u2014into the chemical energy necessary to fuel their metabolism. The term photosynthesis usually refers to oxygenic photosynthesis, a process that releases oxygen as a byproduct of water splitting. Photosynthetic organisms store the converted chemical energy within the bonds of intracellular organic compounds, typically carbohydrates like sugars, starches, phytoglycogen and cellulose. When needing to use this stored energy, an organism's cells then metabolize the organic compounds through cellular respiration. Photosynthesis plays a critical role in producing and maintaining the oxygen content of the Earth's atmosphere, and it supplies most of the biological energy necessary for complex life on Earth.",
+            "conflict": false,
+            "supported": true,
+            "source_ids": [
+              "wiki_en_24544"
+            ]
+          },
+          {
+            "id": "claim_2",
+            "text": "Photosynthesis is a biological process to convert light into chemical energy.",
+            "conflict": false,
+            "supported": true,
+            "source_ids": [
+              "wiki_en_83416238"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "wiki_en_24544",
+            "url": "https://en.wikipedia.org/wiki/Photosynthesis",
+            "title": "Photosynthesis",
+            "digest": "911fca55a302bbb3e754fb25b6ae86606a83a9658208e419f4f518a58e466035",
+            "license": "CC-BY-SA-4.0",
+            "passage": "Photosynthesis is a system of biological processes by which photopigment-bearing autotrophic organisms, such as most plants, algae and cyanobacteria, convert light energy\u2014typically from sunlight\u2014into the chemical energy necessary to fuel their metabolism. The term photosynthesis usually refers to oxygenic photosynthesis, a process that releases oxygen as a byproduct of water splitting. Photosynthetic organisms store the converted chemical energy within the bonds of intracellular organic compounds, typically carbohydrates like sugars, starches, phytoglycogen and cellulose. When needing to use this stored energy, an organism's cells then metabolize the organic compounds through cellular respiration. Photosynthesis plays a critical role in producing and maintaining the oxygen content of the Earth's atmosphere, and it supplies most of the biological energy necessary for complex life on Earth.",
+            "conflict": false,
+            "revision": "1385696147",
+            "attribution": "Wikipedia contributors",
+            "modified_at": "2026-11-14T19:58:01Z",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1385696147",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T04:53:16.108051Z",
+            "canonical_url": "https://en.wikipedia.org/wiki/Photosynthesis"
+          },
+          {
+            "id": "wiki_en_83416238",
+            "url": "https://en.wikipedia.org/wiki/Photosynthesis_(disambiguation)",
+            "title": "Photosynthesis (disambiguation)",
+            "digest": "eb46666f201c4286bb5464abbd64fd736865ee9abdfa05df46ed4a385b197c3c",
+            "license": "CC-BY-SA-4.0",
+            "passage": "Photosynthesis is a biological process to convert light into chemical energy.",
+            "conflict": false,
+            "revision": "1358840367",
+            "attribution": "Wikipedia contributors",
+            "modified_at": "2026-06-11T08:53:14Z",
+            "version_url": "https://en.wikipedia.org/w/index.php?oldid=1358840367",
+            "published_at": null,
+            "retrieved_at": "2026-11-15T04:53:16.169785Z",
+            "canonical_url": "https://en.wikipedia.org/wiki/Photosynthesis_(disambiguation)"
+          }
+        ],
+        "summary": "Photosynthesis is a system of biological processes by which photopigment-bearing autotrophic organisms, such as most plants, algae and cyanobacteria, convert light energy\u2014typically from sunlight\u2014into the chemical energy necessary to fuel their metabolism. The term photosynthesis usually refers to oxygenic photosynthesis, a process that releases oxygen as a byproduct of water splitting. Photosynthetic organisms store the converted chemical energy within the bonds of intracellular organic compounds, typically carbohydrates like sugars, starches, phytoglycogen and cellulose. When needing to use this stored energy, an organism's cells then metabolize the organic compounds through cellular respiration. Photosynthesis plays a critical role in producing and maintaining the oxygen content of the Earth's atmosphere, and it supplies most of the biological energy necessary for complex life on Earth.\n\nPhotosynthesis is a biological process to convert light into chemical energy.",
+        "coverage": "partial",
+        "qualification": {
+          "profile": "live-read-only",
+          "qualified": false,
+          "live_search": true,
+          "source_scope": "English Wikipedia only",
+          "llm_synthesis": false,
+          "synthetic_corpus": false,
+          "paid_upstream_calls": false,
+          "independent_corroboration": false
+        },
+        "completion_reason": "page_budget_exhausted",
+        "unresolved_questions": [
+          "This report captures English Wikipedia summaries only. It does not cover the entire web, independently corroborate claims, or establish that a question is fully answered. Wikipedia contributors retain attribution under CC BY-SA; inspect linked revisions before reuse.",
+          "Research stopped before all candidate summaries were checked: page_budget_exhausted"
+        ]
+      },
+      "provenance": {
+        "engine": "wikipedia-readonly",
+        "model_id": "wikipedia-summary-extractive",
+        "synthetic": false,
+        "release_id": "wikipedia-research-v1",
+        "environment_profile": "live-read-only"
+      }
+    },
+    "error": null,
+    "event_cursor": "job_85c24c5dcb03406099f40123fd68b249:5",
+    "max_credits": 80,
+    "charged_credits": 80,
+    "released_credits": 0,
+    "created_at": "2026-11-15T04:53:15.521406+00:00",
+    "updated_at": "2026-11-15T04:53:16.188743+00:00",
+    "capability_id": "research-live-brief",
+    "mode": "research_brief",
+    "model_id": "wikipedia-summary-extractive",
+    "route": "wikipedia-readonly",
+    "release_id": "wikipedia-research-v1",
+    "price_version": "price_2026_11_v2",
+    "limits": {
+      "max_pages": 10,
+      "max_searches": 12,
+      "max_output_tokens": 2500
+    },
+    "routing": {
+      "reason": "Using your explicitly selected model.",
+      "version": "routing_2026_11_v2",
+      "selection": "explicit",
+      "task_type": "research",
+      "difficulty": "standard",
+      "limitation": "Difficulty does not replace an explicitly selected model.",
+      "mode_group": "research",
+      "capability_id": "research-live-brief"
+    }
+  }
+}

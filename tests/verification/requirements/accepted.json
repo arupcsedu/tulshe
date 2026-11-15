@@ -328,6 +328,193 @@
       ],
       "next_action": "Execute the named external qualification without changing the accepted local claim.",
       "accepted_scope": "Persistent privately authenticated pinned Qwen9B vLLM now serves actual publicAPI jobs; exacttokenizer/pins/usage/SSE/stop/no-reinfer mechanics accepted."
+    },
+    {
+      "id": "P3.stripe",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/payment_channels.py",
+        "services/api/commerce.py",
+        "services/api/purchases.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Registered Stripe sandbox credentials/products/webhook/portal and independent hosted-checkout canary."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Production channel/region fee and payout/financial reporting qualification."
+        }
+      ],
+      "next_action": "Execute the named external qualification; retain local regression coverage.",
+      "accepted_scope": "Official sandbox HTTP adapter with canonical checkout/charge/invoice, signed events, encrypted owner references, alias reconciliation, refund/reversal and stable pending checkout key tested offline/ASGI+PG."
+    },
+    {
+      "id": "P3.apple",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/payment_channels.py",
+        "services/api/commerce.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Apple account/approved products/private signing credential/root certificates and live signed transaction/notification+restore sandbox."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Actual AppStoreConnect financial-report reconciliation."
+        }
+      ],
+      "next_action": "Execute the named external qualification; retain local regression coverage.",
+      "accepted_scope": "Official patched SDK trust verifier/API integration is implemented; independent tests mock the verifier boundary and do not claim genuine AppleJWS/device qualification."
+    },
+    {
+      "id": "P3.play",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/api/payment_channels.py",
+        "services/api/commerce.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete independently verified acknowledgement/consumption and native foreground restore/requery wiring; canonicalV2/RTDN/OAuth and revoked state handling are accepted."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Play console workload identity/tester products/device sandbox and financial-report ingestion."
+        }
+      ],
+      "next_action": "Complete independently verified acknowledgement/consumption and native foreground restore/requery wiring; canonicalV2/RTDN/OAuth and revoked state handling are accepted.",
+      "accepted_scope": "CanonicalV2/account/test/SKU checks, OAuth assertion and signed Google push identity tested; unknown charged fiat remains explicitly unmeasured."
+    },
+    {
+      "id": "P3.subscription-lifecycle",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/api/purchases.py",
+        "services/api/commerce.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete explicit proration/upgrade/downgrade policy and dated renewal/channel vectors; current recovery,grace,expiry,cancel-end and canonical cycles are accepted."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Configured native/Stripe renewal and restore sandboxes."
+        }
+      ],
+      "next_action": "Complete explicit proration/upgrade/downgrade policy and dated renewal/channel vectors; current recovery,grace,expiry,cancel-end and canonical cycles are accepted.",
+      "accepted_scope": "Current canonical snapshots converge includingA\u2192B\u2192A; no repeated grant, period expiry updates plan, original allowance/paid expiry policy preserved."
+    },
+    {
+      "id": "P3.chargeback",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/api/purchases.py",
+        "services/api/commerce.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete finance-approved spent-value exceptions and administrator adjustment approval workflow beyond the tested canonical dispute/refund reversal."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Finance/channel policy and real dispute lifecycle qualification."
+        }
+      ],
+      "next_action": "Complete finance-approved spent-value exceptions and administrator adjustment approval workflow beyond the tested canonical dispute/refund reversal.",
+      "accepted_scope": "Disputes revoke available value; reversal restores only value actually withdrawn, never already consumed credits; independent ledger/fiat reconciliation passed."
+    },
+    {
+      "id": "I4.search",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/research/live.py",
+        "services/research/registry.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q17/run.json",
+        "artifacts/verification/q17/public-wikipedia.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Approve deployment source/retention policy and representative live reliability/quality corpus."
+        }
+      ],
+      "next_action": "Execute the named external qualification; retain local regression coverage.",
+      "accepted_scope": "Explicit no-cost English Wikipedia search+summaries are implemented and genuinely exercised; broader search providers remain unsupported."
+    },
+    {
+      "id": "I4.fetch",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/research/live.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q17/run.json",
+        "artifacts/verification/q17/public-wikipedia.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Implement approved arbitrary-public-source fetch/extraction beyond the fixed Wikipedia JSON endpoints, with pinned DNS/proxy/isolation and sanitization policy."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Approved source access and content retention policy."
+        }
+      ],
+      "next_action": "Implement approved arbitrary-public-source fetch/extraction beyond the fixed Wikipedia JSON endpoints, with pinned DNS/proxy/isolation and sanitization policy.",
+      "accepted_scope": "Fixed Wikipedia origin only; DNS/public-address check,no redirects/TLS verification,streamed byte caps/timeouts and exact provenance are accepted."
+    },
+    {
+      "id": "I4.documents",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/api/editing.py",
+        "services/workers/media/editor.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Independently verify newly added Markdown/PDF exports and target rendering/accessibility; HTML with complete escaped source provenance already passed."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Bounded PDF rendering and client/device export qualification."
+        }
+      ],
+      "next_action": "Independently verify newly added Markdown/PDF exports and target rendering/accessibility; HTML with complete escaped source provenance already passed.",
+      "accepted_scope": "The acceptance here covers public HTML source/claim/retrieval/digest/coverage export, not unverified new formats."
     }
   ]
 }

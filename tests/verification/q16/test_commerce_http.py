@@ -86,3 +86,30 @@ def test_free_workspace_cannot_start_a_new_real_credit_pack_checkout(wallet_fact
         response=client.post('/v1/billing/checkout',headers=headers(owner),json={'product_id':'pack_1000','channel':'stripe'})
     assert response.status_code==403,response.text
     assert calls==[],'Ineligible pack checkout contacted the vendor before checking the plan'
+
+
+def test_stripe_checkout_idempotency_preserves_product_user_and_pending_response(wallet_factory,verification_dsn,monkeypatch):
+    owner=wallet_factory(allowance=10);other=wallet_factory(allowance=1)
+    with psycopg.connect(verification_dsn) as conn:conn.execute("INSERT INTO memberships(workspace_id,user_id,role) VALUES(%s,%s,'billing_manager')",(owner.workspace_id,other.user_id))
+    calls=[]
+    class FakeStripe:
+        def checkout(self,product,owner_token,return_url,key):
+            calls.append((product,owner_token,return_url,key))
+            return {'id':'cs_test_'+uuid4().hex,'url':'https://checkout.stripe.com/c/pay/synthetic'}
+    monkeypatch.setattr(commerce,'adapter',lambda channel:FakeStripe())
+    key='q16-checkout-'+uuid4().hex;scoped={**headers(owner),'Idempotency-Key':key}
+    body={'product_id':'pack_1000','channel':'stripe'}
+    with TestClient(app) as client:
+        missing=client.post('/v1/billing/checkout',headers=headers(owner),json=body)
+        assert missing.status_code==422 and calls==[],missing.text
+        first=client.post('/v1/billing/checkout',headers=scoped,json=body)
+        second=client.post('/v1/billing/checkout',headers=scoped,json=body)
+        assert first.status_code==second.status_code==200 and first.json()==second.json(),(first.text,second.text)
+        assert first.json()['status']=='pending' and first.json()['requires_server_confirmation'] is True
+        assert len(calls)==1 and calls[0][3] and key not in calls[0][3]
+        assert client.get('/v1/billing/credits',headers=headers(owner)).json()['available_credits']==10
+        changed=client.post('/v1/billing/checkout',headers=scoped,json={**body,'product_id':'pack_3000'})
+        assert changed.status_code==409,changed.text
+        changed_user=client.post('/v1/billing/checkout',headers={**headers(other),'X-Workspace-ID':owner.workspace_id,'Idempotency-Key':key},json=body)
+        assert changed_user.status_code==409,changed_user.text
+        assert len(calls)==1

@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
   "baseline_commit": "29e76f2",
-  "audited_commit": "971245131065a9755b29fa2bf5e97ac88b010cac",
+  "audited_commit": "9391c4493e5bf069f6270425bcd4a922af60fcd3",
   "audit_basis": "Baseline29e76f2 plus individually accepted deltas in tests/verification/requirements/accepted.json. Evidence identifies source/dirty-state limitations; unverified in-flight changes remain uncredited.",
-  "accepted_updates": 15,
+  "accepted_updates": 23,
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Independent source/evidence audit. Historical evidence references are not fresh qualification passes.",
@@ -12,9 +12,9 @@
     "Images added as the first current implementation priority"
   ],
   "summary": {
-    "implemented": 75,
-    "partial": 90,
-    "missing": 27,
+    "implemented": 78,
+    "partial": 93,
+    "missing": 21,
     "superseded": 1
   },
   "requirements": [
@@ -816,104 +816,121 @@
       "packet": "P3",
       "requirement": "Renewal, grace, billing retry, expiry, cancel-at-period-end and downgrade policy",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "partial",
       "implementation_paths": [
-        "services/api/purchases.py"
+        "services/api/purchases.py",
+        "services/api/commerce.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml"
       ],
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Implement canonical subscription lifecycle/state reducer and dated renewal/proration fixtures."
+          "detail": "Complete explicit proration/upgrade/downgrade policy and dated renewal/channel vectors; current recovery,grace,expiry,cancel-end and canonical cycles are accepted."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Configured native/Stripe renewal and restore sandboxes."
         }
       ],
-      "next_action": "Implement canonical subscription lifecycle/state reducer and dated renewal/proration fixtures.",
+      "next_action": "Complete explicit proration/upgrade/downgrade policy and dated renewal/channel vectors; current recovery,grace,expiry,cancel-end and canonical cycles are accepted.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Current canonical snapshots converge includingA\u2192B\u2192A; no repeated grant, period expiry updates plan, original allowance/paid expiry policy preserved."
     },
     {
       "id": "P3.stripe",
       "packet": "P3",
       "requirement": "Stripe Checkout/Portal and verified signed server events",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api"
+        "services/api/payment_channels.py",
+        "services/api/commerce.py",
+        "services/api/purchases.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement pinned official Stripe server adapter and synthetic signed-event tests before live sandbox qualification."
+          "kind": "qualification",
+          "detail": "Registered Stripe sandbox credentials/products/webhook/portal and independent hosted-checkout canary."
         },
         {
           "kind": "qualification",
-          "detail": "Stripe sandbox identity/credentials and webhook configuration"
+          "detail": "Production channel/region fee and payout/financial reporting qualification."
         }
       ],
-      "next_action": "Implement pinned official Stripe server adapter and synthetic signed-event tests before live sandbox qualification.",
+      "next_action": "Execute the named external qualification; retain local regression coverage.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Official sandbox HTTP adapter with canonical checkout/charge/invoice, signed events, encrypted owner references, alias reconciliation, refund/reversal and stable pending checkout key tested offline/ASGI+PG."
     },
     {
       "id": "P3.apple",
       "packet": "P3",
       "requirement": "StoreKit server transaction/notification verification and restore ownership",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api"
+        "services/api/payment_channels.py",
+        "services/api/commerce.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement App Store signed transaction/notification adapter, trust-chain validation and replay vectors."
+          "kind": "qualification",
+          "detail": "Apple account/approved products/private signing credential/root certificates and live signed transaction/notification+restore sandbox."
         },
         {
           "kind": "qualification",
-          "detail": "Apple developer/store sandbox account and approved products"
+          "detail": "Actual AppStoreConnect financial-report reconciliation."
         }
       ],
-      "next_action": "Implement App Store signed transaction/notification adapter, trust-chain validation and replay vectors.",
+      "next_action": "Execute the named external qualification; retain local regression coverage.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Official patched SDK trust verifier/API integration is implemented; independent tests mock the verifier boundary and do not claim genuine AppleJWS/device qualification."
     },
     {
       "id": "P3.play",
       "packet": "P3",
       "requirement": "Play purchase-token/RTDN canonical verification and acknowledgement",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "partial",
       "implementation_paths": [
-        "services/api"
+        "services/api/payment_channels.py",
+        "services/api/commerce.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml"
       ],
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Implement Play purchase verification/RTDN adapter with injected authenticated upstream fixtures."
+          "detail": "Complete independently verified acknowledgement/consumption and native foreground restore/requery wiring; canonicalV2/RTDN/OAuth and revoked state handling are accepted."
         },
         {
           "kind": "qualification",
-          "detail": "Play console/service identity, tester account and approved SKUs"
+          "detail": "Play console workload identity/tester products/device sandbox and financial-report ingestion."
         }
       ],
-      "next_action": "Implement Play purchase verification/RTDN adapter with injected authenticated upstream fixtures.",
+      "next_action": "Complete independently verified acknowledgement/consumption and native foreground restore/requery wiring; canonicalV2/RTDN/OAuth and revoked state handling are accepted.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "CanonicalV2/account/test/SKU checks, OAuth assertion and signed Google push identity tested; unknown charged fiat remains explicitly unmeasured."
     },
     {
       "id": "P3.chargeback",
@@ -922,25 +939,28 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "services/api/purchases.py"
+        "services/api/purchases.py",
+        "services/api/commerce.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml"
       ],
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete explicit dispute states, spent-value policy and admin adjustment approvals."
+          "detail": "Complete finance-approved spent-value exceptions and administrator adjustment approval workflow beyond the tested canonical dispute/refund reversal."
         },
         {
           "kind": "qualification",
-          "detail": "Finance/channel policy approval"
+          "detail": "Finance/channel policy and real dispute lifecycle qualification."
         }
       ],
-      "next_action": "Complete explicit dispute states, spent-value policy and admin adjustment approvals.",
+      "next_action": "Complete finance-approved spent-value exceptions and administrator adjustment approval workflow beyond the tested canonical dispute/refund reversal.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Disputes revoke available value; reversal restores only value actually withdrawn, never already consumed credits; independent ledger/fiat reconciliation passed."
     },
     {
       "id": "P3.team-wallet",
@@ -2182,50 +2202,55 @@
       "packet": "I4",
       "requirement": "Approved live read-only search adapter and rate/retention policy",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/research"
+        "services/research/live.py",
+        "services/research/registry.py"
       ],
-      "existing_evidence": [],
+      "existing_evidence": [
+        "artifacts/verification/q17/run.json",
+        "artifacts/verification/q17/public-wikipedia.json"
+      ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement approved search API adapter with injectable HTTP fixtures and exact attempt metering."
-        },
-        {
           "kind": "qualification",
-          "detail": "Search credential/quota/terms and bounded live execution profile"
+          "detail": "Approve deployment source/retention policy and representative live reliability/quality corpus."
         }
       ],
-      "next_action": "Implement approved search API adapter with injectable HTTP fixtures and exact attempt metering.",
+      "next_action": "Execute the named external qualification; retain local regression coverage.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Explicit no-cost English Wikipedia search+summaries are implemented and genuinely exercised; broader search providers remain unsupported."
     },
     {
       "id": "I4.fetch",
       "packet": "I4",
       "requirement": "Guarded DNS/redirect-aware public fetch and extraction with content limitations",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "partial",
       "implementation_paths": [
-        "services/research"
+        "services/research/live.py"
       ],
-      "existing_evidence": [],
+      "existing_evidence": [
+        "artifacts/verification/q17/run.json",
+        "artifacts/verification/q17/public-wikipedia.json"
+      ],
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Implement guarded fetch proxy, resolved-address checks, redirect checks, extraction limits and sanitization."
+          "detail": "Implement approved arbitrary-public-source fetch/extraction beyond the fixed Wikipedia JSON endpoints, with pinned DNS/proxy/isolation and sanitization policy."
         },
         {
           "kind": "qualification",
-          "detail": "Approved public-source access policy"
+          "detail": "Approved source access and content retention policy."
         }
       ],
-      "next_action": "Implement guarded fetch proxy, resolved-address checks, redirect checks, extraction limits and sanitization.",
+      "next_action": "Implement approved arbitrary-public-source fetch/extraction beyond the fixed Wikipedia JSON endpoints, with pinned DNS/proxy/isolation and sanitization policy.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Fixed Wikipedia origin only; DNS/public-address check,no redirects/TLS verification,streamed byte caps/timeouts and exact provenance are accepted."
     },
     {
       "id": "I4.ranking",
@@ -2284,19 +2309,27 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "services/research"
+        "services/api/editing.py",
+        "services/workers/media/editor.py"
       ],
-      "existing_evidence": [],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json"
+      ],
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Add server report document export/render jobs; client JSON download is incomplete."
+          "detail": "Independently verify newly added Markdown/PDF exports and target rendering/accessibility; HTML with complete escaped source provenance already passed."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Bounded PDF rendering and client/device export qualification."
         }
       ],
-      "next_action": "Add server report document export/render jobs; client JSON download is incomplete.",
+      "next_action": "Independently verify newly added Markdown/PDF exports and target rendering/accessibility; HTML with complete escaped source provenance already passed.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "The acceptance here covers public HTML source/claim/retrieval/digest/coverage export, not unverified new formats."
     },
     {
       "id": "I4.audit",
@@ -3992,14 +4025,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P3.apple, P3.play, C1.commerce, C2.commerce"
+          "detail": "Complete and independently verify dependencies: P3.play, C1.commerce, C2.commerce"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q1/Q2/Q3 D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P3.apple, P3.play, C1.commerce, C2.commerce",
+      "next_action": "Complete and independently verify dependencies: P3.play, C1.commerce, C2.commerce",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4213,14 +4246,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P3.subscription-lifecycle, P3.stripe, P3.apple, P3.play, P3.chargeback"
+          "detail": "Complete and independently verify dependencies: P3.subscription-lifecycle, P3.play, P3.chargeback"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q4 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P3.subscription-lifecycle, P3.stripe, P3.apple, P3.play, P3.chargeback",
+      "next_action": "Complete and independently verify dependencies: P3.subscription-lifecycle, P3.play, P3.chargeback",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4387,14 +4420,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: I4.search, I4.synthesis, I4.audit"
+          "detail": "Complete and independently verify dependencies: I4.synthesis, I4.audit"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q6 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: I4.search, I4.synthesis, I4.audit",
+      "next_action": "Complete and independently verify dependencies: I4.synthesis, I4.audit",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4830,14 +4863,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P3.apple, P3.play, C1.commerce, C2.commerce"
+          "detail": "Complete and independently verify dependencies: P3.play, C1.commerce, C2.commerce"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q1/Q2/Q4 D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P3.apple, P3.play, C1.commerce, C2.commerce",
+      "next_action": "Complete and independently verify dependencies: P3.play, C1.commerce, C2.commerce",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
