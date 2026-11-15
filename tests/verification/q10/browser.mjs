@@ -36,7 +36,7 @@ async function run(name,fn){
  if(filter&&!name.includes(filter))return;
  const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage();
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
- try{await fn(page);assert.deepEqual(errors,[]);results.push({name,status:'PASS'});}
+ try{const result=await fn(page);assert.deepEqual(errors,[]);results.push(result?.skip?{name,status:'SKIP',reason:result.skip}:{name,status:'PASS'});}
  catch(error){results.push({name,status:'FAIL',error:String(error)});await page.screenshot({path:path.join(out,`${name}-failure.png`),fullPage:true});}
  finally{await context.close();}
 }
@@ -80,7 +80,7 @@ try{
   await expect(prompt(page)).toHaveValue(/Q10 synthetic verification/);
  });
  await run('one-image-job-survives-lost-ack-and-publishes-preview',async page=>{
-  if(!outputEnabled){results.push({name:'real-image-output-lane',status:'BLOCKED',reason:'Set TULSHE_VERIFY_IMAGE_OUTPUT=1 after the private pinned GPU worker is ready.'});return;}
+  if(!outputEnabled)return {skip:'Physical output is an explicit opt-in; this default run does not execute or qualify image generation.'};
   await connectImage(page);
   const attempts=[],jobs=[];
   await page.route('**/v1/jobs',async route=>{
