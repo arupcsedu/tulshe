@@ -1,0 +1,24 @@
+{
+  "at_utc": "2026-11-15T19:16:36.616002+00:00",
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/backend_web_branch/test_provider_pending.py",
+    "--tb=short"
+  ],
+  "passed": 4,
+  "failed": 0,
+  "wall_seconds": 4.68,
+  "scope": "Independent post-execution Temporal projection with disposable actual PostgreSQL and a synthetic execute stub. This does not establish canonical vendor admission, MCP transport, output ingest or paid execution.",
+  "cases": [
+    "Both live route identities retain reserved credits and raise a retryable pending condition for an active original operation",
+    "Both live route identities return a terminal completed state after one settlement"
+  ],
+  "source_sha256": {
+    "tests/verification/backend_web_branch/test_provider_pending.py": "51f46478f0c3180a5f953319289cb5421a09f21eeec7cf97cab74bee880e0138",
+    "services/worker_control/temporal_worker.py": "d09d01b0b8fc8d756f7f9edbdebddc7baeeddfcfd278c04f969d4197a9d64edf"
+  },
+  "production_qualified": false
+}

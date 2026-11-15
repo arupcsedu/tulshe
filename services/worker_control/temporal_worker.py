@@ -106,7 +106,14 @@ async def execute_existing_job(job_id:str,wait_for_capacity:bool=False)->str:
             # The synchronous legacy worker settles intent at its checkpoint.
             with transaction() as conn:conn.execute("UPDATE jobs SET cancel_requested=true WHERE id=%s",(job_id,))
         raise
-    with transaction() as conn:return conn.execute("SELECT state FROM jobs WHERE id=%s",(job_id,)).fetchone()["state"]
+    with transaction() as conn:
+        current=conn.execute("SELECT state,reconciling,payload->>'route' AS route FROM jobs WHERE id=%s",(job_id,)).fetchone()
+        if current['state'] not in config.TERMINAL and current['reconciling'] and current['route'] in {'live-provider-runway','live-provider-vertex-lyria'}:
+            # The next activity reconciles the original durable supplier intent.
+            # Returning an active state would complete the workflow and strand
+            # its hold after the current lease/backoff expires.
+            raise RuntimeError('The original provider operation still requires reconciliation')
+        return current['state']
 
 async def relay_once(client,job_id=None):
     from services.api.db import transaction
