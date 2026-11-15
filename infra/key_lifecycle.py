@@ -1,12 +1,12 @@
 """Audit key references before local rotation/retirement; never prints key bytes."""
-import argparse,json,struct
+import argparse,json,struct,os
 from collections import Counter
 from pathlib import Path
 from services.api import config
 from services.api.crypto import Keyring,MAGIC,MAX_HEADER
 from services.api.db import transaction,audit
 
-def inventory(*,object_root=None,backup_root=None,keyrings=None):
+def inventory(*,object_root=None,backup_root=None,keyrings=None,log_root=None):
     references=Counter();invalid=0;backups=0
     for kind,root in [('objects',Path(object_root or config.DATA_ROOT/'objects')),('backups',Path(backup_root or config.DATA_ROOT/'backups'))]:
         if not root.exists():continue
@@ -23,17 +23,33 @@ def inventory(*,object_root=None,backup_root=None,keyrings=None):
                     if kind=='backups':backups+=1
                 except Exception:invalid+=1
     with transaction() as conn:
-        for table,column,path in [('assets','metadata','encryption'),('safety_case_events','reason_ciphertext',None),('quarantined_results','result_ciphertext',None)]:
+        for table,column,path in [('assets','metadata','encryption'),('safety_case_events','reason_ciphertext',None),('quarantined_results','result_ciphertext',None),('research_stages','result_ciphertext',None)]:
             if not conn.execute('SELECT to_regclass(%s) name',(table,)).fetchone()['name']:continue
             from psycopg import sql
             expression=sql.SQL("{}->'encryption'->>'key_id'").format(sql.Identifier(column)) if path else sql.SQL("{}->>'key_id'").format(sql.Identifier(column))
             rows=conn.execute(sql.SQL('SELECT {} key_id,count(*) n FROM {} GROUP BY 1').format(expression,sql.Identifier(table))).fetchall()
             for row in rows:
                 if row['key_id']:references[row['key_id']]+=row['n']
+    root=Path(log_root or config.DATA_ROOT/'logs')
+    spools=set(root.glob('*.enc*')) if root.exists() else set()
+    configured=os.getenv('TULSHE_OTEL_ENCRYPTED_TRACE_FILE')
+    if configured:
+        path=Path(configured)
+        spools.update(path.parent.glob(path.name+'*'))
+    for spool in spools:
+        if not spool.is_file() or spool.is_symlink():continue
+        with spool.open('rb') as stream:
+            for line in stream:
+                try:
+                    if len(line)>1048576:raise ValueError()
+                    record=json.loads(line)
+                    if record.get('version')!=1 or not isinstance(record.get('key_id'),str) or not record.get('ciphertext'):raise ValueError()
+                    references[record['key_id']]+=1
+                except (ValueError,TypeError,AttributeError):invalid+=1
     available=set()
     for path in keyrings or []:available.update(Keyring(path).read()[1])
     unknown=sorted(set(references)-available) if keyrings else None
-    return {'key_reference_counts':dict(sorted(references.items())),'unknown_key_reference_ids':unknown,'invalid_encrypted_headers':invalid,'retained_encrypted_backups':backups,'scope':'Current objects,backup envelopes and known encrypted database records; backup inner-record archives require separate recovery audit.'}
+    return {'key_reference_counts':dict(sorted(references.items())),'unknown_key_reference_ids':unknown,'invalid_encrypted_headers':invalid,'retained_encrypted_backups':backups,'scope':'Current objects,backup envelopes,encrypted trace spools and encrypted database records; backup inner-record archives and independent lineage/payment/signing keys require separate recovery custody.'}
 
 def retire(path,key_id,*,object_root=None,backup_root=None):
     snapshot=inventory(object_root=object_root,backup_root=backup_root)

@@ -88,6 +88,9 @@ class OIDCExchange(StrictModel):
 @asynccontextmanager
 async def lifespan(app):
     config.assert_profile()
+    from . import safety
+    from .worker import resolve_quarantined
+    safety.set_resolution_handler(resolve_quarantined)
     migrate()
     if config.PROFILE=="cpu-dev": seed()
     if object_store.enabled():object_store.S3Store().ensure_bucket()

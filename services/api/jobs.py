@@ -58,8 +58,9 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         from .operations import assert_route
         assert_route(conn,cap)
         return (cap,resolution) if with_routing else cap
-    from .operations import filter_capabilities
+    from .operations import filter_capabilities,assert_route
     cap,resolution=routing.resolve(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))["capabilities"],body)
+    assert_route(conn,cap)
     inputs=body["input"]
     prompt=inputs.get("prompt","")
     if not isinstance(prompt,str) or not prompt.strip(): fail(422,"invalid_input","Enter a prompt or research question.")
@@ -168,6 +169,8 @@ def admit(conn,workspace,user,quote_id,key):
     if not row: fail(404,"not_found","Quote is unavailable.")
     if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
     q=row["payload"]
+    from .operations import assert_route
+    assert_route(conn,q)
     if q['route']=='trained-smollm-cpu':
         from ml.pretrained_registry import configured
         from ml.pipeline import TrainingError

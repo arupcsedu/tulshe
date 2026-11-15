@@ -39,7 +39,7 @@ def snapshot(conn,user,*,workspace_id=None,project_id=None):
         assets.assert_safe(conn,row);visible.append(assets.public_asset(row))
     history=conn.execute('SELECT * FROM project_history WHERE project_id=ANY(%s) ORDER BY project_id,revision LIMIT %s',(identifiers,MAX_ENTRIES+1)).fetchall()
     if len(history)>MAX_ENTRIES:fail(413,'data_export_too_large','Export one project at a time.')
-    result={'schema_version':'1.0.0','user':{key:user[key] for key in ['email','name']},'user_id':user['user_id'],'workspaces':workspaces,'projects':projects,'project_history':history,'jobs':output,'job_events':events,'assets':visible,'training_opt_in':False,'scope':'Currently authorized, unexpired retained content. Financial IDs/charges remain in job metadata. Original asset bytes are included in the ZIP archive.'}
+    result={'schema_version':'1.0.0','user':{'id':user['user_id'],**{key:user[key] for key in ['email','name']}},'user_id':user['user_id'],'workspaces':workspaces,'projects':projects,'project_history':history,'jobs':output,'job_events':events,'assets':visible,'training_opt_in':False,'scope':'Currently authorized, unexpired retained content. Financial IDs/charges remain in job metadata. Original asset bytes are included in the ZIP archive.'}
     if len(json.dumps(jsonable_encoder(result),ensure_ascii=False).encode())>MAX_JSON:fail(413,'data_export_too_large','Export one workspace or project at a time to stay within the metadata bound.')
     return result,artifact_rows
 

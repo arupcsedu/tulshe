@@ -94,10 +94,12 @@ def assert_route(conn,cap,*,accepted=False):
 def filter_capabilities(conn,payload):
     from .routing import preview
     value=copy.deepcopy(payload)
+    from .rights import withdrawn
     for cap in value['capabilities']:
         if config.PROFILE!='cpu-dev' and cap.get('environment_profile')=='cpu-dev' and cap.get('route')!='editor-export':
             cap.update(available=False,unavailable_code='fixture_profile_disabled',unavailable_reason='This development fixture is unavailable in this deployment.')
         if control(conn,cap):cap.update(available=False,unavailable_code='route_suspended',unavailable_reason='Temporarily unavailable while this route is reviewed.')
+        if withdrawn(conn,cap):cap.update(available=False,unavailable_code='release_retired',unavailable_reason='A source or consent for this release was withdrawn.')
     value['routing']=preview(value['capabilities'])
     return value
 
