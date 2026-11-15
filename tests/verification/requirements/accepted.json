@@ -1043,6 +1043,118 @@
       ],
       "next_action": "Complete durable user/source\u2192dataset\u2192checkpoint lineage and automatic account/source-rights withdrawal propagation beyond explicitdataset retirement.",
       "accepted_scope": "Dataset-digest retirement denies accepted/new serving work and runtime payload tombstones prevent resurrection; public stagedrelease retirement is implemented."
+    },
+    {
+      "id": "I3.audio-video",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/workers/media/native/conditioned.py",
+        "services/workers/media/native/CONDITIONING.md"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q22/run.json"
+      ],
+      "accepted_scope": "Pinned upstream native command/pipeline adapters now exist and independent disabled/consent/scope/excerpt negatives pass. No actual conditioned generation or output-audio preservation is inferred.",
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Integrate the explicitly qualified conditioned runtime/public route after the exact access/component/consent profile passes; source adapters remain deliberately unavailable."
+        },
+        {
+          "kind": "qualification",
+          "detail": "LTX gated/custom-license approval or exactWan49.15GB components,compatible runtime,rights-cleared reference and actual conditionedGPU/AV/master-audio evaluation."
+        }
+      ],
+      "next_action": "Qualify the exact access/components/runtime/consent profile and integrate its guarded public route; do not substitute unconditioned generation or posthoc mux as model conditioning."
+    },
+    {
+      "id": "I3.performer",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/workers/media/native/conditioned.py",
+        "services/workers/media/native/CONDITIONING.md"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q22/run.json"
+      ],
+      "accepted_scope": "Pinned upstream native command/pipeline adapters now exist and independent disabled/consent/scope/excerpt negatives pass. No actual conditioned generation or output-audio preservation is inferred.",
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Integrate the explicitly qualified conditioned runtime/public route after the exact access/component/consent profile passes; source adapters remain deliberately unavailable."
+        },
+        {
+          "kind": "qualification",
+          "detail": "LTX gated/custom-license approval or exactWan49.15GB components,compatible runtime,rights-cleared reference and actual conditionedGPU/AV/master-audio evaluation."
+        }
+      ],
+      "next_action": "Qualify the exact access/components/runtime/consent profile and integrate its guarded public route; do not substitute unconditioned generation or posthoc mux as model conditioning."
+    },
+    {
+      "id": "P3.team-wallet",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/teams.py",
+        "services/api/jobs.py",
+        "services/api/billing.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q11/run.json",
+        "artifacts/verification/q0/run.json"
+      ],
+      "accepted_scope": "Workspace wallet selection,first-use allowance,role/member-specific and daily/monthly/perjob ceilings are enforced with entitlement/currentmembership rechecks under the wallet lock.",
+      "blockers": [],
+      "next_action": "Retain integrated regression coverage."
+    },
+    {
+      "id": "C1.push",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/push",
+        "services/api/notifications.py",
+        "apps/ios/Sources/Tulshe/PlatformServices.swift",
+        "apps/android/app/src/main/java/com/tulshe/app/PlatformServices.kt"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q24/run.json"
+      ],
+      "accepted_scope": "Current in-flight source has encrypted revocable session/tenant-bound registrations and outbox with official APNs/FCM transports disabled by default; five independent realPG race/privacy/replay checks pass. Owner native integration is not yet a committed independent device pass.",
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete committed nativecallback/registration/outbox hook integration and independently replay publicAPI lifecycle before accepting the complete client feature."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Provider identities,store/device opt-in and actualAPNs/FCM delivery/deep-link qualification; no outboundsendauthorized inQA."
+        }
+      ],
+      "next_action": "Finish and independently verify integrated nativecallback/registration/outbox hooks; retain disabled provider delivery until qualified."
+    },
+    {
+      "id": "C2.push",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/push",
+        "services/api/notifications.py",
+        "apps/ios/Sources/Tulshe/PlatformServices.swift",
+        "apps/android/app/src/main/java/com/tulshe/app/PlatformServices.kt"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q24/run.json"
+      ],
+      "accepted_scope": "Current in-flight source has encrypted revocable session/tenant-bound registrations and outbox with official APNs/FCM transports disabled by default; five independent realPG race/privacy/replay checks pass. Owner native integration is not yet a committed independent device pass.",
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete committed nativecallback/registration/outbox hook integration and independently replay publicAPI lifecycle before accepting the complete client feature."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Provider identities,store/device opt-in and actualAPNs/FCM delivery/deep-link qualification; no outboundsendauthorized inQA."
+        }
+      ],
+      "next_action": "Finish and independently verify integrated nativecallback/registration/outbox hooks; retain disabled provider delivery until qualified."
     }
   ]
 }
