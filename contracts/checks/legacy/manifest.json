@@ -1,0 +1,25 @@
+{
+  "files": {
+    "kotlin/TulsheModels.kt": {
+      "fixture_sha256": "96c45bd69aff8872071ae31466d6cf2ae5c3256987f88c7395856832f04d9835",
+      "original_sha256": "22074bed6c5e36fe295d4b8249057c35ee6329c32faa4c1ce7ec22068d6883d2",
+      "source_path": "sdk/kotlin/TulsheModels.kt",
+      "transform": "package namespace only"
+    },
+    "swift/TulsheModels.swift": {
+      "fixture_sha256": "4b5becc10f3fd4bdd175f123a99f0e0231d3b2891109863f9c26f12056557bdb",
+      "original_sha256": "4b5becc10f3fd4bdd175f123a99f0e0231d3b2891109863f9c26f12056557bdb",
+      "source_path": "sdk/swift/TulsheModels.swift",
+      "transform": "none"
+    },
+    "typescript/index.ts": {
+      "fixture_sha256": "91007b3436b3f84c355f4b3d200fc1f633976e3e52194efeb7a241db12af605a",
+      "original_sha256": "91007b3436b3f84c355f4b3d200fc1f633976e3e52194efeb7a241db12af605a",
+      "source_path": "sdk/typescript/index.ts",
+      "transform": "none"
+    }
+  },
+  "historical_swift_encoder_limitation": "Synthesized Codable omitted required nullable response fields. Previous-consumer proof checks decoded semantic declared values, not schema-valid old re-encoding. Current SDK fixes this.",
+  "purpose": "Frozen initial F0 consumer decoding current additive response snapshots; not a schema downgrade.",
+  "source_commit": "d7da73ab315bd26dac0f2ffd2cfeca73375abc7d"
+}

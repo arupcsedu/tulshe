@@ -1,0 +1,4390 @@
+{
+  "contract_version": "1.0.0",
+  "event_admission": [
+    {
+      "accept": true,
+      "cursor": 1,
+      "id": "new-token",
+      "job_id": "job_fixture",
+      "sequence": 2,
+      "state": "processing"
+    },
+    {
+      "accept": false,
+      "cursor": 2,
+      "id": "duplicate",
+      "job_id": "job_fixture",
+      "sequence": 2,
+      "state": "processing"
+    },
+    {
+      "accept": false,
+      "cursor": 3,
+      "id": "older",
+      "job_id": "job_fixture",
+      "sequence": 2,
+      "state": "processing"
+    },
+    {
+      "accept": false,
+      "cursor": 1,
+      "id": "foreign-job",
+      "job_id": "job_other",
+      "sequence": 2,
+      "state": "processing"
+    },
+    {
+      "accept": false,
+      "cursor": 5,
+      "id": "terminal-completed",
+      "job_id": "job_fixture",
+      "sequence": 6,
+      "state": "completed"
+    },
+    {
+      "accept": false,
+      "cursor": 5,
+      "id": "terminal-partial",
+      "job_id": "job_fixture",
+      "sequence": 6,
+      "state": "partial"
+    },
+    {
+      "accept": false,
+      "cursor": 5,
+      "id": "terminal-failed",
+      "job_id": "job_fixture",
+      "sequence": 6,
+      "state": "failed"
+    },
+    {
+      "accept": false,
+      "cursor": 5,
+      "id": "terminal-cancelled",
+      "job_id": "job_fixture",
+      "sequence": 6,
+      "state": "cancelled"
+    }
+  ],
+  "expiry": [
+    {
+      "expired": false,
+      "expires_at": "2026-11-14T20:05:00Z",
+      "id": "one-ms-before",
+      "now_ms": 1794686699999
+    },
+    {
+      "expired": true,
+      "expires_at": "2026-11-14T20:05:00Z",
+      "id": "exact-boundary",
+      "now_ms": 1794686700000
+    },
+    {
+      "expired": true,
+      "expires_at": "2026-11-14T20:05:00Z",
+      "id": "one-ms-after",
+      "now_ms": 1794686700001
+    },
+    {
+      "expired": false,
+      "expires_at": "2026-11-14T20:05:00.125Z",
+      "id": "fractional-before",
+      "now_ms": 1794686700124
+    },
+    {
+      "expired": true,
+      "expires_at": "2026-11-14T20:05:00.125Z",
+      "id": "fractional-boundary",
+      "now_ms": 1794686700125
+    },
+    {
+      "expired": true,
+      "expires_at": "not-a-date",
+      "id": "malformed-fail-closed",
+      "now_ms": 1794686700000
+    }
+  ],
+  "invalid": [
+    {
+      "id": "missing-required-nullable",
+      "schema": "CreditLot",
+      "value": {
+        "available_credits": 1000,
+        "channel": "fixture",
+        "held_credits": 0,
+        "id": "lot_alpha_paid",
+        "source": "paid"
+      }
+    },
+    {
+      "id": "missing-required-job-id",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "Welcome to Tulshe.",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 0,
+        "result": {
+          "assets": [],
+          "provenance": {
+            "environment_profile": "cpu-dev",
+            "synthetic": true
+          },
+          "text": "Welcome to Tulshe."
+        },
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "completed",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "wrong-integer-type",
+      "schema": "Credits",
+      "value": {
+        "allowance_credits": 4000,
+        "available_credits": 5000,
+        "held_credits": "20",
+        "lots": [
+          {
+            "available_credits": 4000,
+            "channel": "fixture",
+            "expires_at": "2026-12-14T20:00:00Z",
+            "held_credits": 0,
+            "id": "lot_alpha_allowance",
+            "source": "allowance"
+          },
+          {
+            "available_credits": 1000,
+            "channel": "fixture",
+            "expires_at": null,
+            "held_credits": 0,
+            "id": "lot_alpha_paid",
+            "source": "paid"
+          }
+        ],
+        "paid_credits": 1000,
+        "plan": "creator",
+        "price_version": "price_2026_11_v2",
+        "transactions": [],
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "null-required-object",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": null
+      }
+    }
+  ],
+  "price_vectors": [
+    {
+      "channel_fee": "0.30",
+      "delivered_cost_minor": 65,
+      "expected_credits": 124,
+      "fixed_fee_minor": 0,
+      "gross_value_per_credit_minor": "1",
+      "margin_target": "0.25",
+      "name": "runway_illustrative"
+    },
+    {
+      "channel_fee": "0.30",
+      "delivered_cost_minor": 24,
+      "expected_credits": 46,
+      "fixed_fee_minor": 0,
+      "gross_value_per_credit_minor": "1",
+      "margin_target": "0.25",
+      "name": "veo_lite_illustrative"
+    },
+    {
+      "channel_fee": "0.30",
+      "delivered_cost_minor": 45,
+      "expected_credits": 86,
+      "fixed_fee_minor": 0,
+      "gross_value_per_credit_minor": "1",
+      "margin_target": "0.25",
+      "name": "veo_fast_illustrative"
+    },
+    {
+      "channel_fee": "0.30",
+      "delivered_cost_minor": 11,
+      "expected_credits": 21,
+      "fixed_fee_minor": 0,
+      "gross_value_per_credit_minor": "1",
+      "margin_target": "0.25",
+      "name": "lyria_illustrative"
+    }
+  ],
+  "recovery": {
+    "duplicate_sequences": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "error_code": "replay_gap",
+    "http_status": 410,
+    "next_sequence": 6,
+    "resume_cursor": "job_fixture:5",
+    "snapshot_id": "canonical-job"
+  },
+  "signed_url_renewal": {
+    "asset_id": "asset_fixture",
+    "old": {
+      "expires_at": "2026-11-14T20:05:00Z",
+      "url": "https://objects.example.test/asset?token=old"
+    },
+    "persistent_identity_fields": [
+      "asset_id",
+      "sha256"
+    ],
+    "renewed": {
+      "expires_at": "2026-11-14T20:15:00Z",
+      "url": "https://objects.example.test/asset?token=renewed"
+    },
+    "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992"
+  },
+  "snapshots": [
+    {
+      "id": "canonical-session",
+      "schema": "Session",
+      "value": {
+        "csrf_token": "fixture-csrf-not-a-real-credential",
+        "token": "fixture-token-not-a-real-credential",
+        "user": {
+          "email": "alice@example.test",
+          "id": "user_alice",
+          "name": "Alice"
+        },
+        "workspaces": [
+          {
+            "id": "workspace_alpha",
+            "name": "Alpha Studio",
+            "plan": "creator",
+            "role": "owner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "canonical-project",
+      "schema": "Project",
+      "value": {
+        "archived": false,
+        "created_at": "2026-11-14T20:00:00Z",
+        "id": "project_fixture",
+        "name": "First creation",
+        "revision": 1,
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "canonical-quote",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v2",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "canonical-job",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "Welcome to Tulshe.",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 0,
+        "result": {
+          "assets": [],
+          "provenance": {
+            "environment_profile": "cpu-dev",
+            "synthetic": true
+          },
+          "text": "Welcome to Tulshe."
+        },
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "completed",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "canonical-credits",
+      "schema": "Credits",
+      "value": {
+        "allowance_credits": 4000,
+        "available_credits": 5000,
+        "held_credits": 0,
+        "lots": [
+          {
+            "available_credits": 4000,
+            "channel": "fixture",
+            "expires_at": "2026-12-14T20:00:00Z",
+            "held_credits": 0,
+            "id": "lot_alpha_allowance",
+            "source": "allowance"
+          },
+          {
+            "available_credits": 1000,
+            "channel": "fixture",
+            "expires_at": null,
+            "held_credits": 0,
+            "id": "lot_alpha_paid",
+            "source": "paid"
+          }
+        ],
+        "paid_credits": 1000,
+        "plan": "creator",
+        "price_version": "price_2026_11_v2",
+        "transactions": [],
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "canonical-asset",
+      "schema": "Asset",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-12-14T20:00:00Z",
+        "filename": "evidence.txt",
+        "id": "asset_fixture",
+        "mime_type": "text/plain",
+        "project_id": "project_fixture",
+        "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+        "size_bytes": 18,
+        "state": "uploading",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "canonical-upload",
+      "schema": "UploadReservation",
+      "value": {
+        "asset": {
+          "created_at": "2026-11-14T20:00:00Z",
+          "expires_at": "2026-12-14T20:00:00Z",
+          "filename": "evidence.txt",
+          "id": "asset_fixture",
+          "mime_type": "text/plain",
+          "project_id": "project_fixture",
+          "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+          "size_bytes": 18,
+          "state": "uploading",
+          "workspace_id": "workspace_alpha"
+        },
+        "expires_at": "2026-11-14T20:15:00Z",
+        "headers": {
+          "Content-Type": "text/plain"
+        },
+        "method": "PUT",
+        "upload_url": "http://localhost:8000/v1/assets/asset_fixture/content?token=fixture"
+      }
+    },
+    {
+      "id": "canonical-report",
+      "schema": "ResearchReport",
+      "value": {
+        "budget": {
+          "pages_limit": 10,
+          "pages_used": 1,
+          "searches_limit": 12,
+          "searches_used": 1
+        },
+        "claims": [
+          {
+            "conflict": false,
+            "id": "claim_fixture_1",
+            "source_ids": [
+              "source_fixture_1"
+            ],
+            "supported": true,
+            "text": "The synthetic observatory used solar power in 2026."
+          }
+        ],
+        "completion_reason": "source_budget_exhausted",
+        "coverage": "partial",
+        "sources": [
+          {
+            "canonical_url": "https://evidence.example.test/observatory",
+            "conflict": false,
+            "digest": "75aafee216b31fb3b14dcb2b32b4654e2459e98f47d2b36d57d5deb55a47f4d0",
+            "id": "source_fixture_1",
+            "passage": "The synthetic observatory used solar power in 2026.",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-14T20:00:00Z",
+            "title": "Synthetic observatory record",
+            "url": "https://evidence.example.test/observatory"
+          }
+        ],
+        "summary": "One supported finding; funding details remain unresolved.",
+        "title": "Synthetic observatory brief",
+        "unresolved_questions": [
+          "Who funded the observatory?"
+        ]
+      }
+    },
+    {
+      "id": "canonical-capabilities",
+      "schema": "Capabilities",
+      "value": {
+        "capabilities": [
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "text-standard",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "input_tokens": 8000,
+              "output_tokens": 2000
+            },
+            "mode": "text",
+            "model_id": "fixture-text",
+            "name": "Text Standard",
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 20,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-text-v1",
+            "retention_days": 30,
+            "route": "fixture-vllm",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "research-brief",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "pages": 10,
+              "searches": 12
+            },
+            "mode": "research_brief",
+            "model_id": "fixture-research",
+            "name": "Research Brief",
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 80,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-research-v1",
+            "retention_days": 30,
+            "route": "fixture-sglang",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "research-deep",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "pages": 20,
+              "searches": 60
+            },
+            "mode": "deep_research",
+            "model_id": "fixture-research",
+            "name": "Research Deep",
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 350,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-research-v1",
+            "retention_days": 30,
+            "route": "fixture-sglang",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "song-standard",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 120
+            },
+            "mode": "song",
+            "model_id": "fixture-media",
+            "name": "Song Standard",
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 50,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-media-v1",
+            "retention_days": 30,
+            "route": "native-codec-fixture",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "speech-standard",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 60
+            },
+            "mode": "speech",
+            "model_id": "fixture-media",
+            "name": "Speech Standard",
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 60,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-media-v1",
+            "retention_days": 30,
+            "route": "native-codec-fixture",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "effects-standard",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 30
+            },
+            "mode": "effects",
+            "model_id": "fixture-media",
+            "name": "Effects Standard",
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 50,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-media-v1",
+            "retention_days": 30,
+            "route": "native-codec-fixture",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "video-draft",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 5,
+              "height": 720,
+              "width": 1280
+            },
+            "mode": "video",
+            "model_id": "fixture-media",
+            "name": "Video Draft",
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 225,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-media-v1",
+            "retention_days": 30,
+            "route": "native-codec-fixture",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "video-quality",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 6,
+              "height": 1080,
+              "width": 1920
+            },
+            "mode": "video",
+            "model_id": "fixture-media",
+            "name": "Video Quality",
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 500,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-media-v1",
+            "retention_days": 30,
+            "route": "native-codec-fixture",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": true,
+            "id": "external-video",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 5
+            },
+            "mode": "video",
+            "model_id": "external-video-fixture",
+            "name": "External Video fixture",
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 124,
+            "provider": "fixture-provider",
+            "provider_details": {
+              "data_destination": "local deterministic fixture",
+              "live_enabled": false,
+              "policy_version": "fixture-consent-v1",
+              "region": "us",
+              "retention_policy": "fixture-no-external-transfer"
+            },
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-provider-v1",
+            "route": "fixture-mcp"
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": true,
+            "id": "external-audio",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 120
+            },
+            "mode": "song",
+            "model_id": "external-audio-fixture",
+            "name": "External Audio fixture",
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 21,
+            "provider": "fixture-provider",
+            "provider_details": {
+              "data_destination": "local deterministic fixture",
+              "live_enabled": false,
+              "policy_version": "fixture-consent-v1",
+              "region": "us",
+              "retention_policy": "fixture-no-external-transfer"
+            },
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-provider-v1",
+            "route": "fixture-mcp"
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": null,
+            "checkpoint_revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "image-flux-klein",
+            "inputs": [
+              "text"
+            ],
+            "label": "FLUX.2 Klein 4B",
+            "languages": [
+              "en"
+            ],
+            "license": "Apache-2.0",
+            "limits": {
+              "dimension_multiple": 32,
+              "max_height": 1024,
+              "max_images": 1,
+              "max_input_tokens": 8000,
+              "max_output_bytes": 8388608,
+              "max_pixels": 1048576,
+              "max_steps": 4,
+              "max_width": 1024
+            },
+            "mode": "image",
+            "model_id": "black-forest-labs/FLUX.2-klein-4B",
+            "name": "FLUX.2 Klein 4B",
+            "output_mime_types": [
+              "image/png"
+            ],
+            "outputs": [
+              "image"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "height": {
+                "default": 512,
+                "maximum": 1024,
+                "minimum": 256,
+                "multipleOf": 32,
+                "title": "Height (pixels)",
+                "type": "integer"
+              },
+              "num_inference_steps": {
+                "default": 4,
+                "enum": [
+                  4
+                ],
+                "maximum": 4,
+                "minimum": 4,
+                "title": "Model inference steps",
+                "type": "integer"
+              },
+              "seed": {
+                "default": 0,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "width": {
+                "default": 512,
+                "maximum": 1024,
+                "minimum": 256,
+                "multipleOf": 32,
+                "title": "Width (pixels)",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 20,
+            "price_scope": "Provisional local/staging engineering credits; production pricing is unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "flux2-klein-e7b7dc27-d037-v1",
+            "retention_days": 30,
+            "route": "native-diffusers-image",
+            "runtime_image_digest": null,
+            "runtime_version": "diffusers==0.37.0",
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": null,
+            "checkpoint_revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "image-z-turbo",
+            "inputs": [
+              "text"
+            ],
+            "label": "Z-Image Turbo",
+            "languages": [
+              "en"
+            ],
+            "license": "Apache-2.0",
+            "limits": {
+              "dimension_multiple": 32,
+              "max_height": 1024,
+              "max_images": 1,
+              "max_input_tokens": 8000,
+              "max_output_bytes": 8388608,
+              "max_pixels": 1048576,
+              "max_steps": 9,
+              "max_width": 1024
+            },
+            "mode": "image",
+            "model_id": "Tongyi-MAI/Z-Image-Turbo",
+            "name": "Z-Image Turbo",
+            "output_mime_types": [
+              "image/png"
+            ],
+            "outputs": [
+              "image"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "height": {
+                "default": 512,
+                "maximum": 1024,
+                "minimum": 256,
+                "multipleOf": 32,
+                "title": "Height (pixels)",
+                "type": "integer"
+              },
+              "num_inference_steps": {
+                "default": 9,
+                "enum": [
+                  9
+                ],
+                "maximum": 9,
+                "minimum": 9,
+                "title": "Model inference steps",
+                "type": "integer"
+              },
+              "seed": {
+                "default": 0,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "width": {
+                "default": 512,
+                "maximum": 1024,
+                "minimum": 256,
+                "multipleOf": 32,
+                "title": "Width (pixels)",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 20,
+            "price_scope": "Provisional local/staging engineering credits; production pricing is unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "z-image-turbo-f332072a-d037-v1",
+            "retention_days": 30,
+            "route": "native-diffusers-image",
+            "runtime_image_digest": null,
+            "runtime_version": "diffusers==0.37.0",
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+            "checkpoint_revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "speech-qwen3-06b",
+            "inputs": [
+              "text"
+            ],
+            "label": "Qwen3-TTS0.6B · local stock voices",
+            "languages": [
+              "en"
+            ],
+            "license": "Apache-2.0",
+            "limitation": "English stock voices only. A maximum duration can stop generation before all text is spoken; no cloned voice, emotion instruction or Bengali quality claim.",
+            "limits": {
+              "channels": 1,
+              "max_duration_seconds": 60,
+              "max_input_characters": 1000,
+              "max_output_bytes": 2880044,
+              "sample_rate": 24000
+            },
+            "mode": "speech",
+            "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+            "name": "Qwen3-TTS0.6B · local stock voices",
+            "output_mime_types": [
+              "audio/wav"
+            ],
+            "outputs": [
+              "audio"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "duration_seconds": {
+                "default": 15,
+                "maximum": 60,
+                "minimum": 1,
+                "title": "Maximum duration (seconds)",
+                "type": "integer"
+              },
+              "language": {
+                "default": "en",
+                "enum": [
+                  "en"
+                ],
+                "title": "Language",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "voice": {
+                "default": "Ryan",
+                "enum": [
+                  "Ryan",
+                  "Aiden"
+                ],
+                "title": "Stock voice",
+                "type": "string"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 60,
+            "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "qwen3tts-06b-85e237c1-011-v1",
+            "retention_days": 30,
+            "route": "native-qwen3-tts",
+            "runtime_image_digest": null,
+            "runtime_version": "qwen-tts==0.1.1",
+            "supports_reference_audio": false,
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The pinned native stock-voice worker is not ready.",
+            "voices": [
+              "Ryan",
+              "Aiden"
+            ]
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+            "checkpoint_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "song-acestep15",
+            "inputs": [
+              "text",
+              "lyrics",
+              "style"
+            ],
+            "label": "ACE-Step1.5 Turbo · local song",
+            "languages": [
+              "en"
+            ],
+            "license": "MIT; component licenses retained in snapshot",
+            "limitation": "Blank lyrics selects instrumental; original lyrics are passed directly. English lyric-order/intelligibility and60/120second quality remain unqualified.",
+            "limits": {
+              "channels": 2,
+              "max_duration_seconds": 60,
+              "max_input_characters": 500,
+              "max_lyrics_characters": 4096,
+              "max_output_bytes": 11520044,
+              "sample_rate": 48000
+            },
+            "mode": "song",
+            "model_id": "ACE-Step/Ace-Step1.5",
+            "name": "ACE-Step1.5 Turbo · local song",
+            "output_mime_types": [
+              "audio/wav"
+            ],
+            "outputs": [
+              "audio"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "bpm": {
+                "default": 120,
+                "maximum": 300,
+                "minimum": 30,
+                "title": "Tempo (BPM)",
+                "type": "integer"
+              },
+              "duration_seconds": {
+                "default": 30,
+                "maximum": 60,
+                "minimum": 10,
+                "title": "Song duration (seconds)",
+                "type": "integer"
+              },
+              "inference_steps": {
+                "default": 8,
+                "enum": [
+                  8
+                ],
+                "maximum": 8,
+                "minimum": 8,
+                "title": "Native diffusion steps",
+                "type": "integer"
+              },
+              "language": {
+                "default": "en",
+                "enum": [
+                  "en"
+                ],
+                "title": "Lyrics language",
+                "type": "string"
+              },
+              "seed": {
+                "default": 42,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 50,
+            "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "acestep15-turbo-19671f40-native-v1",
+            "retention_days": 30,
+            "route": "native-acestep-music",
+            "runtime_image_digest": null,
+            "runtime_version": "ACE-Step1.5 native pinned source",
+            "supports_reference_audio": false,
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The exact native media worker is not ready."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+            "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "video-kandinsky6-lite",
+            "inputs": [
+              "text"
+            ],
+            "label": "Kandinsky6 Lite · local SD audio/video",
+            "languages": [
+              "en"
+            ],
+            "license": "MIT; component licenses retained in snapshot",
+            "limitation": "Fixed864×480 SD,121frames@24fps with generated audio; container up to5.1s. No720p/1080p, image/audio conditioning or lip-sync qualification.",
+            "limits": {
+              "max_duration_ms": 5100,
+              "max_duration_seconds": 5.1,
+              "max_frames": 121,
+              "max_height": 480,
+              "max_input_characters": 2000,
+              "max_output_bytes": 20971520,
+              "max_width": 864
+            },
+            "mode": "video",
+            "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+            "name": "Kandinsky6 Lite · local SD audio/video",
+            "output_mime_types": [
+              "video/mp4"
+            ],
+            "outputs": [
+              "video",
+              "audio"
+            ],
+            "paid_only": true,
+            "parameters": {
+              "duration_seconds": {
+                "default": 5,
+                "enum": [
+                  5
+                ],
+                "maximum": 5,
+                "minimum": 5,
+                "title": "Model clip length (~5s; container up to5.1s)",
+                "type": "integer"
+              },
+              "height": {
+                "default": 480,
+                "enum": [
+                  480
+                ],
+                "maximum": 480,
+                "minimum": 480,
+                "title": "Height (pixels)",
+                "type": "integer"
+              },
+              "num_inference_steps": {
+                "default": 10,
+                "enum": [
+                  10
+                ],
+                "maximum": 10,
+                "minimum": 10,
+                "title": "Native diffusion steps",
+                "type": "integer"
+              },
+              "seed": {
+                "default": 42,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "width": {
+                "default": 864,
+                "enum": [
+                  864
+                ],
+                "maximum": 864,
+                "minimum": 864,
+                "title": "Width (pixels)",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 225,
+            "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "kandinsky6-lite-distill-4c487e8b-d043-offload-v2",
+            "retention_days": 30,
+            "route": "native-kandinsky6-video",
+            "runtime_image_digest": null,
+            "runtime_version": "diffusers==0.43.0",
+            "supports_reference_audio": false,
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The exact native media worker is not ready."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": "6d861b9bf42054deb199021c1e0aa0ffd9bfc933b4547173000af4fe37d65719",
+            "checkpoint_revision": "1cc77ff2357c8aa8f95fd0c6512cf3cf65860d6e",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "effects-moss",
+            "inputs": [
+              "text"
+            ],
+            "label": "MOSS SoundEffect · local ambience/foley",
+            "languages": [
+              "en"
+            ],
+            "license": "Apache-2.0",
+            "limitation": "Text-to-effect only, maximum duration rather than exact length; semantic fidelity and30second quality/load qualification remain open.",
+            "limits": {
+              "channels": 1,
+              "max_duration_seconds": 10,
+              "max_input_characters": 500,
+              "max_output_bytes": 480044,
+              "sample_rate": 24000
+            },
+            "mode": "effects",
+            "model_id": "OpenMOSS-Team/MOSS-SoundEffect",
+            "name": "MOSS SoundEffect · local ambience/foley",
+            "output_mime_types": [
+              "audio/wav"
+            ],
+            "outputs": [
+              "audio"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "duration_seconds": {
+                "default": 4,
+                "maximum": 10,
+                "minimum": 2,
+                "title": "Maximum duration (seconds)",
+                "type": "integer"
+              },
+              "language": {
+                "default": "en",
+                "enum": [
+                  "en"
+                ],
+                "title": "Prompt language",
+                "type": "string"
+              },
+              "seed": {
+                "default": 42,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 50,
+            "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "moss-effects-1cc77ff2-t523-bounded-v2",
+            "retention_days": 30,
+            "route": "native-moss-effects",
+            "runtime_image_digest": null,
+            "runtime_version": "MOSS native pinned remote code; transformers==5.23.0",
+            "supports_reference_audio": false,
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The pinned native effects worker is not ready."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. Results are captured Wikipedia summaries, not full-web research or independent corroboration.",
+            "environment_profile": "live-read-only",
+            "external": false,
+            "id": "research-live-brief",
+            "inputs": [
+              "text"
+            ],
+            "label": "Wikipedia Brief · live read-only",
+            "languages": [
+              "en"
+            ],
+            "license": "Captured Wikipedia text: CC-BY-SA-4.0; Wikipedia contributors",
+            "limits": {
+              "max_output_tokens": 2500,
+              "max_pages": 10,
+              "max_searches": 12
+            },
+            "mode": "research_brief",
+            "model_id": "wikipedia-summary-extractive",
+            "name": "Wikipedia Brief · live read-only",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "max_pages": {
+                "default": 10,
+                "maximum": 10,
+                "minimum": 1,
+                "title": "Page budget",
+                "type": "integer"
+              },
+              "max_searches": {
+                "default": 12,
+                "maximum": 12,
+                "minimum": 1,
+                "title": "Search budget",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 80,
+            "price_scope": "provisional local engineering price; no paid search API",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "wikipedia-research-v1",
+            "retention_days": 30,
+            "route": "wikipedia-readonly",
+            "source_scope": "English Wikipedia summaries only",
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The explicit Wikipedia read-only profile is disabled."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. Results are captured Wikipedia summaries, not full-web research or independent corroboration.",
+            "environment_profile": "live-read-only",
+            "external": false,
+            "id": "research-live-deep",
+            "inputs": [
+              "text"
+            ],
+            "label": "Wikipedia Deep · live read-only",
+            "languages": [
+              "en"
+            ],
+            "license": "Captured Wikipedia text: CC-BY-SA-4.0; Wikipedia contributors",
+            "limits": {
+              "max_output_tokens": 6000,
+              "max_pages": 20,
+              "max_searches": 60
+            },
+            "mode": "deep_research",
+            "model_id": "wikipedia-summary-extractive",
+            "name": "Wikipedia Deep · live read-only",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": true,
+            "parameters": {
+              "max_pages": {
+                "default": 20,
+                "maximum": 20,
+                "minimum": 1,
+                "title": "Page budget",
+                "type": "integer"
+              },
+              "max_searches": {
+                "default": 60,
+                "maximum": 60,
+                "minimum": 1,
+                "title": "Search budget",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 350,
+            "price_scope": "provisional local engineering price; no paid search API",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "wikipedia-research-v1",
+            "retention_days": 30,
+            "route": "wikipedia-readonly",
+            "source_scope": "English Wikipedia summaries only",
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The explicit Wikipedia read-only profile is disabled."
+          }
+        ],
+        "catalog_version": "catalog_2026_11_v1",
+        "price_version": "price_2026_11_v2",
+        "routing": {
+          "auto_routes": [
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "simple",
+              "limitation": null,
+              "mode_group": "image",
+              "reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "standard",
+              "limitation": null,
+              "mode_group": "image",
+              "reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "advanced",
+              "limitation": null,
+              "mode_group": "image",
+              "reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+              "task_type": "image"
+            },
+            {
+              "available": true,
+              "capability_id": "text-standard",
+              "difficulty": "simple",
+              "limitation": "This is a deterministic local fixture; difficulty does not change its model.",
+              "mode_group": "text",
+              "reason": "The local model is unavailable; using the disclosed CPU text fixture.",
+              "task_type": "text"
+            },
+            {
+              "available": true,
+              "capability_id": "text-standard",
+              "difficulty": "standard",
+              "limitation": "This is a deterministic local fixture; difficulty does not change its model.",
+              "mode_group": "text",
+              "reason": "The local model is unavailable; using the disclosed CPU text fixture.",
+              "task_type": "text"
+            },
+            {
+              "available": true,
+              "capability_id": "text-standard",
+              "difficulty": "advanced",
+              "limitation": "This is a deterministic local fixture; difficulty does not change its model.",
+              "mode_group": "text",
+              "reason": "The local model is unavailable; using the disclosed CPU text fixture.",
+              "task_type": "text"
+            },
+            {
+              "available": true,
+              "capability_id": "song-standard",
+              "difficulty": "simple",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "song"
+            },
+            {
+              "available": true,
+              "capability_id": "song-standard",
+              "difficulty": "standard",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "song"
+            },
+            {
+              "available": true,
+              "capability_id": "song-standard",
+              "difficulty": "advanced",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "song"
+            },
+            {
+              "available": true,
+              "capability_id": "speech-standard",
+              "difficulty": "simple",
+              "limitation": "This synthetic audio fixture does not speak the requested text; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native speech model is unavailable; using the disclosed CPU codec fixture.",
+              "task_type": "speech"
+            },
+            {
+              "available": true,
+              "capability_id": "speech-standard",
+              "difficulty": "standard",
+              "limitation": "This synthetic audio fixture does not speak the requested text; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native speech model is unavailable; using the disclosed CPU codec fixture.",
+              "task_type": "speech"
+            },
+            {
+              "available": true,
+              "capability_id": "speech-standard",
+              "difficulty": "advanced",
+              "limitation": "This synthetic audio fixture does not speak the requested text; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native speech model is unavailable; using the disclosed CPU codec fixture.",
+              "task_type": "speech"
+            },
+            {
+              "available": true,
+              "capability_id": "effects-standard",
+              "difficulty": "simple",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "effects"
+            },
+            {
+              "available": true,
+              "capability_id": "effects-standard",
+              "difficulty": "standard",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "effects"
+            },
+            {
+              "available": true,
+              "capability_id": "effects-standard",
+              "difficulty": "advanced",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "effects"
+            },
+            {
+              "available": true,
+              "capability_id": "video-draft",
+              "difficulty": "simple",
+              "limitation": "This difficulty uses a lower route because of current plan or availability limits. Video output is a synthetic codec test; real video generation remains unqualified.",
+              "mode_group": "video",
+              "reason": "The preferred advanced route is unavailable; using the eligible standard route.",
+              "task_type": "video"
+            },
+            {
+              "available": true,
+              "capability_id": "video-draft",
+              "difficulty": "standard",
+              "limitation": "This difficulty uses a lower route because of current plan or availability limits. Video output is a synthetic codec test; real video generation remains unqualified.",
+              "mode_group": "video",
+              "reason": "The preferred advanced route is unavailable; using the eligible standard route.",
+              "task_type": "video"
+            },
+            {
+              "available": true,
+              "capability_id": "video-quality",
+              "difficulty": "advanced",
+              "limitation": "This difficulty uses a lower route because of current plan or availability limits. Video output is a synthetic codec test; real video generation remains unqualified.",
+              "mode_group": "video",
+              "reason": "The preferred advanced route is unavailable; using the eligible standard route.",
+              "task_type": "video"
+            },
+            {
+              "available": true,
+              "capability_id": "research-brief",
+              "difficulty": "simple",
+              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "mode_group": "research",
+              "reason": "Using the disclosed frozen-corpus research fixture.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-brief",
+              "difficulty": "standard",
+              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "mode_group": "research",
+              "reason": "Using the disclosed frozen-corpus research fixture.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-deep",
+              "difficulty": "advanced",
+              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "mode_group": "research",
+              "reason": "Using the disclosed frozen-corpus research fixture.",
+              "task_type": "research"
+            }
+          ],
+          "difficulty_levels": [
+            {
+              "description": "Use the bounded entry route available for this task.",
+              "id": "simple",
+              "label": "Simple"
+            },
+            {
+              "description": "Use the standard route available for this task.",
+              "id": "standard",
+              "label": "Standard"
+            },
+            {
+              "description": "Use the broader research or quality video preset when eligible; other tasks may share one model.",
+              "id": "advanced",
+              "label": "Advanced"
+            }
+          ],
+          "version": "routing_2026_11_v2"
+        },
+        "schema_version": "1.0.0",
+        "uploads": {
+          "allowed_mime_types": [
+            "audio/mpeg",
+            "audio/wav",
+            "image/jpeg",
+            "image/png",
+            "text/plain",
+            "video/mp4"
+          ],
+          "max_size_bytes": 20971520,
+          "multipart_part_size_bytes": 5242880,
+          "part_size_bytes": 5242880
+        }
+      }
+    },
+    {
+      "id": "job-queued",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "reserved",
+        "charged_credits": 0,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 0,
+        "result": null,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "queued",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "job-processing",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "reserved",
+        "charged_credits": 0,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 0,
+        "result": null,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "processing",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "job-validating",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "reserved",
+        "charged_credits": 0,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 0,
+        "result": null,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "validating",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "job-completed",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "settled",
+        "charged_credits": 7,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "বাংলা • Café • 🎵",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 13,
+        "result": {
+          "assets": [],
+          "text": "বাংলা • Café • 🎵"
+        },
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "completed",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "job-partial",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "settled",
+        "charged_credits": 7,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "বাংলা • Café • 🎵",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 13,
+        "result": {
+          "assets": [],
+          "text": "বাংলা • Café • 🎵"
+        },
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "partial",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "job-failed",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "released",
+        "charged_credits": 0,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": {
+          "code": "worker_failed",
+          "message": "Synthetic decoder failure."
+        },
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 20,
+        "result": null,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "failed",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "job-cancelled",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "released",
+        "charged_credits": 0,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 20,
+        "result": null,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "cancelled",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "provider-acceptance-unknown",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "reserved",
+        "charged_credits": 0,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": true,
+        "release_id": "fixture-text-v1",
+        "released_credits": 0,
+        "result": null,
+        "route": "fixture-mcp",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "processing",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "asset-uploading",
+      "schema": "Asset",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-12-14T20:00:00Z",
+        "filename": "evidence.txt",
+        "id": "asset_fixture",
+        "mime_type": "text/plain",
+        "project_id": "project_fixture",
+        "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+        "size_bytes": 18,
+        "state": "uploading",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "asset-scanning",
+      "schema": "Asset",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-12-14T20:00:00Z",
+        "filename": "evidence.txt",
+        "id": "asset_fixture",
+        "mime_type": "text/plain",
+        "project_id": "project_fixture",
+        "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+        "size_bytes": 18,
+        "state": "scanning",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "asset-ready",
+      "schema": "Asset",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-12-14T20:00:00Z",
+        "filename": "evidence.txt",
+        "id": "asset_fixture",
+        "mime_type": "text/plain",
+        "project_id": "project_fixture",
+        "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+        "size_bytes": 18,
+        "state": "ready",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "asset-rejected",
+      "schema": "Asset",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-12-14T20:00:00Z",
+        "filename": "evidence.txt",
+        "id": "asset_fixture",
+        "mime_type": "text/plain",
+        "project_id": "project_fixture",
+        "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+        "size_bytes": 18,
+        "state": "rejected",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "asset-deleted",
+      "schema": "Asset",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-12-14T20:00:00Z",
+        "filename": "evidence.txt",
+        "id": "asset_fixture",
+        "mime_type": "text/plain",
+        "project_id": "project_fixture",
+        "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+        "size_bytes": 18,
+        "state": "deleted",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "asset-expired",
+      "schema": "Asset",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-12-14T20:00:00Z",
+        "filename": "evidence.txt",
+        "id": "asset_fixture",
+        "mime_type": "text/plain",
+        "project_id": "project_fixture",
+        "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+        "size_bytes": 18,
+        "state": "expired",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "tier-free",
+      "schema": "Workspace",
+      "value": {
+        "id": "workspace_alpha",
+        "name": "Alpha Studio",
+        "plan": "free",
+        "role": "owner"
+      }
+    },
+    {
+      "id": "tier-creator",
+      "schema": "Workspace",
+      "value": {
+        "id": "workspace_alpha",
+        "name": "Alpha Studio",
+        "plan": "creator",
+        "role": "owner"
+      }
+    },
+    {
+      "id": "tier-pro",
+      "schema": "Workspace",
+      "value": {
+        "id": "workspace_alpha",
+        "name": "Alpha Studio",
+        "plan": "pro",
+        "role": "owner"
+      }
+    },
+    {
+      "id": "tier-team",
+      "schema": "Workspace",
+      "value": {
+        "id": "workspace_alpha",
+        "name": "Alpha Studio",
+        "plan": "team",
+        "role": "owner"
+      }
+    },
+    {
+      "id": "tier-enterprise",
+      "schema": "Workspace",
+      "value": {
+        "id": "workspace_alpha",
+        "name": "Alpha Studio",
+        "plan": "enterprise",
+        "role": "owner"
+      }
+    },
+    {
+      "id": "role-owner",
+      "schema": "Workspace",
+      "value": {
+        "id": "workspace_alpha",
+        "name": "Alpha Studio",
+        "plan": "creator",
+        "role": "owner"
+      }
+    },
+    {
+      "id": "role-admin",
+      "schema": "Workspace",
+      "value": {
+        "id": "workspace_alpha",
+        "name": "Alpha Studio",
+        "plan": "creator",
+        "role": "admin"
+      }
+    },
+    {
+      "id": "role-editor",
+      "schema": "Workspace",
+      "value": {
+        "id": "workspace_alpha",
+        "name": "Alpha Studio",
+        "plan": "creator",
+        "role": "editor"
+      }
+    },
+    {
+      "id": "role-viewer",
+      "schema": "Workspace",
+      "value": {
+        "id": "workspace_alpha",
+        "name": "Alpha Studio",
+        "plan": "creator",
+        "role": "viewer"
+      }
+    },
+    {
+      "id": "role-billing_manager",
+      "schema": "Workspace",
+      "value": {
+        "id": "workspace_alpha",
+        "name": "Alpha Studio",
+        "plan": "creator",
+        "role": "billing_manager"
+      }
+    },
+    {
+      "id": "money-safe-integer",
+      "schema": "Credits",
+      "value": {
+        "allowance_credits": 9007199254739991,
+        "available_credits": 9007199254740991,
+        "held_credits": 0,
+        "lots": [],
+        "paid_credits": 1000,
+        "plan": "creator",
+        "price_version": "price_2026_11_v2",
+        "transactions": [
+          {
+            "created_at": "2026-11-14T20:00:00Z",
+            "credits": -1000,
+            "id": "journal_reversal",
+            "job_id": null,
+            "kind": "reversal",
+            "reference": "fixture"
+          }
+        ],
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "required-nullable-lot",
+      "schema": "CreditLot",
+      "value": {
+        "available_credits": 1000,
+        "channel": "fixture",
+        "expires_at": null,
+        "held_credits": 0,
+        "id": "lot_alpha_paid",
+        "source": "paid"
+      }
+    },
+    {
+      "id": "quote-funding-allowance",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v2",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-funding-paid",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "paid",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v2",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-funding-mixed",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "mixed",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v2",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "http_status": 400,
+      "id": "error-invalid_request",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "invalid_request",
+          "details": {
+            "http_status": 400,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic invalid request."
+        }
+      }
+    },
+    {
+      "http_status": 401,
+      "id": "error-unauthorized",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "unauthorized",
+          "details": {
+            "http_status": 401,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic unauthorized."
+        }
+      }
+    },
+    {
+      "http_status": 402,
+      "id": "error-insufficient_credits",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "insufficient_credits",
+          "details": {
+            "http_status": 402,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic insufficient credits."
+        }
+      }
+    },
+    {
+      "http_status": 403,
+      "id": "error-forbidden",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "forbidden",
+          "details": {
+            "http_status": 403,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic forbidden."
+        }
+      }
+    },
+    {
+      "http_status": 404,
+      "id": "error-not_found",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "not_found",
+          "details": {
+            "http_status": 404,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic not found."
+        }
+      }
+    },
+    {
+      "http_status": 409,
+      "id": "error-idempotency_conflict",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "idempotency_conflict",
+          "details": {
+            "http_status": 409,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic idempotency conflict."
+        }
+      }
+    },
+    {
+      "http_status": 409,
+      "id": "error-stale_quote",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "stale_quote",
+          "details": {
+            "http_status": 409,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic stale quote."
+        }
+      }
+    },
+    {
+      "http_status": 410,
+      "id": "error-replay_gap",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "replay_gap",
+          "details": {
+            "http_status": 410,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic replay gap."
+        }
+      }
+    },
+    {
+      "http_status": 413,
+      "id": "error-asset_too_large",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "asset_too_large",
+          "details": {
+            "http_status": 413,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic asset too large."
+        }
+      }
+    },
+    {
+      "http_status": 422,
+      "id": "error-incompatible_input",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "incompatible_input",
+          "details": {
+            "http_status": 422,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic incompatible input."
+        }
+      }
+    },
+    {
+      "http_status": 429,
+      "id": "error-overloaded",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "overloaded",
+          "details": {
+            "constraint": "admitted_jobs",
+            "pool_id": "gpu-text",
+            "retry_after_seconds": 2
+          },
+          "message": "Synthetic overloaded.",
+          "retry_after": 2
+        }
+      }
+    },
+    {
+      "http_status": 503,
+      "id": "error-route_unavailable",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "route_unavailable",
+          "details": {
+            "http_status": 503,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic route unavailable.",
+          "retry_after": 3
+        }
+      }
+    },
+    {
+      "http_status": 503,
+      "id": "error-capacity_unavailable",
+      "schema": "ErrorResponse",
+      "value": {
+        "error": {
+          "code": "capacity_unavailable",
+          "details": {
+            "http_status": 503,
+            "workspace_id": "workspace_alpha"
+          },
+          "message": "Synthetic capacity unavailable.",
+          "retry_after": 3
+        }
+      }
+    },
+    {
+      "id": "event-1",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "state": "queued"
+        },
+        "id": "job_fixture:1",
+        "job_id": "job_fixture",
+        "sequence": 1,
+        "type": "state"
+      }
+    },
+    {
+      "id": "event-2",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "state": "processing"
+        },
+        "id": "job_fixture:2",
+        "job_id": "job_fixture",
+        "sequence": 2,
+        "type": "state"
+      }
+    },
+    {
+      "id": "event-3",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "text": "Welcome to Tulshe."
+        },
+        "id": "job_fixture:3",
+        "job_id": "job_fixture",
+        "sequence": 3,
+        "type": "token"
+      }
+    },
+    {
+      "id": "event-4",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "state": "validating"
+        },
+        "id": "job_fixture:4",
+        "job_id": "job_fixture",
+        "sequence": 4,
+        "type": "state"
+      }
+    },
+    {
+      "id": "event-5",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "charged_credits": 20,
+          "released_credits": 0,
+          "state": "completed"
+        },
+        "id": "job_fixture:5",
+        "job_id": "job_fixture",
+        "sequence": 5,
+        "type": "result"
+      }
+    },
+    {
+      "id": "event-progress",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "percent": 50
+        },
+        "id": "job_fixture:6",
+        "job_id": "job_fixture",
+        "sequence": 6,
+        "type": "progress"
+      }
+    },
+    {
+      "id": "event-usage",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "output_tokens": 9007199254740991
+        },
+        "id": "job_fixture:7",
+        "job_id": "job_fixture",
+        "sequence": 7,
+        "type": "usage"
+      }
+    },
+    {
+      "id": "event-error",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "code": "synthetic"
+        },
+        "id": "job_fixture:8",
+        "job_id": "job_fixture",
+        "sequence": 8,
+        "type": "error"
+      }
+    },
+    {
+      "id": "event-snapshot",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "state": "completed"
+        },
+        "id": "job_fixture:9",
+        "job_id": "job_fixture",
+        "sequence": 9,
+        "type": "snapshot"
+      }
+    },
+    {
+      "id": "event-terminal",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "charged_credits": 20,
+          "state": "completed"
+        },
+        "id": "job_fixture:10",
+        "job_id": "job_fixture",
+        "sequence": 10,
+        "type": "terminal"
+      }
+    },
+    {
+      "future_enum": true,
+      "id": "future-event",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "diagnostic": "ignore me",
+          "state": "failed"
+        },
+        "id": "job_fixture:11",
+        "job_id": "job_fixture",
+        "sequence": 11,
+        "type": "future_diagnostic"
+      }
+    },
+    {
+      "id": "paged-projects",
+      "schema": "ProjectList",
+      "value": {
+        "items": [
+          {
+            "archived": false,
+            "created_at": "2026-11-14T20:00:00Z",
+            "id": "project_fixture",
+            "name": "First creation",
+            "revision": 1,
+            "updated_at": "2026-11-14T20:00:00Z",
+            "workspace_id": "workspace_alpha"
+          }
+        ],
+        "next_cursor": "opaque:page:2"
+      }
+    },
+    {
+      "id": "last-project-page",
+      "schema": "ProjectList",
+      "value": {
+        "items": [],
+        "next_cursor": null
+      }
+    },
+    {
+      "id": "ready-image",
+      "schema": "ArtifactManifest",
+      "value": {
+        "asset_id": "asset_fixture",
+        "environment_profile": "cpu-dev",
+        "height": 512,
+        "job_id": "job_fixture",
+        "mime_type": "image/png",
+        "project_id": "project_fixture",
+        "release_id": "fixture-image-v1",
+        "schema_version": "1.0.0",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size_bytes": 1024,
+        "synthetic": true,
+        "width": 512,
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "source-null-dates",
+      "schema": "Source",
+      "value": {
+        "canonical_url": "https://evidence.example.test/observatory",
+        "conflict": false,
+        "digest": "75aafee216b31fb3b14dcb2b32b4654e2459e98f47d2b36d57d5deb55a47f4d0",
+        "id": "source_fixture_1",
+        "modified_at": null,
+        "passage": "The synthetic observatory used solar power in 2026.",
+        "published_at": null,
+        "retrieved_at": "2026-11-14T20:00:00Z",
+        "title": "Synthetic observatory record",
+        "url": "https://evidence.example.test/observatory"
+      }
+    },
+    {
+      "id": "project-branch",
+      "schema": "ProjectBranch",
+      "value": {
+        "archived": false,
+        "asset_mapping": {
+          "asset_origin": "asset_copy"
+        },
+        "created_at": "2026-11-14T20:00:00Z",
+        "id": "project_fixture",
+        "name": "First creation",
+        "parent_project_id": "project_origin",
+        "parent_revision": 3,
+        "revision": 1,
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "export-pdf",
+      "schema": "ExportQuoteRequest",
+      "value": {
+        "format": "pdf",
+        "report_job_id": "job_fixture"
+      }
+    },
+    {
+      "additive": true,
+      "id": "additive-project",
+      "schema": "Project",
+      "value": {
+        "archived": false,
+        "created_at": "2026-11-14T20:00:00Z",
+        "future_server_field": {
+          "value": [
+            "বাংলা",
+            null,
+            false,
+            9007199254740991
+          ],
+          "version": 2
+        },
+        "id": "project_fixture",
+        "name": "First creation",
+        "revision": 1,
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "additive": true,
+      "id": "additive-quote",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "future_server_field": {
+          "value": [
+            "বাংলা",
+            null,
+            false,
+            9007199254740991
+          ],
+          "version": 2
+        },
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v2",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "additive": true,
+      "id": "additive-job",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "future_server_field": {
+          "value": [
+            "বাংলা",
+            null,
+            false,
+            9007199254740991
+          ],
+          "version": 2
+        },
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "Welcome to Tulshe.",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 0,
+        "result": {
+          "assets": [],
+          "provenance": {
+            "environment_profile": "cpu-dev",
+            "synthetic": true
+          },
+          "text": "Welcome to Tulshe."
+        },
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "completed",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "additive": true,
+      "id": "additive-credits",
+      "schema": "Credits",
+      "value": {
+        "allowance_credits": 4000,
+        "available_credits": 5000,
+        "future_server_field": {
+          "value": [
+            "বাংলা",
+            null,
+            false,
+            9007199254740991
+          ],
+          "version": 2
+        },
+        "held_credits": 0,
+        "lots": [
+          {
+            "available_credits": 4000,
+            "channel": "fixture",
+            "expires_at": "2026-12-14T20:00:00Z",
+            "future_lot_field": true,
+            "held_credits": 0,
+            "id": "lot_alpha_allowance",
+            "source": "allowance"
+          },
+          {
+            "available_credits": 1000,
+            "channel": "fixture",
+            "expires_at": null,
+            "held_credits": 0,
+            "id": "lot_alpha_paid",
+            "source": "paid"
+          }
+        ],
+        "paid_credits": 1000,
+        "plan": "creator",
+        "price_version": "price_2026_11_v2",
+        "transactions": [],
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "additive": true,
+      "id": "additive-report",
+      "schema": "ResearchReport",
+      "value": {
+        "budget": {
+          "pages_limit": 10,
+          "pages_used": 1,
+          "searches_limit": 12,
+          "searches_used": 1
+        },
+        "claims": [
+          {
+            "conflict": false,
+            "id": "claim_fixture_1",
+            "source_ids": [
+              "source_fixture_1"
+            ],
+            "supported": true,
+            "text": "The synthetic observatory used solar power in 2026."
+          }
+        ],
+        "completion_reason": "source_budget_exhausted",
+        "coverage": "partial",
+        "future_server_field": {
+          "value": [
+            "বাংলা",
+            null,
+            false,
+            9007199254740991
+          ],
+          "version": 2
+        },
+        "sources": [
+          {
+            "canonical_url": "https://evidence.example.test/observatory",
+            "conflict": false,
+            "digest": "75aafee216b31fb3b14dcb2b32b4654e2459e98f47d2b36d57d5deb55a47f4d0",
+            "future_source_field": "opaque",
+            "id": "source_fixture_1",
+            "passage": "The synthetic observatory used solar power in 2026.",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-14T20:00:00Z",
+            "title": "Synthetic observatory record",
+            "url": "https://evidence.example.test/observatory"
+          }
+        ],
+        "summary": "One supported finding; funding details remain unresolved.",
+        "title": "Synthetic observatory brief",
+        "unresolved_questions": [
+          "Who funded the observatory?"
+        ]
+      }
+    },
+    {
+      "additive": true,
+      "id": "additive-capabilities",
+      "schema": "Capabilities",
+      "value": {
+        "capabilities": [
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "text-standard",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "input_tokens": 8000,
+              "output_tokens": 2000
+            },
+            "mode": "text",
+            "model_id": "fixture-text",
+            "name": "Text Standard",
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 20,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-text-v1",
+            "retention_days": 30,
+            "route": "fixture-vllm",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "research-brief",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "pages": 10,
+              "searches": 12
+            },
+            "mode": "research_brief",
+            "model_id": "fixture-research",
+            "name": "Research Brief",
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 80,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-research-v1",
+            "retention_days": 30,
+            "route": "fixture-sglang",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "research-deep",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "pages": 20,
+              "searches": 60
+            },
+            "mode": "deep_research",
+            "model_id": "fixture-research",
+            "name": "Research Deep",
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 350,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-research-v1",
+            "retention_days": 30,
+            "route": "fixture-sglang",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "song-standard",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 120
+            },
+            "mode": "song",
+            "model_id": "fixture-media",
+            "name": "Song Standard",
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 50,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-media-v1",
+            "retention_days": 30,
+            "route": "native-codec-fixture",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "speech-standard",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 60
+            },
+            "mode": "speech",
+            "model_id": "fixture-media",
+            "name": "Speech Standard",
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 60,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-media-v1",
+            "retention_days": 30,
+            "route": "native-codec-fixture",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "effects-standard",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 30
+            },
+            "mode": "effects",
+            "model_id": "fixture-media",
+            "name": "Effects Standard",
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 50,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-media-v1",
+            "retention_days": 30,
+            "route": "native-codec-fixture",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "video-draft",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 5,
+              "height": 720,
+              "width": 1280
+            },
+            "mode": "video",
+            "model_id": "fixture-media",
+            "name": "Video Draft",
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 225,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-media-v1",
+            "retention_days": 30,
+            "route": "native-codec-fixture",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": false,
+            "id": "video-quality",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 6,
+              "height": 1080,
+              "width": 1920
+            },
+            "mode": "video",
+            "model_id": "fixture-media",
+            "name": "Video Quality",
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 500,
+            "provider": null,
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-media-v1",
+            "retention_days": 30,
+            "route": "native-codec-fixture",
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": true,
+            "id": "external-video",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 5
+            },
+            "mode": "video",
+            "model_id": "external-video-fixture",
+            "name": "External Video fixture",
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 124,
+            "provider": "fixture-provider",
+            "provider_details": {
+              "data_destination": "local deterministic fixture",
+              "live_enabled": false,
+              "policy_version": "fixture-consent-v1",
+              "region": "us",
+              "retention_policy": "fixture-no-external-transfer"
+            },
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-provider-v1",
+            "route": "fixture-mcp"
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "environment_profile": "cpu-dev",
+            "external": true,
+            "id": "external-audio",
+            "languages": [
+              "en"
+            ],
+            "limits": {
+              "duration_seconds": 120
+            },
+            "mode": "song",
+            "model_id": "external-audio-fixture",
+            "name": "External Audio fixture",
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 21,
+            "provider": "fixture-provider",
+            "provider_details": {
+              "data_destination": "local deterministic fixture",
+              "live_enabled": false,
+              "policy_version": "fixture-consent-v1",
+              "region": "us",
+              "retention_policy": "fixture-no-external-transfer"
+            },
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "fixture-provider-v1",
+            "route": "fixture-mcp"
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": null,
+            "checkpoint_revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "image-flux-klein",
+            "inputs": [
+              "text"
+            ],
+            "label": "FLUX.2 Klein 4B",
+            "languages": [
+              "en"
+            ],
+            "license": "Apache-2.0",
+            "limits": {
+              "dimension_multiple": 32,
+              "max_height": 1024,
+              "max_images": 1,
+              "max_input_tokens": 8000,
+              "max_output_bytes": 8388608,
+              "max_pixels": 1048576,
+              "max_steps": 4,
+              "max_width": 1024
+            },
+            "mode": "image",
+            "model_id": "black-forest-labs/FLUX.2-klein-4B",
+            "name": "FLUX.2 Klein 4B",
+            "output_mime_types": [
+              "image/png"
+            ],
+            "outputs": [
+              "image"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "height": {
+                "default": 512,
+                "maximum": 1024,
+                "minimum": 256,
+                "multipleOf": 32,
+                "title": "Height (pixels)",
+                "type": "integer"
+              },
+              "num_inference_steps": {
+                "default": 4,
+                "enum": [
+                  4
+                ],
+                "maximum": 4,
+                "minimum": 4,
+                "title": "Model inference steps",
+                "type": "integer"
+              },
+              "seed": {
+                "default": 0,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "width": {
+                "default": 512,
+                "maximum": 1024,
+                "minimum": 256,
+                "multipleOf": 32,
+                "title": "Width (pixels)",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 20,
+            "price_scope": "Provisional local/staging engineering credits; production pricing is unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "flux2-klein-e7b7dc27-d037-v1",
+            "retention_days": 30,
+            "route": "native-diffusers-image",
+            "runtime_image_digest": null,
+            "runtime_version": "diffusers==0.37.0",
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": null,
+            "checkpoint_revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "image-z-turbo",
+            "inputs": [
+              "text"
+            ],
+            "label": "Z-Image Turbo",
+            "languages": [
+              "en"
+            ],
+            "license": "Apache-2.0",
+            "limits": {
+              "dimension_multiple": 32,
+              "max_height": 1024,
+              "max_images": 1,
+              "max_input_tokens": 8000,
+              "max_output_bytes": 8388608,
+              "max_pixels": 1048576,
+              "max_steps": 9,
+              "max_width": 1024
+            },
+            "mode": "image",
+            "model_id": "Tongyi-MAI/Z-Image-Turbo",
+            "name": "Z-Image Turbo",
+            "output_mime_types": [
+              "image/png"
+            ],
+            "outputs": [
+              "image"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "height": {
+                "default": 512,
+                "maximum": 1024,
+                "minimum": 256,
+                "multipleOf": 32,
+                "title": "Height (pixels)",
+                "type": "integer"
+              },
+              "num_inference_steps": {
+                "default": 9,
+                "enum": [
+                  9
+                ],
+                "maximum": 9,
+                "minimum": 9,
+                "title": "Model inference steps",
+                "type": "integer"
+              },
+              "seed": {
+                "default": 0,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "width": {
+                "default": 512,
+                "maximum": 1024,
+                "minimum": 256,
+                "multipleOf": 32,
+                "title": "Width (pixels)",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 20,
+            "price_scope": "Provisional local/staging engineering credits; production pricing is unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "z-image-turbo-f332072a-d037-v1",
+            "retention_days": 30,
+            "route": "native-diffusers-image",
+            "runtime_image_digest": null,
+            "runtime_version": "diffusers==0.37.0",
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+            "checkpoint_revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "speech-qwen3-06b",
+            "inputs": [
+              "text"
+            ],
+            "label": "Qwen3-TTS0.6B · local stock voices",
+            "languages": [
+              "en"
+            ],
+            "license": "Apache-2.0",
+            "limitation": "English stock voices only. A maximum duration can stop generation before all text is spoken; no cloned voice, emotion instruction or Bengali quality claim.",
+            "limits": {
+              "channels": 1,
+              "max_duration_seconds": 60,
+              "max_input_characters": 1000,
+              "max_output_bytes": 2880044,
+              "sample_rate": 24000
+            },
+            "mode": "speech",
+            "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+            "name": "Qwen3-TTS0.6B · local stock voices",
+            "output_mime_types": [
+              "audio/wav"
+            ],
+            "outputs": [
+              "audio"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "duration_seconds": {
+                "default": 15,
+                "maximum": 60,
+                "minimum": 1,
+                "title": "Maximum duration (seconds)",
+                "type": "integer"
+              },
+              "language": {
+                "default": "en",
+                "enum": [
+                  "en"
+                ],
+                "title": "Language",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "voice": {
+                "default": "Ryan",
+                "enum": [
+                  "Ryan",
+                  "Aiden"
+                ],
+                "title": "Stock voice",
+                "type": "string"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 60,
+            "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "qwen3tts-06b-85e237c1-011-v1",
+            "retention_days": 30,
+            "route": "native-qwen3-tts",
+            "runtime_image_digest": null,
+            "runtime_version": "qwen-tts==0.1.1",
+            "supports_reference_audio": false,
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The pinned native stock-voice worker is not ready.",
+            "voices": [
+              "Ryan",
+              "Aiden"
+            ]
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+            "checkpoint_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "song-acestep15",
+            "inputs": [
+              "text",
+              "lyrics",
+              "style"
+            ],
+            "label": "ACE-Step1.5 Turbo · local song",
+            "languages": [
+              "en"
+            ],
+            "license": "MIT; component licenses retained in snapshot",
+            "limitation": "Blank lyrics selects instrumental; original lyrics are passed directly. English lyric-order/intelligibility and60/120second quality remain unqualified.",
+            "limits": {
+              "channels": 2,
+              "max_duration_seconds": 60,
+              "max_input_characters": 500,
+              "max_lyrics_characters": 4096,
+              "max_output_bytes": 11520044,
+              "sample_rate": 48000
+            },
+            "mode": "song",
+            "model_id": "ACE-Step/Ace-Step1.5",
+            "name": "ACE-Step1.5 Turbo · local song",
+            "output_mime_types": [
+              "audio/wav"
+            ],
+            "outputs": [
+              "audio"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "bpm": {
+                "default": 120,
+                "maximum": 300,
+                "minimum": 30,
+                "title": "Tempo (BPM)",
+                "type": "integer"
+              },
+              "duration_seconds": {
+                "default": 30,
+                "maximum": 60,
+                "minimum": 10,
+                "title": "Song duration (seconds)",
+                "type": "integer"
+              },
+              "inference_steps": {
+                "default": 8,
+                "enum": [
+                  8
+                ],
+                "maximum": 8,
+                "minimum": 8,
+                "title": "Native diffusion steps",
+                "type": "integer"
+              },
+              "language": {
+                "default": "en",
+                "enum": [
+                  "en"
+                ],
+                "title": "Lyrics language",
+                "type": "string"
+              },
+              "seed": {
+                "default": 42,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 50,
+            "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "acestep15-turbo-19671f40-native-v1",
+            "retention_days": 30,
+            "route": "native-acestep-music",
+            "runtime_image_digest": null,
+            "runtime_version": "ACE-Step1.5 native pinned source",
+            "supports_reference_audio": false,
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The exact native media worker is not ready."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+            "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "video-kandinsky6-lite",
+            "inputs": [
+              "text"
+            ],
+            "label": "Kandinsky6 Lite · local SD audio/video",
+            "languages": [
+              "en"
+            ],
+            "license": "MIT; component licenses retained in snapshot",
+            "limitation": "Fixed864×480 SD,121frames@24fps with generated audio; container up to5.1s. No720p/1080p, image/audio conditioning or lip-sync qualification.",
+            "limits": {
+              "max_duration_ms": 5100,
+              "max_duration_seconds": 5.1,
+              "max_frames": 121,
+              "max_height": 480,
+              "max_input_characters": 2000,
+              "max_output_bytes": 20971520,
+              "max_width": 864
+            },
+            "mode": "video",
+            "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+            "name": "Kandinsky6 Lite · local SD audio/video",
+            "output_mime_types": [
+              "video/mp4"
+            ],
+            "outputs": [
+              "video",
+              "audio"
+            ],
+            "paid_only": true,
+            "parameters": {
+              "duration_seconds": {
+                "default": 5,
+                "enum": [
+                  5
+                ],
+                "maximum": 5,
+                "minimum": 5,
+                "title": "Model clip length (~5s; container up to5.1s)",
+                "type": "integer"
+              },
+              "height": {
+                "default": 480,
+                "enum": [
+                  480
+                ],
+                "maximum": 480,
+                "minimum": 480,
+                "title": "Height (pixels)",
+                "type": "integer"
+              },
+              "num_inference_steps": {
+                "default": 10,
+                "enum": [
+                  10
+                ],
+                "maximum": 10,
+                "minimum": 10,
+                "title": "Native diffusion steps",
+                "type": "integer"
+              },
+              "seed": {
+                "default": 42,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "width": {
+                "default": 864,
+                "enum": [
+                  864
+                ],
+                "maximum": 864,
+                "minimum": 864,
+                "title": "Width (pixels)",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 225,
+            "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "kandinsky6-lite-distill-4c487e8b-d043-offload-v2",
+            "retention_days": 30,
+            "route": "native-kandinsky6-video",
+            "runtime_image_digest": null,
+            "runtime_version": "diffusers==0.43.0",
+            "supports_reference_audio": false,
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The exact native media worker is not ready."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": "6d861b9bf42054deb199021c1e0aa0ffd9bfc933b4547173000af4fe37d65719",
+            "checkpoint_revision": "1cc77ff2357c8aa8f95fd0c6512cf3cf65860d6e",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "effects-moss",
+            "inputs": [
+              "text"
+            ],
+            "label": "MOSS SoundEffect · local ambience/foley",
+            "languages": [
+              "en"
+            ],
+            "license": "Apache-2.0",
+            "limitation": "Text-to-effect only, maximum duration rather than exact length; semantic fidelity and30second quality/load qualification remain open.",
+            "limits": {
+              "channels": 1,
+              "max_duration_seconds": 10,
+              "max_input_characters": 500,
+              "max_output_bytes": 480044,
+              "sample_rate": 24000
+            },
+            "mode": "effects",
+            "model_id": "OpenMOSS-Team/MOSS-SoundEffect",
+            "name": "MOSS SoundEffect · local ambience/foley",
+            "output_mime_types": [
+              "audio/wav"
+            ],
+            "outputs": [
+              "audio"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "duration_seconds": {
+                "default": 4,
+                "maximum": 10,
+                "minimum": 2,
+                "title": "Maximum duration (seconds)",
+                "type": "integer"
+              },
+              "language": {
+                "default": "en",
+                "enum": [
+                  "en"
+                ],
+                "title": "Prompt language",
+                "type": "string"
+              },
+              "seed": {
+                "default": 42,
+                "maximum": 2147483647,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 50,
+            "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "moss-effects-1cc77ff2-t523-bounded-v2",
+            "retention_days": 30,
+            "route": "native-moss-effects",
+            "runtime_image_digest": null,
+            "runtime_version": "MOSS native pinned remote code; transformers==5.23.0",
+            "supports_reference_audio": false,
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The pinned native effects worker is not ready."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. Results are captured Wikipedia summaries, not full-web research or independent corroboration.",
+            "environment_profile": "live-read-only",
+            "external": false,
+            "id": "research-live-brief",
+            "inputs": [
+              "text"
+            ],
+            "label": "Wikipedia Brief · live read-only",
+            "languages": [
+              "en"
+            ],
+            "license": "Captured Wikipedia text: CC-BY-SA-4.0; Wikipedia contributors",
+            "limits": {
+              "max_output_tokens": 2500,
+              "max_pages": 10,
+              "max_searches": 12
+            },
+            "mode": "research_brief",
+            "model_id": "wikipedia-summary-extractive",
+            "name": "Wikipedia Brief · live read-only",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "max_pages": {
+                "default": 10,
+                "maximum": 10,
+                "minimum": 1,
+                "title": "Page budget",
+                "type": "integer"
+              },
+              "max_searches": {
+                "default": 12,
+                "maximum": 12,
+                "minimum": 1,
+                "title": "Search budget",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 80,
+            "price_scope": "provisional local engineering price; no paid search API",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "wikipedia-research-v1",
+            "retention_days": 30,
+            "route": "wikipedia-readonly",
+            "source_scope": "English Wikipedia summaries only",
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The explicit Wikipedia read-only profile is disabled."
+          },
+          {
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. Results are captured Wikipedia summaries, not full-web research or independent corroboration.",
+            "environment_profile": "live-read-only",
+            "external": false,
+            "id": "research-live-deep",
+            "inputs": [
+              "text"
+            ],
+            "label": "Wikipedia Deep · live read-only",
+            "languages": [
+              "en"
+            ],
+            "license": "Captured Wikipedia text: CC-BY-SA-4.0; Wikipedia contributors",
+            "limits": {
+              "max_output_tokens": 6000,
+              "max_pages": 20,
+              "max_searches": 60
+            },
+            "mode": "deep_research",
+            "model_id": "wikipedia-summary-extractive",
+            "name": "Wikipedia Deep · live read-only",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": true,
+            "parameters": {
+              "max_pages": {
+                "default": 20,
+                "maximum": 20,
+                "minimum": 1,
+                "title": "Page budget",
+                "type": "integer"
+              },
+              "max_searches": {
+                "default": 60,
+                "maximum": 60,
+                "minimum": 1,
+                "title": "Search budget",
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 350,
+            "price_scope": "provisional local engineering price; no paid search API",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "wikipedia-research-v1",
+            "retention_days": 30,
+            "route": "wikipedia-readonly",
+            "source_scope": "English Wikipedia summaries only",
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The explicit Wikipedia read-only profile is disabled."
+          }
+        ],
+        "catalog_version": "catalog_2026_11_v1",
+        "future_server_field": {
+          "value": [
+            "বাংলা",
+            null,
+            false,
+            9007199254740991
+          ],
+          "version": 2
+        },
+        "price_version": "price_2026_11_v2",
+        "routing": {
+          "auto_routes": [
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "simple",
+              "limitation": null,
+              "mode_group": "image",
+              "reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "standard",
+              "limitation": null,
+              "mode_group": "image",
+              "reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "advanced",
+              "limitation": null,
+              "mode_group": "image",
+              "reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+              "task_type": "image"
+            },
+            {
+              "available": true,
+              "capability_id": "text-standard",
+              "difficulty": "simple",
+              "limitation": "This is a deterministic local fixture; difficulty does not change its model.",
+              "mode_group": "text",
+              "reason": "The local model is unavailable; using the disclosed CPU text fixture.",
+              "task_type": "text"
+            },
+            {
+              "available": true,
+              "capability_id": "text-standard",
+              "difficulty": "standard",
+              "limitation": "This is a deterministic local fixture; difficulty does not change its model.",
+              "mode_group": "text",
+              "reason": "The local model is unavailable; using the disclosed CPU text fixture.",
+              "task_type": "text"
+            },
+            {
+              "available": true,
+              "capability_id": "text-standard",
+              "difficulty": "advanced",
+              "limitation": "This is a deterministic local fixture; difficulty does not change its model.",
+              "mode_group": "text",
+              "reason": "The local model is unavailable; using the disclosed CPU text fixture.",
+              "task_type": "text"
+            },
+            {
+              "available": true,
+              "capability_id": "song-standard",
+              "difficulty": "simple",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "song"
+            },
+            {
+              "available": true,
+              "capability_id": "song-standard",
+              "difficulty": "standard",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "song"
+            },
+            {
+              "available": true,
+              "capability_id": "song-standard",
+              "difficulty": "advanced",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "song"
+            },
+            {
+              "available": true,
+              "capability_id": "speech-standard",
+              "difficulty": "simple",
+              "limitation": "This synthetic audio fixture does not speak the requested text; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native speech model is unavailable; using the disclosed CPU codec fixture.",
+              "task_type": "speech"
+            },
+            {
+              "available": true,
+              "capability_id": "speech-standard",
+              "difficulty": "standard",
+              "limitation": "This synthetic audio fixture does not speak the requested text; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native speech model is unavailable; using the disclosed CPU codec fixture.",
+              "task_type": "speech"
+            },
+            {
+              "available": true,
+              "capability_id": "speech-standard",
+              "difficulty": "advanced",
+              "limitation": "This synthetic audio fixture does not speak the requested text; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native speech model is unavailable; using the disclosed CPU codec fixture.",
+              "task_type": "speech"
+            },
+            {
+              "available": true,
+              "capability_id": "effects-standard",
+              "difficulty": "simple",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "effects"
+            },
+            {
+              "available": true,
+              "capability_id": "effects-standard",
+              "difficulty": "standard",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "effects"
+            },
+            {
+              "available": true,
+              "capability_id": "effects-standard",
+              "difficulty": "advanced",
+              "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
+              "mode_group": "music",
+              "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
+              "task_type": "effects"
+            },
+            {
+              "available": true,
+              "capability_id": "video-draft",
+              "difficulty": "simple",
+              "limitation": "This difficulty uses a lower route because of current plan or availability limits. Video output is a synthetic codec test; real video generation remains unqualified.",
+              "mode_group": "video",
+              "reason": "The preferred advanced route is unavailable; using the eligible standard route.",
+              "task_type": "video"
+            },
+            {
+              "available": true,
+              "capability_id": "video-draft",
+              "difficulty": "standard",
+              "limitation": "This difficulty uses a lower route because of current plan or availability limits. Video output is a synthetic codec test; real video generation remains unqualified.",
+              "mode_group": "video",
+              "reason": "The preferred advanced route is unavailable; using the eligible standard route.",
+              "task_type": "video"
+            },
+            {
+              "available": true,
+              "capability_id": "video-quality",
+              "difficulty": "advanced",
+              "limitation": "This difficulty uses a lower route because of current plan or availability limits. Video output is a synthetic codec test; real video generation remains unqualified.",
+              "mode_group": "video",
+              "reason": "The preferred advanced route is unavailable; using the eligible standard route.",
+              "task_type": "video"
+            },
+            {
+              "available": true,
+              "capability_id": "research-brief",
+              "difficulty": "simple",
+              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "mode_group": "research",
+              "reason": "Using the disclosed frozen-corpus research fixture.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-brief",
+              "difficulty": "standard",
+              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "mode_group": "research",
+              "reason": "Using the disclosed frozen-corpus research fixture.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-deep",
+              "difficulty": "advanced",
+              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "mode_group": "research",
+              "reason": "Using the disclosed frozen-corpus research fixture.",
+              "task_type": "research"
+            }
+          ],
+          "difficulty_levels": [
+            {
+              "description": "Use the bounded entry route available for this task.",
+              "id": "simple",
+              "label": "Simple"
+            },
+            {
+              "description": "Use the standard route available for this task.",
+              "id": "standard",
+              "label": "Standard"
+            },
+            {
+              "description": "Use the broader research or quality video preset when eligible; other tasks may share one model.",
+              "id": "advanced",
+              "label": "Advanced"
+            }
+          ],
+          "version": "routing_2026_11_v2"
+        },
+        "schema_version": "1.0.0",
+        "uploads": {
+          "allowed_mime_types": [
+            "audio/mpeg",
+            "audio/wav",
+            "image/jpeg",
+            "image/png",
+            "text/plain",
+            "video/mp4"
+          ],
+          "max_size_bytes": 20971520,
+          "multipart_part_size_bytes": 5242880,
+          "part_size_bytes": 5242880
+        }
+      }
+    },
+    {
+      "additive": true,
+      "id": "additive-session",
+      "schema": "Session",
+      "value": {
+        "csrf_token": "fixture-csrf-not-a-real-credential",
+        "future_server_field": {
+          "value": [
+            "বাংলা",
+            null,
+            false,
+            9007199254740991
+          ],
+          "version": 2
+        },
+        "token": "fixture-token-not-a-real-credential",
+        "user": {
+          "email": "alice@example.test",
+          "id": "user_alice",
+          "name": "Alice"
+        },
+        "workspaces": [
+          {
+            "id": "workspace_alpha",
+            "name": "Alpha Studio",
+            "plan": "creator",
+            "role": "owner"
+          }
+        ]
+      }
+    },
+    {
+      "additive": true,
+      "id": "additive-asset",
+      "schema": "Asset",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-12-14T20:00:00Z",
+        "filename": "evidence.txt",
+        "future_server_field": {
+          "value": [
+            "বাংলা",
+            null,
+            false,
+            9007199254740991
+          ],
+          "version": 2
+        },
+        "id": "asset_fixture",
+        "mime_type": "text/plain",
+        "project_id": "project_fixture",
+        "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+        "size_bytes": 18,
+        "state": "uploading",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "additive": true,
+      "id": "additive-upload",
+      "schema": "UploadReservation",
+      "value": {
+        "asset": {
+          "created_at": "2026-11-14T20:00:00Z",
+          "expires_at": "2026-12-14T20:00:00Z",
+          "filename": "evidence.txt",
+          "id": "asset_fixture",
+          "mime_type": "text/plain",
+          "project_id": "project_fixture",
+          "sha256": "baf335d585ad899d1b38a8fd6a6cedc275993d46e3eae822a67e2f7fa745c992",
+          "size_bytes": 18,
+          "state": "uploading",
+          "workspace_id": "workspace_alpha"
+        },
+        "expires_at": "2026-11-14T20:15:00Z",
+        "future_server_field": {
+          "value": [
+            "বাংলা",
+            null,
+            false,
+            9007199254740991
+          ],
+          "version": 2
+        },
+        "headers": {
+          "Content-Type": "text/plain"
+        },
+        "method": "PUT",
+        "upload_url": "http://localhost:8000/v1/assets/asset_fixture/content?token=fixture"
+      }
+    },
+    {
+      "additive": true,
+      "id": "additive-report-evidence-relations",
+      "schema": "ResearchReport",
+      "value": {
+        "budget": {
+          "pages_limit": 10,
+          "pages_used": 1,
+          "searches_limit": 12,
+          "searches_used": 1
+        },
+        "claims": [
+          {
+            "conflict": true,
+            "id": "claim_relation",
+            "source_ids": [
+              "source_relation_1"
+            ],
+            "supported": true,
+            "text": "Synthetic Observatory was opened in 2020."
+          }
+        ],
+        "completion_reason": "source_budget_exhausted",
+        "coverage": "partial",
+        "evidence_relations": [
+          {
+            "as_of": null,
+            "attribute": "opened",
+            "entity": "synthetic observatory",
+            "evidence": [
+              {
+                "as_of": null,
+                "attribute": "opened",
+                "entity": "synthetic observatory",
+                "quote": "Synthetic Observatory was opened in 2020.",
+                "source_digest": "874373861d5f7c73d7c06e3285e219b770c1cb4ec38251c72314531e7cb8d152",
+                "source_id": "source_relation_1",
+                "unit": "year",
+                "value": "2020"
+              },
+              {
+                "as_of": null,
+                "attribute": "opened",
+                "entity": "synthetic observatory",
+                "quote": "Synthetic Observatory was opened in 2021.",
+                "source_digest": "5dfc7c36372ec32c953a112d4c606b25d6c0feb1b8e336a9a4cabaaa48867b3b",
+                "source_id": "source_relation_2",
+                "unit": "year",
+                "value": "2021"
+              }
+            ],
+            "id": "relation_fixture",
+            "independent": false,
+            "kind": "possible_conflict",
+            "method": "explicit-source-facts-v1",
+            "status": "unresolved",
+            "unit": "year"
+          }
+        ],
+        "sources": [
+          {
+            "canonical_url": "https://evidence.example.test/observatory",
+            "conflict": true,
+            "digest": "874373861d5f7c73d7c06e3285e219b770c1cb4ec38251c72314531e7cb8d152",
+            "id": "source_relation_1",
+            "passage": "Synthetic Observatory was opened in 2020.",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-14T20:00:00Z",
+            "title": "Synthetic observatory record",
+            "url": "https://evidence.example.test/observatory"
+          },
+          {
+            "canonical_url": "https://evidence.example.test/observatory",
+            "conflict": true,
+            "digest": "5dfc7c36372ec32c953a112d4c606b25d6c0feb1b8e336a9a4cabaaa48867b3b",
+            "id": "source_relation_2",
+            "passage": "Synthetic Observatory was opened in 2021.",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-14T20:00:00Z",
+            "title": "Synthetic observatory record",
+            "url": "https://evidence.example.test/observatory"
+          }
+        ],
+        "summary": "One supported finding; funding details remain unresolved.",
+        "title": "Synthetic observatory brief",
+        "unresolved_questions": [
+          "Who funded the observatory?"
+        ]
+      }
+    }
+  ],
+  "version": "contract-vectors-v1"
+}

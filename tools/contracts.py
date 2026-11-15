@@ -62,7 +62,7 @@ schemas = {
  "JobCreate": obj({"quote_id": S}, ["quote_id"]),
  "Source": obj({"id": S, "title": S, "url": S, "published_at": nullable(DT), "retrieved_at": DT, "passage": S, "digest": S, "canonical_url": S, "conflict": B, "modified_at": nullable(DT), "revision": S, "version_url": S, "license": S, "attribution": S}, ["id", "title", "url", "retrieved_at", "passage", "digest"]),
  "Claim": obj({"id": S, "text": S, "source_ids": arr(S), "supported": B, "conflict": B}, ["id", "text", "source_ids", "supported"]),
- "ResearchReport": obj({"title": S, "summary": S, "claims": arr(ref("Claim")), "sources": arr(ref("Source")), "coverage": enum(["complete", "partial", "none"]), "completion_reason": S, "unresolved_questions": arr(S), "budget": ANY, "plan": ANY, "qualification": ANY, "component_pins": ANY, "model_stages": arr(ANY), "retrieval_usage": arr(ANY), "audit": ANY}, ["title", "summary", "claims", "sources", "coverage", "completion_reason", "unresolved_questions"]),
+ "ResearchReport": obj({"evidence_relations": arr(ANY), "title": S, "summary": S, "claims": arr(ref("Claim")), "sources": arr(ref("Source")), "coverage": enum(["complete", "partial", "none"]), "completion_reason": S, "unresolved_questions": arr(S), "budget": ANY, "plan": ANY, "qualification": ANY, "component_pins": ANY, "model_stages": arr(ANY), "retrieval_usage": arr(ANY), "audit": ANY}, ["title", "summary", "claims", "sources", "coverage", "completion_reason", "unresolved_questions"]),
  "ArtifactManifest": obj({"schema_version": S, "asset_id": S, "workspace_id": S, "project_id": S, "job_id": S, "mime_type": S, "sha256": S, "size_bytes": I, "color_mode": enum(["RGB", "RGBA", "L"]), "image_format": enum(["PNG", "JPEG"]), "num_inference_steps": I, "seed": I, "upstream_revision": S, "checkpoint_digest": S, "runtime_image_digest": S, "runtime_versions": ANY, "voice": S, "language": S, "instrumental": B, "lm_enabled": B, "source_revision": S, "codec_model_id": S, "codec_revision": S, "codec_digest": S, "frame_count": I, "av_drift_ms": I, "duration_limit_seconds": I, "duration_ms": I, "width": I, "height": I, "sample_rate": I, "channels": I, "frame_rate": {"type": "number"}, "audio_present": B, "codec": S, "model_id": S, "release_id": S, "engine": S, "environment_profile": S, "synthetic": B, "master_asset_id": nullable(S), "master_offset_ms": nullable(I), "master_source_sha256": nullable(S), "master_source_unchanged": B, "master_audio_preserved": B, "audio_preservation_policy": nullable(S), "reference_asset_id": nullable(S), "conditioning_target": S, "license": S, "created_at": DT, "expires_at": DT, "lineage": arr(S), "captions": arr(ANY)}, ["schema_version", "asset_id", "workspace_id", "project_id", "job_id", "mime_type", "sha256", "size_bytes", "release_id", "environment_profile", "synthetic"]),
  "JobResult": obj({"text": S, "assets": arr(ref("ArtifactManifest")), "report": ref("ResearchReport"), "provenance": ANY}),
  "Job": obj({"id": S, "workspace_id": S, "project_id": S, "quote_id": S, "capability_id": S, "mode": enum(JOB_MODES), "model_id": S, "route": S, "release_id": S, "state": enum(STATES), "charge_state": enum(["reserved", "settled", "released"]), "reconciling": B, "cancel_requested": B, "max_credits": I, "charged_credits": I, "released_credits": I, "output_text": S, "result": nullable(ref("JobResult")), "created_at": DT, "updated_at": DT, "event_cursor": S, "error": nullable(ref("ErrorDetail")), "routing": ref("RoutingResolution")}, ["id", "workspace_id", "project_id", "quote_id", "capability_id", "mode", "model_id", "route", "release_id", "state", "charge_state", "reconciling", "cancel_requested", "max_credits", "charged_credits", "released_credits", "output_text", "created_at", "updated_at", "event_cursor"]),
@@ -242,10 +242,29 @@ def generated_swift():
             if field not in schema["required"] and not ty.endswith("?"): ty += "?"
             out.append(f"    public let `{field}`: {ty}")
         out.append("}")
+        # Keep these initializers in an extension so the existing memberwise
+        # initializer remains available to clients compiled in the same module.
+        # Synthesized Codable uses decode/encodeIfPresent for every Optional,
+        # losing the distinction between required-nullable and absent fields.
+        out.extend([f"extension {name} {{", "    private enum CodingKeys: String, CodingKey {"])
+        for field in schema["properties"]:
+            out.append(f"        case `{field}`")
+        out.extend(["    }", "    public init(from decoder: Decoder) throws {", "        let c = try decoder.container(keyedBy: CodingKeys.self)"])
+        for field, spec in schema["properties"].items():
+            ty = language_type(spec, "swift")
+            required = field in schema["required"]
+            method = "decode" if required else "decodeIfPresent"
+            if not required: ty = ty.removesuffix("?")
+            out.append(f"        self.`{field}` = try c.{method}({ty}.self, forKey: .`{field}`)")
+        out.extend(["    }", "    public func encode(to encoder: Encoder) throws {", "        var c = encoder.container(keyedBy: CodingKeys.self)"])
+        for field in schema["properties"]:
+            method = "encode" if field in schema["required"] else "encodeIfPresent"
+            out.append(f"        try c.{method}(self.`{field}`, forKey: .`{field}`)")
+        out.extend(["    }", "}"])
     return "\n".join(out) + "\n"
 
 def generated_kotlin():
-    out = ["// Generated by tools/contracts.py; do not edit.", "package com.tulshe.sdk", "", "import kotlinx.serialization.Serializable", "import kotlinx.serialization.json.JsonElement", ""]
+    out = ["// Generated by tools/contracts.py; do not edit.", "@file:kotlinx.serialization.UseSerializers(StrictLongSerializer::class)", "package com.tulshe.sdk", "", "import kotlinx.serialization.Serializable", "import kotlinx.serialization.json.JsonElement", KOTLIN_LONG]
     for name, schema in schemas.items():
         out.extend(["@Serializable", f"data class {name}("])
         for field, spec in schema["properties"].items():
@@ -255,6 +274,23 @@ def generated_kotlin():
             out.append(f"    val `{field}`: {ty}{' = null' if optional else ''},")
         out.append(")")
     return "\n".join(out) + "\n"
+
+KOTLIN_LONG = '''
+// The default JSON Long codec also accepts quoted decimal strings. Public
+// credits, minor money and measured units must remain JSON integer values.
+object StrictLongSerializer : kotlinx.serialization.KSerializer<Long> {
+    override val descriptor = kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("TulsheInteger", kotlinx.serialization.descriptors.PrimitiveKind.LONG)
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: Long) = encoder.encodeLong(value)
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Long {
+        if (decoder !is kotlinx.serialization.json.JsonDecoder) return decoder.decodeLong()
+        val value = decoder.decodeJsonElement() as? kotlinx.serialization.json.JsonPrimitive
+            ?: throw kotlinx.serialization.SerializationException("Expected a JSON integer")
+        if (value.isString) throw kotlinx.serialization.SerializationException("Quoted integers are not permitted")
+        return value.content.toLongOrNull()
+            ?: throw kotlinx.serialization.SerializationException("Expected an exact signed 64-bit integer")
+    }
+}
+'''
 
 def fixtures():
     ws = {"id": "workspace_alpha", "name": "Alpha Studio", "role": "owner", "plan": "creator"}
@@ -299,6 +335,8 @@ def internal(schema):
 def outputs():
     out = {"contracts/openapi.json":jsontext(openapi),"sdk/typescript/index.ts":generated_ts(),"sdk/swift/TulsheModels.swift":generated_swift(),"sdk/kotlin/TulsheModels.kt":generated_kotlin(),"contracts/internal/worker-envelope.schema.json":jsontext(internal(WORKER)),"contracts/internal/provider-envelope.schema.json":jsontext(internal(PROVIDER)),"contracts/internal/model-release.schema.json":jsontext(internal(MANIFEST))}
     for name, (_,value) in fixtures().items(): out[f"contracts/fixtures/{name}.json"] = jsontext(value)
+    from contracts.checks.vectors import build_vectors
+    out["contracts/fixtures/contract-vectors.json"] = jsontext(build_vectors(fixtures()))
     return out
 
 def validate():
@@ -312,6 +350,19 @@ def validate():
             for event in value: validator(ref("JobEvent"),resolver=resolver).validate(event)
     for schema in schemas.values(): validator.check_schema(schema)
     for schema in [WORKER,PROVIDER,MANIFEST]: validator.check_schema(internal(schema))
+    from contracts.checks.vectors import build_vectors
+    corpus = build_vectors(fixtures())
+    assert len({row["id"] for row in corpus["snapshots"]}) == len(corpus["snapshots"])
+    for row in corpus["snapshots"]:
+        schema = ref(row["schema"])
+        if row.get("future_enum"):
+            # This fixture tests a future consumer input, not permission for
+            # today's producer to emit an undocumented enum value.
+            assert not validator(schema,resolver=resolver).is_valid(row["value"])
+            schema = {**schemas[row["schema"]], "properties": {**schemas[row["schema"]]["properties"], "type": S}}
+        validator(schema,resolver=resolver).validate(row["value"])
+    for row in corpus["invalid"]:
+        assert not validator(ref(row["schema"]),resolver=resolver).is_valid(row["value"]), row["id"]
     # Exact rational arithmetic is deliberate: no binary float economics.
     from fractions import Fraction
     for row in fixtures()["price-book"][1]["premium_floor_vectors"]:
@@ -321,7 +372,7 @@ def validate():
     events=fixtures()["events"][1]
     assert [e["sequence"] for e in events]==list(range(1,len(events)+1))
     assert all(e["id"]==f"{e['job_id']}:{e['sequence']}" for e in events)
-    print(f"PASS: {len(schemas)} schemas, {len(fixtures())} canonical fixtures, 4 exact price vectors, monotonic SSE")
+    print(f"PASS: {len(schemas)} schemas, {len(fixtures())} canonical fixtures, {len(corpus['snapshots'])} shared snapshots, 4 exact price vectors, monotonic SSE")
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--check",action="store_true");parser.add_argument("--validate",action="store_true");args=parser.parse_args()

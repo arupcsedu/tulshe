@@ -32,13 +32,67 @@ public struct ErrorDetail: Codable, Sendable {
     public let `details`: [String: JSONValue]?
     public let `retry_after`: Int64?
 }
+extension ErrorDetail {
+    private enum CodingKeys: String, CodingKey {
+        case `code`
+        case `message`
+        case `details`
+        case `retry_after`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`code` = try c.decode(String.self, forKey: .`code`)
+        self.`message` = try c.decode(String.self, forKey: .`message`)
+        self.`details` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`details`)
+        self.`retry_after` = try c.decodeIfPresent(Int64.self, forKey: .`retry_after`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`code`, forKey: .`code`)
+        try c.encode(self.`message`, forKey: .`message`)
+        try c.encodeIfPresent(self.`details`, forKey: .`details`)
+        try c.encodeIfPresent(self.`retry_after`, forKey: .`retry_after`)
+    }
+}
 public struct ErrorResponse: Codable, Sendable {
     public let `error`: ErrorDetail
+}
+extension ErrorResponse {
+    private enum CodingKeys: String, CodingKey {
+        case `error`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`error` = try c.decode(ErrorDetail.self, forKey: .`error`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`error`, forKey: .`error`)
+    }
 }
 public struct User: Codable, Sendable {
     public let `id`: String
     public let `email`: String
     public let `name`: String
+}
+extension User {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `email`
+        case `name`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`email` = try c.decode(String.self, forKey: .`email`)
+        self.`name` = try c.decode(String.self, forKey: .`name`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`email`, forKey: .`email`)
+        try c.encode(self.`name`, forKey: .`name`)
+    }
 }
 public struct Workspace: Codable, Sendable {
     public let `id`: String
@@ -46,8 +100,43 @@ public struct Workspace: Codable, Sendable {
     public let `role`: String
     public let `plan`: String
 }
+extension Workspace {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `name`
+        case `role`
+        case `plan`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`name` = try c.decode(String.self, forKey: .`name`)
+        self.`role` = try c.decode(String.self, forKey: .`role`)
+        self.`plan` = try c.decode(String.self, forKey: .`plan`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`name`, forKey: .`name`)
+        try c.encode(self.`role`, forKey: .`role`)
+        try c.encode(self.`plan`, forKey: .`plan`)
+    }
+}
 public struct DevSessionRequest: Codable, Sendable {
     public let `user_id`: String
+}
+extension DevSessionRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `user_id`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`user_id` = try c.decode(String.self, forKey: .`user_id`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`user_id`, forKey: .`user_id`)
+    }
 }
 public struct Session: Codable, Sendable {
     public let `user`: User
@@ -55,13 +144,67 @@ public struct Session: Codable, Sendable {
     public let `csrf_token`: String
     public let `workspaces`: [Workspace]
 }
+extension Session {
+    private enum CodingKeys: String, CodingKey {
+        case `user`
+        case `token`
+        case `csrf_token`
+        case `workspaces`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`user` = try c.decode(User.self, forKey: .`user`)
+        self.`token` = try c.decode(String.self, forKey: .`token`)
+        self.`csrf_token` = try c.decode(String.self, forKey: .`csrf_token`)
+        self.`workspaces` = try c.decode([Workspace].self, forKey: .`workspaces`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`user`, forKey: .`user`)
+        try c.encode(self.`token`, forKey: .`token`)
+        try c.encode(self.`csrf_token`, forKey: .`csrf_token`)
+        try c.encode(self.`workspaces`, forKey: .`workspaces`)
+    }
+}
 public struct SessionSnapshot: Codable, Sendable {
     public let `user`: User
     public let `csrf_token`: String?
     public let `workspaces`: [Workspace]
 }
+extension SessionSnapshot {
+    private enum CodingKeys: String, CodingKey {
+        case `user`
+        case `csrf_token`
+        case `workspaces`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`user` = try c.decode(User.self, forKey: .`user`)
+        self.`csrf_token` = try c.decodeIfPresent(String.self, forKey: .`csrf_token`)
+        self.`workspaces` = try c.decode([Workspace].self, forKey: .`workspaces`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`user`, forKey: .`user`)
+        try c.encodeIfPresent(self.`csrf_token`, forKey: .`csrf_token`)
+        try c.encode(self.`workspaces`, forKey: .`workspaces`)
+    }
+}
 public struct ProjectCreate: Codable, Sendable {
     public let `name`: String
+}
+extension ProjectCreate {
+    private enum CodingKeys: String, CodingKey {
+        case `name`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`name` = try c.decode(String.self, forKey: .`name`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`name`, forKey: .`name`)
+    }
 }
 public struct Project: Codable, Sendable {
     public let `id`: String
@@ -74,6 +217,46 @@ public struct Project: Codable, Sendable {
     public let `is_archived`: Bool?
     public let `parent_project_id`: String?
     public let `parent_revision`: Int64?
+}
+extension Project {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `workspace_id`
+        case `name`
+        case `revision`
+        case `created_at`
+        case `updated_at`
+        case `archived`
+        case `is_archived`
+        case `parent_project_id`
+        case `parent_revision`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`name` = try c.decode(String.self, forKey: .`name`)
+        self.`revision` = try c.decode(Int64.self, forKey: .`revision`)
+        self.`created_at` = try c.decode(String.self, forKey: .`created_at`)
+        self.`updated_at` = try c.decode(String.self, forKey: .`updated_at`)
+        self.`archived` = try c.decode(Bool.self, forKey: .`archived`)
+        self.`is_archived` = try c.decodeIfPresent(Bool.self, forKey: .`is_archived`)
+        self.`parent_project_id` = try c.decodeIfPresent(String.self, forKey: .`parent_project_id`)
+        self.`parent_revision` = try c.decodeIfPresent(Int64.self, forKey: .`parent_revision`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`name`, forKey: .`name`)
+        try c.encode(self.`revision`, forKey: .`revision`)
+        try c.encode(self.`created_at`, forKey: .`created_at`)
+        try c.encode(self.`updated_at`, forKey: .`updated_at`)
+        try c.encode(self.`archived`, forKey: .`archived`)
+        try c.encodeIfPresent(self.`is_archived`, forKey: .`is_archived`)
+        try c.encodeIfPresent(self.`parent_project_id`, forKey: .`parent_project_id`)
+        try c.encodeIfPresent(self.`parent_revision`, forKey: .`parent_revision`)
+    }
 }
 public struct Capability: Codable, Sendable {
     public let `id`: String
@@ -118,10 +301,162 @@ public struct Capability: Codable, Sendable {
     public let `template_digest`: String?
     public let `upstream_revision`: String?
 }
+extension Capability {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `model_id`
+        case `name`
+        case `mode`
+        case `route`
+        case `release_id`
+        case `readiness`
+        case `qualified`
+        case `environment_profile`
+        case `available`
+        case `unavailable_reason`
+        case `price_credits`
+        case `parameters`
+        case `limits`
+        case `languages`
+        case `external`
+        case `provider`
+        case `retention_days`
+        case `paid_only`
+        case `provider_details`
+        case `cancel_terms`
+        case `partial_terms`
+        case `inputs`
+        case `outputs`
+        case `output_mime_types`
+        case `supports_reference_images`
+        case `supports_reference_audio`
+        case `voices`
+        case `checkpoint_revision`
+        case `checkpoint_digest`
+        case `runtime_image_digest`
+        case `runtime_version`
+        case `license`
+        case `price_scope`
+        case `source_scope`
+        case `data_handling_terms`
+        case `limitation`
+        case `research_model_pins`
+        case `tokenizer_digest`
+        case `template_digest`
+        case `upstream_revision`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`model_id` = try c.decode(String.self, forKey: .`model_id`)
+        self.`name` = try c.decode(String.self, forKey: .`name`)
+        self.`mode` = try c.decode(String.self, forKey: .`mode`)
+        self.`route` = try c.decode(String.self, forKey: .`route`)
+        self.`release_id` = try c.decode(String.self, forKey: .`release_id`)
+        self.`readiness` = try c.decode(String.self, forKey: .`readiness`)
+        self.`qualified` = try c.decode(Bool.self, forKey: .`qualified`)
+        self.`environment_profile` = try c.decode(String.self, forKey: .`environment_profile`)
+        self.`available` = try c.decodeIfPresent(Bool.self, forKey: .`available`)
+        self.`unavailable_reason` = try c.decodeIfPresent(String.self, forKey: .`unavailable_reason`)
+        self.`price_credits` = try c.decode(Int64.self, forKey: .`price_credits`)
+        self.`parameters` = try c.decode([String: JSONValue].self, forKey: .`parameters`)
+        self.`limits` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`limits`)
+        self.`languages` = try c.decodeIfPresent([String].self, forKey: .`languages`)
+        self.`external` = try c.decodeIfPresent(Bool.self, forKey: .`external`)
+        self.`provider` = try c.decodeIfPresent(String.self, forKey: .`provider`)
+        self.`retention_days` = try c.decodeIfPresent(Int64.self, forKey: .`retention_days`)
+        self.`paid_only` = try c.decodeIfPresent(Bool.self, forKey: .`paid_only`)
+        self.`provider_details` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`provider_details`)
+        self.`cancel_terms` = try c.decodeIfPresent(String.self, forKey: .`cancel_terms`)
+        self.`partial_terms` = try c.decodeIfPresent(String.self, forKey: .`partial_terms`)
+        self.`inputs` = try c.decodeIfPresent([String].self, forKey: .`inputs`)
+        self.`outputs` = try c.decodeIfPresent([String].self, forKey: .`outputs`)
+        self.`output_mime_types` = try c.decodeIfPresent([String].self, forKey: .`output_mime_types`)
+        self.`supports_reference_images` = try c.decodeIfPresent(Bool.self, forKey: .`supports_reference_images`)
+        self.`supports_reference_audio` = try c.decodeIfPresent(Bool.self, forKey: .`supports_reference_audio`)
+        self.`voices` = try c.decodeIfPresent([String].self, forKey: .`voices`)
+        self.`checkpoint_revision` = try c.decodeIfPresent(String.self, forKey: .`checkpoint_revision`)
+        self.`checkpoint_digest` = try c.decodeIfPresent(String.self, forKey: .`checkpoint_digest`)
+        self.`runtime_image_digest` = try c.decodeIfPresent(String.self, forKey: .`runtime_image_digest`)
+        self.`runtime_version` = try c.decodeIfPresent(String.self, forKey: .`runtime_version`)
+        self.`license` = try c.decodeIfPresent(String.self, forKey: .`license`)
+        self.`price_scope` = try c.decodeIfPresent(String.self, forKey: .`price_scope`)
+        self.`source_scope` = try c.decodeIfPresent(String.self, forKey: .`source_scope`)
+        self.`data_handling_terms` = try c.decodeIfPresent(String.self, forKey: .`data_handling_terms`)
+        self.`limitation` = try c.decodeIfPresent(String.self, forKey: .`limitation`)
+        self.`research_model_pins` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`research_model_pins`)
+        self.`tokenizer_digest` = try c.decodeIfPresent(String.self, forKey: .`tokenizer_digest`)
+        self.`template_digest` = try c.decodeIfPresent(String.self, forKey: .`template_digest`)
+        self.`upstream_revision` = try c.decodeIfPresent(String.self, forKey: .`upstream_revision`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`model_id`, forKey: .`model_id`)
+        try c.encode(self.`name`, forKey: .`name`)
+        try c.encode(self.`mode`, forKey: .`mode`)
+        try c.encode(self.`route`, forKey: .`route`)
+        try c.encode(self.`release_id`, forKey: .`release_id`)
+        try c.encode(self.`readiness`, forKey: .`readiness`)
+        try c.encode(self.`qualified`, forKey: .`qualified`)
+        try c.encode(self.`environment_profile`, forKey: .`environment_profile`)
+        try c.encodeIfPresent(self.`available`, forKey: .`available`)
+        try c.encodeIfPresent(self.`unavailable_reason`, forKey: .`unavailable_reason`)
+        try c.encode(self.`price_credits`, forKey: .`price_credits`)
+        try c.encode(self.`parameters`, forKey: .`parameters`)
+        try c.encodeIfPresent(self.`limits`, forKey: .`limits`)
+        try c.encodeIfPresent(self.`languages`, forKey: .`languages`)
+        try c.encodeIfPresent(self.`external`, forKey: .`external`)
+        try c.encodeIfPresent(self.`provider`, forKey: .`provider`)
+        try c.encodeIfPresent(self.`retention_days`, forKey: .`retention_days`)
+        try c.encodeIfPresent(self.`paid_only`, forKey: .`paid_only`)
+        try c.encodeIfPresent(self.`provider_details`, forKey: .`provider_details`)
+        try c.encodeIfPresent(self.`cancel_terms`, forKey: .`cancel_terms`)
+        try c.encodeIfPresent(self.`partial_terms`, forKey: .`partial_terms`)
+        try c.encodeIfPresent(self.`inputs`, forKey: .`inputs`)
+        try c.encodeIfPresent(self.`outputs`, forKey: .`outputs`)
+        try c.encodeIfPresent(self.`output_mime_types`, forKey: .`output_mime_types`)
+        try c.encodeIfPresent(self.`supports_reference_images`, forKey: .`supports_reference_images`)
+        try c.encodeIfPresent(self.`supports_reference_audio`, forKey: .`supports_reference_audio`)
+        try c.encodeIfPresent(self.`voices`, forKey: .`voices`)
+        try c.encodeIfPresent(self.`checkpoint_revision`, forKey: .`checkpoint_revision`)
+        try c.encodeIfPresent(self.`checkpoint_digest`, forKey: .`checkpoint_digest`)
+        try c.encodeIfPresent(self.`runtime_image_digest`, forKey: .`runtime_image_digest`)
+        try c.encodeIfPresent(self.`runtime_version`, forKey: .`runtime_version`)
+        try c.encodeIfPresent(self.`license`, forKey: .`license`)
+        try c.encodeIfPresent(self.`price_scope`, forKey: .`price_scope`)
+        try c.encodeIfPresent(self.`source_scope`, forKey: .`source_scope`)
+        try c.encodeIfPresent(self.`data_handling_terms`, forKey: .`data_handling_terms`)
+        try c.encodeIfPresent(self.`limitation`, forKey: .`limitation`)
+        try c.encodeIfPresent(self.`research_model_pins`, forKey: .`research_model_pins`)
+        try c.encodeIfPresent(self.`tokenizer_digest`, forKey: .`tokenizer_digest`)
+        try c.encodeIfPresent(self.`template_digest`, forKey: .`template_digest`)
+        try c.encodeIfPresent(self.`upstream_revision`, forKey: .`upstream_revision`)
+    }
+}
 public struct DifficultyLevel: Codable, Sendable {
     public let `id`: String
     public let `label`: String
     public let `description`: String
+}
+extension DifficultyLevel {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `label`
+        case `description`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`label` = try c.decode(String.self, forKey: .`label`)
+        self.`description` = try c.decode(String.self, forKey: .`description`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`label`, forKey: .`label`)
+        try c.encode(self.`description`, forKey: .`description`)
+    }
 }
 public struct AutoRoute: Codable, Sendable {
     public let `mode_group`: String
@@ -132,10 +467,60 @@ public struct AutoRoute: Codable, Sendable {
     public let `reason`: String
     public let `limitation`: String?
 }
+extension AutoRoute {
+    private enum CodingKeys: String, CodingKey {
+        case `mode_group`
+        case `task_type`
+        case `difficulty`
+        case `capability_id`
+        case `available`
+        case `reason`
+        case `limitation`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`mode_group` = try c.decode(String.self, forKey: .`mode_group`)
+        self.`task_type` = try c.decode(String.self, forKey: .`task_type`)
+        self.`difficulty` = try c.decode(String.self, forKey: .`difficulty`)
+        self.`capability_id` = try c.decode(String?.self, forKey: .`capability_id`)
+        self.`available` = try c.decode(Bool.self, forKey: .`available`)
+        self.`reason` = try c.decode(String.self, forKey: .`reason`)
+        self.`limitation` = try c.decode(String?.self, forKey: .`limitation`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`mode_group`, forKey: .`mode_group`)
+        try c.encode(self.`task_type`, forKey: .`task_type`)
+        try c.encode(self.`difficulty`, forKey: .`difficulty`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encode(self.`available`, forKey: .`available`)
+        try c.encode(self.`reason`, forKey: .`reason`)
+        try c.encode(self.`limitation`, forKey: .`limitation`)
+    }
+}
 public struct RoutingPreview: Codable, Sendable {
     public let `version`: String
     public let `difficulty_levels`: [DifficultyLevel]
     public let `auto_routes`: [AutoRoute]
+}
+extension RoutingPreview {
+    private enum CodingKeys: String, CodingKey {
+        case `version`
+        case `difficulty_levels`
+        case `auto_routes`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`version` = try c.decode(String.self, forKey: .`version`)
+        self.`difficulty_levels` = try c.decode([DifficultyLevel].self, forKey: .`difficulty_levels`)
+        self.`auto_routes` = try c.decode([AutoRoute].self, forKey: .`auto_routes`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`version`, forKey: .`version`)
+        try c.encode(self.`difficulty_levels`, forKey: .`difficulty_levels`)
+        try c.encode(self.`auto_routes`, forKey: .`auto_routes`)
+    }
 }
 public struct RoutingResolution: Codable, Sendable {
     public let `version`: String
@@ -147,11 +532,67 @@ public struct RoutingResolution: Codable, Sendable {
     public let `reason`: String
     public let `limitation`: String?
 }
+extension RoutingResolution {
+    private enum CodingKeys: String, CodingKey {
+        case `version`
+        case `selection`
+        case `mode_group`
+        case `task_type`
+        case `difficulty`
+        case `capability_id`
+        case `reason`
+        case `limitation`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`version` = try c.decode(String.self, forKey: .`version`)
+        self.`selection` = try c.decode(String.self, forKey: .`selection`)
+        self.`mode_group` = try c.decode(String.self, forKey: .`mode_group`)
+        self.`task_type` = try c.decode(String.self, forKey: .`task_type`)
+        self.`difficulty` = try c.decode(String.self, forKey: .`difficulty`)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+        self.`reason` = try c.decode(String.self, forKey: .`reason`)
+        self.`limitation` = try c.decode(String?.self, forKey: .`limitation`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`version`, forKey: .`version`)
+        try c.encode(self.`selection`, forKey: .`selection`)
+        try c.encode(self.`mode_group`, forKey: .`mode_group`)
+        try c.encode(self.`task_type`, forKey: .`task_type`)
+        try c.encode(self.`difficulty`, forKey: .`difficulty`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encode(self.`reason`, forKey: .`reason`)
+        try c.encode(self.`limitation`, forKey: .`limitation`)
+    }
+}
 public struct UploadPolicy: Codable, Sendable {
     public let `max_size_bytes`: Int64
     public let `part_size_bytes`: Int64
     public let `multipart_part_size_bytes`: Int64?
     public let `allowed_mime_types`: [String]
+}
+extension UploadPolicy {
+    private enum CodingKeys: String, CodingKey {
+        case `max_size_bytes`
+        case `part_size_bytes`
+        case `multipart_part_size_bytes`
+        case `allowed_mime_types`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`max_size_bytes` = try c.decode(Int64.self, forKey: .`max_size_bytes`)
+        self.`part_size_bytes` = try c.decode(Int64.self, forKey: .`part_size_bytes`)
+        self.`multipart_part_size_bytes` = try c.decodeIfPresent(Int64.self, forKey: .`multipart_part_size_bytes`)
+        self.`allowed_mime_types` = try c.decode([String].self, forKey: .`allowed_mime_types`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`max_size_bytes`, forKey: .`max_size_bytes`)
+        try c.encode(self.`part_size_bytes`, forKey: .`part_size_bytes`)
+        try c.encodeIfPresent(self.`multipart_part_size_bytes`, forKey: .`multipart_part_size_bytes`)
+        try c.encode(self.`allowed_mime_types`, forKey: .`allowed_mime_types`)
+    }
 }
 public struct Capabilities: Codable, Sendable {
     public let `schema_version`: String
@@ -161,6 +602,34 @@ public struct Capabilities: Codable, Sendable {
     public let `routing`: RoutingPreview?
     public let `uploads`: UploadPolicy?
 }
+extension Capabilities {
+    private enum CodingKeys: String, CodingKey {
+        case `schema_version`
+        case `catalog_version`
+        case `price_version`
+        case `capabilities`
+        case `routing`
+        case `uploads`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`catalog_version` = try c.decodeIfPresent(String.self, forKey: .`catalog_version`)
+        self.`price_version` = try c.decodeIfPresent(String.self, forKey: .`price_version`)
+        self.`capabilities` = try c.decode([Capability].self, forKey: .`capabilities`)
+        self.`routing` = try c.decodeIfPresent(RoutingPreview.self, forKey: .`routing`)
+        self.`uploads` = try c.decodeIfPresent(UploadPolicy.self, forKey: .`uploads`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encodeIfPresent(self.`catalog_version`, forKey: .`catalog_version`)
+        try c.encodeIfPresent(self.`price_version`, forKey: .`price_version`)
+        try c.encode(self.`capabilities`, forKey: .`capabilities`)
+        try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
+        try c.encodeIfPresent(self.`uploads`, forKey: .`uploads`)
+    }
+}
 public struct Consent: Codable, Sendable {
     public let `accepted`: Bool
     public let `provider`: String
@@ -169,6 +638,34 @@ public struct Consent: Codable, Sendable {
     public let `policy_version`: String
     public let `accepted_at`: String?
 }
+extension Consent {
+    private enum CodingKeys: String, CodingKey {
+        case `accepted`
+        case `provider`
+        case `region`
+        case `retention_policy`
+        case `policy_version`
+        case `accepted_at`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`accepted` = try c.decode(Bool.self, forKey: .`accepted`)
+        self.`provider` = try c.decode(String.self, forKey: .`provider`)
+        self.`region` = try c.decode(String.self, forKey: .`region`)
+        self.`retention_policy` = try c.decodeIfPresent(String.self, forKey: .`retention_policy`)
+        self.`policy_version` = try c.decode(String.self, forKey: .`policy_version`)
+        self.`accepted_at` = try c.decodeIfPresent(String.self, forKey: .`accepted_at`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`accepted`, forKey: .`accepted`)
+        try c.encode(self.`provider`, forKey: .`provider`)
+        try c.encode(self.`region`, forKey: .`region`)
+        try c.encodeIfPresent(self.`retention_policy`, forKey: .`retention_policy`)
+        try c.encode(self.`policy_version`, forKey: .`policy_version`)
+        try c.encodeIfPresent(self.`accepted_at`, forKey: .`accepted_at`)
+    }
+}
 public struct JobInput: Codable, Sendable {
     public let `prompt`: String
     public let `asset_ids`: [String]?
@@ -176,6 +673,34 @@ public struct JobInput: Codable, Sendable {
     public let `style`: String?
     public let `master_asset_id`: String?
     public let `master_offset_ms`: Int64?
+}
+extension JobInput {
+    private enum CodingKeys: String, CodingKey {
+        case `prompt`
+        case `asset_ids`
+        case `lyrics`
+        case `style`
+        case `master_asset_id`
+        case `master_offset_ms`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`prompt` = try c.decode(String.self, forKey: .`prompt`)
+        self.`asset_ids` = try c.decodeIfPresent([String].self, forKey: .`asset_ids`)
+        self.`lyrics` = try c.decodeIfPresent(String.self, forKey: .`lyrics`)
+        self.`style` = try c.decodeIfPresent(String.self, forKey: .`style`)
+        self.`master_asset_id` = try c.decodeIfPresent(String.self, forKey: .`master_asset_id`)
+        self.`master_offset_ms` = try c.decodeIfPresent(Int64.self, forKey: .`master_offset_ms`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`prompt`, forKey: .`prompt`)
+        try c.encodeIfPresent(self.`asset_ids`, forKey: .`asset_ids`)
+        try c.encodeIfPresent(self.`lyrics`, forKey: .`lyrics`)
+        try c.encodeIfPresent(self.`style`, forKey: .`style`)
+        try c.encodeIfPresent(self.`master_asset_id`, forKey: .`master_asset_id`)
+        try c.encodeIfPresent(self.`master_offset_ms`, forKey: .`master_offset_ms`)
+    }
 }
 public struct QuoteRequest: Codable, Sendable {
     public let `project_id`: String
@@ -187,6 +712,43 @@ public struct QuoteRequest: Codable, Sendable {
     public let `input`: JobInput
     public let `parameters`: [String: JSONValue]?
     public let `consent`: Consent?
+}
+extension QuoteRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `project_id`
+        case `capability_id`
+        case `mode_group`
+        case `task_type`
+        case `difficulty`
+        case `selection`
+        case `input`
+        case `parameters`
+        case `consent`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+        self.`mode_group` = try c.decodeIfPresent(String.self, forKey: .`mode_group`)
+        self.`task_type` = try c.decodeIfPresent(String.self, forKey: .`task_type`)
+        self.`difficulty` = try c.decodeIfPresent(String.self, forKey: .`difficulty`)
+        self.`selection` = try c.decodeIfPresent(String.self, forKey: .`selection`)
+        self.`input` = try c.decode(JobInput.self, forKey: .`input`)
+        self.`parameters` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`parameters`)
+        self.`consent` = try c.decodeIfPresent(Consent.self, forKey: .`consent`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encodeIfPresent(self.`mode_group`, forKey: .`mode_group`)
+        try c.encodeIfPresent(self.`task_type`, forKey: .`task_type`)
+        try c.encodeIfPresent(self.`difficulty`, forKey: .`difficulty`)
+        try c.encodeIfPresent(self.`selection`, forKey: .`selection`)
+        try c.encode(self.`input`, forKey: .`input`)
+        try c.encodeIfPresent(self.`parameters`, forKey: .`parameters`)
+        try c.encodeIfPresent(self.`consent`, forKey: .`consent`)
+    }
 }
 public struct Quote: Codable, Sendable {
     public let `id`: String
@@ -216,6 +778,94 @@ public struct Quote: Codable, Sendable {
     public let `upstream_revision`: String?
     public let `routing`: RoutingResolution?
 }
+extension Quote {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `workspace_id`
+        case `project_id`
+        case `capability_id`
+        case `mode`
+        case `model_id`
+        case `route`
+        case `release_id`
+        case `price_version`
+        case `max_credits`
+        case `funding_source`
+        case `expires_at`
+        case `created_at`
+        case `input`
+        case `parameters`
+        case `limits`
+        case `input_digest`
+        case `consent`
+        case `cancel_terms`
+        case `partial_terms`
+        case `data_handling_terms`
+        case `research_model_pins`
+        case `tokenizer_digest`
+        case `template_digest`
+        case `upstream_revision`
+        case `routing`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+        self.`mode` = try c.decode(String.self, forKey: .`mode`)
+        self.`model_id` = try c.decode(String.self, forKey: .`model_id`)
+        self.`route` = try c.decode(String.self, forKey: .`route`)
+        self.`release_id` = try c.decode(String.self, forKey: .`release_id`)
+        self.`price_version` = try c.decode(String.self, forKey: .`price_version`)
+        self.`max_credits` = try c.decode(Int64.self, forKey: .`max_credits`)
+        self.`funding_source` = try c.decode(String.self, forKey: .`funding_source`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`created_at` = try c.decodeIfPresent(String.self, forKey: .`created_at`)
+        self.`input` = try c.decode(JobInput.self, forKey: .`input`)
+        self.`parameters` = try c.decode([String: JSONValue].self, forKey: .`parameters`)
+        self.`limits` = try c.decode([String: JSONValue].self, forKey: .`limits`)
+        self.`input_digest` = try c.decode(String.self, forKey: .`input_digest`)
+        self.`consent` = try c.decodeIfPresent(Consent.self, forKey: .`consent`)
+        self.`cancel_terms` = try c.decodeIfPresent(String.self, forKey: .`cancel_terms`)
+        self.`partial_terms` = try c.decodeIfPresent(String.self, forKey: .`partial_terms`)
+        self.`data_handling_terms` = try c.decodeIfPresent(String.self, forKey: .`data_handling_terms`)
+        self.`research_model_pins` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`research_model_pins`)
+        self.`tokenizer_digest` = try c.decodeIfPresent(String.self, forKey: .`tokenizer_digest`)
+        self.`template_digest` = try c.decodeIfPresent(String.self, forKey: .`template_digest`)
+        self.`upstream_revision` = try c.decodeIfPresent(String.self, forKey: .`upstream_revision`)
+        self.`routing` = try c.decodeIfPresent(RoutingResolution.self, forKey: .`routing`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encode(self.`mode`, forKey: .`mode`)
+        try c.encode(self.`model_id`, forKey: .`model_id`)
+        try c.encode(self.`route`, forKey: .`route`)
+        try c.encode(self.`release_id`, forKey: .`release_id`)
+        try c.encode(self.`price_version`, forKey: .`price_version`)
+        try c.encode(self.`max_credits`, forKey: .`max_credits`)
+        try c.encode(self.`funding_source`, forKey: .`funding_source`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encodeIfPresent(self.`created_at`, forKey: .`created_at`)
+        try c.encode(self.`input`, forKey: .`input`)
+        try c.encode(self.`parameters`, forKey: .`parameters`)
+        try c.encode(self.`limits`, forKey: .`limits`)
+        try c.encode(self.`input_digest`, forKey: .`input_digest`)
+        try c.encodeIfPresent(self.`consent`, forKey: .`consent`)
+        try c.encodeIfPresent(self.`cancel_terms`, forKey: .`cancel_terms`)
+        try c.encodeIfPresent(self.`partial_terms`, forKey: .`partial_terms`)
+        try c.encodeIfPresent(self.`data_handling_terms`, forKey: .`data_handling_terms`)
+        try c.encodeIfPresent(self.`research_model_pins`, forKey: .`research_model_pins`)
+        try c.encodeIfPresent(self.`tokenizer_digest`, forKey: .`tokenizer_digest`)
+        try c.encodeIfPresent(self.`template_digest`, forKey: .`template_digest`)
+        try c.encodeIfPresent(self.`upstream_revision`, forKey: .`upstream_revision`)
+        try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
+    }
+}
 public struct TimelineClip: Codable, Sendable {
     public let `asset_id`: String
     public let `offset_ms`: Int64?
@@ -223,10 +873,54 @@ public struct TimelineClip: Codable, Sendable {
     public let `fade_in_ms`: Int64?
     public let `fade_out_ms`: Int64?
 }
+extension TimelineClip {
+    private enum CodingKeys: String, CodingKey {
+        case `asset_id`
+        case `offset_ms`
+        case `duration_ms`
+        case `fade_in_ms`
+        case `fade_out_ms`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`asset_id` = try c.decode(String.self, forKey: .`asset_id`)
+        self.`offset_ms` = try c.decodeIfPresent(Int64.self, forKey: .`offset_ms`)
+        self.`duration_ms` = try c.decode(Int64.self, forKey: .`duration_ms`)
+        self.`fade_in_ms` = try c.decodeIfPresent(Int64.self, forKey: .`fade_in_ms`)
+        self.`fade_out_ms` = try c.decodeIfPresent(Int64.self, forKey: .`fade_out_ms`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`asset_id`, forKey: .`asset_id`)
+        try c.encodeIfPresent(self.`offset_ms`, forKey: .`offset_ms`)
+        try c.encode(self.`duration_ms`, forKey: .`duration_ms`)
+        try c.encodeIfPresent(self.`fade_in_ms`, forKey: .`fade_in_ms`)
+        try c.encodeIfPresent(self.`fade_out_ms`, forKey: .`fade_out_ms`)
+    }
+}
 public struct TimelineCaption: Codable, Sendable {
     public let `start_ms`: Int64
     public let `end_ms`: Int64
     public let `text`: String
+}
+extension TimelineCaption {
+    private enum CodingKeys: String, CodingKey {
+        case `start_ms`
+        case `end_ms`
+        case `text`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`start_ms` = try c.decode(Int64.self, forKey: .`start_ms`)
+        self.`end_ms` = try c.decode(Int64.self, forKey: .`end_ms`)
+        self.`text` = try c.decode(String.self, forKey: .`text`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`start_ms`, forKey: .`start_ms`)
+        try c.encode(self.`end_ms`, forKey: .`end_ms`)
+        try c.encode(self.`text`, forKey: .`text`)
+    }
 }
 public struct Timeline: Codable, Sendable {
     public let `clips`: [TimelineClip]?
@@ -236,19 +930,101 @@ public struct Timeline: Codable, Sendable {
     public let `width`: Int64?
     public let `height`: Int64?
 }
+extension Timeline {
+    private enum CodingKeys: String, CodingKey {
+        case `clips`
+        case `captions`
+        case `master_asset_id`
+        case `master_offset_ms`
+        case `width`
+        case `height`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`clips` = try c.decodeIfPresent([TimelineClip].self, forKey: .`clips`)
+        self.`captions` = try c.decodeIfPresent([TimelineCaption].self, forKey: .`captions`)
+        self.`master_asset_id` = try c.decodeIfPresent(String.self, forKey: .`master_asset_id`)
+        self.`master_offset_ms` = try c.decodeIfPresent(Int64.self, forKey: .`master_offset_ms`)
+        self.`width` = try c.decodeIfPresent(Int64.self, forKey: .`width`)
+        self.`height` = try c.decodeIfPresent(Int64.self, forKey: .`height`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`clips`, forKey: .`clips`)
+        try c.encodeIfPresent(self.`captions`, forKey: .`captions`)
+        try c.encodeIfPresent(self.`master_asset_id`, forKey: .`master_asset_id`)
+        try c.encodeIfPresent(self.`master_offset_ms`, forKey: .`master_offset_ms`)
+        try c.encodeIfPresent(self.`width`, forKey: .`width`)
+        try c.encodeIfPresent(self.`height`, forKey: .`height`)
+    }
+}
 public struct ProjectTimeline: Codable, Sendable {
     public let `project_id`: String
     public let `revision`: Int64
     public let `timeline`: Timeline
 }
+extension ProjectTimeline {
+    private enum CodingKeys: String, CodingKey {
+        case `project_id`
+        case `revision`
+        case `timeline`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`revision` = try c.decode(Int64.self, forKey: .`revision`)
+        self.`timeline` = try c.decode(Timeline.self, forKey: .`timeline`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`revision`, forKey: .`revision`)
+        try c.encode(self.`timeline`, forKey: .`timeline`)
+    }
+}
 public struct TimelineUpdate: Codable, Sendable {
     public let `base_revision`: Int64
     public let `timeline`: Timeline
+}
+extension TimelineUpdate {
+    private enum CodingKeys: String, CodingKey {
+        case `base_revision`
+        case `timeline`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`base_revision` = try c.decode(Int64.self, forKey: .`base_revision`)
+        self.`timeline` = try c.decode(Timeline.self, forKey: .`timeline`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`base_revision`, forKey: .`base_revision`)
+        try c.encode(self.`timeline`, forKey: .`timeline`)
+    }
 }
 public struct ExportQuoteRequest: Codable, Sendable {
     public let `format`: String
     public let `timeline_revision`: Int64?
     public let `report_job_id`: String?
+}
+extension ExportQuoteRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `format`
+        case `timeline_revision`
+        case `report_job_id`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`format` = try c.decode(String.self, forKey: .`format`)
+        self.`timeline_revision` = try c.decodeIfPresent(Int64.self, forKey: .`timeline_revision`)
+        self.`report_job_id` = try c.decodeIfPresent(String.self, forKey: .`report_job_id`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`format`, forKey: .`format`)
+        try c.encodeIfPresent(self.`timeline_revision`, forKey: .`timeline_revision`)
+        try c.encodeIfPresent(self.`report_job_id`, forKey: .`report_job_id`)
+    }
 }
 public struct ImageSettings: Codable, Sendable {
     public let `width`: Int64?
@@ -256,12 +1032,63 @@ public struct ImageSettings: Codable, Sendable {
     public let `num_inference_steps`: Int64?
     public let `seed`: Int64?
 }
+extension ImageSettings {
+    private enum CodingKeys: String, CodingKey {
+        case `width`
+        case `height`
+        case `num_inference_steps`
+        case `seed`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`width` = try c.decodeIfPresent(Int64.self, forKey: .`width`)
+        self.`height` = try c.decodeIfPresent(Int64.self, forKey: .`height`)
+        self.`num_inference_steps` = try c.decodeIfPresent(Int64.self, forKey: .`num_inference_steps`)
+        self.`seed` = try c.decodeIfPresent(Int64.self, forKey: .`seed`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`width`, forKey: .`width`)
+        try c.encodeIfPresent(self.`height`, forKey: .`height`)
+        try c.encodeIfPresent(self.`num_inference_steps`, forKey: .`num_inference_steps`)
+        try c.encodeIfPresent(self.`seed`, forKey: .`seed`)
+    }
+}
 public struct ImageInput: Codable, Sendable {
     public let `prompt`: String
     public let `asset_ids`: [String]?
 }
+extension ImageInput {
+    private enum CodingKeys: String, CodingKey {
+        case `prompt`
+        case `asset_ids`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`prompt` = try c.decode(String.self, forKey: .`prompt`)
+        self.`asset_ids` = try c.decodeIfPresent([String].self, forKey: .`asset_ids`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`prompt`, forKey: .`prompt`)
+        try c.encodeIfPresent(self.`asset_ids`, forKey: .`asset_ids`)
+    }
+}
 public struct JobCreate: Codable, Sendable {
     public let `quote_id`: String
+}
+extension JobCreate {
+    private enum CodingKeys: String, CodingKey {
+        case `quote_id`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`quote_id` = try c.decode(String.self, forKey: .`quote_id`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`quote_id`, forKey: .`quote_id`)
+    }
 }
 public struct Source: Codable, Sendable {
     public let `id`: String
@@ -279,6 +1106,58 @@ public struct Source: Codable, Sendable {
     public let `license`: String?
     public let `attribution`: String?
 }
+extension Source {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `title`
+        case `url`
+        case `published_at`
+        case `retrieved_at`
+        case `passage`
+        case `digest`
+        case `canonical_url`
+        case `conflict`
+        case `modified_at`
+        case `revision`
+        case `version_url`
+        case `license`
+        case `attribution`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`title` = try c.decode(String.self, forKey: .`title`)
+        self.`url` = try c.decode(String.self, forKey: .`url`)
+        self.`published_at` = try c.decodeIfPresent(String.self, forKey: .`published_at`)
+        self.`retrieved_at` = try c.decode(String.self, forKey: .`retrieved_at`)
+        self.`passage` = try c.decode(String.self, forKey: .`passage`)
+        self.`digest` = try c.decode(String.self, forKey: .`digest`)
+        self.`canonical_url` = try c.decodeIfPresent(String.self, forKey: .`canonical_url`)
+        self.`conflict` = try c.decodeIfPresent(Bool.self, forKey: .`conflict`)
+        self.`modified_at` = try c.decodeIfPresent(String.self, forKey: .`modified_at`)
+        self.`revision` = try c.decodeIfPresent(String.self, forKey: .`revision`)
+        self.`version_url` = try c.decodeIfPresent(String.self, forKey: .`version_url`)
+        self.`license` = try c.decodeIfPresent(String.self, forKey: .`license`)
+        self.`attribution` = try c.decodeIfPresent(String.self, forKey: .`attribution`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`title`, forKey: .`title`)
+        try c.encode(self.`url`, forKey: .`url`)
+        try c.encodeIfPresent(self.`published_at`, forKey: .`published_at`)
+        try c.encode(self.`retrieved_at`, forKey: .`retrieved_at`)
+        try c.encode(self.`passage`, forKey: .`passage`)
+        try c.encode(self.`digest`, forKey: .`digest`)
+        try c.encodeIfPresent(self.`canonical_url`, forKey: .`canonical_url`)
+        try c.encodeIfPresent(self.`conflict`, forKey: .`conflict`)
+        try c.encodeIfPresent(self.`modified_at`, forKey: .`modified_at`)
+        try c.encodeIfPresent(self.`revision`, forKey: .`revision`)
+        try c.encodeIfPresent(self.`version_url`, forKey: .`version_url`)
+        try c.encodeIfPresent(self.`license`, forKey: .`license`)
+        try c.encodeIfPresent(self.`attribution`, forKey: .`attribution`)
+    }
+}
 public struct Claim: Codable, Sendable {
     public let `id`: String
     public let `text`: String
@@ -286,7 +1165,33 @@ public struct Claim: Codable, Sendable {
     public let `supported`: Bool
     public let `conflict`: Bool?
 }
+extension Claim {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `text`
+        case `source_ids`
+        case `supported`
+        case `conflict`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`text` = try c.decode(String.self, forKey: .`text`)
+        self.`source_ids` = try c.decode([String].self, forKey: .`source_ids`)
+        self.`supported` = try c.decode(Bool.self, forKey: .`supported`)
+        self.`conflict` = try c.decodeIfPresent(Bool.self, forKey: .`conflict`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`text`, forKey: .`text`)
+        try c.encode(self.`source_ids`, forKey: .`source_ids`)
+        try c.encode(self.`supported`, forKey: .`supported`)
+        try c.encodeIfPresent(self.`conflict`, forKey: .`conflict`)
+    }
+}
 public struct ResearchReport: Codable, Sendable {
+    public let `evidence_relations`: [[String: JSONValue]]?
     public let `title`: String
     public let `summary`: String
     public let `claims`: [Claim]
@@ -301,6 +1206,61 @@ public struct ResearchReport: Codable, Sendable {
     public let `model_stages`: [[String: JSONValue]]?
     public let `retrieval_usage`: [[String: JSONValue]]?
     public let `audit`: [String: JSONValue]?
+}
+extension ResearchReport {
+    private enum CodingKeys: String, CodingKey {
+        case `evidence_relations`
+        case `title`
+        case `summary`
+        case `claims`
+        case `sources`
+        case `coverage`
+        case `completion_reason`
+        case `unresolved_questions`
+        case `budget`
+        case `plan`
+        case `qualification`
+        case `component_pins`
+        case `model_stages`
+        case `retrieval_usage`
+        case `audit`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`evidence_relations` = try c.decodeIfPresent([[String: JSONValue]].self, forKey: .`evidence_relations`)
+        self.`title` = try c.decode(String.self, forKey: .`title`)
+        self.`summary` = try c.decode(String.self, forKey: .`summary`)
+        self.`claims` = try c.decode([Claim].self, forKey: .`claims`)
+        self.`sources` = try c.decode([Source].self, forKey: .`sources`)
+        self.`coverage` = try c.decode(String.self, forKey: .`coverage`)
+        self.`completion_reason` = try c.decode(String.self, forKey: .`completion_reason`)
+        self.`unresolved_questions` = try c.decode([String].self, forKey: .`unresolved_questions`)
+        self.`budget` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`budget`)
+        self.`plan` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`plan`)
+        self.`qualification` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`qualification`)
+        self.`component_pins` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`component_pins`)
+        self.`model_stages` = try c.decodeIfPresent([[String: JSONValue]].self, forKey: .`model_stages`)
+        self.`retrieval_usage` = try c.decodeIfPresent([[String: JSONValue]].self, forKey: .`retrieval_usage`)
+        self.`audit` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`audit`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`evidence_relations`, forKey: .`evidence_relations`)
+        try c.encode(self.`title`, forKey: .`title`)
+        try c.encode(self.`summary`, forKey: .`summary`)
+        try c.encode(self.`claims`, forKey: .`claims`)
+        try c.encode(self.`sources`, forKey: .`sources`)
+        try c.encode(self.`coverage`, forKey: .`coverage`)
+        try c.encode(self.`completion_reason`, forKey: .`completion_reason`)
+        try c.encode(self.`unresolved_questions`, forKey: .`unresolved_questions`)
+        try c.encodeIfPresent(self.`budget`, forKey: .`budget`)
+        try c.encodeIfPresent(self.`plan`, forKey: .`plan`)
+        try c.encodeIfPresent(self.`qualification`, forKey: .`qualification`)
+        try c.encodeIfPresent(self.`component_pins`, forKey: .`component_pins`)
+        try c.encodeIfPresent(self.`model_stages`, forKey: .`model_stages`)
+        try c.encodeIfPresent(self.`retrieval_usage`, forKey: .`retrieval_usage`)
+        try c.encodeIfPresent(self.`audit`, forKey: .`audit`)
+    }
 }
 public struct ArtifactManifest: Codable, Sendable {
     public let `schema_version`: String
@@ -357,11 +1317,202 @@ public struct ArtifactManifest: Codable, Sendable {
     public let `lineage`: [String]?
     public let `captions`: [[String: JSONValue]]?
 }
+extension ArtifactManifest {
+    private enum CodingKeys: String, CodingKey {
+        case `schema_version`
+        case `asset_id`
+        case `workspace_id`
+        case `project_id`
+        case `job_id`
+        case `mime_type`
+        case `sha256`
+        case `size_bytes`
+        case `color_mode`
+        case `image_format`
+        case `num_inference_steps`
+        case `seed`
+        case `upstream_revision`
+        case `checkpoint_digest`
+        case `runtime_image_digest`
+        case `runtime_versions`
+        case `voice`
+        case `language`
+        case `instrumental`
+        case `lm_enabled`
+        case `source_revision`
+        case `codec_model_id`
+        case `codec_revision`
+        case `codec_digest`
+        case `frame_count`
+        case `av_drift_ms`
+        case `duration_limit_seconds`
+        case `duration_ms`
+        case `width`
+        case `height`
+        case `sample_rate`
+        case `channels`
+        case `frame_rate`
+        case `audio_present`
+        case `codec`
+        case `model_id`
+        case `release_id`
+        case `engine`
+        case `environment_profile`
+        case `synthetic`
+        case `master_asset_id`
+        case `master_offset_ms`
+        case `master_source_sha256`
+        case `master_source_unchanged`
+        case `master_audio_preserved`
+        case `audio_preservation_policy`
+        case `reference_asset_id`
+        case `conditioning_target`
+        case `license`
+        case `created_at`
+        case `expires_at`
+        case `lineage`
+        case `captions`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`asset_id` = try c.decode(String.self, forKey: .`asset_id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`job_id` = try c.decode(String.self, forKey: .`job_id`)
+        self.`mime_type` = try c.decode(String.self, forKey: .`mime_type`)
+        self.`sha256` = try c.decode(String.self, forKey: .`sha256`)
+        self.`size_bytes` = try c.decode(Int64.self, forKey: .`size_bytes`)
+        self.`color_mode` = try c.decodeIfPresent(String.self, forKey: .`color_mode`)
+        self.`image_format` = try c.decodeIfPresent(String.self, forKey: .`image_format`)
+        self.`num_inference_steps` = try c.decodeIfPresent(Int64.self, forKey: .`num_inference_steps`)
+        self.`seed` = try c.decodeIfPresent(Int64.self, forKey: .`seed`)
+        self.`upstream_revision` = try c.decodeIfPresent(String.self, forKey: .`upstream_revision`)
+        self.`checkpoint_digest` = try c.decodeIfPresent(String.self, forKey: .`checkpoint_digest`)
+        self.`runtime_image_digest` = try c.decodeIfPresent(String.self, forKey: .`runtime_image_digest`)
+        self.`runtime_versions` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`runtime_versions`)
+        self.`voice` = try c.decodeIfPresent(String.self, forKey: .`voice`)
+        self.`language` = try c.decodeIfPresent(String.self, forKey: .`language`)
+        self.`instrumental` = try c.decodeIfPresent(Bool.self, forKey: .`instrumental`)
+        self.`lm_enabled` = try c.decodeIfPresent(Bool.self, forKey: .`lm_enabled`)
+        self.`source_revision` = try c.decodeIfPresent(String.self, forKey: .`source_revision`)
+        self.`codec_model_id` = try c.decodeIfPresent(String.self, forKey: .`codec_model_id`)
+        self.`codec_revision` = try c.decodeIfPresent(String.self, forKey: .`codec_revision`)
+        self.`codec_digest` = try c.decodeIfPresent(String.self, forKey: .`codec_digest`)
+        self.`frame_count` = try c.decodeIfPresent(Int64.self, forKey: .`frame_count`)
+        self.`av_drift_ms` = try c.decodeIfPresent(Int64.self, forKey: .`av_drift_ms`)
+        self.`duration_limit_seconds` = try c.decodeIfPresent(Int64.self, forKey: .`duration_limit_seconds`)
+        self.`duration_ms` = try c.decodeIfPresent(Int64.self, forKey: .`duration_ms`)
+        self.`width` = try c.decodeIfPresent(Int64.self, forKey: .`width`)
+        self.`height` = try c.decodeIfPresent(Int64.self, forKey: .`height`)
+        self.`sample_rate` = try c.decodeIfPresent(Int64.self, forKey: .`sample_rate`)
+        self.`channels` = try c.decodeIfPresent(Int64.self, forKey: .`channels`)
+        self.`frame_rate` = try c.decodeIfPresent(Double.self, forKey: .`frame_rate`)
+        self.`audio_present` = try c.decodeIfPresent(Bool.self, forKey: .`audio_present`)
+        self.`codec` = try c.decodeIfPresent(String.self, forKey: .`codec`)
+        self.`model_id` = try c.decodeIfPresent(String.self, forKey: .`model_id`)
+        self.`release_id` = try c.decode(String.self, forKey: .`release_id`)
+        self.`engine` = try c.decodeIfPresent(String.self, forKey: .`engine`)
+        self.`environment_profile` = try c.decode(String.self, forKey: .`environment_profile`)
+        self.`synthetic` = try c.decode(Bool.self, forKey: .`synthetic`)
+        self.`master_asset_id` = try c.decodeIfPresent(String.self, forKey: .`master_asset_id`)
+        self.`master_offset_ms` = try c.decodeIfPresent(Int64.self, forKey: .`master_offset_ms`)
+        self.`master_source_sha256` = try c.decodeIfPresent(String.self, forKey: .`master_source_sha256`)
+        self.`master_source_unchanged` = try c.decodeIfPresent(Bool.self, forKey: .`master_source_unchanged`)
+        self.`master_audio_preserved` = try c.decodeIfPresent(Bool.self, forKey: .`master_audio_preserved`)
+        self.`audio_preservation_policy` = try c.decodeIfPresent(String.self, forKey: .`audio_preservation_policy`)
+        self.`reference_asset_id` = try c.decodeIfPresent(String.self, forKey: .`reference_asset_id`)
+        self.`conditioning_target` = try c.decodeIfPresent(String.self, forKey: .`conditioning_target`)
+        self.`license` = try c.decodeIfPresent(String.self, forKey: .`license`)
+        self.`created_at` = try c.decodeIfPresent(String.self, forKey: .`created_at`)
+        self.`expires_at` = try c.decodeIfPresent(String.self, forKey: .`expires_at`)
+        self.`lineage` = try c.decodeIfPresent([String].self, forKey: .`lineage`)
+        self.`captions` = try c.decodeIfPresent([[String: JSONValue]].self, forKey: .`captions`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`asset_id`, forKey: .`asset_id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`job_id`, forKey: .`job_id`)
+        try c.encode(self.`mime_type`, forKey: .`mime_type`)
+        try c.encode(self.`sha256`, forKey: .`sha256`)
+        try c.encode(self.`size_bytes`, forKey: .`size_bytes`)
+        try c.encodeIfPresent(self.`color_mode`, forKey: .`color_mode`)
+        try c.encodeIfPresent(self.`image_format`, forKey: .`image_format`)
+        try c.encodeIfPresent(self.`num_inference_steps`, forKey: .`num_inference_steps`)
+        try c.encodeIfPresent(self.`seed`, forKey: .`seed`)
+        try c.encodeIfPresent(self.`upstream_revision`, forKey: .`upstream_revision`)
+        try c.encodeIfPresent(self.`checkpoint_digest`, forKey: .`checkpoint_digest`)
+        try c.encodeIfPresent(self.`runtime_image_digest`, forKey: .`runtime_image_digest`)
+        try c.encodeIfPresent(self.`runtime_versions`, forKey: .`runtime_versions`)
+        try c.encodeIfPresent(self.`voice`, forKey: .`voice`)
+        try c.encodeIfPresent(self.`language`, forKey: .`language`)
+        try c.encodeIfPresent(self.`instrumental`, forKey: .`instrumental`)
+        try c.encodeIfPresent(self.`lm_enabled`, forKey: .`lm_enabled`)
+        try c.encodeIfPresent(self.`source_revision`, forKey: .`source_revision`)
+        try c.encodeIfPresent(self.`codec_model_id`, forKey: .`codec_model_id`)
+        try c.encodeIfPresent(self.`codec_revision`, forKey: .`codec_revision`)
+        try c.encodeIfPresent(self.`codec_digest`, forKey: .`codec_digest`)
+        try c.encodeIfPresent(self.`frame_count`, forKey: .`frame_count`)
+        try c.encodeIfPresent(self.`av_drift_ms`, forKey: .`av_drift_ms`)
+        try c.encodeIfPresent(self.`duration_limit_seconds`, forKey: .`duration_limit_seconds`)
+        try c.encodeIfPresent(self.`duration_ms`, forKey: .`duration_ms`)
+        try c.encodeIfPresent(self.`width`, forKey: .`width`)
+        try c.encodeIfPresent(self.`height`, forKey: .`height`)
+        try c.encodeIfPresent(self.`sample_rate`, forKey: .`sample_rate`)
+        try c.encodeIfPresent(self.`channels`, forKey: .`channels`)
+        try c.encodeIfPresent(self.`frame_rate`, forKey: .`frame_rate`)
+        try c.encodeIfPresent(self.`audio_present`, forKey: .`audio_present`)
+        try c.encodeIfPresent(self.`codec`, forKey: .`codec`)
+        try c.encodeIfPresent(self.`model_id`, forKey: .`model_id`)
+        try c.encode(self.`release_id`, forKey: .`release_id`)
+        try c.encodeIfPresent(self.`engine`, forKey: .`engine`)
+        try c.encode(self.`environment_profile`, forKey: .`environment_profile`)
+        try c.encode(self.`synthetic`, forKey: .`synthetic`)
+        try c.encodeIfPresent(self.`master_asset_id`, forKey: .`master_asset_id`)
+        try c.encodeIfPresent(self.`master_offset_ms`, forKey: .`master_offset_ms`)
+        try c.encodeIfPresent(self.`master_source_sha256`, forKey: .`master_source_sha256`)
+        try c.encodeIfPresent(self.`master_source_unchanged`, forKey: .`master_source_unchanged`)
+        try c.encodeIfPresent(self.`master_audio_preserved`, forKey: .`master_audio_preserved`)
+        try c.encodeIfPresent(self.`audio_preservation_policy`, forKey: .`audio_preservation_policy`)
+        try c.encodeIfPresent(self.`reference_asset_id`, forKey: .`reference_asset_id`)
+        try c.encodeIfPresent(self.`conditioning_target`, forKey: .`conditioning_target`)
+        try c.encodeIfPresent(self.`license`, forKey: .`license`)
+        try c.encodeIfPresent(self.`created_at`, forKey: .`created_at`)
+        try c.encodeIfPresent(self.`expires_at`, forKey: .`expires_at`)
+        try c.encodeIfPresent(self.`lineage`, forKey: .`lineage`)
+        try c.encodeIfPresent(self.`captions`, forKey: .`captions`)
+    }
+}
 public struct JobResult: Codable, Sendable {
     public let `text`: String?
     public let `assets`: [ArtifactManifest]?
     public let `report`: ResearchReport?
     public let `provenance`: [String: JSONValue]?
+}
+extension JobResult {
+    private enum CodingKeys: String, CodingKey {
+        case `text`
+        case `assets`
+        case `report`
+        case `provenance`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`text` = try c.decodeIfPresent(String.self, forKey: .`text`)
+        self.`assets` = try c.decodeIfPresent([ArtifactManifest].self, forKey: .`assets`)
+        self.`report` = try c.decodeIfPresent(ResearchReport.self, forKey: .`report`)
+        self.`provenance` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`provenance`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`text`, forKey: .`text`)
+        try c.encodeIfPresent(self.`assets`, forKey: .`assets`)
+        try c.encodeIfPresent(self.`report`, forKey: .`report`)
+        try c.encodeIfPresent(self.`provenance`, forKey: .`provenance`)
+    }
 }
 public struct Job: Codable, Sendable {
     public let `id`: String
@@ -388,6 +1539,85 @@ public struct Job: Codable, Sendable {
     public let `error`: ErrorDetail?
     public let `routing`: RoutingResolution?
 }
+extension Job {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `workspace_id`
+        case `project_id`
+        case `quote_id`
+        case `capability_id`
+        case `mode`
+        case `model_id`
+        case `route`
+        case `release_id`
+        case `state`
+        case `charge_state`
+        case `reconciling`
+        case `cancel_requested`
+        case `max_credits`
+        case `charged_credits`
+        case `released_credits`
+        case `output_text`
+        case `result`
+        case `created_at`
+        case `updated_at`
+        case `event_cursor`
+        case `error`
+        case `routing`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`quote_id` = try c.decode(String.self, forKey: .`quote_id`)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+        self.`mode` = try c.decode(String.self, forKey: .`mode`)
+        self.`model_id` = try c.decode(String.self, forKey: .`model_id`)
+        self.`route` = try c.decode(String.self, forKey: .`route`)
+        self.`release_id` = try c.decode(String.self, forKey: .`release_id`)
+        self.`state` = try c.decode(String.self, forKey: .`state`)
+        self.`charge_state` = try c.decode(String.self, forKey: .`charge_state`)
+        self.`reconciling` = try c.decode(Bool.self, forKey: .`reconciling`)
+        self.`cancel_requested` = try c.decode(Bool.self, forKey: .`cancel_requested`)
+        self.`max_credits` = try c.decode(Int64.self, forKey: .`max_credits`)
+        self.`charged_credits` = try c.decode(Int64.self, forKey: .`charged_credits`)
+        self.`released_credits` = try c.decode(Int64.self, forKey: .`released_credits`)
+        self.`output_text` = try c.decode(String.self, forKey: .`output_text`)
+        self.`result` = try c.decodeIfPresent(JobResult.self, forKey: .`result`)
+        self.`created_at` = try c.decode(String.self, forKey: .`created_at`)
+        self.`updated_at` = try c.decode(String.self, forKey: .`updated_at`)
+        self.`event_cursor` = try c.decode(String.self, forKey: .`event_cursor`)
+        self.`error` = try c.decodeIfPresent(ErrorDetail.self, forKey: .`error`)
+        self.`routing` = try c.decodeIfPresent(RoutingResolution.self, forKey: .`routing`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`quote_id`, forKey: .`quote_id`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encode(self.`mode`, forKey: .`mode`)
+        try c.encode(self.`model_id`, forKey: .`model_id`)
+        try c.encode(self.`route`, forKey: .`route`)
+        try c.encode(self.`release_id`, forKey: .`release_id`)
+        try c.encode(self.`state`, forKey: .`state`)
+        try c.encode(self.`charge_state`, forKey: .`charge_state`)
+        try c.encode(self.`reconciling`, forKey: .`reconciling`)
+        try c.encode(self.`cancel_requested`, forKey: .`cancel_requested`)
+        try c.encode(self.`max_credits`, forKey: .`max_credits`)
+        try c.encode(self.`charged_credits`, forKey: .`charged_credits`)
+        try c.encode(self.`released_credits`, forKey: .`released_credits`)
+        try c.encode(self.`output_text`, forKey: .`output_text`)
+        try c.encodeIfPresent(self.`result`, forKey: .`result`)
+        try c.encode(self.`created_at`, forKey: .`created_at`)
+        try c.encode(self.`updated_at`, forKey: .`updated_at`)
+        try c.encode(self.`event_cursor`, forKey: .`event_cursor`)
+        try c.encodeIfPresent(self.`error`, forKey: .`error`)
+        try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
+    }
+}
 public struct JobEvent: Codable, Sendable {
     public let `id`: String
     public let `job_id`: String
@@ -395,6 +1625,34 @@ public struct JobEvent: Codable, Sendable {
     public let `type`: String
     public let `data`: [String: JSONValue]
     public let `created_at`: String
+}
+extension JobEvent {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `job_id`
+        case `sequence`
+        case `type`
+        case `data`
+        case `created_at`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`job_id` = try c.decode(String.self, forKey: .`job_id`)
+        self.`sequence` = try c.decode(Int64.self, forKey: .`sequence`)
+        self.`type` = try c.decode(String.self, forKey: .`type`)
+        self.`data` = try c.decode([String: JSONValue].self, forKey: .`data`)
+        self.`created_at` = try c.decode(String.self, forKey: .`created_at`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`job_id`, forKey: .`job_id`)
+        try c.encode(self.`sequence`, forKey: .`sequence`)
+        try c.encode(self.`type`, forKey: .`type`)
+        try c.encode(self.`data`, forKey: .`data`)
+        try c.encode(self.`created_at`, forKey: .`created_at`)
+    }
 }
 public struct CreditLot: Codable, Sendable {
     public let `id`: String
@@ -406,6 +1664,40 @@ public struct CreditLot: Codable, Sendable {
     public let `currency`: String?
     public let `price_version`: String?
 }
+extension CreditLot {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `source`
+        case `available_credits`
+        case `held_credits`
+        case `expires_at`
+        case `channel`
+        case `currency`
+        case `price_version`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`source` = try c.decode(String.self, forKey: .`source`)
+        self.`available_credits` = try c.decode(Int64.self, forKey: .`available_credits`)
+        self.`held_credits` = try c.decode(Int64.self, forKey: .`held_credits`)
+        self.`expires_at` = try c.decode(String?.self, forKey: .`expires_at`)
+        self.`channel` = try c.decodeIfPresent(String.self, forKey: .`channel`)
+        self.`currency` = try c.decodeIfPresent(String.self, forKey: .`currency`)
+        self.`price_version` = try c.decodeIfPresent(String.self, forKey: .`price_version`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`source`, forKey: .`source`)
+        try c.encode(self.`available_credits`, forKey: .`available_credits`)
+        try c.encode(self.`held_credits`, forKey: .`held_credits`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encodeIfPresent(self.`channel`, forKey: .`channel`)
+        try c.encodeIfPresent(self.`currency`, forKey: .`currency`)
+        try c.encodeIfPresent(self.`price_version`, forKey: .`price_version`)
+    }
+}
 public struct CreditTransaction: Codable, Sendable {
     public let `id`: String
     public let `kind`: String
@@ -413,6 +1705,34 @@ public struct CreditTransaction: Codable, Sendable {
     public let `job_id`: String?
     public let `created_at`: String
     public let `reference`: String?
+}
+extension CreditTransaction {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `kind`
+        case `credits`
+        case `job_id`
+        case `created_at`
+        case `reference`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`kind` = try c.decode(String.self, forKey: .`kind`)
+        self.`credits` = try c.decode(Int64.self, forKey: .`credits`)
+        self.`job_id` = try c.decodeIfPresent(String.self, forKey: .`job_id`)
+        self.`created_at` = try c.decode(String.self, forKey: .`created_at`)
+        self.`reference` = try c.decodeIfPresent(String.self, forKey: .`reference`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`kind`, forKey: .`kind`)
+        try c.encode(self.`credits`, forKey: .`credits`)
+        try c.encodeIfPresent(self.`job_id`, forKey: .`job_id`)
+        try c.encode(self.`created_at`, forKey: .`created_at`)
+        try c.encodeIfPresent(self.`reference`, forKey: .`reference`)
+    }
 }
 public struct Credits: Codable, Sendable {
     public let `workspace_id`: String
@@ -426,6 +1746,46 @@ public struct Credits: Codable, Sendable {
     public let `transactions`: [CreditTransaction]
     public let `entitlements`: [String: JSONValue]?
 }
+extension Credits {
+    private enum CodingKeys: String, CodingKey {
+        case `workspace_id`
+        case `plan`
+        case `price_version`
+        case `available_credits`
+        case `held_credits`
+        case `allowance_credits`
+        case `paid_credits`
+        case `lots`
+        case `transactions`
+        case `entitlements`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`plan` = try c.decode(String.self, forKey: .`plan`)
+        self.`price_version` = try c.decode(String.self, forKey: .`price_version`)
+        self.`available_credits` = try c.decode(Int64.self, forKey: .`available_credits`)
+        self.`held_credits` = try c.decode(Int64.self, forKey: .`held_credits`)
+        self.`allowance_credits` = try c.decode(Int64.self, forKey: .`allowance_credits`)
+        self.`paid_credits` = try c.decode(Int64.self, forKey: .`paid_credits`)
+        self.`lots` = try c.decode([CreditLot].self, forKey: .`lots`)
+        self.`transactions` = try c.decode([CreditTransaction].self, forKey: .`transactions`)
+        self.`entitlements` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`entitlements`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`plan`, forKey: .`plan`)
+        try c.encode(self.`price_version`, forKey: .`price_version`)
+        try c.encode(self.`available_credits`, forKey: .`available_credits`)
+        try c.encode(self.`held_credits`, forKey: .`held_credits`)
+        try c.encode(self.`allowance_credits`, forKey: .`allowance_credits`)
+        try c.encode(self.`paid_credits`, forKey: .`paid_credits`)
+        try c.encode(self.`lots`, forKey: .`lots`)
+        try c.encode(self.`transactions`, forKey: .`transactions`)
+        try c.encodeIfPresent(self.`entitlements`, forKey: .`entitlements`)
+    }
+}
 public struct PendingUpload: Codable, Sendable {
     public let `asset`: Asset
     public let `upload_id`: String
@@ -433,20 +1793,102 @@ public struct PendingUpload: Codable, Sendable {
     public let `total_parts`: Int64
     public let `expires_at`: String
 }
+extension PendingUpload {
+    private enum CodingKeys: String, CodingKey {
+        case `asset`
+        case `upload_id`
+        case `part_size_bytes`
+        case `total_parts`
+        case `expires_at`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`asset` = try c.decode(Asset.self, forKey: .`asset`)
+        self.`upload_id` = try c.decode(String.self, forKey: .`upload_id`)
+        self.`part_size_bytes` = try c.decode(Int64.self, forKey: .`part_size_bytes`)
+        self.`total_parts` = try c.decode(Int64.self, forKey: .`total_parts`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`asset`, forKey: .`asset`)
+        try c.encode(self.`upload_id`, forKey: .`upload_id`)
+        try c.encode(self.`part_size_bytes`, forKey: .`part_size_bytes`)
+        try c.encode(self.`total_parts`, forKey: .`total_parts`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+    }
+}
 public struct PendingUploadList: Codable, Sendable {
     public let `items`: [PendingUpload]
     public let `next_cursor`: String?
+}
+extension PendingUploadList {
+    private enum CodingKeys: String, CodingKey {
+        case `items`
+        case `next_cursor`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`items` = try c.decode([PendingUpload].self, forKey: .`items`)
+        self.`next_cursor` = try c.decode(String?.self, forKey: .`next_cursor`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`items`, forKey: .`items`)
+        try c.encode(self.`next_cursor`, forKey: .`next_cursor`)
+    }
 }
 public struct MultipartUpload: Codable, Sendable {
     public let `upload_id`: String
     public let `part_size_bytes`: Int64
     public let `total_parts`: Int64
 }
+extension MultipartUpload {
+    private enum CodingKeys: String, CodingKey {
+        case `upload_id`
+        case `part_size_bytes`
+        case `total_parts`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`upload_id` = try c.decode(String.self, forKey: .`upload_id`)
+        self.`part_size_bytes` = try c.decode(Int64.self, forKey: .`part_size_bytes`)
+        self.`total_parts` = try c.decode(Int64.self, forKey: .`total_parts`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`upload_id`, forKey: .`upload_id`)
+        try c.encode(self.`part_size_bytes`, forKey: .`part_size_bytes`)
+        try c.encode(self.`total_parts`, forKey: .`total_parts`)
+    }
+}
 public struct UploadPart: Codable, Sendable {
     public let `part_number`: Int64
     public let `size_bytes`: Int64
     public let `sha256`: String?
     public let `etag`: String
+}
+extension UploadPart {
+    private enum CodingKeys: String, CodingKey {
+        case `part_number`
+        case `size_bytes`
+        case `sha256`
+        case `etag`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`part_number` = try c.decode(Int64.self, forKey: .`part_number`)
+        self.`size_bytes` = try c.decode(Int64.self, forKey: .`size_bytes`)
+        self.`sha256` = try c.decodeIfPresent(String.self, forKey: .`sha256`)
+        self.`etag` = try c.decode(String.self, forKey: .`etag`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`part_number`, forKey: .`part_number`)
+        try c.encode(self.`size_bytes`, forKey: .`size_bytes`)
+        try c.encodeIfPresent(self.`sha256`, forKey: .`sha256`)
+        try c.encode(self.`etag`, forKey: .`etag`)
+    }
 }
 public struct UploadParts: Codable, Sendable {
     public let `asset_id`: String
@@ -457,6 +1899,37 @@ public struct UploadParts: Codable, Sendable {
     public let `expires_at`: String
     public let `parts`: [UploadPart]
 }
+extension UploadParts {
+    private enum CodingKeys: String, CodingKey {
+        case `asset_id`
+        case `upload_id`
+        case `part_size_bytes`
+        case `total_parts`
+        case `state`
+        case `expires_at`
+        case `parts`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`asset_id` = try c.decode(String.self, forKey: .`asset_id`)
+        self.`upload_id` = try c.decode(String.self, forKey: .`upload_id`)
+        self.`part_size_bytes` = try c.decode(Int64.self, forKey: .`part_size_bytes`)
+        self.`total_parts` = try c.decode(Int64.self, forKey: .`total_parts`)
+        self.`state` = try c.decode(String.self, forKey: .`state`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`parts` = try c.decode([UploadPart].self, forKey: .`parts`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`asset_id`, forKey: .`asset_id`)
+        try c.encode(self.`upload_id`, forKey: .`upload_id`)
+        try c.encode(self.`part_size_bytes`, forKey: .`part_size_bytes`)
+        try c.encode(self.`total_parts`, forKey: .`total_parts`)
+        try c.encode(self.`state`, forKey: .`state`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encode(self.`parts`, forKey: .`parts`)
+    }
+}
 public struct PartURL: Codable, Sendable {
     public let `part_number`: Int64
     public let `url`: String
@@ -464,12 +1937,66 @@ public struct PartURL: Codable, Sendable {
     public let `method`: String
     public let `headers`: [String: JSONValue]
 }
+extension PartURL {
+    private enum CodingKeys: String, CodingKey {
+        case `part_number`
+        case `url`
+        case `expires_at`
+        case `method`
+        case `headers`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`part_number` = try c.decode(Int64.self, forKey: .`part_number`)
+        self.`url` = try c.decode(String.self, forKey: .`url`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`method` = try c.decode(String.self, forKey: .`method`)
+        self.`headers` = try c.decode([String: JSONValue].self, forKey: .`headers`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`part_number`, forKey: .`part_number`)
+        try c.encode(self.`url`, forKey: .`url`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encode(self.`method`, forKey: .`method`)
+        try c.encode(self.`headers`, forKey: .`headers`)
+    }
+}
 public struct CompleteUploadRequest: Codable, Sendable {
     public let `sha256`: String?
     public let `parts`: [[String: JSONValue]]?
 }
+extension CompleteUploadRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `sha256`
+        case `parts`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`sha256` = try c.decodeIfPresent(String.self, forKey: .`sha256`)
+        self.`parts` = try c.decodeIfPresent([[String: JSONValue]].self, forKey: .`parts`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`sha256`, forKey: .`sha256`)
+        try c.encodeIfPresent(self.`parts`, forKey: .`parts`)
+    }
+}
 public struct AbortUpload: Codable, Sendable {
     public let `aborted`: Bool
+}
+extension AbortUpload {
+    private enum CodingKeys: String, CodingKey {
+        case `aborted`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`aborted` = try c.decode(Bool.self, forKey: .`aborted`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`aborted`, forKey: .`aborted`)
+    }
 }
 public struct UploadRequest: Codable, Sendable {
     public let `multipart`: Bool?
@@ -479,13 +2006,73 @@ public struct UploadRequest: Codable, Sendable {
     public let `size_bytes`: Int64
     public let `sha256`: String
 }
+extension UploadRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `multipart`
+        case `project_id`
+        case `filename`
+        case `mime_type`
+        case `size_bytes`
+        case `sha256`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`multipart` = try c.decodeIfPresent(Bool.self, forKey: .`multipart`)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`filename` = try c.decode(String.self, forKey: .`filename`)
+        self.`mime_type` = try c.decode(String.self, forKey: .`mime_type`)
+        self.`size_bytes` = try c.decode(Int64.self, forKey: .`size_bytes`)
+        self.`sha256` = try c.decode(String.self, forKey: .`sha256`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`multipart`, forKey: .`multipart`)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`filename`, forKey: .`filename`)
+        try c.encode(self.`mime_type`, forKey: .`mime_type`)
+        try c.encode(self.`size_bytes`, forKey: .`size_bytes`)
+        try c.encode(self.`sha256`, forKey: .`sha256`)
+    }
+}
 public struct AssetTechnical: Codable, Sendable {
     public let `duration_ms`: Int64?
     public let `width`: Int64?
     public let `height`: Int64?
 }
+extension AssetTechnical {
+    private enum CodingKeys: String, CodingKey {
+        case `duration_ms`
+        case `width`
+        case `height`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`duration_ms` = try c.decodeIfPresent(Int64.self, forKey: .`duration_ms`)
+        self.`width` = try c.decodeIfPresent(Int64.self, forKey: .`width`)
+        self.`height` = try c.decodeIfPresent(Int64.self, forKey: .`height`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`duration_ms`, forKey: .`duration_ms`)
+        try c.encodeIfPresent(self.`width`, forKey: .`width`)
+        try c.encodeIfPresent(self.`height`, forKey: .`height`)
+    }
+}
 public struct ArchiveProjectRequest: Codable, Sendable {
     public let `archived`: Bool
+}
+extension ArchiveProjectRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `archived`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`archived` = try c.decode(Bool.self, forKey: .`archived`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`archived`, forKey: .`archived`)
+    }
 }
 public struct Asset: Codable, Sendable {
     public let `technical`: AssetTechnical?
@@ -502,6 +2089,55 @@ public struct Asset: Codable, Sendable {
     public let `rejection_reason`: String?
     public let `manifest`: ArtifactManifest?
 }
+extension Asset {
+    private enum CodingKeys: String, CodingKey {
+        case `technical`
+        case `id`
+        case `workspace_id`
+        case `project_id`
+        case `filename`
+        case `mime_type`
+        case `size_bytes`
+        case `sha256`
+        case `state`
+        case `created_at`
+        case `expires_at`
+        case `rejection_reason`
+        case `manifest`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`technical` = try c.decodeIfPresent(AssetTechnical.self, forKey: .`technical`)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`filename` = try c.decode(String.self, forKey: .`filename`)
+        self.`mime_type` = try c.decode(String.self, forKey: .`mime_type`)
+        self.`size_bytes` = try c.decode(Int64.self, forKey: .`size_bytes`)
+        self.`sha256` = try c.decode(String.self, forKey: .`sha256`)
+        self.`state` = try c.decode(String.self, forKey: .`state`)
+        self.`created_at` = try c.decodeIfPresent(String.self, forKey: .`created_at`)
+        self.`expires_at` = try c.decodeIfPresent(String.self, forKey: .`expires_at`)
+        self.`rejection_reason` = try c.decodeIfPresent(String.self, forKey: .`rejection_reason`)
+        self.`manifest` = try c.decodeIfPresent(ArtifactManifest.self, forKey: .`manifest`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`technical`, forKey: .`technical`)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`filename`, forKey: .`filename`)
+        try c.encode(self.`mime_type`, forKey: .`mime_type`)
+        try c.encode(self.`size_bytes`, forKey: .`size_bytes`)
+        try c.encode(self.`sha256`, forKey: .`sha256`)
+        try c.encode(self.`state`, forKey: .`state`)
+        try c.encodeIfPresent(self.`created_at`, forKey: .`created_at`)
+        try c.encodeIfPresent(self.`expires_at`, forKey: .`expires_at`)
+        try c.encodeIfPresent(self.`rejection_reason`, forKey: .`rejection_reason`)
+        try c.encodeIfPresent(self.`manifest`, forKey: .`manifest`)
+    }
+}
 public struct UploadReservation: Codable, Sendable {
     public let `asset`: Asset
     public let `upload_url`: String
@@ -510,16 +2146,85 @@ public struct UploadReservation: Codable, Sendable {
     public let `headers`: [String: JSONValue]?
     public let `multipart`: MultipartUpload?
 }
+extension UploadReservation {
+    private enum CodingKeys: String, CodingKey {
+        case `asset`
+        case `upload_url`
+        case `expires_at`
+        case `method`
+        case `headers`
+        case `multipart`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`asset` = try c.decode(Asset.self, forKey: .`asset`)
+        self.`upload_url` = try c.decode(String.self, forKey: .`upload_url`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`method` = try c.decode(String.self, forKey: .`method`)
+        self.`headers` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`headers`)
+        self.`multipart` = try c.decodeIfPresent(MultipartUpload.self, forKey: .`multipart`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`asset`, forKey: .`asset`)
+        try c.encode(self.`upload_url`, forKey: .`upload_url`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encode(self.`method`, forKey: .`method`)
+        try c.encodeIfPresent(self.`headers`, forKey: .`headers`)
+        try c.encodeIfPresent(self.`multipart`, forKey: .`multipart`)
+    }
+}
 public struct AssetDownload: Codable, Sendable {
     public let `asset_id`: String
     public let `url`: String
     public let `expires_at`: String
+}
+extension AssetDownload {
+    private enum CodingKeys: String, CodingKey {
+        case `asset_id`
+        case `url`
+        case `expires_at`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`asset_id` = try c.decode(String.self, forKey: .`asset_id`)
+        self.`url` = try c.decode(String.self, forKey: .`url`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`asset_id`, forKey: .`asset_id`)
+        try c.encode(self.`url`, forKey: .`url`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+    }
 }
 public struct PurchaseVerifyRequest: Codable, Sendable {
     public let `channel`: String
     public let `transaction_id`: String
     public let `product_id`: String
     public let `receipt`: String
+}
+extension PurchaseVerifyRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `channel`
+        case `transaction_id`
+        case `product_id`
+        case `receipt`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`channel` = try c.decode(String.self, forKey: .`channel`)
+        self.`transaction_id` = try c.decode(String.self, forKey: .`transaction_id`)
+        self.`product_id` = try c.decode(String.self, forKey: .`product_id`)
+        self.`receipt` = try c.decode(String.self, forKey: .`receipt`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`channel`, forKey: .`channel`)
+        try c.encode(self.`transaction_id`, forKey: .`transaction_id`)
+        try c.encode(self.`product_id`, forKey: .`product_id`)
+        try c.encode(self.`receipt`, forKey: .`receipt`)
+    }
 }
 public struct Purchase: Codable, Sendable {
     public let `id`: String
@@ -533,6 +2238,46 @@ public struct Purchase: Codable, Sendable {
     public let `cancel_at_period_end`: Bool?
     public let `fiat_verified`: Bool?
 }
+extension Purchase {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `channel`
+        case `transaction_id`
+        case `product_id`
+        case `status`
+        case `credits_granted`
+        case `workspace_id`
+        case `period_end`
+        case `cancel_at_period_end`
+        case `fiat_verified`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`channel` = try c.decode(String.self, forKey: .`channel`)
+        self.`transaction_id` = try c.decode(String.self, forKey: .`transaction_id`)
+        self.`product_id` = try c.decode(String.self, forKey: .`product_id`)
+        self.`status` = try c.decode(String.self, forKey: .`status`)
+        self.`credits_granted` = try c.decode(Int64.self, forKey: .`credits_granted`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`period_end` = try c.decodeIfPresent(String.self, forKey: .`period_end`)
+        self.`cancel_at_period_end` = try c.decodeIfPresent(Bool.self, forKey: .`cancel_at_period_end`)
+        self.`fiat_verified` = try c.decodeIfPresent(Bool.self, forKey: .`fiat_verified`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`channel`, forKey: .`channel`)
+        try c.encode(self.`transaction_id`, forKey: .`transaction_id`)
+        try c.encode(self.`product_id`, forKey: .`product_id`)
+        try c.encode(self.`status`, forKey: .`status`)
+        try c.encode(self.`credits_granted`, forKey: .`credits_granted`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encodeIfPresent(self.`period_end`, forKey: .`period_end`)
+        try c.encodeIfPresent(self.`cancel_at_period_end`, forKey: .`cancel_at_period_end`)
+        try c.encodeIfPresent(self.`fiat_verified`, forKey: .`fiat_verified`)
+    }
+}
 public struct PushPlatform: Codable, Sendable {
     public let `enabled`: Bool
     public let `app_ids`: [String]
@@ -540,9 +2285,50 @@ public struct PushPlatform: Codable, Sendable {
     public let `environment`: String
     public let `reason`: String?
 }
+extension PushPlatform {
+    private enum CodingKeys: String, CodingKey {
+        case `enabled`
+        case `app_ids`
+        case `provider`
+        case `environment`
+        case `reason`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`enabled` = try c.decode(Bool.self, forKey: .`enabled`)
+        self.`app_ids` = try c.decode([String].self, forKey: .`app_ids`)
+        self.`provider` = try c.decode(String.self, forKey: .`provider`)
+        self.`environment` = try c.decode(String.self, forKey: .`environment`)
+        self.`reason` = try c.decode(String?.self, forKey: .`reason`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`enabled`, forKey: .`enabled`)
+        try c.encode(self.`app_ids`, forKey: .`app_ids`)
+        try c.encode(self.`provider`, forKey: .`provider`)
+        try c.encode(self.`environment`, forKey: .`environment`)
+        try c.encode(self.`reason`, forKey: .`reason`)
+    }
+}
 public struct PushPlatforms: Codable, Sendable {
     public let `ios`: PushPlatform?
     public let `android`: PushPlatform?
+}
+extension PushPlatforms {
+    private enum CodingKeys: String, CodingKey {
+        case `ios`
+        case `android`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`ios` = try c.decodeIfPresent(PushPlatform.self, forKey: .`ios`)
+        self.`android` = try c.decodeIfPresent(PushPlatform.self, forKey: .`android`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`ios`, forKey: .`ios`)
+        try c.encodeIfPresent(self.`android`, forKey: .`android`)
+    }
 }
 public struct PushConfiguration: Codable, Sendable {
     public let `schema_version`: String
@@ -553,6 +2339,40 @@ public struct PushConfiguration: Codable, Sendable {
     public let `payload_version`: String
     public let `token_max_age_days`: Int64
     public let `platforms`: PushPlatforms
+}
+extension PushConfiguration {
+    private enum CodingKeys: String, CodingKey {
+        case `schema_version`
+        case `enabled`
+        case `delivery_enabled`
+        case `consent_version`
+        case `notify_states`
+        case `payload_version`
+        case `token_max_age_days`
+        case `platforms`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`enabled` = try c.decode(Bool.self, forKey: .`enabled`)
+        self.`delivery_enabled` = try c.decode(Bool.self, forKey: .`delivery_enabled`)
+        self.`consent_version` = try c.decode(String.self, forKey: .`consent_version`)
+        self.`notify_states` = try c.decode([String].self, forKey: .`notify_states`)
+        self.`payload_version` = try c.decode(String.self, forKey: .`payload_version`)
+        self.`token_max_age_days` = try c.decode(Int64.self, forKey: .`token_max_age_days`)
+        self.`platforms` = try c.decode(PushPlatforms.self, forKey: .`platforms`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`enabled`, forKey: .`enabled`)
+        try c.encode(self.`delivery_enabled`, forKey: .`delivery_enabled`)
+        try c.encode(self.`consent_version`, forKey: .`consent_version`)
+        try c.encode(self.`notify_states`, forKey: .`notify_states`)
+        try c.encode(self.`payload_version`, forKey: .`payload_version`)
+        try c.encode(self.`token_max_age_days`, forKey: .`token_max_age_days`)
+        try c.encode(self.`platforms`, forKey: .`platforms`)
+    }
 }
 public struct PushRegistrationRequest: Codable, Sendable {
     public let `installation_id`: String
@@ -567,6 +2387,49 @@ public struct PushRegistrationRequest: Codable, Sendable {
     public let `permission`: String
     public let `consent_version`: String
 }
+extension PushRegistrationRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `installation_id`
+        case `device_secret`
+        case `binding_id`
+        case `revocation_secret`
+        case `client_revision`
+        case `platform`
+        case `app_id`
+        case `token`
+        case `workspace_ids`
+        case `permission`
+        case `consent_version`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`installation_id` = try c.decode(String.self, forKey: .`installation_id`)
+        self.`device_secret` = try c.decode(String.self, forKey: .`device_secret`)
+        self.`binding_id` = try c.decode(String.self, forKey: .`binding_id`)
+        self.`revocation_secret` = try c.decode(String.self, forKey: .`revocation_secret`)
+        self.`client_revision` = try c.decode(Int64.self, forKey: .`client_revision`)
+        self.`platform` = try c.decode(String.self, forKey: .`platform`)
+        self.`app_id` = try c.decode(String.self, forKey: .`app_id`)
+        self.`token` = try c.decode(String.self, forKey: .`token`)
+        self.`workspace_ids` = try c.decode([String].self, forKey: .`workspace_ids`)
+        self.`permission` = try c.decode(String.self, forKey: .`permission`)
+        self.`consent_version` = try c.decode(String.self, forKey: .`consent_version`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`installation_id`, forKey: .`installation_id`)
+        try c.encode(self.`device_secret`, forKey: .`device_secret`)
+        try c.encode(self.`binding_id`, forKey: .`binding_id`)
+        try c.encode(self.`revocation_secret`, forKey: .`revocation_secret`)
+        try c.encode(self.`client_revision`, forKey: .`client_revision`)
+        try c.encode(self.`platform`, forKey: .`platform`)
+        try c.encode(self.`app_id`, forKey: .`app_id`)
+        try c.encode(self.`token`, forKey: .`token`)
+        try c.encode(self.`workspace_ids`, forKey: .`workspace_ids`)
+        try c.encode(self.`permission`, forKey: .`permission`)
+        try c.encode(self.`consent_version`, forKey: .`consent_version`)
+    }
+}
 public struct PushRegistration: Codable, Sendable {
     public let `installation_id`: String
     public let `binding_id`: String
@@ -576,11 +2439,64 @@ public struct PushRegistration: Codable, Sendable {
     public let `enabled`: Bool
     public let `workspace_ids`: [String]
 }
+extension PushRegistration {
+    private enum CodingKeys: String, CodingKey {
+        case `installation_id`
+        case `binding_id`
+        case `client_revision`
+        case `token_revision`
+        case `platform`
+        case `enabled`
+        case `workspace_ids`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`installation_id` = try c.decode(String.self, forKey: .`installation_id`)
+        self.`binding_id` = try c.decode(String.self, forKey: .`binding_id`)
+        self.`client_revision` = try c.decode(Int64.self, forKey: .`client_revision`)
+        self.`token_revision` = try c.decode(Int64.self, forKey: .`token_revision`)
+        self.`platform` = try c.decode(String.self, forKey: .`platform`)
+        self.`enabled` = try c.decode(Bool.self, forKey: .`enabled`)
+        self.`workspace_ids` = try c.decode([String].self, forKey: .`workspace_ids`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`installation_id`, forKey: .`installation_id`)
+        try c.encode(self.`binding_id`, forKey: .`binding_id`)
+        try c.encode(self.`client_revision`, forKey: .`client_revision`)
+        try c.encode(self.`token_revision`, forKey: .`token_revision`)
+        try c.encode(self.`platform`, forKey: .`platform`)
+        try c.encode(self.`enabled`, forKey: .`enabled`)
+        try c.encode(self.`workspace_ids`, forKey: .`workspace_ids`)
+    }
+}
 public struct PushRevokeRequest: Codable, Sendable {
     public let `binding_id`: String
     public let `revocation_secret`: String
     public let `client_revision`: Int64
     public let `workspace_id`: String?
+}
+extension PushRevokeRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `binding_id`
+        case `revocation_secret`
+        case `client_revision`
+        case `workspace_id`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`binding_id` = try c.decode(String.self, forKey: .`binding_id`)
+        self.`revocation_secret` = try c.decode(String.self, forKey: .`revocation_secret`)
+        self.`client_revision` = try c.decode(Int64.self, forKey: .`client_revision`)
+        self.`workspace_id` = try c.decodeIfPresent(String.self, forKey: .`workspace_id`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`binding_id`, forKey: .`binding_id`)
+        try c.encode(self.`revocation_secret`, forKey: .`revocation_secret`)
+        try c.encode(self.`client_revision`, forKey: .`client_revision`)
+        try c.encodeIfPresent(self.`workspace_id`, forKey: .`workspace_id`)
+    }
 }
 public struct JobPushPayload: Codable, Sendable {
     public let `version`: String
@@ -591,13 +2507,76 @@ public struct JobPushPayload: Codable, Sendable {
     public let `workspace_id`: String
     public let `state`: String
 }
+extension JobPushPayload {
+    private enum CodingKeys: String, CodingKey {
+        case `version`
+        case `event_id`
+        case `installation_id`
+        case `binding_id`
+        case `job_id`
+        case `workspace_id`
+        case `state`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`version` = try c.decode(String.self, forKey: .`version`)
+        self.`event_id` = try c.decode(String.self, forKey: .`event_id`)
+        self.`installation_id` = try c.decode(String.self, forKey: .`installation_id`)
+        self.`binding_id` = try c.decode(String.self, forKey: .`binding_id`)
+        self.`job_id` = try c.decode(String.self, forKey: .`job_id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`state` = try c.decode(String.self, forKey: .`state`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`version`, forKey: .`version`)
+        try c.encode(self.`event_id`, forKey: .`event_id`)
+        try c.encode(self.`installation_id`, forKey: .`installation_id`)
+        try c.encode(self.`binding_id`, forKey: .`binding_id`)
+        try c.encode(self.`job_id`, forKey: .`job_id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`state`, forKey: .`state`)
+    }
+}
 public struct WebhookAck: Codable, Sendable {
     public let `received`: Bool
     public let `duplicate`: Bool
 }
+extension WebhookAck {
+    private enum CodingKeys: String, CodingKey {
+        case `received`
+        case `duplicate`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`received` = try c.decode(Bool.self, forKey: .`received`)
+        self.`duplicate` = try c.decode(Bool.self, forKey: .`duplicate`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`received`, forKey: .`received`)
+        try c.encode(self.`duplicate`, forKey: .`duplicate`)
+    }
+}
 public struct ProjectBranchRequest: Codable, Sendable {
     public let `name`: String
     public let `revision`: Int64?
+}
+extension ProjectBranchRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `name`
+        case `revision`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`name` = try c.decode(String.self, forKey: .`name`)
+        self.`revision` = try c.decodeIfPresent(Int64.self, forKey: .`revision`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`name`, forKey: .`name`)
+        try c.encodeIfPresent(self.`revision`, forKey: .`revision`)
+    }
 }
 public struct ProjectBranch: Codable, Sendable {
     public let `id`: String
@@ -612,15 +2591,96 @@ public struct ProjectBranch: Codable, Sendable {
     public let `parent_revision`: Int64?
     public let `asset_mapping`: [String: String]
 }
+extension ProjectBranch {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `workspace_id`
+        case `name`
+        case `revision`
+        case `created_at`
+        case `updated_at`
+        case `archived`
+        case `is_archived`
+        case `parent_project_id`
+        case `parent_revision`
+        case `asset_mapping`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`name` = try c.decode(String.self, forKey: .`name`)
+        self.`revision` = try c.decode(Int64.self, forKey: .`revision`)
+        self.`created_at` = try c.decode(String.self, forKey: .`created_at`)
+        self.`updated_at` = try c.decode(String.self, forKey: .`updated_at`)
+        self.`archived` = try c.decode(Bool.self, forKey: .`archived`)
+        self.`is_archived` = try c.decodeIfPresent(Bool.self, forKey: .`is_archived`)
+        self.`parent_project_id` = try c.decodeIfPresent(String.self, forKey: .`parent_project_id`)
+        self.`parent_revision` = try c.decodeIfPresent(Int64.self, forKey: .`parent_revision`)
+        self.`asset_mapping` = try c.decode([String: String].self, forKey: .`asset_mapping`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`name`, forKey: .`name`)
+        try c.encode(self.`revision`, forKey: .`revision`)
+        try c.encode(self.`created_at`, forKey: .`created_at`)
+        try c.encode(self.`updated_at`, forKey: .`updated_at`)
+        try c.encode(self.`archived`, forKey: .`archived`)
+        try c.encodeIfPresent(self.`is_archived`, forKey: .`is_archived`)
+        try c.encodeIfPresent(self.`parent_project_id`, forKey: .`parent_project_id`)
+        try c.encodeIfPresent(self.`parent_revision`, forKey: .`parent_revision`)
+        try c.encode(self.`asset_mapping`, forKey: .`asset_mapping`)
+    }
+}
 public struct ExportAccountIdentity: Codable, Sendable {
     public let `email`: String
     public let `name`: String
+}
+extension ExportAccountIdentity {
+    private enum CodingKeys: String, CodingKey {
+        case `email`
+        case `name`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`email` = try c.decode(String.self, forKey: .`email`)
+        self.`name` = try c.decode(String.self, forKey: .`name`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`email`, forKey: .`email`)
+        try c.encode(self.`name`, forKey: .`name`)
+    }
 }
 public struct ProjectHistoryEntry: Codable, Sendable {
     public let `project_id`: String
     public let `revision`: Int64
     public let `snapshot`: [String: JSONValue]
     public let `created_at`: String?
+}
+extension ProjectHistoryEntry {
+    private enum CodingKeys: String, CodingKey {
+        case `project_id`
+        case `revision`
+        case `snapshot`
+        case `created_at`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`revision` = try c.decode(Int64.self, forKey: .`revision`)
+        self.`snapshot` = try c.decode([String: JSONValue].self, forKey: .`snapshot`)
+        self.`created_at` = try c.decodeIfPresent(String.self, forKey: .`created_at`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`revision`, forKey: .`revision`)
+        try c.encode(self.`snapshot`, forKey: .`snapshot`)
+        try c.encodeIfPresent(self.`created_at`, forKey: .`created_at`)
+    }
 }
 public struct ExportedJob: Codable, Sendable {
     public let `id`: String
@@ -649,6 +2709,91 @@ public struct ExportedJob: Codable, Sendable {
     public let `input`: JobInput?
     public let `accepted_terms`: [String: JSONValue]
 }
+extension ExportedJob {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `workspace_id`
+        case `project_id`
+        case `quote_id`
+        case `capability_id`
+        case `mode`
+        case `model_id`
+        case `route`
+        case `release_id`
+        case `state`
+        case `charge_state`
+        case `reconciling`
+        case `cancel_requested`
+        case `max_credits`
+        case `charged_credits`
+        case `released_credits`
+        case `output_text`
+        case `result`
+        case `created_at`
+        case `updated_at`
+        case `event_cursor`
+        case `error`
+        case `routing`
+        case `input`
+        case `accepted_terms`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`quote_id` = try c.decode(String.self, forKey: .`quote_id`)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+        self.`mode` = try c.decode(String.self, forKey: .`mode`)
+        self.`model_id` = try c.decode(String.self, forKey: .`model_id`)
+        self.`route` = try c.decode(String.self, forKey: .`route`)
+        self.`release_id` = try c.decode(String.self, forKey: .`release_id`)
+        self.`state` = try c.decode(String.self, forKey: .`state`)
+        self.`charge_state` = try c.decode(String.self, forKey: .`charge_state`)
+        self.`reconciling` = try c.decode(Bool.self, forKey: .`reconciling`)
+        self.`cancel_requested` = try c.decode(Bool.self, forKey: .`cancel_requested`)
+        self.`max_credits` = try c.decode(Int64.self, forKey: .`max_credits`)
+        self.`charged_credits` = try c.decode(Int64.self, forKey: .`charged_credits`)
+        self.`released_credits` = try c.decode(Int64.self, forKey: .`released_credits`)
+        self.`output_text` = try c.decode(String.self, forKey: .`output_text`)
+        self.`result` = try c.decodeIfPresent(JobResult.self, forKey: .`result`)
+        self.`created_at` = try c.decode(String.self, forKey: .`created_at`)
+        self.`updated_at` = try c.decode(String.self, forKey: .`updated_at`)
+        self.`event_cursor` = try c.decode(String.self, forKey: .`event_cursor`)
+        self.`error` = try c.decodeIfPresent(ErrorDetail.self, forKey: .`error`)
+        self.`routing` = try c.decodeIfPresent(RoutingResolution.self, forKey: .`routing`)
+        self.`input` = try c.decode(JobInput?.self, forKey: .`input`)
+        self.`accepted_terms` = try c.decode([String: JSONValue].self, forKey: .`accepted_terms`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`quote_id`, forKey: .`quote_id`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encode(self.`mode`, forKey: .`mode`)
+        try c.encode(self.`model_id`, forKey: .`model_id`)
+        try c.encode(self.`route`, forKey: .`route`)
+        try c.encode(self.`release_id`, forKey: .`release_id`)
+        try c.encode(self.`state`, forKey: .`state`)
+        try c.encode(self.`charge_state`, forKey: .`charge_state`)
+        try c.encode(self.`reconciling`, forKey: .`reconciling`)
+        try c.encode(self.`cancel_requested`, forKey: .`cancel_requested`)
+        try c.encode(self.`max_credits`, forKey: .`max_credits`)
+        try c.encode(self.`charged_credits`, forKey: .`charged_credits`)
+        try c.encode(self.`released_credits`, forKey: .`released_credits`)
+        try c.encode(self.`output_text`, forKey: .`output_text`)
+        try c.encodeIfPresent(self.`result`, forKey: .`result`)
+        try c.encode(self.`created_at`, forKey: .`created_at`)
+        try c.encode(self.`updated_at`, forKey: .`updated_at`)
+        try c.encode(self.`event_cursor`, forKey: .`event_cursor`)
+        try c.encodeIfPresent(self.`error`, forKey: .`error`)
+        try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
+        try c.encode(self.`input`, forKey: .`input`)
+        try c.encode(self.`accepted_terms`, forKey: .`accepted_terms`)
+    }
+}
 public struct ExportedJobEvent: Codable, Sendable {
     public let `job_id`: String
     public let `sequence`: Int64
@@ -656,11 +2801,58 @@ public struct ExportedJobEvent: Codable, Sendable {
     public let `data`: [String: JSONValue]
     public let `created_at`: String
 }
+extension ExportedJobEvent {
+    private enum CodingKeys: String, CodingKey {
+        case `job_id`
+        case `sequence`
+        case `type`
+        case `data`
+        case `created_at`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`job_id` = try c.decode(String.self, forKey: .`job_id`)
+        self.`sequence` = try c.decode(Int64.self, forKey: .`sequence`)
+        self.`type` = try c.decode(String.self, forKey: .`type`)
+        self.`data` = try c.decode([String: JSONValue].self, forKey: .`data`)
+        self.`created_at` = try c.decode(String.self, forKey: .`created_at`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`job_id`, forKey: .`job_id`)
+        try c.encode(self.`sequence`, forKey: .`sequence`)
+        try c.encode(self.`type`, forKey: .`type`)
+        try c.encode(self.`data`, forKey: .`data`)
+        try c.encode(self.`created_at`, forKey: .`created_at`)
+    }
+}
 public struct ArchiveLimits: Codable, Sendable {
     public let `max_bytes`: Int64
     public let `max_entries_per_section`: Int64
     public let `deadline_seconds`: Int64
     public let `storage`: String
+}
+extension ArchiveLimits {
+    private enum CodingKeys: String, CodingKey {
+        case `max_bytes`
+        case `max_entries_per_section`
+        case `deadline_seconds`
+        case `storage`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`max_bytes` = try c.decode(Int64.self, forKey: .`max_bytes`)
+        self.`max_entries_per_section` = try c.decode(Int64.self, forKey: .`max_entries_per_section`)
+        self.`deadline_seconds` = try c.decode(Int64.self, forKey: .`deadline_seconds`)
+        self.`storage` = try c.decode(String.self, forKey: .`storage`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`max_bytes`, forKey: .`max_bytes`)
+        try c.encode(self.`max_entries_per_section`, forKey: .`max_entries_per_section`)
+        try c.encode(self.`deadline_seconds`, forKey: .`deadline_seconds`)
+        try c.encode(self.`storage`, forKey: .`storage`)
+    }
 }
 public struct AccountExport: Codable, Sendable {
     public let `schema_version`: String
@@ -677,27 +2869,172 @@ public struct AccountExport: Codable, Sendable {
     public let `archive_url`: String?
     public let `archive_limits`: ArchiveLimits?
 }
+extension AccountExport {
+    private enum CodingKeys: String, CodingKey {
+        case `schema_version`
+        case `user`
+        case `user_id`
+        case `workspaces`
+        case `projects`
+        case `project_history`
+        case `jobs`
+        case `job_events`
+        case `assets`
+        case `training_opt_in`
+        case `scope`
+        case `archive_url`
+        case `archive_limits`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`user` = try c.decode(ExportAccountIdentity.self, forKey: .`user`)
+        self.`user_id` = try c.decode(String.self, forKey: .`user_id`)
+        self.`workspaces` = try c.decode([Workspace].self, forKey: .`workspaces`)
+        self.`projects` = try c.decode([Project].self, forKey: .`projects`)
+        self.`project_history` = try c.decode([ProjectHistoryEntry].self, forKey: .`project_history`)
+        self.`jobs` = try c.decode([ExportedJob].self, forKey: .`jobs`)
+        self.`job_events` = try c.decode([ExportedJobEvent].self, forKey: .`job_events`)
+        self.`assets` = try c.decode([Asset].self, forKey: .`assets`)
+        self.`training_opt_in` = try c.decode(Bool.self, forKey: .`training_opt_in`)
+        self.`scope` = try c.decode(String.self, forKey: .`scope`)
+        self.`archive_url` = try c.decodeIfPresent(String.self, forKey: .`archive_url`)
+        self.`archive_limits` = try c.decodeIfPresent(ArchiveLimits.self, forKey: .`archive_limits`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`user`, forKey: .`user`)
+        try c.encode(self.`user_id`, forKey: .`user_id`)
+        try c.encode(self.`workspaces`, forKey: .`workspaces`)
+        try c.encode(self.`projects`, forKey: .`projects`)
+        try c.encode(self.`project_history`, forKey: .`project_history`)
+        try c.encode(self.`jobs`, forKey: .`jobs`)
+        try c.encode(self.`job_events`, forKey: .`job_events`)
+        try c.encode(self.`assets`, forKey: .`assets`)
+        try c.encode(self.`training_opt_in`, forKey: .`training_opt_in`)
+        try c.encode(self.`scope`, forKey: .`scope`)
+        try c.encodeIfPresent(self.`archive_url`, forKey: .`archive_url`)
+        try c.encodeIfPresent(self.`archive_limits`, forKey: .`archive_limits`)
+    }
+}
 public struct ProjectList: Codable, Sendable {
     public let `items`: [Project]
     public let `next_cursor`: String?
+}
+extension ProjectList {
+    private enum CodingKeys: String, CodingKey {
+        case `items`
+        case `next_cursor`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`items` = try c.decode([Project].self, forKey: .`items`)
+        self.`next_cursor` = try c.decode(String?.self, forKey: .`next_cursor`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`items`, forKey: .`items`)
+        try c.encode(self.`next_cursor`, forKey: .`next_cursor`)
+    }
 }
 public struct WorkspaceList: Codable, Sendable {
     public let `items`: [Workspace]
     public let `next_cursor`: String?
 }
+extension WorkspaceList {
+    private enum CodingKeys: String, CodingKey {
+        case `items`
+        case `next_cursor`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`items` = try c.decode([Workspace].self, forKey: .`items`)
+        self.`next_cursor` = try c.decode(String?.self, forKey: .`next_cursor`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`items`, forKey: .`items`)
+        try c.encode(self.`next_cursor`, forKey: .`next_cursor`)
+    }
+}
 public struct JobList: Codable, Sendable {
     public let `items`: [Job]
     public let `next_cursor`: String?
+}
+extension JobList {
+    private enum CodingKeys: String, CodingKey {
+        case `items`
+        case `next_cursor`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`items` = try c.decode([Job].self, forKey: .`items`)
+        self.`next_cursor` = try c.decode(String?.self, forKey: .`next_cursor`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`items`, forKey: .`items`)
+        try c.encode(self.`next_cursor`, forKey: .`next_cursor`)
+    }
 }
 public struct AssetList: Codable, Sendable {
     public let `items`: [Asset]
     public let `next_cursor`: String?
 }
+extension AssetList {
+    private enum CodingKeys: String, CodingKey {
+        case `items`
+        case `next_cursor`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`items` = try c.decode([Asset].self, forKey: .`items`)
+        self.`next_cursor` = try c.decode(String?.self, forKey: .`next_cursor`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`items`, forKey: .`items`)
+        try c.encode(self.`next_cursor`, forKey: .`next_cursor`)
+    }
+}
 public struct CreditTransactionList: Codable, Sendable {
     public let `items`: [CreditTransaction]
     public let `next_cursor`: String?
 }
+extension CreditTransactionList {
+    private enum CodingKeys: String, CodingKey {
+        case `items`
+        case `next_cursor`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`items` = try c.decode([CreditTransaction].self, forKey: .`items`)
+        self.`next_cursor` = try c.decode(String?.self, forKey: .`next_cursor`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`items`, forKey: .`items`)
+        try c.encode(self.`next_cursor`, forKey: .`next_cursor`)
+    }
+}
 public struct PurchaseList: Codable, Sendable {
     public let `items`: [Purchase]
     public let `next_cursor`: String?
+}
+extension PurchaseList {
+    private enum CodingKeys: String, CodingKey {
+        case `items`
+        case `next_cursor`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`items` = try c.decode([Purchase].self, forKey: .`items`)
+        self.`next_cursor` = try c.decode(String?.self, forKey: .`next_cursor`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`items`, forKey: .`items`)
+        try c.encode(self.`next_cursor`, forKey: .`next_cursor`)
+    }
 }

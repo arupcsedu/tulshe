@@ -1,0 +1,1583 @@
+{
+  "ArtifactManifest": {
+    "additionalProperties": true,
+    "properties": {
+      "asset_id": {
+        "type": "string"
+      },
+      "audio_present": {
+        "type": "boolean"
+      },
+      "captions": {
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "channels": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "codec": {
+        "type": "string"
+      },
+      "created_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "duration_ms": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "engine": {
+        "type": "string"
+      },
+      "environment_profile": {
+        "type": "string"
+      },
+      "expires_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "frame_rate": {
+        "type": "number"
+      },
+      "height": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "job_id": {
+        "type": "string"
+      },
+      "license": {
+        "type": "string"
+      },
+      "lineage": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "master_asset_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "master_offset_ms": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "mime_type": {
+        "type": "string"
+      },
+      "model_id": {
+        "type": "string"
+      },
+      "project_id": {
+        "type": "string"
+      },
+      "release_id": {
+        "type": "string"
+      },
+      "sample_rate": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "schema_version": {
+        "type": "string"
+      },
+      "sha256": {
+        "type": "string"
+      },
+      "size_bytes": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "synthetic": {
+        "type": "boolean"
+      },
+      "width": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "workspace_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "schema_version",
+      "asset_id",
+      "workspace_id",
+      "project_id",
+      "job_id",
+      "mime_type",
+      "sha256",
+      "size_bytes",
+      "release_id",
+      "environment_profile",
+      "synthetic"
+    ],
+    "type": "object"
+  },
+  "Asset": {
+    "additionalProperties": true,
+    "properties": {
+      "created_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "expires_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "filename": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "manifest": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ArtifactManifest"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "mime_type": {
+        "type": "string"
+      },
+      "project_id": {
+        "type": "string"
+      },
+      "rejection_reason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sha256": {
+        "type": "string"
+      },
+      "size_bytes": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "state": {
+        "enum": [
+          "uploading",
+          "scanning",
+          "ready",
+          "rejected",
+          "deleted",
+          "expired"
+        ],
+        "type": "string"
+      },
+      "workspace_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "workspace_id",
+      "project_id",
+      "filename",
+      "mime_type",
+      "size_bytes",
+      "sha256",
+      "state"
+    ],
+    "type": "object"
+  },
+  "AssetDownload": {
+    "additionalProperties": true,
+    "properties": {
+      "asset_id": {
+        "type": "string"
+      },
+      "expires_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "asset_id",
+      "url",
+      "expires_at"
+    ],
+    "type": "object"
+  },
+  "AssetList": {
+    "additionalProperties": true,
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/Asset"
+        },
+        "type": "array"
+      },
+      "next_cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "items",
+      "next_cursor"
+    ],
+    "type": "object"
+  },
+  "Capabilities": {
+    "additionalProperties": true,
+    "properties": {
+      "capabilities": {
+        "items": {
+          "$ref": "#/components/schemas/Capability"
+        },
+        "type": "array"
+      },
+      "catalog_version": {
+        "type": "string"
+      },
+      "schema_version": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "schema_version",
+      "capabilities"
+    ],
+    "type": "object"
+  },
+  "Capability": {
+    "additionalProperties": true,
+    "properties": {
+      "available": {
+        "type": "boolean"
+      },
+      "environment_profile": {
+        "type": "string"
+      },
+      "external": {
+        "type": "boolean"
+      },
+      "id": {
+        "type": "string"
+      },
+      "languages": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "limits": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "mode": {
+        "enum": [
+          "text",
+          "speech",
+          "song",
+          "effects",
+          "video",
+          "research_brief",
+          "deep_research"
+        ],
+        "type": "string"
+      },
+      "model_id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "paid_only": {
+        "type": "boolean"
+      },
+      "parameters": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "price_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "provider": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "qualified": {
+        "type": "boolean"
+      },
+      "readiness": {
+        "enum": [
+          "dev_ready",
+          "blocked",
+          "staging_qualified",
+          "production_eligible"
+        ],
+        "type": "string"
+      },
+      "release_id": {
+        "type": "string"
+      },
+      "retention_days": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "route": {
+        "type": "string"
+      },
+      "unavailable_reason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "model_id",
+      "name",
+      "mode",
+      "route",
+      "release_id",
+      "readiness",
+      "qualified",
+      "environment_profile",
+      "price_credits",
+      "parameters"
+    ],
+    "type": "object"
+  },
+  "Claim": {
+    "additionalProperties": true,
+    "properties": {
+      "conflict": {
+        "type": "boolean"
+      },
+      "id": {
+        "type": "string"
+      },
+      "source_ids": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "supported": {
+        "type": "boolean"
+      },
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "text",
+      "source_ids",
+      "supported"
+    ],
+    "type": "object"
+  },
+  "Consent": {
+    "additionalProperties": true,
+    "properties": {
+      "accepted": {
+        "type": "boolean"
+      },
+      "accepted_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "policy_version": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string"
+      },
+      "region": {
+        "type": "string"
+      },
+      "retention_policy": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "accepted",
+      "provider",
+      "region",
+      "policy_version"
+    ],
+    "type": "object"
+  },
+  "CreditLot": {
+    "additionalProperties": true,
+    "properties": {
+      "available_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "channel": {
+        "type": "string"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "expires_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "held_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "id": {
+        "type": "string"
+      },
+      "price_version": {
+        "type": "string"
+      },
+      "source": {
+        "enum": [
+          "allowance",
+          "paid"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "source",
+      "available_credits",
+      "held_credits",
+      "expires_at"
+    ],
+    "type": "object"
+  },
+  "CreditTransaction": {
+    "additionalProperties": true,
+    "properties": {
+      "created_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "credits": {
+        "type": "integer"
+      },
+      "id": {
+        "type": "string"
+      },
+      "job_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "kind": {
+        "type": "string"
+      },
+      "reference": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "credits",
+      "created_at"
+    ],
+    "type": "object"
+  },
+  "CreditTransactionList": {
+    "additionalProperties": true,
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/CreditTransaction"
+        },
+        "type": "array"
+      },
+      "next_cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "items",
+      "next_cursor"
+    ],
+    "type": "object"
+  },
+  "Credits": {
+    "additionalProperties": true,
+    "properties": {
+      "allowance_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "available_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "entitlements": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "held_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "lots": {
+        "items": {
+          "$ref": "#/components/schemas/CreditLot"
+        },
+        "type": "array"
+      },
+      "paid_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "plan": {
+        "enum": [
+          "free",
+          "creator",
+          "pro",
+          "team",
+          "enterprise"
+        ],
+        "type": "string"
+      },
+      "price_version": {
+        "type": "string"
+      },
+      "transactions": {
+        "items": {
+          "$ref": "#/components/schemas/CreditTransaction"
+        },
+        "type": "array"
+      },
+      "workspace_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "workspace_id",
+      "plan",
+      "price_version",
+      "available_credits",
+      "held_credits",
+      "allowance_credits",
+      "paid_credits",
+      "lots",
+      "transactions"
+    ],
+    "type": "object"
+  },
+  "DevSessionRequest": {
+    "additionalProperties": true,
+    "properties": {
+      "user_id": {
+        "enum": [
+          "user_alice",
+          "user_bob",
+          "user_viewer"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "user_id"
+    ],
+    "type": "object"
+  },
+  "ErrorDetail": {
+    "additionalProperties": true,
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "details": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "message": {
+        "type": "string"
+      },
+      "retry_after": {
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "code",
+      "message"
+    ],
+    "type": "object"
+  },
+  "ErrorResponse": {
+    "additionalProperties": true,
+    "properties": {
+      "error": {
+        "$ref": "#/components/schemas/ErrorDetail"
+      }
+    },
+    "required": [
+      "error"
+    ],
+    "type": "object"
+  },
+  "Job": {
+    "additionalProperties": true,
+    "properties": {
+      "cancel_requested": {
+        "type": "boolean"
+      },
+      "capability_id": {
+        "type": "string"
+      },
+      "charge_state": {
+        "enum": [
+          "reserved",
+          "settled",
+          "released"
+        ],
+        "type": "string"
+      },
+      "charged_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "created_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "error": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ErrorDetail"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "event_cursor": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "max_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "mode": {
+        "enum": [
+          "text",
+          "speech",
+          "song",
+          "effects",
+          "video",
+          "research_brief",
+          "deep_research"
+        ],
+        "type": "string"
+      },
+      "model_id": {
+        "type": "string"
+      },
+      "output_text": {
+        "type": "string"
+      },
+      "project_id": {
+        "type": "string"
+      },
+      "quote_id": {
+        "type": "string"
+      },
+      "reconciling": {
+        "type": "boolean"
+      },
+      "release_id": {
+        "type": "string"
+      },
+      "released_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/JobResult"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "route": {
+        "type": "string"
+      },
+      "state": {
+        "enum": [
+          "queued",
+          "processing",
+          "validating",
+          "completed",
+          "partial",
+          "failed",
+          "cancelled"
+        ],
+        "type": "string"
+      },
+      "updated_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "workspace_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "workspace_id",
+      "project_id",
+      "quote_id",
+      "capability_id",
+      "mode",
+      "model_id",
+      "route",
+      "release_id",
+      "state",
+      "charge_state",
+      "reconciling",
+      "cancel_requested",
+      "max_credits",
+      "charged_credits",
+      "released_credits",
+      "output_text",
+      "created_at",
+      "updated_at",
+      "event_cursor"
+    ],
+    "type": "object"
+  },
+  "JobCreate": {
+    "additionalProperties": true,
+    "properties": {
+      "quote_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "quote_id"
+    ],
+    "type": "object"
+  },
+  "JobEvent": {
+    "additionalProperties": true,
+    "properties": {
+      "created_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "data": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "id": {
+        "type": "string"
+      },
+      "job_id": {
+        "type": "string"
+      },
+      "sequence": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "type": {
+        "enum": [
+          "state",
+          "token",
+          "progress",
+          "usage",
+          "result",
+          "error",
+          "snapshot"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "job_id",
+      "sequence",
+      "type",
+      "data",
+      "created_at"
+    ],
+    "type": "object"
+  },
+  "JobInput": {
+    "additionalProperties": true,
+    "properties": {
+      "asset_ids": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "lyrics": {
+        "type": "string"
+      },
+      "master_asset_id": {
+        "type": "string"
+      },
+      "master_offset_ms": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "prompt": {
+        "maxLength": 32000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "style": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "type": "object"
+  },
+  "JobList": {
+    "additionalProperties": true,
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/Job"
+        },
+        "type": "array"
+      },
+      "next_cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "items",
+      "next_cursor"
+    ],
+    "type": "object"
+  },
+  "JobResult": {
+    "additionalProperties": true,
+    "properties": {
+      "assets": {
+        "items": {
+          "$ref": "#/components/schemas/ArtifactManifest"
+        },
+        "type": "array"
+      },
+      "provenance": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "report": {
+        "$ref": "#/components/schemas/ResearchReport"
+      },
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "Project": {
+    "additionalProperties": true,
+    "properties": {
+      "archived": {
+        "type": "boolean"
+      },
+      "created_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "revision": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "updated_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "workspace_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "workspace_id",
+      "name",
+      "revision",
+      "created_at",
+      "updated_at",
+      "archived"
+    ],
+    "type": "object"
+  },
+  "ProjectCreate": {
+    "additionalProperties": true,
+    "properties": {
+      "name": {
+        "maxLength": 160,
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "type": "object"
+  },
+  "ProjectList": {
+    "additionalProperties": true,
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/Project"
+        },
+        "type": "array"
+      },
+      "next_cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "items",
+      "next_cursor"
+    ],
+    "type": "object"
+  },
+  "Purchase": {
+    "additionalProperties": true,
+    "properties": {
+      "channel": {
+        "type": "string"
+      },
+      "credits_granted": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "id": {
+        "type": "string"
+      },
+      "product_id": {
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "pending",
+          "verified",
+          "refunded",
+          "revoked",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "transaction_id": {
+        "type": "string"
+      },
+      "workspace_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "channel",
+      "transaction_id",
+      "product_id",
+      "status",
+      "credits_granted",
+      "workspace_id"
+    ],
+    "type": "object"
+  },
+  "PurchaseVerifyRequest": {
+    "additionalProperties": true,
+    "properties": {
+      "channel": {
+        "enum": [
+          "fixture",
+          "stripe",
+          "apple",
+          "google"
+        ],
+        "type": "string"
+      },
+      "product_id": {
+        "type": "string"
+      },
+      "receipt": {
+        "type": "string"
+      },
+      "transaction_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "channel",
+      "transaction_id",
+      "product_id",
+      "receipt"
+    ],
+    "type": "object"
+  },
+  "Quote": {
+    "additionalProperties": true,
+    "properties": {
+      "cancel_terms": {
+        "type": "string"
+      },
+      "capability_id": {
+        "type": "string"
+      },
+      "consent": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Consent"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "created_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "expires_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "funding_source": {
+        "enum": [
+          "allowance",
+          "paid",
+          "mixed"
+        ],
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "input": {
+        "$ref": "#/components/schemas/JobInput"
+      },
+      "input_digest": {
+        "type": "string"
+      },
+      "limits": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "max_credits": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "mode": {
+        "enum": [
+          "text",
+          "speech",
+          "song",
+          "effects",
+          "video",
+          "research_brief",
+          "deep_research"
+        ],
+        "type": "string"
+      },
+      "model_id": {
+        "type": "string"
+      },
+      "parameters": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "partial_terms": {
+        "type": "string"
+      },
+      "price_version": {
+        "type": "string"
+      },
+      "project_id": {
+        "type": "string"
+      },
+      "release_id": {
+        "type": "string"
+      },
+      "route": {
+        "type": "string"
+      },
+      "workspace_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "workspace_id",
+      "project_id",
+      "capability_id",
+      "mode",
+      "model_id",
+      "route",
+      "release_id",
+      "price_version",
+      "max_credits",
+      "funding_source",
+      "expires_at",
+      "input",
+      "parameters",
+      "limits",
+      "input_digest"
+    ],
+    "type": "object"
+  },
+  "QuoteRequest": {
+    "additionalProperties": true,
+    "properties": {
+      "capability_id": {
+        "type": "string"
+      },
+      "consent": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Consent"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "input": {
+        "$ref": "#/components/schemas/JobInput"
+      },
+      "parameters": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "project_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "project_id",
+      "capability_id",
+      "input"
+    ],
+    "type": "object"
+  },
+  "ResearchReport": {
+    "additionalProperties": true,
+    "properties": {
+      "budget": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "claims": {
+        "items": {
+          "$ref": "#/components/schemas/Claim"
+        },
+        "type": "array"
+      },
+      "completion_reason": {
+        "type": "string"
+      },
+      "coverage": {
+        "enum": [
+          "complete",
+          "partial",
+          "none"
+        ],
+        "type": "string"
+      },
+      "sources": {
+        "items": {
+          "$ref": "#/components/schemas/Source"
+        },
+        "type": "array"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "unresolved_questions": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "title",
+      "summary",
+      "claims",
+      "sources",
+      "coverage",
+      "completion_reason",
+      "unresolved_questions"
+    ],
+    "type": "object"
+  },
+  "Session": {
+    "additionalProperties": true,
+    "properties": {
+      "csrf_token": {
+        "type": "string"
+      },
+      "token": {
+        "type": "string"
+      },
+      "user": {
+        "$ref": "#/components/schemas/User"
+      },
+      "workspaces": {
+        "items": {
+          "$ref": "#/components/schemas/Workspace"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "user",
+      "token",
+      "csrf_token",
+      "workspaces"
+    ],
+    "type": "object"
+  },
+  "SessionSnapshot": {
+    "additionalProperties": true,
+    "properties": {
+      "csrf_token": {
+        "type": "string"
+      },
+      "user": {
+        "$ref": "#/components/schemas/User"
+      },
+      "workspaces": {
+        "items": {
+          "$ref": "#/components/schemas/Workspace"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "user",
+      "workspaces"
+    ],
+    "type": "object"
+  },
+  "Source": {
+    "additionalProperties": true,
+    "properties": {
+      "canonical_url": {
+        "type": "string"
+      },
+      "conflict": {
+        "type": "boolean"
+      },
+      "digest": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "passage": {
+        "type": "string"
+      },
+      "published_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "retrieved_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "url",
+      "retrieved_at",
+      "passage",
+      "digest"
+    ],
+    "type": "object"
+  },
+  "UploadRequest": {
+    "additionalProperties": true,
+    "properties": {
+      "filename": {
+        "type": "string"
+      },
+      "mime_type": {
+        "enum": [
+          "audio/wav",
+          "audio/mpeg",
+          "video/mp4",
+          "image/png",
+          "image/jpeg",
+          "text/plain",
+          "application/pdf"
+        ],
+        "type": "string"
+      },
+      "project_id": {
+        "type": "string"
+      },
+      "sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "size_bytes": {
+        "maximum": 52428800,
+        "minimum": 1,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "project_id",
+      "filename",
+      "mime_type",
+      "size_bytes",
+      "sha256"
+    ],
+    "type": "object"
+  },
+  "UploadReservation": {
+    "additionalProperties": true,
+    "properties": {
+      "asset": {
+        "$ref": "#/components/schemas/Asset"
+      },
+      "expires_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "headers": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "method": {
+        "enum": [
+          "PUT"
+        ],
+        "type": "string"
+      },
+      "upload_url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "asset",
+      "upload_url",
+      "expires_at",
+      "method"
+    ],
+    "type": "object"
+  },
+  "User": {
+    "additionalProperties": true,
+    "properties": {
+      "email": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "email",
+      "name"
+    ],
+    "type": "object"
+  },
+  "WebhookAck": {
+    "additionalProperties": true,
+    "properties": {
+      "duplicate": {
+        "type": "boolean"
+      },
+      "received": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "received",
+      "duplicate"
+    ],
+    "type": "object"
+  },
+  "Workspace": {
+    "additionalProperties": true,
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "plan": {
+        "enum": [
+          "free",
+          "creator",
+          "pro",
+          "team",
+          "enterprise"
+        ],
+        "type": "string"
+      },
+      "role": {
+        "enum": [
+          "owner",
+          "admin",
+          "editor",
+          "viewer",
+          "billing_manager"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "role",
+      "plan"
+    ],
+    "type": "object"
+  },
+  "WorkspaceList": {
+    "additionalProperties": true,
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/Workspace"
+        },
+        "type": "array"
+      },
+      "next_cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "items",
+      "next_cursor"
+    ],
+    "type": "object"
+  }
+}

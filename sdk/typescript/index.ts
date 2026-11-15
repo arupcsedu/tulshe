@@ -263,6 +263,7 @@ export interface Claim {
   conflict?: boolean;
 }
 export interface ResearchReport {
+  evidence_relations?: Array<Record<string, unknown>>;
   title: string;
   summary: string;
   claims: Array<Claim>;

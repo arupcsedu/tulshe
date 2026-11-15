@@ -1,0 +1,134 @@
+"""Versioned business vectors shared by the three actual generated-model lanes.
+
+Base snapshots remain the F0 public fixtures. Additional cases are intentional
+boundary/compatibility examples, not randomly generated schema instances.
+"""
+from copy import deepcopy
+import hashlib
+
+VERSION = "contract-vectors-v1"
+SAFE_INTEGER = 9007199254740991
+
+
+def build_vectors(fixtures):
+    snapshots = []
+
+    def add(ident, schema, value, **extra):
+        snapshots.append(dict(id=ident, schema=schema, value=deepcopy(value), **extra))
+
+    for name, (schema, value) in fixtures.items():
+        if schema:
+            add("canonical-" + name, schema, value)
+    job = deepcopy(fixtures["job"][1])
+    quote = deepcopy(fixtures["quote"][1])
+    asset = deepcopy(fixtures["asset"][1])
+    credits = deepcopy(fixtures["credits"][1])
+    project = deepcopy(fixtures["project"][1])
+    for state in ["queued", "processing", "validating", "completed", "partial", "failed", "cancelled"]:
+        value = dict(job, state=state, charge_state="reserved", charged_credits=0,
+                     released_credits=0, output_text="", result=None, error=None)
+        if state in ["completed", "partial"]:
+            value.update(charge_state="settled", charged_credits=7, released_credits=13,
+                         output_text="বাংলা • Café • 🎵", result={"text": "বাংলা • Café • 🎵", "assets": []})
+        if state in ["failed", "cancelled"]:
+            value.update(charge_state="released", released_credits=20)
+        if state == "failed":
+            value["error"] = {"code": "worker_failed", "message": "Synthetic decoder failure."}
+        add("job-" + state, "Job", value)
+    add("provider-acceptance-unknown", "Job", dict(job, state="processing", route="fixture-mcp",
+        charge_state="reserved", charged_credits=0, released_credits=0, reconciling=True,
+        output_text="", result=None))
+    for state in ["uploading", "scanning", "ready", "rejected", "deleted", "expired"]:
+        add("asset-" + state, "Asset", dict(asset, state=state))
+    for tier in ["free", "creator", "pro", "team", "enterprise"]:
+        add("tier-" + tier, "Workspace", dict(fixtures["session"][1]["workspaces"][0], plan=tier))
+    for role in ["owner", "admin", "editor", "viewer", "billing_manager"]:
+        add("role-" + role, "Workspace", dict(fixtures["session"][1]["workspaces"][0], role=role))
+    add("money-safe-integer", "Credits", dict(credits, available_credits=SAFE_INTEGER,
+        allowance_credits=SAFE_INTEGER - 1000, paid_credits=1000, lots=[], transactions=[{
+            "id": "journal_reversal", "kind": "reversal", "credits": -1000,
+            "job_id": None, "created_at": "2026-11-14T20:00:00Z", "reference": "fixture"}]))
+    add("required-nullable-lot", "CreditLot", credits["lots"][1])
+    for funding in ["allowance", "paid", "mixed"]:
+        add("quote-funding-" + funding, "Quote", dict(quote, funding_source=funding))
+    for status, code in [(400,"invalid_request"),(401,"unauthorized"),(402,"insufficient_credits"),
+        (403,"forbidden"),(404,"not_found"),(409,"idempotency_conflict"),(409,"stale_quote"),
+        (410,"replay_gap"),(413,"asset_too_large"),(422,"incompatible_input"),
+        (429,"overloaded"),(503,"route_unavailable"),(503,"capacity_unavailable")]:
+        error = {"error": {"code": code, "message": "Synthetic " + code.replace("_", " ") + ".",
+                           "details": {"workspace_id": "workspace_alpha", "http_status": status}}}
+        if status in [429,503]: error["error"]["retry_after"] = 3
+        if code == "overloaded":
+            error["error"].update(retry_after=2, details={"pool_id":"gpu-text","constraint":"admitted_jobs","retry_after_seconds":2})
+        add("error-" + code, "ErrorResponse", error, http_status=status)
+    for item in fixtures["events"][1]:
+        add("event-" + str(item["sequence"]), "JobEvent", item)
+    event = dict(fixtures["events"][1][0])
+    for n, ty, data in [(6,"progress",{"percent":50}), (7,"usage",{"output_tokens":SAFE_INTEGER}),
+                       (8,"error",{"code":"synthetic"}), (9,"snapshot",{"state":"completed"}),
+                       (10,"terminal",{"state":"completed","charged_credits":20})]:
+        add("event-" + ty, "JobEvent", dict(event,id="job_fixture:"+str(n),sequence=n,type=ty,data=data))
+    add("future-event", "JobEvent", dict(event,id="job_fixture:11",sequence=11,
+        type="future_diagnostic",data={"state":"failed","diagnostic":"ignore me"}), future_enum=True)
+    add("paged-projects", "ProjectList", {"items": [project], "next_cursor": "opaque:page:2"})
+    add("last-project-page", "ProjectList", {"items": [], "next_cursor": None})
+    add("ready-image", "ArtifactManifest", {"schema_version":"1.0.0","asset_id":asset["id"],
+        "workspace_id":asset["workspace_id"],"project_id":asset["project_id"],"job_id":job["id"],
+        "mime_type":"image/png","sha256":"a"*64,"size_bytes":1024,"width":512,"height":512,
+        "release_id":"fixture-image-v1","environment_profile":"cpu-dev","synthetic":True})
+    add("source-null-dates", "Source", dict(fixtures["report"][1]["sources"][0],
+        published_at=None, modified_at=None))
+    add("project-branch", "ProjectBranch", dict(project, parent_project_id="project_origin",
+        parent_revision=3, asset_mapping={"asset_origin":"asset_copy"}))
+    add("export-pdf", "ExportQuoteRequest", {"format":"pdf","report_job_id":job["id"]})
+    # New fields are recursively tolerated by all current models and the frozen
+    # initial F0 consumer. They must never change the old declared values.
+    for name in ["project", "quote", "job", "credits", "report", "capabilities", "session", "asset", "upload"]:
+        schema, base = fixtures[name]
+        value = deepcopy(base)
+        value["future_server_field"] = {"version":2,"value":["বাংলা",None,False,SAFE_INTEGER]}
+        if name == "credits": value["lots"][0]["future_lot_field"] = True
+        if name == "report": value["sources"][0]["future_source_field"] = "opaque"
+        add("additive-" + name, schema, value, additive=True)
+    relation_report = deepcopy(fixtures["report"][1])
+    facts = []
+    relation_report["sources"] = []
+    for index,year in enumerate([2020,2021],1):
+        text = f"Synthetic Observatory was opened in {year}."
+        digest = hashlib.sha256(text.encode()).hexdigest()
+        source = dict(fixtures["report"][1]["sources"][0], id=f"source_relation_{index}", passage=text, digest=digest, conflict=True)
+        relation_report["sources"].append(source)
+        facts.append({"source_id":source["id"],"source_digest":digest,"quote":text,"entity":"synthetic observatory","attribute":"opened","unit":"year","as_of":None,"value":str(year)})
+    relation_report["claims"] = [{"id":"claim_relation","text":facts[0]["quote"],"source_ids":[facts[0]["source_id"]],"supported":True,"conflict":True}]
+    relation_report["evidence_relations"] = [{"id":"relation_fixture","kind":"possible_conflict","method":"explicit-source-facts-v1","entity":"synthetic observatory","attribute":"opened","unit":"year","as_of":None,"evidence":facts,"independent":False,"status":"unresolved"}]
+    add("additive-report-evidence-relations", "ResearchReport", relation_report, additive=True)
+    invalid = [
+        {"id":"missing-required-nullable", "schema":"CreditLot", "value":{k:v for k,v in credits["lots"][1].items() if k!="expires_at"}},
+        {"id":"missing-required-job-id", "schema":"Job", "value":{k:v for k,v in job.items() if k!="id"}},
+        {"id":"wrong-integer-type", "schema":"Credits", "value":dict(credits,held_credits="20")},
+        {"id":"null-required-object", "schema":"ErrorResponse", "value":{"error":None}},
+    ]
+    expiry = [
+        {"id":"one-ms-before","expires_at":"2026-11-14T20:05:00Z","now_ms":1794686699999,"expired":False},
+        {"id":"exact-boundary","expires_at":"2026-11-14T20:05:00Z","now_ms":1794686700000,"expired":True},
+        {"id":"one-ms-after","expires_at":"2026-11-14T20:05:00Z","now_ms":1794686700001,"expired":True},
+        {"id":"fractional-before","expires_at":"2026-11-14T20:05:00.125Z","now_ms":1794686700124,"expired":False},
+        {"id":"fractional-boundary","expires_at":"2026-11-14T20:05:00.125Z","now_ms":1794686700125,"expired":True},
+        {"id":"malformed-fail-closed","expires_at":"not-a-date","now_ms":1794686700000,"expired":True},
+    ]
+    admissions = [
+        {"id":"new-token","state":"processing","cursor":1,"job_id":"job_fixture","sequence":2,"accept":True},
+        {"id":"duplicate","state":"processing","cursor":2,"job_id":"job_fixture","sequence":2,"accept":False},
+        {"id":"older","state":"processing","cursor":3,"job_id":"job_fixture","sequence":2,"accept":False},
+        {"id":"foreign-job","state":"processing","cursor":1,"job_id":"job_other","sequence":2,"accept":False},
+        *[{"id":"terminal-"+s,"state":s,"cursor":5,"job_id":"job_fixture","sequence":6,"accept":False}
+          for s in ["completed","partial","failed","cancelled"]],
+    ]
+    return {"version":VERSION,"contract_version":"1.0.0","snapshots":snapshots,"invalid":invalid,
+        "expiry":expiry,"event_admission":admissions,"price_vectors":fixtures["price-book"][1]["premium_floor_vectors"],
+        "signed_url_renewal":{"asset_id":asset["id"],"sha256":asset["sha256"],
+          "old":{"url":"https://objects.example.test/asset?token=old","expires_at":"2026-11-14T20:05:00Z"},
+          "renewed":{"url":"https://objects.example.test/asset?token=renewed","expires_at":"2026-11-14T20:15:00Z"},
+          "persistent_identity_fields":["asset_id","sha256"]},
+        "recovery":{"http_status":410,"error_code":"replay_gap","snapshot_id":"canonical-job",
+                    "resume_cursor":"job_fixture:5","duplicate_sequences":[1,2,3,4,5],"next_sequence":6}}

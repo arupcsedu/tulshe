@@ -2895,6 +2895,13 @@
             ],
             "type": "string"
           },
+          "evidence_relations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
           "model_stages": {
             "items": {
               "additionalProperties": true,
