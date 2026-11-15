@@ -28,10 +28,18 @@ class DevSession(StrictModel):
 class ProjectCreate(StrictModel):
     name: str=Field(min_length=1,max_length=160)
 
+class JobInput(StrictModel):
+    prompt:str=Field(min_length=1,max_length=32000)
+    asset_ids:list[str]=Field(default_factory=list,max_length=20)
+    lyrics:str|None=Field(default=None,max_length=16000)
+    style:str|None=Field(default=None,max_length=2000)
+    master_asset_id:str|None=None
+    master_offset_ms:int|None=Field(default=None,strict=True,ge=0)
+
 class QuoteCreate(StrictModel):
     project_id: str
     capability_id: str
-    input: dict[str,Any]
+    input: JobInput
     parameters: dict[str,Any]=Field(default_factory=dict)
     consent: dict[str,Any]|None=None
 
