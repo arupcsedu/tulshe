@@ -22,6 +22,13 @@ REDIRECT = "tulshe://callback"
 NONCE = "independent-nonce-for-oidc"
 
 
+@pytest.fixture(autouse=True)
+def synthetic_issuer_endpoint_policy(monkeypatch):
+    # A configured local issuer may deliberately allow localhost only. These
+    # tests own a separate MockTransport issuer and must isolate its allowlist.
+    monkeypatch.setenv("OIDC_ENDPOINT_HOSTS", "issuer.example.test")
+
+
 @pytest.fixture(scope="module")
 def signing_key():
     private = rsa.generate_private_key(public_exponent=65537, key_size=2048)
