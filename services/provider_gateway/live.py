@@ -257,3 +257,7 @@ class LiveProviderGateway:
    return self._snapshot(self._row(db,row['request_id'],row['workspace_id']))
  def audit(self):
   with self._db() as db:return {'attempts':db.execute('SELECT COUNT(*) FROM live_attempts').fetchone()[0],'invoice_lines':db.execute('SELECT COUNT(*) FROM supplier_invoices').fetchone()[0],'live_network_authorized':self._execution_enabled()}
+
+ def operation_report(self,*,cursor=None,limit=500):
+  from .reporting import operation_report
+  return operation_report(self.path,cursor=cursor,limit=limit)
