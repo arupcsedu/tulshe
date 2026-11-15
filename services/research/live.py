@@ -69,7 +69,7 @@ def run_live_research(prompt: str, mode: str = 'research_brief', limits: dict | 
                       cancelled: Callable[[],bool] = lambda: False,
                       now: Callable[[],datetime] = lambda: datetime.now(timezone.utc),
                       _transport=None, _resolver=_public_dns, _budget=None,
-                      _deadline=None, _single_search=False) -> dict:
+                      _deadline=None, _single_search=False, _search_intent=None) -> dict:
     """Retrieve captured summaries; transport/resolver injection is for CPU tests.
 
     Every search/page attempt consumes quota before network dispatch, including
@@ -100,6 +100,7 @@ def run_live_research(prompt: str, mode: str = 'research_brief', limits: dict | 
             if time.monotonic()>=deadline:reason='deadline_exhausted';break
             if budget.pages_used>=budget.page_limit:reason='page_budget_exhausted';break
             if not budget.reserve('search'):reason='search_budget_exhausted';break
+            if _search_intent:_search_intent(query)
             try:
                 search=_json_get(client,'/w/api.php',{'action':'query','list':'search','srsearch':query,'srlimit':min(5,budget.page_limit-budget.pages_used),'sroffset':offset,'format':'json','formatversion':2},deadline=deadline,cancelled=cancelled,resolver=_resolver,pinned=_transport is None)
                 query_result=search.get('query');rows=query_result.get('search',[]) if isinstance(query_result,dict) else None

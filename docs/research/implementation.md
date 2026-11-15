@@ -68,7 +68,10 @@ Brief permits one follow-up (two total queries), Deep three (four total), always
 within the original search/page/evidence-unit/deadline and durable attempt caps.
 Possible discrepancies take priority over remaining complementary candidates.
 Each decision records its trigger, source count and matching relation IDs in the
-report plan. It adds no model stage: the hard maximum remains plan+synthesis.
+report plan. Prepared follow-ups have an explicit status; search_queries records
+only approved attempt intents after durable budget reservation. Cancellation
+before an attempt cannot turn a prepared query into a reported search. It adds
+no model stage: the hard maximum remains plan+synthesis.
 
 `relations.py` compares only explicit English founding/establishment/opening/
 launch/birth years and bounded population/capacity/length/height statements.

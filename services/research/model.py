@@ -163,10 +163,10 @@ def run_model_research(prompt,mode='research_brief',limits=None,*,job_id,workspa
  limits=limits or {};deep=mode=='deep_research';started=time.monotonic();deadline=started+(360 if deep else 240)
  budget=DurableBudget(_integer_limit(limits,('searches','max_searches'),60 if deep else 12),_integer_limit(limits,('pages','max_pages'),20 if deep else 10),_integer_limit(limits,('tokens','max_tokens'),32000 if deep else 12000),reserve=tool_reserve)
  halted=lambda:cancelled() or time.monotonic()>=deadline
- source_by_id={};seen=set();stages=[];retrieval_usage=[];unresolved=[SCOPE_NOTE];queries=[prompt.strip()[:512]];query_candidates=[];reason='scope_limited_wikipedia';ranking=[];claims=[];rejected=0;synthesis_used=False
+ source_by_id={};seen=set();stages=[];retrieval_usage=[];unresolved=[SCOPE_NOTE];queries=[prompt.strip()[:512]];executed_queries=[];query_candidates=[];reason='scope_limited_wikipedia';ranking=[];claims=[];rejected=0;synthesis_used=False
  maximum_queries=4 if deep else 2;maximum_followups=maximum_queries-1;followups=[]
  plan={'question':prompt,'mode':mode,'branches':['bounded local query planning','Wikipedia evidence capture','hybrid retrieval and local reranking','local exact-quote selection','independent source verification'],
-   'read_only':True,'corpus_version':'wikipedia-summary-v1','synthesis':'model-selected-verified-quotes','source_scope':'English Wikipedia summaries only','query_disclosure':DATA_HANDLING_TERMS,'partial_terms':PARTIAL_TERMS,'search_queries':queries,
+   'read_only':True,'corpus_version':'wikipedia-summary-v1','synthesis':'model-selected-verified-quotes','source_scope':'English Wikipedia summaries only','query_disclosure':DATA_HANDLING_TERMS,'partial_terms':PARTIAL_TERMS,'search_queries':executed_queries,
    'query_candidates':query_candidates,'followups':followups,'max_followup_rounds':maximum_followups,'max_search_queries':maximum_queries,'source_relation_policy':RELATION_VERSION}
  if len(prompt.strip())>512:unresolved.append('Planning and search use the first512characters of the question under the disclosed transfer bound.')
  if not halted() and budget.search_limit and budget.page_limit:
@@ -178,10 +178,16 @@ def run_model_research(prompt,mode='research_brief',limits=None,*,job_id,workspa
    for query in proposed['queries']:
     if query not in queries and query not in query_candidates:query_candidates.append(query)
   except StageUnavailable as exc:unresolved.append('Local planning was incomplete: '+exc.code)
+ def search_intent(query):
+  # Record an attempted search only after its durable budget reservation, not
+  # merely because a candidate was prepared before cancellation or exhaustion.
+  executed_queries.append(query)
+  for followup in followups:
+   if followup['query']==query:followup.update(status='attempted',search_attempt=budget.searches_used)
  for query in queries:
   if halted():reason='cancelled' if cancelled() else 'deadline_exhausted';break
   if budget.pages_used>=budget.page_limit or budget.searches_used>=budget.search_limit:reason='retrieval_budget_exhausted';break
-  report=_retrieve(query,mode,limits,cancelled=halted,_budget=budget,_deadline=deadline,_single_search=True)
+  report=_retrieve(query,mode,limits,cancelled=halted,_budget=budget,_deadline=deadline,_single_search=True,_search_intent=search_intent)
   for source in report['sources']:
    if source['id'] not in source_by_id and source['url'] not in seen and source['digest'] not in seen:
     source_by_id[source['id']]=source;seen.update([source['url'],source['digest']])
@@ -203,7 +209,7 @@ def run_model_research(prompt,mode='research_brief',limits=None,*,job_id,workspa
     try:candidate=checked_plan({'queries':[candidate]},1)['queries'][0]
     except ValueError:candidate=None
     if candidate:
-     followups.append({'round':len(followups)+1,'query':candidate,'trigger':trigger,'trigger_relation_ids':[row['id'] for row in conflicts[:4]],'sources_at_decision':len(current),'possible_conflicts_at_decision':len(conflicts)})
+     followups.append({'round':len(followups)+1,'query':candidate,'status':'prepared','trigger':trigger,'trigger_relation_ids':[row['id'] for row in conflicts[:4]],'sources_at_decision':len(current),'possible_conflicts_at_decision':len(conflicts)})
      queries.append(candidate)
  sources=list(source_by_id.values());docs=documents(sources)
  # Lexical fallback is an explicit evidence view, not a fabricated model result.
@@ -251,6 +257,8 @@ def run_model_research(prompt,mode='research_brief',limits=None,*,job_id,workspa
  if halted():reason='cancelled' if cancelled() else 'deadline_exhausted'
  elif not claims:reason='no_verified_findings'
  elif budget.pages_used>=budget.page_limit or budget.searches_used>=budget.search_limit:reason='retrieval_budget_exhausted'
+ for followup in followups:
+  if followup['status']=='prepared':followup['status']='cancelled_before_attempt' if halted() else 'not_attempted'
  relations=annotate_relations(sources,claims)
  if any(row['kind']=='possible_conflict' for row in relations):unresolved.append('Captured explicit date/value statements may disagree. These bounded syntactic flags need human interpretation; no semantic contradiction was established.')
  report={'title':prompt.strip()[:160],'summary':'\n\n'.join(claim['text'] for claim in claims) or 'No verified usable findings were captured from the approved Wikipedia profile.',
