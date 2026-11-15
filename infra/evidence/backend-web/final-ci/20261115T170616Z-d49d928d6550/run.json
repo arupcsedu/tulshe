@@ -1,0 +1,116 @@
+{
+  "candidate_sha": "d49d928d6550f91090a24e605f947b133b7f9480",
+  "started_utc": "2026-11-15T17:06:16.191105+00:00",
+  "command": [
+    "make",
+    "web-ci"
+  ],
+  "cwd": "/raid/arup/tulshe",
+  "source_status_before": [
+    " M docs/dev/README.md",
+    " M services/workers/media/native/evidence/conditioned-wan/cpu-readiness.json",
+    "?? artifacts/verification/conditioned-resident-review/",
+    "?? infra/evidence/backend-web/ci.json",
+    "?? infra/evidence/backend-web/image-isolation.json",
+    "?? infra/evidence/backend-web/q0-final.json",
+    "?? infra/evidence/backend-web/q0-final.txt",
+    "?? infra/evidence/backend-web/q0-final.xml",
+    "?? infra/evidence/backend-web/q0-initial.json",
+    "?? infra/evidence/backend-web/q0-initial.txt",
+    "?? infra/evidence/backend-web/q0-initial.xml",
+    "?? infra/evidence/backend-web/wan-initial-resources.json",
+    "?? services/workers/media/native/evidence/conditioned-audio/web-job-smoke.json",
+    "?? services/workers/media/native/evidence/conditioned-wan/cpu-readiness-before-png-fix.json",
+    "?? services/workers/media/native/evidence/conditioned-wan/loaded-worker-after-png-fix.json",
+    "?? tests/verification/conditioned_resident_review/"
+  ],
+  "environment": "Inherited default environment; no runtime-env loaded; only PYTEST_ADDOPTS=-ra adds reporting. No native/vendor/GPU opt-ins.",
+  "inherited_task_environment_keys": [],
+  "profile": "Backend/web source checks, no iOS/Android compiler/device/browser or physical generation execution",
+  "production_qualified": false,
+  "status": "completed",
+  "exit_code": 0,
+  "wall_seconds": 224.016,
+  "finished_utc": "2026-11-15T17:10:00.195880+00:00",
+  "head_after": "d49d928d6550f91090a24e605f947b133b7f9480",
+  "source_status_after": [
+    " M docs/dev/README.md",
+    " M services/workers/media/native/evidence/conditioned-wan/cpu-readiness.json",
+    "?? artifacts/verification/conditioned-resident-review/",
+    "?? infra/evidence/backend-web/ci.json",
+    "?? infra/evidence/backend-web/final-ci/",
+    "?? infra/evidence/backend-web/image-isolation.json",
+    "?? infra/evidence/backend-web/q0-final.json",
+    "?? infra/evidence/backend-web/q0-final.txt",
+    "?? infra/evidence/backend-web/q0-final.xml",
+    "?? infra/evidence/backend-web/q0-initial.json",
+    "?? infra/evidence/backend-web/q0-initial.txt",
+    "?? infra/evidence/backend-web/q0-initial.xml",
+    "?? infra/evidence/backend-web/wan-initial-resources.json",
+    "?? services/workers/media/native/evidence/conditioned-audio/web-job-smoke.json",
+    "?? services/workers/media/native/evidence/conditioned-wan/cpu-readiness-before-png-fix.json",
+    "?? services/workers/media/native/evidence/conditioned-wan/loaded-worker-after-png-fix.json",
+    "?? tests/verification/conditioned_resident_review/"
+  ],
+  "sanitized_log_sha256": "ea1c572f90bdbeb5855a2c3b80cfafe48a7bf57333aab2f17169b633ca8dfbf5",
+  "raw_log_location": "ignored private .data/final-web-ci/20261115T170616Z-d49d928d6550/web-ci.raw.log",
+  "summary_lines": [
+    "PASS: 92 schemas, 12 canonical fixtures, 78 shared snapshots, 4 exact price vectors, monotonic SSE",
+    "SKIPPED [1] services/push/tests/test_postgres.py:64: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "SKIPPED [1] services/push/tests/test_postgres.py:72: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "SKIPPED [1] services/push/tests/test_postgres.py:79: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "SKIPPED [1] services/push/tests/test_postgres.py:89: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "SKIPPED [1] services/push/tests/test_postgres.py:99: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "SKIPPED [1] services/push/tests/test_postgres.py:104: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "SKIPPED [1] services/push/tests/test_postgres.py:111: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "SKIPPED [1] services/push/tests/test_postgres.py:117: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "SKIPPED [1] services/push/tests/test_postgres.py:126: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "SKIPPED [1] services/push/tests/test_postgres.py:134: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "SKIPPED [1] services/push/tests/test_postgres.py:141: Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks.",
+    "715 passed, 290 skipped, 1 warning in 217.59s (0:03:37)",
+    " Test Files  9 passed (9)",
+    "      Tests  237 passed (237)",
+    "   Duration  291ms (tests 52%, import 28%, transform 13%, worker 7%)",
+    "PASS: 4 real PostgreSQL prefixes \u2192032; concurrent upgrade, prior reader/writer rollback, financial/admin/cache invariants, idempotent re-upgrade; disposable databases dropped",
+    "12 passed in 0.39s"
+  ],
+  "integration_status": "Passed pre-research-runtime-pin correction; superseded final source verification required after the separate correction.",
+  "python": {
+    "passed": 715,
+    "skipped": 290,
+    "failed": 0,
+    "warnings": 1,
+    "skip_details": "skips.json"
+  },
+  "web": {
+    "unit_passed": 237,
+    "unit_files_passed": 9,
+    "build": "passed",
+    "browser_execution": false
+  },
+  "contracts": {
+    "schemas": 92,
+    "fixtures": 12,
+    "shared_snapshots": 78,
+    "price_vectors": 4,
+    "generated_files_clean": true,
+    "language_compiler_roundtrip_executed": false
+  },
+  "postgresql": {
+    "status": "passed",
+    "real_disposable_database_cases": 4,
+    "prefixes": [
+      "001_control_plane.sql",
+      "014_scheduler_lanes.sql",
+      "030_push.sql",
+      "031_resource_admission.sql"
+    ],
+    "head": "032_admin_actions.sql",
+    "databases_dropped": true
+  },
+  "load_driver_tests": {
+    "passed": 12,
+    "failed": 0,
+    "physical_load_campaign": false
+  }
+}
