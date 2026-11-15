@@ -65,6 +65,8 @@ struct NativeDraft: Codable {
     let parameters: [String: JSONValue]?
     let projectID: String?
     let assetIDs: [String]?
+    let lyrics: String?
+    let style: String?
 }
 struct PendingSubmission: Codable {
     let quoteID: String

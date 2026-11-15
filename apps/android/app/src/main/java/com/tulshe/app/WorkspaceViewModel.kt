@@ -16,8 +16,9 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
 
 @Serializable
-data class NativeDraftState(val prompt: String, val modeGroup: String = "text", val difficulty: String = "standard", val capabilityID: String = "auto", val parameters: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap(), val projectID:String="", val assetIDs:List<String> = emptyList())
+data class NativeDraftState(val prompt: String, val modeGroup: String = "text", val difficulty: String = "standard", val capabilityID: String = "auto", val parameters: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap(), val projectID:String="", val assetIDs:List<String> = emptyList(),val lyrics:String="",val style:String="")
 data class StudioState(
+    val lyrics:String="",val style:String="",
     val session: SessionSnapshot? = null, val workspaceID: String = "", val catalog: Capabilities? = null,
     val projects: List<Project> = emptyList(), val capabilities: List<Capability> = emptyList(), val jobs: List<Job> = emptyList(), val wallet: Credits? = null,
     val projectID: String = "", val capabilityID: String = "auto", val modeGroup: String = "text", val difficulty: String = "standard", val prompt: String = "",
@@ -63,14 +64,14 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
     }
     private fun saveDraft() {
         val s = mutable.value; val user = s.session?.user?.id ?: return
-        if (s.workspaceID.isNotEmpty()) vault.put(ClientRules.draftKey(user, s.workspaceID), api.json.encodeToString(NativeDraftState(s.prompt, s.modeGroup, s.difficulty, s.capabilityID, s.parameters,s.projectID,s.assets.map{it.id}+s.unavailableAssetIDs)))
+        if (s.workspaceID.isNotEmpty()) vault.put(ClientRules.draftKey(user, s.workspaceID), api.json.encodeToString(NativeDraftState(s.prompt, s.modeGroup, s.difficulty, s.capabilityID, s.parameters,s.projectID,s.assets.map{it.id}+s.unavailableAssetIDs,s.lyrics,s.style)))
     }
     fun switchWorkspace(id: String) = viewModelScope.launch {
         val old = mutable.value; if (old.session?.workspaces?.none { it.id == id } != false) return@launch
         saveDraft(); pendingQuoteID = null; key = ""; scope = UUID.randomUUID().toString(); revision += 1; stream?.cancel(); polling?.cancel();assetPolling?.cancel(); api.workspaceID = id
         val saved = vault.get(ClientRules.draftKey(old.session.user.id, id)).orEmpty()
         val draft = runCatching { api.json.decodeFromString<NativeDraftState>(saved) }.getOrElse { NativeDraftState(saved) }
-        mutable.value = StudioState(session = old.session, workspaceID = id, prompt = draft.prompt, modeGroup = draft.modeGroup, difficulty = draft.difficulty, capabilityID = draft.capabilityID, parameters = draft.parameters,projectID=draft.projectID)
+        mutable.value = StudioState(session = old.session, workspaceID = id, prompt = draft.prompt, modeGroup = draft.modeGroup, difficulty = draft.difficulty, capabilityID = draft.capabilityID, parameters = draft.parameters,projectID=draft.projectID,lyrics=draft.lyrics,style=draft.style)
         val generation=scope
         refresh().join()
         if(scope!=generation||mutable.value.session==null)return@launch
@@ -93,6 +94,8 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
     fun removeAsset(id: String) { if(mutable.value.assets.find{it.id==id}?.state=="uploading")abortUpload(id)else edit { it.copy(assets = it.assets.filter { asset -> asset.id != id }) } }
     fun removeMissingAsset(id:String)=edit{it.copy(unavailableAssetIDs=it.unavailableAssetIDs.filter{item->item!=id})}
     fun selectProject(id: String) = edit { it.copy(projectID = id) }
+    fun lyrics(value:String)=edit{it.copy(lyrics=value.take(8000))}
+    fun style(value:String)=edit{it.copy(style=value.take(500))}
     fun consent(accepted: Boolean) = edit { it.copy(providerConsent = accepted) }
     fun closeJob() { stream?.cancel(); polling?.cancel(); mutable.update { it.copy(selectedJob = null) } }
     fun refresh() = viewModelScope.launch {
@@ -139,7 +142,7 @@ class WorkspaceViewModel(application: Application) : AndroidViewModel(applicatio
             if (generation != scope || revision != inputRevision) return@launch
             val capability = s.preview.capability
             val consent = if (capability?.external == true) Consent(accepted = s.providerConsent, provider = capability.provider.orEmpty(), region = NativeCreateRules.providerField(capability, "region"), retention_policy = NativeCreateRules.providerField(capability, "retention"), policy_version = NativeCreateRules.providerField(capability, "policy_version"), accepted_at = java.time.Instant.now().toString()) else null
-            val request = QuoteRequest(project_id = project, capability_id = s.capabilityID, mode_group = s.modeGroup, task_type = if (s.capabilityID == "auto") CreateChoices.task(s.modeGroup) else capability?.let(CreateChoices::taskFor), difficulty = s.difficulty, selection = if (s.capabilityID == "auto") "auto" else "explicit", input = JobInput(s.prompt, s.assets.map { it.id }), parameters = s.parameters, consent = consent)
+            val request = QuoteRequest(project_id = project, capability_id = s.capabilityID, mode_group = s.modeGroup, task_type = if (s.capabilityID == "auto") CreateChoices.task(s.modeGroup) else capability?.let(CreateChoices::taskFor), difficulty = s.difficulty, selection = if (s.capabilityID == "auto") "auto" else "explicit", input = JobInput(prompt=s.prompt,asset_ids=s.assets.map { it.id },lyrics=s.lyrics.takeIf{capability?.inputs?.contains("lyrics")==true},style=s.style.takeIf{capability?.inputs?.contains("style")==true}), parameters = s.parameters, consent = consent)
             val quote: Quote = api.request("/v1/quotes", "POST", api.json.encodeToString(request))
             if (generation != scope || revision != inputRevision) return@launch
             if (s.capabilityID != "auto" && (quote.capability_id != s.capabilityID || quote.model_id != shown.modelID)) { mutable.update { it.copy(inlineNotice = "The selected model is unavailable. Choose a model explicitly; no job was submitted.", busy = false) }; return@launch }

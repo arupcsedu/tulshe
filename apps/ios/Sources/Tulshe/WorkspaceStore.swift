@@ -18,6 +18,8 @@ final class WorkspaceStore: ObservableObject {
     @Published var difficulty: CreateDifficulty = .standard { didSet { invalidateDraft(); saveDraft() } }
     @Published var capabilityID = "auto" { didSet { if oldValue != capabilityID { providerConsent = false; parameters = [:] }; invalidateDraft(); saveDraft() } }
     @Published var prompt = "" { didSet { invalidateDraft(); saveDraft() } }
+    @Published var lyrics = "" { didSet { invalidateDraft(); saveDraft() } }
+    @Published var style = "" { didSet { invalidateDraft(); saveDraft() } }
     @Published var parameters: [String: JSONValue] = [:] { didSet { invalidateDraft(); saveDraft() } }
     @Published var inputAssets: [Asset] = [] { didSet { invalidateDraft(); saveDraft() } }
     @Published var providerConsent = false { didSet { invalidateDraft() } }
@@ -81,7 +83,7 @@ final class WorkspaceStore: ObservableObject {
     #endif
     private func clearPrivateViews() {
         suppressDraft = true; defer { suppressDraft = false }
-        scope = UUID(); draftRevision += 1; streamTask?.cancel(); pollTask?.cancel(); catalog = nil; parameters = [:]; pendingUploads = []; unavailableAssetIDs = []; projects = []; jobs = []; capabilities = []; wallet = nil; selectedJob = nil; streamedText = ""; quote = nil; inputAssets = []; prompt = ""; projectID = ""; capabilityID = "auto"; modeGroup = .text; difficulty = .standard; providerConsent = false; inlineNotice = ""; idempotencyKey = ""; pendingQuoteID = nil; submissionAttempted = false
+        scope = UUID(); draftRevision += 1; streamTask?.cancel(); pollTask?.cancel(); catalog = nil; lyrics = ""; style = ""; parameters = [:]; pendingUploads = []; unavailableAssetIDs = []; projects = []; jobs = []; capabilities = []; wallet = nil; selectedJob = nil; streamedText = ""; quote = nil; inputAssets = []; prompt = ""; projectID = ""; capabilityID = "auto"; modeGroup = .text; difficulty = .standard; providerConsent = false; inlineNotice = ""; idempotencyKey = ""; pendingQuoteID = nil; submissionAttempted = false
     }
     func switchWorkspace(_ id: String) async {
         guard session?.workspaces.contains(where: { $0.id == id }) == true else { return }
@@ -89,7 +91,7 @@ final class WorkspaceStore: ObservableObject {
         var savedAssets: [String] = []
         if let user = session?.user.id, let value = Keychain.read(DraftIdentity.key(userID: user, workspaceID: id)) {
             suppressDraft = true
-            if let data = value.data(using: .utf8), let draft = try? JSONDecoder().decode(NativeDraft.self, from: data) { modeGroup = draft.group; difficulty = draft.difficulty; capabilityID = draft.capabilityID; prompt = draft.prompt; parameters = draft.parameters ?? [:]; projectID = draft.projectID ?? ""; savedAssets = draft.assetIDs ?? [] } else { prompt = value }
+            if let data = value.data(using: .utf8), let draft = try? JSONDecoder().decode(NativeDraft.self, from: data) { modeGroup = draft.group; difficulty = draft.difficulty; capabilityID = draft.capabilityID; prompt = draft.prompt; lyrics = draft.lyrics ?? ""; style = draft.style ?? ""; parameters = draft.parameters ?? [:]; projectID = draft.projectID ?? ""; savedAssets = draft.assetIDs ?? [] } else { prompt = value }
             suppressDraft = false
         }
         let generation = scope
@@ -103,7 +105,7 @@ final class WorkspaceStore: ObservableObject {
     }
     func refreshInputAssets() async { let generation = scope; var updated: [Asset] = []; for asset in inputAssets where ["uploading", "scanning"].contains(asset.state) { do { let value: Asset = try await api.request("/v1/assets/\(asset.id)"); updated.append(value) } catch { if generation == scope { handle(error) } } }; guard generation == scope else { return }; if !updated.isEmpty { suppressDraft = true; inputAssets = inputAssets.map { old in updated.first { $0.id == old.id } ?? old }; suppressDraft = false; saveDraft() } }
     func saveDraft() {
-        guard !suppressDraft, let user = session?.user.id, !workspaceID.isEmpty, let data = try? JSONEncoder().encode(NativeDraft(prompt: prompt, group: modeGroup, difficulty: difficulty, capabilityID: capabilityID, parameters: parameters, projectID: projectID, assetIDs: inputAssets.map(\.id) + unavailableAssetIDs)), let value = String(data: data, encoding: .utf8) else { return }
+        guard !suppressDraft, let user = session?.user.id, !workspaceID.isEmpty, let data = try? JSONEncoder().encode(NativeDraft(prompt: prompt, group: modeGroup, difficulty: difficulty, capabilityID: capabilityID, parameters: parameters, projectID: projectID, assetIDs: inputAssets.map(\.id) + unavailableAssetIDs, lyrics: lyrics, style: style)), let value = String(data: data, encoding: .utf8) else { return }
         Keychain.write(value, account: DraftIdentity.key(userID: user, workspaceID: workspaceID))
     }
     func refresh() async {
@@ -154,8 +156,8 @@ final class WorkspaceStore: ObservableObject {
                 guard generation == scope, revision == draftRevision else { return }
                 projects.insert(project, at: 0); suppressDraft = true; projectID = project.id; suppressDraft = false; saveDraft()
             }
-            let input = JobInput(prompt: prompt, asset_ids: inputAssets.map(\.id), lyrics: nil, style: nil, master_asset_id: nil, master_offset_ms: nil)
             let capability = selectedCapability
+            let input = JobInput(prompt: prompt, asset_ids: inputAssets.map(\.id), lyrics: capability?.inputs?.contains("lyrics") == true ? lyrics : nil, style: capability?.inputs?.contains("style") == true ? style : nil, master_asset_id: nil, master_offset_ms: nil)
             let consent = capability?.external == true ? Consent(accepted: providerConsent, provider: capability?.provider ?? "", region: NativeCreateRules.providerField(capability, "region"), retention_policy: NativeCreateRules.providerField(capability, "retention"), policy_version: NativeCreateRules.providerField(capability, "policy_version"), accepted_at: ISO8601DateFormatter().string(from: Date())) : nil
             let request = QuoteRequest(project_id: projectID, capability_id: capabilityID, mode_group: modeGroup.rawValue, task_type: capability.map { ["research_brief", "deep_research"].contains($0.mode) ? "research" : $0.mode } ?? modeGroup.task, difficulty: difficulty.rawValue, selection: capabilityID == "auto" ? "auto" : "explicit", input: input, parameters: parameters, consent: consent)
             let prepared: Quote = try await api.request("/v1/quotes", method: "POST", body: api.encoded(request))
