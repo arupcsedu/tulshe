@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+task_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if docker compose version >/dev/null 2>&1; then exec docker compose "$@"; fi
+exec "$task_root/.tools/docker-compose" "$@"

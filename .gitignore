@@ -15,3 +15,6 @@ artifacts/local/
 playwright-report/
 test-results/
 *.egg-info/
+apps/android/.tools/
+apps/ios/.build/
+apps/ios/build/

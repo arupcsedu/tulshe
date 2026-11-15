@@ -1,0 +1,31 @@
+SHELL := /bin/bash
+PY := .venv/bin/python
+NODE_BIN := $(CURDIR)/.tools/node-v22.23.5-linux-x64/bin
+export PATH := $(NODE_BIN):$(CURDIR)/.venv/bin:$(PATH)
+.PHONY: bootstrap tools db api worker web test contracts check compose down
+bootstrap:
+	python3 -m venv .venv
+	$(PY) -m pip install -e '.[dev]' Pillow==12.0.0
+	./tools/install-local-tools.sh
+	cd apps/web && npm ci
+tools:
+	./tools/install-local-tools.sh
+db:
+	@$(PY) -c 'import psycopg; psycopg.connect("postgresql://tulshe:tulshe_dev_only@127.0.0.1:55432/tulshe").close()' 2>/dev/null || ./tools/compose -f infra/compose.yaml up -d --wait postgres
+	$(PY) -m services.api.seed
+api:
+	$(PY) -m uvicorn services.api.main:app --host 127.0.0.1 --port 8000
+worker:
+	$(PY) -m services.api.worker
+web:
+	cd apps/web && npm run dev -- --host 127.0.0.1
+contracts:
+	$(PY) tools/contracts.py --validate
+test:
+	$(PY) -m pytest -q
+check: contracts test
+	cd apps/web && npm run build && npm test -- --run
+compose:
+	./tools/compose -f infra/compose.yaml --profile durable up -d --build
+down:
+	./tools/compose -f infra/compose.yaml --profile durable down

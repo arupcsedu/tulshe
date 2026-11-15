@@ -7,7 +7,7 @@ import argparse
 import shutil
 import time
 from datetime import timedelta
-from . import config,jobs,assets
+from . import config,jobs,assets,object_store
 from .db import transaction,now,uid,jsonb
 
 def cancelled(ident):
@@ -17,7 +17,7 @@ def cancelled(ident):
 
 def claim():
     with transaction() as conn:
-        item=conn.execute("SELECT o.job_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND (o.lease_until IS NULL OR o.lease_until<now()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.attempts,o.created_at FOR UPDATE OF o SKIP LOCKED LIMIT 1").fetchone()
+        item=conn.execute("SELECT o.job_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND o.workflow_id IS NULL AND (o.lease_until IS NULL OR o.lease_until<now()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.attempts,o.created_at FOR UPDATE OF o SKIP LOCKED LIMIT 1").fetchone()
         if not item:return None
         conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds',attempts=attempts+1 WHERE job_id=%s",(item["job_id"],))
         job=conn.execute("SELECT * FROM jobs WHERE id=%s FOR UPDATE",(item["job_id"],)).fetchone()
@@ -55,13 +55,12 @@ def execute(job):
             from services.research.engine import run_research
             limits={**q["limits"],**q["parameters"]}
             result["report"]=run_research(q["input"]["prompt"],q["mode"],limits,cancelled=lambda:cancelled(ident))
-        elif q["route"].startswith("fixture-provider"):
-            # Provider gateway integration is a separate durable attempt, added below.
-            from .provider_bridge import run_provider
-            outcome=run_provider(job)
-            if outcome is None:return
-            result.update(outcome)
         else:
+            if q["route"].startswith("fixture-provider"):
+                from .provider_bridge import run_provider
+                outcome=run_provider(job)
+                if outcome is None:return
+                result.update(outcome)
             from services.workers.media.codec import generate,describe
             params={**q["parameters"]}
             if q["capability_id"]=="video-quality":params["resolution"]="1080p"
@@ -74,6 +73,7 @@ def execute(job):
             target=config.DATA_ROOT/"objects"/object_key
             target.parent.mkdir(parents=True,exist_ok=True)
             shutil.move(str(path),str(target))
+            if object_store.enabled():object_store.S3Store().put_file(object_key,target,mime)
             with transaction() as conn:
                 conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace,))
                 current=jobs.get_job(conn,workspace,ident,True)

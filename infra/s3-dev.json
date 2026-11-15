@@ -1,0 +1,1 @@
+{"identities":[{"name":"tulshe-local","credentials":[{"accessKey":"tulshe_dev","secretKey":"tulshe_dev_storage_only"}],"actions":["Admin","Read","Write","List","Tagging"]}]}

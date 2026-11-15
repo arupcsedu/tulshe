@@ -58,7 +58,7 @@ def validate_quote(conn,workspace,body):
         fail(422,"invalid_parameter","Resolution does not match the selected preset.")
     external=cap["route"].startswith("fixture-provider")
     consent=body.get("consent")
-    if external and not (isinstance(consent,dict) and consent.get("accepted") is True and consent.get("provider")=="fixture-provider" and consent.get("region")=="us" and consent.get("policy_version")=="provider_policy_v1"):
+    if external and not (isinstance(consent,dict) and consent.get("accepted") is True and consent.get("provider")=="fixture-provider" and consent.get("region")=="us" and consent.get("policy_version")=="fixture-consent-v1"):
         fail(422,"provider_consent_required","Review and accept the provider, destination and retention terms.")
     return cap
 

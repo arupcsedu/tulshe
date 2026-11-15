@@ -11,6 +11,7 @@ from . import config
 from .db import now, uid, jsonb
 from .errors import fail
 from .jobs import project
+from . import object_store
 
 ALLOWED_MIME={"text/plain","audio/wav","audio/mpeg","video/mp4","image/png","image/jpeg"}
 MAX_UPLOAD=20*1024*1024
@@ -55,7 +56,9 @@ def reserve_upload(conn,workspace,body,base_url):
     expires=int((now()+timedelta(minutes=15)).timestamp())
     conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,expires_at) VALUES(%s,%s,%s,'uploading',%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],body["project_id"],Path(body["filename"]).name[:200],body["mime_type"],body["size_bytes"],body["sha256"],f"{workspace['id']}/{ident}",now()+timedelta(days=config.PLANS[workspace["plan"]]["retention_days"])))
     row=get_asset(conn,workspace["id"],ident)
-    return {"asset":public_asset(row),"upload_url":f"{base_url}/v1/assets/{ident}/content?expires={expires}&token={sign(ident,'upload',expires)}","method":"PUT","headers":{"Content-Type":row["mime_type"]},"expires_at":(now()+timedelta(minutes=15)).isoformat()}
+    url=f"{base_url}/v1/assets/{ident}/content?expires={expires}&token={sign(ident,'upload',expires)}"
+    if object_store.enabled():url=object_store.S3Store().upload_url(row["object_key"],row["mime_type"],row["size_bytes"])
+    return {"asset":public_asset(row),"upload_url":url,"method":"PUT","headers":{"Content-Type":row["mime_type"]},"expires_at":(now()+timedelta(minutes=15)).isoformat()}
 
 def probe(path):
     args=[binary("ffprobe"),"-v","error","-protocol_whitelist","file,pipe","-show_format","-show_streams","-of","json",str(path)]
@@ -90,6 +93,9 @@ def validate_content(row,path):
     if mime=="audio/wav" and not(head.startswith(b"RIFF") and head[8:12]==b"WAVE"): raise ValueError("WAV signature mismatch")
     if mime=="video/mp4" and head[4:8]!=b"ftyp": raise ValueError("MP4 signature mismatch")
     meta=probe(path)
+    formats=set(meta.get("format",{}).get("format_name","").split(","))
+    if mime=="audio/mpeg" and "mp3" not in formats: raise ValueError("MP3 format mismatch")
+    if mime=="audio/wav" and "wav" not in formats: raise ValueError("WAV format mismatch")
     if mime.startswith("audio/") and any(s["codec_type"]=="video" for s in meta["streams"]): raise ValueError("Unexpected video track")
     if mime=="video/mp4" and not any(s["codec_type"]=="video" for s in meta["streams"]): raise ValueError("Missing video track")
     return {"probe":meta}

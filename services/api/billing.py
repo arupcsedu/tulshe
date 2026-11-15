@@ -34,7 +34,7 @@ def grant(conn, workspace, source, credits, origin, expires_at=None):
     return ident
 
 def reserve(conn, workspace, job_id, maximum, paid_only=False):
-    lots = conn.execute("SELECT * FROM credit_lots WHERE workspace_id=%s AND available>0 AND (expires_at IS NULL OR expires_at>now()) AND (%s=false OR source='paid') ORDER BY CASE source WHEN 'allowance' THEN 0 ELSE 1 END,expires_at NULLS LAST,id FOR UPDATE", (workspace,paid_only)).fetchall()
+    lots = conn.execute("SELECT * FROM credit_lots WHERE workspace_id=%s AND available>0 AND frozen=false AND (expires_at IS NULL OR expires_at>now()) AND (%s=false OR source='paid') ORDER BY CASE source WHEN 'allowance' THEN 0 ELSE 1 END,expires_at NULLS LAST,id FOR UPDATE", (workspace,paid_only)).fetchall()
     if sum(l["available"] for l in lots) < maximum:
         fail(402,"insufficient_credits","Your eligible balance cannot fund this quote.",required_credits=maximum)
     remaining = maximum
@@ -54,7 +54,7 @@ def settle(conn, job, charged):
         return
     if not 0<=charged<=job["max_credits"]:
         raise ValueError("Settlement exceeds immutable customer cap")
-    rows=conn.execute("SELECT r.*,l.expires_at FROM reservations r JOIN credit_lots l ON l.id=r.lot_id WHERE r.job_id=%s ORDER BY l.created_at,l.id FOR UPDATE OF l",(job["id"],)).fetchall()
+    rows=conn.execute("SELECT r.*,l.expires_at FROM reservations r JOIN credit_lots l ON l.id=r.lot_id WHERE r.job_id=%s ORDER BY CASE l.source WHEN 'allowance' THEN 0 ELSE 1 END,l.expires_at NULLS LAST,l.id FOR UPDATE OF l",(job["id"],)).fetchall()
     remaining=charged
     entries=[]
     for row in rows:
@@ -71,7 +71,7 @@ def settle(conn, job, charged):
 
 def credits(conn, workspace, plan):
     lots=conn.execute("SELECT * FROM credit_lots WHERE workspace_id=%s ORDER BY created_at,id",(workspace,)).fetchall()
-    valid=[l for l in lots if l["expires_at"] is None or l["expires_at"]>now()]
+    valid=[l for l in lots if not l.get("frozen",False) and (l["expires_at"] is None or l["expires_at"]>now())]
     transactions=conn.execute("SELECT j.*,COALESCE(jsonb_agg(jsonb_build_object('account',p.account,'credits',p.credits,'lot_id',p.lot_id)) FILTER (WHERE p.id IS NOT NULL),'[]') AS postings FROM journals j LEFT JOIN postings p ON p.journal_id=j.id WHERE j.workspace_id=%s GROUP BY j.id ORDER BY j.created_at DESC,j.id LIMIT 100",(workspace,)).fetchall()
     for lot in lots:
         lot["available_credits"]=lot["available"]

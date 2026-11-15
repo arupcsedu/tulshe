@@ -17,6 +17,7 @@ from .db import transaction, migrate, now, uid, jsonb, audit
 from .seed import seed
 from .errors import fail
 from .catalog import capabilities
+from . import purchases,object_store
 
 class StrictModel(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -44,11 +45,21 @@ class UploadCreate(StrictModel):
     size_bytes:int=Field(strict=True,gt=0,le=assets.MAX_UPLOAD)
     sha256:str=Field(pattern=r"^[0-9a-f]{64}$")
 
+class PurchaseVerify(StrictModel):
+    channel:str
+    transaction_id:str
+    product_id:str
+    receipt:str=Field(min_length=1,max_length=100000)
+
+class CheckoutCreate(StrictModel):
+    product_id:str
+
 @asynccontextmanager
 async def lifespan(app):
     config.assert_profile()
     migrate()
     if config.PROFILE=="cpu-dev": seed()
+    if object_store.enabled():object_store.S3Store().ensure_bucket()
     yield
 
 app=FastAPI(title="Tulshe",version="0.1.0",lifespan=lifespan)
@@ -317,7 +328,17 @@ def upload_complete(ident:str,request:Request):
         if row["status"] in {"ready","rejected"}:return assets.public_asset(row)
         conn.execute("UPDATE assets SET status='scanning' WHERE id=%s",(ident,))
         try:
+            if object_store.enabled():object_store.S3Store().materialize(row,assets.path_for(row))
             metadata=assets.validate_content(row,assets.path_for(row))
+            if object_store.enabled():
+                # A still-valid upload URL can write only the quarantine key; the
+                # immutable ready object receives a separate, checksum-bound key.
+                original=assets.path_for(row)
+                sealed=object_store.S3Store().seal(row["object_key"],row["checksum"])
+                row["object_key"]=sealed
+                target=assets.path_for(row);target.parent.mkdir(parents=True,exist_ok=True)
+                original.replace(target)
+                conn.execute("UPDATE assets SET object_key=%s WHERE id=%s",(sealed,ident))
             state="ready"
         except (ValueError,UnicodeError,FileNotFoundError,RuntimeError,Exception) as exc:
             # Diagnostic bodies and decoder stderr never leave the quarantine boundary.
@@ -345,6 +366,9 @@ def download_content(ident:str,expires:int,token:str):
         row=conn.execute("SELECT * FROM assets WHERE id=%s AND status='ready' AND expires_at>now()",(ident,)).fetchone()
         if not row:fail(404,"not_found","Asset is unavailable.")
         path=assets.path_for(row)
+    if not path.exists() and object_store.enabled():
+        object_store.S3Store().materialize(row,path)
+        assets.validate_content(row,path)
     if not path.exists(): fail(404,"not_found","Asset content is unavailable.")
     return FileResponse(path,media_type=row["mime_type"],filename=row["filename"])
 
@@ -356,4 +380,66 @@ def asset_delete(ident:str,request:Request):
         conn.execute("UPDATE assets SET status='deleted' WHERE id=%s",(ident,))
         audit(conn,workspace["id"],user["user_id"],"asset.deleted",ident)
     assets.path_for(row).unlink(missing_ok=True)
+    if object_store.enabled():object_store.S3Store().delete(row["object_key"])
     return {"deleted":True}
+
+@app.post("/v1/billing/checkout")
+def checkout(body:CheckoutCreate,request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,billing=True)
+        return purchases.checkout(conn,workspace,user,body.product_id)
+
+@app.post("/v1/purchases/verify")
+def purchase_verify(body:PurchaseVerify,request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,billing=True)
+        return purchases.verify(conn,workspace,user,body.model_dump())
+
+@app.get("/v1/purchases")
+def purchase_list(request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,billing=True)
+        rows=conn.execute("SELECT * FROM purchases WHERE workspace_id=%s ORDER BY created_at DESC LIMIT 100",(workspace["id"],)).fetchall()
+        return {"items":[purchases.public_purchase(row) for row in rows],"next_cursor":None}
+
+@app.post("/webhooks/fixture")
+@app.post("/v1/webhooks/fixture")
+async def fixture_webhook(request:Request):
+    raw=await request.body()
+    if len(raw)>100000:fail(413,"invalid_event","Webhook is too large.")
+    event=purchases.authenticate_webhook(raw,request.headers.get("x-fixture-signature",""))
+    with transaction() as conn:return purchases.reduce_event(conn,event)
+
+@app.post("/v1/reports",status_code=201)
+def report_output(body:dict,request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request)
+        ident=body.get("resource_id","")
+        if not(conn.execute("SELECT 1 FROM jobs WHERE id=%s AND workspace_id=%s",(ident,workspace["id"])).fetchone() or conn.execute("SELECT 1 FROM assets WHERE id=%s AND workspace_id=%s",(ident,workspace["id"])).fetchone()):fail(404,"not_found","Resource unavailable.")
+        reason=body.get("reason","")
+        if not isinstance(reason,str) or not 1<=len(reason)<=2000:fail(422,"invalid_report","Describe the issue in up to 2,000 characters.")
+        report_id=uid("report")
+        conn.execute("INSERT INTO policy_reports(id,workspace_id,user_id,resource_id,reason) VALUES(%s,%s,%s,%s,%s)",(report_id,workspace["id"],user["user_id"],ident,reason))
+        return {"id":report_id,"status":"received"}
+
+@app.get("/v1/account/export")
+def account_export(request:Request):
+    with transaction() as conn:
+        user=identity.authenticate(conn,request)
+        return {"user":{"id":user["user_id"],"email":user["email"],"name":user["name"]},"workspaces":identity.workspaces(conn,user["user_id"]),"projects":conn.execute("SELECT p.* FROM projects p JOIN memberships m ON m.workspace_id=p.workspace_id WHERE m.user_id=%s",(user["user_id"],)).fetchall(),"training_opt_in":False}
+
+@app.delete("/v1/account")
+def account_delete(request:Request):
+    with transaction() as conn:
+        user=identity.authenticate(conn,request)
+        for workspace in identity.workspaces(conn,user["user_id"]):
+            if workspace["role"]=="owner":
+                conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],))
+                for job in conn.execute("SELECT id FROM jobs WHERE workspace_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(workspace["id"],)).fetchall():jobs.terminal(conn,workspace["id"],job["id"],"cancelled")
+                conn.execute("UPDATE assets SET status='deleted' WHERE workspace_id=%s",(workspace["id"],))
+                conn.execute("UPDATE projects SET archived=true WHERE workspace_id=%s",(workspace["id"],))
+        conn.execute("UPDATE users SET deleted_at=now(),email=%s,name='Deleted account' WHERE id=%s",(f"deleted-{uid('subject')}@example.invalid",user["user_id"]))
+        conn.execute("UPDATE sessions SET revoked_at=now() WHERE user_id=%s",(user["user_id"],))
+        conn.execute("DELETE FROM memberships WHERE user_id=%s",(user["user_id"],))
+        audit(conn,None,user["user_id"],"account.deleted",user["user_id"])
+        return {"deleted":True,"cleanup_scheduled":True,"financial_records_retained":True}

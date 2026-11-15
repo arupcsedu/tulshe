@@ -1,0 +1,10 @@
+.git
+.venv
+.tools
+.data
+.env
+**/node_modules
+**/dist
+artifacts/local
+*.egg-info
+**/__pycache__
