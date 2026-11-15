@@ -1,6 +1,6 @@
 # Client acceptance map
 
-Expanded workflow source began at `a7a471e`; membership regression is `d0ded62`. The latest push/archive/copy/completion packet records its exact source hashes in `apps/{web,ios,android}/evidence/lifecycle.json`; earlier evidence remains in `expanded.json`. Independent verification remains in `artifacts/verification/`; these owner checks do not grant an independent PASS.
+Expanded workflow source began at `a7a471e`; membership regression is `d0ded62`. Web archive robustness is additionally recorded in `apps/web/evidence/archive-download.json` (build,34 units and five focused cases). The push/archive/copy/completion packet records its exact source hashes in `apps/{web,ios,android}/evidence/lifecycle.json`; earlier evidence remains in `expanded.json`. Independent verification remains in `artifacts/verification/`; these owner checks do not grant an independent PASS.
 
 | Requirement | Implemented flow | Owner evidence / remaining native gates |
 | --- | --- | --- |

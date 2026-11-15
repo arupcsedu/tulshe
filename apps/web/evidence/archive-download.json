@@ -1,0 +1,80 @@
+{
+  "captured_at": "2026-11-15T08:07:34.402091+00:00",
+  "client_source_commit": "3c7da353192436c9bd5005b0732571748994c077",
+  "api_source_commit": "0167f6fe8001a400b732d7e79b7a4d9db5e8072c",
+  "observed_integration_commit": "608f24f0171698e2baad0df44176c1dfbe31651f",
+  "status": "PASS",
+  "build": {
+    "command": "npm --prefix apps/web run build",
+    "exit_code": 0
+  },
+  "units": {
+    "command": "npm --prefix apps/web test",
+    "exit_code": 0,
+    "passed": 34,
+    "coverage": [
+      "HTTP413/409/503 canonical error propagation",
+      "wrong MIME and wrong ZIP signature",
+      "declared response size over cap",
+      "actual512MiB stream counter overflow without large test allocation",
+      "64KiB bounded error parsing and body cancellation",
+      "workspace scope change including switch away and back",
+      "logout and immediate logout-intent cancellation",
+      "external component cancellation",
+      "150second header/body deadline"
+    ]
+  },
+  "browser": {
+    "command": "npm --prefix apps/web run test:e2e -- tests/browser/account.spec.ts tests/browser/editor.spec.ts --grep 'account archive|archive HTTP failure|leaving Account|real project editor|fixture research'",
+    "exit_code": 0,
+    "passed": 5,
+    "cases": [
+      {
+        "name": "account archive downloads an authenticated ZIP after fresh verification",
+        "status": "passed"
+      },
+      {
+        "name": "archive HTTP failure stays in the UI and never saves a JSON error as ZIP",
+        "status": "passed"
+      },
+      {
+        "name": "leaving Account cancels a pending private archive before any download is saved",
+        "status": "passed"
+      },
+      {
+        "name": "real project editor saves a revision, captions a still and produces a quarantined MP4 export",
+        "status": "passed"
+      },
+      {
+        "name": "fixture research exports real Markdown and PDF through the priced project flow",
+        "status": "passed"
+      }
+    ],
+    "profile": "local API and strict decoder; explicit frozen fixture Research; no GPU2 request"
+  },
+  "limits": {
+    "max_archive_bytes": 536870912,
+    "max_error_bytes": 65536,
+    "timeout_ms": 150000
+  },
+  "privacy": {
+    "http_authentication": "same API cookie credentials with originating workspace header",
+    "late_download_guard": "global account/workspace epoch plus synchronous component teardown abort and final epoch check before Blob save",
+    "error_file_saved": false,
+    "unmounted_file_saved": false,
+    "object_url": "revoked after browser save initiation"
+  },
+  "source_sha256": {
+    "apps/web/src/api.ts": "162f07f80e7449425d7669ac737e47575b3cfb45213245af66f2a3ba0d96664b",
+    "apps/web/src/account/AccountCenter.tsx": "a8a86c7ea038a60fa3f249af1e6c70c2ba18a1ddbc7e84d148cb1bf7f65c84fa",
+    "apps/web/tests/archive.test.ts": "6fd3499a2f4320f7ee68287f58347cff0a87090be41e42225ae5914868751734",
+    "apps/web/tests/browser/account.spec.ts": "2ce7910af9bef8400c4d6ecc3684aaa34b9ad5b83eeda1cccaab901389516042",
+    "apps/web/tests/browser/editor.spec.ts": "14c0f2a9a6242c2016ed092b0e0b6f749754eddba97a57a7575fe00638e4f316"
+  },
+  "limitations": [
+    "This is a focused five-case browser packet; the complete broader browser suite was not rerun.",
+    "HTTP413 and delayed-response UI cases intercept the archive response to exercise client error/cancellation handling.",
+    "Real ZIP, project copy/MP4, and Markdown/PDF bytes use the live local API and worker flow.",
+    "No native source changed, no provider/store network request or paid call was made."
+  ]
+}
