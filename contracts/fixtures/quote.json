@@ -1,5 +1,5 @@
 {
-  "cancel_terms": "Queued cancellation releases all credits; running fixture without usable output also releases.",
+  "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
   "capability_id": "text-standard",
   "consent": null,
   "created_at": "2026-11-14T20:00:00Z",
@@ -19,10 +19,20 @@
   "mode": "text",
   "model_id": "fixture-text",
   "parameters": {},
-  "partial_terms": "Explicit text stop saves a partial and settles no more than the quoted maximum.",
+  "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
   "price_version": "price_2026_11_v1",
   "project_id": "project_fixture",
   "release_id": "fixture-text-v1",
   "route": "fixture-vllm",
+  "routing": {
+    "capability_id": "text-standard",
+    "difficulty": "standard",
+    "limitation": "Difficulty does not replace an explicitly selected model.",
+    "mode_group": "text",
+    "reason": "Using your explicitly selected model.",
+    "selection": "explicit",
+    "task_type": "text",
+    "version": "routing_2026_11_v1"
+  },
   "workspace_id": "workspace_alpha"
 }

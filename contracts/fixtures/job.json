@@ -25,6 +25,16 @@
     "text": "Welcome to Tulshe."
   },
   "route": "fixture-vllm",
+  "routing": {
+    "capability_id": "text-standard",
+    "difficulty": "standard",
+    "limitation": "Difficulty does not replace an explicitly selected model.",
+    "mode_group": "text",
+    "reason": "Using your explicitly selected model.",
+    "selection": "explicit",
+    "task_type": "text",
+    "version": "routing_2026_11_v1"
+  },
   "state": "completed",
   "updated_at": "2026-11-14T20:00:00Z",
   "workspace_id": "workspace_alpha"

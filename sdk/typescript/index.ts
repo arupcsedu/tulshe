@@ -69,11 +69,44 @@ export interface Capability {
   retention_days?: number;
   paid_only?: boolean;
   provider_details?: Record<string, unknown>;
+  cancel_terms?: string;
+  partial_terms?: string;
+}
+export interface DifficultyLevel {
+  id: "simple" | "standard" | "advanced";
+  label: string;
+  description: string;
+}
+export interface AutoRoute {
+  mode_group: "text" | "music" | "video" | "research";
+  task_type: "text" | "song" | "speech" | "effects" | "video" | "research";
+  difficulty: "simple" | "standard" | "advanced";
+  capability_id: string | null;
+  available: boolean;
+  reason: string;
+  limitation: string | null;
+}
+export interface RoutingPreview {
+  version: string;
+  difficulty_levels: Array<DifficultyLevel>;
+  auto_routes: Array<AutoRoute>;
+}
+export interface RoutingResolution {
+  version: string;
+  selection: "auto" | "explicit";
+  mode_group: "text" | "music" | "video" | "research";
+  task_type: "text" | "song" | "speech" | "effects" | "video" | "research";
+  difficulty: "simple" | "standard" | "advanced";
+  capability_id: string;
+  reason: string;
+  limitation: string | null;
 }
 export interface Capabilities {
   schema_version: string;
   catalog_version?: string;
+  price_version?: string;
   capabilities: Array<Capability>;
+  routing?: RoutingPreview;
 }
 export interface Consent {
   accepted: boolean;
@@ -94,6 +127,10 @@ export interface JobInput {
 export interface QuoteRequest {
   project_id: string;
   capability_id: string;
+  mode_group?: "text" | "music" | "video" | "research";
+  task_type?: "text" | "song" | "speech" | "effects" | "video" | "research";
+  difficulty?: "simple" | "standard" | "advanced";
+  selection?: "auto" | "explicit";
   input: JobInput;
   parameters?: Record<string, unknown>;
   consent?: Consent | null;
@@ -119,6 +156,7 @@ export interface Quote {
   consent?: Consent | null;
   cancel_terms?: string;
   partial_terms?: string;
+  routing?: RoutingResolution;
 }
 export interface JobCreate {
   quote_id: string;
@@ -210,6 +248,7 @@ export interface Job {
   updated_at: string;
   event_cursor: string;
   error?: ErrorDetail | null;
+  routing?: RoutingResolution;
 }
 export interface JobEvent {
   id: string;

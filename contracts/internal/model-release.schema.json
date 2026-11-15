@@ -261,6 +261,75 @@
         ],
         "type": "object"
       },
+      "AutoRoute": {
+        "additionalProperties": true,
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "capability_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "difficulty": {
+            "enum": [
+              "simple",
+              "standard",
+              "advanced"
+            ],
+            "type": "string"
+          },
+          "limitation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode_group": {
+            "enum": [
+              "text",
+              "music",
+              "video",
+              "research"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "task_type": {
+            "enum": [
+              "text",
+              "song",
+              "speech",
+              "effects",
+              "video",
+              "research"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode_group",
+          "task_type",
+          "difficulty",
+          "capability_id",
+          "available",
+          "reason",
+          "limitation"
+        ],
+        "type": "object"
+      },
       "Capabilities": {
         "additionalProperties": true,
         "properties": {
@@ -272,6 +341,12 @@
           },
           "catalog_version": {
             "type": "string"
+          },
+          "price_version": {
+            "type": "string"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingPreview"
           },
           "schema_version": {
             "type": "string"
@@ -288,6 +363,9 @@
         "properties": {
           "available": {
             "type": "boolean"
+          },
+          "cancel_terms": {
+            "type": "string"
           },
           "environment_profile": {
             "type": "string"
@@ -332,6 +410,9 @@
           "parameters": {
             "additionalProperties": true,
             "type": "object"
+          },
+          "partial_terms": {
+            "type": "string"
           },
           "price_credits": {
             "minimum": 0,
@@ -658,6 +739,31 @@
         ],
         "type": "object"
       },
+      "DifficultyLevel": {
+        "additionalProperties": true,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "simple",
+              "standard",
+              "advanced"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "description"
+        ],
+        "type": "object"
+      },
       "ErrorDetail": {
         "additionalProperties": true,
         "properties": {
@@ -785,6 +891,9 @@
           },
           "route": {
             "type": "string"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingResolution"
           },
           "state": {
             "enum": [
@@ -1208,6 +1317,9 @@
           "route": {
             "type": "string"
           },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingResolution"
+          },
           "workspace_id": {
             "type": "string"
           }
@@ -1236,6 +1348,7 @@
         "additionalProperties": true,
         "properties": {
           "capability_id": {
+            "description": "Use auto for server-owned task/difficulty routing, or an exact existing capability ID.",
             "type": "string"
           },
           "consent": {
@@ -1248,14 +1361,50 @@
               }
             ]
           },
+          "difficulty": {
+            "default": "standard",
+            "enum": [
+              "simple",
+              "standard",
+              "advanced"
+            ],
+            "type": "string"
+          },
           "input": {
             "$ref": "#/components/schemas/JobInput"
+          },
+          "mode_group": {
+            "enum": [
+              "text",
+              "music",
+              "video",
+              "research"
+            ],
+            "type": "string"
           },
           "parameters": {
             "additionalProperties": true,
             "type": "object"
           },
           "project_id": {
+            "type": "string"
+          },
+          "selection": {
+            "enum": [
+              "auto",
+              "explicit"
+            ],
+            "type": "string"
+          },
+          "task_type": {
+            "enum": [
+              "text",
+              "song",
+              "speech",
+              "effects",
+              "video",
+              "research"
+            ],
             "type": "string"
           }
         },
@@ -1317,6 +1466,102 @@
           "coverage",
           "completion_reason",
           "unresolved_questions"
+        ],
+        "type": "object"
+      },
+      "RoutingPreview": {
+        "additionalProperties": true,
+        "properties": {
+          "auto_routes": {
+            "items": {
+              "$ref": "#/components/schemas/AutoRoute"
+            },
+            "type": "array"
+          },
+          "difficulty_levels": {
+            "items": {
+              "$ref": "#/components/schemas/DifficultyLevel"
+            },
+            "type": "array"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "difficulty_levels",
+          "auto_routes"
+        ],
+        "type": "object"
+      },
+      "RoutingResolution": {
+        "additionalProperties": true,
+        "properties": {
+          "capability_id": {
+            "type": "string"
+          },
+          "difficulty": {
+            "enum": [
+              "simple",
+              "standard",
+              "advanced"
+            ],
+            "type": "string"
+          },
+          "limitation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode_group": {
+            "enum": [
+              "text",
+              "music",
+              "video",
+              "research"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "selection": {
+            "enum": [
+              "auto",
+              "explicit"
+            ],
+            "type": "string"
+          },
+          "task_type": {
+            "enum": [
+              "text",
+              "song",
+              "speech",
+              "effects",
+              "video",
+              "research"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "selection",
+          "mode_group",
+          "task_type",
+          "difficulty",
+          "capability_id",
+          "reason",
+          "limitation"
         ],
         "type": "object"
       },

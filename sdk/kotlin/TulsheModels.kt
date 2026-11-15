@@ -81,12 +81,49 @@ data class Capability(
     val `retention_days`: Long? = null,
     val `paid_only`: Boolean? = null,
     val `provider_details`: Map<String, JsonElement>? = null,
+    val `cancel_terms`: String? = null,
+    val `partial_terms`: String? = null,
+)
+@Serializable
+data class DifficultyLevel(
+    val `id`: String,
+    val `label`: String,
+    val `description`: String,
+)
+@Serializable
+data class AutoRoute(
+    val `mode_group`: String,
+    val `task_type`: String,
+    val `difficulty`: String,
+    val `capability_id`: String?,
+    val `available`: Boolean,
+    val `reason`: String,
+    val `limitation`: String?,
+)
+@Serializable
+data class RoutingPreview(
+    val `version`: String,
+    val `difficulty_levels`: List<DifficultyLevel>,
+    val `auto_routes`: List<AutoRoute>,
+)
+@Serializable
+data class RoutingResolution(
+    val `version`: String,
+    val `selection`: String,
+    val `mode_group`: String,
+    val `task_type`: String,
+    val `difficulty`: String,
+    val `capability_id`: String,
+    val `reason`: String,
+    val `limitation`: String?,
 )
 @Serializable
 data class Capabilities(
     val `schema_version`: String,
     val `catalog_version`: String? = null,
+    val `price_version`: String? = null,
     val `capabilities`: List<Capability>,
+    val `routing`: RoutingPreview? = null,
 )
 @Serializable
 data class Consent(
@@ -110,6 +147,10 @@ data class JobInput(
 data class QuoteRequest(
     val `project_id`: String,
     val `capability_id`: String,
+    val `mode_group`: String? = null,
+    val `task_type`: String? = null,
+    val `difficulty`: String? = null,
+    val `selection`: String? = null,
     val `input`: JobInput,
     val `parameters`: Map<String, JsonElement>? = null,
     val `consent`: Consent? = null,
@@ -136,6 +177,7 @@ data class Quote(
     val `consent`: Consent? = null,
     val `cancel_terms`: String? = null,
     val `partial_terms`: String? = null,
+    val `routing`: RoutingResolution? = null,
 )
 @Serializable
 data class JobCreate(
@@ -234,6 +276,7 @@ data class Job(
     val `updated_at`: String,
     val `event_cursor`: String,
     val `error`: ErrorDetail? = null,
+    val `routing`: RoutingResolution? = null,
 )
 @Serializable
 data class JobEvent(

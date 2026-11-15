@@ -2,6 +2,7 @@
   "capabilities": [
     {
       "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "environment_profile": "cpu-dev",
       "external": false,
       "id": "text-standard",
@@ -17,6 +18,7 @@
       "name": "Text Standard",
       "paid_only": false,
       "parameters": {},
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
       "price_credits": 20,
       "provider": null,
       "qualified": false,
@@ -28,6 +30,7 @@
     },
     {
       "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "environment_profile": "cpu-dev",
       "external": false,
       "id": "research-brief",
@@ -43,6 +46,7 @@
       "name": "Research Brief",
       "paid_only": false,
       "parameters": {},
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
       "price_credits": 80,
       "provider": null,
       "qualified": false,
@@ -54,6 +58,7 @@
     },
     {
       "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "environment_profile": "cpu-dev",
       "external": false,
       "id": "research-deep",
@@ -69,6 +74,7 @@
       "name": "Research Deep",
       "paid_only": true,
       "parameters": {},
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
       "price_credits": 350,
       "provider": null,
       "qualified": false,
@@ -80,6 +86,7 @@
     },
     {
       "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "environment_profile": "cpu-dev",
       "external": false,
       "id": "song-standard",
@@ -94,6 +101,7 @@
       "name": "Song Standard",
       "paid_only": false,
       "parameters": {},
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
       "price_credits": 50,
       "provider": null,
       "qualified": false,
@@ -105,6 +113,7 @@
     },
     {
       "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "environment_profile": "cpu-dev",
       "external": false,
       "id": "speech-standard",
@@ -119,6 +128,7 @@
       "name": "Speech Standard",
       "paid_only": false,
       "parameters": {},
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
       "price_credits": 60,
       "provider": null,
       "qualified": false,
@@ -130,6 +140,7 @@
     },
     {
       "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "environment_profile": "cpu-dev",
       "external": false,
       "id": "effects-standard",
@@ -144,6 +155,7 @@
       "name": "Effects Standard",
       "paid_only": false,
       "parameters": {},
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
       "price_credits": 50,
       "provider": null,
       "qualified": false,
@@ -155,6 +167,7 @@
     },
     {
       "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "environment_profile": "cpu-dev",
       "external": false,
       "id": "video-draft",
@@ -171,6 +184,7 @@
       "name": "Video Draft",
       "paid_only": true,
       "parameters": {},
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
       "price_credits": 225,
       "provider": null,
       "qualified": false,
@@ -182,6 +196,7 @@
     },
     {
       "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "environment_profile": "cpu-dev",
       "external": false,
       "id": "video-quality",
@@ -198,6 +213,7 @@
       "name": "Video Quality",
       "paid_only": true,
       "parameters": {},
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
       "price_credits": 500,
       "provider": null,
       "qualified": false,
@@ -209,6 +225,7 @@
     },
     {
       "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "environment_profile": "cpu-dev",
       "external": true,
       "id": "external-video",
@@ -223,6 +240,7 @@
       "name": "External Video fixture",
       "paid_only": true,
       "parameters": {},
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
       "price_credits": 124,
       "provider": "fixture-provider",
       "provider_details": {
@@ -239,6 +257,7 @@
     },
     {
       "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "environment_profile": "cpu-dev",
       "external": true,
       "id": "external-audio",
@@ -253,6 +272,7 @@
       "name": "External Audio fixture",
       "paid_only": true,
       "parameters": {},
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
       "price_credits": 21,
       "provider": "fixture-provider",
       "provider_details": {
@@ -269,5 +289,190 @@
     }
   ],
   "catalog_version": "catalog_2026_11_v1",
+  "price_version": "price_2026_11_v1",
+  "routing": {
+    "auto_routes": [
+      {
+        "available": true,
+        "capability_id": "text-standard",
+        "difficulty": "simple",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "text",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "text"
+      },
+      {
+        "available": true,
+        "capability_id": "text-standard",
+        "difficulty": "standard",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "text",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "text"
+      },
+      {
+        "available": true,
+        "capability_id": "text-standard",
+        "difficulty": "advanced",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "text",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "text"
+      },
+      {
+        "available": true,
+        "capability_id": "song-standard",
+        "difficulty": "simple",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "music",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "song"
+      },
+      {
+        "available": true,
+        "capability_id": "song-standard",
+        "difficulty": "standard",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "music",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "song"
+      },
+      {
+        "available": true,
+        "capability_id": "song-standard",
+        "difficulty": "advanced",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "music",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "song"
+      },
+      {
+        "available": true,
+        "capability_id": "speech-standard",
+        "difficulty": "simple",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "music",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "speech"
+      },
+      {
+        "available": true,
+        "capability_id": "speech-standard",
+        "difficulty": "standard",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "music",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "speech"
+      },
+      {
+        "available": true,
+        "capability_id": "speech-standard",
+        "difficulty": "advanced",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "music",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "speech"
+      },
+      {
+        "available": true,
+        "capability_id": "effects-standard",
+        "difficulty": "simple",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "music",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "effects"
+      },
+      {
+        "available": true,
+        "capability_id": "effects-standard",
+        "difficulty": "standard",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "music",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "effects"
+      },
+      {
+        "available": true,
+        "capability_id": "effects-standard",
+        "difficulty": "advanced",
+        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "mode_group": "music",
+        "reason": "Using the available first-party route for this task.",
+        "task_type": "effects"
+      },
+      {
+        "available": true,
+        "capability_id": "video-draft",
+        "difficulty": "simple",
+        "limitation": "Video output is a synthetic codec test; real video generation remains unqualified.",
+        "mode_group": "video",
+        "reason": "Using the draft video preset.",
+        "task_type": "video"
+      },
+      {
+        "available": true,
+        "capability_id": "video-draft",
+        "difficulty": "standard",
+        "limitation": "Video output is a synthetic codec test; real video generation remains unqualified.",
+        "mode_group": "video",
+        "reason": "Using the draft video preset.",
+        "task_type": "video"
+      },
+      {
+        "available": true,
+        "capability_id": "video-quality",
+        "difficulty": "advanced",
+        "limitation": "Video output is a synthetic codec test; real video generation remains unqualified.",
+        "mode_group": "video",
+        "reason": "Advanced uses the quality video preset.",
+        "task_type": "video"
+      },
+      {
+        "available": true,
+        "capability_id": "research-brief",
+        "difficulty": "simple",
+        "limitation": "Research uses a frozen synthetic corpus; no live web search is enabled.",
+        "mode_group": "research",
+        "reason": "Using the bounded Research Brief route.",
+        "task_type": "research"
+      },
+      {
+        "available": true,
+        "capability_id": "research-brief",
+        "difficulty": "standard",
+        "limitation": "Research uses a frozen synthetic corpus; no live web search is enabled.",
+        "mode_group": "research",
+        "reason": "Using the bounded Research Brief route.",
+        "task_type": "research"
+      },
+      {
+        "available": true,
+        "capability_id": "research-deep",
+        "difficulty": "advanced",
+        "limitation": "Research uses a frozen synthetic corpus; no live web search is enabled.",
+        "mode_group": "research",
+        "reason": "Advanced uses Deep Research.",
+        "task_type": "research"
+      }
+    ],
+    "difficulty_levels": [
+      {
+        "description": "Use the bounded entry route available for this task.",
+        "id": "simple",
+        "label": "Simple"
+      },
+      {
+        "description": "Use the standard route available for this task.",
+        "id": "standard",
+        "label": "Standard"
+      },
+      {
+        "description": "Use the broader research or quality video preset when eligible; other tasks may share one model.",
+        "id": "advanced",
+        "label": "Advanced"
+      }
+    ],
+    "version": "routing_2026_11_v1"
+  },
   "schema_version": "1.0.0"
 }

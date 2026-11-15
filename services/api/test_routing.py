@@ -1,0 +1,92 @@
+"""Task/difficulty policy checks; no model, payment or GPU calls."""
+from copy import deepcopy
+from unittest.mock import patch
+import unittest
+from fastapi import HTTPException
+from . import catalog, jobs, routing
+
+class RoutingTests(unittest.TestCase):
+    def caps(self, plan="creator"):
+        return catalog.capabilities(plan)["capabilities"]
+    def request(self, group="text", difficulty="standard", **extra):
+        return {"capability_id":"auto","mode_group":group,"difficulty":difficulty,**extra}
+    def test_catalog_publishes_server_owned_preview_and_identical_terms(self):
+        for plan in ("free","creator","pro","team","enterprise"):
+            payload=catalog.capabilities(plan)
+            self.assertEqual(payload["price_version"],"price_2026_11_v1")
+            self.assertEqual(len(payload["routing"]["auto_routes"]),18)
+            self.assertEqual([level["id"] for level in payload["routing"]["difficulty_levels"]],["simple","standard","advanced"])
+            for cap in payload["capabilities"]:
+                self.assertEqual(cap["cancel_terms"],routing.CANCEL_TERMS)
+                self.assertEqual(cap["partial_terms"],routing.PARTIAL_TERMS)
+    def test_difficulty_routes_research_and_video_to_existing_prices(self):
+        for group, easy, advanced, price in [("research","research-brief","research-deep",350),("video","video-draft","video-quality",500)]:
+            for level in ("simple","standard"):
+                cap,_=routing.resolve(self.caps(),self.request(group,level))
+                self.assertEqual(cap["id"],easy)
+            cap,resolution=routing.resolve(self.caps(),self.request(group,"advanced"))
+            self.assertEqual((cap["id"],cap["price_credits"]),(advanced,price))
+            self.assertEqual(resolution["selection"],"auto")
+    def test_single_route_tasks_disclose_difficulty_limitation(self):
+        for group,task,expected in [("text","text","text-standard"),("music","song","song-standard"),("music","speech","speech-standard"),("music","effects","effects-standard")]:
+            for level in ("simple","standard","advanced"):
+                cap,meta=routing.resolve(self.caps(),self.request(group,level,task_type=task))
+                self.assertEqual(cap["id"],expected)
+                self.assertIn("difficulty does not change",meta["limitation"])
+    def test_free_research_downgrade_is_disclosed_and_video_is_unavailable(self):
+        cap,meta=routing.resolve(self.caps("free"),self.request("research","advanced"))
+        self.assertEqual(cap["id"],"research-brief")
+        self.assertIn("lower route",meta["limitation"])
+        with self.assertRaises(HTTPException) as error:routing.resolve(self.caps("free"),self.request("video","advanced"))
+        self.assertEqual(error.exception.status_code,403)
+        preview=catalog.capabilities("free")["routing"]["auto_routes"]
+        self.assertTrue(all(not row["available"] and row["capability_id"] is None for row in preview if row["mode_group"]=="video"))
+    def test_external_is_never_an_automatic_fallback(self):
+        caps=self.caps()
+        for cap in caps:
+            if not cap["external"]:cap["available"]=False
+        with self.assertRaises(HTTPException):routing.resolve(caps,self.request("music"))
+        self.assertFalse(any(row["available"] for row in routing.preview(caps)["auto_routes"]))
+    def test_explicit_selection_stays_exact_and_legacy_request_works(self):
+        for level in ("simple","standard","advanced"):
+            cap,meta=routing.resolve(self.caps(),{"capability_id":"research-brief","difficulty":level})
+            self.assertEqual(cap["id"],"research-brief")
+            self.assertEqual(meta["selection"],"explicit")
+        caps=self.caps()
+        next(cap for cap in caps if cap["id"]=="research-deep")["available"]=False
+        with self.assertRaises(HTTPException):routing.resolve(caps,{"capability_id":"research-deep","difficulty":"simple"})
+    def test_unavailable_standard_never_upgrades_to_costlier_route(self):
+        caps=self.caps()
+        next(cap for cap in caps if cap["id"]=="research-brief")["available"]=False
+        with self.assertRaises(HTTPException):routing.resolve(caps,self.request("research","standard"))
+    def test_bad_group_task_selection_or_difficulty_is_rejected(self):
+        for body in [self.request("text",task_type="song"),self.request("unknown"),self.request("text",difficulty="powerful"),self.request("text",selection="explicit"),{"capability_id":"text-standard","selection":"auto"},{"capability_id":"text-standard","mode_group":"video"},self.request("music",task_type="deep_research")]:
+            with self.assertRaises(HTTPException) as error:routing.resolve(self.caps(),body)
+            self.assertEqual(error.exception.status_code,422)
+    def test_preview_and_quote_resolution_share_policy_and_do_not_mutate_inputs(self):
+        for row in catalog.capabilities("creator")["routing"]["auto_routes"]:
+            body=self.request(row["mode_group"],row["difficulty"],task_type=row["task_type"])
+            original=deepcopy(body)
+            cap,meta=routing.resolve(self.caps(),body)
+            self.assertEqual(cap["id"],row["capability_id"])
+            self.assertEqual(meta["reason"],row["reason"])
+            self.assertEqual(body,original)
+    def test_quote_records_resolved_route_without_reservation(self):
+        class Query:
+            def fetchone(self):return {"id":"project_fixture"}
+        class Connection:
+            def __init__(self):self.statements=[]
+            def execute(self,sql,parameters):
+                self.statements.append(sql)
+                if sql.startswith("SELECT * FROM projects") or sql.startswith("INSERT INTO quotes"):return Query()
+                raise AssertionError("Quote must not write jobs, holds, ledger or outbox")
+        conn=Connection();body={**self.request("research","advanced"),"project_id":"project_fixture","input":{"prompt":"Solar power"},"parameters":{}}
+        with patch.object(jobs.billing,"credits",return_value={"allowance_credits":4000}):
+            quote=jobs.quote(conn,{"id":"workspace_alpha","plan":"creator"},{"user_id":"user_alice"},body)
+        self.assertEqual(quote["capability_id"],"research-deep")
+        self.assertEqual(quote["max_credits"],350)
+        self.assertEqual(quote["routing"]["selection"],"auto")
+        self.assertEqual(quote["routing"]["difficulty"],"advanced")
+        self.assertEqual(quote["cancel_terms"],catalog.capabilities("creator")["capabilities"][0]["cancel_terms"])
+        self.assertEqual(len(conn.statements),2)
+if __name__=="__main__":unittest.main()

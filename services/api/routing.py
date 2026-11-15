@@ -1,0 +1,106 @@
+"""Server-owned task/difficulty routing for the one-action composer.
+
+Only catalogued eligible first-party fixtures participate in Auto. Resolution
+runs at quote time and is frozen in the accepted quote; job retries never reroute.
+"""
+def fail(*args, **kwargs):
+    # Keep catalog preview/generation dependency-free; HTTP errors are API-only.
+    from .errors import fail as api_fail
+    return api_fail(*args, **kwargs)
+
+VERSION = "routing_2026_11_v1"
+CANCEL_TERMS = "Queued cancellation releases all credits. Running work without usable output releases all credits."
+PARTIAL_TERMS = "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
+DIFFICULTY_LEVELS = [
+    {"id": "simple", "label": "Simple", "description": "Use the bounded entry route available for this task."},
+    {"id": "standard", "label": "Standard", "description": "Use the standard route available for this task."},
+    {"id": "advanced", "label": "Advanced", "description": "Use the broader research or quality video preset when eligible; other tasks may share one model."},
+]
+TASK_GROUPS = {"text": "text", "song": "music", "speech": "music", "effects": "music", "video": "video", "research": "research"}
+GROUP_DEFAULTS = {"text": "text", "music": "song", "video": "video", "research": "research"}
+MODE_TASKS = {"text": "text", "song": "song", "speech": "speech", "effects": "effects", "video": "video", "research_brief": "research", "deep_research": "research"}
+ROUTES = {
+    "text": {"simple": ["text-standard"], "standard": ["text-standard"], "advanced": ["text-standard"]},
+    "song": {level: ["song-standard"] for level in ("simple", "standard", "advanced")},
+    "speech": {level: ["speech-standard"] for level in ("simple", "standard", "advanced")},
+    "effects": {level: ["effects-standard"] for level in ("simple", "standard", "advanced")},
+    "video": {"simple": ["video-draft"], "standard": ["video-draft"], "advanced": ["video-quality", "video-draft"]},
+    "research": {"simple": ["research-brief"], "standard": ["research-brief"], "advanced": ["research-deep", "research-brief"]},
+}
+
+def _external(cap):
+    return cap.get("external") is True or cap.get("route", "").startswith("fixture-provider")
+
+def _eligible(cap):
+    return cap.get("available") is True and cap.get("readiness") in {"dev_ready", "staging_qualified", "production_eligible"}
+
+def _request_options(body):
+    difficulty = body.get("difficulty", "standard")
+    if not isinstance(difficulty, str) or difficulty not in ROUTES["text"]:
+        fail(422, "invalid_difficulty", "Choose Simple, Standard or Advanced difficulty.")
+    group, task = body.get("mode_group"), body.get("task_type")
+    if group is not None and (not isinstance(group, str) or group not in GROUP_DEFAULTS):
+        fail(422, "invalid_mode_group", "Choose Texts, Music, Videos or Research.")
+    if task is not None and (not isinstance(task, str) or task not in TASK_GROUPS):
+        fail(422, "unsupported_task", "Choose a supported task in the selected mode.")
+    if group is not None and task is not None and TASK_GROUPS[task] != group:
+        fail(422, "incompatible_task", "The task does not belong to the selected mode.")
+    return group, task, difficulty
+
+def _auto_option(catalog, group, task, difficulty):
+    preferred = ROUTES[task][difficulty]
+    by_id = {cap["id"]: cap for cap in catalog}
+    chosen = next((by_id[ident] for ident in preferred if ident in by_id and not _external(by_id[ident]) and MODE_TASKS.get(by_id[ident].get("mode")) == task and _eligible(by_id[ident])), None)
+    limitation = None
+    if chosen is None:
+        known = [by_id[ident] for ident in preferred if ident in by_id]
+        reason = next((cap.get("unavailable_reason") for cap in known if cap.get("unavailable_reason")), "No compatible route is currently available for this task.")
+    elif chosen["id"] != preferred[0]:
+        reason = "The preferred advanced route is unavailable; using the eligible standard route."
+        limitation = "This difficulty uses a lower route because of current plan or availability limits."
+    elif task in {"text", "song", "speech", "effects"}:
+        reason = "Using the available first-party route for this task."
+        limitation = "Only one local fixture model is available for this task; difficulty does not change its model."
+    elif task == "research":
+        reason = "Advanced uses Deep Research." if difficulty == "advanced" else "Using the bounded Research Brief route."
+    else:
+        reason = "Advanced uses the quality video preset." if difficulty == "advanced" else "Using the draft video preset."
+    if chosen is not None:
+        profile_note = "Research uses a frozen synthetic corpus; no live web search is enabled." if task == "research" else "Video output is a synthetic codec test; real video generation remains unqualified." if task == "video" else None
+        if profile_note: limitation = " ".join(value for value in (limitation, profile_note) if value)
+    return {"mode_group": group, "task_type": task, "difficulty": difficulty, "capability_id": chosen["id"] if chosen else None, "available": chosen is not None, "reason": reason, "limitation": limitation}
+
+def preview(catalog):
+    return {"version": VERSION, "difficulty_levels": [dict(level) for level in DIFFICULTY_LEVELS], "auto_routes": [_auto_option(catalog, group, task, level["id"]) for task, group in TASK_GROUPS.items() for level in DIFFICULTY_LEVELS]}
+
+def resolve(catalog, body):
+    """Return an exact eligible capability plus immutable routing metadata."""
+    group, task, difficulty = _request_options(body)
+    capability_id = body.get("capability_id")
+    if not isinstance(capability_id, str) or not capability_id:
+        fail(422, "unsupported_capability", "Choose Auto or an available model capability.")
+    inferred = "auto" if capability_id == "auto" else "explicit"
+    selection = body.get("selection") or inferred
+    if not isinstance(selection, str) or selection not in {"auto", "explicit"} or selection != inferred:
+        fail(422, "incompatible_selection", "Automatic selection uses capability_id auto; an explicit model uses its exact capability ID.")
+    if selection == "auto":
+        group = group or (TASK_GROUPS[task] if task else "text")
+        task = task or GROUP_DEFAULTS[group]
+        option = _auto_option(catalog, group, task, difficulty)
+        if not option["available"]:
+            matched = [cap for cap in catalog if cap.get("id") in ROUTES[task][difficulty]]
+            fail(403 if matched else 503, "entitlement_required" if matched else "route_unavailable", option["reason"])
+        cap = next(cap for cap in catalog if cap["id"] == option["capability_id"])
+    else:
+        cap = next((cap for cap in catalog if cap["id"] == capability_id), None)
+        if cap is None: fail(422, "unsupported_capability", "Choose an available model capability.")
+        if not _eligible(cap): fail(403, "entitlement_required", cap.get("unavailable_reason") or "The selected model is not currently available.")
+        actual_task = MODE_TASKS.get(cap.get("mode"))
+        if actual_task is None: fail(422, "unsupported_task", "The selected model has no compatible composer task.")
+        actual_group = TASK_GROUPS[actual_task]
+        if group is not None and group != actual_group or task is not None and task != actual_task:
+            fail(422, "incompatible_task", "The explicit model does not support the selected mode or task.")
+        group, task = actual_group, actual_task
+        option = {"mode_group": group, "task_type": task, "difficulty": difficulty, "capability_id": cap["id"], "available": True, "reason": "Using your explicitly selected model.", "limitation": "Difficulty does not replace an explicitly selected model."}
+    metadata = {"version": VERSION, "selection": selection, **{key: value for key, value in option.items() if key != "available"}}
+    return cap, metadata

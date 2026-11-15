@@ -93,11 +93,44 @@ public struct Capability: Codable, Sendable {
     public let `retention_days`: Int64?
     public let `paid_only`: Bool?
     public let `provider_details`: [String: JSONValue]?
+    public let `cancel_terms`: String?
+    public let `partial_terms`: String?
+}
+public struct DifficultyLevel: Codable, Sendable {
+    public let `id`: String
+    public let `label`: String
+    public let `description`: String
+}
+public struct AutoRoute: Codable, Sendable {
+    public let `mode_group`: String
+    public let `task_type`: String
+    public let `difficulty`: String
+    public let `capability_id`: String?
+    public let `available`: Bool
+    public let `reason`: String
+    public let `limitation`: String?
+}
+public struct RoutingPreview: Codable, Sendable {
+    public let `version`: String
+    public let `difficulty_levels`: [DifficultyLevel]
+    public let `auto_routes`: [AutoRoute]
+}
+public struct RoutingResolution: Codable, Sendable {
+    public let `version`: String
+    public let `selection`: String
+    public let `mode_group`: String
+    public let `task_type`: String
+    public let `difficulty`: String
+    public let `capability_id`: String
+    public let `reason`: String
+    public let `limitation`: String?
 }
 public struct Capabilities: Codable, Sendable {
     public let `schema_version`: String
     public let `catalog_version`: String?
+    public let `price_version`: String?
     public let `capabilities`: [Capability]
+    public let `routing`: RoutingPreview?
 }
 public struct Consent: Codable, Sendable {
     public let `accepted`: Bool
@@ -118,6 +151,10 @@ public struct JobInput: Codable, Sendable {
 public struct QuoteRequest: Codable, Sendable {
     public let `project_id`: String
     public let `capability_id`: String
+    public let `mode_group`: String?
+    public let `task_type`: String?
+    public let `difficulty`: String?
+    public let `selection`: String?
     public let `input`: JobInput
     public let `parameters`: [String: JSONValue]?
     public let `consent`: Consent?
@@ -143,6 +180,7 @@ public struct Quote: Codable, Sendable {
     public let `consent`: Consent?
     public let `cancel_terms`: String?
     public let `partial_terms`: String?
+    public let `routing`: RoutingResolution?
 }
 public struct JobCreate: Codable, Sendable {
     public let `quote_id`: String
@@ -234,6 +272,7 @@ public struct Job: Codable, Sendable {
     public let `updated_at`: String
     public let `event_cursor`: String
     public let `error`: ErrorDetail?
+    public let `routing`: RoutingResolution?
 }
 public struct JobEvent: Codable, Sendable {
     public let `id`: String

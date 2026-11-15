@@ -1,7 +1,7 @@
 from datetime import timedelta
 from .db import now, uid, jsonb, digest, audit
 from .errors import fail
-from . import config, billing
+from . import config, billing, routing
 from .catalog import capabilities
 
 def project(conn, workspace, ident):
@@ -18,6 +18,7 @@ def public_job(row):
     quote=row["payload"]
     result={k:v for k,v in row.items() if k not in {"payload","idempotency_key","request_hash","user_id"}}
     result.update({k:quote[k] for k in ("capability_id","mode","model_id","route","release_id","price_version","limits")})
+    if "routing" in quote: result["routing"]=quote["routing"]
     result["event_cursor"]=f"{row['id']}:{row['event_cursor']}"
     return result
 
@@ -27,11 +28,9 @@ def emit(conn,job_id,event_type,data):
     conn.execute("INSERT INTO job_events(job_id,sequence,type,data) VALUES(%s,%s,%s,%s)",(job_id,seq,event_type,jsonb(data)))
     return f"{job_id}:{seq}"
 
-def validate_quote(conn,workspace,body):
+def validate_quote(conn,workspace,body,*,with_routing=False):
     project(conn,workspace["id"],body["project_id"])
-    cap=next((c for c in capabilities(workspace["plan"])["capabilities"] if c["id"]==body["capability_id"]),None)
-    if not cap: fail(422,"unsupported_capability","Choose an available model capability.")
-    if not cap["available"]: fail(403,"entitlement_required",cap["unavailable_reason"])
+    cap,resolution=routing.resolve(capabilities(workspace["plan"])["capabilities"],body)
     inputs=body["input"]
     prompt=inputs.get("prompt","")
     if not isinstance(prompt,str) or not prompt.strip(): fail(422,"invalid_input","Enter a prompt or research question.")
@@ -60,15 +59,15 @@ def validate_quote(conn,workspace,body):
     consent=body.get("consent")
     if external and not (isinstance(consent,dict) and consent.get("accepted") is True and consent.get("provider")=="fixture-provider" and consent.get("region")=="us" and consent.get("policy_version")=="fixture-consent-v1"):
         fail(422,"provider_consent_required","Review and accept the provider, destination and retention terms.")
-    return cap
+    return (cap,resolution) if with_routing else cap
 
 def quote(conn,workspace,user,body):
-    cap=validate_quote(conn,workspace,body)
+    cap,resolution=validate_quote(conn,workspace,body,with_routing=True)
     balance=billing.credits(conn,workspace["id"],workspace["plan"])
     premium=cap["route"].startswith("fixture-provider")
     source="paid" if premium else "allowance" if balance["allowance_credits"]>=cap["price_credits"] else "mixed" if balance["allowance_credits"] else "paid"
     ident=uid("quote")
-    payload={"id":ident,"workspace_id":workspace["id"],"project_id":body["project_id"],"capability_id":cap["id"],"mode":cap["mode"],"model_id":cap["model_id"],"route":cap["route"],"release_id":cap["release_id"],"price_version":config.PRICE_VERSION,"max_credits":cap["price_credits"],"funding_source":source,"expires_at":(now()+timedelta(minutes=5)).isoformat(),"created_at":now().isoformat(),"input":body["input"],"parameters":body.get("parameters",{}),"consent":body.get("consent"),"limits":cap["limits"],"input_digest":digest(body),"region":"us","retention_days":config.PLANS[workspace["plan"]]["retention_days"],"cancel_terms":"Queued cancellation releases all credits. Running work without usable output releases all credits.","partial_terms":"Explicit text stop saves the available partial and charges a proportional amount within the maximum.","environment_profile":"cpu-dev"}
+    payload={"id":ident,"workspace_id":workspace["id"],"project_id":body["project_id"],"capability_id":cap["id"],"mode":cap["mode"],"model_id":cap["model_id"],"route":cap["route"],"release_id":cap["release_id"],"price_version":config.PRICE_VERSION,"max_credits":cap["price_credits"],"funding_source":source,"expires_at":(now()+timedelta(minutes=5)).isoformat(),"created_at":now().isoformat(),"input":body["input"],"parameters":body.get("parameters",{}),"consent":body.get("consent"),"limits":cap["limits"],"input_digest":digest(body),"region":"us","retention_days":config.PLANS[workspace["plan"]]["retention_days"],"cancel_terms":routing.CANCEL_TERMS,"partial_terms":routing.PARTIAL_TERMS,"routing":resolution,"environment_profile":"cpu-dev"}
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
     return payload
 
