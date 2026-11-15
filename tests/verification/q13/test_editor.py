@@ -101,6 +101,41 @@ def ffmpeg():
     return str(paths[0])
 
 
+@pytest.mark.parametrize('source_kind',['stills','aac-video'])
+def test_public_mp4_without_master_preserves_audio_order_or_silence(editing_sources,verification_dsn,tmp_path,source_kind):
+    owner,project,pictures,_,_=editing_sources
+    sources=pictures
+    if source_kind=='aac-video':
+        sources=[]
+        for index,(color,frequency) in enumerate([('blue',330),('red',660)]):
+            path=tmp_path/f'input-{index}.mp4'
+            subprocess.run([ffmpeg(),'-v','error','-nostdin','-y','-f','lavfi','-i',f'color=c={color}:s=320x256:r=24','-f','lavfi','-i',f'sine=frequency={frequency}:sample_rate=48000','-t','0.5','-c:v','libx264','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-ac','2',str(path)],check=True,timeout=20,capture_output=True)
+            sources.append(upload(owner,project,path.read_bytes(),'video/mp4',path.name))
+    value=timeline(sources,{'id':None});value['master_offset_ms']=0
+    saved=save(owner,project,value);quote=quote_export(owner,project,'mp4',saved['revision'])
+    accepted=owner.submit(quote);assert accepted.status_code==202,accepted.text
+    job=wait_terminal(owner,accepted.json()['id']);assert job['state']=='completed',job
+    manifest=job['result']['assets'][0]
+    assert manifest['master'] is None and manifest['audio_present'] is True
+    assert manifest['duration_ms']==1000 and [r['asset_id'] for r in manifest['source_assets']]==[r['id'] for r in sources]
+    content=download(owner,manifest['asset_id']);assert hashlib.sha256(content).hexdigest()==manifest['sha256']
+    result=tmp_path/'output.mp4';result.write_bytes(content)
+    decoded=subprocess.run([ffmpeg(),'-v','error','-xerror','-nostdin','-i',str(result),'-map','0:a:0','-ar','48000','-ac','2','-c:a','pcm_s16le','-f','s16le','-'],check=True,capture_output=True,timeout=20).stdout
+    samples=array('h',decoded)
+    if __import__('sys').byteorder!='little':samples.byteswap()
+    assert 48000<=len(samples)//2<=49152
+    if source_kind=='stills':assert not any(samples)
+    else:
+        for start,frequency in [(4800,330),(28800,660)]:
+            window=samples[start*2:(start+9600)*2:2]
+            crossings=sum(a<=0<b for a,b in zip(window,window[1:]))
+            assert abs(crossings/.2-frequency)<=10
+            assert sum(v*v for v in window)/len(window)>100000
+    for source in sources:assert hashlib.sha256(download(owner,source['id'])).hexdigest()==source['sha256']
+    assert job['charged_credits']==quote['max_credits'] and job['released_credits']==0
+    reconcile(verification_dsn,owner.workspace_id)
+
+
 def test_timeline_snapshot_has_optimistic_concurrency_without_reserving_credits(editing_sources):
     owner,project,pictures,master,_=editing_sources
     initial=owner.request('GET',f"/v1/projects/{project['id']}/timeline")
