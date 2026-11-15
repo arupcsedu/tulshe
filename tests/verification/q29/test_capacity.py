@@ -4,9 +4,13 @@ No model inference occurs. One image test injects *availability only* to exercis
 GPU planning reservations without depending on or dispatching a model cell.
 """
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier,Event
+from contextlib import contextmanager
 from uuid import uuid4
+import time
+import psycopg
 from psycopg import sql
+from psycopg.rows import dict_row
 import pytest
 
 
@@ -190,3 +194,41 @@ def test_continuously_backlogged_free_tenant_gets_bounded_service_at_four_to_one
     positions=[i for i,value in enumerate(order) if value=='free']
     assert positions[0]<=4 and all(b-a<=6 for a,b in zip(positions,positions[1:])),order
     assert credits(h)['held_credits']==credits(h,headers)['held_credits']==20
+
+
+def test_public_stop_and_stream_emission_share_workspace_before_job_lock_order(isolated,monkeypatch):
+    from services.api import jobs,worker
+    h=isolated;_,public=accepted(h);job=worker.claim(queue='interactive',job_id=public['id'])
+    prefix='Independent synchronized partial text.'
+    assert worker._token(job['id'],prefix,job)
+    stopped_at_workspace=Event();allow_stop=Event();original=jobs.get_job
+    tag='qa_stop_stream_'+uuid4().hex
+    def before_job_lock(conn,workspace,ident,lock=False):
+        if ident==job['id'] and lock:
+            stopped_at_workspace.set()
+            assert allow_stop.wait(timeout=5),'Stop never resumed after its workspace lock'
+        return original(conn,workspace,ident,lock)
+    @contextmanager
+    def token_transaction():
+        with psycopg.connect(h.dsn,application_name=tag,row_factory=dict_row) as conn:yield conn
+    monkeypatch.setattr(jobs,'get_job',before_job_lock)
+    monkeypatch.setattr(worker,'transaction',token_transaction)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        stop=pool.submit(h.client.post,'/v1/jobs/'+job['id']+'/stop')
+        assert stopped_at_workspace.wait(timeout=5)
+        token=pool.submit(worker._token,job['id'],' forbidden late fragment',job)
+        blocked=False;deadline=time.monotonic()+3
+        try:
+            with h.db() as conn:
+                while time.monotonic()<deadline:
+                    conn.execute('SELECT pg_stat_clear_snapshot()')
+                    row=conn.execute('SELECT wait_event_type FROM pg_stat_activity WHERE application_name=%s',(tag,)).fetchone()
+                    if row and row['wait_event_type']=='Lock':blocked=True;break
+                    time.sleep(.005)
+            assert blocked,'Could not synchronize the stream emitter at the held transaction lock'
+        finally:allow_stop.set()
+        response=stop.result(timeout=5);late=token.result(timeout=5)
+    assert response.status_code==200,response.text
+    assert response.json()['state']=='partial' and response.json()['output_text']==prefix
+    assert late is False
+    assert h.client.get('/v1/jobs/'+job['id']).json()['output_text']==prefix
