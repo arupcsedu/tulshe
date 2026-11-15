@@ -106,7 +106,7 @@ def _model_stage(stage,prompt,validator,*,job_id,workspace_id,cancelled,intent,c
   try:
    result=generate(prompt,{'max_output_tokens':limits['output_tokens'],'temperature':0.0},job_id=job_id,request_id=job_id+':research:'+stage,
      workspace_id=workspace_id,runtime_profile='research',limits=limits,cancelled=cancelled,
-     **{key:MODEL_PIN[key] for key in ['model_id','release_id','checkpoint_digest','runtime_image_digest']})
+     **{key:MODEL_PIN[key] for key in ['model_id','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision']})
   except (TextAdapterError,InterruptedError,OSError) as exc:
    code=getattr(exc,'code','CANCELLED' if isinstance(exc,InterruptedError) else 'MODEL_UNAVAILABLE')
    stages.append({'stage':stage,'state':'incomplete','error_code':code})
