@@ -211,28 +211,24 @@
     },
     {
       "id": "P2.exports",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/api/editing.py",
         "services/workers/media/editor.py",
         "apps"
       ],
       "existing_evidence": [
-        "artifacts/verification/final-campaign/run.json",
-        "artifacts/verification/final-campaign/mp4-focused.xml"
+        "artifacts/verification/final-campaign/mp4-fixed-run.json",
+        "artifacts/verification/final-campaign/run.json"
       ],
       "blockers": [
-        {
-          "kind": "implementation",
-          "detail": "Fix strict-sandbox AAC-bearing MP4 concat failure and independently rerun Q13 without weakening strict decoder/credit assertions."
-        },
         {
           "kind": "qualification",
           "detail": "Complete target-device share/seek/captions and representative large export performance."
         }
       ],
-      "next_action": "Fix and independently rerun the deterministic MP4 concat regression.",
-      "accepted_scope": "WAV/MP3 and report HTML/Markdown/PDF public jobs independently pass pinning,provenance,hash,scope and one-settlement checks. Final strict-sandbox AAC-bearing MP4 concat regression is reproducible and awaits owner correction."
+      "next_action": "Retain public composition regressions and qualify target-device/large export workloads.",
+      "accepted_scope": "Public Q13 now21/21PASS after strict video/PCM join correction: immutable master plus no-master still silence and distinct AAC tone order/duration are independently verified. WAV/MP3/MP4 and report HTML/Markdown/PDF retain source lineage,full decode/hash,scope and one settlement."
     },
     {
       "id": "P4.fencing",
