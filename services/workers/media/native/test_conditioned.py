@@ -61,7 +61,7 @@ class ConditionedTests(unittest.TestCase):
   adapter=self.adapter(runner=runner);before=digest(self.audio)
   with patch.object(adapter,'_gate'):
    metadata=adapter.generate('Original prompt',self.root/'out.mp4',workspace_id='workspace_alpha',job_id='job_test',master=self.master,reference=self.reference,performer_consent=self.consent,master_offset_ms=2000)
-  self.assertEqual(metadata['master_asset_id'],'asset_master');self.assertEqual(metadata['master_offset_ms'],2000);self.assertEqual(metadata['master_source_sha256'],before);self.assertEqual(digest(self.audio),before);self.assertEqual(metadata['validation_state'],'quarantined');self.assertFalse(metadata['qualified']);self.assertEqual(metadata['frame_count'],80);self.assertEqual(len(self.calls),1);self.assertFalse(list(self.root.glob('conditioned-*')))
+  self.assertEqual(metadata['master_asset_id'],'asset_master');self.assertEqual(metadata['master_offset_ms'],2000);self.assertEqual(metadata['master_source_sha256'],before);self.assertEqual(digest(self.audio),before);self.assertEqual(metadata['validation_state'],'quarantined');self.assertTrue(metadata['master_source_unchanged']);self.assertFalse(metadata['master_audio_preserved']);self.assertNotIn('master_preserved',metadata);self.assertFalse(metadata['qualified']);self.assertEqual(metadata['frame_count'],80);self.assertEqual(len(self.calls),1);self.assertFalse(list(self.root.glob('conditioned-*')))
  def test_mocked_kandinsky_native_audio_receives_real_excerpt_not_posthoc_mux(self):
   adapter=self.adapter('kandinsky6-master-audio');calls=[]
   def pipe(**kw):
