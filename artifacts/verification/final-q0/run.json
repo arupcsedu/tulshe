@@ -1,0 +1,31 @@
+{
+  "candidate_sha": "3c99b881e9f5e02eca6a643fe04e3e2ac0bad3a1",
+  "dirty_source": false,
+  "source_changes": [],
+  "source_commit_end": "3c99b881e9f5e02eca6a643fe04e3e2ac0bad3a1",
+  "source_changes_end": [],
+  "started_utc": "2026-11-15T10:01:33.877515+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/q0",
+    "--junitxml=artifacts/verification/final-q0/junit.xml"
+  ],
+  "exit_code": 0,
+  "counts": {
+    "tests": 141,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scope": "Independent full Q0 realPostgreSQL/S3/Temporal/MCP/publicAPI and CPU/codec/simulator fixtures on integrated source including final resource and stream-lock fixes. No GPU/native model/pretrained/store/vendor generation. Only managedinteractiveCPUworker paused/restored; otherlanes and Temporal untouched.",
+  "managed_worker_restored": {
+    "service": "worker",
+    "running": true,
+    "pid": 569683
+  },
+  "runtime_product_source": "1666dd6",
+  "production_qualified": false
+}

@@ -1,9 +1,9 @@
 {
   "packet": "Q9 browser",
-  "candidate_sha": "3becc9b9a78f1079bc0acccb9101f8dd770aea74",
-  "dirty_source": true,
+  "candidate_sha": "235e2f7a75365389700a739a840802fd1f4f33ca",
+  "dirty_source": false,
   "suite_filter": null,
-  "timestamp_utc": "2026-11-15T06:31:05.729Z",
+  "timestamp_utc": "2026-11-15T08:23:52.859Z",
   "browser": "Chromium",
   "base_url": "http://127.0.0.1:5173",
   "profile": "Server-owned Auto metadata; explicit PostgreSQL-backed CPU fixtures for submission/recovery; injected transport/error responses",

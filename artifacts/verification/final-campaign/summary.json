@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "generated_utc": "2026-11-15T10:16:26.208972+00:00",
+  "production_qualified": false,
+  "do_not_sum_overlapping_campaigns": true,
+  "scopes": [
+    {
+      "name": "Q0 fullD1",
+      "report": "artifacts/verification/q0/run.json",
+      "source": "fa0caa586e7322f0af4f7a603d1ff4d1191b0544",
+      "dirty_source": true,
+      "exit_code": 0,
+      "counts": {
+        "passed": 141
+      }
+    },
+    {
+      "name": "Q9-Q28 expandedbaseline",
+      "report": "artifacts/verification/final-campaign/run.json",
+      "source": "8a859754384e5ee18ffabae4a3926df21ba58191",
+      "dirty_source": false,
+      "exit_code": 0,
+      "counts": {
+        "tests": 338,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 9
+      }
+    },
+    {
+      "name": "Q21/Q29/Q30/Q31 finalfocused",
+      "report": "artifacts/verification/final-campaign/focused-run.json",
+      "source": "6f3b17ab017f5ef097bffb7e665d4d05438816da",
+      "dirty_source": false,
+      "exit_code": 0,
+      "counts": {
+        "tests": 92,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      }
+    },
+    {
+      "name": "Finalworker/recovery/Temporal",
+      "report": "artifacts/verification/final-campaign/postfix-run.json",
+      "source": "195b10829bfa6aa34c7983553586a8bf307f8ad3",
+      "dirty_source": false,
+      "exit_code": 0,
+      "counts": {
+        "tests": 30,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "Explicitimage",
+      "report": "artifacts/verification/final-live/image-run.json",
+      "source": "d1bf712873f031abad18bdf92b94d83be3f61958",
+      "dirty_source": false,
+      "exit_code": 0,
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "Explicitresearchv1",
+      "report": "artifacts/verification/final-live/model-research-run.json",
+      "source": "d1bf712873f031abad18bdf92b94d83be3f61958",
+      "dirty_source": false,
+      "exit_code": 0,
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "Explicitresearchv2",
+      "report": "artifacts/verification/final-live-v2/run.json",
+      "source": "6f3b17ab017f5ef097bffb7e665d4d05438816da",
+      "dirty_source": true,
+      "exit_code": 0,
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "Final same-source fullQ0",
+      "report": "artifacts/verification/final-q0/run.json",
+      "source": "3c99b881e9f5e02eca6a643fe04e3e2ac0bad3a1",
+      "dirty_source": false,
+      "exit_code": 0,
+      "counts": {
+        "tests": 141,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "Final offline tools",
+      "report": "artifacts/verification/final-campaign/offline-tools-run.json",
+      "source": "3c99b881e9f5e02eca6a643fe04e3e2ac0bad3a1",
+      "dirty_source": false,
+      "exit_code": 0,
+      "counts": {
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "browsers": [
+    {
+      "engine": "chromium",
+      "report": "artifacts/verification/q9/chromium/browser.json",
+      "passed": 11
+    },
+    {
+      "engine": "firefox",
+      "report": "artifacts/verification/q9/firefox/browser.json",
+      "passed": 11
+    },
+    {
+      "engine": "webkit",
+      "report": "artifacts/verification/q9/webkit/browser.json",
+      "passed": 11
+    }
+  ],
+  "existing_image_browser": {
+    "report": "artifacts/verification/final-live/existing-image-browser.json",
+    "generation_submissions": 0
+  },
+  "independently_rerun_owner_authored_checks": [
+    "infra/test_registry_backup.py and services/api/test_key_inventory.py:7PASS recorded separately",
+    "services/api/test_capacity.py:6PASS included in final30casepostfix campaign"
+  ],
+  "preserved_initial_failures": [
+    "initial-run.json/initial-junit.xml:MP4AACconcat",
+    "q30-initial-failure.xml:cancelledpreparedquerymisreported",
+    "stream-stop-failed-postfix-run.json:publictextstopdeadlock"
+  ],
+  "final_integrated_candidate": "3c99b881e9f5e02eca6a643fe04e3e2ac0bad3a1",
+  "remaining_qualification": "Actual matched engine/load/cost/quality and human paired/safety campaigns; explicitly unsupported cache/conditioning/trainer profiles; configured identity/store/vendor/push permissions; Mac/Xcode and complete physical-device/assistive/mobileSafari acceptance; deployment KMS/identity/egress and measured fleet/overflow/site recovery. No all-prompts or production pass inferred.",
+  "final_ci": {
+    "report": "infra/evidence/final/ci.json",
+    "source": "4aa3bc9482651e84e59a8c2e4857c5750f4aa928",
+    "source_end": "4aa3bc9482651e84e59a8c2e4857c5750f4aa928",
+    "exit_code": 0,
+    "scope": "Default Python/web checks, real portable TypeScript/Kotlin/LinuxSwift codecs, prior PostgreSQL migrations, offline load harness. Physical model/store/device campaigns are not executed."
+  }
+}

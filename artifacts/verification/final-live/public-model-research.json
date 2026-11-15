@@ -1,0 +1,316 @@
+{
+  "synthetic_public_question": true,
+  "quote": {
+    "id": "quote_f221f2b4cfc344c19484ec877108c7fc",
+    "workspace_id": "qa_workspace_0d435da69dae4896b266e85c3a566c68",
+    "project_id": "project_66098b622f7641da9396f9bf086998cb",
+    "capability_id": "research-model-brief",
+    "mode": "research_brief",
+    "model_id": "Qwen/Qwen3.8-27B",
+    "route": "wikipedia-qwen38-research",
+    "release_id": "wikipedia-qwen38-verified-quotes-v1",
+    "price_version": "price_2026_11_v2",
+    "max_credits": 80,
+    "funding_source": "allowance",
+    "expires_at": "2026-11-15T08:31:04.521311+00:00",
+    "created_at": "2026-11-15T08:26:04.521324+00:00",
+    "input": {
+      "prompt": "How do solar panels generate electricity?",
+      "asset_ids": []
+    },
+    "parameters": {
+      "max_searches": 1,
+      "max_pages": 2
+    },
+    "consent": null,
+    "limits": {
+      "max_searches": 12,
+      "max_pages": 10,
+      "max_tokens": 12000,
+      "max_model_calls": 2,
+      "max_model_input_tokens": 16000,
+      "max_model_output_tokens": 1024,
+      "max_embedding_inputs": 21,
+      "max_rerank_pairs": 20,
+      "max_output_tokens": 2500
+    },
+    "input_digest": "cc7a348c5574453fa8193dfe93f76f60462a17cc8a406ef716c53c669bfe45e2",
+    "region": "us",
+    "retention_days": 180,
+    "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+    "partial_terms": "Verified captured evidence may be delivered and charged up to the quoted maximum when model stages are incomplete. No automatic model re-inference occurs. No usable verified findings means zero charge.",
+    "routing": {
+      "version": "routing_2026_11_v2",
+      "selection": "explicit",
+      "mode_group": "research",
+      "task_type": "research",
+      "difficulty": "standard",
+      "capability_id": "research-model-brief",
+      "reason": "Using your explicitly selected model.",
+      "limitation": "Difficulty does not replace an explicitly selected model."
+    },
+    "environment_profile": "research-staging",
+    "license": "Models: Apache-2.0; captured Wikipedia text: CC-BY-SA-4.0; Wikipedia contributors",
+    "data_handling_terms": "The bounded question and up to four derived search queries (each at most 512 characters) are sent to English Wikipedia. No workspace files are sent. Planning, ranking and quote selection run locally. Results contain verified captured Wikipedia quotations; unsupported model wording is omitted. This does not establish independent corroboration or full-web coverage.",
+    "research_model_pins": {
+      "pipeline_release_id": "wikipedia-qwen38-verified-quotes-v1",
+      "pipeline_digest": "4d4ae90a010313379bccda524fa3a563b59a23f4ec6a22f07612f219ad6147b5",
+      "language_model": {
+        "model_id": "Qwen/Qwen3.8-27B",
+        "release_id": "qwen38-27b-37561816-sglang-0519",
+        "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+        "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+        "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+        "runtime_image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "retrieval_release_id": "qwen3-retrieval-06b-cpu-t550-v1",
+      "retrieval_runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+      "retrieval_adapter_digest": "6b5e2842aa6e448c6d07bcc66e9caccb7bb1536b531872546be60414b3fdc477",
+      "embedding": {
+        "model_id": "Qwen/Qwen3-Embedding-0.6B",
+        "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+        "license": "Apache-2.0",
+        "checkpoint_digest": "2281c35f66a8cd77076b3fdf14243feaf071f1cfa5811f6a93e67220aef69362",
+        "tokenizer_digest": "51d8e1a35e88d4fa55c98161920ba75fba0dc331bff904a00fcdeb69764e8f72",
+        "dimensions": 1024
+      },
+      "reranker": {
+        "model_id": "Qwen/Qwen3-Reranker-0.6B",
+        "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+        "license": "Apache-2.0",
+        "checkpoint_digest": "79190ad90811d715f5e5dd3f9fdd86f708441d86193de8d630afd83a0e12d03b",
+        "tokenizer_digest": "8765ead82c2f66f0234cd784a67d12eb762cee8b65215de0b3b32d7ac04e735e"
+      },
+      "verifier": "exact-source-substring-sha256-v1",
+      "index_policy": "workspace-request-local-v1"
+    }
+  },
+  "job_id": "job_185aa5cf69954f7eb407ffc3a9e4053f",
+  "report": {
+    "plan": {
+      "mode": "research_brief",
+      "ranking": "qwen3-embedding-bm25-qwen3-reranker",
+      "branches": [
+        "bounded local query planning",
+        "Wikipedia evidence capture",
+        "hybrid retrieval and local reranking",
+        "local exact-quote selection",
+        "independent source verification"
+      ],
+      "question": "How do solar panels generate electricity?",
+      "read_only": true,
+      "synthesis": "model-selected-verified-quotes",
+      "source_scope": "English Wikipedia summaries only",
+      "index_version": {
+        "dimensions": 1024,
+        "query_template": "qwen3-instruct-query-last-token-l2-v1",
+        "text_transform": "exact-utf8-no-truncate-v1",
+        "embedding_digest": "2281c35f66a8cd77076b3fdf14243feaf071f1cfa5811f6a93e67220aef69362",
+        "tokenizer_digest": "51d8e1a35e88d4fa55c98161920ba75fba0dc331bff904a00fcdeb69764e8f72",
+        "embedding_model_id": "Qwen/Qwen3-Embedding-0.6B",
+        "embedding_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
+      },
+      "partial_terms": "Verified captured evidence may be delivered and charged up to the quoted maximum when model stages are incomplete. No automatic model re-inference occurs. No usable verified findings means zero charge.",
+      "corpus_version": "wikipedia-summary-v1",
+      "search_queries": [
+        "How do solar panels generate electricity?",
+        "Photovoltaic effect"
+      ],
+      "index_generation": "index-fe815304faf1c5d10f9524c398e806f6",
+      "query_disclosure": "The bounded question and up to four derived search queries (each at most 512 characters) are sent to English Wikipedia. No workspace files are sent. Planning, ranking and quote selection run locally. Results contain verified captured Wikipedia quotations; unsupported model wording is omitted. This does not establish independent corroboration or full-web coverage."
+    },
+    "audit": {
+      "wall_seconds": 9.127406776417047,
+      "verified_claims": 1,
+      "retained_sources": 2,
+      "material_coverage": "not_human_audited",
+      "paid_upstream_calls": 0,
+      "claim_support_method": "exact-source-substring-and-sha256",
+      "rejected_model_findings": 0
+    },
+    "title": "How do solar panels generate electricity?",
+    "budget": {
+      "pages_used": 2,
+      "pages_limit": 2,
+      "tokens_used": 95,
+      "tokens_limit": 12000,
+      "searches_used": 1,
+      "searches_limit": 1,
+      "durable_attempts": {
+        "page": {
+          "used": 2,
+          "ceiling": 2
+        },
+        "search": {
+          "used": 1,
+          "ceiling": 1
+        },
+        "rerank_pair": {
+          "used": 2,
+          "ceiling": 20
+        },
+        "evidence_unit": {
+          "used": 95,
+          "ceiling": 12000
+        },
+        "embedding_input": {
+          "used": 3,
+          "ceiling": 21
+        }
+      }
+    },
+    "claims": [
+      {
+        "id": "claim_1",
+        "text": "A solar panel is a device that converts sunlight into electricity by using multiple solar modules that consist of photovoltaic (PV) cells. PV cells are made of materials that produce excited electrons when exposed to light. These electrons flow through a circuit and produce direct current electricity, which can be used to power various devices or be stored in batteries.",
+        "conflict": false,
+        "supported": true,
+        "source_ids": [
+          "wiki_en_3507365"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "wiki_en_4526198",
+        "url": "https://en.wikipedia.org/wiki/Solar_panels_on_spacecraft",
+        "title": "Solar panels on spacecraft",
+        "digest": "f46a3cd80a2144f0d7fd7ff8a4e7081f770b197ba45539dd82b2d9028e3005b2",
+        "license": "CC-BY-SA-4.0",
+        "passage": "Photovoltaic solar panels are the power source for almost all spacecraft ever launched. Modern spacecraft typically use multi-junction solar cell and gallium arsenide-based panels. The first solar-powered spacecraft was Vanguard 1, the second artificial satellite.",
+        "conflict": false,
+        "revision": "1382152080",
+        "attribution": "Wikipedia contributors",
+        "modified_at": "2026-10-26T23:06:27Z",
+        "version_url": "https://en.wikipedia.org/w/index.php?oldid=1382152080",
+        "published_at": null,
+        "retrieved_at": "2026-11-15T08:26:06.706197Z",
+        "canonical_url": "https://en.wikipedia.org/wiki/Solar_panels_on_spacecraft"
+      },
+      {
+        "id": "wiki_en_3507365",
+        "url": "https://en.wikipedia.org/wiki/Solar_panel",
+        "title": "Solar panel",
+        "digest": "188fdb915988f1ba77413a326e8e57f895f77321a7abf050738dc1561b539ea7",
+        "license": "CC-BY-SA-4.0",
+        "passage": "A solar panel is a device that converts sunlight into electricity by using multiple solar modules that consist of photovoltaic (PV) cells. PV cells are made of materials that produce excited electrons when exposed to light. These electrons flow through a circuit and produce direct current electricity, which can be used to power various devices or be stored in batteries.",
+        "conflict": false,
+        "revision": "1382245832",
+        "attribution": "Wikipedia contributors",
+        "modified_at": "2026-10-27T14:58:09Z",
+        "version_url": "https://en.wikipedia.org/w/index.php?oldid=1382245832",
+        "published_at": null,
+        "retrieved_at": "2026-11-15T08:26:06.883222Z",
+        "canonical_url": "https://en.wikipedia.org/wiki/Solar_panel"
+      }
+    ],
+    "summary": "A solar panel is a device that converts sunlight into electricity by using multiple solar modules that consist of photovoltaic (PV) cells. PV cells are made of materials that produce excited electrons when exposed to light. These electrons flow through a circuit and produce direct current electricity, which can be used to power various devices or be stored in batteries.",
+    "coverage": "partial",
+    "model_stages": [
+      {
+        "stage": "plan",
+        "state": "completed",
+        "usage": {
+          "input_tokens": 82,
+          "total_tokens": 110,
+          "authoritative": true,
+          "output_tokens": 28
+        },
+        "completion_seconds": 1.0855060177855194,
+        "time_to_first_token_seconds": 0.13106938684359193
+      },
+      {
+        "stage": "synthesis",
+        "state": "completed",
+        "usage": {
+          "input_tokens": 303,
+          "total_tokens": 415,
+          "authoritative": true,
+          "output_tokens": 112
+        },
+        "completion_seconds": 4.014752304181457,
+        "time_to_first_token_seconds": 0.17526400601491332
+      }
+    ],
+    "qualification": {
+      "profile": "research-staging",
+      "qualified": false,
+      "live_search": true,
+      "source_scope": "English Wikipedia summaries only",
+      "human_audited": false,
+      "llm_synthesis": true,
+      "synthesis_kind": "model-selected-exact-quotes",
+      "entailment_model": false,
+      "synthetic_corpus": false,
+      "paid_upstream_calls": false,
+      "independent_corroboration": false
+    },
+    "component_pins": {
+      "reranker": {
+        "license": "Apache-2.0",
+        "model_id": "Qwen/Qwen3-Reranker-0.6B",
+        "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+        "tokenizer_digest": "8765ead82c2f66f0234cd784a67d12eb762cee8b65215de0b3b32d7ac04e735e",
+        "checkpoint_digest": "79190ad90811d715f5e5dd3f9fdd86f708441d86193de8d630afd83a0e12d03b"
+      },
+      "verifier": "exact-source-substring-sha256-v1",
+      "embedding": {
+        "license": "Apache-2.0",
+        "model_id": "Qwen/Qwen3-Embedding-0.6B",
+        "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+        "dimensions": 1024,
+        "tokenizer_digest": "51d8e1a35e88d4fa55c98161920ba75fba0dc331bff904a00fcdeb69764e8f72",
+        "checkpoint_digest": "2281c35f66a8cd77076b3fdf14243feaf071f1cfa5811f6a93e67220aef69362"
+      },
+      "index_policy": "workspace-request-local-v1",
+      "language_model": {
+        "model_id": "Qwen/Qwen3.8-27B",
+        "release_id": "qwen38-27b-37561816-sglang-0519",
+        "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+        "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+        "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+        "runtime_image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "pipeline_digest": "4d4ae90a010313379bccda524fa3a563b59a23f4ec6a22f07612f219ad6147b5",
+      "pipeline_release_id": "wikipedia-qwen38-verified-quotes-v1",
+      "retrieval_release_id": "qwen3-retrieval-06b-cpu-t550-v1",
+      "retrieval_adapter_digest": "6b5e2842aa6e448c6d07bcc66e9caccb7bb1536b531872546be60414b3fdc477",
+      "retrieval_runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833"
+    },
+    "retrieval_usage": [
+      {
+        "stage": "embedding_query",
+        "inputs": 1,
+        "input_tokens": 27
+      },
+      {
+        "stage": "embedding_documents",
+        "inputs": 2,
+        "input_tokens": 118
+      },
+      {
+        "pairs": 2,
+        "stage": "reranker",
+        "input_tokens": 272
+      }
+    ],
+    "completion_reason": "retrieval_budget_exhausted",
+    "unresolved_questions": [
+      "This report captures English Wikipedia summaries only. It does not cover the entire web, independently corroborate claims, or establish that a question is fully answered. Wikipedia contributors retain attribution under CC BY-SA; inspect linked revisions before reuse."
+    ]
+  },
+  "usage": {
+    "scope": "all_model_stages",
+    "input_tokens": 385,
+    "total_tokens": 525,
+    "authoritative": true,
+    "output_tokens": 140,
+    "unknown_stages": []
+  },
+  "charged_credits": 80,
+  "wall_seconds": 9.600436494220048,
+  "independent_exact_source_verification": true,
+  "scope": "One narrow Wikipedia partial report; no human support/material-coverage,full-web,entailment,quality,SLO or load qualification."
+}

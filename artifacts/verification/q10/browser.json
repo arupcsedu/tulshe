@@ -1,11 +1,11 @@
 {
   "packet": "Q10 Images browser",
-  "candidate_sha": "beb403d93139e0beb8c1178af7293e94db55d0c0",
-  "dirty_source": true,
-  "timestamp_utc": "2026-11-15T04:30:09.292Z",
+  "candidate_sha": "d1bf712873f031abad18bdf92b94d83be3f61958",
+  "dirty_source": false,
+  "timestamp_utc": "2026-11-15T08:26:10.944Z",
   "base_url": "http://127.0.0.1:5173",
   "browser": "Chromium",
-  "real_image_output_enabled": true,
+  "real_image_output_enabled": false,
   "results": [
     {
       "name": "images-option-auto-price-and-no-review",
@@ -21,7 +21,8 @@
     },
     {
       "name": "one-image-job-survives-lost-ack-and-publishes-preview",
-      "status": "PASS"
+      "status": "SKIP",
+      "reason": "Physical output is an explicit opt-in; this default run does not execute or qualify image generation."
     },
     {
       "name": "image-mobile-keyboard-and-accessibility",

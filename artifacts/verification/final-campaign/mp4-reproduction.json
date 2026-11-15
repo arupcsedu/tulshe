@@ -1,0 +1,25 @@
+{
+  "candidate": "235e2f7a75365389700a739a840802fd1f4f33ca",
+  "job_id": "job_991d66e6aa8f4ca49455d41a9dda4e54",
+  "state": "failed",
+  "charged_credits": 0,
+  "hold": "fully released",
+  "focused_reproductions": 2,
+  "stages": [
+    {
+      "output": "clip-00.mp4",
+      "status": "ok"
+    },
+    {
+      "output": "clip-01.mp4",
+      "status": "ok"
+    },
+    {
+      "output": "joined.mp4",
+      "status": "decode_rejected"
+    }
+  ],
+  "input_scope": "Two synthetic320x256PNG stills,500ms each;3second48kHzstereoPCMmasteroffset500ms;caption0..800ms.",
+  "no_model_inference": true,
+  "no_financial_replay_mutation": true
+}

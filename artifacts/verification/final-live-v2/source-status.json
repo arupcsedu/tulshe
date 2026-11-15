@@ -1,0 +1,9 @@
+{
+  "raw_dirty_source": true,
+  "observed_source_changes": [
+    "?? infra/evidence/final/check.json"
+  ],
+  "subsequently_committed": "697d2ec",
+  "verified_committed_sha256": "af2ba91d560cc0a51822ee397e060e6bc9a755b342573b7db33f6da5c293ed1c",
+  "classification": "Evidence-only record from concurrent clean-source broad check; no product code or test logic changed. Rawdirtyflag retained; no physical rerun solely for metadata."
+}

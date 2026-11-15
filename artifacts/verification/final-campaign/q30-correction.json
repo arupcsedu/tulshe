@@ -1,0 +1,10 @@
+{
+  "independent_test_source": "7691a76",
+  "initial_runtime_source": "5abfed5",
+  "initial_result": "20PASS/1FAIL",
+  "failure": "A prepared follow-up cancelled before its durable search attempt was still reported as an executed search. No extra HTTP or model call occurred.",
+  "fix": "6f3b17a",
+  "regression": "test_cancelled_prepared_followup_is_not_reported_as_an_executed_search",
+  "prior_v2_downgrade_fix": "5abfed5",
+  "model_calls_during_unit_regressions": 0
+}

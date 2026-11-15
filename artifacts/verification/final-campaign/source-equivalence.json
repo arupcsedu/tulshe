@@ -1,0 +1,21 @@
+{
+  "full_q0_candidate": "3c99b881e9f5e02eca6a643fe04e3e2ac0bad3a1",
+  "corrected_ci_candidate": "4aa3bc9482651e84e59a8c2e4857c5750f4aa928",
+  "changed_paths": [
+    "infra/evidence/final/ci-initial.json",
+    "infra/evidence/final/ci.json",
+    "infra/gpu/test_text_load.py"
+  ],
+  "unchanged_product_paths": [
+    "services",
+    "apps",
+    "sdk",
+    "contracts",
+    "ml",
+    "infra/gpu/text_load.py",
+    "infra/gpu/text_load_fixtures.json",
+    "Makefile"
+  ],
+  "product_path_changes": [],
+  "scope": "CI correction changes only standalone test import/evidence. Full Q0 product/API/worker/SDK/model/tool implementation remains byte-identical; exact raw source SHAs are preserved, not relabeled."
+}

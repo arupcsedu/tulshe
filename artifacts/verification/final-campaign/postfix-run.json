@@ -1,0 +1,34 @@
+{
+  "candidate_sha": "195b10829bfa6aa34c7983553586a8bf307f8ad3",
+  "dirty_source": false,
+  "source_changes": [],
+  "source_commit_end": "195b10829bfa6aa34c7983553586a8bf307f8ad3",
+  "started_utc": "2026-11-15T09:32:15.769891+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/q0/test_worker_recovery.py",
+    "tests/verification/q0/test_temporal.py",
+    "tests/verification/q14",
+    "tests/verification/q29",
+    "services/api/test_capacity.py",
+    "--junitxml=artifacts/verification/final-campaign/postfix.xml"
+  ],
+  "exit_code": 0,
+  "counts": {
+    "tests": 30,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scope": "Independent original partial allowance-priority,CPUrestart/cancel/SSE,actualTemporal,Q14fencing,Q29resource+racingstreamstop plus rerun of6owner capacity tests. No model inference. Only managedinteractiveCPUworker stopped and restored; otherlanes/Temporal untouched.",
+  "managed_worker_restored": {
+    "service": "worker",
+    "running": true,
+    "pid": 492980
+  },
+  "runtime_product_source": "1666dd6",
+  "production_qualified": false
+}

@@ -1,0 +1,23 @@
+{
+  "candidate_sha": "d1bf712873f031abad18bdf92b94d83be3f61958",
+  "dirty_source": false,
+  "source_changes": [],
+  "started_utc": "2026-11-15T08:26:00.565824+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/q10/test_image_api.py::test_actual_image_publication_matches_pinned_quote_and_download_bytes",
+    "--junitxml=artifacts/verification/final-live/image.xml"
+  ],
+  "exit_code": 0,
+  "counts": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "explicit_opt_in": "TULSHE_VERIFY_IMAGE_OUTPUT",
+  "production_qualified": false
+}

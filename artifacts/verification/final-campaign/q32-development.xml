@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="8" time="0.254" timestamp="2026-11-15T04:52:45.132722-05:00" hostname="GCF-DGX"><testcase classname="tests.verification.q32.test_load" name="test_every_attempt_and_failure_stays_in_denominator_without_retries_or_raw_content" time="0.015" /><testcase classname="tests.verification.q32.test_load" name="test_timeout_or_partial_cancel_closes_transport_and_never_invents_authoritative_usage[timeout-None-timeout]" time="0.032" /><testcase classname="tests.verification.q32.test_load" name="test_timeout_or_partial_cancel_closes_transport_and_never_invents_authoritative_usage[stall-0.005-partial]" time="0.032" /><testcase classname="tests.verification.q32.test_load" name="test_preparation_failure_and_future_arrivals_are_not_dropped_or_dispatched" time="0.012" /><testcase classname="tests.verification.q32.test_load" name="test_concurrency_allocation_and_usage_are_separate_from_cap_and_kernel_time" time="0.037" /><testcase classname="tests.verification.q32.test_load" name="test_exact_token_target_search_uses_callback_overhead_and_unreachable_target_never_guesses" time="0.001" /><testcase classname="tests.verification.q32.test_load" name="test_plan_only_never_reads_key_or_calls_runtime_and_existing_output_is_preserved" time="0.004"><failure message="ValueError: Only an approved private text origin is permitted">tmp_path = PosixPath('/tmp/pytest-of-arup/pytest-126/test_plan_only_never_reads_key0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x73df5ceba660&gt;
+
+    def test_plan_only_never_reads_key_or_calls_runtime_and_existing_output_is_preserved(tmp_path,monkeypatch):
+        runtime=tmp_path/'runtime.json';runtime.write_text(json.dumps(asdict(config())))
+        fixtures=tmp_path/'matrix.json';fixtures.write_text(json.dumps(matrix()))
+        def forbidden(*args,**kwargs):raise AssertionError('Plan-only command crossed explicit execution boundary')
+        monkeypatch.setattr(load,'_secret',forbidden);monkeypatch.setattr(load,'live',forbidden)
+        args=['--runtime-file',str(runtime),'--matrix',str(fixtures),'--token-file',str(tmp_path/'absent-private-key')]
+        result=load.main(args);assert result['execution']=='plan_only' and result['generation_requests']==0
+        output=tmp_path/'existing.json';output.write_text('Retained old intent')
+&gt;       with pytest.raises(FileExistsError):load.main([*args,'--run','--output',str(output)])
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/verification/q32/test_load.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+infra/gpu/text_load.py:232: in main
+    private_origin(config.base_url);require(args.output is not None,'LIVE_OUTPUT_REQUIRED');args.output.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 'http://runtime.test'
+
+    def private_origin(value):
+     if not isinstance(value,str) or len(value)&gt;256:raise ValueError('Private text origin must be a bounded URL')
+     parsed=urlsplit(value.rstrip('/'))
+     if parsed.scheme!='http' or parsed.hostname not in {'127.0.0.1','localhost','vllm','text-worker','text-worker.internal','sglang','research-worker','research-worker.internal'} or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment:
+&gt;     raise ValueError('Only an approved private text origin is permitted')
+E     ValueError: Only an approved private text origin is permitted
+
+services/workers/text_registry.py:15: ValueError</failure></testcase><testcase classname="tests.verification.q32.test_load" name="test_arrivals_and_small_or_censored_samples_do_not_claim_statistical_gate" time="0.000" /></testsuite></testsuites>

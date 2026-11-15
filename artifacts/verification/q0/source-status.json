@@ -1,0 +1,17 @@
+{
+  "recorded_run_candidate": "fa0caa586e7322f0af4f7a603d1ff4d1191b0544",
+  "raw_dirty_source": true,
+  "observed_source_changes": [
+    {
+      "status": "??",
+      "path": "services/workers/text-evidence/api-quote-preflight.json",
+      "sha256": "4418008f201a93cdcc142c0557bc32a9f68bea9f1e341123a9cdb3d66cb22a3d",
+      "type": "evidence-only synthetic API token-preflight result",
+      "later_committed": "18670c8"
+    }
+  ],
+  "passed": 141,
+  "skipped": 0,
+  "classification": "Raw dirty flag intentionally preserved. Product/runtime/test code was unchanged by the sole pending evidence file; no clean-source relabeling or qualification inferred.",
+  "interactive_worker_restored": true
+}

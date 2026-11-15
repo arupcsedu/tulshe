@@ -1,0 +1,90 @@
+{
+  "candidate_sha": "235e2f7a75365389700a739a840802fd1f4f33ca",
+  "dirty_source": false,
+  "source_changes": [],
+  "started_utc": "2026-11-15T08:22:12.011203+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/q9",
+    "tests/verification/q10",
+    "tests/verification/q11",
+    "tests/verification/q12",
+    "tests/verification/q13",
+    "tests/verification/q14",
+    "tests/verification/q15",
+    "tests/verification/q16",
+    "tests/verification/q17",
+    "tests/verification/q18",
+    "tests/verification/q19",
+    "tests/verification/q20",
+    "tests/verification/q21",
+    "tests/verification/q22",
+    "tests/verification/q23",
+    "tests/verification/q24",
+    "tests/verification/q25",
+    "tests/verification/q26",
+    "tests/verification/q27",
+    "tests/verification/q28",
+    "--junitxml=/raid/arup/tulshe/artifacts/verification/final-campaign/junit.xml"
+  ],
+  "exit_code": 1,
+  "counts": {
+    "tests": 336,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 9
+  },
+  "opt_in_physical_generation": false,
+  "scope": "Independent Q9-Q28 default packet campaign; physical model tests skipped explicitly; Q20 still executes actual offline CPU pretrained optimization/evaluation.",
+  "production_qualified": false,
+  "skips": [
+    {
+      "name": "test_actual_image_publication_matches_pinned_quote_and_download_bytes",
+      "classname": "tests.verification.q10.test_image_api",
+      "reason": "Explicit bounded GPU output lane requires TULSHE_VERIFY_IMAGE_OUTPUT=1"
+    },
+    {
+      "name": "test_actual_native_text_stream_usage_pins_idempotency_and_canonical_intent",
+      "classname": "tests.verification.q15.test_native_text",
+      "reason": "Explicit bounded native text GPU reservation required"
+    },
+    {
+      "name": "test_real_native_stop_preserves_partial_and_releases_hold_without_authoritative_final_usage",
+      "classname": "tests.verification.q15.test_native_text",
+      "reason": "Explicit bounded native text GPU reservation required"
+    },
+    {
+      "name": "test_one_actual_bounded_wikipedia_job_retains_exact_evidence_scope_and_one_charge",
+      "classname": "tests.verification.q17.test_live_research",
+      "reason": "Explicit bounded live Wikipedia execution profile required"
+    },
+    {
+      "name": "test_one_actual_pinned_english_stock_voice_wav_publication",
+      "classname": "tests.verification.q18.test_speech_smoke",
+      "reason": "Explicit bounded native speech GPU reservation required"
+    },
+    {
+      "name": "test_public_model_research_retains_exact_sources_pins_usage_and_durable_attempt_budget",
+      "classname": "tests.verification.q21.test_public_model_research",
+      "reason": "Explicit bounded approved public Wikipedia/local-model execution required"
+    },
+    {
+      "name": "test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[song-acestep15-music-song-An original gentle acoustic guitar instrumental with warm piano and a steady beat, no vocals.-parameters0]",
+      "classname": "tests.verification.q22.test_public_native_media",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "name": "test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[effects-moss-music-effects-Soft rain falling on a wooden roof, gentle ambience, no music or speech.-parameters1]",
+      "classname": "tests.verification.q22.test_public_native_media",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "name": "test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[video-kandinsky6-lite-video-video-A small red paper boat floating slowly on calm water, gentle water sounds, no text or speech.-parameters2]",
+      "classname": "tests.verification.q22.test_public_native_media",
+      "reason": "Explicit bounded local native staging execution required"
+    }
+  ]
+}

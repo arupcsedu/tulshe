@@ -1,0 +1,27 @@
+{
+  "candidate_sha": "6f3b17ab017f5ef097bffb7e665d4d05438816da",
+  "dirty_source": true,
+  "source_changes": [
+    "?? infra/evidence/final/check.json"
+  ],
+  "source_commit_end": "6f3b17ab017f5ef097bffb7e665d4d05438816da",
+  "started_utc": "2026-11-15T09:15:36.425540+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/q21/test_public_model_research.py",
+    "--junitxml=artifacts/verification/final-live-v2/junit.xml"
+  ],
+  "exit_code": 0,
+  "counts": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "explicit_opt_in": "TULSHE_VERIFY_LIVE_RESEARCH=1",
+  "scope": "One newly justified actual v2 Wikipedia/27B model/retrieval public API job after source-relation and search-intent changes. No additional image or other model generations.",
+  "production_qualified": false
+}

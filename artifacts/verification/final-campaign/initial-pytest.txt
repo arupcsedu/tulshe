@@ -1,0 +1,40 @@
+....................................................s................... [ 21%]
+.............................F........ss................................ [ 42%]
+........................................................ss.............. [ 64%]
+...............s.........................................sss............ [ 85%]
+................................................                         [100%]
+=================================== FAILURES ===================================
+____ test_real_export_pins_master_sources_snapshot_and_one_settlement[mp4] _____
+
+editing_sources = (Api(client=<httpx.Client object at 0x724bace915b0>, user_id='qa_user_b80030c308b2413d9fa66c0650fd9730', workspace_id=...xc0\xf1@\x0eE\xf3\xbb\x0c\xd0\xf40\x0b`\xf6\xa0\t\xf4\xf7\x0c\x08\x8c\xf9t\x06&\xfb\xda\x04\xc3\xfc=\x03a\xfe\x9f\x01')
+verification_dsn = 'postgresql://tulshe:tulshe_dev_only@127.0.0.1:55432/tulshe'
+tmp_path = PosixPath('/tmp/pytest-of-arup/pytest-101/test_real_export_pins_master_s2')
+fmt = 'mp4'
+
+    @pytest.mark.parametrize('fmt',['wav','mp3','mp4'])
+    def test_real_export_pins_master_sources_snapshot_and_one_settlement(editing_sources,verification_dsn,tmp_path,fmt):
+        owner,project,pictures,master,pcm=editing_sources;value=timeline(pictures,master)
+        if fmt=='mp4':value['captions']=[{'start_ms':0,'end_ms':800,'text':'Independent synthetic caption'}]
+        saved=save(owner,project,value);quote=quote_export(owner,project,fmt,saved['revision'])
+        key='q13-export-'+quote['id'];first=owner.submit(quote,key);second=owner.submit(quote,key)
+        assert first.status_code in {200,201,202} and second.status_code in {200,201,202},first.text
+        assert first.json()['id']==second.json()['id']
+>       job=wait_terminal(owner,first.json()['id']);assert job['state']=='completed',job
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {'cancel_requested': False, 'capability_id': 'export-mp4', 'charge_state': 'released', 'charged_credits': 0, ...}
+E       assert 'failed' == 'completed'
+E         
+E         - completed
+E         + failed
+
+tests/verification/q13/test_editor.py:158: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:51
+  /raid/arup/tulshe/.venv/lib/python3.12/site-packages/starlette/testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /raid/arup/tulshe/artifacts/verification/final-campaign/junit.xml -
+=========================== short test summary info ============================
+FAILED tests/verification/q13/test_editor.py::test_real_export_pins_master_sources_snapshot_and_one_settlement[mp4]
+1 failed, 326 passed, 9 skipped, 1 warning in 227.20s (0:03:47)

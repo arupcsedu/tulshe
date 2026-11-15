@@ -1,0 +1,29 @@
+..F..........................                                            [100%]
+=================================== FAILURES ===================================
+__________ test_saved_partial_spends_allowance_before_older_paid_lot ___________
+
+wallet_factory = <function wallet_factory.<locals>.create at 0x741a43953240>
+verification_dsn = 'postgresql://tulshe:tulshe_dev_only@127.0.0.1:55432/tulshe'
+
+    def test_saved_partial_spends_allowance_before_older_paid_lot(wallet_factory, verification_dsn):
+        owner = wallet_factory(allowance=10, paid=100, allowance_newer=True)
+        job = submit_text(owner)
+        with worker(verification_dsn):
+            wait_for(owner, job["id"], lambda j: 0 < len(j["output_text"]) < 200)
+            response = owner.request("POST", f"/v1/jobs/{job['id']}/stop")
+>           assert response.status_code == 200, response.text
+E           AssertionError: {"error":{"code":"request_failed","message":"The service could not complete this request. Retry using the same request key."}}
+E           assert 500 == 200
+E            +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/verification/q0/test_worker_recovery.py:131: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:51
+  /raid/arup/tulshe/.venv/lib/python3.12/site-packages/starlette/testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /raid/arup/tulshe/artifacts/verification/final-campaign/postfix.xml -
+=========================== short test summary info ============================
+FAILED tests/verification/q0/test_worker_recovery.py::test_saved_partial_spends_allowance_before_older_paid_lot
+1 failed, 28 passed, 1 warning in 75.51s (0:01:15)

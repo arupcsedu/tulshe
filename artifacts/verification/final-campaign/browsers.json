@@ -1,0 +1,20 @@
+{
+  "scope": "Same independent11cases per browser; no inference beyond deterministic text fixtures. Mobile Safari/native device separate.",
+  "engines": [
+    {
+      "engine": "chromium",
+      "exit_code": 0,
+      "report": "artifacts/verification/q9/chromium/browser.json"
+    },
+    {
+      "engine": "firefox",
+      "exit_code": 0,
+      "report": "artifacts/verification/q9/firefox/browser.json"
+    },
+    {
+      "engine": "webkit",
+      "exit_code": 0,
+      "report": "artifacts/verification/q9/webkit/browser.json"
+    }
+  ]
+}

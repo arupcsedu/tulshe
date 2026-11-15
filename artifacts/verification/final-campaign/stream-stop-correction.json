@@ -1,0 +1,21 @@
+{
+  "initial_result": "28PASS/1FAIL",
+  "initial_runtime_product": "ee92c10",
+  "observed_error": "Public text stop500 DeadlockDetected",
+  "pg_wait_graph": {
+    "time_utc": "2026-11-15 09:23:46.881",
+    "pids": [
+      529198,
+      529199
+    ],
+    "transactions": [
+      30531,
+      30532
+    ],
+    "api_statement": "jobsJOINprojects FOR UPDATE OFj",
+    "worker_statement": "UPDATEjobs event_cursor RETURNINGevent_cursor"
+  },
+  "production_fix": "1666dd6",
+  "independent_synchronized_regression": "195b108",
+  "settlement_assertions_unchanged": true
+}

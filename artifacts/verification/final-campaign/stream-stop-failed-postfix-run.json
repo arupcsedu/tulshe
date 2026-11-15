@@ -1,0 +1,34 @@
+{
+  "candidate_sha": "603db4ce86f6f7224b39587a513bf7b61b67cf36",
+  "dirty_source": false,
+  "source_changes": [],
+  "source_commit_end": "603db4ce86f6f7224b39587a513bf7b61b67cf36",
+  "started_utc": "2026-11-15T09:23:25.198239+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/q0/test_worker_recovery.py",
+    "tests/verification/q0/test_temporal.py",
+    "tests/verification/q14",
+    "tests/verification/q29",
+    "services/api/test_capacity.py",
+    "--junitxml=artifacts/verification/final-campaign/postfix.xml"
+  ],
+  "exit_code": 1,
+  "counts": {
+    "tests": 29,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scope": "Independent Q0restart/cancel/SSE recovery,actualTemporal,Q14fencing,Q29capacity plus independent rerun of6owner capacity tests including beyond50blocked generic-claim regression. No model inference. ManagedCPUworker restored; Temporal/otherlanes leftrunning.",
+  "managed_worker_restored": {
+    "service": "worker",
+    "running": true,
+    "pid": 468066
+  },
+  "runtime_product_source": "ee92c10",
+  "production_qualified": false
+}

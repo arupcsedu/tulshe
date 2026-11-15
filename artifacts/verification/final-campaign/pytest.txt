@@ -1,0 +1,13 @@
+....................................................s................... [ 21%]
+........................................ss.............................. [ 42%]
+..........................................................ss............ [ 63%]
+.................s.........................................sss.......... [ 85%]
+..................................................                       [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:51
+  /raid/arup/tulshe/.venv/lib/python3.12/site-packages/starlette/testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /raid/arup/tulshe/artifacts/verification/final-campaign/junit.xml -
+329 passed, 9 skipped, 1 warning in 240.11s (0:04:00)

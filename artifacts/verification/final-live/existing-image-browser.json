@@ -1,0 +1,12 @@
+{
+  "candidate_sha": "d1bf712873f031abad18bdf92b94d83be3f61958",
+  "dirty_source": false,
+  "job_id": "job_8b5c8235dfd5475094cd448b903bf247",
+  "scope": "Existing one-image API result displayed and refreshed in Chromium; no additional inference.",
+  "status": "PASS",
+  "dimensions": {
+    "width": 256,
+    "height": 256
+  },
+  "generation_submissions": 0
+}

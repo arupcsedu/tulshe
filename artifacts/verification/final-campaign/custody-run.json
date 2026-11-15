@@ -1,0 +1,22 @@
+{
+  "candidate_sha": "fa5f12556c111ab2a5afd1a83af1c269237f03ce",
+  "dirty_source": false,
+  "source_changes": [],
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "infra/test_registry_backup.py",
+    "services/api/test_key_inventory.py",
+    "--junitxml=artifacts/verification/final-campaign/custody.xml"
+  ],
+  "exit_code": 0,
+  "counts": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scope": "Independent rerun of frozen owner-authored custody/key-inventory tests; not new independently authored tests or production recovery qualification."
+}

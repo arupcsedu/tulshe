@@ -1,0 +1,27 @@
+{
+  "candidate_sha": "6f3b17ab017f5ef097bffb7e665d4d05438816da",
+  "dirty_source": false,
+  "source_changes": [],
+  "source_commit_end": "6f3b17ab017f5ef097bffb7e665d4d05438816da",
+  "started_utc": "2026-11-15T09:13:08.352996+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/q21",
+    "tests/verification/q29",
+    "tests/verification/q30",
+    "tests/verification/q31",
+    "--junitxml=artifacts/verification/final-campaign/focused.xml"
+  ],
+  "exit_code": 0,
+  "counts": {
+    "tests": 92,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "scope": "Independent final Q21 checkpoint/source/runtime negatives,Q29 actual isolated PostgreSQL admission/fairness,Q30 bounded source-comparison/follow-up integrity,Q31 parser mechanics. Actual v2 research is a separate opt-in run.",
+  "production_qualified": false
+}

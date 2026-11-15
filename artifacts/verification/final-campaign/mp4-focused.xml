@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.973" timestamp="2026-11-15T03:26:43.910220-05:00" hostname="GCF-DGX"><testcase classname="tests.verification.q13.test_editor" name="test_real_export_pins_master_sources_snapshot_and_one_settlement[mp4]" time="2.903"><failure message="AssertionError: {'cancel_requested': False, 'capability_id': 'export-mp4', 'charge_state': 'released', 'charged_credits': 0, ...}&#10;assert 'failed' == 'completed'&#10;  &#10;  - completed&#10;  + failed">editing_sources = (Api(client=&lt;httpx.Client object at 0x7a43f316b4a0&gt;, user_id='qa_user_25611b19a5684f6cbbc34306ed27c9dd', workspace_id=...xc0\xf1@\x0eE\xf3\xbb\x0c\xd0\xf40\x0b`\xf6\xa0\t\xf4\xf7\x0c\x08\x8c\xf9t\x06&amp;\xfb\xda\x04\xc3\xfc=\x03a\xfe\x9f\x01')
+verification_dsn = 'postgresql://tulshe:tulshe_dev_only@127.0.0.1:55432/tulshe'
+tmp_path = PosixPath('/tmp/pytest-of-arup/pytest-102/test_real_export_pins_master_s0')
+fmt = 'mp4'
+
+    @pytest.mark.parametrize('fmt',['wav','mp3','mp4'])
+    def test_real_export_pins_master_sources_snapshot_and_one_settlement(editing_sources,verification_dsn,tmp_path,fmt):
+        owner,project,pictures,master,pcm=editing_sources;value=timeline(pictures,master)
+        if fmt=='mp4':value['captions']=[{'start_ms':0,'end_ms':800,'text':'Independent synthetic caption'}]
+        saved=save(owner,project,value);quote=quote_export(owner,project,fmt,saved['revision'])
+        key='q13-export-'+quote['id'];first=owner.submit(quote,key);second=owner.submit(quote,key)
+        assert first.status_code in {200,201,202} and second.status_code in {200,201,202},first.text
+        assert first.json()['id']==second.json()['id']
+&gt;       job=wait_terminal(owner,first.json()['id']);assert job['state']=='completed',job
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {'cancel_requested': False, 'capability_id': 'export-mp4', 'charge_state': 'released', 'charged_credits': 0, ...}
+E       assert 'failed' == 'completed'
+E         
+E         - completed
+E         + failed
+
+tests/verification/q13/test_editor.py:158: AssertionError</failure></testcase></testsuite></testsuites>

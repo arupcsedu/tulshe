@@ -1,0 +1,25 @@
+{
+  "candidate_sha": "3c99b881e9f5e02eca6a643fe04e3e2ac0bad3a1",
+  "dirty_source": false,
+  "source_changes": [],
+  "source_commit_end": "3c99b881e9f5e02eca6a643fe04e3e2ac0bad3a1",
+  "started_utc": "2026-11-15T10:00:30.230086+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/q32",
+    "tests/verification/q33",
+    "--junitxml=artifacts/verification/final-campaign/offline-tools.xml"
+  ],
+  "exit_code": 0,
+  "counts": {
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scope": "Q32 explicit-run/durable-intent, exact token preparation, offered scheduling, strict shared-adapter MockTransport outcomes/cancellation/usage/cost scopes; Q33 signed blind-pair/approval integrity, independence, sample floors, usable-deliverable unit cost and safety gates. Synthetic offline mechanics only: no models, hardware measurements, humans, tool execution or promotion.",
+  "production_qualified": false
+}

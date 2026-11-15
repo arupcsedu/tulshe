@@ -1,0 +1,22 @@
+{
+  "candidate_sha": "fa5f12556c111ab2a5afd1a83af1c269237f03ce",
+  "dirty_source": false,
+  "source_changes": [],
+  "started_utc": "2026-11-15T08:40:53.765454+00:00",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/q13",
+    "--junitxml=artifacts/verification/final-campaign/mp4-fixed.xml"
+  ],
+  "exit_code": 0,
+  "counts": {
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scope": "Public Q13 regression after strict-video/PCM join correction. Synthetic codecs only; no model inference."
+}

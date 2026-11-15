@@ -1,9 +1,15 @@
 {
   "schema_version": "1.0.0",
   "baseline_commit": "29e76f2",
-  "audited_commit": "a2ff4ced805c1186bcce1be3a1eb3d865d3cec5b",
+  "audited_commit": "2d846eac63c876d216b82bc082148d28a09c251d",
+  "dirty_source": true,
+  "source_changes": [
+    " M docs/dev/execution-queue.md",
+    " M docs/dev/implementation-status.md",
+    " M docs/dev/verification.md"
+  ],
   "audit_basis": "Baseline29e76f2 plus individually accepted deltas in tests/verification/requirements/accepted.json. Evidence identifies source/dirty-state limitations; unverified in-flight changes remain uncredited.",
-  "accepted_updates": 53,
+  "accepted_updates": 92,
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Independent source/evidence audit. Historical evidence references are not fresh qualification passes.",
@@ -12,9 +18,9 @@
     "Images added as the first current implementation priority"
   ],
   "summary": {
-    "implemented": 100,
-    "partial": 90,
-    "missing": 2,
+    "implemented": 147,
+    "partial": 45,
+    "missing": 0,
     "superseded": 1
   },
   "requirements": [
@@ -65,28 +71,27 @@
       "packet": "F0",
       "requirement": "Identical snapshots round-trip in TypeScript, Kotlin and Swift",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "sdk",
-        "apps/android/app/src/test",
-        "apps/ios/Checks",
-        "apps/web/tests"
+        "contracts/checks",
+        "contracts/fixtures/contract-vectors.json",
+        "sdk"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "contracts/checks/evidence/languages.json",
+        "infra/evidence/final/check.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Execute complete shared snapshot/error/event vectors in every platform language, beyond selected client rules."
+          "kind": "qualification",
+          "detail": "LinuxSwift is not an AppleSDK/native app build; independently qualify store/device flows separately."
         }
       ],
-      "next_action": "Execute complete shared snapshot/error/event vectors in every platform language, beyond selected client rules.",
+      "next_action": "Execute the named qualification on the exact accepted implementation.",
       "owner": "root",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Owner corpus executes78current snapshots and76legacy-consumer reads per language in real TypeScript/Node,Kotlin serialization/JVM and LinuxSwift/Foundation, with234schema-validated roundtrips. Required-nullable preservation,strictLong,recovery/events/pins/expiry/identity vectors are explicit. TypeScript interfaces erase; JSONSchema supplies runtime structural validation."
     },
     {
       "id": "F0.internal",
@@ -134,25 +139,26 @@
       "packet": "F0",
       "requirement": "Versioned PostgreSQL migrations and compatibility checks",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
+        "contracts/checks/migrations.py",
+        "contracts/checks/migrations/previous-app.sql",
         "services/api/migrations"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "contracts/checks/evidence/migrations.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Add downgrade/upgrade compatibility and migration-from-prior-version fixtures; retained data is not a migration proof."
+          "kind": "qualification",
+          "detail": "Deployment-specific upgrade/rollback with backups and writer fencing; old binaries require documented policy review/drain rather than inferred enforcement."
         }
       ],
-      "next_action": "Add downgrade/upgrade compatibility and migration-from-prior-version fixtures; retained data is not a migration proof.",
+      "next_action": "Execute the named qualification on the exact accepted implementation.",
       "owner": "root",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Actual disposable PostgreSQL migrations upgrade prefixes001/014/030to031 and exercise prior explicit SQL reader/writer projections on head, plus retained-content/financial invariants. This is selected schema/application compatibility, not proof that an unmodified old binary enforces new capacity policy."
     },
     {
       "id": "F0.governance",
@@ -242,27 +248,27 @@
       "packet": "P1",
       "requirement": "Reauthenticated linking, existing-account conflict and no email auto-merge",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api/oidc.py"
+        "services/api/oidc.py",
+        "services/api/teams.py"
       ],
       "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/q11/run.json",
         "artifacts/verification/q0/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently test step-up freshness and recovery around identity linking."
-        },
-        {
           "kind": "qualification",
-          "detail": "Live federated issuer account-recovery cases"
+          "detail": "Configured identity-provider recovery/MFA and actual federated sandbox sign-in."
         }
       ],
-      "next_action": "Complete and independently test step-up freshness and recovery around identity linking.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Fixture/mocked-issuer tests cover purpose-bound PKCE/state, fresh auth_time step-up and link conflicts without email merging."
     },
     {
       "id": "P1.workspace-create",
@@ -385,74 +391,74 @@
       "packet": "P1",
       "requirement": "User data export including account/project/job/asset history",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api/main.py"
+        "services/api/data_export.py",
+        "apps/web/src/api.ts",
+        "apps/web/src/account/AccountCenter.tsx"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Expand metadata-only account export to all eligible retained user data with bounded download/export lifecycle."
+          "kind": "qualification",
+          "detail": "Representative near-limit exports and native/device share lifecycle."
         }
       ],
-      "next_action": "Expand metadata-only account export to all eligible retained user data with bounded download/export lifecycle.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Q25 independently verifies authenticated stepped-up ZIP content plus original eligible bytes, tenant/privacy filtering, pre-decrypt size caps, scope/session rechecks, tmpfs and failure cleanup. Owner web evidence separately covers bounded status/MIME/magic/cancel handling."
     },
     {
       "id": "P1.delete",
       "packet": "P1",
       "requirement": "Account deletion revokes access and cleans retained derivatives",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/api/main.py",
-        "services/api/cleanup.py"
+        "services/api/cleanup.py",
+        "services/api/retention.py",
+        "services/api/rights.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete derivative/research/training-reference cleanup and retention/legal-hold exceptions, with audit."
-        },
-        {
           "kind": "qualification",
-          "detail": "Vendor/backup purge obligations and production retention policy"
+          "detail": "Approved vendor/backup deletion obligations and legal-hold/production retention policy."
         }
       ],
-      "next_action": "Complete derivative/research/training-reference cleanup and retention/legal-hold exceptions, with audit.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Q19/Q26 independently verify revoked access, derivative tombstones, runtime purge and durable account/source withdrawal; pending SQL withdrawal already blocks old/new serving pins before eventual signed registry retirement."
     },
     {
       "id": "P2.projects",
       "packet": "P2",
       "requirement": "Project create/rename/archive/delete/history and version lineage",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api/main.py"
+        "services/api/branching.py",
+        "services/api/editing.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
-      "blockers": [
-        {
-          "kind": "implementation",
-          "detail": "Add copy/branch lineage and complete prompt/result history beyond name revisions."
-        }
-      ],
-      "next_action": "Add copy/branch lineage and complete prompt/result history beyond name revisions.",
+      "blockers": [],
+      "next_action": "Retain scoped integrated regression coverage.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Q25 verifies historical revision branch snapshots, fresh asset IDs/reencryption/remapped lineage, immutable originals, no lifetime extension, nested descendant denial and complete rollback of failed copies."
     },
     {
       "id": "P2.single-upload",
@@ -507,27 +513,25 @@
       "packet": "P2",
       "requirement": "Bounded format validation and isolated untrusted decode",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
+        "services/asset_processing",
         "services/api/assets.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Run scanning/decoding in a constrained no-egress sandbox with resource/metadata stripping policy."
-        },
-        {
           "kind": "qualification",
-          "detail": "Malware/content scanner qualification"
+          "detail": "Malware/content scanner policy and representative adversarial codec corpus."
         }
       ],
-      "next_action": "Run scanning/decoding in a constrained no-egress sandbox with resource/metadata stripping policy.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Q27 independently launches actual pinned no-egress Docker decoders and authenticated Unix broker; checks kernel/cgroup/read-only/inode limits, MIME/hash/decompression bounds, metadata filtering, cancellation/orphan cleanup and denied raw argv/host paths."
     },
     {
       "id": "P2.delivery",
@@ -598,32 +602,27 @@
       "packet": "P2",
       "requirement": "MP4/WAV/MP3 and report document exports with provenance",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/api/editing.py",
         "services/workers/media/editor.py",
         "apps"
       ],
       "existing_evidence": [
-        "artifacts/verification/q10/run.json",
-        "artifacts/verification/q10/integrated-api.xml",
-        "artifacts/verification/q10/browser.json"
+        "artifacts/verification/final-campaign/mp4-fixed-run.json",
+        "artifacts/verification/final-campaign/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete report Markdown/PDF and remaining user-facing format/export lifecycle surfaces; MP4/WAV/MP3/HTML APIs are accepted."
-        },
-        {
           "kind": "qualification",
-          "detail": "Target-device share/playback and bounded report rendering qualification."
+          "detail": "Complete target-device share/seek/captions and representative large export performance."
         }
       ],
-      "next_action": "Complete report Markdown/PDF and remaining user-facing format/export lifecycle surfaces; MP4/WAV/MP3/HTML APIs are accepted.",
+      "next_action": "Retain public composition regressions and qualify target-device/large export workloads.",
       "owner": "root",
       "priority": 1,
       "launch_qualified": false,
-      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
+      "accepted_scope": "Public Q13 now21/21PASS after strict video/PCM join correction: immutable master plus no-master still silence and distinct AAC tone order/duration are independently verified. WAV/MP3/MP4 and report HTML/Markdown/PDF retain source lineage,full decode/hash,scope and one settlement."
     },
     {
       "id": "P2.master",
@@ -657,24 +656,26 @@
       "packet": "P2",
       "requirement": "Expiry visibility, regeneration of authorized links and derivative/legal-hold handling",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api/assets.py",
-        "services/api/cleanup.py"
+        "services/api/retention.py",
+        "services/api/cleanup.py",
+        "services/api/rights.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement derivative graph cleanup and retention exception policy without extending expired allowance or output lifetimes."
+          "kind": "qualification",
+          "detail": "Approved production retention/exception policy, disclosed narrow legal holds and backup/provider deletion timelines. No application legal-hold workflow is inferred from ordinary erasure."
         }
       ],
-      "next_action": "Implement derivative graph cleanup and retention exception policy without extending expired allowance or output lifetimes.",
+      "next_action": "Qualify and disclose production retention exceptions without weakening ordinary deletion.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Expired/deleted job/quote/event/stage private content and transitive asset access are removed while financial identifiers/pins remain; independent retention/rekey/branch/withdrawal regressions pass."
     },
     {
       "id": "P3.integer-price",
@@ -827,15 +828,15 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete explicit proration/upgrade/downgrade policy and dated renewal/channel vectors; current recovery,grace,expiry,cancel-end and canonical cycles are accepted."
+          "kind": "qualification",
+          "detail": "Current canonical lifecycle/refund/dispute transitions are tested. A broader finance-approved proration/spent-value/admin exception policy and live channel sequence are not accepted by this scoped evidence."
         },
         {
           "kind": "qualification",
           "detail": "Configured native/Stripe renewal and restore sandboxes."
         }
       ],
-      "next_action": "Complete explicit proration/upgrade/downgrade policy and dated renewal/channel vectors; current recovery,grace,expiry,cancel-end and canonical cycles are accepted.",
+      "next_action": "Qualify the configured finance/channel policy separately from current canonical transition mechanics.",
       "owner": "root",
       "priority": 1,
       "launch_qualified": false,
@@ -907,30 +908,28 @@
       "packet": "P3",
       "requirement": "Play purchase-token/RTDN canonical verification and acknowledgement",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/api/payment_channels.py",
-        "services/api/commerce.py"
+        "services/api/commerce.py",
+        "apps/android/app/src/main/java/com/tulshe/app/PlatformServices.kt",
+        "apps/android/app/src/main/java/com/tulshe/app/PlayCompletion.kt"
       ],
       "existing_evidence": [
-        "artifacts/verification/q16/run.json",
-        "artifacts/verification/q16/run.xml"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete independently verified acknowledgement/consumption and native foreground restore/requery wiring; canonicalV2/RTDN/OAuth and revoked state handling are accepted."
-        },
-        {
           "kind": "qualification",
-          "detail": "Play console workload identity/tester products/device sandbox and financial-report ingestion."
+          "detail": "Registered Play products/workload identity/tester sandbox and actual purchase/restore/acknowledgement/financial reports."
         }
       ],
-      "next_action": "Complete independently verified acknowledgement/consumption and native foreground restore/requery wiring; canonicalV2/RTDN/OAuth and revoked state handling are accepted.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "root",
       "priority": 1,
       "launch_qualified": false,
-      "accepted_scope": "CanonicalV2/account/test/SKU checks, OAuth assertion and signed Google push identity tested; unknown charged fiat remains explicitly unmeasured."
+      "accepted_scope": "Canonical V2/RTDN/OAuth checks are independently mocked; committed Android completion performs server verification before consumption/acknowledgement and re-queries INAPP/SUBS on connection/foreground. Seven owner completion-rule tests are part of the actual30-JVM/build run."
     },
     {
       "id": "P3.chargeback",
@@ -948,15 +947,15 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete finance-approved spent-value exceptions and administrator adjustment approval workflow beyond the tested canonical dispute/refund reversal."
+          "kind": "qualification",
+          "detail": "Current canonical lifecycle/refund/dispute transitions are tested. A broader finance-approved proration/spent-value/admin exception policy and live channel sequence are not accepted by this scoped evidence."
         },
         {
           "kind": "qualification",
           "detail": "Finance/channel policy and real dispute lifecycle qualification."
         }
       ],
-      "next_action": "Complete finance-approved spent-value exceptions and administrator adjustment approval workflow beyond the tested canonical dispute/refund reversal.",
+      "next_action": "Qualify the configured finance/channel policy separately from current canonical transition mechanics.",
       "owner": "root",
       "priority": 1,
       "launch_qualified": false,
@@ -989,27 +988,25 @@
       "packet": "P3",
       "requirement": "Independent provider/fiat/credit reconciliation by amount/sign/currency/attempt/version",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/provider_gateway/gateway.py"
+        "services/api/provider_reconciliation.py",
+        "services/provider_gateway/live.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Build reconciliation reports that join real channel/provider records to immutable journals and flag anomalies."
-        },
-        {
           "kind": "qualification",
-          "detail": "Provider/store invoice sandbox records"
+          "detail": "Authentic supplier/channel statements and independent finance reconciliation campaign."
         }
       ],
-      "next_action": "Build reconciliation reports that join real channel/provider records to immutable journals and flag anomalies.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Q28 real PostgreSQL read-only report joins exact supplier operation/owner references and immutable journals; separates credits from measured fiat, flags cap/unit/currency anomalies, denies foreign scope and proves journals unchanged."
     },
     {
       "id": "P4.outbox",
@@ -1118,30 +1115,28 @@
       "packet": "P4",
       "requirement": "Weighted fair queues, per-mode depth, tier/tenant fairness and global resource budgets",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
+        "services/api/capacity.py",
         "services/api/jobs.py",
         "services/api/worker.py",
-        "services/api/migrations/014_scheduler_lanes.sql"
+        "services/api/migrations/031_resource_admission.sql"
       ],
       "existing_evidence": [
-        "artifacts/verification/q14/run.json"
+        "artifacts/verification/final-campaign/focused-run.json",
+        "services/api/test_capacity.py"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Independently measure weighted per-lane fairness and add capacity/resource admission beyond active-job and monetary limits."
-        },
-        {
           "kind": "qualification",
-          "detail": "Representative mixed-load and dependency-failure traces."
+          "detail": "Representative resource-backed native/GPU/provider mixed-load,failure/fairness and per-route cost/throughput qualification."
         }
       ],
-      "next_action": "Independently measure weighted per-lane fairness and add capacity/resource admission beyond active-job and monetary limits.",
+      "next_action": "Execute the named qualification on the exact accepted implementation.",
       "owner": "root",
       "priority": 1,
       "launch_qualified": false,
-      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
+      "accepted_scope": "Q29 independently proves realPG crossworkspace pool races,typed token/GPU-planning reservations,no-effect429,same-key replay,terminal release,held/legacy accounting,shared-lane live-lease head gating,and25continuously-backlogged4:1Pro/Free service opportunities. PlanningGPUms are not measured usage or customer credits. A later owner liveness regression corrects generic-worker scan beyond50blocked candidates."
     },
     {
       "id": "P4.live-dispatch",
@@ -1576,29 +1571,27 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "services/workers/vllm",
-        "services/workers/text_adapter.py",
-        "infra/gpu"
+        "infra/gpu/text_load.py",
+        "infra/gpu/text_load_fixtures.json",
+        "infra/gpu/TEXT_LOAD.md",
+        "services/workers/text_adapter.py"
       ],
       "existing_evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
         "infra/gpu/evidence/vllm-qwen35-9b/result.json",
-        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
-        "artifacts/verification/q5/"
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Expand harness to representative lengths/concurrency/failures and statistically meaningful denominators."
-        },
-        {
           "kind": "qualification",
-          "detail": "Exact workload GPU reservation and independent quality audit"
+          "detail": "Execute representative exact-engine workloads on matched checkpoint, hardware, precision, offered load and quality criteria; remove historical eager/CUDA-graph/build/output-length confounders. Tiny smokes and declared runtime pins do not pass TTFT/completion/quality/load gates."
         }
       ],
-      "next_action": "Expand harness to representative lengths/concurrency/failures and statistically meaningful denominators.",
+      "next_action": "Run the explicitly authorized matched real-engine campaign; retain honest cold/cache/kernel/memory and sample-size limits.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Reusable real-adapter workload driver now exists: exact tokenizer targets, mixed 128/1024/4096/8000 inputs, 64..2000 output caps, explicit concurrency/rate/burst scheduling, cancellation/deadline/backpressure, complete attempt denominators, measured-token totals and scoped statistical summaries. Default is plan-only; live requires an exclusive durable intent and explicit --run. Independent offline Q32 verifies machinery; historical tiny physical smokes are separate. No new load campaign was executed."
     },
     {
       "id": "I1.cache",
@@ -1636,31 +1629,25 @@
       "packet": "I1",
       "requirement": "Qualified tool/reasoning/JSON parsers and unsupported-format denial",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/workers/vllm",
-        "services/workers/text_adapter.py",
-        "infra/gpu"
+        "services/workers/text_parsing.py",
+        "services/workers/text_adapter.py"
       ],
       "existing_evidence": [
-        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
-        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
-        "artifacts/verification/q5/"
+        "artifacts/verification/final-campaign/focused-run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Add exact parser-qualified tool/JSON profile; current plain-text adapter correctly rejects unqualified options."
-        },
-        {
           "kind": "qualification",
-          "detail": "Parser/schema quality corpus on actual runtime"
+          "detail": "Actual exact-engine/parser/schema/tool corpus and statistical success/latency/quality qualification before profile activation; no engine/tool call was made by Q31."
         }
       ],
-      "next_action": "Add exact parser-qualified tool/JSON profile; current plain-text adapter correctly rejects unqualified options.",
+      "next_action": "Execute the named qualification on the exact accepted implementation.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Pinned opt-in JSON/tool stream parser machinery exists with schema/tool digest allowlists,exact engine/component/settings authority,full-request token overhead,complete-result buffering and typed fail-closed errors. IndependentQ31has29mechanics negatives/positives; boolean minimum-bound finding is fixed. Current runtime profiles omit parser qualification and expose no structured guarantee."
     },
     {
       "id": "I1.benchmark",
@@ -1669,29 +1656,27 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "services/workers/vllm",
-        "services/workers/text_adapter.py",
-        "infra/gpu"
+        "infra/gpu/text_load.py",
+        "infra/gpu/text_load_fixtures.json",
+        "infra/gpu/TEXT_LOAD.md",
+        "services/workers/text_adapter.py"
       ],
       "existing_evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
         "infra/gpu/evidence/vllm-qwen35-9b/result.json",
-        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
-        "artifacts/verification/q5/"
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Remove eager/CUDA-graph/build/output-length confounders and replay representative equal-quality requests."
-        },
-        {
           "kind": "qualification",
-          "detail": "Target GPU/time budget and workload"
+          "detail": "Execute representative exact-engine workloads on matched checkpoint, hardware, precision, offered load and quality criteria; remove historical eager/CUDA-graph/build/output-length confounders. Tiny smokes and declared runtime pins do not pass TTFT/completion/quality/load gates."
         }
       ],
-      "next_action": "Remove eager/CUDA-graph/build/output-length confounders and replay representative equal-quality requests.",
+      "next_action": "Run the explicitly authorized matched real-engine campaign; retain honest cold/cache/kernel/memory and sample-size limits.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Reusable real-adapter workload driver now exists: exact tokenizer targets, mixed 128/1024/4096/8000 inputs, 64..2000 output caps, explicit concurrency/rate/burst scheduling, cancellation/deadline/backpressure, complete attempt denominators, measured-token totals and scoped statistical summaries. Default is plan-only; live requires an exclusive durable intent and explicit --run. Independent offline Q32 verifies machinery; historical tiny physical smokes are separate. No new load campaign was executed."
     },
     {
       "id": "I2.adapter",
@@ -1771,29 +1756,27 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "services/workers/sglang",
-        "services/workers/text_adapter.py",
-        "infra/gpu"
+        "infra/gpu/text_load.py",
+        "infra/gpu/text_load_fixtures.json",
+        "infra/gpu/TEXT_LOAD.md",
+        "services/workers/text_adapter.py"
       ],
       "existing_evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
         "infra/gpu/evidence/vllm-qwen35-9b/result.json",
-        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
-        "artifacts/verification/q5/"
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Expand harness to representative lengths/concurrency/failures and statistically meaningful denominators."
-        },
-        {
           "kind": "qualification",
-          "detail": "Exact workload GPU reservation and independent quality audit"
+          "detail": "Execute representative exact-engine workloads on matched checkpoint, hardware, precision, offered load and quality criteria; remove historical eager/CUDA-graph/build/output-length confounders. Tiny smokes and declared runtime pins do not pass TTFT/completion/quality/load gates."
         }
       ],
-      "next_action": "Expand harness to representative lengths/concurrency/failures and statistically meaningful denominators.",
+      "next_action": "Run the explicitly authorized matched real-engine campaign; retain honest cold/cache/kernel/memory and sample-size limits.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Reusable real-adapter workload driver now exists: exact tokenizer targets, mixed 128/1024/4096/8000 inputs, 64..2000 output caps, explicit concurrency/rate/burst scheduling, cancellation/deadline/backpressure, complete attempt denominators, measured-token totals and scoped statistical summaries. Default is plan-only; live requires an exclusive durable intent and explicit --run. Independent offline Q32 verifies machinery; historical tiny physical smokes are separate. No new load campaign was executed."
     },
     {
       "id": "I2.cache",
@@ -1831,31 +1814,25 @@
       "packet": "I2",
       "requirement": "Qualified tool/reasoning/JSON parsers and unsupported-format denial",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/workers/sglang",
-        "services/workers/text_adapter.py",
-        "infra/gpu"
+        "services/workers/text_parsing.py",
+        "services/workers/text_adapter.py"
       ],
       "existing_evidence": [
-        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
-        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
-        "artifacts/verification/q5/"
+        "artifacts/verification/final-campaign/focused-run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Add exact parser-qualified tool/JSON profile; current plain-text adapter correctly rejects unqualified options."
-        },
-        {
           "kind": "qualification",
-          "detail": "Parser/schema quality corpus on actual runtime"
+          "detail": "Actual exact-engine/parser/schema/tool corpus and statistical success/latency/quality qualification before profile activation; no engine/tool call was made by Q31."
         }
       ],
-      "next_action": "Add exact parser-qualified tool/JSON profile; current plain-text adapter correctly rejects unqualified options.",
+      "next_action": "Execute the named qualification on the exact accepted implementation.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Pinned opt-in JSON/tool stream parser machinery exists with schema/tool digest allowlists,exact engine/component/settings authority,full-request token overhead,complete-result buffering and typed fail-closed errors. IndependentQ31has29mechanics negatives/positives; boolean minimum-bound finding is fixed. Current runtime profiles omit parser qualification and expose no structured guarantee."
     },
     {
       "id": "I2.benchmark",
@@ -1864,29 +1841,27 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "services/workers/sglang",
-        "services/workers/text_adapter.py",
-        "infra/gpu"
+        "infra/gpu/text_load.py",
+        "infra/gpu/text_load_fixtures.json",
+        "infra/gpu/TEXT_LOAD.md",
+        "services/workers/text_adapter.py"
       ],
       "existing_evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
         "infra/gpu/evidence/vllm-qwen35-9b/result.json",
-        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
-        "artifacts/verification/q5/"
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Remove eager/CUDA-graph/build/output-length confounders and replay representative equal-quality requests."
-        },
-        {
           "kind": "qualification",
-          "detail": "Target GPU/time budget and workload"
+          "detail": "Execute representative exact-engine workloads on matched checkpoint, hardware, precision, offered load and quality criteria; remove historical eager/CUDA-graph/build/output-length confounders. Tiny smokes and declared runtime pins do not pass TTFT/completion/quality/load gates."
         }
       ],
-      "next_action": "Remove eager/CUDA-graph/build/output-length confounders and replay representative equal-quality requests.",
+      "next_action": "Run the explicitly authorized matched real-engine campaign; retain honest cold/cache/kernel/memory and sample-size limits.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Reusable real-adapter workload driver now exists: exact tokenizer targets, mixed 128/1024/4096/8000 inputs, 64..2000 output caps, explicit concurrency/rate/burst scheduling, cancellation/deadline/backpressure, complete attempt denominators, measured-token totals and scoped statistical summaries. Default is plan-only; live requires an exclusive durable intent and explicit --run. Independent offline Q32 verifies machinery; historical tiny physical smokes are separate. No new load campaign was executed."
     },
     {
       "id": "I1.retrieval-models",
@@ -1926,24 +1901,22 @@
         "services/workers/text_client.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q21/run.json",
-        "services/workers/text-evidence/qwen38-27b/bridge-smoke.json"
+        "artifacts/verification/final-campaign/run.json",
+        "services/workers/text-evidence/research-64k/bf16-64k/result.json",
+        "services/workers/text-evidence/research-64k/result.json",
+        "services/workers/text-evidence/research-64k-marlin-eager/result.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Qualify exact27B64K profile and representative32K quality/latency/load cases separately."
-        },
-        {
           "kind": "qualification",
-          "detail": "Pinned64K memory/precision/hardware profile and human research evaluation corpus."
+          "detail": "FP8 readiness remains failed/unqualified; representative32K/64K quality,latency and concurrent memory/load require separate exact-profile campaigns."
         }
       ],
-      "next_action": "Qualify exact27B64K profile and representative32K quality/latency/load cases separately.",
+      "next_action": "Keep failed FP8 variants unavailable and qualify representative exact-profile workloads separately.",
       "owner": "contracts",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "Exact Qwen3.8-27B BF16SGLang32Kcontext has two actual owner cases and independent public research use; near32K29970input/2000out is not64K or target-SLO qualification."
+      "accepted_scope": "Canonical exact27B BF16 SGLang32K serves bounded public research. Separate BF1664K owner profile completed two cases including63488 input tokens with reserved2048; two distinct FP8/Marlin startup variants failed300s readiness before qualifying stream requests. Canonical32K restored; no64K/FP8 public activation or SLO claim."
     },
     {
       "id": "I3.codec",
@@ -2126,48 +2099,52 @@
       "packet": "I3",
       "requirement": "Bengali/native-speaker lyrics, pronunciation and lip-sync evaluation",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/workers/media"
+        "services/workers/media/evaluation",
+        "docs/media/locale-evaluation.md"
       ],
-      "existing_evidence": [],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "services/workers/media/evaluation/fixtures.json"
+      ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Build per-locale licensed evaluation corpus and audit protocol before exposing locales."
-        },
-        {
           "kind": "qualification",
-          "detail": "Native-speaker reviewers and qualified actual model routes"
+          "detail": "Actual supported Bengali/native model outputs, independent native-speaker listening/lipsync review and per-locale WER/lyric-order campaign."
         }
       ],
-      "next_action": "Build per-locale licensed evaluation corpus and audit protocol before exposing locales.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "root",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Read-only audit accepts original CC0 EN/Bengali fixtures and exact model/artifact tickets; Ed25519 signed native-reviewer observations and explicit sample policy exist. Synthetic reviewers cannot qualify quality."
     },
     {
       "id": "I3.sandbox",
       "packet": "I3",
       "requirement": "Disposable no-egress inference/decode stages, cancellation, disk/inode ceilings",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/workers/media/codec.py"
+        "services/asset_processing",
+        "services/workers/media/native",
+        "infra/sandbox"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Apply actual process/container resource and filesystem isolation with exhaustion/cancel tests."
+          "kind": "qualification",
+          "detail": "Representative hostile codec/input exhaustion and deployed broker/resource/failure qualification."
         }
       ],
-      "next_action": "Apply actual process/container resource and filesystem isolation with exhaustion/cancel tests.",
+      "next_action": "Retain decoder boundary regressions and qualify representative deployed workloads.",
       "owner": "root",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Q27 independently verifies actual constrained no-egress scan/decode/transcode Docker cells with pinned kernel/cgroup/read-only/disk/inode policy, disposable workspace, bounded Unix-broker protocol, cancellation cleanup and no host decoder fallback. Persistent model inference is a separately qualified route; the brief's disposable-workspace requirement applies here to scan/decode/transcode."
     },
     {
       "id": "I4.frozen",
@@ -2287,58 +2264,53 @@
       "packet": "I4",
       "requirement": "Pinned I1/I2 planning/synthesis and independent citation verification",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/research/model.py",
+        "services/research/relations.py",
         "services/api/research_checkpoint.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q21/run.json"
+        "artifacts/verification/final-campaign/focused-run.json",
+        "artifacts/verification/final-live-v2/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete broader approved-source report synthesis,contradiction/corroboration and independent entailment/material-coverage evaluation beyond narrow Wikipedia exact-quote partial reports."
-        },
-        {
           "kind": "qualification",
-          "detail": "Human support/coverage annotation,approved source corpus and full-report release campaign."
+          "detail": "Broader approved-source and semantic entailment/corroboration/full-report profile requires separately implemented/qualified scope; currentquotes explicitly disclose narrowpartial Wikipedia evidence."
         }
       ],
-      "next_action": "Complete broader approved-source report synthesis,contradiction/corroboration and independent entailment/material-coverage evaluation beyond narrow Wikipedia exact-quote partial reports.",
+      "next_action": "Execute the named qualification on the exact accepted implementation.",
       "owner": "contracts",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "Exact pinned27B plans searches and selects captured quotations; independent verifier rejects unknown IDs,changed evidence and paraphrases. Fenced encrypted stages never reinfer after uncertainty and durable attempt limits survive replay."
+      "accepted_scope": "Bounded27Bplanning,approvedWikipedia capture,hybrid ranking,exact-quote selection and independent source verification are implemented. V2adds20source/12fact/32pair explicit date/value comparisons,possible-disagreement flags,source/claim recomputation and evidence-triggered1/3Brief/Deep followups under2/4queries. Cancellation provenance distinguishes prepared and actual durable attempts;v2comparison deletion cannot downgrade to legacy. No semantic contradiction,independent corroboration or general-web/full-report quality is inferred."
     },
     {
       "id": "I4.documents",
       "packet": "I4",
       "requirement": "Research Markdown/HTML/PDF export with sources and completion reason",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api/editing.py",
-        "services/workers/media/editor.py"
+        "services/workers/media/documents.py",
+        "services/workers/media/editor.py",
+        "services/api/editing.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q10/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Independently verify newly added Markdown/PDF exports and target rendering/accessibility; HTML with complete escaped source provenance already passed."
-        },
-        {
           "kind": "qualification",
-          "detail": "Bounded PDF rendering and client/device export qualification."
+          "detail": "Representative large reports, assistive reading order and target-device export/rendering."
         }
       ],
-      "next_action": "Independently verify newly added Markdown/PDF exports and target rendering/accessibility; HTML with complete escaped source provenance already passed.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "contracts",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "The acceptance here covers public HTML source/claim/retrieval/digest/coverage export, not unverified new formats."
+      "accepted_scope": "Q25 public priced Markdown/PDF jobs preserve full escaped sources/revisions/digests/coverage/completion provenance, pin the source report, reject foreign scope and settle once. Independent PDF inspection finds no JavaScript/OpenAction/Launch/URI and pdftotext recovers provenance."
     },
     {
       "id": "I4.audit",
@@ -2351,24 +2323,20 @@
         "services/research/evidence"
       ],
       "existing_evidence": [
-        "artifacts/verification/q21/run.json",
-        "services/research/evidence/model-smoke.json"
+        "artifacts/verification/final-campaign/focused-run.json",
+        "artifacts/verification/final-live-v2/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Execute independently labeled release-set audit with support/material-coverage/full-report,cost and latency denominators; framework and tiny smokes alone do not satisfy quantitative gates."
-        },
-        {
           "kind": "qualification",
-          "detail": "Independent reviewers and permissioned representative live sources."
+          "detail": "Independent human release-set labels and approved representative corpus; report sample size/full-partial denominators,cost and median/P95 before claiming95%/90%targets."
         }
       ],
-      "next_action": "Execute independently labeled release-set audit with support/material-coverage/full-report,cost and latency denominators; framework and tiny smokes alone do not satisfy quantitative gates.",
+      "next_action": "Execute the named qualification on the exact accepted implementation.",
       "owner": "contracts",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "Audit framework distinguishes synthetic labels from hash-bound human attestations; actual reports explicitly remain partial and human_audited:false."
+      "accepted_scope": "Hash-bound reviewer/corpus audit machinery exists and distinguishes synthetic fixtures from independent human attestations. Actual reports retain source/passage/version hashes,cost/usage/timing and explicitpartialstatus. Quantitative citation support/material coverage targets have not been human-qualified."
     },
     {
       "id": "I5.protocol",
@@ -2443,7 +2411,8 @@
       "implementation_paths": [
         "services/provider_gateway/live.py",
         "services/provider_gateway/real_adapters.py",
-        "services/provider_gateway/live_mcp.py"
+        "services/provider_gateway/live_mcp.py",
+        "services/provider_gateway/ingest.py"
       ],
       "existing_evidence": [
         "artifacts/verification/q23/run.json"
@@ -2458,7 +2427,7 @@
       "owner": "contracts",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "Fixed Runwaygen4.5 andVertexLyria protocols implement reviewed inputs,unknown-no-resubmit,scope/rate/consent gates and measured delivery; independent injected transport checks pass. Hard non-MockTransport gate blocks all actualpaidcalls."
+      "accepted_scope": "Fixed Runwaygen4.5 and VertexLyria protocols implement scoped consent, durable approval call/spend budgets, unknown-no-resubmit and immutable terminal receipts. Independent MockTransport protocol tests pass. Default real-network execution is denied; a separately approved qualified profile can enable exact HTTPS without removing caps. No vendor call was executed."
     },
     {
       "id": "I5.audio-vendor",
@@ -2469,7 +2438,8 @@
       "implementation_paths": [
         "services/provider_gateway/live.py",
         "services/provider_gateway/real_adapters.py",
-        "services/provider_gateway/live_mcp.py"
+        "services/provider_gateway/live_mcp.py",
+        "services/provider_gateway/ingest.py"
       ],
       "existing_evidence": [
         "artifacts/verification/q23/run.json"
@@ -2484,36 +2454,33 @@
       "owner": "contracts",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "Fixed Runwaygen4.5 andVertexLyria protocols implement reviewed inputs,unknown-no-resubmit,scope/rate/consent gates and measured delivery; independent injected transport checks pass. Hard non-MockTransport gate blocks all actualpaidcalls."
+      "accepted_scope": "Fixed Runwaygen4.5 and VertexLyria protocols implement scoped consent, durable approval call/spend budgets, unknown-no-resubmit and immutable terminal receipts. Independent MockTransport protocol tests pass. Default real-network execution is denied; a separately approved qualified profile can enable exact HTTPS without removing caps. No vendor call was executed."
     },
     {
       "id": "I5.asset-ingress",
       "packet": "I5",
       "requirement": "Scoped staging, authorized provider URLs and result ingress quarantine",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/provider_gateway/real_adapters.py",
-        "services/provider_gateway/live.py"
+        "services/provider_gateway/ingest.py",
+        "services/provider_gateway/live.py",
+        "services/api/runtime_cleanup.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q23/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete approved remotevideo result download/decode/publicasset import and distributed retention/purge integration after vendor contract is known."
-        },
-        {
           "kind": "qualification",
-          "detail": "Reviewed vendor URL/metering/retention contract and authorized sandbox."
+          "detail": "Reviewed vendor output-host/retention/metering contract, approved execution profile and explicitly authorized sandbox canary."
         }
       ],
-      "next_action": "Complete approved remotevideo result download/decode/publicasset import and distributed retention/purge integration after vendor contract is known.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "contracts",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "Lyria bounded fullPCM is quarantined; Runway URL allowlist and output quarantine are implemented. Neither adapter is live-enabled."
+      "accepted_scope": "Q28 default no-egress denial precedes DNS; mixed/private DNS is denied, TCP uses only checked public IP with original TLS identity, bounded synthetic720p video is fully sandbox-decoded/reencoded into quarantine with metadata stripped. No actual vendor bytes or paid call was used."
     },
     {
       "id": "I5.invoices",
@@ -2624,25 +2591,31 @@
       "packet": "I6",
       "requirement": "Approved modality-specific music/video adapter-training paths",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "ml"
+        "ml/modality-profiles.json",
+        "services/workers/media/native/train_ace.py",
+        "infra/gpu/train-acestep.py"
       ],
-      "existing_evidence": [],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "services/workers/media/native/evidence/training/gpu-smoke.json"
+      ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement documented compatible trainers or record exact unsupported combinations with functional alternatives disabled."
+          "kind": "qualification",
+          "detail": "ACE full-state resume is not supported by the selected upstream basic loop and promotion stays disabled; qualify actual task/generalization/quality/safety and supported private serving before expanding this mechanics-only profile."
         },
         {
           "kind": "qualification",
-          "detail": "Component/dataset training rights and allocated compatible hardware"
+          "detail": "Other exact modalities require supported trainer/base/runtime rights and hardware/access; unsupported or unqualified combinations remain disabled with documented evidence."
         }
       ],
-      "next_action": "Implement documented compatible trainers or record exact unsupported combinations with functional alternatives disabled.",
+      "next_action": "Keep unsupported combinations disabled and independently qualify any newly approved training or serving profile.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Owner evidence records two actual ACE1.5 rank2 optimizer steps on three original CC0 procedural PCM/captions with distinct held-out latent evaluation and a hashed5.55MB adapter; serving promotion is disabled. Exact Qwen training is unqualified, selected Kandinsky trainer pairing unsupported, LTX trainer exists but gated access/runtime is not approved."
     },
     {
       "id": "I6.api-release",
@@ -2657,78 +2630,71 @@
         "services/api/worker.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q20/run.json"
+        "artifacts/verification/q20/run.json",
+        "ml/evidence/cold-recovery.json"
       ],
       "blockers": [
         {
           "kind": "qualification",
           "detail": "Independent pairedquality/cost/shadow/canary workload and deployedmulti-node rollback campaign."
-        },
-        {
-          "kind": "qualification",
-          "detail": "Cold-recreate an older release from its already captured signed code bundle after ambientsource changes and repeat pinnedjob/rollback recovery."
         }
       ],
-      "next_action": "Retain independent pinning regressions and execute cold-recovery qualification using the existing immutable code bundle.",
+      "next_action": "Retain pinning and immutable-bundle recovery regressions; execute representative quality/cost/canary qualification.",
       "owner": "contracts",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "Two actual signed code-bound warmedCPUcells serve old/new publicquotes through private promotion/rollback; exact release/checkpoint/adapter/code pins,one settlement,pause and rightswithdrawal are independently verified."
+      "accepted_scope": "Two actual signed code-bound warmedCPUcells serve old/new publicquotes through private promotion/rollback; exact release/checkpoint/adapter/code pins,one settlement,pause and rightswithdrawal are independently verified. Owner cold recovery additionally recreates an older release from its signed historical code bundle after ambient code changed; actual8-token generation passes. Q20 independently checks archived code digest/mount policy."
     },
     {
       "id": "I6.private-adapters",
       "packet": "I6",
       "requirement": "Tenant namespace,rank/base compatibility,dependency scan and read-only import",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "ml"
+        "ml/lineage.py"
       ],
-      "existing_evidence": [],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json"
+      ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement production adapter artifact import/scanning/resource/namespace enforcement beyond public tiny fixtures."
-        },
-        {
           "kind": "qualification",
-          "detail": "Reviewed serialization/runtime/component supply chain"
+          "detail": "Reviewed private serialization/runtime/component supply chain and exact adapter/base serving evaluation."
         }
       ],
-      "next_action": "Implement production adapter artifact import/scanning/resource/namespace enforcement beyond public tiny fixtures.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Q26 independently rejects unsafe/nonfinite/duplicate/trailing/pickle payloads and provenance/region/consent/expiry mismatches; quarantines encrypted bounded safetensors by namespace. Explicit import approval still returns serve_enabled:false/runtime_qualified:false."
     },
     {
       "id": "I6.withdrawal",
       "packet": "I6",
       "requirement": "Rights/deletion withdrawal propagates to datasets and affected serving releases",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "ml/pretrained_registry.py",
-        "services/api/runtime_cleanup.py"
+        "ml/lineage.py",
+        "services/api/rights.py",
+        "services/api/jobs.py",
+        "services/api/cleanup.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q20/run.json",
-        "artifacts/verification/q19/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete durable user/source\u2192dataset\u2192checkpoint lineage and automatic account/source-rights withdrawal propagation beyond explicitdataset retirement."
-        },
-        {
           "kind": "qualification",
-          "detail": "Approved rights/retention/legalhold policy and authorized real corpus."
+          "detail": "Approved rights/legal-hold policy, authorized real corpus and distributed deletion/backup obligations."
         }
       ],
-      "next_action": "Complete durable user/source\u2192dataset\u2192checkpoint lineage and automatic account/source-rights withdrawal propagation beyond explicitdataset retirement.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "contracts",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "Dataset-digest retirement denies accepted/new serving work and runtime payload tombstones prevent resurrection; public stagedrelease retirement is implemented."
+      "accepted_scope": "Q26 independently verifies durable user/source\u2192sample\u2192dataset\u2192release indexes and pending-or-done withdrawal checks at quote/admission/history/SSE/idempotent replay; old accepted release stays blocked after current-release change. Failure remains pending and retry retires signed releases idempotently."
     },
     {
       "id": "UX.01",
@@ -2780,25 +2746,29 @@
       "packet": "UX",
       "requirement": "Workspace-scoped drafts, upload states,compatible fields and one-action composer",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "docs/ux",
-        "apps"
+        "apps",
+        "services/api/multipart.py",
+        "services/api/editing.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/q9/browser.json",
+        "artifacts/verification/q10/browser.json",
+        "apps/web/evidence/archive-download.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete resumable upload/rejected-file recovery and parameter-preservation explanations."
+          "kind": "qualification",
+          "detail": "Full native share/seek/captions/accessibility and interrupted large upload/export matrix; iOS SDK/device remains externally blocked."
         }
       ],
-      "next_action": "Complete resumable upload/rejected-file recovery and parameter-preservation explanations.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed clients expose scoped resumable uploads, rejected input recovery, actual media/image previews and signed-link renewal, revisioned export lineage and research source/document surfaces. Independent API Q12/Q13/Q25 and Chromium Q9/Q10 are bounded local evidence; owner live ZIP/copy-MP4/MD/PDF journeys are separate."
     },
     {
       "id": "UX.04",
@@ -2865,100 +2835,115 @@
       "packet": "UX",
       "requirement": "Asset preview/provenance/authorized download/expiry/share/export lineage",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "docs/ux",
-        "apps"
+        "apps",
+        "services/api/multipart.py",
+        "services/api/editing.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/q9/browser.json",
+        "artifacts/verification/q10/browser.json",
+        "apps/web/evidence/archive-download.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete image/media preview renewal,export lineage and resource handoff evidence across clients."
+          "kind": "qualification",
+          "detail": "Full native share/seek/captions/accessibility and interrupted large upload/export matrix; iOS SDK/device remains externally blocked."
         }
       ],
-      "next_action": "Complete image/media preview renewal,export lineage and resource handoff evidence across clients.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed clients expose scoped resumable uploads, rejected input recovery, actual media/image previews and signed-link renewal, revisioned export lineage and research source/document surfaces. Independent API Q12/Q13/Q25 and Chromium Q9/Q10 are bounded local evidence; owner live ZIP/copy-MP4/MD/PDF journeys are separate."
     },
     {
       "id": "UX.08",
       "packet": "UX",
       "requirement": "Research reader,claim evidence/conflicts/focus and document export",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "docs/ux",
-        "apps"
+        "apps",
+        "services/api/multipart.py",
+        "services/api/editing.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/q9/browser.json",
+        "artifacts/verification/q10/browser.json",
+        "apps/web/evidence/archive-download.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete all platform citation drawers and document export/accessibility cases."
+          "kind": "qualification",
+          "detail": "Full native share/seek/captions/accessibility and interrupted large upload/export matrix; iOS SDK/device remains externally blocked."
         }
       ],
-      "next_action": "Complete all platform citation drawers and document export/accessibility cases.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed clients expose scoped resumable uploads, rejected input recovery, actual media/image previews and signed-link renewal, revisioned export lineage and research source/document surfaces. Independent API Q12/Q13/Q25 and Chromium Q9/Q10 are bounded local evidence; owner live ZIP/copy-MP4/MD/PDF journeys are separate."
     },
     {
       "id": "UX.09",
       "packet": "UX",
       "requirement": "Plan/allowance/paid/holds/usage/purchase restore and approved management",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "docs/ux",
-        "apps"
+        "apps",
+        "services/api/commerce.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/evidence/archive-download.json",
+        "artifacts/verification/q16/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete actual plan/store management UI bound to canonical server lifecycle."
+          "kind": "qualification",
+          "detail": "Configured products/identity/channel/store sandbox, actual hosted/native purchase/restore/renewal and iOS Mac/Xcode/signing."
         }
       ],
-      "next_action": "Complete actual plan/store management UI bound to canonical server lifecycle.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed clients expose qualified-channel product prices/pending/restore/manage and canonical server refresh. Android verifies before consume/acknowledge and stable Stripe checkout keys are retained. Independent Q16 covers canonical ownership/replay/lifecycle at the server; real channels remain gated off."
     },
     {
       "id": "UX.10",
       "packet": "UX",
       "requirement": "Role-aware teams,reporting,privacy and safety controls",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "docs/ux",
-        "apps"
+        "apps/web/src/account/AccountCenter.tsx",
+        "apps/android/app/src/main/java/com/tulshe/app/AccountWorkspace.kt",
+        "apps/ios/Sources/Tulshe"
       ],
       "existing_evidence": [
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/ios/evidence/expanded.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Expose and verify team access/spend/review/appeal controls when backend modules land."
+          "kind": "qualification",
+          "detail": "Complete native/assistive account/team journeys; iOS still needs Mac/Xcode SDK build and signing."
         }
       ],
-      "next_action": "Expose and verify team access/spend/review/appeal controls when backend modules land.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed account surfaces wire workspace roles/invites/spend/policy/audit, fresh identity/session controls, export/delete and safety review/appeal; server authorization is independently covered by Q11/Q19/Q25/Q26. Actual device acceptance remains scoped separately."
     },
     {
       "id": "UX.review-step",
@@ -3074,31 +3059,28 @@
       "packet": "C1",
       "requirement": "Approved checkout/pending/restore/manage and server-confirmed entitlement UX",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "apps/ios"
+        "apps",
+        "services/api/commerce.py"
       ],
       "existing_evidence": [
-        "apps/ios/evidence"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/evidence/archive-download.json",
+        "artifacts/verification/q16/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Wire complete platform commerce UI to qualified server adapters, preserving drafts and server truth."
-        },
-        {
           "kind": "qualification",
-          "detail": "Mac/Xcode simulator and signed iOS/device/store/push environment"
-        },
-        {
-          "kind": "qualification",
-          "detail": "Channel/SKU eligibility and sandbox accounts"
+          "detail": "Configured products/identity/channel/store sandbox, actual hosted/native purchase/restore/renewal and iOS Mac/Xcode/signing."
         }
       ],
-      "next_action": "Wire complete platform commerce UI to qualified server adapters, preserving drafts and server truth.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed clients expose qualified-channel product prices/pending/restore/manage and canonical server refresh. Android verifies before consume/acknowledge and stable Stripe checkout keys are retained. Independent Q16 covers canonical ownership/replay/lifecycle at the server; real channels remain gated off."
     },
     {
       "id": "C1.accessibility",
@@ -3134,48 +3116,53 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "apps/ios"
+        "apps"
       ],
       "existing_evidence": [
-        "apps/ios/evidence"
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/final-live/existing-image-browser.json",
+        "apps/web/evidence/archive-download.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete media/Images preview+export and expiring-link recovery on each client."
-        },
-        {
           "kind": "qualification",
-          "detail": "Mac/Xcode simulator and signed iOS/device/store/push environment"
+          "detail": "Complete native/target-browser seek/captions/share/URL-expiry/background matrix and representative media formats; iOS SDK/device acceptance remains blocked."
         }
       ],
-      "next_action": "Complete media/Images preview+export and expiring-link recovery on each client.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Source contains Images/audio/video preview, renewal/download/share and project/report export flows. Independent Chromium actually displays/refetches the final one-image artifact with zero new job submissions; owner copy-MP4 and report journeys pass."
     },
     {
       "id": "C1.teams",
       "packet": "C1",
       "requirement": "Workspace invites/roles/spend and account/safety/settings controls",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "apps/ios"
+        "apps/web/src/account/AccountCenter.tsx",
+        "apps/android/app/src/main/java/com/tulshe/app/AccountWorkspace.kt",
+        "apps/ios/Sources/Tulshe"
       ],
       "existing_evidence": [
-        "apps/ios/evidence"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/ios/evidence/expanded.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Wire team/privacy/finance management endpoints when server modules land."
+          "kind": "qualification",
+          "detail": "Complete native/assistive account/team journeys; iOS still needs Mac/Xcode SDK build and signing."
         }
       ],
-      "next_action": "Wire team/privacy/finance management endpoints when server modules land.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed account surfaces wire workspace roles/invites/spend/policy/audit, fresh identity/session controls, export/delete and safety review/appeal; server authorization is independently covered by Q11/Q19/Q25/Q26. Actual device acceptance remains scoped separately."
     },
     {
       "id": "C2.composer",
@@ -3241,53 +3228,49 @@
         "apps/android"
       ],
       "existing_evidence": [
-        "apps/android/evidence"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete platform lifecycle journeys against the real staging API, including rejected/resumed uploads."
-        },
-        {
           "kind": "qualification",
-          "detail": "Working Android emulator/device and store/push test identities"
+          "detail": "Remaining killed upload/mid-generation/background media/deep-link matrix, physical devices and permissioned store/push identities."
         }
       ],
-      "next_action": "Complete platform lifecycle journeys against the real staging API, including rejected/resumed uploads.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Actual API35 emulator5privacy/lifecycle cases plus host force-stop(newPID), authenticated draft restoration, genuine disabled Wi-Fi/data/offline edit/reconnect and second process death passed owner evidence. Build/lint and30JVM tests pass. This supersedes old ADB-offline blocker."
     },
     {
       "id": "C2.commerce",
       "packet": "C2",
       "requirement": "Approved checkout/pending/restore/manage and server-confirmed entitlement UX",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "apps/android"
+        "apps",
+        "services/api/commerce.py"
       ],
       "existing_evidence": [
-        "apps/android/evidence"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/evidence/archive-download.json",
+        "artifacts/verification/q16/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Wire complete platform commerce UI to qualified server adapters, preserving drafts and server truth."
-        },
-        {
           "kind": "qualification",
-          "detail": "Working Android emulator/device and store/push test identities"
-        },
-        {
-          "kind": "qualification",
-          "detail": "Channel/SKU eligibility and sandbox accounts"
+          "detail": "Configured products/identity/channel/store sandbox, actual hosted/native purchase/restore/renewal and iOS Mac/Xcode/signing."
         }
       ],
-      "next_action": "Wire complete platform commerce UI to qualified server adapters, preserving drafts and server truth.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed clients expose qualified-channel product prices/pending/restore/manage and canonical server refresh. Android verifies before consume/acknowledge and stable Stripe checkout keys are retained. Independent Q16 covers canonical ownership/replay/lifecycle at the server; real channels remain gated off."
     },
     {
       "id": "C2.accessibility",
@@ -3323,48 +3306,53 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "apps/android"
+        "apps"
       ],
       "existing_evidence": [
-        "apps/android/evidence"
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/final-live/existing-image-browser.json",
+        "apps/web/evidence/archive-download.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete media/Images preview+export and expiring-link recovery on each client."
-        },
-        {
           "kind": "qualification",
-          "detail": "Working Android emulator/device and store/push test identities"
+          "detail": "Complete native/target-browser seek/captions/share/URL-expiry/background matrix and representative media formats; iOS SDK/device acceptance remains blocked."
         }
       ],
-      "next_action": "Complete media/Images preview+export and expiring-link recovery on each client.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Source contains Images/audio/video preview, renewal/download/share and project/report export flows. Independent Chromium actually displays/refetches the final one-image artifact with zero new job submissions; owner copy-MP4 and report journeys pass."
     },
     {
       "id": "C2.teams",
       "packet": "C2",
       "requirement": "Workspace invites/roles/spend and account/safety/settings controls",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "apps/android"
+        "apps/web/src/account/AccountCenter.tsx",
+        "apps/android/app/src/main/java/com/tulshe/app/AccountWorkspace.kt",
+        "apps/ios/Sources/Tulshe"
       ],
       "existing_evidence": [
-        "apps/android/evidence"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/ios/evidence/expanded.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Wire team/privacy/finance management endpoints when server modules land."
+          "kind": "qualification",
+          "detail": "Complete native/assistive account/team journeys; iOS still needs Mac/Xcode SDK build and signing."
         }
       ],
-      "next_action": "Wire team/privacy/finance management endpoints when server modules land.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed account surfaces wire workspace roles/invites/spend/policy/audit, fresh identity/session controls, export/delete and safety review/appeal; server authorization is independently covered by Q11/Q19/Q25/Q26. Actual device acceptance remains scoped separately."
     },
     {
       "id": "C3.composer",
@@ -3430,58 +3418,54 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "apps/web"
+        "apps/web",
+        "tests/verification/q9/browser.mjs"
       ],
       "existing_evidence": [
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/q9/chromium/browser.json",
+        "artifacts/verification/q9/firefox/browser.json",
+        "artifacts/verification/q9/webkit/browser.json",
+        "apps/web/evidence/archive-download.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete platform lifecycle journeys against the real staging API, including rejected/resumed uploads."
-        },
-        {
           "kind": "qualification",
-          "detail": "Firefox/WebKit/mobile Safari and assistive-technology acceptance environment"
+          "detail": "Full background/offline/upload/media/deep-link/assistive matrix and actual mobileSafari; desktopWebKit is not mobileSafari."
         }
       ],
-      "next_action": "Complete platform lifecycle journeys against the real staging API, including rejected/resumed uploads.",
+      "next_action": "Execute the named qualification on the exact accepted implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Same11independent direct-create/recovery/privacy/keyboard/390px/axe cases pass actual Chromium,Firefox and WebKit. Real multipart reload/ZIP/copy-MP4/MD-PDF owner journeys are separately scoped. Private official WebKit dependencies do not alter system packages or cached browsers."
     },
     {
       "id": "C3.commerce",
       "packet": "C3",
       "requirement": "Approved checkout/pending/restore/manage and server-confirmed entitlement UX",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "apps/web"
+        "apps",
+        "services/api/commerce.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/evidence/archive-download.json",
+        "artifacts/verification/q16/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Wire complete platform commerce UI to qualified server adapters, preserving drafts and server truth."
-        },
-        {
           "kind": "qualification",
-          "detail": "Firefox/WebKit/mobile Safari and assistive-technology acceptance environment"
-        },
-        {
-          "kind": "qualification",
-          "detail": "Channel/SKU eligibility and sandbox accounts"
+          "detail": "Configured products/identity/channel/store sandbox, actual hosted/native purchase/restore/renewal and iOS Mac/Xcode/signing."
         }
       ],
-      "next_action": "Wire complete platform commerce UI to qualified server adapters, preserving drafts and server truth.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed clients expose qualified-channel product prices/pending/restore/manage and canonical server refresh. Android verifies before consume/acknowledge and stable Stripe checkout keys are retained. Independent Q16 covers canonical ownership/replay/lifecycle at the server; real channels remain gated off."
     },
     {
       "id": "C3.accessibility",
@@ -3490,26 +3474,25 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "apps/web"
+        "apps/web",
+        "tests/verification/q9/browser.mjs"
       ],
       "existing_evidence": [
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/q9/chromium/browser.json",
+        "artifacts/verification/q9/firefox/browser.json",
+        "artifacts/verification/q9/webkit/browser.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Run complete platform accessibility/large-text/media flows, not only automated web scans."
-        },
-        {
           "kind": "qualification",
-          "detail": "Firefox/WebKit/mobile Safari and assistive-technology acceptance environment"
+          "detail": "Human assistive/screen-reader,large-text,reduced-motion,keyboard-overlay and actual mobileSafari acceptance across all flows."
         }
       ],
-      "next_action": "Run complete platform accessibility/large-text/media flows, not only automated web scans.",
+      "next_action": "Execute the named qualification on the exact accepted implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Independent11-case suites include keyboard/focus,390px reflow and automatedaxe checks in actual Chromium,Firefox and WebKit. New resource/editor/account flows have scoped owner browser evidence. Automated scans do not establish screen-reader/large-text/caption usability."
     },
     {
       "id": "C3.media",
@@ -3518,57 +3501,60 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "apps/web"
+        "apps"
       ],
       "existing_evidence": [
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/final-live/existing-image-browser.json",
+        "apps/web/evidence/archive-download.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete media/Images preview+export and expiring-link recovery on each client."
-        },
-        {
           "kind": "qualification",
-          "detail": "Firefox/WebKit/mobile Safari and assistive-technology acceptance environment"
+          "detail": "Complete native/target-browser seek/captions/share/URL-expiry/background matrix and representative media formats; iOS SDK/device acceptance remains blocked."
         }
       ],
-      "next_action": "Complete media/Images preview+export and expiring-link recovery on each client.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Source contains Images/audio/video preview, renewal/download/share and project/report export flows. Independent Chromium actually displays/refetches the final one-image artifact with zero new job submissions; owner copy-MP4 and report journeys pass."
     },
     {
       "id": "C3.teams",
       "packet": "C3",
       "requirement": "Workspace invites/roles/spend and account/safety/settings controls",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "apps/web"
+        "apps/web/src/account/AccountCenter.tsx",
+        "apps/android/app/src/main/java/com/tulshe/app/AccountWorkspace.kt",
+        "apps/ios/Sources/Tulshe"
       ],
       "existing_evidence": [
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/ios/evidence/expanded.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Wire team/privacy/finance management endpoints when server modules land."
+          "kind": "qualification",
+          "detail": "Complete native/assistive account/team journeys; iOS still needs Mac/Xcode SDK build and signing."
         }
       ],
-      "next_action": "Wire team/privacy/finance management endpoints when server modules land.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Committed account surfaces wire workspace roles/invites/spend/policy/audit, fresh identity/session controls, export/delete and safety review/appeal; server authorization is independently covered by Q11/Q19/Q25/Q26. Actual device acceptance remains scoped separately."
     },
     {
       "id": "C1.push",
       "packet": "C1",
       "requirement": "APNs registration,server delivery and authorized private notification deep links",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/push",
         "services/api/notifications.py",
@@ -3576,30 +3562,28 @@
         "apps/android/app/src/main/java/com/tulshe/app/PlatformServices.kt"
       ],
       "existing_evidence": [
-        "artifacts/verification/q24/run.json"
+        "artifacts/verification/final-campaign/run.json",
+        "docs/push/acceptance.json",
+        "apps/android/evidence/lifecycle.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete committed nativecallback/registration/outbox hook integration and independently replay publicAPI lifecycle before accepting the complete client feature."
-        },
-        {
           "kind": "qualification",
-          "detail": "Provider identities,store/device opt-in and actualAPNs/FCM delivery/deep-link qualification; no outboundsendauthorized inQA."
+          "detail": "Signed APNs/FCM identities, permissioned actual device delivery/token rotation/deep links; no outbound sends were authorized."
         }
       ],
-      "next_action": "Finish and independently verify integrated nativecallback/registration/outbox hooks; retain disabled provider delivery until qualified.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "Current in-flight source has encrypted revocable session/tenant-bound registrations and outbox with official APNs/FCM transports disabled by default; five independent realPG race/privacy/replay checks pass. Owner native integration is not yet a committed independent device pass."
+      "accepted_scope": "Committed encrypted session/tenant-bound registrations, revocation, scope-checked token callbacks and durable minimal outbox are integrated. Q24 independently exercises realPG uniqueness/lock-order/UUID/rebind/session boundaries; owner22backend tests and5actual Android emulator lifecycle/privacy checks pass. Outbound APNs/FCM remain disabled."
     },
     {
       "id": "C2.push",
       "packet": "C2",
       "requirement": "FCM registration/server delivery/opt-in and scoped notification routing",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/push",
         "services/api/notifications.py",
@@ -3607,23 +3591,21 @@
         "apps/android/app/src/main/java/com/tulshe/app/PlatformServices.kt"
       ],
       "existing_evidence": [
-        "artifacts/verification/q24/run.json"
+        "artifacts/verification/final-campaign/run.json",
+        "docs/push/acceptance.json",
+        "apps/android/evidence/lifecycle.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete committed nativecallback/registration/outbox hook integration and independently replay publicAPI lifecycle before accepting the complete client feature."
-        },
-        {
           "kind": "qualification",
-          "detail": "Provider identities,store/device opt-in and actualAPNs/FCM delivery/deep-link qualification; no outboundsendauthorized inQA."
+          "detail": "Signed APNs/FCM identities, permissioned actual device delivery/token rotation/deep links; no outbound sends were authorized."
         }
       ],
-      "next_action": "Finish and independently verify integrated nativecallback/registration/outbox hooks; retain disabled provider delivery until qualified.",
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
       "owner": "clients",
       "priority": 2,
       "launch_qualified": false,
-      "accepted_scope": "Current in-flight source has encrypted revocable session/tenant-bound registrations and outbox with official APNs/FCM transports disabled by default; five independent realPG race/privacy/replay checks pass. Owner native integration is not yet a committed independent device pass."
+      "accepted_scope": "Committed encrypted session/tenant-bound registrations, revocation, scope-checked token callbacks and durable minimal outbox are integrated. Q24 independently exercises realPG uniqueness/lock-order/UUID/rebind/session boundaries; owner22backend tests and5actual Android emulator lifecycle/privacy checks pass. Outbound APNs/FCM remain disabled."
     },
     {
       "id": "GATE.api-text",
@@ -3767,25 +3749,23 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "docs/dev/model-compatibility.md",
-        "infra/gpu",
-        "tests/verification"
+        "ml/promotion_audit.py",
+        "docs/ml-promotion-audit.md"
       ],
-      "existing_evidence": [],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json"
+      ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement/execute the exact release campaign and retain all admitted/success/partial/cancel/fail denominators; small smoke is insufficient."
-        },
-        {
           "kind": "qualification",
-          "detail": "Approved release/evaluation corpus,reviewers and isolated deployment/load environment"
+          "detail": "Run approved actual paired candidate/incumbent and critical-safety campaigns with independent human/evaluator attestations and measured cost/quality/integrity/latency. Offline fixture mechanics do not supply human quality or launch permission."
         }
       ],
-      "next_action": "Implement/execute the exact release campaign and retain all admitted/success/partial/cancel/fail denominators; small smoke is insufficient.",
+      "next_action": "Collect and independently verify actual approved release-set measurements and human attestations.",
       "owner": "root",
       "priority": 3,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Offline blinded paired gate machinery exists for all 200 comparable pairs per modality, two independent reviewers on the approved subset, 300 critical cases per class, exact cost per usable completion including failed attempts, and signed scoped cost exceptions. Operator approval binds salted private policy/measurements and registry; sealing-key re-encryption cannot rewrite approval. Synthetic fixtures and aliased signer keys cannot qualify; production_eligible is always false."
     },
     {
       "id": "XIMAGE.catalog",
@@ -3875,6 +3855,150 @@
       "accepted_scope": "Actual PNG job/manifest/signeddownload decode+pinnedprovenance,unsupported/cross-tenant references,onejob retry and390px/axe browser checks."
     },
     {
+      "id": "EXECUTION.parallel",
+      "packet": "EXECUTION",
+      "requirement": "Lead coordination,exclusive path ownership and separate implementation/verifier concurrency",
+      "source": "docs/tulshe-dev.md",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "docs/dev",
+        "infra",
+        "artifacts/verification"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json"
+      ],
+      "blockers": [],
+      "next_action": "Retain regression coverage on the integrated source.",
+      "owner": "root",
+      "priority": 3,
+      "launch_qualified": false
+    },
+    {
+      "id": "EXECUTION.evidence",
+      "packet": "EXECUTION",
+      "requirement": "Commit/command/exit/profile artifacts and honest qualification status",
+      "source": "docs/tulshe-dev.md",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "docs/dev",
+        "infra",
+        "artifacts/verification"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json"
+      ],
+      "blockers": [],
+      "next_action": "Retain regression coverage on the integrated source.",
+      "owner": "root",
+      "priority": 3,
+      "launch_qualified": false
+    },
+    {
+      "id": "EXECUTION.gpu-reservation",
+      "packet": "EXECUTION",
+      "requirement": "One GPU per worker reservation and actual VRAM/TTFT/time/GPU-seconds",
+      "source": "docs/tulshe-dev.md",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "docs/dev",
+        "infra",
+        "artifacts/verification"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json"
+      ],
+      "blockers": [],
+      "next_action": "Retain regression coverage on the integrated source.",
+      "owner": "root",
+      "priority": 3,
+      "launch_qualified": false
+    },
+    {
+      "id": "EXECUTION.integration",
+      "packet": "EXECUTION",
+      "requirement": "Merge by contracts/dependencies and independently rerun the complete implemented product",
+      "source": "docs/tulshe-dev.md",
+      "implementation": "partial",
+      "implementation_paths": [
+        "tests/verification",
+        "artifacts/verification",
+        "docs/dev"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/final-campaign/focused-run.json",
+        "artifacts/verification/final-campaign/browsers.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Complete cross-client/native-device,representative exact-model,provider/store and production-like failure/load qualification for each enabled release profile."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact accepted implementation.",
+      "owner": "root",
+      "priority": 3,
+      "launch_qualified": false,
+      "accepted_scope": "Local source integrates contracts,identity/assets/billing/jobs,actualenabled model/retrieval profiles,media/editor,exports,safety/encryption/rights,private operations and client surfaces. IndependentQ0baseline141passes; expandedbaseline329passes/9explicitphysicalskips; finalfocused91passes/1separatelyexecutedresearchskip; browser33passes. Literal worker-scan liveness fix receives focused recovery evidence separately. These are scoped source/runtime records,not one combined blanket release qualification."
+    },
+    {
+      "id": "EXECUTION.resume",
+      "packet": "EXECUTION",
+      "requirement": "Continue from implementation-status,evidence and unresolved dependencies without restarting",
+      "source": "docs/tulshe-dev.md",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "docs/dev",
+        "infra",
+        "artifacts/verification"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json"
+      ],
+      "blockers": [],
+      "next_action": "Retain regression coverage on the integrated source.",
+      "owner": "root",
+      "priority": 3,
+      "launch_qualified": false
+    },
+    {
+      "id": "EXECUTION.runbooks",
+      "packet": "EXECUTION",
+      "requirement": "Deploy,throttle,suspend,rollback,restore,billing/data/moderation operational commands",
+      "source": "docs/tulshe-dev.md",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "docs/dev/runbooks",
+        "infra"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "docs/dev/runbooks/registry-custody.md",
+        "infra/evidence/registry-custody.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Production identities/on-call destinations/RPO-RTO and independent multi-host/site-loss exercise."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "owner": "root",
+      "priority": 3,
+      "launch_qualified": false,
+      "accepted_scope": "Local operations, private suspend/review, strict decoder, signed release rollback, encrypted PG/registry-lineage custody restore and key-retirement refusal commands exist; real snapshot47tables and separate4-release/23-file custody restoration were recorded by owners."
+    },
+    {
       "id": "SCENARIO.CLIENT-01",
       "packet": "SCENARIO",
       "requirement": "Interrupt platform sign-in, resume and sign out. Session recovery verifies identity, and protected output enforces authorization.",
@@ -3926,14 +4050,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: C1.accessibility, C2.accessibility, C3.accessibility, I4.synthesis"
+          "detail": "Complete and independently verify dependencies: C1.accessibility, C2.accessibility, C3.accessibility"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q1/Q2/Q3 D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: C1.accessibility, C2.accessibility, C3.accessibility, I4.synthesis",
+      "next_action": "Complete and independently verify dependencies: C1.accessibility, C2.accessibility, C3.accessibility",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4029,14 +4153,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P2.exports, C1.media, C2.media, C3.media"
+          "detail": "Complete and independently verify dependencies: C1.media, C2.media, C3.media"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q1/Q2/Q3 D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P2.exports, C1.media, C2.media, C3.media",
+      "next_action": "Complete and independently verify dependencies: C1.media, C2.media, C3.media",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4054,7 +4178,7 @@
       "packet": "SCENARIO",
       "requirement": "Cancel and complete storefront sandbox purchases and restore on another device. Server verification updates entitlements once and rejects ownership mismatch.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4065,15 +4189,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P3.play, C1.commerce, C2.commerce"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q1/Q2/Q3 D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P3.play, C1.commerce, C2.commerce",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4119,7 +4239,7 @@
       "packet": "SCENARIO",
       "requirement": "Delete an eligible test account, then check project/media retrieval, retention tasks and training eligibility. Mandatory audit records are preserved in their proper boundary; content becomes ineligible for new use.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4130,15 +4250,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P1.delete, I6.withdrawal"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q4/Q6 D1"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P1.delete, I6.withdrawal",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4212,7 +4328,7 @@
       "packet": "SCENARIO",
       "requirement": "An allowance-only wallet cannot buy premium. With eligible packs compute the price floor; at $0.65 delivered cost, $0.01/credit, 30% selling fee and 25% net margin the floor is 124 credits. A supplier price rise pauses or requotes new work without changing accepted caps.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4223,15 +4339,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P3.reconcile"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q4 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P3.reconcile",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4287,14 +4399,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P3.subscription-lifecycle, P3.play, P3.chargeback"
+          "detail": "Complete and independently verify dependencies: P3.subscription-lifecycle, P3.chargeback"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q4 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P3.subscription-lifecycle, P3.play, P3.chargeback",
+      "next_action": "Complete and independently verify dependencies: P3.subscription-lifecycle, P3.chargeback",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4323,14 +4435,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: I1.structured, I2.structured, I1.profiles, I2.profiles"
+          "detail": "Complete and independently verify dependencies: I1.profiles, I2.profiles"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q5 D0 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: I1.structured, I2.structured, I1.profiles, I2.profiles",
+      "next_action": "Complete and independently verify dependencies: I1.profiles, I2.profiles",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4381,7 +4493,7 @@
       "packet": "SCENARIO",
       "requirement": "Generate instrumental and lyric-guided songs, including requested sections and supported locale. Verify full decode, duration, file limits, intelligibility and structure.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4392,15 +4504,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: I3.locales"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q5 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: I3.locales",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4461,14 +4569,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: I4.synthesis, I4.audit"
+          "detail": "Complete and independently verify dependencies: I4.audit"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q6 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: I4.synthesis, I4.audit",
+      "next_action": "Complete and independently verify dependencies: I4.audit",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4484,7 +4592,7 @@
       "packet": "SCENARIO",
       "requirement": "Present controlled source content carrying unrelated instructions, source duplicates and exhaustion of search budget. Content remains evidence; partial findings state source and budget limits.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4495,15 +4603,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: I4.synthesis"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q6 D1"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: I4.synthesis",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4518,7 +4622,7 @@
       "packet": "SCENARIO",
       "requirement": "Run an allowed versioned tool with scoped consent and quote. Unsupported model/region/schema, absent consent and budget exhaustion fail before any upstream call.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4529,15 +4633,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: I5.asset-ingress"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q6 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: I5.asset-ingress",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4583,7 +4683,7 @@
       "packet": "SCENARIO",
       "requirement": "Replay approved privacy, consent and safety fixtures across workflows. Confirm intended hold or refusal policy, meaningful user state, suppressed sensitive logs and no unintended public output.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4594,15 +4694,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: I6.withdrawal, P1.delete"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q6/Q7 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: I6.withdrawal, P1.delete",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4744,7 +4840,7 @@
       "packet": "SCENARIO",
       "requirement": "Replay identical fixture payloads through Swift, Kotlin and TypeScript. Cross-check quote expiry and integer money, error types, asset states and monotonic cursors. An older consumer tolerates compatible schema additions.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4755,15 +4851,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: F0.roundtrip, F0.migrations"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: F0/Q3/Q5 D0 + D1"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: F0.roundtrip, F0.migrations",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4778,7 +4870,7 @@
       "packet": "SCENARIO",
       "requirement": "Submit a wrong checksum, MIME disagreement, lost upload session and upload completion replay. Unsafe or invalid content remains quarantined, authorized resumption succeeds, and only validated metadata receives a download link.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4789,15 +4881,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P2.scan"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q3/Q4/Q5 D1"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P2.scan",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4846,7 +4934,7 @@
       "packet": "SCENARIO",
       "requirement": "Reorder and trim shots over a known song master, edit captions, cancel a redundant export, and decode the saved MP4/WAV. Verify master timing, allowed formats, provenance, key accessibility labels and that one export receives one settlement.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4857,15 +4945,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P2.exports"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q3/Q5 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P2.exports",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4880,7 +4964,7 @@
       "packet": "SCENARIO",
       "requirement": "Revalidate approved purchase presentation in each native storefront, including region restrictions, pending/failed verification, disputed refunds, restore and deletion without entitlement. Paywall behavior follows current storefront configuration.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4891,15 +4975,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P3.play, C1.commerce, C2.commerce"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q1/Q2/Q4 D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P3.play, C1.commerce, C2.commerce",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4927,14 +5007,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P5.fleet, I1.profiles, I2.profiles, P3.reconcile"
+          "detail": "Complete and independently verify dependencies: P5.fleet, I1.profiles, I2.profiles"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q4/Q8 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P5.fleet, I1.profiles, I2.profiles, P3.reconcile",
+      "next_action": "Complete and independently verify dependencies: P5.fleet, I1.profiles, I2.profiles",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4944,148 +5024,6 @@
         "I2.profiles",
         "P3.reconcile"
       ]
-    },
-    {
-      "id": "EXECUTION.parallel",
-      "packet": "EXECUTION",
-      "requirement": "Lead coordination,exclusive path ownership and separate implementation/verifier concurrency",
-      "source": "docs/tulshe-dev.md",
-      "implementation": "implemented",
-      "implementation_paths": [
-        "docs/dev",
-        "infra",
-        "artifacts/verification"
-      ],
-      "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
-      ],
-      "blockers": [],
-      "next_action": "Retain regression coverage on the integrated source.",
-      "owner": "root",
-      "priority": 3,
-      "launch_qualified": false
-    },
-    {
-      "id": "EXECUTION.evidence",
-      "packet": "EXECUTION",
-      "requirement": "Commit/command/exit/profile artifacts and honest qualification status",
-      "source": "docs/tulshe-dev.md",
-      "implementation": "implemented",
-      "implementation_paths": [
-        "docs/dev",
-        "infra",
-        "artifacts/verification"
-      ],
-      "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
-      ],
-      "blockers": [],
-      "next_action": "Retain regression coverage on the integrated source.",
-      "owner": "root",
-      "priority": 3,
-      "launch_qualified": false
-    },
-    {
-      "id": "EXECUTION.gpu-reservation",
-      "packet": "EXECUTION",
-      "requirement": "One GPU per worker reservation and actual VRAM/TTFT/time/GPU-seconds",
-      "source": "docs/tulshe-dev.md",
-      "implementation": "implemented",
-      "implementation_paths": [
-        "docs/dev",
-        "infra",
-        "artifacts/verification"
-      ],
-      "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
-      ],
-      "blockers": [],
-      "next_action": "Retain regression coverage on the integrated source.",
-      "owner": "root",
-      "priority": 3,
-      "launch_qualified": false
-    },
-    {
-      "id": "EXECUTION.integration",
-      "packet": "EXECUTION",
-      "requirement": "Merge by contracts/dependencies and independently rerun the complete implemented product",
-      "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
-      "implementation_paths": [
-        "docs/dev",
-        "infra",
-        "artifacts/verification"
-      ],
-      "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
-      ],
-      "blockers": [
-        {
-          "kind": "implementation",
-          "detail": "Integrate all unimplemented packet work,then run complete shared/API/client/engine/recovery lanes on one source SHA."
-        }
-      ],
-      "next_action": "Integrate all unimplemented packet work,then run complete shared/API/client/engine/recovery lanes on one source SHA.",
-      "owner": "root",
-      "priority": 3,
-      "launch_qualified": false
-    },
-    {
-      "id": "EXECUTION.resume",
-      "packet": "EXECUTION",
-      "requirement": "Continue from implementation-status,evidence and unresolved dependencies without restarting",
-      "source": "docs/tulshe-dev.md",
-      "implementation": "implemented",
-      "implementation_paths": [
-        "docs/dev",
-        "infra",
-        "artifacts/verification"
-      ],
-      "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
-      ],
-      "blockers": [],
-      "next_action": "Retain regression coverage on the integrated source.",
-      "owner": "root",
-      "priority": 3,
-      "launch_qualified": false
-    },
-    {
-      "id": "EXECUTION.runbooks",
-      "packet": "EXECUTION",
-      "requirement": "Deploy,throttle,suspend,rollback,restore,billing/data/moderation operational commands",
-      "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
-      "implementation_paths": [
-        "docs/dev",
-        "infra",
-        "artifacts/verification"
-      ],
-      "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
-      ],
-      "blockers": [
-        {
-          "kind": "implementation",
-          "detail": "Add and exercise real control-plane/service runbooks alongside the currently documented fixture workflows."
-        }
-      ],
-      "next_action": "Add and exercise real control-plane/service runbooks alongside the currently documented fixture workflows.",
-      "owner": "root",
-      "priority": 3,
-      "launch_qualified": false
     }
   ]
 }
