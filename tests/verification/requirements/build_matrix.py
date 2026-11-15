@@ -250,6 +250,15 @@ scenario_dependencies = {
  "STORE-01": ["P3.apple", "P3.play", "C1.commerce", "C2.commerce"],
  "ECON-01": ["P5.fleet", "I1.profiles", "I2.profiles", "P3.reconcile"],
 }
+for key, text, state, gap in [
+ ("parallel", "Lead coordination,exclusive path ownership and separate implementation/verifier concurrency", "implemented", ""),
+ ("evidence", "Commit/command/exit/profile artifacts and honest qualification status", "implemented", ""),
+ ("gpu-reservation", "One GPU per worker reservation and actual VRAM/TTFT/time/GPU-seconds", "implemented", ""),
+ ("integration", "Merge by contracts/dependencies and independently rerun the complete implemented product", "partial", "Integrate all unimplemented packet work,then run complete shared/API/client/engine/recovery lanes on one source SHA."),
+ ("resume", "Continue from implementation-status,evidence and unresolved dependencies without restarting", "implemented", ""),
+ ("runbooks", "Deploy,throttle,suspend,rollback,restore,billing/data/moderation operational commands", "partial", "Add and exercise real control-plane/service runbooks alongside the currently documented fixture workflows."),
+]: row("EXECUTION", key, text, state, "docs/dev,infra,artifacts/verification", Q0 + Q9, gap=gap, priority=3)
+
 # Accepted deltas are independent evidence, not an optimistic projection of in-flight work.
 accepted_path = ROOT / "tests/verification/requirements/accepted.json"
 accepted = json.loads(accepted_path.read_text()) if accepted_path.exists() else {"updates": []}
@@ -272,22 +281,14 @@ for line in (ROOT / "docs/tulshe-dev.md").read_text().splitlines():
         external=["Run required scenario evidence levels: " + required.strip()], owner="verification", priority=3)
     rows[-1]["dependencies"] = dependencies
 
-for key, text, state, gap in [
- ("parallel", "Lead coordination,exclusive path ownership and separate implementation/verifier concurrency", "implemented", ""),
- ("evidence", "Commit/command/exit/profile artifacts and honest qualification status", "implemented", ""),
- ("gpu-reservation", "One GPU per worker reservation and actual VRAM/TTFT/time/GPU-seconds", "implemented", ""),
- ("integration", "Merge by contracts/dependencies and independently rerun the complete implemented product", "partial", "Integrate all unimplemented packet work,then run complete shared/API/client/engine/recovery lanes on one source SHA."),
- ("resume", "Continue from implementation-status,evidence and unresolved dependencies without restarting", "implemented", ""),
- ("runbooks", "Deploy,throttle,suspend,rollback,restore,billing/data/moderation operational commands", "partial", "Add and exercise real control-plane/service runbooks alongside the currently documented fixture workflows."),
-]: row("EXECUTION", key, text, state, "docs/dev,infra,artifacts/verification", Q0 + Q9, gap=gap, priority=3)
-
-
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
     brief = ROOT / "docs/tulshe-dev.md"
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    changes = subprocess.check_output(["git", "status", "--porcelain", "--", ".", ":!artifacts/verification"], cwd=ROOT, text=True).splitlines()
     counts = {status: sum(row["implementation"] == status for row in rows) for status in ["implemented", "partial", "missing", "superseded"]}
     report = {"schema_version": "1.0.0", "baseline_commit": "29e76f2", "audited_commit": sha,
+        "dirty_source": bool(changes), "source_changes": changes,
         "audit_basis": "Baseline29e76f2 plus individually accepted deltas in tests/verification/requirements/accepted.json. Evidence identifies source/dirty-state limitations; unverified in-flight changes remain uncredited.",
         "accepted_updates": len(accepted["updates"]),
         "source": str(brief.relative_to(ROOT)), "source_sha256": hashlib.sha256(brief.read_bytes()).hexdigest(),

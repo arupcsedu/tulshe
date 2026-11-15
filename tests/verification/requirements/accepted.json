@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "basis": "Independent local acceptance deltas afterbaseline29e76f2; seeeach evidence source caveat.",
+  "basis": "Independent scoped implementation audit through the final Q9\u2013Q28 campaign. Owner evidence is labeled separately; all qualification limits remain explicit and no row grants production readiness.",
   "updates": [
     {
       "id": "XIMAGE.catalog",
@@ -218,22 +218,21 @@
         "apps"
       ],
       "existing_evidence": [
-        "artifacts/verification/q10/run.json",
-        "artifacts/verification/q10/integrated-api.xml",
-        "artifacts/verification/q10/browser.json"
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/final-campaign/mp4-focused.xml"
       ],
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete report Markdown/PDF and remaining user-facing format/export lifecycle surfaces; MP4/WAV/MP3/HTML APIs are accepted."
+          "detail": "Fix strict-sandbox AAC-bearing MP4 concat failure and independently rerun Q13 without weakening strict decoder/credit assertions."
         },
         {
           "kind": "qualification",
-          "detail": "Target-device share/playback and bounded report rendering qualification."
+          "detail": "Complete target-device share/seek/captions and representative large export performance."
         }
       ],
-      "next_action": "Complete report Markdown/PDF and remaining user-facing format/export lifecycle surfaces; MP4/WAV/MP3/HTML APIs are accepted.",
-      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
+      "next_action": "Fix and independently rerun the deterministic MP4 concat regression.",
+      "accepted_scope": "WAV/MP3 and report HTML/Markdown/PDF public jobs independently pass pinning,provenance,hash,scope and one-settlement checks. Final strict-sandbox AAC-bearing MP4 concat regression is reproducible and awaits owner correction."
     },
     {
       "id": "P4.fencing",
@@ -376,27 +375,25 @@
     },
     {
       "id": "P3.play",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/api/payment_channels.py",
-        "services/api/commerce.py"
+        "services/api/commerce.py",
+        "apps/android/app/src/main/java/com/tulshe/app/PlatformServices.kt",
+        "apps/android/app/src/main/java/com/tulshe/app/PlayCompletion.kt"
       ],
       "existing_evidence": [
-        "artifacts/verification/q16/run.json",
-        "artifacts/verification/q16/run.xml"
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json"
       ],
+      "accepted_scope": "Canonical V2/RTDN/OAuth checks are independently mocked; committed Android completion performs server verification before consumption/acknowledgement and re-queries INAPP/SUBS on connection/foreground. Seven owner completion-rule tests are part of the actual30-JVM/build run.",
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete independently verified acknowledgement/consumption and native foreground restore/requery wiring; canonicalV2/RTDN/OAuth and revoked state handling are accepted."
-        },
-        {
           "kind": "qualification",
-          "detail": "Play console workload identity/tester products/device sandbox and financial-report ingestion."
+          "detail": "Registered Play products/workload identity/tester sandbox and actual purchase/restore/acknowledgement/financial reports."
         }
       ],
-      "next_action": "Complete independently verified acknowledgement/consumption and native foreground restore/requery wiring; canonicalV2/RTDN/OAuth and revoked state handling are accepted.",
-      "accepted_scope": "CanonicalV2/account/test/SKU checks, OAuth assertion and signed Google push identity tested; unknown charged fiat remains explicitly unmeasured."
+      "next_action": "Execute the named qualification on the exact pinned implementation."
     },
     {
       "id": "P3.subscription-lifecycle",
@@ -488,26 +485,23 @@
     },
     {
       "id": "I4.documents",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api/editing.py",
-        "services/workers/media/editor.py"
+        "services/workers/media/documents.py",
+        "services/workers/media/editor.py",
+        "services/api/editing.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q10/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
+      "accepted_scope": "Q25 public priced Markdown/PDF jobs preserve full escaped sources/revisions/digests/coverage/completion provenance, pin the source report, reject foreign scope and settle once. Independent PDF inspection finds no JavaScript/OpenAction/Launch/URI and pdftotext recovers provenance.",
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Independently verify newly added Markdown/PDF exports and target rendering/accessibility; HTML with complete escaped source provenance already passed."
-        },
-        {
           "kind": "qualification",
-          "detail": "Bounded PDF rendering and client/device export qualification."
+          "detail": "Representative large reports, assistive reading order and target-device export/rendering."
         }
       ],
-      "next_action": "Independently verify newly added Markdown/PDF exports and target rendering/accessibility; HTML with complete escaped source provenance already passed.",
-      "accepted_scope": "The acceptance here covers public HTML source/claim/retrieval/digest/coverage export, not unverified new formats."
+      "next_action": "Execute the named qualification on the exact pinned implementation."
     },
     {
       "id": "I3.tts",
@@ -739,21 +733,19 @@
         "services/workers/text_client.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q21/run.json",
-        "services/workers/text-evidence/qwen38-27b/bridge-smoke.json"
+        "artifacts/verification/final-campaign/run.json",
+        "services/workers/text-evidence/research-64k/bf16-64k/result.json",
+        "services/workers/text-evidence/research-64k/result.json",
+        "services/workers/text-evidence/research-64k-marlin-eager/result.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Qualify exact27B64K profile and representative32K quality/latency/load cases separately."
-        },
-        {
           "kind": "qualification",
-          "detail": "Pinned64K memory/precision/hardware profile and human research evaluation corpus."
+          "detail": "FP8 readiness remains failed/unqualified; representative32K/64K quality,latency and concurrent memory/load require separate exact-profile campaigns."
         }
       ],
-      "next_action": "Qualify exact27B64K profile and representative32K quality/latency/load cases separately.",
-      "accepted_scope": "Exact Qwen3.8-27B BF16SGLang32Kcontext has two actual owner cases and independent public research use; near32K29970input/2000out is not64K or target-SLO qualification."
+      "next_action": "Keep failed FP8 variants unavailable and qualify representative exact-profile workloads separately.",
+      "accepted_scope": "Canonical exact27B BF16 SGLang32K serves bounded public research. Separate BF1664K owner profile completed two cases including63488 input tokens with reserved2048; two distinct FP8/Marlin startup variants failed300s readiness before qualifying stream requests. Canonical32K restored; no64K/FP8 public activation or SLO claim."
     },
     {
       "id": "I3.songs",
@@ -904,7 +896,8 @@
       "implementation_paths": [
         "services/provider_gateway/live.py",
         "services/provider_gateway/real_adapters.py",
-        "services/provider_gateway/live_mcp.py"
+        "services/provider_gateway/live_mcp.py",
+        "services/provider_gateway/ingest.py"
       ],
       "existing_evidence": [
         "artifacts/verification/q23/run.json"
@@ -916,7 +909,7 @@
         }
       ],
       "next_action": "Execute the named qualification on the exact pinned implementation.",
-      "accepted_scope": "Fixed Runwaygen4.5 andVertexLyria protocols implement reviewed inputs,unknown-no-resubmit,scope/rate/consent gates and measured delivery; independent injected transport checks pass. Hard non-MockTransport gate blocks all actualpaidcalls."
+      "accepted_scope": "Fixed Runwaygen4.5 and VertexLyria protocols implement scoped consent, durable approval call/spend budgets, unknown-no-resubmit and immutable terminal receipts. Independent MockTransport protocol tests pass. Default real-network execution is denied; a separately approved qualified profile can enable exact HTTPS without removing caps. No vendor call was executed."
     },
     {
       "id": "I5.audio-vendor",
@@ -924,7 +917,8 @@
       "implementation_paths": [
         "services/provider_gateway/live.py",
         "services/provider_gateway/real_adapters.py",
-        "services/provider_gateway/live_mcp.py"
+        "services/provider_gateway/live_mcp.py",
+        "services/provider_gateway/ingest.py"
       ],
       "existing_evidence": [
         "artifacts/verification/q23/run.json"
@@ -936,7 +930,7 @@
         }
       ],
       "next_action": "Execute the named qualification on the exact pinned implementation.",
-      "accepted_scope": "Fixed Runwaygen4.5 andVertexLyria protocols implement reviewed inputs,unknown-no-resubmit,scope/rate/consent gates and measured delivery; independent injected transport checks pass. Hard non-MockTransport gate blocks all actualpaidcalls."
+      "accepted_scope": "Fixed Runwaygen4.5 and VertexLyria protocols implement scoped consent, durable approval call/spend budgets, unknown-no-resubmit and immutable terminal receipts. Independent MockTransport protocol tests pass. Default real-network execution is denied; a separately approved qualified profile can enable exact HTTPS without removing caps. No vendor call was executed."
     },
     {
       "id": "I5.invoices",
@@ -958,26 +952,23 @@
     },
     {
       "id": "I5.asset-ingress",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/provider_gateway/real_adapters.py",
-        "services/provider_gateway/live.py"
+        "services/provider_gateway/ingest.py",
+        "services/provider_gateway/live.py",
+        "services/api/runtime_cleanup.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q23/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
+      "accepted_scope": "Q28 default no-egress denial precedes DNS; mixed/private DNS is denied, TCP uses only checked public IP with original TLS identity, bounded synthetic720p video is fully sandbox-decoded/reencoded into quarantine with metadata stripped. No actual vendor bytes or paid call was used.",
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete approved remotevideo result download/decode/publicasset import and distributed retention/purge integration after vendor contract is known."
-        },
-        {
           "kind": "qualification",
-          "detail": "Reviewed vendor URL/metering/retention contract and authorized sandbox."
+          "detail": "Reviewed vendor output-host/retention/metering contract, approved execution profile and explicitly authorized sandbox canary."
         }
       ],
-      "next_action": "Complete approved remotevideo result download/decode/publicasset import and distributed retention/purge integration after vendor contract is known.",
-      "accepted_scope": "Lyria bounded fullPCM is quarantined; Runway URL allowlist and output quarantine are implemented. Neither adapter is live-enabled."
+      "next_action": "Execute the named qualification on the exact pinned implementation."
     },
     {
       "id": "I6.pretrained",
@@ -1009,44 +1000,38 @@
         "services/api/worker.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q20/run.json"
+        "artifacts/verification/q20/run.json",
+        "ml/evidence/cold-recovery.json"
       ],
       "blockers": [
         {
           "kind": "qualification",
           "detail": "Independent pairedquality/cost/shadow/canary workload and deployedmulti-node rollback campaign."
-        },
-        {
-          "kind": "qualification",
-          "detail": "Cold-recreate an older release from its already captured signed code bundle after ambientsource changes and repeat pinnedjob/rollback recovery."
         }
       ],
-      "next_action": "Retain independent pinning regressions and execute cold-recovery qualification using the existing immutable code bundle.",
-      "accepted_scope": "Two actual signed code-bound warmedCPUcells serve old/new publicquotes through private promotion/rollback; exact release/checkpoint/adapter/code pins,one settlement,pause and rightswithdrawal are independently verified."
+      "next_action": "Retain pinning and immutable-bundle recovery regressions; execute representative quality/cost/canary qualification.",
+      "accepted_scope": "Two actual signed code-bound warmedCPUcells serve old/new publicquotes through private promotion/rollback; exact release/checkpoint/adapter/code pins,one settlement,pause and rightswithdrawal are independently verified. Owner cold recovery additionally recreates an older release from its signed historical code bundle after ambient code changed; actual8-token generation passes. Q20 independently checks archived code digest/mount policy."
     },
     {
       "id": "I6.withdrawal",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
-        "ml/pretrained_registry.py",
-        "services/api/runtime_cleanup.py"
+        "ml/lineage.py",
+        "services/api/rights.py",
+        "services/api/jobs.py",
+        "services/api/cleanup.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q20/run.json",
-        "artifacts/verification/q19/run.json"
+        "artifacts/verification/final-campaign/run.json"
       ],
+      "accepted_scope": "Q26 independently verifies durable user/source\u2192sample\u2192dataset\u2192release indexes and pending-or-done withdrawal checks at quote/admission/history/SSE/idempotent replay; old accepted release stays blocked after current-release change. Failure remains pending and retry retires signed releases idempotently.",
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete durable user/source\u2192dataset\u2192checkpoint lineage and automatic account/source-rights withdrawal propagation beyond explicitdataset retirement."
-        },
-        {
           "kind": "qualification",
-          "detail": "Approved rights/retention/legalhold policy and authorized real corpus."
+          "detail": "Approved rights/legal-hold policy, authorized real corpus and distributed deletion/backup obligations."
         }
       ],
-      "next_action": "Complete durable user/source\u2192dataset\u2192checkpoint lineage and automatic account/source-rights withdrawal propagation beyond explicitdataset retirement.",
-      "accepted_scope": "Dataset-digest retirement denies accepted/new serving work and runtime payload tombstones prevent resurrection; public stagedrelease retirement is implemented."
+      "next_action": "Execute the named qualification on the exact pinned implementation."
     },
     {
       "id": "I3.audio-video",
@@ -1112,7 +1097,7 @@
     },
     {
       "id": "C1.push",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/push",
         "services/api/notifications.py",
@@ -1120,24 +1105,22 @@
         "apps/android/app/src/main/java/com/tulshe/app/PlatformServices.kt"
       ],
       "existing_evidence": [
-        "artifacts/verification/q24/run.json"
+        "artifacts/verification/final-campaign/run.json",
+        "docs/push/acceptance.json",
+        "apps/android/evidence/lifecycle.json"
       ],
-      "accepted_scope": "Current in-flight source has encrypted revocable session/tenant-bound registrations and outbox with official APNs/FCM transports disabled by default; five independent realPG race/privacy/replay checks pass. Owner native integration is not yet a committed independent device pass.",
+      "accepted_scope": "Committed encrypted session/tenant-bound registrations, revocation, scope-checked token callbacks and durable minimal outbox are integrated. Q24 independently exercises realPG uniqueness/lock-order/UUID/rebind/session boundaries; owner22backend tests and5actual Android emulator lifecycle/privacy checks pass. Outbound APNs/FCM remain disabled.",
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete committed nativecallback/registration/outbox hook integration and independently replay publicAPI lifecycle before accepting the complete client feature."
-        },
-        {
           "kind": "qualification",
-          "detail": "Provider identities,store/device opt-in and actualAPNs/FCM delivery/deep-link qualification; no outboundsendauthorized inQA."
+          "detail": "Signed APNs/FCM identities, permissioned actual device delivery/token rotation/deep links; no outbound sends were authorized."
         }
       ],
-      "next_action": "Finish and independently verify integrated nativecallback/registration/outbox hooks; retain disabled provider delivery until qualified."
+      "next_action": "Execute the named qualification on the exact pinned implementation."
     },
     {
       "id": "C2.push",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/push",
         "services/api/notifications.py",
@@ -1145,20 +1128,614 @@
         "apps/android/app/src/main/java/com/tulshe/app/PlatformServices.kt"
       ],
       "existing_evidence": [
-        "artifacts/verification/q24/run.json"
+        "artifacts/verification/final-campaign/run.json",
+        "docs/push/acceptance.json",
+        "apps/android/evidence/lifecycle.json"
       ],
-      "accepted_scope": "Current in-flight source has encrypted revocable session/tenant-bound registrations and outbox with official APNs/FCM transports disabled by default; five independent realPG race/privacy/replay checks pass. Owner native integration is not yet a committed independent device pass.",
+      "accepted_scope": "Committed encrypted session/tenant-bound registrations, revocation, scope-checked token callbacks and durable minimal outbox are integrated. Q24 independently exercises realPG uniqueness/lock-order/UUID/rebind/session boundaries; owner22backend tests and5actual Android emulator lifecycle/privacy checks pass. Outbound APNs/FCM remain disabled.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Signed APNs/FCM identities, permissioned actual device delivery/token rotation/deep links; no outbound sends were authorized."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "P1.linking",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/oidc.py",
+        "services/api/teams.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/q11/run.json",
+        "artifacts/verification/q0/run.json"
+      ],
+      "accepted_scope": "Fixture/mocked-issuer tests cover purpose-bound PKCE/state, fresh auth_time step-up and link conflicts without email merging.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Configured identity-provider recovery/MFA and actual federated sandbox sign-in."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "P1.export",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/data_export.py",
+        "apps/web/src/api.ts",
+        "apps/web/src/account/AccountCenter.tsx"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json"
+      ],
+      "accepted_scope": "Q25 independently verifies authenticated stepped-up ZIP content plus original eligible bytes, tenant/privacy filtering, pre-decrypt size caps, scope/session rechecks, tmpfs and failure cleanup. Owner web evidence separately covers bounded status/MIME/magic/cancel handling.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Representative near-limit exports and native/device share lifecycle."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "P1.delete",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/main.py",
+        "services/api/cleanup.py",
+        "services/api/retention.py",
+        "services/api/rights.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json"
+      ],
+      "accepted_scope": "Q19/Q26 independently verify revoked access, derivative tombstones, runtime purge and durable account/source withdrawal; pending SQL withdrawal already blocks old/new serving pins before eventual signed registry retirement.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Approved vendor/backup deletion obligations and legal-hold/production retention policy."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "P2.projects",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/branching.py",
+        "services/api/editing.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json"
+      ],
+      "accepted_scope": "Q25 verifies historical revision branch snapshots, fresh asset IDs/reencryption/remapped lineage, immutable originals, no lifetime extension, nested descendant denial and complete rollback of failed copies.",
+      "blockers": [],
+      "next_action": "Retain scoped integrated regression coverage."
+    },
+    {
+      "id": "P2.scan",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/asset_processing",
+        "services/api/assets.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json"
+      ],
+      "accepted_scope": "Q27 independently launches actual pinned no-egress Docker decoders and authenticated Unix broker; checks kernel/cgroup/read-only/inode limits, MIME/hash/decompression bounds, metadata filtering, cancellation/orphan cleanup and denied raw argv/host paths.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Malware/content scanner policy and representative adversarial codec corpus."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "P2.retention",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/api/retention.py",
+        "services/api/cleanup.py",
+        "services/api/rights.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json"
+      ],
+      "accepted_scope": "Expired/deleted job/quote/event/stage private content and transitive asset access are removed while financial identifiers/pins remain; independent retention/rekey/branch/withdrawal regressions pass.",
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete committed nativecallback/registration/outbox hook integration and independently replay publicAPI lifecycle before accepting the complete client feature."
+          "detail": "A concrete application legal-hold exception workflow is not independently accepted; ordinary deletion/expiry must not be presented as that policy."
         },
         {
           "kind": "qualification",
-          "detail": "Provider identities,store/device opt-in and actualAPNs/FCM delivery/deep-link qualification; no outboundsendauthorized inQA."
+          "detail": "Approved retention/legal-hold obligations and backup/provider deletion timelines."
         }
       ],
-      "next_action": "Finish and independently verify integrated nativecallback/registration/outbox hooks; retain disabled provider delivery until qualified."
+      "next_action": "A concrete application legal-hold exception workflow is not independently accepted; ordinary deletion/expiry must not be presented as that policy."
+    },
+    {
+      "id": "P3.reconcile",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/provider_reconciliation.py",
+        "services/provider_gateway/live.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json"
+      ],
+      "accepted_scope": "Q28 real PostgreSQL read-only report joins exact supplier operation/owner references and immutable journals; separates credits from measured fiat, flags cap/unit/currency anomalies, denies foreign scope and proves journals unchanged.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Authentic supplier/channel statements and independent finance reconciliation campaign."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "I3.locales",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/workers/media/evaluation",
+        "docs/media/locale-evaluation.md"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "services/workers/media/evaluation/fixtures.json"
+      ],
+      "accepted_scope": "Read-only audit accepts original CC0 EN/Bengali fixtures and exact model/artifact tickets; Ed25519 signed native-reviewer observations and explicit sample policy exist. Synthetic reviewers cannot qualify quality.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Actual supported Bengali/native model outputs, independent native-speaker listening/lipsync review and per-locale WER/lyric-order campaign."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "I3.sandbox",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/asset_processing",
+        "services/workers/media/native",
+        "infra/sandbox"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json"
+      ],
+      "accepted_scope": "Actual disposable decode/transcode stages meet tested kernel/resource/cancel isolation via Q27. Persistent native inference cells are a different lifecycle from decoder containers.",
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete independently tested GPU-inference-cell exhaustion/cleanup and disposable-stage lifecycle coverage beyond the accepted decoder boundary."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Representative hostile input and long native inference resource/failure campaign."
+        }
+      ],
+      "next_action": "Complete independently tested GPU-inference-cell exhaustion/cleanup and disposable-stage lifecycle coverage beyond the accepted decoder boundary."
+    },
+    {
+      "id": "I6.private-adapters",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "ml/lineage.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json"
+      ],
+      "accepted_scope": "Q26 independently rejects unsafe/nonfinite/duplicate/trailing/pickle payloads and provenance/region/consent/expiry mismatches; quarantines encrypted bounded safetensors by namespace. Explicit import approval still returns serve_enabled:false/runtime_qualified:false.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Reviewed private serialization/runtime/component supply chain and exact adapter/base serving evaluation."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "I6.media-training",
+      "implementation": "partial",
+      "implementation_paths": [
+        "ml/modality-profiles.json",
+        "services/workers/media/native/train_ace.py",
+        "infra/gpu/train-acestep.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "services/workers/media/native/evidence/training/gpu-smoke.json"
+      ],
+      "accepted_scope": "Owner evidence records two actual ACE1.5 rank2 optimizer steps on three original CC0 procedural PCM/captions with distinct held-out latent evaluation and a hashed5.55MB adapter; serving promotion is disabled. Exact Qwen training is unqualified, selected Kandinsky trainer pairing unsupported, LTX trainer exists but gated access/runtime is not approved.",
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "ACE upstream basic trainer lacks full optimizer/RNG/data-cursor resume; no public/native serving-promotion integration or quality qualification is accepted for this mechanics profile."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Compatible model-specific training/base/runtime rights, actual task/generalization/quality/safety campaign and exact supported target hardware."
+        }
+      ],
+      "next_action": "ACE upstream basic trainer lacks full optimizer/RNG/data-cursor resume; no public/native serving-promotion integration or quality qualification is accepted for this mechanics profile."
+    },
+    {
+      "id": "C1.teams",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps/web/src/account/AccountCenter.tsx",
+        "apps/android/app/src/main/java/com/tulshe/app/AccountWorkspace.kt",
+        "apps/ios/Sources/Tulshe"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/ios/evidence/expanded.json"
+      ],
+      "accepted_scope": "Committed account surfaces wire workspace roles/invites/spend/policy/audit, fresh identity/session controls, export/delete and safety review/appeal; server authorization is independently covered by Q11/Q19/Q25/Q26. Actual device acceptance remains scoped separately.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Complete native/assistive account/team journeys; iOS still needs Mac/Xcode SDK build and signing."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "C2.teams",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps/web/src/account/AccountCenter.tsx",
+        "apps/android/app/src/main/java/com/tulshe/app/AccountWorkspace.kt",
+        "apps/ios/Sources/Tulshe"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/ios/evidence/expanded.json"
+      ],
+      "accepted_scope": "Committed account surfaces wire workspace roles/invites/spend/policy/audit, fresh identity/session controls, export/delete and safety review/appeal; server authorization is independently covered by Q11/Q19/Q25/Q26. Actual device acceptance remains scoped separately.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Complete native/assistive account/team journeys; iOS still needs Mac/Xcode SDK build and signing."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "C3.teams",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps/web/src/account/AccountCenter.tsx",
+        "apps/android/app/src/main/java/com/tulshe/app/AccountWorkspace.kt",
+        "apps/ios/Sources/Tulshe"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/ios/evidence/expanded.json"
+      ],
+      "accepted_scope": "Committed account surfaces wire workspace roles/invites/spend/policy/audit, fresh identity/session controls, export/delete and safety review/appeal; server authorization is independently covered by Q11/Q19/Q25/Q26. Actual device acceptance remains scoped separately.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Complete native/assistive account/team journeys; iOS still needs Mac/Xcode SDK build and signing."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "UX.10",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps/web/src/account/AccountCenter.tsx",
+        "apps/android/app/src/main/java/com/tulshe/app/AccountWorkspace.kt",
+        "apps/ios/Sources/Tulshe"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/ios/evidence/expanded.json"
+      ],
+      "accepted_scope": "Committed account surfaces wire workspace roles/invites/spend/policy/audit, fresh identity/session controls, export/delete and safety review/appeal; server authorization is independently covered by Q11/Q19/Q25/Q26. Actual device acceptance remains scoped separately.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Complete native/assistive account/team journeys; iOS still needs Mac/Xcode SDK build and signing."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "C2.lifecycle",
+      "implementation": "partial",
+      "implementation_paths": [
+        "apps/android"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json"
+      ],
+      "accepted_scope": "Actual API35 emulator5privacy/lifecycle cases plus host force-stop(newPID), authenticated draft restoration, genuine disabled Wi-Fi/data/offline edit/reconnect and second process death passed owner evidence. Build/lint and30JVM tests pass. This supersedes old ADB-offline blocker.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Remaining killed upload/mid-generation/background media/deep-link matrix, physical devices and permissioned store/push identities."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "C3.lifecycle",
+      "implementation": "partial",
+      "implementation_paths": [
+        "apps/web"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/q9/browser.json",
+        "apps/web/evidence/archive-download.json"
+      ],
+      "accepted_scope": "Independent Chromium Q9 covers401masking/restoration, lost admission acknowledgement, exactquote/key reuse, draft preservation and mobile/focus. Owner browser journeys additionally resume multipart after reload and abort account export on scope/unmount/logout.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Remaining complete background/offline/upload/stream/deep-link matrix across Firefox/WebKit/mobile Safari and assistive tools."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "C1.commerce",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps",
+        "services/api/commerce.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/evidence/archive-download.json",
+        "artifacts/verification/q16/run.json"
+      ],
+      "accepted_scope": "Committed clients expose qualified-channel product prices/pending/restore/manage and canonical server refresh. Android verifies before consume/acknowledge and stable Stripe checkout keys are retained. Independent Q16 covers canonical ownership/replay/lifecycle at the server; real channels remain gated off.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Configured products/identity/channel/store sandbox, actual hosted/native purchase/restore/renewal and iOS Mac/Xcode/signing."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "C2.commerce",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps",
+        "services/api/commerce.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/evidence/archive-download.json",
+        "artifacts/verification/q16/run.json"
+      ],
+      "accepted_scope": "Committed clients expose qualified-channel product prices/pending/restore/manage and canonical server refresh. Android verifies before consume/acknowledge and stable Stripe checkout keys are retained. Independent Q16 covers canonical ownership/replay/lifecycle at the server; real channels remain gated off.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Configured products/identity/channel/store sandbox, actual hosted/native purchase/restore/renewal and iOS Mac/Xcode/signing."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "C3.commerce",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps",
+        "services/api/commerce.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/evidence/archive-download.json",
+        "artifacts/verification/q16/run.json"
+      ],
+      "accepted_scope": "Committed clients expose qualified-channel product prices/pending/restore/manage and canonical server refresh. Android verifies before consume/acknowledge and stable Stripe checkout keys are retained. Independent Q16 covers canonical ownership/replay/lifecycle at the server; real channels remain gated off.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Configured products/identity/channel/store sandbox, actual hosted/native purchase/restore/renewal and iOS Mac/Xcode/signing."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "UX.09",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps",
+        "services/api/commerce.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/evidence/archive-download.json",
+        "artifacts/verification/q16/run.json"
+      ],
+      "accepted_scope": "Committed clients expose qualified-channel product prices/pending/restore/manage and canonical server refresh. Android verifies before consume/acknowledge and stable Stripe checkout keys are retained. Independent Q16 covers canonical ownership/replay/lifecycle at the server; real channels remain gated off.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Configured products/identity/channel/store sandbox, actual hosted/native purchase/restore/renewal and iOS Mac/Xcode/signing."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "UX.03",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps",
+        "services/api/multipart.py",
+        "services/api/editing.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/q9/browser.json",
+        "artifacts/verification/q10/browser.json",
+        "apps/web/evidence/archive-download.json"
+      ],
+      "accepted_scope": "Committed clients expose scoped resumable uploads, rejected input recovery, actual media/image previews and signed-link renewal, revisioned export lineage and research source/document surfaces. Independent API Q12/Q13/Q25 and Chromium Q9/Q10 are bounded local evidence; owner live ZIP/copy-MP4/MD/PDF journeys are separate.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Full native share/seek/captions/accessibility and interrupted large upload/export matrix; iOS SDK/device remains externally blocked."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "UX.07",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps",
+        "services/api/multipart.py",
+        "services/api/editing.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/q9/browser.json",
+        "artifacts/verification/q10/browser.json",
+        "apps/web/evidence/archive-download.json"
+      ],
+      "accepted_scope": "Committed clients expose scoped resumable uploads, rejected input recovery, actual media/image previews and signed-link renewal, revisioned export lineage and research source/document surfaces. Independent API Q12/Q13/Q25 and Chromium Q9/Q10 are bounded local evidence; owner live ZIP/copy-MP4/MD/PDF journeys are separate.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Full native share/seek/captions/accessibility and interrupted large upload/export matrix; iOS SDK/device remains externally blocked."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "UX.08",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "apps",
+        "services/api/multipart.py",
+        "services/api/editing.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/q9/browser.json",
+        "artifacts/verification/q10/browser.json",
+        "apps/web/evidence/archive-download.json"
+      ],
+      "accepted_scope": "Committed clients expose scoped resumable uploads, rejected input recovery, actual media/image previews and signed-link renewal, revisioned export lineage and research source/document surfaces. Independent API Q12/Q13/Q25 and Chromium Q9/Q10 are bounded local evidence; owner live ZIP/copy-MP4/MD/PDF journeys are separate.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Full native share/seek/captions/accessibility and interrupted large upload/export matrix; iOS SDK/device remains externally blocked."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "C1.media",
+      "implementation": "partial",
+      "implementation_paths": [
+        "apps"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/final-live/existing-image-browser.json",
+        "apps/web/evidence/archive-download.json"
+      ],
+      "accepted_scope": "Source contains Images/audio/video preview, renewal/download/share and project/report export flows. Independent Chromium actually displays/refetches the final one-image artifact with zero new job submissions; owner copy-MP4 and report journeys pass.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Complete native/target-browser seek/captions/share/URL-expiry/background matrix and representative media formats; iOS SDK/device acceptance remains blocked."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "C2.media",
+      "implementation": "partial",
+      "implementation_paths": [
+        "apps"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/final-live/existing-image-browser.json",
+        "apps/web/evidence/archive-download.json"
+      ],
+      "accepted_scope": "Source contains Images/audio/video preview, renewal/download/share and project/report export flows. Independent Chromium actually displays/refetches the final one-image artifact with zero new job submissions; owner copy-MP4 and report journeys pass.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Complete native/target-browser seek/captions/share/URL-expiry/background matrix and representative media formats; iOS SDK/device acceptance remains blocked."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "C3.media",
+      "implementation": "partial",
+      "implementation_paths": [
+        "apps"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "artifacts/verification/final-live/existing-image-browser.json",
+        "apps/web/evidence/archive-download.json"
+      ],
+      "accepted_scope": "Source contains Images/audio/video preview, renewal/download/share and project/report export flows. Independent Chromium actually displays/refetches the final one-image artifact with zero new job submissions; owner copy-MP4 and report journeys pass.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Complete native/target-browser seek/captions/share/URL-expiry/background matrix and representative media formats; iOS SDK/device acceptance remains blocked."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
+    },
+    {
+      "id": "EXECUTION.runbooks",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "docs/dev/runbooks",
+        "infra"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "docs/dev/runbooks/registry-custody.md",
+        "infra/evidence/registry-custody.json"
+      ],
+      "accepted_scope": "Local operations, private suspend/review, strict decoder, signed release rollback, encrypted PG/registry-lineage custody restore and key-retirement refusal commands exist; real snapshot47tables and separate4-release/23-file custody restoration were recorded by owners.",
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Production identities/on-call destinations/RPO-RTO and independent multi-host/site-loss exercise."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation."
     }
   ]
 }
