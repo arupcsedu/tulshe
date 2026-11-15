@@ -11,6 +11,7 @@ import math
 import re
 import time
 from dataclasses import dataclass,field
+from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import AsyncIterator,Callable
 from urllib.parse import urlsplit
@@ -110,6 +111,24 @@ class TextAdapter:
         if self.config.chat_template_kwargs:body["chat_template_kwargs"]=dict(self.config.chat_template_kwargs)
         return body,deadline,len(prompt_tokens),requested
 
+    @asynccontextmanager
+    async def _open_stream(self,headers,body,deadline,cancel_event,lease_valid):
+        context=self.http.stream("POST","/v1/chat/completions",headers=headers,json=body,timeout=min(60,max(0.01,deadline-self.clock())))
+        opening=asyncio.create_task(context.__aenter__());entered=False
+        try:
+            while not opening.done():
+                if cancel_event is not None and cancel_event.is_set():raise TextAdapterError("CANCELLED","Worker cancellation requested before prefill completed")
+                if not lease_valid():raise TextAdapterError("LEASE_LOST","Execution lease is no longer valid")
+                if self.clock()>=deadline:raise TextAdapterError("DEADLINE_EXCEEDED","Worker deadline elapsed during prefill")
+                await asyncio.wait({opening},timeout=min(0.05,max(0.001,deadline-self.clock())))
+            response=opening.result();entered=True
+            yield response
+        finally:
+            if not opening.done():
+                opening.cancel()
+                await asyncio.gather(opening,return_exceptions=True)
+            if entered:await context.__aexit__(None,None,None)
+
     async def stream(self,envelope:dict,*,cancel_event:asyncio.Event|None=None,lease_valid:Callable[[],bool]=lambda:True)->AsyncIterator[dict]:
         body,deadline,expected_input_tokens,output_cap=self._normalize(envelope)
         if self._draining:raise TextAdapterError("DRAINING","Worker is draining")
@@ -126,7 +145,7 @@ class TextAdapter:
         started=time.monotonic();ttft=None;usage=None;finish=None;done=False;seen=set();text=""
         try:
             # Exactly one transport request. Failures never trigger a hidden retry.
-            async with self.http.stream("POST","/v1/chat/completions",headers=headers,json=body,timeout=min(60,max(0.01,deadline-self.clock()))) as response:
+            async with self._open_stream(headers,body,deadline,cancel_event,lease_valid) as response:
                 if response.status_code!=200:
                     retry=response.headers.get("retry-after")
                     raise TextAdapterError("RUNTIME_BACKPRESSURE" if response.status_code==429 else "RUNTIME_ERROR","Private runtime rejected the request",retry_after=int(retry) if retry and retry.isdigit() else None)
@@ -161,6 +180,7 @@ class TextAdapter:
                         choices=chunk.get("choices",[])
                         if not isinstance(choices,list) or len(choices)>1:raise TextAdapterError("MALFORMED_STREAM","Exactly one completion choice is supported")
                         for choice in choices:
+                            if not isinstance(choice,dict):raise TextAdapterError("MALFORMED_STREAM","Completion choice must be an object")
                             delta=choice.get("delta",{})
                             if not isinstance(delta,dict) or delta.get("tool_calls") or delta.get("reasoning_content") or delta.get("reasoning"):raise TextAdapterError("UNQUALIFIED_PARSER","Runtime emitted an unqualified tool or reasoning format")
                             content=delta.get("content")
@@ -181,7 +201,9 @@ class TextAdapter:
                             for value in [inp,out,total]:
                                 if isinstance(value,bool) or not isinstance(value,int) or value<0:raise TextAdapterError("INVALID_USAGE","Runtime usage must be measured nonnegative integers")
                             if inp!=expected_input_tokens or out>output_cap or total!=inp+out:raise TextAdapterError("USAGE_MISMATCH","Runtime token usage differs from the admitted tokenizer envelope")
-                            cached=observed.get("prompt_tokens_details",{}).get("cached_tokens",0)
+                            details=observed.get("prompt_tokens_details") or {}
+                            if not isinstance(details,dict):raise TextAdapterError("INVALID_USAGE","Token usage details must be an object")
+                            cached=details.get("cached_tokens",0)
                             if isinstance(cached,bool) or not isinstance(cached,int) or not 0<=cached<=inp:raise TextAdapterError("INVALID_USAGE","Cache usage must be bounded integer tokens")
                             usage={"input_tokens":inp,"output_tokens":out,"cached_tokens":cached,"authoritative":True}
                 finally:
@@ -192,6 +214,9 @@ class TextAdapter:
                 if usage is None:raise TextAdapterError("MISSING_USAGE","Runtime did not provide authoritative usage")
                 yield event("usage",usage)
                 yield event("terminal",{"state":"completed","finish_reason":finish,"text":text,"time_to_first_token_seconds":ttft,"completion_seconds":time.monotonic()-started,"usage_authoritative":True})
+        except TextAdapterError as error:
+            if error.code=="CANCELLED":yield event("terminal",{"state":"cancelled","usage_authoritative":False})
+            else:raise
         except httpx.TimeoutException:raise TextAdapterError("RUNTIME_TIMEOUT","Private runtime timed out; reconcile this attempt before retry") from None
         except httpx.HTTPError:raise TextAdapterError("RUNTIME_TRANSPORT","Private runtime disconnected; reconcile this attempt before retry") from None
         finally:self._active-=1
