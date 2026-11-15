@@ -1,0 +1,24 @@
+{
+  "source_commit": "8d7daba1fe46f89582cf8b15a7606d5b545792d5",
+  "profile": "D0 portable Foundation routing rules",
+  "image": "swift@sha256:9096456b6dd5f3dcb1f64152601de3d96f40e48ac98354fefa9ffa9abf2dd6bf",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "-v",
+    "/raid/arup/tulshe:/work:ro",
+    "-w",
+    "/work",
+    "swift@sha256:9096456b6dd5f3dcb1f64152601de3d96f40e48ac98354fefa9ffa9abf2dd6bf",
+    "bash",
+    "-c",
+    "swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/CreateRules.swift apps/ios/Checks/AutoRoutingSmoke.swift -o /tmp/create-check && /tmp/create-check contracts/fixtures"
+  ],
+  "exit_code": 0,
+  "output": "PASS: 9 portable Swift routing, pinning and term-drift checks. Apple SDK execution remains separate.\n",
+  "checks": 9,
+  "scope": "Generated Swift DTOs plus actual native routing, explicit-pinning and term-drift rules compiled and executed on Linux",
+  "native_sdk_qualification": false,
+  "sdk_sha256": "620344e36ef72d3c96e1ec26e031d7bc16810c59a69709acdd4ae507bd7658a5"
+}

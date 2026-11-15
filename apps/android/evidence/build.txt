@@ -40,11 +40,7 @@ Warning: SDK processing. This version only understands SDK XML versions up to 3 
 > Task :app:preDebugAndroidTestBuild SKIPPED
 > Task :app:generateDebugAndroidTestResValues UP-TO-DATE
 > Task :app:extractProguardFiles UP-TO-DATE
-
 > Task :app:compileDebugKotlin
-w: file:///raid/arup/tulshe/apps/android/app/src/main/java/com/tulshe/app/MainActivity.kt:79:105 'val Icons.Outlined.ListAlt: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ListAlt.
-w: file:///raid/arup/tulshe/apps/android/app/src/main/java/com/tulshe/app/MainActivity.kt:104:336 'val Icons.Outlined.ArrowForward: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowForward.
-
 > Task :app:compileDebugJavaWithJavac UP-TO-DATE
 > Task :app:dexBuilderDebug
 > Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
@@ -54,22 +50,19 @@ w: file:///raid/arup/tulshe/apps/android/app/src/main/java/com/tulshe/app/MainAc
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:generateDebugLintReportModel
 > Task :app:mergeProjectDexDebug
-> Task :app:compileDebugUnitTestKotlin
 > Task :app:generateDebugAndroidTestLintModel
-> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
-> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
-> Task :app:testDebugUnitTest
 > Task :app:generateDebugUnitTestLintModel
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect UP-TO-DATE
 > Task :app:assembleDebug
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:testDebugUnitTest
 > Task :app:lintAnalyzeDebugAndroidTest
 > Task :app:lintAnalyzeDebugUnitTest
 > Task :app:lintAnalyzeDebug
-
-> Task :app:lintReportDebug
-Wrote HTML report to file:///raid/arup/tulshe/apps/android/app/build/reports/lint-results-debug.html
-
+> Task :app:lintReportDebug UP-TO-DATE
 > Task :app:lintDebug
 
 [Incubating] Problems report is available at: file:///raid/arup/tulshe/apps/android/build/reports/problems/problems-report.html
@@ -80,5 +73,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 42s
-53 actionable tasks: 16 executed, 37 up-to-date
+BUILD SUCCESSFUL in 40s
+53 actionable tasks: 15 executed, 38 up-to-date

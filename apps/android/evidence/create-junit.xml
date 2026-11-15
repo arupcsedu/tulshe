@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tulshe.app.NativeCreateRulesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-15T03:26:29.519Z" hostname="GCF-DGX" time="0.059">
+  <properties/>
+  <testcase name="autoNeverSelectsExternalAndExternalRequiresCompleteConsentScope" classname="com.tulshe.app.NativeCreateRulesTest" time="0.028"/>
+  <testcase name="changedPricesModelsPoliciesAndTermsCannotAutoSubmit" classname="com.tulshe.app.NativeCreateRulesTest" time="0.011"/>
+  <testcase name="unavailableAutoAndMissingExplicitSelectionNeverFallThrough" classname="com.tulshe.app.NativeCreateRulesTest" time="0.006"/>
+  <testcase name="automaticPreviewUsesServerRowsAndDisclosesLimitedDifficulty" classname="com.tulshe.app.NativeCreateRulesTest" time="0.005"/>
+  <testcase name="defaultsAreTextAutoAndStandard" classname="com.tulshe.app.NativeCreateRulesTest" time="0.001"/>
+  <testcase name="explicitModelStaysPinnedWhenDifficultyChanges" classname="com.tulshe.app.NativeCreateRulesTest" time="0.002"/>
+  <testcase name="pendingRecoveryDoesNotRequireCurrentCatalogModelOrDraft" classname="com.tulshe.app.NativeCreateRulesTest" time="0.003"/>
+  <testcase name="freshInsufficientFundsBlockButAnAttemptedSubmissionCanBeRecovered" classname="com.tulshe.app.NativeCreateRulesTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

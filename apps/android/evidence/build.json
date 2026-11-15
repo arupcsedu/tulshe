@@ -1,7 +1,7 @@
 {
-  "client_source_commit": "4ecac52",
+  "source_commit": "8d7daba1fe46f89582cf8b15a7606d5b545792d5",
   "profile": "native-build",
-  "qualification": "Android debug compile/JVM/lint; no device or store pass",
+  "qualification": "Android debug compilation, JVM rules and lint; native interaction/store remain separate",
   "cwd": "/raid/arup/tulshe/apps/android",
   "command": "JAVA_HOME=\"$PWD/.tools/jdk-17.0.21+9\" ANDROID_HOME=\"$PWD/.tools/android-sdk\" ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug",
   "exit_code": 0,
@@ -10,7 +10,24 @@
   "kotlin": "2.1.20",
   "jdk": "Temurin 17.0.21+9",
   "sdk": 35,
-  "apk_sha256": "8ac7cca265be8db15c712ebb93b348d48fd354d56a544aa792a07c7bed974468",
-  "jvm_tests": 4,
-  "jvm_failures": 0
+  "jvm_tests": 12,
+  "jvm_failures": 0,
+  "apk_sha256": "a8ee76229dd7426aac874c2f5189ba8a0b92902ed9d65960b4094541bf4d47a6",
+  "coverage": [
+    "Auto and Standard defaults",
+    "four task groups",
+    "server-authored routing previews",
+    "explicit model pinning",
+    "changed model/price/release/route/policy/terms",
+    "external consent scope",
+    "funds and pending recovery without current catalog"
+  ],
+  "device_status": "Not rerun; prior emulator ADB transport remains a separate BLOCKED lane",
+  "source_sha256": {
+    "apps/android/app/src/main/java/com/tulshe/app/Api.kt": "f2b53740b795c65e6a78665bbdd210ccf2bc33b2c232f72b030f7ff54ea4497b",
+    "apps/android/app/src/main/java/com/tulshe/app/CreateRules.kt": "043ffe6e2d398eeee48d5da5c8b1a235e223488f3f7162ed66a23b7cee95e550",
+    "apps/android/app/src/main/java/com/tulshe/app/MainActivity.kt": "ea4b104de4210fec9a28dccabfb43b4353a8adc5f1af463138a18721bab1e2c5",
+    "apps/android/app/src/main/java/com/tulshe/app/PlatformServices.kt": "c2d902f597f395fe984929385996593223dd687ae9b21cfe34e0c0e7473aa75e",
+    "apps/android/app/src/main/java/com/tulshe/app/WorkspaceViewModel.kt": "210b27e635842c5fd3e7a13ba06a39fcd8dd8b0004841872a4842586074343a2"
+  }
 }

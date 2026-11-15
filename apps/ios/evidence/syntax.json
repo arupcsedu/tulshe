@@ -1,6 +1,5 @@
 {
-  "source_commit": "7b47d6af2a90f486af4998476045d4a5bcf6166b",
-  "client_source_commit": "4ecac52",
+  "source_commit": "8d7daba1fe46f89582cf8b15a7606d5b545792d5",
   "profile": "D0 syntax parser only",
   "image": "swift@sha256:9096456b6dd5f3dcb1f64152601de3d96f40e48ac98354fefa9ffa9abf2dd6bf",
   "platform": "Linux x86_64 without Apple SDK",
@@ -17,27 +16,31 @@
     "-frontend",
     "-parse",
     "Sources/Tulshe/API.swift",
+    "Sources/Tulshe/CreateRules.swift",
     "Sources/Tulshe/PlatformServices.swift",
     "Sources/Tulshe/TulsheApp.swift",
     "Sources/Tulshe/WorkspaceStore.swift",
     "Tests/ClientRulesTests.swift",
+    "Tests/CreateRulesTests.swift",
     "UITests/StudioUITests.swift"
   ],
   "exit_code": 0,
   "diagnostics": "",
   "source_sha256": {
     "Sources/Tulshe/API.swift": "9cf3b37368f622cf190f576717db053d2d1ac838426583a70a59852a73003ee7",
+    "Sources/Tulshe/CreateRules.swift": "957a5e2b168305927f845aee140bac40dadb171a4eff1f4e93c10c7a8788661d",
     "Sources/Tulshe/PlatformServices.swift": "11959992fc3cca48b3e9434f22d588d49229f60f577c7b6c02c5dd49052994e3",
-    "Sources/Tulshe/TulsheApp.swift": "4a42bb97ca2c13b3be8607deb4a197597721565ecca366703bc48aa67a584cf3",
-    "Sources/Tulshe/WorkspaceStore.swift": "54db52967bbc05185315de709184d3c673c077e541f54e4eeed085669e5ff475",
+    "Sources/Tulshe/TulsheApp.swift": "0512462f93e81c0335558c5cb96df463e0d0781d95b1fbd7693668dedd5b2a2a",
+    "Sources/Tulshe/WorkspaceStore.swift": "6bb355d8ba7386fd48bf8bdaa40e4e86e544cea987bcdad063178e8faf44c27d",
     "Tests/ClientRulesTests.swift": "0bd612ba0f8b966e74ec5ea5f1cf0ec79bee69d536807018478fadaa54dc6ba2",
-    "UITests/StudioUITests.swift": "6a6d08cb6003e02b7bc2520dcea21f45efa62708cae0617a6b1f50bdeef404f4"
+    "Tests/CreateRulesTests.swift": "53975626a8bcfb0866bda652202d187945dd544174c2d3c18a87cdfd0dcb9892",
+    "UITests/StudioUITests.swift": "9c29e3f1f04c06acc5b85ddfd2a110b2d0ac2fb7ddbcceeba25f37fde03bafde"
   },
   "status": "PASS",
   "limitations": [
-    "No SwiftUI or Apple framework typecheck",
+    "No full SwiftUI or Apple framework typecheck",
     "No Xcode build or simulator execution",
     "No signing, StoreKit, APNs or physical device qualification"
   ],
-  "native_build_status": "BLOCKED on a Mac runner with Xcode and iOS SDK"
+  "native_build_status": "BLOCKED on Mac/Xcode and iOS SDK"
 }
