@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "qualification": "local encrypted custody roundtrip; no cell restart or regional recovery qualification",
+  "source_sha": "9e3a04ae5c520f515898aa4a27a45ac5ba6e6059",
+  "implementation_sha256": "baca3176bd6a36812ba1ac1bd305b26f6fd13de1b78438256941122c582163f3",
+  "backup": {
+    "status": "PASS",
+    "backup_id": "081b283659559b11ff037472ea246ec0",
+    "entries": 23,
+    "source_bytes": 3849139,
+    "encrypted_bytes": 3882518,
+    "ciphertext_sha256": "b1b847cde78bb38bc291af16243f4987fd05032f9c31a69cf865e576331e2f9c",
+    "key_id": "key-f04b0a7f9052a08d",
+    "release_count": 4,
+    "release_ids_digest": "b92ef5aabfbf9094b8760e65a9d446102abe90fa13264d18c828d1e16c581841",
+    "datasets": 0,
+    "lineage_releases": 0,
+    "withdrawals": 80,
+    "private_imports": 0,
+    "source_modified": false,
+    "plaintext_archive_on_disk": false
+  },
+  "restore": {
+    "status": "PASS",
+    "backup_id": "081b283659559b11ff037472ea246ec0",
+    "release_count": 4,
+    "release_ids_digest": "b92ef5aabfbf9094b8760e65a9d446102abe90fa13264d18c828d1e16c581841",
+    "datasets": 0,
+    "lineage_releases": 0,
+    "withdrawals": 80,
+    "private_imports": 0,
+    "restored_entries": 23,
+    "routing_paused": true,
+    "warm_cells": 0,
+    "pinned_release_ids_preserved": true,
+    "originals_modified": false,
+    "plaintext_archive_on_disk": false
+  },
+  "source_inventory_unchanged": true,
+  "wall_seconds": 0.3772333241067827
+}
