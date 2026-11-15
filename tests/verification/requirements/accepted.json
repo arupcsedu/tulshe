@@ -1001,7 +1001,7 @@
     },
     {
       "id": "I6.api-release",
-      "implementation": "implemented",
+      "implementation": "partial",
       "implementation_paths": [
         "ml/pretrained_registry.py",
         "ml/serve_pretrained.py",
@@ -1013,11 +1013,15 @@
       ],
       "blockers": [
         {
+          "kind": "implementation",
+          "detail": "Retain an immutable signed serving-code bundle or complete app image perrelease and prove cold recovery of an older admitted release after ambientcode changes; current independentpositive checks use existing warmcells."
+        },
+        {
           "kind": "qualification",
           "detail": "Independent pairedquality/cost/shadow/canary workload and deployedmulti-node rollback campaign."
         }
       ],
-      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "next_action": "Retain an immutable signed serving-code bundle or complete app image perrelease and prove cold recovery of an older admitted release after ambientcode changes; current independentpositive checks use existing warmcells.",
       "accepted_scope": "Two actual signed code-bound warmedCPUcells serve old/new publicquotes through private promotion/rollback; exact release/checkpoint/adapter/code pins,one settlement,pause and rightswithdrawal are independently verified."
     },
     {
