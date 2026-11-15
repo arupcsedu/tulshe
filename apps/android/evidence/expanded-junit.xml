@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites><testsuite name="com.tulshe.app.ClientRulesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-15T05:35:46.550Z" time="0.086">
+  <properties />
+  <testcase name="draftKeysKeepTenantsAndAccountsSeparate" classname="com.tulshe.app.ClientRulesTest" time="0.007" />
+  <testcase name="expiryIsExactAndMalformedQuotesFailClosed" classname="com.tulshe.app.ClientRulesTest" time="0.005" />
+  <testcase name="deepLinksNeverAcceptSignedAssetURLsOrCrossAuthorityData" classname="com.tulshe.app.ClientRulesTest" time="0.034" />
+  <testcase name="integerMoneyAndCompatibleAdditionalFieldsRoundTrip" classname="com.tulshe.app.ClientRulesTest" time="0.039" />
+  <system-out />
+  <system-err />
+</testsuite><testsuite name="com.tulshe.app.EditorRulesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-15T05:35:46.639Z" time="0.005">
+  <properties />
+  <testcase name="fadesCannotOverlap" classname="com.tulshe.app.EditorRulesTest" time="0.003" />
+  <testcase name="stillImagesHaveDurationButNoMediaOffset" classname="com.tulshe.app.EditorRulesTest" time="0.001" />
+  <testcase name="captionsMustFitTimeline" classname="com.tulshe.app.EditorRulesTest" time="0.0" />
+  <testcase name="sourcesMustRemainAvailable" classname="com.tulshe.app.EditorRulesTest" time="0.001" />
+  <system-out />
+  <system-err />
+</testsuite><testsuite name="com.tulshe.app.NativeCreateRulesTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-15T05:35:46.647Z" time="0.082">
+  <properties />
+  <testcase name="autoNeverSelectsExternalAndExternalRequiresCompleteConsentScope" classname="com.tulshe.app.NativeCreateRulesTest" time="0.045" />
+  <testcase name="changedPricesModelsPoliciesAndTermsCannotAutoSubmit" classname="com.tulshe.app.NativeCreateRulesTest" time="0.008" />
+  <testcase name="unavailableAutoAndMissingExplicitSelectionNeverFallThrough" classname="com.tulshe.app.NativeCreateRulesTest" time="0.005" />
+  <testcase name="automaticPreviewUsesServerRowsAndDisclosesLimitedDifficulty" classname="com.tulshe.app.NativeCreateRulesTest" time="0.006" />
+  <testcase name="defaultsAreTextAutoAndStandard" classname="com.tulshe.app.NativeCreateRulesTest" time="0.001" />
+  <testcase name="explicitModelStaysPinnedWhenDifficultyChanges" classname="com.tulshe.app.NativeCreateRulesTest" time="0.003" />
+  <testcase name="pendingRecoveryDoesNotRequireCurrentCatalogModelOrDraft" classname="com.tulshe.app.NativeCreateRulesTest" time="0.003" />
+  <testcase name="freshInsufficientFundsBlockButAnAttemptedSubmissionCanBeRecovered" classname="com.tulshe.app.NativeCreateRulesTest" time="0.004" />
+  <testcase name="imageControlsFollowDeclaredBoundsAndFailClosedOnReferences" classname="com.tulshe.app.NativeCreateRulesTest" time="0.007" />
+  <system-out />
+  <system-err />
+</testsuite></testsuites>

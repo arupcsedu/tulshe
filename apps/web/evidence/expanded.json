@@ -1,0 +1,184 @@
+{
+  "client_source_commit": "143650fc983889d2ab6e3aebc99ce945759b0360",
+  "observed_integration_commit": "143650fc983889d2ab6e3aebc99ce945759b0360",
+  "captured_at": "2026-11-15T05:39:59.741569+00:00",
+  "environment": "Local API, PostgreSQL and real worker/codecs; catalog can contain unqualified staging models. No engine/model/store quality qualification is inferred.",
+  "commands": [
+    {
+      "cwd": "apps/web",
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "cwd": "apps/web",
+      "command": "npm test",
+      "exit_code": 0,
+      "tests": 22
+    },
+    {
+      "cwd": "apps/web",
+      "command": "npm run test:e2e",
+      "exit_code": 0,
+      "tests": 15,
+      "workers": 1
+    }
+  ],
+  "node": "22.23.5",
+  "browser": "Playwright Chromium",
+  "cases": [
+    {
+      "title": "real workspace policy requires verification, saves canonical limits and local checkout stays pending",
+      "file": "account.spec.ts",
+      "status": "passed",
+      "duration_ms": 4433,
+      "profile": "local API / worker"
+    },
+    {
+      "title": "viewer can see members but cannot edit team or billing policy",
+      "file": "account.spec.ts",
+      "status": "passed",
+      "duration_ms": 842,
+      "profile": "local API / worker"
+    },
+    {
+      "title": "batch lost acknowledgement recovers the same first job and admits each remaining draft once",
+      "file": "batch.spec.ts",
+      "status": "passed",
+      "duration_ms": 2011,
+      "profile": "local API / worker"
+    },
+    {
+      "title": "real project editor saves a revision, captions a still and produces a quarantined MP4 export",
+      "file": "editor.spec.ts",
+      "status": "passed",
+      "duration_ms": 3220,
+      "profile": "local API / worker"
+    },
+    {
+      "title": "Images uses compatible models, declared settings and actual PNG preview without Review",
+      "file": "image.spec.ts",
+      "status": "passed",
+      "duration_ms": 803,
+      "profile": "shared fixture"
+    },
+    {
+      "title": "declared lyrics/style persist and bind to the song input; blank lyrics is disclosed as instrumental",
+      "file": "music.spec.ts",
+      "status": "passed",
+      "duration_ms": 1123,
+      "profile": "shared fixture"
+    },
+    {
+      "title": "expired quote keeps an editable draft without admitting a job",
+      "file": "recovery.spec.ts",
+      "status": "passed",
+      "duration_ms": 586,
+      "profile": "shared fixture"
+    },
+    {
+      "title": "insufficient credits gives recovery without a review step",
+      "file": "recovery.spec.ts",
+      "status": "passed",
+      "duration_ms": 559,
+      "profile": "shared fixture"
+    },
+    {
+      "title": "citation drawer exposes exact captured evidence and returns focus",
+      "file": "recovery.spec.ts",
+      "status": "passed",
+      "duration_ms": 642,
+      "profile": "shared fixture"
+    },
+    {
+      "title": "expired session masks all displayed private content and retains the scoped draft for reauthentication",
+      "file": "recovery.spec.ts",
+      "status": "passed",
+      "duration_ms": 566,
+      "profile": "shared fixture"
+    },
+    {
+      "title": "revoked workspace masks private payloads before refreshing memberships",
+      "file": "recovery.spec.ts",
+      "status": "passed",
+      "duration_ms": 570,
+      "profile": "shared fixture"
+    },
+    {
+      "title": "one Create action quotes, submits, streams and settles",
+      "file": "studio.spec.ts",
+      "status": "passed",
+      "duration_ms": 5487,
+      "profile": "local API / worker"
+    },
+    {
+      "title": "keyboard, mobile width and WCAG AA automated scan",
+      "file": "studio.spec.ts",
+      "status": "passed",
+      "duration_ms": 1099,
+      "profile": "local API / worker"
+    },
+    {
+      "title": "workspace-scoped draft survives reload without duplicate submission",
+      "file": "studio.spec.ts",
+      "status": "passed",
+      "duration_ms": 1276,
+      "profile": "local API / worker"
+    },
+    {
+      "title": "real multipart resumes the same asset after reload and skips its confirmed first part",
+      "file": "uploads.spec.ts",
+      "status": "passed",
+      "duration_ms": 4994,
+      "profile": "local API / worker"
+    }
+  ],
+  "scope_notes": [
+    "Actual6MiB multipart pause/reload/resume skipped its confirmed5MiB part and completed the same asset.",
+    "Actual project timeline/caption produced an immutable MP4 through API/worker/quarantine/download.",
+    "Actual batch lost acknowledgement reused the original first quote/key and admitted two unique jobs.",
+    "Actual step-up, canonical policy, viewer permissions and pending fixture checkout ran against the API. Fixture receipts never granted credits.",
+    "Image and lyrics/style browser adapters use shared fixtures. Independent real-engine/GPU evidence is coordinator-owned.",
+    "Account mobile390px and initial screen axe/keyboard checks passed.",
+    "The real-API tests serialize workspace mutations to respect active-job quotas."
+  ],
+  "sdk_sha256": "f1a320a6d3c8fc9ca7688acfb90b794a569c783601727e5753b390be49d37509",
+  "source_sha256": {
+    "apps/web/src/api.ts": "df52bd0270d3e527f1b715ae321decd1b61006c3f2fd44e135541bd4be42b224",
+    "apps/web/src/styles.css": "439b2b5df0e6ef32c9c501a829e318a94397b3a82fe75b67d2b800f538baab54",
+    "apps/web/src/icons.tsx": "5f068a33d12b8cbed104c66cd8ef4b0024b4336c931998abb42b86f3fe50f289",
+    "apps/web/src/composer.ts": "64214969bef6d6534d067b01c297ce28ee0feac5b8fd69d93f78a24d452d9e75",
+    "apps/web/src/types.ts": "25775cd189bdc84979b093229e4ca03c788e54c9147f745ce1ae1cea2f685ccd",
+    "apps/web/src/uploads.ts": "4e4e548fbbc7e922dce73cf77fafb4863b6bd853660edf621ac86b80c2253066",
+    "apps/web/src/ResourceReport.tsx": "cf4c8d398769e48953049f74a286b6fadaacd5170ab907ea303a49e01e3d5bad",
+    "apps/web/src/state.ts": "ec1d6e575d93235385746be7889425dff7a44932833d44339a329940760c51b6",
+    "apps/web/src/App.tsx": "1e21a8a5d5a978fb8f5133fa4f3f7d752d385187242dc81652e3bef347e1d5fa",
+    "apps/web/src/main.tsx": "ea5484f74b7ddb475e9fb1e59032271c607339d4855e1d9b93b39012b1961161",
+    "apps/web/src/project/BatchCreation.tsx": "25c3eef8bed7870d8d846777eee8a7f3e4217d7c4468bb478c025d725cde2359",
+    "apps/web/src/project/ProjectDetail.tsx": "fac636272376a6c5b01cc594c96d544ee821369f6980ac99b17756a33be3702a",
+    "apps/web/src/project/editor.ts": "13d701843bae1d3c3fd1ddcdf0a67b531e65d66b3c296f0b085ee38fdd0168ed",
+    "apps/web/src/account/AccountCenter.tsx": "064b0da147935b5b3b4b8137b516229b8e7949766bc39c0b9e097bc51d770127",
+    "apps/web/tests/uploads.test.ts": "8d5c4689dbb78817597c427fad28755ae89784fc65ed6467bb68644dc562fe06",
+    "apps/web/tests/composer.test.ts": "7986cfd0a3fd197d0852d5bf3e8d301554cde924451d567f6bb04697f79c65ce",
+    "apps/web/tests/state.test.ts": "09e666946b7e37dc17bbd0cfc2bfd32f92af24bab146bcd472203dc58f2170c4",
+    "apps/web/tests/editor.test.ts": "1c81a230c2dd2ff1e9598eb9f3fa6a4b90cc2804fdabcc6c4e956e8305fb4a53",
+    "apps/web/tests/browser/batch.spec.ts": "260ff0525ca772f67339165c6fa62d1581e358044f55015effd0d12ec0dbb25f",
+    "apps/web/tests/browser/music.spec.ts": "a611f3911dd80a93e26fefb8ac4aeca49493c411071c76027b7dd7c0cd732d91",
+    "apps/web/tests/browser/account.spec.ts": "510dec7e6024972b13c372dcc3993b54c01f257ab3d9b9ed9549907fc16192d0",
+    "apps/web/tests/browser/studio.spec.ts": "493c3ab31cf806fdc8f0ef7547b99d6eec0855b34b8151198395479611d1699f",
+    "apps/web/tests/browser/recovery.spec.ts": "fd0f55ea93ff8512d204eb00cab0f7245a46ba049c1f248b2c246c8d2cc61a27",
+    "apps/web/tests/browser/editor.spec.ts": "04eb57bcadcfd82c1d1df3a4c5874afd8d1cb2102d05d1a944ee51e92939ed76",
+    "apps/web/tests/browser/image.spec.ts": "1104cefd1c6bfa808a08fe01f8a365b67fd46539751cba62a47951639e427a82",
+    "apps/web/tests/browser/uploads.spec.ts": "6957aa17f089e76b18232838f29a6af7778119e1103a8c5dcef06a0a7a885da6"
+  },
+  "package_lock_sha256": "3077487dcbcb3acc791da52ea737c152f89ffa7d8e237eb149adf8966d191632",
+  "blocked": [
+    "Firefox/WebKit/mobile Safari",
+    "manual assistive-technology review",
+    "configured external OIDC/Stripe sandbox",
+    "live storefront and model quality acceptance"
+  ],
+  "screenshots": [
+    "project-editor-desktop.png",
+    "account-policy-mobile.png"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "client_source_commit": "143650fc983889d2ab6e3aebc99ce945759b0360",
+  "observed_integration_commit": "143650fc983889d2ab6e3aebc99ce945759b0360",
+  "captured_at": "2026-11-15T05:39:59.741569+00:00",
+  "image": "swift@sha256:9096456b6dd5f3dcb1f64152601de3d96f40e48ac98354fefa9ffa9abf2dd6bf",
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "-v",
+    "/raid/arup/tulshe:/project",
+    "-w",
+    "/project",
+    "swift@sha256:9096456b6dd5f3dcb1f64152601de3d96f40e48ac98354fefa9ffa9abf2dd6bf",
+    "sh",
+    "-c",
+    "swiftc -frontend -parse apps/ios/Sources/Tulshe/*.swift apps/ios/Tests/*.swift apps/ios/UITests/*.swift && swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/CreateRules.swift apps/ios/Sources/Tulshe/EditorRules.swift apps/ios/Sources/Tulshe/AccountModels.swift apps/ios/Checks/AutoRoutingSmoke.swift -o /tmp/create-check && /tmp/create-check contracts/fixtures"
+  ],
+  "exit_code": 0,
+  "syntax_parse": "PASS",
+  "portable_foundation_checks": 20,
+  "output": "PASS:20 portable Swift routing, pinning, term-drift, editor and account DTO checks. Apple SDK execution remains separate.",
+  "sdk_sha256": "f02ef86c8cc89c1ee89c668a65aefb6a7f5596cb73293c761a0e275d4dc1cac6",
+  "source_sha256": {
+    "apps/ios/Sources/Tulshe/WorkspaceStore.swift": "0fc892a0fb3885a0dd2900219a9de3568170ff77d1247249bc9f4d5ee8a766ff",
+    "apps/ios/Sources/Tulshe/AccountWorkspace.swift": "b992638bcebdd18443535e374ba93d33a6c644b8a64d4e8acf5c4dddbf66f5d7",
+    "apps/ios/Sources/Tulshe/ResourceReport.swift": "1363c07a3ea919a1865021a4f0155d70df40ee2a5a138aef4fb2e101d77090e9",
+    "apps/ios/Sources/Tulshe/API.swift": "19ed0609e0567fda4387c7ac001a6b77b19aa5121809b8c9fd2c0f5b1d1d5564",
+    "apps/ios/Sources/Tulshe/AccountModels.swift": "905a2c55bb759458be75b77be0f7ba33566a1a4b54dab0f32f39e676849ebde8",
+    "apps/ios/Sources/Tulshe/ProjectWorkspace.swift": "01634e6a41c5ce90e35aaa578727d0720393beb8314cd3b9278fbbccf83269ee",
+    "apps/ios/Sources/Tulshe/MultipartTransfers.swift": "a7c15ddd4d72de4cb79f36746c0280f3d0efdb81490b55efcce4861c0a33d9b6",
+    "apps/ios/Sources/Tulshe/CreateRules.swift": "ac3f0b3d53f813a125a230f2462376fed81370cf2b4255cf70f545a94d4668e8",
+    "apps/ios/Sources/Tulshe/TulsheApp.swift": "66b2a11e18cb047d3a65e8c39d76f6da17a5ec4c8d19b859caa2a56cfcb32ac9",
+    "apps/ios/Sources/Tulshe/EditorRules.swift": "ff35a2be83f4d443463aafa0a46e5aa55c0246b739c63ac9da0e3de902e5d515",
+    "apps/ios/Sources/Tulshe/PlatformServices.swift": "989f46cf8636e244d4ffd3b8662efc605772b6e7adb79b74e2be2781e89fd5af",
+    "apps/ios/Checks/AutoRoutingSmoke.swift": "459d5031b46ccbddbdc21c1132b6bac66bba2b57832c1ed81fe87a9fe4e519f0",
+    "apps/ios/Tests/CreateRulesTests.swift": "50611c81fa78183e6cfb2be0fd64bd9e08b27f19262024be46bc9547bc5097d9",
+    "apps/ios/Tests/ClientRulesTests.swift": "0bd612ba0f8b966e74ec5ea5f1cf0ec79bee69d536807018478fadaa54dc6ba2"
+  },
+  "status": {
+    "syntax_parse": "PASS",
+    "portable_rules": "PASS",
+    "apple_sdk_typecheck": "BLOCKED",
+    "xcode_build": "BLOCKED",
+    "simulator": "BLOCKED",
+    "device_store_push": "BLOCKED"
+  },
+  "limitations": [
+    "Linux Swift parsing does not resolve or typecheck SwiftUI/UIKit/AVKit/StoreKit/AuthenticationServices.",
+    "No Mac/Xcode, Apple simulator, signing account, StoreKit sandbox or physical device is available.",
+    "Background URLSession kill/relaunch, VoiceOver, native media and APNs require real native runners."
+  ],
+  "reproducible_native_command": "cd apps/ios && xcodegen generate && xcodebuild -project Tulshe.xcodeproj -scheme Tulshe -destination 'platform=iOS Simulator,name=iPhone16' CODE_SIGNING_ALLOWED=NO test"
+}

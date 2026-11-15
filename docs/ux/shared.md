@@ -34,7 +34,7 @@ A disconnected view is a transport condition. The server job continues. A job cu
 | UX-06 | Job state and settlement are server truth. Live tokens are separate from stage announcements. Stop saves server partial text. Cancellation stays pending until resolved. | `events.json`, `job.json`; cursor/terminal tests; stream and polling fallback. |
 | UX-07 | Signed asset links are fetched on demand, renewed after expiry, and revoked content stays unavailable. Preview uses native media controls. Downloads preserve manifest lineage and format. | `asset.json`; FFmpeg fixture manifests; local media browser checks. |
 | UX-08 | Claim buttons open the exact server passage, title, URL, dates and digest. Partial coverage and contradictions are explicit. Closing returns focus on web; native modal focus is platform-managed. | `report.json`; citation dialog and frozen-corpus integration. |
-| UX-09 | Show available, held, spent and released values independently. Native commerce adapters submit server verification; checkout stays disabled until qualified. | `credits.json`, `purchases.json`; server ledger and purchase replay tests. |
+| UX-09 | Show available, held, spent and released values independently. Native commerce adapters submit server verification; checkout stays disabled until qualified. | `credits.json`, canonical Purchase/PurchaseList DTOs; server ledger and purchase replay tests. |
 | UX-10 | Server permissions govern actions. Viewer/billing-manager creation is disabled. Data export/deletion remain available. Customer content is excluded from training by default. | Viewer seed; server tenant and deletion checks; client privacy controls. |
 
 ## Copy and state mapping
@@ -87,3 +87,5 @@ Billing displays canonical included/purchased balances, holds, plans, itemized u
 Explicit live research discloses `data_handling_terms` before Create, including the question's transfer to English Wikipedia and the captured-summary limitations. The exact disclosure is part of visible-term comparison; a changed disclosure stops admission. Auto research retains the server's frozen-corpus route unless the server separately changes its approved policy.
 
 Declared song `inputs` control optional lyrics and style fields. Blank lyrics is visibly labeled instrumental before Create. Unsupported models retain those saved draft fields and explicitly exclude them from their request; all quote-bound edits invalidate preparation. `Capability.limitation` is visible across clients, including fixed480p video and unqualified local-model constraints. No reference conditioning, lip-sync, or higher-resolution model quality is implied.
+
+See [the acceptance map](acceptance-map.md) for UX-01–UX-10 evidence and native/live-service qualification gaps.
