@@ -15,7 +15,7 @@ TERMINAL_SQL="('completed','partial','failed','cancelled')"
 def queue_for(q):
     if q['mode']=='export':return 'encoding'
     if 'research' in q['mode']:return 'research'
-    if q['route'].startswith('fixture-provider'):return 'provider'
+    if q['route'].startswith(('fixture-provider','live-provider-')):return 'provider'
     if q['mode']=='text':return 'interactive'
     if q['mode']=='image':return 'image'
     return 'long-media' if q['mode'] in {'song','video'} else 'short-media'
@@ -33,7 +33,7 @@ def requirements(q):
         if pool not in {'gpu-media','gpu-image'}:fail(503,'capacity_unavailable','This conditioned worker has no approved physical device pool.')
     elif route in {'native-qwen3-tts','native-acestep-music','native-kandinsky6-video','native-moss-effects'}:pool='gpu-media'
     elif mode=='export':pool='cpu-encoding'
-    elif route.startswith('fixture-provider'):pool='external-provider'
+    elif route.startswith(('fixture-provider','live-provider-')):pool='external-provider'
     elif mode=='text':pool='cpu-interactive'
     elif 'research' in mode:pool='cpu-research'
     else:pool='cpu-media'
@@ -54,6 +54,7 @@ def requirements(q):
     if q.get('environment_profile')=='gpu-staging' and not pool.startswith('gpu-'):
         fail(503,'capacity_unavailable','This model has no deployed GPU capacity policy.')
     units=gpu if gpu else tokens if tokens else max(1,params.get('duration_seconds',1))*1000
+    if route.startswith('live-provider-'):units=limits['max_provider_units_ms']
     return {'pool_id':pool,'task_queue':queue_for(q),'capability_id':q['capability_id'],'context_tokens':tokens,'estimated_gpu_millis':gpu,'work_units':units}
 
 def lock(conn):

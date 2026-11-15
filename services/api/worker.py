@@ -153,6 +153,8 @@ def execute(job):
 
 def _execute(job,lost):
     ident=job["id"];workspace=job["workspace_id"];q=job["payload"]
+    from .provider_runtime import is_live
+    live_provider=is_live(q) and q['environment_profile']=='provider-staging'
     def interrupted():return lost.is_set() or cancelled(ident)
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
     trained_text=q['mode']=='text' and q['route']=='trained-smollm-cpu' and q['environment_profile']=='cpu-pretrained-staging'
@@ -163,13 +165,30 @@ def _execute(job,lost):
     live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
     model_research='research' in q['mode'] and q['route']=='wikipedia-qwen38-research' and q['environment_profile']=='research-staging'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
-        if interrupted():raise InterruptedError('Work was cancelled before worker execution')
+        if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
+        if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
         from .operations import assert_route
-        with transaction() as conn:assert_route(conn,q,accepted=True)
+        if not live_provider:
+            with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
-        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research or native_export):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if live_provider:
+            from .provider_bridge import run_live_provider,ProviderPending,defer
+            def provider_cancelled():
+                if lost.is_set():raise LeaseLost('Provider execution lease was lost')
+                with transaction() as conn:
+                    conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,));current=jobs.internal_job(conn,workspace,ident,True)
+                    if not _owns(conn,job):raise LeaseLost('Provider execution lease was superseded')
+                    return current['cancel_requested'] or current['state'] in config.TERMINAL
+            provider_cancelled()
+            try:outcome=run_live_provider(job,provider_cancelled)
+            except ProviderPending as pending:defer(job,pending.code);return
+            if outcome is None:return
+            path,mime,metadata,provider_result=outcome;result.update(provider_result)
+            _publish(job,result,path,mime,metadata)
+            return
         if native_text:
             from services.workers.text_client import generate_text
             with transaction() as conn:

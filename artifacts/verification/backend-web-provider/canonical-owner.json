@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-15T19:38:44.109908+00:00",
+  "base_sha": "28fd16b227a54404b1ce1063fb3dfff3e2107d9a",
+  "scope": "Canonical provider source integration; synthetic supplier HTTP and real offline isolated media decode",
+  "command": ".venv/bin/python -m pytest -q services/api/test_provider_runtime.py services/provider_gateway services/api/test_capacity.py services/api/test_worker_errors.py services/api/test_publication_safety.py",
+  "result": {
+    "exit_code": 0,
+    "passed": 77,
+    "failed": 0,
+    "duration_seconds": 42.13,
+    "warnings": 1,
+    "warning_scope": "Existing Starlette AnyIO alias deprecation"
+  },
+  "source_sha256_after": {
+    "services/api/provider_runtime.py": "4953a1e16dbf2b9d43bcd3476f1a6834fda09e0ee66b6a40d02701cc33141ee0",
+    "services/api/provider_bridge.py": "5d7cef67eeb5b422beaca2c3608c0958d42cd154a45fa4a999efc0e236be2d44",
+    "services/api/test_provider_runtime.py": "5c952e699c4c5b3ebb4e42e25021b14e8155ffcde7ffc3bcbd465a608e313880",
+    "services/api/catalog.py": "b1a5f378aeb5d2e44763938dfcff1b351388e4b078f2de1e2215d429ba83be74",
+    "services/api/capacity.py": "9067f82d77946e85cb6eaff8d54b426da698869252f07ecdb45ff07f635fa6f4",
+    "services/api/worker.py": "594b224aac6101b9056906b7908b2eeacc0fa3110220649adfc86b1e89179f37",
+    "services/api/runtime_cleanup.py": "733e01185d305e5fc79dce50b71958793c89436a6d94ab8a1874bee450b4c212"
+  },
+  "proof": [
+    "Both fixed protocols quote, admit, reserve paid lots, invoke real frozen private MCP handlers, fully decode and publish encrypted artifacts",
+    "One canonical settlement; paid lots only; allowance cannot fund the route",
+    "Unknown original acknowledgment and cancellation retain original hold and never resubmit",
+    "Lost lease during original POST cannot issue supplier cancel or status poll",
+    "Completed resumed operation with corrupt output fails and refunds without another POST",
+    "Safety-held original encrypted bytes can publish once after gateway payload purge without reinference",
+    "Scoped authorization renewal permits reconciliation only and rejects supplier scope changes",
+    "Concurrent immutable snapshot publication independently verified by parent"
+  ],
+  "contracts": {
+    "command": ".venv/bin/python tools/contracts.py --check --validate",
+    "exit_code": 0,
+    "schemas": 94,
+    "canonical_fixtures": 12,
+    "shared_snapshots": 83,
+    "price_vectors": 4,
+    "generation": "clean"
+  },
+  "bounds": {
+    "supplier_network_calls": 0,
+    "model_calls": 0,
+    "shared_service_restarts": 0,
+    "actual_http": "MockTransport; existing MCP loopback unit tests use local HTTP only",
+    "database": "Disposable schemas, normal fixture teardown",
+    "decode": "Existing pinned no-egress sandbox container; synthetic CPU media only"
+  },
+  "qualification": {
+    "canonical_source_integration": true,
+    "live_supplier_execution": false,
+    "current_account_rates": false,
+    "supplier_model_quality": false,
+    "production_eligible": false
+  },
+  "historical_failures": [
+    {
+      "stage": "Initial owner assertions",
+      "passed": 3,
+      "failed": 2,
+      "reason": "Test had not enabled object encryption before asserting encryption metadata; fixture now explicitly enables it."
+    },
+    {
+      "stage": "Mistyped test path",
+      "exit_code": 4,
+      "reason": "Nonexistent test_runtime_cleanup.py; zero tests ran and corrected command is recorded above."
+    }
+  ]
+}

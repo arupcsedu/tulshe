@@ -62,4 +62,6 @@ def capabilities(plan,workspace_id=None):
     for cap in image_capabilities(plan,config.PLANS[plan]["retention_days"]):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)
         result.append(cap)
+    from .provider_runtime import capabilities as provider_capabilities
+    result.extend(provider_capabilities(plan,config.PLANS[plan]['retention_days']))
     return {"schema_version":"1.0.0","price_version":config.PRICE_VERSION,"environment_profile":"cpu-dev","capabilities":result,"routing":routing.preview(result),"uploads":upload_policy()}
