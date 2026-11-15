@@ -1,0 +1,21 @@
+{
+  "source_commit": "421a5862b9663dfef8bc32e88644a8753b08b60a",
+  "job_id": "job_817ffd7a935345c584fbf31ffe573fa1",
+  "profile": "kandinsky6-master-audio",
+  "gpu": 1,
+  "sampling": "Read-only nvidia-smi approximately once per1.07s, pre-submit through confirmed post-completion idle; frozen before Wan loading. Device totals include resident FLUX.",
+  "sample_count": 346,
+  "peak_device_used_mib": 45493,
+  "minimum_device_free_mib": 35660,
+  "last_sample_device_used_mib": 17743,
+  "raw_samples_sha256": "df9432fee44277c1c685aee8a6831512a37a4405e730857e47f39a0e9fc91f29",
+  "public_evidence": "artifacts/verification/web-backend/native-audio-real.json",
+  "one_public_submission": true,
+  "private_generation_smoke": false,
+  "production_qualified": false,
+  "raw_samples_private_path": ".data/conditioned-audio/audio-proof-resource-samples.jsonl",
+  "source_tree_dirty": true,
+  "api_worker_reload_commit": "52d7115",
+  "model_runtime_image": "sha256:9251f41d02ac6ad92f10a449bab0ee4216d157da72bbd1e98ed436c70e52670a",
+  "context": "Browser test source and runtime pins are recorded separately. Concurrent host hardening source edits were not loaded into the native worker image."
+}

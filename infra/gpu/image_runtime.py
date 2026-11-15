@@ -102,7 +102,19 @@ def _launch(replace=False):
         # Preserve the exact previous cell stopped for an explicit rollback.
         rollback=NAME+'-rollback-'+str(int(time.time()))
         stop_proxy()
-        command(['docker','stop','--time','20',old['Id']],timeout=30);command(['docker','rename',old['Id'],rollback])
+        try:
+            command(['docker','stop','--time','20',old['Id']],timeout=30)
+            command(['docker','rename',old['Id'],rollback])
+        except Exception:
+            # Stop/rename acknowledgements can fail after Docker committed.
+            # Recover by immutable ID before attempting any new model load.
+            observed=inspect(old['Id'])
+            if observed and observed.get('Name')=='/'+rollback:
+                command(['docker','rename',old['Id'],NAME])
+            if old['State']['Running'] and not fenced(device_lock):
+                command(['docker','start',old['Id']],timeout=30)
+                if NETWORK in old.get('NetworkSettings',{}).get('Networks',{}):proxy()
+            raise
     args=['docker','run','-d','--name',NAME,'--label',LABEL+'=true','--network',NETWORK,'--dns','127.0.0.1','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user',f'{os.getuid()}:{os.getgid()}','--gpus','device=1','--cpus','8','--memory','32g','--pids-limit','256','--shm-size','4g','--tmpfs','/tmp:rw,size=1g']
     for host,target,writable in [(MODEL,'/models',False),(runtime,'/runtime',True),(token,'/run/image.token',False),(shared,'/shared',True)]:args+=['-v',str(host)+':'+target+('' if writable else ':ro')]
     for key,value in {'PYTHONPATH':'/opt/tulshe','LOGNAME':'tulshe','USER':'tulshe','TORCHINDUCTOR_CACHE_DIR':'/runtime/torch-cache','TRITON_CACHE_DIR':'/runtime/triton-cache','HF_HOME':'/runtime/hf-cache','TULSHE_IMAGE_TOKEN_FILE':'/run/image.token','TULSHE_IMAGE_RUNTIME_DIGEST':image,'TULSHE_IMAGE_GPU_LOCK':'/shared/gpu1.lock','OMP_NUM_THREADS':'4','MKL_NUM_THREADS':'4','OPENBLAS_NUM_THREADS':'4','NUMEXPR_NUM_THREADS':'4','TULSHE_IMAGE_CPU_THREADS':'4'}.items():args+=['-e',key+'='+value]
