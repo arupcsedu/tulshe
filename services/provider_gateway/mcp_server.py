@@ -68,6 +68,13 @@ class ServiceAuthentication:
             await send({'type':'http.response.start','status':401,'headers':[(b'content-type',b'application/json'),(b'cache-control',b'no-store')]})
             await send({'type':'http.response.body','body':b'{"error":{"code":"SERVICE_AUTH_REQUIRED","message":"Private service authentication required"}}'})
             return
+        # These five request/response tools never emit server-initiated messages.
+        # MCP permits405 for optional standalone GET/SSE. Avoid the pinned SDK's
+        # unowned GET receive stream while preserving POST and session DELETE.
+        if scope.get('method')=='GET':
+            await send({'type':'http.response.start','status':405,'headers':[(b'allow',b'POST, DELETE'),(b'cache-control',b'no-store')]})
+            await send({'type':'http.response.body','body':b''})
+            return
         return await self.app(scope,receive,send)
 
 def _result(fn,*args):
@@ -100,7 +107,10 @@ def create_server(gateway:ProviderGateway,*,service_token:str):
     def reconcile(request_id:ID)->CallToolResult:
         """Poll the approved original operation; never accepts caller-authored usage or new submits."""
         return _result(gateway.poll,request_id)
-    return mcp,ServiceAuthentication(mcp.streamable_http_app(),service_token)
+    app=mcp.streamable_http_app()
+    from .mcp_lifecycle import install
+    install(mcp.session_manager)
+    return mcp,ServiceAuthentication(app,service_token)
 
 def main():
     import argparse

@@ -1,5 +1,8 @@
 """Real MCP SDK handshake/list/call over a private loopback HTTP server."""
 import asyncio
+import gc
+import logging
+import warnings
 import json
 import socket
 import tempfile
@@ -42,6 +45,25 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 await session.call_tool('generation.cancel.v1',{'request_id':'request_fixture'})
                 final=await session.call_tool('usage.reconcile.v1',{'request_id':'request_fixture'});self.assertEqual(final.structuredContent['state'],'cancelled')
                 self.assertEqual(self.gateway.audit()['remote_submits'],1)
+    async def test_twenty_session_shutdowns_close_transports_without_sdk_errors(self):
+        records=[]
+        class Capture(logging.Handler):
+            def emit(self,record):records.append(record)
+        handler=Capture();logger=logging.getLogger('mcp.server.streamable_http');logger.addHandler(handler)
+        try:
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter('always',ResourceWarning)
+                for _ in range(20):
+                    async with streamablehttp_client(self.url,headers={'Authorization':'Bearer '+TOKEN}) as (read,write,_):
+                        async with ClientSession(read,write) as session:
+                            await session.initialize();self.assertEqual(len((await session.list_tools()).tools),5)
+                await asyncio.sleep(0.05);gc.collect();await asyncio.sleep(0.01)
+                self.assertEqual([str(item.message) for item in caught if issubclass(item.category,ResourceWarning)],[])
+            self.assertEqual([r.getMessage() for r in records if r.levelno>=logging.ERROR],[])
+            for transport in self.mcp.session_manager._server_instances.values():
+                self.assertTrue(transport.is_terminated);self.assertFalse(transport._request_streams)
+                for stream in [transport._read_stream,transport._read_stream_writer,transport._write_stream,transport._write_stream_reader]:self.assertTrue(stream._closed)
+        finally:logger.removeHandler(handler)
     async def test_auth_and_schema_rejection_before_provider(self):
         async with httpx.AsyncClient() as http:
             for auth in [None,'Bearer ordinary-user-token']:
