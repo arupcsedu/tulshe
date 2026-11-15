@@ -77,8 +77,14 @@ def copied_registry(tmp_path,monkeypatch):
     original=json.loads((source/'routing.json').read_text());healthy=[]
     token=(source/'.service-token').read_text().strip()
     for ident,port in original['warm'].items():
-        response=httpx.get(f'http://127.0.0.1:{port}/healthz',headers={'Authorization':'Bearer '+token},timeout=2)
-        if response.status_code==200 and response.json().get('release_id')==ident:healthy.append((ident,port))
+        manifest=json.loads((target/'releases'/ident/'manifest.json').read_text())['manifest']
+        # A running immutable older code version may drain. Its health must
+        # match its signed manifest; fresh startup checks current mounted code.
+        code_digest=manifest.get('runtime_code_digest')
+        if not code_digest:continue
+        try:response=httpx.get(f'http://127.0.0.1:{port}/healthz',headers={'Authorization':'Bearer '+token},timeout=2)
+        except httpx.HTTPError:continue
+        if response.status_code==200 and response.json().get('release_id')==ident and response.json().get('runtime_code_digest')==code_digest:healthy.append((ident,port))
     assert len(healthy)>=2,'Two actual warm pretrained CPU release cells are required'
     healthy=sorted(healthy,key=lambda item:item[0]);a,b=healthy[:2]
     state={'current':a[0],'previous':b[0],'canary':None,'percentage':0,'paused':False,'retired':[],'warm':dict(healthy)}
@@ -109,6 +115,7 @@ def test_public_old_quote_remains_pinned_through_promotion_and_rollback(isolated
         current=admit_and_execute(h,accepted)
         assert current['release_id']==accepted['release_id']==current['result']['provenance']['release_id']
         assert current['result']['provenance']['checkpoint_digest']==accepted['checkpoint_digest']
+        assert current['result']['provenance']['runtime_code_digest']==registry.read(accepted['release_id'])['runtime_code_digest']
         assert current['result']['provenance']['synthetic'] is False and current['charged_credits']==20
         assert current['result']['usage']['output_tokens']<=8
     reconcile(h.dsn,h.workspace_id)
@@ -152,3 +159,22 @@ else:raise AssertionError('Fresh cell accepted missing or changed code binding')
 print('CODE_BINDING_REJECTED')
 """
     assert 'CODE_BINDING_REJECTED' in cpu_container(script,[(release,'/release'),(public,'/public.pem'),(token,'/token')])
+
+
+def test_actual_pretrained_optimizer_rng_and_cursor_resume_match_five_vs_two_plus_three(candidate):
+    script="""
+import json
+from pathlib import Path
+from ml.pretrained import train
+checkpoint=json.loads(Path('/candidate/checkpoint.json').read_text())
+Path('/tmp/dataset.json').write_text(json.dumps(checkpoint['dataset_manifest']))
+full=train('/tmp/dataset.json','/model','/tmp/full',steps=5,seed=47,max_sequence_tokens=48)
+first=train('/tmp/dataset.json','/model','/tmp/first',steps=2,seed=47,max_sequence_tokens=48)
+resumed=train('/tmp/dataset.json','/model','/tmp/resumed',steps=3,seed=47,max_sequence_tokens=48,resume='/tmp/first/checkpoint.json')
+a=json.loads(Path('/tmp/full/checkpoint.json').read_text());b=json.loads(Path('/tmp/resumed/checkpoint.json').read_text())
+assert full['adapter_sha256']==resumed['adapter_sha256']
+assert a['tensor_sha256']==b['tensor_sha256'] and a['data_cursor']==b['data_cursor']==5
+assert full['after']==resumed['after'] and full['gpu_seconds']==resumed['gpu_seconds']==0
+print('EXACT_FIVE_VS_TWO_PLUS_THREE_RESUME')
+"""
+    assert 'EXACT_FIVE_VS_TWO_PLUS_THREE_RESUME' in cpu_container(script,[(candidate,'/candidate')])

@@ -18,23 +18,21 @@ def test_cleanup_drains_101_expired_assets_and_skips_previously_cleaned_rows(ver
     monkeypatch.setattr(config, "DATA_ROOT", tmp_path)
     monkeypatch.setenv("TULSHE_STORAGE_BACKEND", "local")
     try:
+        from services.api.db import migrate
+        migrate()
         with psycopg.connect(isolated) as conn:
-            # Narrow independent tables match the maintenance boundary. No shared
-            # asset metadata, files, financial records or database are reset.
-            conn.execute("CREATE TABLE assets(id text PRIMARY KEY,workspace_id text,project_id text,status text,object_key text,expires_at timestamptz,metadata jsonb NOT NULL DEFAULT '{}')")
-            conn.execute("CREATE TABLE upload_sessions(asset_id text PRIMARY KEY,transport_cleaned boolean DEFAULT false,state text,expires_at timestamptz)")
-            conn.execute("CREATE TABLE jobs(id text PRIMARY KEY,payload jsonb,updated_at timestamptz)")
-            conn.execute("CREATE TABLE runtime_purges(job_id text PRIMARY KEY,workspace_id text,route text,state text,attempts integer,updated_at timestamptz,last_error_class text)")
-            conn.execute("CREATE TABLE safety_cases(id text PRIMARY KEY,workspace_id text,job_id text,asset_id text,status text,expires_at timestamptz)")
-            conn.execute("CREATE TABLE audit(id text PRIMARY KEY,workspace_id text,user_id text,action text,resource_id text,detail jsonb)")
+            # Full migrations include ancillary maintenance dependencies. Every
+            # fixture remains isolated; no shared rows or files are reset.
+            conn.execute("INSERT INTO workspaces(id,name,plan) VALUES('qa','Independent cleanup','free')")
+            conn.execute("INSERT INTO projects(id,workspace_id,name) VALUES('qa-project','qa','Independent cleanup')")
             for index in range(101):
-                conn.execute("INSERT INTO assets(id,workspace_id,status,object_key,expires_at,metadata) VALUES(%s,'qa','expired',%s,'2000-01-01','{\"cleaned\":true}')", (f"already-cleaned-{index}", f"qa/already-cleaned-{index}"))
+                conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,expires_at,metadata) VALUES(%s,'qa','qa-project','expired','synthetic.txt','text/plain',0,'synthetic',%s,'2000-01-01','{\"cleaned\":true}')", (f"already-cleaned-{index}", f"qa/already-cleaned-{index}"))
             for index in range(101):
                 key = f"qa/expired-{index}"
                 path = tmp_path / "objects" / key
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"Synthetic cleanup fixture")
-                conn.execute("INSERT INTO assets(id,workspace_id,status,object_key,expires_at) VALUES(%s,'qa','expired',%s,'2000-01-01')", (f"expired-{index}", key))
+                conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,expires_at) VALUES(%s,'qa','qa-project','expired','synthetic.txt','text/plain',25,'synthetic',%s,'2000-01-01')", (f"expired-{index}", key))
         assert cleanup() == 100
         assert len(list((tmp_path / "objects/qa").glob("expired-*"))) == 1
         assert cleanup() == 1

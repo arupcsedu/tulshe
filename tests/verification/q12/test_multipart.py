@@ -155,14 +155,17 @@ def test_real_s3_multipart_abort_is_idempotent_and_late_presign_bytes_are_reaped
     schema='qa_upload_cleanup_'+uuid4().hex
     with psycopg.connect(verification_dsn) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
-        for table in ['assets','upload_sessions','audit','safety_cases','runtime_purges','jobs']:
-            conn.execute(sql.SQL('CREATE TABLE {}.{} (LIKE public.{} INCLUDING ALL)').format(sql.Identifier(schema),sql.Identifier(table),sql.Identifier(table)))
-        for table,key in [('assets','id'),('upload_sessions','asset_id')]:
-            conn.execute(sql.SQL('INSERT INTO {}.{} SELECT * FROM public.{} WHERE {}=%s').format(sql.Identifier(schema),sql.Identifier(table),sql.Identifier(table),sql.Identifier(key)),(ident,))
     isolated=make_conninfo(verification_dsn,options=f'-csearch_path={schema}')
     monkeypatch.setattr(config,'DATABASE_URL',isolated);monkeypatch.setattr(config,'DATA_ROOT',tmp_path)
     store=S3Store()
     try:
+        from services.api.db import migrate
+        migrate()
+        with psycopg.connect(isolated) as conn:
+            conn.execute('INSERT INTO workspaces SELECT * FROM public.workspaces WHERE id=%s',(owner.workspace_id,))
+            conn.execute('INSERT INTO projects SELECT * FROM public.projects WHERE id=%s',(reservation['asset']['project_id'],))
+            for table,key in [('assets','id'),('upload_sessions','asset_id')]:
+                conn.execute(sql.SQL('INSERT INTO {} SELECT * FROM public.{} WHERE {}=%s').format(sql.Identifier(table),sql.Identifier(table),sql.Identifier(key)),(ident,))
         assert cleanup()==1
         try:remote=store.client.list_parts(Bucket=store.bucket,Key=f'{owner.workspace_id}/{ident}',UploadId=reservation['multipart']['upload_id'])
         except Exception as failure:

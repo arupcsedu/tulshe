@@ -33,11 +33,19 @@ def test_paid_auto_routing_is_deterministic_and_never_selects_a_vendor(wallet_fa
     owner = wallet_factory(allowance=2000, paid=1000, plan="team")
     project = owner.create_project()
     before = owner.request("GET", "/v1/billing/credits").json()
+    feed=owner.request("GET","/v1/capabilities").json()
+    task={"music":"song"}.get(group,group)
+    advertised=next(row for row in feed["routing"]["auto_routes"] if row["mode_group"]==group and row["task_type"]==task and row["difficulty"]==difficulty)
+    cap=next(row for row in feed["capabilities"] if row["id"]==advertised["capability_id"])
+    allowed_native={"text":"text-qwen35-9b","music":"song-acestep15","video":"video-kandinsky6-lite"}
+    assert cap["id"] in {expected,allowed_native.get(group,expected)} and not cap["external"]
     response = quote(owner, project, group, difficulty)
     assert response.status_code in (200, 201), response.text
     resolved = response.json()
-    assert resolved["capability_id"] == expected
-    assert resolved["max_credits"] == maximum
+    assert resolved["capability_id"] == cap["id"]
+    assert resolved["max_credits"] == cap["price_credits"]
+    assert resolved["release_id"]==cap["release_id"] and resolved["model_id"]==cap["model_id"]
+    if cap["id"]==expected:assert resolved["max_credits"]==maximum
     assert resolved["routing"]["selection"] == "auto"
     assert resolved["routing"]["mode_group"] == group
     assert resolved["routing"]["difficulty"] == difficulty
@@ -62,7 +70,10 @@ def test_auto_preserves_the_canonical_music_task(wallet_factory, task, expected)
     owner = wallet_factory(allowance=2000)
     response = quote(owner, owner.create_project(), "music", "advanced", task_type=task)
     assert response.status_code in (200, 201), response.text
-    assert response.json()["capability_id"] == expected
+    feed=owner.request("GET","/v1/capabilities").json()
+    advertised=next(row for row in feed["routing"]["auto_routes"] if row["task_type"]==task and row["difficulty"]=="advanced")
+    assert response.json()["capability_id"] == advertised["capability_id"]
+    assert response.json()["capability_id"] in {expected,{"song":"song-acestep15","speech":"speech-qwen3-06b","effects":"effects-moss"}[task]}
     assert response.json()["mode"] == task
 
 
@@ -106,13 +117,14 @@ def test_explicit_vendor_requires_scoped_consent_and_auto_never_inherits_it(wall
     assert explicit.json()["capability_id"] == "external-video" and explicit.json()["funding_source"] == "paid"
     automatic = quote(owner, project, "video", "standard", consent=consent)
     assert automatic.status_code in (200, 201), automatic.text
-    assert automatic.json()["capability_id"] == "video-draft"
+    assert automatic.json()["capability_id"] in {"video-draft","video-kandinsky6-lite"}
+    assert not automatic.json()["route"].startswith("fixture-provider")
 
 
 def test_auto_quote_and_idempotent_job_pin_the_resolved_route(wallet_factory):
     owner = wallet_factory(allowance=2000)
     project = owner.create_project()
-    response = quote(owner, project, "video", "advanced")
+    response = quote(owner, project, "research", "standard")
     assert response.status_code in (200, 201), response.text
     resolved = response.json()
     key = f"q9-{uuid4().hex}"
@@ -121,9 +133,9 @@ def test_auto_quote_and_idempotent_job_pin_the_resolved_route(wallet_factory):
     assert first.status_code in (200, 201, 202), first.text
     assert second.status_code in (200, 201, 202), second.text
     assert first.json()["id"] == second.json()["id"]
-    assert first.json()["capability_id"] == "video-quality"
+    assert first.json()["capability_id"] == "research-brief"
     assert first.json()["release_id"] == resolved["release_id"]
-    other = quote(owner, project, "video", "simple").json()
+    other = quote(owner, project, "research", "advanced").json()
     conflict = owner.submit(other, key)
     assert conflict.status_code == 409, conflict.text
     assert error_code(conflict) == "idempotency_conflict"

@@ -32,7 +32,8 @@ async function connect(page,user='Alice Owner · Alpha'){
   await expect(page.getByLabel('Model',{exact:true})).toHaveValue('auto');
   await expect(page.getByLabel('Model',{exact:true})).toBeEnabled();
 }
-async function readyText(page,value='Q9 direct-create synthetic text fixture.'){
+async function readyText(page,value='Q9 direct-create synthetic text fixture.',fixture=true){
+  if(fixture)await page.getByLabel('Model',{exact:true}).selectOption('text-standard');
   await prompt(page).fill(value);
   await expect(details(page)).toContainText('20 credits',{timeout:10000});
   await expect(create(page)).toBeEnabled({timeout:10000});
@@ -56,9 +57,9 @@ try{
    await expect(page.getByLabel('Task difficulty',{exact:true})).toHaveValue('standard');
    await expect(page.getByRole('button',{name:/^Review/})).toHaveCount(0);
    await expect(page.getByRole('dialog')).toHaveCount(0);
-   await readyText(page);
+   await readyText(page,'Q9 direct-create synthetic text fixture.',false);
    await expect(details(page)).toContainText(/Qwen|text/i);
-   await expect(details(page)).toContainText(/fixture|development|CPU/i);
+   await expect(details(page)).toContainText(/fixture|development|CPU|unqualified/i);
    await page.screenshot({path:path.join(out,'direct-create-desktop.png'),fullPage:true});
  });
  await run('difficulty-and-explicit-override-follow-server-route',async page=>{
@@ -66,8 +67,12 @@ try{
    await page.getByLabel('Creation type',{exact:true}).selectOption('video');
    await page.getByLabel('Task difficulty',{exact:true}).selectOption('advanced');
    await prompt(page).fill('An independent synthetic audiovisual scene.');
-   await expect(details(page)).toContainText('500 credits',{timeout:10000});
-   await expect(details(page)).toContainText(/Quality video/i);
+   const feedResponse=await page.request.get(base+'/v1/capabilities',{headers:{'X-Workspace-ID':'workspace_alpha'}});
+   assert.equal(feedResponse.status(),200);const feed=await feedResponse.json();
+   const preview=feed.routing.auto_routes.find(row=>row.mode_group==='video'&&row.task_type==='video'&&row.difficulty==='advanced');
+   const cap=feed.capabilities.find(row=>row.id===preview.capability_id);assert.ok(cap&&!cap.external);
+   await expect(details(page)).toContainText(`${cap.price_credits} credits`,{timeout:10000});
+   await expect(details(page)).toContainText(cap.name);
    await page.getByLabel('Model',{exact:true}).selectOption('video-draft');
    await expect(details(page)).toContainText('225 credits',{timeout:10000});
    await expect(details(page)).toContainText(/Draft video/i);
@@ -105,7 +110,7 @@ try{
    await expect(page.getByLabel('Model',{exact:true})).toHaveValue('text-standard');
  });
  await run('changed-terms-pause-admission-and-edit-invalidates-quote',async page=>{
-   await connect(page);
+   await connect(page);await page.getByLabel('Model',{exact:true}).selectOption('text-standard');
    let release,requested;const requestedGate=new Promise(resolve=>requested=resolve);
    const held=new Promise(resolve=>release=resolve);let admissionCalls=0;const quoteBodies=[];
    page.on('request',request=>{if(isPost(request,'/v1/jobs'))admissionCalls++;});
@@ -219,7 +224,7 @@ try{
  });
 }finally{await browser.close();}
 
-const report={packet:'Q9 browser',candidate_sha:sha,dirty_source:dirty,suite_filter:filter||null,timestamp_utc:new Date().toISOString(),browser:'Chromium',base_url:base,profile:'Live PostgreSQL-backed CPU fixtures plus explicitly injected transport/error responses',results,live_model_quality:'NOT QUALIFIED',native_device:'NOT RUN'};
+const report={packet:'Q9 browser',candidate_sha:sha,dirty_source:dirty,suite_filter:filter||null,timestamp_utc:new Date().toISOString(),browser:'Chromium',base_url:base,profile:'Server-owned Auto metadata; explicit PostgreSQL-backed CPU fixtures for submission/recovery; injected transport/error responses',results,live_model_quality:'NOT QUALIFIED',native_device:'NOT RUN'};
 writeFileSync(path.join(out,filter?`browser-${filter.replace(/[^a-z0-9-]/gi,'')}.json`:'browser.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report,null,2));
 process.exitCode=results.some(result=>result.status==='FAIL')?1:0;

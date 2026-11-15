@@ -283,28 +283,24 @@
     },
     {
       "id": "P4.live-dispatch",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/api/worker.py",
-        "services/workers/text_client.py",
-        "services/workers/text_registry.py"
+        "services/api/research_checkpoint.py",
+        "services/workers/text_client.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q15/run.json",
-        "artifacts/verification/q15/public-samples.json"
+        "artifacts/verification/q21/run.json",
+        "artifacts/verification/q15/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Integrate the real SGLang research lane and complete target text/research profile qualification; app-facing vLLM9B is implemented."
-        },
-        {
           "kind": "qualification",
-          "detail": "Exact engine/checkpoint profile latency,quality,context/cache and workload qualification."
+          "detail": "Representative exact-model workload,context,quality,latency/cache and failure qualification."
         }
       ],
-      "next_action": "Integrate the real SGLang research lane and complete target text/research profile qualification; app-facing vLLM9B is implemented.",
-      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Actual public pinned9B text and27B+retrieval research jobs now execute through durable admission and bounded settlement."
     },
     {
       "id": "I1.runtime",
@@ -472,26 +468,23 @@
     },
     {
       "id": "I4.fetch",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
+        "services/research/fetch.py",
         "services/research/live.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q17/run.json",
-        "artifacts/verification/q17/public-wikipedia.json"
+        "artifacts/verification/q21/run.json",
+        "artifacts/verification/q17/run.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement approved arbitrary-public-source fetch/extraction beyond the fixed Wikipedia JSON endpoints, with pinned DNS/proxy/isolation and sanitization policy."
-        },
-        {
           "kind": "qualification",
-          "detail": "Approved source access and content retention policy."
+          "detail": "Approved policies/licenses for additional general-web hosts and bounded actual access validation."
         }
       ],
-      "next_action": "Implement approved arbitrary-public-source fetch/extraction beyond the fixed Wikipedia JSON endpoints, with pinned DNS/proxy/isolation and sanitization policy.",
-      "accepted_scope": "Fixed Wikipedia origin only; DNS/public-address check,no redirects/TLS verification,streamed byte caps/timeouts and exact provenance are accepted."
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Approved-host DNS-pinnedTLS,redirect checks,robots/XRobots/HTMLretention policy,inert extraction and bounded capture are executable; independent no-network retention regressions pass. Actual live scope remains EnglishWikipedia."
     },
     {
       "id": "I4.documents",
@@ -518,27 +511,538 @@
     },
     {
       "id": "I3.tts",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/workers/media/native",
         "services/api/worker.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q18/run.json",
-        "artifacts/verification/q18/public-speech.json"
+        "artifacts/verification/q18/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Exact sellable durations/resolutions/locales,semantic quality,lyric order/WER/lip-sync,safety and representative load qualification."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Qwen3TTS0.6B independent publicEnglish stockvoice and fullPCM decode; compatible input/preset limits and qualified:false remain explicit."
+    },
+    {
+      "id": "P5.tracing",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "observability/telemetry.py",
+        "observability/encrypted_export.py",
+        "services/api/operations.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q19/run.json",
+        "infra/evidence/p5/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Approved collector,mTLS/workload identities and production-shaped traffic/SLO campaign."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Actual OTel exporters, redacted route/job metrics, private metrics authentication and encrypted trace spool are executable; independent metrics privacy and cardinality checks passed."
+    },
+    {
+      "id": "P5.alerts",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "observability/alerts.py",
+        "observability/config",
+        "infra/test_platform.py"
+      ],
+      "existing_evidence": [
+        "infra/evidence/p5/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "On-call destination,escalation ownership and applied telemetry/alert delivery drill."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Executable billing/settlement/queue/safety/purge/provider/deletion/security and multiwindow burn rules plus dashboards have synthetic incident tests."
+    },
+    {
+      "id": "P5.moderation",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/safety.py",
+        "services/api/worker.py",
+        "services/api/runtime_cleanup.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q19/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Qualified safety scanner/taxonomy,reviewer protocol,300critical cases per class and real policy corpus."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Independent input no-hold cases, separate upload bindings, encrypted appeals/held text, allow/block/expiry, no-reinfer resolution, unsafe-history masking and scoped runtime tombstones passed. Scanner decisions are injected fixtures."
+    },
+    {
+      "id": "P5.encryption",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/api/crypto.py",
+        "services/api/object_store.py",
+        "services/api/rekey_assets.py",
+        "infra/backup_restore.py",
+        "observability/encrypted_export.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q19/run.json",
+        "artifacts/verification/q19/backup-restore.json"
       ],
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete requested Indic/locale stock-speech alternatives and independently verify the remaining native speech controls/failure/lifecycle cases."
+          "detail": "Complete approved database/collector storage KMS configuration and evidence beyond application-envelope and manifest template controls."
         },
         {
           "kind": "qualification",
-          "detail": "Native-speaker/listening quality,safety,cancellation,representative throughput and target-device playback; only one English Ryan smoke was independently accepted."
+          "detail": "Approved KMS/key custody,datastore/storage class and key-loss/disaster-recovery environment."
         }
       ],
-      "next_action": "Retain accepted real English speech behavior while completing the remaining modality/locale and failure qualification.",
-      "accepted_scope": "One genuine Qwen3-TTS0.6B EnglishRyan publicAPI job; fullPCMdecode,hash/pins,tenant denial andone60credit settlement; no subjective speech-quality claim."
+      "next_action": "Complete approved database/collector storage KMS configuration and evidence beyond application-envelope and manifest template controls.",
+      "accepted_scope": "New and historical application objects,held results,appeals,trace spool and backups use authenticated envelopes and versioned keys; independent corruption,context,rotation,retry and real restore checks passed."
+    },
+    {
+      "id": "P5.secrets",
+      "implementation": "partial",
+      "implementation_paths": [
+        "infra/render_staging.py",
+        "infra/staging",
+        "services/api/config.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q19/run.json",
+        "infra/evidence/p5/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Independently apply and exercise the workload identity,secret-manager renewal and approved egress templates on a compatible staging platform."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Vault/CSI/Istio/cluster identities and reviewed provider/source egress policy."
+        }
+      ],
+      "next_action": "Independently apply and exercise the workload identity,secret-manager renewal and approved egress templates on a compatible staging platform.",
+      "accepted_scope": "Private workloads,non-root read-only images,tmpfs,default-deny policies,VaultCSI and strictmTLS templates are present; local service-token rejection and object-key rotation pass."
+    },
+    {
+      "id": "P5.restore",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "infra/backup_restore.py",
+        "infra/failover.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q19/run.json",
+        "artifacts/verification/q19/backup-restore.json",
+        "infra/evidence/p5/writer-failover.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Physical old-primary fencing,multi-region consensus,WAL replay and production RPO/RTO measurement."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Independent actual encrypted localPG restore checks all41 public table counts,wallet/journal balance and pins; stale/new writer epochs are tested through real financial mutations."
+    },
+    {
+      "id": "P5.suspension",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/operations.py",
+        "services/api/jobs.py",
+        "services/api/assets.py",
+        "ml/pretrained_registry.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q19/run.json",
+        "artifacts/verification/q20/run.json",
+        "artifacts/verification/q23/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Operational incident exercise on deployed routes and reviewed rollback authority."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Private staff+step-up controls gate catalog/admission; unsafe state masks prior outputs/events/assets; registry pause,withdrawal and provider circuits fail closed without changing accepted caps."
+    },
+    {
+      "id": "P5.fleet",
+      "implementation": "partial",
+      "implementation_paths": [
+        "infra/fleet_replay.py",
+        "infra/queue_drill.py",
+        "infra/capacity.py"
+      ],
+      "existing_evidence": [
+        "infra/evidence/p5/fleet-replay.json",
+        "infra/evidence/p5/queue-drain.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Run measured resource-backed mixed GPU/native/provider workload and contracted-overflow/host/site failure campaigns; replay is not an80GPU capacity proof."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Approved isolated load fleet,contracted overflow and measured per-route yield/cost."
+        }
+      ],
+      "next_action": "Run measured resource-backed mixed GPU/native/provider workload and contracted-overflow/host/site failure campaigns; replay is not an80GPU capacity proof.",
+      "accepted_scope": "Executable scenario replay and actual40-job localCPU queue/recovery drill exist; planning outcomes remain explicitly unqualified."
+    },
+    {
+      "id": "I1.retrieval-models",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/workers/retrieval",
+        "services/research/index.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q21/run.json",
+        "services/workers/retrieval/evidence/cpu-smoke.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Representative retrieval relevance,ASR locale/WER,resource limits and sustained runtime tests."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Pinned real CPU Qwenembedding/reranker andWhisperASR adapters are implemented; research actual integration independently verifies embedding/ranking usage and exactpins. ASR owner smoke is distinct from independent WER acceptance."
+    },
+    {
+      "id": "I2.research27b",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/workers/text-evidence/qwen38-27b",
+        "services/research/model.py",
+        "services/workers/text_client.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q21/run.json",
+        "services/workers/text-evidence/qwen38-27b/bridge-smoke.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Qualify exact27B64K profile and representative32K quality/latency/load cases separately."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Pinned64K memory/precision/hardware profile and human research evaluation corpus."
+        }
+      ],
+      "next_action": "Qualify exact27B64K profile and representative32K quality/latency/load cases separately.",
+      "accepted_scope": "Exact Qwen3.8-27B BF16SGLang32Kcontext has two actual owner cases and independent public research use; near32K29970input/2000out is not64K or target-SLO qualification."
+    },
+    {
+      "id": "I3.songs",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/workers/media/native",
+        "services/api/worker.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q22/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Exact sellable durations/resolutions/locales,semantic quality,lyric order/WER/lip-sync,safety and representative load qualification."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "ACE-Step1.5 actual2retained artifacts plus independent public10s instrumental; compatible input/preset limits and qualified:false remain explicit."
+    },
+    {
+      "id": "I3.sfx",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/workers/media/native",
+        "services/api/worker.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q22/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Exact sellable durations/resolutions/locales,semantic quality,lyric order/WER/lip-sync,safety and representative load qualification."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "MOSS actual2retained artifacts plus independent public4s effect; compatible input/preset limits and qualified:false remain explicit."
+    },
+    {
+      "id": "I3.av",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/workers/media/native",
+        "services/api/worker.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q22/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Exact sellable durations/resolutions/locales,semantic quality,lyric order/WER/lip-sync,safety and representative load qualification."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Kandinsky6Lite exact864x480/121frames with nativeaudio; independent retained and public fullAV decode; compatible input/preset limits and qualified:false remain explicit."
+    },
+    {
+      "id": "I4.ranking",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/research/index.py",
+        "services/workers/retrieval"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q21/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Representative relevance/recall corpus,resource/load and index migration qualification."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Actual lexical+Qwenembedding+reranker pipeline and request-local tenant/version scoped index are integrated; independent alias/version/deletion and response-pin negatives pass."
+    },
+    {
+      "id": "I4.synthesis",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/research/model.py",
+        "services/api/research_checkpoint.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q21/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete broader approved-source report synthesis,contradiction/corroboration and independent entailment/material-coverage evaluation beyond narrow Wikipedia exact-quote partial reports."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Human support/coverage annotation,approved source corpus and full-report release campaign."
+        }
+      ],
+      "next_action": "Complete broader approved-source report synthesis,contradiction/corroboration and independent entailment/material-coverage evaluation beyond narrow Wikipedia exact-quote partial reports.",
+      "accepted_scope": "Exact pinned27B plans searches and selects captured quotations; independent verifier rejects unknown IDs,changed evidence and paraphrases. Fenced encrypted stages never reinfer after uncertainty and durable attempt limits survive replay."
+    },
+    {
+      "id": "I4.audit",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/research/audit.py",
+        "services/research/evidence"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q21/run.json",
+        "services/research/evidence/model-smoke.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Execute independently labeled release-set audit with support/material-coverage/full-report,cost and latency denominators; framework and tiny smokes alone do not satisfy quantitative gates."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Independent reviewers and permissioned representative live sources."
+        }
+      ],
+      "next_action": "Execute independently labeled release-set audit with support/material-coverage/full-report,cost and latency denominators; framework and tiny smokes alone do not satisfy quantitative gates.",
+      "accepted_scope": "Audit framework distinguishes synthetic labels from hash-bound human attestations; actual reports explicitly remain partial and human_audited:false."
+    },
+    {
+      "id": "I5.transport-lifecycle",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/provider_gateway/mcp_lifecycle.py",
+        "services/provider_gateway/mcp_server.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q23/run.json",
+        "artifacts/verification/q0/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Sustained session churn,disconnect and concurrency qualification on the pinnedSDK/shim."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Pinned instance-local transport shutdown ordering fixes the reproducedClosedResourceError; independent actualMCP handshake/schema/auth tests pass without the prior error."
+    },
+    {
+      "id": "I5.video-vendor",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/provider_gateway/live.py",
+        "services/provider_gateway/real_adapters.py",
+        "services/provider_gateway/live_mcp.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q23/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Vendor account/terms/DPA/resale/region/rate/output-host approval and separately authorized sandbox or boundedpaidcanary."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Fixed Runwaygen4.5 andVertexLyria protocols implement reviewed inputs,unknown-no-resubmit,scope/rate/consent gates and measured delivery; independent injected transport checks pass. Hard non-MockTransport gate blocks all actualpaidcalls."
+    },
+    {
+      "id": "I5.audio-vendor",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/provider_gateway/live.py",
+        "services/provider_gateway/real_adapters.py",
+        "services/provider_gateway/live_mcp.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q23/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Vendor account/terms/DPA/resale/region/rate/output-host approval and separately authorized sandbox or boundedpaidcanary."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Fixed Runwaygen4.5 andVertexLyria protocols implement reviewed inputs,unknown-no-resubmit,scope/rate/consent gates and measured delivery; independent injected transport checks pass. Hard non-MockTransport gate blocks all actualpaidcalls."
+    },
+    {
+      "id": "I5.invoices",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/provider_gateway/live.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q23/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Permitted actual supplier invoice records and channel/provider financial reconciliation campaign."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Authenticated exact operation/account/currency invoice charge/credit lines accumulate idempotently; unallocated/estimated costs stay unknown and overcap opens a circuit."
+    },
+    {
+      "id": "I5.asset-ingress",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/provider_gateway/real_adapters.py",
+        "services/provider_gateway/live.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q23/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete approved remotevideo result download/decode/publicasset import and distributed retention/purge integration after vendor contract is known."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Reviewed vendor URL/metering/retention contract and authorized sandbox."
+        }
+      ],
+      "next_action": "Complete approved remotevideo result download/decode/publicasset import and distributed retention/purge integration after vendor contract is known.",
+      "accepted_scope": "Lyria bounded fullPCM is quarantined; Runway URL allowlist and output quarantine are implemented. Neither adapter is live-enabled."
+    },
+    {
+      "id": "I6.pretrained",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "ml/pretrained.py",
+        "ml/evaluate_pretrained.py",
+        "ml/pretrained_registry.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q20/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Representative task/locale/quality,cost and safety campaign on targetdeploymentconfiguration."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Actual pinned licensedSmolLM2-135MLoRA trains and resumes optimizer/RNG/cursor; isolated network-none base+adapter heldout evaluation is independently recomputed before signing and forged metrics are denied."
+    },
+    {
+      "id": "I6.api-release",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "ml/pretrained_registry.py",
+        "ml/serve_pretrained.py",
+        "ml/pretrained_client.py",
+        "services/api/worker.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q20/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Independent pairedquality/cost/shadow/canary workload and deployedmulti-node rollback campaign."
+        }
+      ],
+      "next_action": "Execute the named qualification on the exact pinned implementation.",
+      "accepted_scope": "Two actual signed code-bound warmedCPUcells serve old/new publicquotes through private promotion/rollback; exact release/checkpoint/adapter/code pins,one settlement,pause and rightswithdrawal are independently verified."
+    },
+    {
+      "id": "I6.withdrawal",
+      "implementation": "partial",
+      "implementation_paths": [
+        "ml/pretrained_registry.py",
+        "services/api/runtime_cleanup.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q20/run.json",
+        "artifacts/verification/q19/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete durable user/source\u2192dataset\u2192checkpoint lineage and automatic account/source-rights withdrawal propagation beyond explicitdataset retirement."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Approved rights/retention/legalhold policy and authorized real corpus."
+        }
+      ],
+      "next_action": "Complete durable user/source\u2192dataset\u2192checkpoint lineage and automatic account/source-rights withdrawal propagation beyond explicitdataset retirement.",
+      "accepted_scope": "Dataset-digest retirement denies accepted/new serving work and runtime payload tombstones prevent resurrection; public stagedrelease retirement is implemented."
     }
   ]
 }
