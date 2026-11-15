@@ -1,14 +1,14 @@
 # Independent remaining-requirements audit
 
-Audit generated at source: `9391c4493e5bf069f6270425bcd4a922af60fcd3`. Baseline: `29e76f2`.
+Audit generated at source: `19be6a6607454fb940a49806ddfd8706c5ab5010`. Baseline: `29e76f2`.
 
 Implementation and qualification are separate. Existing evidence is historical and scoped; no row grants production readiness. Missing credentials or a Mac block only dependent qualification. Missing adapter/API/control code remains an implementation task.
 
 | State | Count |
 |---|---:|
 | implemented | 78 |
-| partial | 93 |
-| missing | 21 |
+| partial | 94 |
+| missing | 20 |
 | superseded | 1 |
 
 The machine-readable authority is `remaining-requirements.json`. Images has priority0; shared trust/financial/asset/orchestration implementation has priority1. The brief's Review step is superseded by the user's later instruction.
@@ -20,7 +20,7 @@ The machine-readable authority is `remaining-requirements.json`. Images has prio
 | I3.performer | missing | Implement real Wan2.2-S2V inference/conditioning adapter and mocked-boundary tests, separate from tone/test-pattern codec fixture.; Exact compatible weights/runtime/component rights; GPU output, locale/human quality and conditioning qualification |
 | I3.sfx | missing | Implement real MOSS-SoundEffect inference/conditioning adapter and mocked-boundary tests, separate from tone/test-pattern codec fixture.; Exact compatible weights/runtime/component rights; GPU output, locale/human quality and conditioning qualification |
 | I3.songs | missing | Implement real ACE-Step1.5 inference/conditioning adapter and mocked-boundary tests, separate from tone/test-pattern codec fixture.; Exact compatible weights/runtime/component rights; GPU output, locale/human quality and conditioning qualification |
-| I3.tts | missing | Implement real Qwen3-TTS/Indic Parler inference/conditioning adapter and mocked-boundary tests, separate from tone/test-pattern codec fixture.; Exact compatible weights/runtime/component rights; GPU output, locale/human quality and conditioning qualification |
+| I3.tts | partial | Complete requested Indic/locale stock-speech alternatives and independently verify the remaining native speech controls/failure/lifecycle cases.; Native-speaker/listening quality,safety,cancellation,representative throughput and target-device playback; only one English Ryan smoke was independently accepted. |
 | P1.delete | partial | Complete derivative/research/training-reference cleanup and retention/legal-hold exceptions, with audit.; Vendor/backup purge obligations and production retention policy |
 | P1.export | partial | Expand metadata-only account export to all eligible retained user data with bounded download/export lifecycle. |
 | P1.linking | partial | Complete and independently test step-up freshness and recovery around identity linking.; Live federated issuer account-recovery cases |

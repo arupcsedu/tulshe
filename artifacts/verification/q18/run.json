@@ -1,0 +1,34 @@
+{
+  "packet": "Q18 bounded native speech smoke",
+  "captured_head": "19be6a6607454fb940a49806ddfd8706c5ab5010",
+  "dirty_source": true,
+  "command": "TULSHE_API_URL=http://127.0.0.1:8000 TULSHE_VERIFY_DATABASE_URL=<local-postgresql> TULSHE_VERIFY_EVIDENCE_DIR=artifacts/verification/q18 .venv/bin/python -m pytest tests/verification/q18 -q --tb=short --junitxml=artifacts/verification/q18/run.xml",
+  "exit_code": 0,
+  "passed": 1,
+  "actual_gpu_requests": 1,
+  "prompt": "Welcome to Tulshe.",
+  "controls": {
+    "voice": "Ryan",
+    "language": "en",
+    "duration_seconds": 15,
+    "seed": 42
+  },
+  "source_fingerprints_captured_after_run": {
+    "services/api/jobs.py": "91a2d409e924a067f5fc655780f727671362c11cbca54000ca603a29adbc1758",
+    "services/api/worker.py": "898523fb804ec893f466e36a1a51939e2bf66d50f68996d793f691e3910366b4",
+    "services/workers/media/native/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "services/workers/media/native/client.py": "355e440afa9f7c883a0fe414eb0531ee3a4bdc5c9efe1506aa33591c04691b15",
+    "services/workers/media/native/registry.py": "bf03ec10d5d02779f94368407efefa72dfb71015d99ec879b12a806bbbe19ec7",
+    "services/workers/media/native/server.py": "8562b4bf03bdf2f34d9461346230ff546eeaf0e0894248bfa7f7ae611b9402c4",
+    "services/workers/media/native/speech.py": "987319b42c981d75171d9975bffd3cebe70fdfba6eb2c19a57d4acf5cfd40df6",
+    "services/workers/media/native/stage_speech.py": "a2c80debd1ae4c337584ca8b119b79281a2351b14838b8c53cb1daf07347fb53",
+    "services/workers/media/native/test_native.py": "ae9868ebbfcc8305523e5bf41ec28c65a3166477cda47b725918ccc4c201933e",
+    "services/workers/media/native/validation.py": "921bebd4753de3714a83d70f4becb4085f395deaabb4223176ecc1dd2b7f5cc8"
+  },
+  "accepted": "Actual pinned Qwen3-TTS0.6B public job\u2192PCM16 mono24k WAV; complete decode/hash/duration/provenance/tenant denial; same-key onejob/one60-credit settlement.",
+  "not_qualified": [
+    "Other voices/languages/negative controls/cancellation/locale and listening quality were not independently exercised in this bounded smoke.",
+    "Native client/device playback,model safety,SLO and cost/production pricing remain unqualified."
+  ],
+  "source_caveat": "Current owner working-tree native speech integration; no clean release SHA is claimed."
+}

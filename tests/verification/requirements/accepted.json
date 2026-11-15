@@ -515,6 +515,30 @@
       ],
       "next_action": "Independently verify newly added Markdown/PDF exports and target rendering/accessibility; HTML with complete escaped source provenance already passed.",
       "accepted_scope": "The acceptance here covers public HTML source/claim/retrieval/digest/coverage export, not unverified new formats."
+    },
+    {
+      "id": "I3.tts",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/workers/media/native",
+        "services/api/worker.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q18/run.json",
+        "artifacts/verification/q18/public-speech.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete requested Indic/locale stock-speech alternatives and independently verify the remaining native speech controls/failure/lifecycle cases."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Native-speaker/listening quality,safety,cancellation,representative throughput and target-device playback; only one English Ryan smoke was independently accepted."
+        }
+      ],
+      "next_action": "Retain accepted real English speech behavior while completing the remaining modality/locale and failure qualification.",
+      "accepted_scope": "One genuine Qwen3-TTS0.6B EnglishRyan publicAPI job; fullPCMdecode,hash/pins,tenant denial andone60credit settlement; no subjective speech-quality claim."
     }
   ]
 }
