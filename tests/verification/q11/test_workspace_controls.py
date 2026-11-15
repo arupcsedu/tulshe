@@ -174,6 +174,9 @@ def test_support_access_is_scoped_redacted_expires_and_does_not_grant_workspace_
     assert data.status_code==200,data.text
     assert data.json()['redacted'] is True and data.json()['prompts_included'] is False and data.json()['media_included'] is False
     assert outsider.request('GET',endpoint).status_code==403
+    with psycopg.connect(verification_dsn) as conn:conn.execute('UPDATE users SET is_staff=false WHERE id=%s',(operator.user_id,))
+    assert operator.request('GET',endpoint).status_code==403
+    with psycopg.connect(verification_dsn) as conn:conn.execute('UPDATE users SET is_staff=true WHERE id=%s',(operator.user_id,))
     assert operator.request('GET','/v1/projects',headers={'X-Workspace-ID':owner.workspace_id}).status_code==404
     with psycopg.connect(verification_dsn) as conn:conn.execute("UPDATE support_grants SET expires_at=now()-interval '1 second' WHERE id=%s",(created.json()['id'],))
     assert operator.request('GET',endpoint).status_code==403
@@ -193,3 +196,34 @@ def test_revoke_other_session_and_logout_all_only_affect_own_identity(wallet_fac
     assert owner.request('POST','/v1/auth/logout-all').status_code==200
     assert owner.request('GET','/v1/me').status_code==401
     assert outsider.request('GET','/v1/me').status_code==200
+
+
+def test_account_export_deletion_and_identity_link_require_stepup_before_external_work(wallet_factory):
+    owner=wallet_factory()
+    for method,endpoint,body in [('GET','/v1/account/export',None),('DELETE','/v1/account',None),('POST','/v1/auth/oidc/link',{'code':'unused-synthetic-code','code_verifier':'a'*43,'nonce':'independent-long-nonce','redirect_uri':'tulshe://callback','client_id':'unconfigured-client'})]:
+        response=owner.request(method,endpoint,**({'json':body} if body else {}))
+        assert response.status_code==403 and error_code(response)=='step_up_required',response.text
+    assert owner.request('GET','/v1/me').status_code==200
+    stepup(owner)
+    export=owner.request('GET','/v1/account/export')
+    assert export.status_code==200 and export.json()['user']['id']==owner.user_id,export.text
+    assert owner.request('DELETE','/v1/account').status_code==200
+    assert owner.request('GET','/v1/me').status_code==401
+
+
+def test_shared_workspace_account_deletion_requires_transfer_then_preserves_remaining_owner(wallet_factory,api_factory):
+    owner,person=wallet_factory(),wallet_factory();stepup(owner)
+    editor,_=member(owner,person,api_factory)
+    project=owner.create_project()
+    denied=owner.request('DELETE','/v1/account')
+    assert denied.status_code==409 and error_code(denied)=='ownership_transfer_required',denied.text
+    assert owner.request('GET','/v1/me').status_code==200
+    assert editor.request('GET',f"/v1/projects/{project['id']}").status_code==200
+    promoted=owner.request('PATCH',path(owner,'members/'+editor.user_id),json={'role':'owner'})
+    assert promoted.status_code==200,promoted.text
+    assert owner.request('DELETE','/v1/account').status_code==200
+    retained=editor.request('GET',f"/v1/projects/{project['id']}")
+    assert retained.status_code==200 and retained.json()['archived'] is False,retained.text
+    remaining=editor.request('GET',path(owner,'members')).json()['items']
+    assert [m['user_id'] for m in remaining]==[person.user_id]
+    assert remaining[0]['role']=='owner'

@@ -8,4 +8,4 @@ TULSHE_VERIFY_DATABASE_URL=postgresql://tulshe:tulshe_dev_only@127.0.0.1:55432/t
 .venv/bin/python -m pytest tests/verification/q12 -q
 ```
 
-The initial SeaweedFS integration exposed repeated part numbers after a repeated UploadPart, and accepted an old signed part PUT after abort. These are recorded failures until the server reconciliation and bounded cleanup behavior are resolved and independently rerun.
+The initial SeaweedFS integration exposed repeated part numbers after a repeated UploadPart, and accepted an old signed part PUT after abort. The server now canonicalizes byte-identical remote part metadata and keeps cleanup retryable through the last presign expiry. Independent reruns prove successful completion after part retry, immediate application denial after abort, and removal of late orphan part bytes. SeaweedFS still permits a direct late PUT until its presign expires; this transport limitation is explicit.

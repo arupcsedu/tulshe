@@ -59,6 +59,7 @@ def test_account_deletion_revokes_sessions_downloads_and_active_work_but_retains
     quote = owner.quote(project)
     admitted = owner.submit(quote)
     assert admitted.status_code in (200, 201, 202), admitted.text
+    assert owner.request("POST", "/v1/auth/step-up").status_code == 200
     export = owner.request("GET", "/v1/account/export")
     assert export.status_code == 200 and export.json()["training_opt_in"] is False
     deleted = owner.request("DELETE", "/v1/account")

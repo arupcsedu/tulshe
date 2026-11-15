@@ -1,6 +1,9 @@
 """P2 local and real S3-compatible multipart integrity and capability isolation."""
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
+from uuid import uuid4
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
 from urllib.parse import urlsplit,urlunsplit
 import httpx
 import psycopg
@@ -135,11 +138,42 @@ def test_real_s3_parts_resume_and_signed_puts_publish_same_hash(s3_owner):
     finish_and_check(owner,reservation)
 
 
-def test_real_s3_multipart_abort_is_idempotent_and_revokes_pending_session(s3_owner):
+def test_real_s3_multipart_abort_is_idempotent_and_late_presign_bytes_are_reaped(s3_owner,verification_dsn,tmp_path,monkeypatch):
     owner=s3_owner;reservation=reserve(owner);ident=reservation['asset']['id'];link=part_link(owner,ident,1)
     assert put(link,PAYLOAD[:PART]).status_code==200
     assert owner.request('POST',f'/v1/assets/{ident}/abort').status_code==200
     assert owner.request('POST',f'/v1/assets/{ident}/abort').status_code==200
     assert owner.request('POST',f'/v1/assets/{ident}/complete',json={}).status_code==404
     assert owner.request('POST',f'/v1/assets/{ident}/parts/2/url').status_code==404
-    assert put(link,PAYLOAD[:PART]).status_code in {400,403,404}
+    late=put(link,PAYLOAD[:PART])
+    assert late.status_code in {200,400,403,404},late.text
+    # SeaweedFS permits a late signed part PUT after Abort. Public access remains
+    # denied, and retryable cleanup must remove those exact orphan part bytes.
+    from services.api import config
+    from services.api.cleanup import cleanup
+    from services.api.object_store import S3Store
+    schema='qa_upload_cleanup_'+uuid4().hex
+    with psycopg.connect(verification_dsn) as conn:
+        conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
+        for table in ['assets','upload_sessions','audit']:
+            conn.execute(sql.SQL('CREATE TABLE {}.{} (LIKE public.{} INCLUDING ALL)').format(sql.Identifier(schema),sql.Identifier(table),sql.Identifier(table)))
+        for table,key in [('assets','id'),('upload_sessions','asset_id')]:
+            conn.execute(sql.SQL('INSERT INTO {}.{} SELECT * FROM public.{} WHERE {}=%s').format(sql.Identifier(schema),sql.Identifier(table),sql.Identifier(table),sql.Identifier(key)),(ident,))
+    isolated=make_conninfo(verification_dsn,options=f'-csearch_path={schema}')
+    monkeypatch.setattr(config,'DATABASE_URL',isolated);monkeypatch.setattr(config,'DATA_ROOT',tmp_path)
+    store=S3Store()
+    try:
+        assert cleanup()==1
+        try:remote=store.client.list_parts(Bucket=store.bucket,Key=f'{owner.workspace_id}/{ident}',UploadId=reservation['multipart']['upload_id'])
+        except Exception as failure:
+            assert getattr(failure,'response',{}).get('Error',{}).get('Code') in {'NoSuchUpload','404'}
+        else:assert remote.get('Parts',[])==[],remote
+        with psycopg.connect(isolated) as conn:
+            assert conn.execute('SELECT transport_cleaned FROM upload_sessions WHERE asset_id=%s',(ident,)).fetchone()[0] is False
+            # Model the last presign expiring only in this isolated QA schema.
+            conn.execute("UPDATE upload_sessions SET last_link_expires_at=now()-interval '1 second' WHERE asset_id=%s",(ident,))
+            conn.execute("UPDATE assets SET metadata=metadata||jsonb_build_object('upload_link_expires_at',(now()-interval '1 second')::text) WHERE id=%s",(ident,))
+        cleanup()
+        with psycopg.connect(isolated) as conn:assert conn.execute('SELECT transport_cleaned FROM upload_sessions WHERE asset_id=%s',(ident,)).fetchone()[0] is True
+    finally:
+        with psycopg.connect(verification_dsn) as conn:conn.execute(sql.SQL('DROP SCHEMA {} CASCADE').format(sql.Identifier(schema)))

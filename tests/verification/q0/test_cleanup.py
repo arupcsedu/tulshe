@@ -22,6 +22,7 @@ def test_cleanup_drains_101_expired_assets_and_skips_previously_cleaned_rows(ver
             # Narrow independent tables match the maintenance boundary. No shared
             # asset metadata, files, financial records or database are reset.
             conn.execute("CREATE TABLE assets(id text PRIMARY KEY,workspace_id text,project_id text,status text,object_key text,expires_at timestamptz,metadata jsonb NOT NULL DEFAULT '{}')")
+            conn.execute("CREATE TABLE upload_sessions(asset_id text PRIMARY KEY,transport_cleaned boolean DEFAULT false,state text,expires_at timestamptz)")
             conn.execute("CREATE TABLE audit(id text PRIMARY KEY,workspace_id text,user_id text,action text,resource_id text,detail jsonb)")
             for index in range(101):
                 conn.execute("INSERT INTO assets(id,workspace_id,status,object_key,expires_at,metadata) VALUES(%s,'qa','expired',%s,'2000-01-01','{\"cleaned\":true}')", (f"already-cleaned-{index}", f"qa/already-cleaned-{index}"))

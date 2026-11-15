@@ -1,0 +1,217 @@
+"""P2 public editorial jobs: real codecs, immutable inputs and independent decode."""
+from array import array
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+import hashlib
+import html
+import io
+import json
+import math
+from pathlib import Path
+import shutil
+import subprocess
+import time
+import wave
+
+import httpx
+from PIL import Image
+import psycopg
+import pytest
+from q0.test_ledger_integration import reconcile
+from q0.test_public_api import error_code
+
+ROOT=Path(__file__).resolve().parents[3]
+
+
+def upload(owner,project,payload,mime,filename):
+    reserved=owner.request('POST','/v1/assets/uploads',json={'project_id':project['id'],'filename':filename,'mime_type':mime,'size_bytes':len(payload),'sha256':hashlib.sha256(payload).hexdigest()})
+    assert reserved.status_code==201,reserved.text
+    value=reserved.json();ident=value['asset']['id']
+    sent=httpx.put(value['upload_url'],content=payload,headers=value['headers'],timeout=20)
+    assert sent.status_code in {200,201,204},sent.text
+    ready=owner.request('POST',f'/v1/assets/{ident}/complete',json={})
+    assert ready.status_code==200 and ready.json()['state']=='ready',ready.text
+    return ready.json()
+
+
+def download(owner,ident):
+    signed=owner.request('GET',f'/v1/assets/{ident}/download')
+    assert signed.status_code==200,signed.text
+    response=httpx.get(signed.json()['url'],timeout=30)
+    assert response.status_code==200,response.text
+    return response.content
+
+
+def pcm_wave():
+    samples=array('h')
+    for index in range(3*48000):
+        value=round(10000*math.sin(2*math.pi*317*index/48000))
+        samples.extend([value,-value])
+    if __import__('sys').byteorder!='little':samples.byteswap()
+    pcm=samples.tobytes();output=io.BytesIO()
+    with wave.open(output,'wb') as stream:
+        stream.setnchannels(2);stream.setsampwidth(2);stream.setframerate(48000);stream.writeframes(pcm)
+    return output.getvalue(),pcm
+
+
+@pytest.fixture
+def editing_sources(wallet_factory):
+    owner=wallet_factory(allowance=1000);project=owner.create_project();pictures=[]
+    for color in [(10,30,220),(220,25,15)]:
+        output=io.BytesIO();Image.new('RGB',(320,256),color).save(output,'PNG')
+        pictures.append(upload(owner,project,output.getvalue(),'image/png','synthetic-still.png'))
+    payload,pcm=pcm_wave();master=upload(owner,project,payload,'audio/wav','immutable-master.wav')
+    return owner,project,pictures,master,pcm
+
+
+def timeline(pictures,master):
+    return {'clips':[{'asset_id':p['id'],'offset_ms':0,'duration_ms':500,'fade_in_ms':0,'fade_out_ms':0} for p in pictures],
+        'captions':[],'master_asset_id':master['id'],'master_offset_ms':500,'width':320,'height':256}
+
+
+def save(owner,project,value,revision=1):
+    response=owner.request('PUT',f"/v1/projects/{project['id']}/timeline",json={'base_revision':revision,'timeline':value})
+    assert response.status_code==200,response.text
+    return response.json()
+
+
+def quote_export(owner,project,fmt,revision=2,**extra):
+    response=owner.request('POST',f"/v1/projects/{project['id']}/exports/quote",json={'format':fmt,'timeline_revision':revision,**extra})
+    assert response.status_code in {200,201},response.text
+    assert response.json()['capability_id']=='export-'+fmt
+    return response.json()
+
+
+def wait_terminal(owner,ident):
+    deadline=time.monotonic()+45
+    while time.monotonic()<deadline:
+        response=owner.request('GET',f'/v1/jobs/{ident}')
+        assert response.status_code==200,response.text
+        job=response.json()
+        if job['state'] in {'completed','partial','cancelled','failed'}:return job
+        time.sleep(.05)
+    raise AssertionError(f'Export never became terminal: {job}')
+
+
+def ffmpeg():
+    result=shutil.which('ffmpeg')
+    if result:return result
+    paths=list((ROOT/'.tools').glob('ffmpeg-*-static/ffmpeg'))
+    assert paths,'Independent decode requires provisioned FFmpeg'
+    return str(paths[0])
+
+
+def test_timeline_snapshot_has_optimistic_concurrency_without_reserving_credits(editing_sources):
+    owner,project,pictures,master,_=editing_sources
+    initial=owner.request('GET',f"/v1/projects/{project['id']}/timeline")
+    assert initial.status_code==200 and initial.json()['revision']==1,initial.text
+    value=timeline(pictures,master);before=owner.request('GET','/v1/billing/credits').json()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses=list(pool.map(lambda _:owner.request('PUT',f"/v1/projects/{project['id']}/timeline",json={'base_revision':1,'timeline':value}),range(2)))
+    assert sorted(r.status_code for r in responses)==[200,409],[(r.status_code,r.text) for r in responses]
+    assert error_code(next(r for r in responses if r.status_code==409))=='revision_conflict'
+    assert owner.request('GET','/v1/billing/credits').json()==before
+    items=owner.request('GET',f"/v1/projects/{project['id']}/assets").json()['items']
+    assert {p['id'] for p in items}=={master['id'],*(p['id'] for p in pictures)}
+
+
+@pytest.mark.parametrize('change',[
+    {'width':321},{'width':1920,'height':1920},
+    {'clips':[{'asset_id':'missing','duration_ms':500}]},
+    {'clips':[{'asset_id':'PICTURE','duration_ms':500,'offset_ms':1}]},
+    {'clips':[{'asset_id':'PICTURE','duration_ms':500,'fade_in_ms':300,'fade_out_ms':300}]},
+    {'clips':[{'asset_id':'MASTER','duration_ms':2000,'offset_ms':2000}]},
+    {'master_asset_id':'PICTURE'}, {'master_offset_ms':2900},
+    {'captions':[{'start_ms':500,'end_ms':400,'text':'Wrong order'}]},
+    {'captions':[{'start_ms':0,'end_ms':1500,'text':'Too long'}]},
+    {'captions':[{'start_ms':0,'end_ms':500,'text':'Control\x00character'}]},
+    {'clips':[{'asset_id':'PICTURE','duration_ms':180000},{'asset_id':'PICTURE','duration_ms':500}]},
+])
+def test_invalid_editor_parameters_fail_without_a_job_or_hold(editing_sources,change):
+    owner,project,pictures,master,_=editing_sources;value=timeline(pictures,master)
+    value.update(json.loads(json.dumps(change).replace('PICTURE',pictures[0]['id']).replace('MASTER',master['id'])))
+    before=owner.request('GET','/v1/billing/credits').json()
+    response=owner.request('PUT',f"/v1/projects/{project['id']}/timeline",json={'base_revision':1,'timeline':value})
+    assert response.status_code==422,response.text
+    assert owner.request('GET','/v1/jobs').json()['items']==[]
+    assert owner.request('GET','/v1/billing/credits').json()==before
+
+
+def test_foreign_and_other_project_editor_sources_are_unavailable(editing_sources,wallet_factory):
+    owner,project,pictures,master,_=editing_sources;other=wallet_factory()
+    for suffix in ['assets','timeline']:
+        assert other.request('GET',f"/v1/projects/{project['id']}/{suffix}").status_code==404
+    unrelated=owner.create_project();value=timeline(pictures,master)
+    response=owner.request('PUT',f"/v1/projects/{unrelated['id']}/timeline",json={'base_revision':1,'timeline':value})
+    assert response.status_code==422,response.text
+    assert other.request('POST',f"/v1/projects/{project['id']}/exports/quote",json={'format':'mp4'}).status_code==404
+
+
+@pytest.mark.parametrize('fmt',['wav','mp3','mp4'])
+def test_real_export_pins_master_sources_snapshot_and_one_settlement(editing_sources,verification_dsn,tmp_path,fmt):
+    owner,project,pictures,master,pcm=editing_sources;value=timeline(pictures,master)
+    if fmt=='mp4':value['captions']=[{'start_ms':0,'end_ms':800,'text':'Independent synthetic caption'}]
+    saved=save(owner,project,value);quote=quote_export(owner,project,fmt,saved['revision'])
+    key='q13-export-'+quote['id'];first=owner.submit(quote,key);second=owner.submit(quote,key)
+    assert first.status_code in {200,201,202} and second.status_code in {200,201,202},first.text
+    assert first.json()['id']==second.json()['id']
+    job=wait_terminal(owner,first.json()['id']);assert job['state']=='completed',job
+    assert job['charged_credits']==quote['max_credits']==5
+    manifest=job['result']['assets'][0]
+    assert manifest['originals_immutable'] is True and manifest['timeline_revision']==2
+    assert [p['asset_id'] for p in manifest['source_assets']]==[p['id'] for p in pictures]
+    assert manifest['master']['asset_id']==master['id'] and manifest['master']['sha256']==master['sha256']
+    assert manifest['master']['offset_ms']==500 and manifest['master']['duration_ms']==1000
+    assert abs(manifest['duration_ms']-1000)<=100
+    result=download(owner,manifest['asset_id'])
+    assert hashlib.sha256(result).hexdigest()==manifest['sha256'] and len(result)==manifest['size_bytes']
+    path=tmp_path/f'export.{fmt}';path.write_bytes(result)
+    subprocess.run([ffmpeg(),'-v','error','-i',str(path),'-f','null','-'],check=True,timeout=20,capture_output=True)
+    if fmt=='wav':
+        with wave.open(io.BytesIO(result),'rb') as decoded:
+            assert decoded.getnchannels()==2 and decoded.getframerate()==48000 and decoded.getsampwidth()==2
+            assert decoded.readframes(decoded.getnframes())==pcm[24000*4:72000*4],'Master PCM excerpt changed during WAV composition'
+    elif fmt=='mp4':
+        assert (manifest['width'],manifest['height'])==(320,256) and manifest['caption_mode']=='burned_in'
+        for instant,wanted in [(.1,(10,30,220)),(.8,(220,25,15))]:
+            frame=subprocess.run([ffmpeg(),'-v','error','-ss',str(instant),'-i',str(path),'-frames:v','1','-vf','crop=2:2:4:4,format=rgb24','-f','rawvideo','-'],check=True,timeout=20,capture_output=True).stdout
+            assert len(frame)==12
+            assert all(abs(actual-expect)<=15 for actual,expect in zip(frame[:3],wanted)),(instant,list(frame[:3]),wanted)
+    for asset in [master,*pictures]:assert hashlib.sha256(download(owner,asset['id'])).hexdigest()==asset['sha256']
+    with psycopg.connect(verification_dsn) as conn:assert conn.execute("SELECT count(*) FROM journals WHERE operation_id=%s",('settle:'+job['id'],)).fetchone()[0]==1
+    reconcile(verification_dsn,owner.workspace_id)
+
+
+def test_quote_pins_old_editor_snapshot_and_deleted_source_blocks_new_admission(editing_sources):
+    owner,project,pictures,master,_=editing_sources
+    save(owner,project,timeline(pictures,master));old=quote_export(owner,project,'wav')
+    changed=timeline(pictures[:1],master);save(owner,project,changed,2)
+    submitted=owner.submit(old);assert submitted.status_code in {200,201,202},submitted.text
+    job=wait_terminal(owner,submitted.json()['id']);assert job['state']=='completed',job
+    assert job['result']['assets'][0]['timeline_revision']==2
+    assert len(job['result']['assets'][0]['source_assets'])==2
+    fresh=quote_export(owner,project,'wav',3)
+    assert owner.request('DELETE',f"/v1/assets/{master['id']}").status_code==200
+    blocked=owner.submit(fresh)
+    assert blocked.status_code==422 and error_code(blocked)=='asset_not_ready',blocked.text
+    assert owner.request('GET','/v1/billing/credits').json()['held_credits']==0
+
+
+def test_html_report_export_keeps_evidence_partial_markers_and_escapes_markup(wallet_factory):
+    owner=wallet_factory(allowance=1000);project=owner.create_project()
+    cap=next(c for c in owner.capabilities() if c['id']=='research-brief')
+    quote=owner.quote(project,cap,prompt='Renewable energy evidence <script>alert(1)</script>',parameters={'max_searches':4,'max_pages':3})
+    admitted=owner.submit(quote);assert admitted.status_code in {200,201,202},admitted.text
+    report_job=wait_terminal(owner,admitted.json()['id']);assert report_job['state'] in {'completed','partial'},report_job
+    report=report_job['result']['report'];assert report['sources'] and report['claims']
+    export_quote=quote_export(owner,project,'html',1,report_job_id=report_job['id'])
+    sent=owner.submit(export_quote);assert sent.status_code in {200,201,202},sent.text
+    job=wait_terminal(owner,sent.json()['id']);assert job['state']=='completed',job
+    manifest=job['result']['assets'][0];assert manifest['mime_type']=='text/html'
+    output=download(owner,manifest['asset_id']).decode('utf-8');plain=html.unescape(output)
+    assert '<script' not in output.lower()
+    assert report['coverage'] in output and report['completion_reason'] in output
+    for claim in report['claims']:assert claim['text'] in plain
+    for source in report['sources']:
+        assert source['title'] in plain and source['url'] in plain and source['retrieved_at'] in plain and source['digest'] in plain
+    assert manifest['source_job_id']==report_job['id']
