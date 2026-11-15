@@ -1,7 +1,63 @@
 {
-  "$id": "https://tulshe.local/contracts/1.0.0/ee960c55fd2d",
+  "$id": "https://tulshe.local/contracts/1.0.0/dd6602c3801f",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "provider_id": {
+            "enum": [
+              "runway",
+              "vertex-lyria"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "asset_refs": {
+            "maxItems": 0
+          },
+          "consent": {
+            "properties": {
+              "accepted": {
+                "const": true
+              }
+            },
+            "required": [
+              "retention_policy"
+            ]
+          },
+          "max_units": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "schema_version": {
+            "enum": [
+              "1.0.0"
+            ],
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "milliseconds"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "parameters",
+          "funding_source"
+        ]
+      }
+    }
+  ],
   "components": {
     "schemas": {
       "AbortUpload": {
@@ -1189,6 +1245,13 @@
           "provider_details": {
             "additionalProperties": true,
             "type": "object"
+          },
+          "provider_profile_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "provider_profile_id": {
+            "type": "string"
           },
           "qualified": {
             "type": "boolean"
@@ -3502,6 +3565,17 @@
           "project_id": {
             "type": "string"
           },
+          "provider_details": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "provider_profile_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "provider_profile_id": {
+            "type": "string"
+          },
           "release_id": {
             "type": "string"
           },
@@ -4543,6 +4617,12 @@
       "format": "date-time",
       "type": "string"
     },
+    "funding_source": {
+      "enum": [
+        "paid"
+      ],
+      "type": "string"
+    },
     "input": {
       "$ref": "#/components/schemas/JobInput"
     },
@@ -4559,6 +4639,10 @@
     },
     "model_id": {
       "type": "string"
+    },
+    "parameters": {
+      "additionalProperties": true,
+      "type": "object"
     },
     "provider_id": {
       "type": "string"
@@ -4579,6 +4663,9 @@
       "type": "string"
     },
     "unit": {
+      "type": "string"
+    },
+    "workspace_id": {
       "type": "string"
     }
   },

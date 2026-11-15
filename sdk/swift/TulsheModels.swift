@@ -314,6 +314,8 @@ public struct Capability: Codable, Sendable {
     public let `tokenizer_digest`: String?
     public let `template_digest`: String?
     public let `upstream_revision`: String?
+    public let `provider_profile_id`: String?
+    public let `provider_profile_digest`: String?
     public let `cache_profile_id`: String?
     public let `cache_profile_digest`: String?
     public let `deployment_cell_id`: String?
@@ -366,6 +368,8 @@ extension Capability {
         case `tokenizer_digest`
         case `template_digest`
         case `upstream_revision`
+        case `provider_profile_id`
+        case `provider_profile_digest`
         case `cache_profile_id`
         case `cache_profile_digest`
         case `deployment_cell_id`
@@ -418,6 +422,8 @@ extension Capability {
         self.`tokenizer_digest` = try c.decodeIfPresent(String.self, forKey: .`tokenizer_digest`)
         self.`template_digest` = try c.decodeIfPresent(String.self, forKey: .`template_digest`)
         self.`upstream_revision` = try c.decodeIfPresent(String.self, forKey: .`upstream_revision`)
+        self.`provider_profile_id` = try c.decodeIfPresent(String.self, forKey: .`provider_profile_id`)
+        self.`provider_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`provider_profile_digest`)
         self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
         self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
         self.`deployment_cell_id` = try c.decodeIfPresent(String.self, forKey: .`deployment_cell_id`)
@@ -470,6 +476,8 @@ extension Capability {
         try c.encodeIfPresent(self.`tokenizer_digest`, forKey: .`tokenizer_digest`)
         try c.encodeIfPresent(self.`template_digest`, forKey: .`template_digest`)
         try c.encodeIfPresent(self.`upstream_revision`, forKey: .`upstream_revision`)
+        try c.encodeIfPresent(self.`provider_profile_id`, forKey: .`provider_profile_id`)
+        try c.encodeIfPresent(self.`provider_profile_digest`, forKey: .`provider_profile_digest`)
         try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
         try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)
         try c.encodeIfPresent(self.`deployment_cell_id`, forKey: .`deployment_cell_id`)
@@ -981,6 +989,9 @@ public struct Quote: Codable, Sendable {
     public let `upstream_revision`: String?
     public let `routing`: RoutingResolution?
     public let `parent_job_id`: String?
+    public let `provider_profile_id`: String?
+    public let `provider_profile_digest`: String?
+    public let `provider_details`: [String: JSONValue]?
     public let `cache_profile_id`: String?
     public let `cache_profile_digest`: String?
     public let `deployment_cell_id`: String?
@@ -1018,6 +1029,9 @@ extension Quote {
         case `upstream_revision`
         case `routing`
         case `parent_job_id`
+        case `provider_profile_id`
+        case `provider_profile_digest`
+        case `provider_details`
         case `cache_profile_id`
         case `cache_profile_digest`
         case `deployment_cell_id`
@@ -1055,6 +1069,9 @@ extension Quote {
         self.`upstream_revision` = try c.decodeIfPresent(String.self, forKey: .`upstream_revision`)
         self.`routing` = try c.decodeIfPresent(RoutingResolution.self, forKey: .`routing`)
         self.`parent_job_id` = try c.decodeIfPresent(String.self, forKey: .`parent_job_id`)
+        self.`provider_profile_id` = try c.decodeIfPresent(String.self, forKey: .`provider_profile_id`)
+        self.`provider_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`provider_profile_digest`)
+        self.`provider_details` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`provider_details`)
         self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
         self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
         self.`deployment_cell_id` = try c.decodeIfPresent(String.self, forKey: .`deployment_cell_id`)
@@ -1092,6 +1109,9 @@ extension Quote {
         try c.encodeIfPresent(self.`upstream_revision`, forKey: .`upstream_revision`)
         try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
         try c.encodeIfPresent(self.`parent_job_id`, forKey: .`parent_job_id`)
+        try c.encodeIfPresent(self.`provider_profile_id`, forKey: .`provider_profile_id`)
+        try c.encodeIfPresent(self.`provider_profile_digest`, forKey: .`provider_profile_digest`)
+        try c.encodeIfPresent(self.`provider_details`, forKey: .`provider_details`)
         try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
         try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)
         try c.encodeIfPresent(self.`deployment_cell_id`, forKey: .`deployment_cell_id`)

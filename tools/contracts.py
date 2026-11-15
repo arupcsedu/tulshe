@@ -117,6 +117,9 @@ schemas["ExportedJob"]["properties"]["progress"]=ref("JobProgress")
 for name in ["QuoteRequest","Quote","Job","ExportedJob"]:
     schemas[name]["properties"]["parent_job_id"]={"type":"string","minLength":1,"maxLength":160}
 schemas["JobDraft"]=obj({"schema_version":enum(["1.0.0"]),"parent_job_id":S,"project_id":S,"capability_id":S,"mode":enum(["text","research_brief","deep_research"]),"model_id":S,"release_id":S,"input":ref("JobInput"),"parameters":ANY,"selection":enum(["explicit"]),"difficulty":enum(["simple","standard","advanced"]),"mode_group":enum(["text","research"]),"task_type":enum(["text","research"])},["schema_version","parent_job_id","project_id","capability_id","mode","model_id","release_id","input","parameters","selection","difficulty","mode_group","task_type"],additionalProperties=False)
+for name in ["Capability","Quote"]:
+    schemas[name]["properties"].update(provider_profile_id=S,provider_profile_digest={"type":"string","pattern":"^[0-9a-f]{64}$"})
+schemas["Quote"]["properties"]["provider_details"]=ANY
 # Additive staff metadata must not precede the original Kotlin positional
 # constructor fields. JSON object order has no wire meaning.
 for name in ["Session","SessionSnapshot"]:
@@ -380,6 +383,10 @@ def fixtures():
 
 WORKER = obj({"schema_version":S,"request_id":S,"attempt_id":S,"job_id":S,"workspace_id":S,"project_id":S,"mode":enum(JOB_MODES),"model_id":S,"release_id":S,"checkpoint_digest":S,"engine_build":S,"deployment_cell":S,"input":ref("JobInput"),"input_asset_refs":arr(obj({"asset_id":S,"sha256":S,"url":S,"expires_at":DT},["asset_id","sha256","url","expires_at"])),"limits":ANY,"deadline":DT,"lease_id":S,"billing_unit":S,"price_version":S,"region":S,"consent":nullable(ref("Consent")),"tenant_cache_namespace":S},["schema_version","request_id","attempt_id","job_id","workspace_id","project_id","mode","model_id","release_id","checkpoint_digest","engine_build","deployment_cell","input","limits","deadline","lease_id","billing_unit","price_version","region","tenant_cache_namespace"])
 PROVIDER = obj({"schema_version":S,"request_id":S,"attempt_id":S,"job_id":S,"reservation_id":S,"provider_id":S,"model_id":S,"region":S,"rate_revision":S,"max_spend_minor":I,"currency":S,"max_units":I,"unit":S,"consent":ref("Consent"),"asset_refs":arr(obj({"asset_id":S,"url":S,"expires_at":DT},["asset_id","url","expires_at"])),"input":ref("JobInput"),"deadline":DT},["schema_version","request_id","attempt_id","job_id","reservation_id","provider_id","model_id","region","rate_revision","max_spend_minor","currency","max_units","unit","consent","asset_refs","input","deadline"])
+# Legacy deterministic envelopes remain compatible; the two real text-only
+# protocols require the scoped, paid-only normalized invocation fields.
+PROVIDER["properties"].update(workspace_id=S,parameters=ANY,funding_source=enum(["paid"]))
+PROVIDER["allOf"]=[{"if":{"properties":{"provider_id":enum(["runway","vertex-lyria"])},"required":["provider_id"]},"then":{"required":["workspace_id","parameters","funding_source"],"properties":{"schema_version":enum(["1.0.0"]),"unit":enum(["milliseconds"]),"max_units":{"type":"integer","minimum":1},"asset_refs":{"maxItems":0},"consent":{"properties":{"accepted":{"const":True}},"required":["retention_policy"]}}}}]
 MANIFEST = obj({"schema_version":S,"release_id":S,"model_id":S,"checkpoint_digest":S,"tokenizer_digest":S,"template_digest":S,"engine":S,"engine_image_digest":S,"precision":S,"capabilities":arr(S),"regions":arr(S),"license":S,"license_reviewed":B,"runtime_qualified":B,"quality_qualified":B,"tenant_namespace":nullable(S),"adapter_digest":nullable(S),"evaluation_digest":S,"rollback_release_id":nullable(S),"created_at":DT,"signature":S},["schema_version","release_id","model_id","checkpoint_digest","tokenizer_digest","template_digest","engine","engine_image_digest","precision","capabilities","regions","license","license_reviewed","runtime_qualified","quality_qualified","evaluation_digest","created_at","signature"])
 
 def internal(schema):

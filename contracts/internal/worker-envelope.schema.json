@@ -1190,6 +1190,13 @@
             "additionalProperties": true,
             "type": "object"
           },
+          "provider_profile_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "provider_profile_id": {
+            "type": "string"
+          },
           "qualified": {
             "type": "boolean"
           },
@@ -3500,6 +3507,17 @@
             "type": "string"
           },
           "project_id": {
+            "type": "string"
+          },
+          "provider_details": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "provider_profile_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "provider_profile_id": {
             "type": "string"
           },
           "release_id": {

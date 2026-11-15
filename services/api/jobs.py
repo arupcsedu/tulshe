@@ -108,6 +108,10 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     cap,resolution=routing.resolve(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))["capabilities"],body)
     if parent and cap['mode'] not in {'text','research_brief','deep_research'}:fail(422,'unsupported_parent','Only text and research jobs can carry input lineage.')
     assert_route(conn,cap)
+    from .provider_runtime import is_live,validate_quote as validate_provider_quote
+    if is_live(cap):
+        cap={**cap,**validate_provider_quote(conn,workspace,body,cap)}
+        return (cap,resolution) if with_routing else cap
     inputs=body["input"]
     if cap['route']=='native-conditioned-video':
         from .conditioning import validate_quote as validate_conditioning
@@ -192,7 +196,8 @@ def quote(conn,workspace,user,body):
         decision=check_input(conn,workspace['id'],body,cap)
         if decision.status!='allow':raise SafetyInputDenied(decision)
     balance=billing.credits(conn,workspace["id"],workspace["plan"])
-    premium=cap["route"].startswith("fixture-provider")
+    from .provider_runtime import is_external,is_live
+    premium=is_external(cap)
     source="paid" if premium else "allowance" if balance["allowance_credits"]>=cap["price_credits"] else "mixed" if balance["allowance_credits"] else "paid"
     ident=uid("quote")
     payload={"id":ident,"workspace_id":workspace["id"],"project_id":body["project_id"],"capability_id":cap["id"],"mode":cap["mode"],"model_id":cap["model_id"],"route":cap["route"],"release_id":cap["release_id"],"price_version":config.PRICE_VERSION,"max_credits":cap["price_credits"],"funding_source":source,"expires_at":(now()+timedelta(minutes=5)).isoformat(),"created_at":now().isoformat(),"input":body["input"],"parameters":body.get("parameters",{}),"consent":body.get("consent"),"limits":cap["limits"],"input_digest":digest(body),"region":"us","retention_days":config.PLANS[workspace["plan"]]["retention_days"],"cancel_terms":routing.CANCEL_TERMS,"partial_terms":routing.PARTIAL_TERMS,"routing":resolution,"environment_profile":"cpu-dev"}
@@ -201,8 +206,9 @@ def quote(conn,workspace,user,body):
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
-    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id'):
+    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details'):
         if cap.get(key) is not None:payload[key]=cap[key]
+    if is_live(cap):payload['region']=cap['provider_details']['region']
     if cap['route']=='native-conditioned-video':
         from .conditioning import validate_quote as validate_conditioning
         payload['conditioning_refs']=validate_conditioning(conn,workspace['id'],body,cap)
@@ -243,10 +249,14 @@ def admit(conn,workspace,user,quote_id,key):
     if q["price_version"]!=config.PRICE_VERSION: fail(409,"stale_quote","Prices changed; review a fresh quote.")
     immutable={"project_id":q["project_id"],"capability_id":q["capability_id"],"input":q["input"],"parameters":q["parameters"],"consent":q["consent"]}
     if q.get('parent_job_id'):immutable['parent_job_id']=q['parent_job_id']
+    for field in ('provider_profile_id','provider_profile_digest'):
+        if q.get(field):immutable[field]=q[field]
     cap=validate_quote(conn,workspace,immutable)
     if q['route']!='trained-smollm-cpu':
-        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id'):
+        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest'):
             if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
+    from .provider_runtime import is_live,is_external,validate_accepted as validate_provider_accepted
+    if is_live(q):validate_provider_accepted(conn,workspace,q,cap)
     if q['route']=='native-conditioned-video':
         from .conditioning import validate_accepted,execution_seconds,accepted_execution_seconds
         if q.get('conditioning',{}).get('target')!=cap.get('conditioning',{}).get('target') or accepted_execution_seconds(q)!=execution_seconds(cap):
@@ -272,7 +282,7 @@ def admit(conn,workspace,user,quote_id,key):
     resource,policy=capacity.check(conn,q)
     ident=uid("job")
     conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
-    billing.reserve(conn,workspace["id"],ident,q["max_credits"],q["route"].startswith("fixture-provider"))
+    billing.reserve(conn,workspace["id"],ident,q["max_credits"],is_external(q))
     queue=resource['task_queue']
     conn.execute("INSERT INTO outbox(job_id,task_queue) VALUES(%s,%s)",(ident,queue))
     capacity.reserve(conn,ident,workspace,resource,policy)

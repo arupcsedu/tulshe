@@ -98,6 +98,8 @@ export interface Capability {
   tokenizer_digest?: string | null;
   template_digest?: string | null;
   upstream_revision?: string | null;
+  provider_profile_id?: string;
+  provider_profile_digest?: string;
   cache_profile_id?: string;
   cache_profile_digest?: string;
   deployment_cell_id?: string;
@@ -241,6 +243,9 @@ export interface Quote {
   upstream_revision?: string | null;
   routing?: RoutingResolution;
   parent_job_id?: string;
+  provider_profile_id?: string;
+  provider_profile_digest?: string;
+  provider_details?: Record<string, unknown>;
   cache_profile_id?: string;
   cache_profile_digest?: string;
   deployment_cell_id?: string;
