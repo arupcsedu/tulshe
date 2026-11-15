@@ -10,7 +10,7 @@ from psycopg import sql
 from psycopg.rows import dict_row
 from services.api import config
 
-TABLES=["users","workspaces","projects","assets","quotes","jobs","job_events","outbox","credit_lots","reservations","journals","postings","purchases","purchase_events","fiat_events","audit"]
+TABLES=["schema_migrations","users","external_identities","oidc_code_uses","oidc_flows","workspaces","memberships","sessions","projects","project_history","assets","quotes","jobs","job_events","outbox","credit_lots","reservations","journals","postings","purchases","purchase_events","fiat_events","audit","policy_reports"]
 
 def counts(conn):return {name:conn.execute(sql.SQL("SELECT count(*) n FROM {}").format(sql.Identifier(name))).fetchone()["n"] for name in TABLES}
 
