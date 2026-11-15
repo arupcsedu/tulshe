@@ -1,6 +1,7 @@
 """Task/difficulty policy checks; no model, payment or GPU calls."""
 from copy import deepcopy
 from types import SimpleNamespace
+from services.research.model import PARTIAL_TERMS as MODEL_RESEARCH_PARTIAL_TERMS
 from unittest.mock import patch
 import unittest
 from fastapi import HTTPException
@@ -19,7 +20,7 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual([level["id"] for level in payload["routing"]["difficulty_levels"]],["simple","standard","advanced"])
             for cap in payload["capabilities"]:
                 self.assertEqual(cap["cancel_terms"],routing.CANCEL_TERMS)
-                self.assertEqual(cap["partial_terms"],routing.NATIVE_TEXT_PARTIAL_TERMS if cap["route"]=="native-vllm-text" else routing.PARTIAL_TERMS)
+                self.assertEqual(cap["partial_terms"],{"native-vllm-text":routing.NATIVE_TEXT_PARTIAL_TERMS,"wikipedia-qwen38-research":MODEL_RESEARCH_PARTIAL_TERMS}.get(cap["route"],routing.PARTIAL_TERMS))
     def test_difficulty_routes_research_and_video_to_existing_prices(self):
         for group, easy, advanced, price in [("research","research-brief","research-deep",350),("video","video-draft","video-quality",500)]:
             for level in ("simple","standard"):
