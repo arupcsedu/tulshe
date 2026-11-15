@@ -1,0 +1,16 @@
+{
+  "dataset_id": "synthetic-tiny-text-v1",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "provenance": "Written as synthetic repository fixture for Tulshe; no customer data or third-party model output.",
+  "purpose": "training",
+  "rights_approved": true,
+  "consent_required": false,
+  "consent_granted": false,
+  "region": "us",
+  "retention": "repository-fixture",
+  "workspace_namespace": "public-synthetic",
+  "revoked": false,
+  "train": ["hello tulshe create text .", "hello creator make music .", "hello studio create video .", "the sun powers the observatory .", "the wind powers the town .", "tulshe keeps workspace credits safe .", "research cites captured evidence ."],
+  "evaluation": ["hello tulshe create video .", "hello creator create text .", "the sun powers the town .", "the wind powers the observatory ."]
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "profiles": [
+    {"id":"cpu-tiny-text","model_id":"tulshe-tiny-bigram-v1","trainer":"repository-reference-sgd-lora","enabled":true,"profile":"cpu-training","quality_qualified":false,"gpu_seconds_cap":0,"money_minor_cap":0,"rights":"CC0-1.0 synthetic repository corpus"},
+    {"id":"text-qwen-lora","model_id":"Qwen3.5-9B candidate","enabled":false,"reason":"Exact locally available checkpoint/tokenizer/template digests, approved license and compatible pinned trainer/runtime not supplied; no substitute model downloaded."},
+    {"id":"song-adapter","model_id":"ACE-Step 1.5 candidate","enabled":false,"reason":"Requires exact upstream-supported trainer/base/codec revisions, rights-cleared paired audio/text corpus, independent listening evaluation and isolated GPU budget."},
+    {"id":"video-adapter","model_id":"Kandinsky candidate","enabled":false,"reason":"Requires upstream-confirmed supported training interface, pinned component licenses, rights-cleared audiovisual pairs, decode/sync evaluation and isolated GPU budget."}
+  ]
+}

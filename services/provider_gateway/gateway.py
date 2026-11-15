@@ -47,6 +47,7 @@ class ProviderGateway:
     def _validate(self,envelope):
         required=["schema_version","request_id","attempt_id","job_id","reservation_id","provider_id","model_id","region","rate_revision","max_spend_minor","currency","max_units","unit","consent","asset_refs","input","deadline"]
         if not isinstance(envelope,dict) or any(key not in envelope for key in required):raise ProviderError("INVALID_ENVELOPE","Missing scoped provider envelope fields")
+        if envelope["schema_version"]!="1.0.0":raise ProviderError("SCHEMA_VERSION","Provider envelope version is unsupported")
         if envelope["provider_id"]!="fixture-provider":raise ProviderError("PROVIDER_DISABLED","No qualified live provider adapter is enabled")
         if envelope["model_id"] not in MODELS:raise ProviderError("UNSUPPORTED_MODEL","Provider model is outside the approved registry")
         config=MODELS[envelope["model_id"]]
