@@ -215,7 +215,7 @@ export interface JobEvent {
   id: string;
   job_id: string;
   sequence: number;
-  type: "state" | "token" | "progress" | "usage" | "result" | "error" | "snapshot";
+  type: "state" | "token" | "progress" | "usage" | "result" | "error" | "snapshot" | "terminal";
   data: Record<string, unknown>;
   created_at: string;
 }

@@ -871,7 +871,8 @@
               "usage",
               "result",
               "error",
-              "snapshot"
+              "snapshot",
+              "terminal"
             ],
             "type": "string"
           }
