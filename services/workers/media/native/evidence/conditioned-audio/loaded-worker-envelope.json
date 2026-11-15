@@ -1,0 +1,74 @@
+{
+  "startup_seconds": 85.58777118939906,
+  "gpu": 1,
+  "initial_free_vram_mib": 65040,
+  "health": {
+    "ready": true,
+    "target": "kandinsky6-master-audio",
+    "capability_id": "video-kandinsky6-audio",
+    "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+    "release_id": "kandinsky6-a2av-4c487e8b-native-v1",
+    "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+    "runtime_image_digest": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+    "adapter_digest": "7d192188e867c365e269a2238c2a646ae647d0155cd229cea6c8a2ecd564791f",
+    "load_seconds": 83.75047363480553,
+    "qualified": false,
+    "synthetic": false,
+    "environment_profile": "gpu-staging",
+    "resource_pool_id": "gpu-image",
+    "max_execution_seconds": 600,
+    "cpu_threads": {
+      "intra_op": 4,
+      "inter_op": 2
+    },
+    "runtime_versions": {
+      "python": "3.13.9",
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "diffusers": "0.42.0",
+      "transformers": "5.18.0",
+      "accelerate": "1.15.0",
+      "av": "19.0.1",
+      "safetensors": "0.8.0",
+      "kandinsky-6-sr": "1.1.0",
+      "sageattention": "2.2.0"
+    },
+    "attention": "sage",
+    "offload": "module",
+    "native_source_revision": "73b892b730885e02ab58fbf7fc5cb10b78e1e3da"
+  },
+  "model_loads": 1,
+  "inference_calls": 0,
+  "public_enabled": false,
+  "qualified": false,
+  "source_commit": "d0d3da8",
+  "evidence_scope": "Loaded-only startup and exact target activation before fresh browser submissions; counters describe that startup snapshot.",
+  "activation": {
+    "target_only": true,
+    "maintenance_paused_at_merge": true,
+    "image_target_unchanged": true,
+    "preserved_image_digest": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+    "combined_runtime_sha256": "3f0753f08e71e3ca5a1dee34bf2fc475d598337f08a5e56ba65cc585e3d1926f",
+    "max_execution_seconds": 600,
+    "qualified": false,
+    "price_version": "price_2026_11_v3"
+  },
+  "rollback": {
+    "old_image_id": "sha256:9251f41d02ac6ad92f10a449bab0ee4216d157da72bbd1e98ed436c70e52670a",
+    "stopped_container": "tulshe-conditioned-audio-gpu1-pre-envelope-c17dad59287a",
+    "old_source_config_and_receipts_privately_retained": true
+  },
+  "idle_device_after_both_loads": {
+    "used_mib": 17643,
+    "free_mib": 63510,
+    "utilization_percent": 0,
+    "includes_flux_and_both_conditioned_native_workers": true,
+    "generation_peak_measured": false
+  },
+  "start_precondition_blocked_before_successful_load": {
+    "candidate_already_existed_during_old_stop": true,
+    "model_loads": 0,
+    "inference_calls": 0
+  }
+}

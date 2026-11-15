@@ -1,0 +1,68 @@
+{
+  "startup_seconds": 151.49330964824185,
+  "gpu": 1,
+  "initial_free_vram_mib": 64518,
+  "health": {
+    "ready": true,
+    "target": "wan22-performer",
+    "capability_id": "video-wan22-performer",
+    "model_id": "Wan-AI/Wan2.2-S2V-14B",
+    "upstream_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b",
+    "release_id": "wan22-s2v-dab4e9c5-native-v1",
+    "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
+    "runtime_image_digest": "sha256:54c5402942a7759d24968c7ea6a71da4365621ea4f9fe403ff9db4665f7be17c",
+    "adapter_digest": "42876a020f58b5097856e65c88b76b684421b91d77114cc7575d9f231ff1e9e6",
+    "load_seconds": 150.25695666810498,
+    "qualified": false,
+    "synthetic": false,
+    "environment_profile": "gpu-staging",
+    "resource_pool_id": "gpu-image",
+    "max_execution_seconds": 3000,
+    "cpu_threads": {
+      "intra_op": 4,
+      "inter_op": 2
+    },
+    "runtime_versions": {
+      "python": "3.12.13",
+      "torch": "2.10.0+cu130",
+      "transformers": "4.51.3",
+      "numpy": "1.26.4",
+      "diffusers": "0.35.1",
+      "flash-attn": "2.8.3"
+    },
+    "attention": "flash-attn2",
+    "offload": "cpu",
+    "text_encoder_placement": "cuda-bfloat16-staged-before-denoiser",
+    "initial_denoiser_placement": "cpu",
+    "native_source_revision": "1ea34ff48f87168174e12956e200b1d908b1c5ff"
+  },
+  "model_loads": 1,
+  "inference_calls": 0,
+  "public_enabled": false,
+  "qualified": false,
+  "source_commit": "d0d3da8",
+  "evidence_scope": "Loaded-only startup and exact target activation before fresh browser submissions; counters describe that startup snapshot.",
+  "activation": {
+    "target_only": true,
+    "maintenance_paused_at_merge": true,
+    "image_target_unchanged": true,
+    "preserved_image_digest": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+    "combined_runtime_sha256": "3f0753f08e71e3ca5a1dee34bf2fc475d598337f08a5e56ba65cc585e3d1926f",
+    "max_execution_seconds": 3000,
+    "qualified": false,
+    "price_version": "price_2026_11_v3"
+  },
+  "rollback": {
+    "old_image_id": "sha256:6802f225d5e448858778334457c29440a0a47f3e0c548e6918d787d99258d5a0",
+    "stopped_container": "tulshe-conditioned-wan-gpu1-pre-envelope-97b3e385b714",
+    "old_source_config_and_receipts_privately_retained": true
+  },
+  "idle_device_after_both_loads": {
+    "used_mib": 17643,
+    "free_mib": 63510,
+    "utilization_percent": 0,
+    "includes_flux_and_both_conditioned_native_workers": true,
+    "generation_peak_measured": false
+  },
+  "full_3000_second_generation_verified": false
+}

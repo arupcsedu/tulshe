@@ -1,0 +1,51 @@
+{
+  "profile": "explicit-40-step-wan-600s-mechanics",
+  "job_id": "job_83a7d56fb2f043328eeae61cdd294971",
+  "state": "failed",
+  "error": {
+    "code": "worker_failed",
+    "details": {
+      "class": "MediaError",
+      "reason_code": "INFERENCE_TIMEOUT"
+    },
+    "message": "The worker could not validate a complete result. Your hold was released."
+  },
+  "charged_credits": 0,
+  "released_credits": 225,
+  "canonical_elapsed_seconds": 610.480793,
+  "runtime_image_digest": "sha256:6802f225d5e448858778334457c29440a0a47f3e0c548e6918d787d99258d5a0",
+  "adapter_digest": "bd31ceb93fb343fdaf9586a1aa6a95d490462ed2dacd5b47d735382cd6a3eeb2",
+  "native_log_sha256": "e144101e3e60c37a276c47dc6b39badc703dd1726a7bb34c08ba8a8fbb214143",
+  "native_observed_progress": {
+    "completed_denoising_iterations": 8,
+    "required_denoising_iterations": 40,
+    "last_progress_elapsed_seconds": 527,
+    "steady_iteration_seconds": 62.21,
+    "final_interrupted_bar_average_seconds": 65.98
+  },
+  "parent_sampled_device": {
+    "peak_used_mib": 76401,
+    "minimum_free_mib": 4752,
+    "gpu_utilization_percent_observed": 100,
+    "scope": "Whole GPU1 including resident FLUX/audio; sampled peak is a lower bound, no SLO or fleet claim."
+  },
+  "attempt_totals_before_3000s_profile": {
+    "distinct_public_jobs": 3,
+    "failed": 3,
+    "successful_outputs": 0,
+    "charged_credits": 0,
+    "released_credits": 675,
+    "replays": 0
+  },
+  "new_explicit_envelope": {
+    "max_execution_seconds": 3000,
+    "num_inference_steps": 40,
+    "cfg": 4.5,
+    "precision": "bfloat16",
+    "same_checkpoint": true,
+    "same_1024x704_80_frames": true,
+    "qualified": false,
+    "production_eligible": false,
+    "rationale": "Observed genuine GPU denoising is about62seconds per iteration. A50minute bounded profile allows the unchanged40step workload; this is not an extension of the prior BF16 CPU stall. No generation result for the new envelope is claimed."
+  }
+}

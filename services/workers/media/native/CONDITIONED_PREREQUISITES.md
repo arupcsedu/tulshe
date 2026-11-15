@@ -208,7 +208,7 @@ LTX 2.5 remains gated with a custom community license. No license acceptance or
 weights access/download is performed. The existing guarded adapter source and
 component requirements remain available without advertising an enabled route.
 
-The combined conditioned source/service/native-audio/Wan/activation suite passes 55 CPU
+The combined conditioned source/service/native-audio/Wan/activation suite passes 70 CPU
 tests, including scoped inputs, exact pins/geometry, no attention substitution,
 cancellation, one-attempt ambiguity recovery, GPU1 drain/fence and thread bounds.
 These tests perform no model inference. The native-audio public generation is
@@ -261,7 +261,7 @@ option with an explicit initial denoiser CPU offload, preserving BF16 weights
 and native per-stage offload. Text-model and per-block hooks now check the same
 stop/deadline before denoising. A block hook bounds interruption between native
 forwards; it does not preempt a kernel already running. The execution deadline
-remains 600 s.
+was 600 s for that mechanics profile.
 
 The new immutable image is
 `sha256:6802f225d5e448858778334457c29440a0a47f3e0c548e6918d787d99258d5a0`,
@@ -290,3 +290,58 @@ preserved the exact JSON values of the other two targets.
 records the pins, placement, rollback and activation. This is loaded readiness,
 with zero generation by the loader and no measured generation peak for the new
 placement. A new public job requires a fresh quote; neither failed job is replayed.
+
+## Explicit 40-step execution envelope
+
+The third distinct public Wan attempt used the GPU-T5 placement. It reached
+genuine GPU denoising but stopped with typed `INFERENCE_TIMEOUT`, zero charged
+and 225 released credits. The final native log shows 8 of 40 iterations at
+527 s, with a steady observed 62.21 s per iteration. The parent sampled 76401 MiB
+device usage with 4752 MiB free and 100% GPU utilization. This corrected the CPU
+stall but did not complete a clip. Across those three jobs there are no usable
+outputs, no charges, and 675 released credits. The exact failed cell and native
+log remain preserved; [third-attempt-600s.json](evidence/conditioned-wan/third-attempt-600s.json)
+records the bounded failure and denominators.
+
+The new explicit engineering profile permits at most 3000 s (50 minutes) for
+the unchanged 40 steps, CFG4.5, BF16 checkpoint, 1024x704 reference and 80 frames.
+It remains manual, `qualified:false`, and 225 provisional local engineering
+credits. The catalog discloses the 50-minute maximum. Native audio remains at
+600 s. Both private configuration and health must declare the exact target
+budget; the legacy image cell may omit its unchanged 600 s declaration.
+Unknown targets cannot choose another envelope. Existing accepted jobs are not
+changed or replayed.
+
+Private authenticated health reports the active job ID, phase and actual DiT
+forward-return count out of 80 (two CFG forwards per iteration). This is not
+whole-job percent, an ETA or proof that CUDA has drained. Only matching job
+telemetry is projected publicly. Encoding and terminal phases remain separate.
+Hooks, both T5/DiT CPU offloads, and cache cleanup run on success, cancellation
+and error. An offload fault makes health unavailable and uses the shared drain
+fence to prevent another GPU1 participant from entering. Temporary callbacks
+retain no prompt or source-byte body after the call.
+
+The control packet additionally passes ten public-progress schema checks and
+80 shared snapshots through each real TypeScript, Kotlin/JVM and Linux
+Swift/Foundation codec (240 current schema-validated round trips). This portable
+check does not run SwiftUI or establish device qualification. The generator
+keeps additive staff metadata after the original Kotlin constructor fields, and
+the current fixture price book now identifies version v3.
+
+The refreshed audio image is
+`sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34`
+with adapter `7d192188e867c365e269a2238c2a646ae647d0155cd229cea6c8a2ecd564791f`.
+It passed loaded health in 85.59 s and declares exactly 600 s. The refreshed Wan
+image is
+`sha256:54c5402942a7759d24968c7ea6a71da4365621ea4f9fe403ff9db4665f7be17c`
+with adapter `42876a020f58b5097856e65c88b76b684421b91d77114cc7575d9f231ff1e9e6`.
+It passed loaded health in 151.49 s and declares exactly 3000 s. Both full
+checkpoint/source gates and package checks passed without GPU inference before
+the authorized loads. Both old cells and private configuration/receipt snapshots
+remain preserved for rollback. Their two atomic merges retain the exact
+existing `3bb868e1…` image target. After both loads, GPU1 used 17643 MiB with
+63510 MiB free and zero utilization. These are idle observations, not a new
+generation peak. See [audio load evidence](evidence/conditioned-audio/loaded-worker-envelope.json)
+and [Wan load evidence](evidence/conditioned-wan/loaded-worker-3000s.json).
+Neither loader submitted a generation; the full 3000 s profile awaits a fresh
+parent-coordinated browser job.

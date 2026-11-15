@@ -1,99 +1,36 @@
 {
-  "adapter_digest": "46408f76b0cf1b98b6b6600b73ab113f34d2a6ea08e530d7424987cf3959bee2",
-  "attention": "sage",
+  "schema_version": "1.0.0",
+  "image_id": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
   "base_image_id": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
-  "build_attempts": [
-    {
-      "log_sha256": "79a46f79475952d0ee24eeeede60fb78a25fa079836151fa0ce86cf34505b8ca",
-      "reason": "Sage C++17 conflicts with Torch2.14 C++20 and CUDA wheel include path absent",
-      "result": "failed",
-      "stage": "sage1"
-    },
-    {
-      "reason": "Explicit supported CXX/NVCC append flags and pinned wheel include paths",
-      "result": "passed",
-      "stage": "sage2"
-    },
-    {
-      "log_sha256": "26707a78d3ff8b5e2b364e6c59c7426742ef740cddd3d5a443823273071c3924",
-      "reason": "Base lacked Git required by exact clean-source gate",
-      "result": "failed",
-      "stage": "runtime_source2"
-    },
-    {
-      "reason": "Pinned offline Git prerequisites installed, exact source gate passed",
-      "result": "passed",
-      "stage": "runtime_source3"
-    }
-  ],
+  "native_source": "73b892b730885e02ab58fbf7fc5cb10b78e1e3da",
+  "sage_source": "eb615cf6cf4d221338033340ee2de1c37fbdba4a",
+  "python": "3.13.9",
+  "attention": "sage",
+  "device_preset": "a100-80gb",
+  "offload": "module",
+  "cpu_import_seconds": 20.014903410803527,
+  "cpu_import_ready": true,
+  "gpu_attached": false,
+  "model_loads": 0,
+  "inference_calls": 0,
+  "public_enabled": false,
+  "qualified": false,
+  "upstream_lock_sha256": "aa14c58a1fd546b60f098505478ba3712871cb312fbf4424bbcfea80d8731ddb",
+  "sage_wheel_sha256": "dd064f18d999d1ed00a5d54f0b11002064fad0ecd2baa81a8d9d1c99bfc35ff2",
   "compiler_flags": {
     "CXX_APPEND_FLAGS": "-std=c++20",
     "NVCC_APPEND_FLAGS": "-std=c++20 --threads=2",
     "TORCH_CUDA_ARCH_LIST": "8.0"
   },
-  "cpu_full_source_weight_gate_passed": true,
-  "cpu_full_source_weight_gate_seconds": 19.61542778322473,
-  "cpu_import_ready": true,
-  "cpu_import_seconds": 19.651237566024065,
-  "cpu_thread_validation": "Actual CPU preflight asserts torch.get_num_threads()==4 and get_num_interop_threads()==2 before package/config imports.",
-  "cpu_threads": {
-    "inter_op": 2,
-    "intra_op": 4
-  },
-  "device_preset": "a100-80gb",
-  "gate_gpu_approval_flags": "True only to exercise permission/source/hash checks in a container without GPU attachment; not GPU execution or qualification.",
-  "gpu_attached": false,
-  "gpu_device_sha256": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
-  "image_id": "sha256:9251f41d02ac6ad92f10a449bab0ee4216d157da72bbd1e98ed436c70e52670a",
-  "inference_calls": 0,
-  "model_loads": 0,
-  "native_source": "73b892b730885e02ab58fbf7fc5cb10b78e1e3da",
-  "offload": "module",
-  "production_eligible": false,
-  "public_enabled": false,
-  "python": "3.13.9",
-  "qualified": false,
-  "sage_source": "eb615cf6cf4d221338033340ee2de1c37fbdba4a",
-  "sage_wheel_sha256": "dd064f18d999d1ed00a5d54f0b11002064fad0ecd2baa81a8d9d1c99bfc35ff2",
-  "schema_version": "1.0.0",
   "source_sha256": {
-    "Dockerfile.conditioned-audio": "1547cc967b12fff5484b707d63844065dd34bc9177b41980bd288d35fd3e61a5",
-    "conditioned-audio-requirements.txt": "4b33bd1e3e07787a163287929f3a8e74c824f9d56f872bb4082fb43eafe6f051",
     "conditioned_audio.py": "fdc3f0204358671dcb1328a0ea077df095b78f47f4473700982d2199a3c43caf",
     "conditioned_audio_runtime.py": "e7b759c03f29dc5d643853c9173256498ce079b0855ada29c469890472e3721f",
-    "conditioned_native_runtime.py": "415a738e7139a874b219d6fe1f98b01917e9573eb7b76e68e130b25a7b80b561"
+    "Dockerfile.conditioned-audio": "1547cc967b12fff5484b707d63844065dd34bc9177b41980bd288d35fd3e61a5",
+    "conditioned-audio-requirements.txt": "4b33bd1e3e07787a163287929f3a8e74c824f9d56f872bb4082fb43eafe6f051",
+    "conditioned_native_runtime.py": "736636604a4f1439d7e661e50d0257c0de91a844281163751211544019c3fb71"
   },
-  "staged_git_debs": [
-    {
-      "file": "git-man_1%3a2.34.1-1ubuntu1.18_all.deb",
-      "sha256": "342f24d0ef1e546afac4adfca447fb469fed2c091d436e8f6ff8f6609780bf81",
-      "size_bytes": 953588
-    },
-    {
-      "file": "git_1%3a2.34.1-1ubuntu1.18_amd64.deb",
-      "sha256": "9551f894b8acd4a748ecec4a63678e359b9f05d2bbe7227584e2b9e8bb42ef88",
-      "size_bytes": 3174390
-    },
-    {
-      "file": "liberror-perl_0.17029-1_all.deb",
-      "sha256": "13c044def376282cd2a6a4b21e5ec829a6ac8aecd745183df22570e320cec08e",
-      "size_bytes": 26460
-    }
-  ],
-  "upstream_lock_sha256": "aa14c58a1fd546b60f098505478ba3712871cb312fbf4424bbcfea80d8731ddb",
-  "uv_executable_sha256": "83f28650272b5543e939debbc7a5578d087952399fd945e9267b1db0ccc27d33",
-  "uv_version": "0.9.9",
-  "validated_runtime_versions": {
-    "accelerate": "1.15.0",
-    "av": "19.0.1",
-    "diffusers": "0.42.0",
-    "kandinsky-6-sr": "1.1.0",
-    "python": "3.13.9",
-    "safetensors": "0.8.0",
-    "sageattention": "2.2.0",
-    "torch": "2.14.1+cu130",
-    "torchvision": "0.29.1+cu130",
-    "transformers": "5.18.0"
-  },
-  "window_state": "Zero GPU attachment, model loads and inference. GPU1 load remains held until FLUX proof completes."
+  "gpu_device_sha256": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+  "cpu_full_source_weight_gate_seconds": 20.220492674969137,
+  "cpu_full_source_weight_gate_passed": true,
+  "gate_gpu_approval_flags": "True only to exercise permission/source/hash checks in a container without GPU attachment; not GPU execution or qualification."
 }

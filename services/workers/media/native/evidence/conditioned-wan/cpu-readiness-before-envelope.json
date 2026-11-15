@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "image_id": "sha256:6802f225d5e448858778334457c29440a0a47f3e0c548e6918d787d99258d5a0",
+  "base_image_id": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+  "native_source": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+  "flash_wheel_sha256": "910d8db9def162de5b7c15474b933e7e2371e93733b980e9d3c07cd3bf2f568e",
+  "overlay_lock_sha256": "fc5c303226a6f277ea76ec7ec14f2165ad8376701bc1f524c0abc4d94a5abfcf",
+  "cpu_package_import_ready": true,
+  "native_source_import_requires_cuda": true,
+  "cpu_package_import_seconds": 2.168976181652397,
+  "gpu_attached": false,
+  "model_loads": 0,
+  "inference_calls": 0,
+  "public_enabled": false,
+  "qualified": false,
+  "source_sha256": {
+    "conditioned_wan.py": "142097c9ffbc3a004debc314a397ff718ca2e23033891cd88db98b470c04eba0",
+    "conditioned_wan_runtime.py": "d775e54476e89f84f9547c062778f8fbc3d6b31dc2f77ce6b5f4e659be7370a8",
+    "conditioned_native_runtime.py": "415a738e7139a874b219d6fe1f98b01917e9573eb7b76e68e130b25a7b80b561"
+  },
+  "gpu_device_sha256": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+  "cpu_full_source_weight_gate_passed": true,
+  "cpu_full_source_weight_gate_seconds": 35.65382597176358,
+  "gate_gpu_approval_flags": "True only for no-GPU permission/source/hash checks, not hardware execution or qualification."
+}
