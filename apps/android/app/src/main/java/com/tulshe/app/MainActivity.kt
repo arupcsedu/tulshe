@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -71,7 +72,6 @@ class MainActivity : ComponentActivity() {
         }
     }
     state.error?.let { AlertDialog(onDismissRequest = model::dismissError, title = { Text("A little interruption") }, text = { Text(it) }, confirmButton = { TextButton(onClick = model::dismissError) { Text("OK") } }) }
-    state.quote?.let { quote -> QuoteDialog(quote, state, model) }
     state.selectedJob?.let { job -> ModalBottomSheet(onDismissRequest = model::closeJob) { JobResult(job, state, model, onSource = { source = it }) } }
     source?.let { evidence -> SourceDialog(evidence) { source = null } }
 }
@@ -92,17 +92,68 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
     var modelsExpanded by remember { mutableStateOf(false) }
     var projectsExpanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val editable = !state.busy && !state.submissionAttempted
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION); model.upload(it) } }
-    LazyColumn(modifier.fillMaxSize().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 35.dp)) {
-        item { PageHeading("A LITTLE SPACE FOR BIG IDEAS", "What will you\nmake today?", "Local development · deterministic CPU fixtures") }
-        item { Box { OutlinedButton(onClick = { modelsExpanded = true }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Outlined.AutoAwesome, null); Spacer(Modifier.width(10.dp)); Text(state.capabilities.find { it.id == state.capabilityID }?.name ?: "Choose a model"); Spacer(Modifier.weight(1f)); Icon(Icons.Outlined.ExpandMore, null) }; DropdownMenu(modelsExpanded, { modelsExpanded = false }) { state.capabilities.forEach { c -> DropdownMenuItem(text = { Text(if (c.external == true) "${c.name} · provider review required" else "${c.name} · ${c.price_credits} credits") }, onClick = { model.selectCapability(c.id); modelsExpanded = false }, enabled = c.available != false && c.readiness != "blocked" && c.external != true) } } } }
-        item { OutlinedTextField(value = state.prompt, onValueChange = model::editPrompt, label = { Text("Creation prompt") }, placeholder = { Text("A story, a sentence, a question. What’s on your mind?") }, minLines = 7, modifier = Modifier.fillMaxWidth()) }
-        item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { TextButton(onClick = { picker.launch(arrayOf("text/plain", "application/pdf", "image/*", "audio/*", "video/mp4")) }, enabled = state.canCreate && state.uploadStatus.isEmpty()) { Icon(Icons.Outlined.AttachFile, null); Text("Attach file") }; Spacer(Modifier.weight(1f)); Text(state.uploadStatus, style = MaterialTheme.typography.bodySmall) } }
+    LazyColumn(modifier.fillMaxSize().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 35.dp)) {
+        item { PageHeading("A LITTLE SPACE FOR BIG IDEAS", "What will you\nmake today?", "Choose a task, add an idea, and create.") }
+        item { CreateMenu("Create", CreateChoices.groups[state.modeGroup].orEmpty(), CreateChoices.groups, editable, model::selectGroup) }
+        item { CreateMenu("Task difficulty", CreateChoices.difficulties[state.difficulty].orEmpty(), CreateChoices.difficulties, editable, model::selectDifficulty) }
+        state.catalog?.routing?.difficulty_levels?.find { it.id == state.difficulty }?.let { detail -> item { Text(detail.description, style = MaterialTheme.typography.bodySmall) } }
+        item {
+            Box {
+                OutlinedButton(onClick = { modelsExpanded = true }, enabled = editable, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Outlined.AutoAwesome, null); Spacer(Modifier.width(10.dp)); Text("Model: ${if (state.capabilityID == "auto") "Auto" else state.capabilities.find { it.id == state.capabilityID }?.name ?: "Selected model unavailable"}"); Spacer(Modifier.weight(1f)); Icon(Icons.Outlined.ExpandMore, null)
+                }
+                DropdownMenu(modelsExpanded, { modelsExpanded = false }) {
+                    DropdownMenuItem(text = { Text("Auto") }, onClick = { model.selectCapability("auto"); modelsExpanded = false })
+                    state.capabilities.filter { CreateChoices.matchesGroup(it, state.modeGroup) }.forEach { capability ->
+                        DropdownMenuItem(text = { Text(capability.name) }, enabled = capability.available != false && capability.readiness != "blocked", onClick = { model.selectCapability(capability.id); modelsExpanded = false })
+                    }
+                }
+            }
+        }
+        item { OutlinedTextField(value = state.prompt, onValueChange = model::editPrompt, label = { Text("Creation prompt") }, placeholder = { Text("A story, a song, a question. What’s on your mind?") }, minLines = 7, enabled = editable, modifier = Modifier.fillMaxWidth()) }
+        item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { TextButton(onClick = { picker.launch(arrayOf("text/plain", "application/pdf", "image/*", "audio/*", "video/mp4")) }, enabled = editable && state.canCreate && state.uploadStatus.isEmpty()) { Icon(Icons.Outlined.AttachFile, null); Text("Attach file") }; Spacer(Modifier.weight(1f)); Text(state.uploadStatus, style = MaterialTheme.typography.bodySmall) } }
         items(state.assets, key = { it.id }) { asset -> Text("${asset.filename} · ${asset.state}", style = MaterialTheme.typography.bodySmall) }
-        if (state.projects.isNotEmpty()) item { Box { TextButton(onClick = { projectsExpanded = true }) { Icon(Icons.Outlined.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text(state.projects.find { it.id == state.projectID }?.name ?: "New project") }; DropdownMenu(projectsExpanded, { projectsExpanded = false }) { state.projects.forEach { p -> DropdownMenuItem(text = { Text(p.name) }, onClick = { model.selectProject(p.id); projectsExpanded = false }) } } } }
-        item { val c = state.capabilities.find { it.id == state.capabilityID }; Text("Maximum ${c?.price_credits ?: 0} credits. You’ll review the route and cancellation terms before submitting.", style = MaterialTheme.typography.bodySmall) }
-        item { Button(onClick = { model.review() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = !state.busy && state.prompt.isNotBlank() && state.canCreate && state.assets.all { it.state == "ready" }) { Text(if (state.busy) "Preparing…" else "Review creation"); Spacer(Modifier.weight(1f)); Icon(Icons.Outlined.ArrowForward, null) } }
+        if (state.projects.isNotEmpty()) item {
+            Box {
+                TextButton(onClick = { projectsExpanded = true }, enabled = editable) { Icon(Icons.Outlined.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text(state.projects.find { it.id == state.projectID }?.name ?: "New project") }
+                DropdownMenu(projectsExpanded, { projectsExpanded = false }) { state.projects.forEach { project -> DropdownMenuItem(text = { Text(project.name) }, onClick = { model.selectProject(project.id); projectsExpanded = false }) } }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text(state.shownModel, style = MaterialTheme.typography.titleMedium)
+                state.shownTerms?.let { terms ->
+                    Text("Maximum ${terms.maxCredits} credits", style = MaterialTheme.typography.titleSmall)
+                    Text("Route: ${terms.route} · Release: ${terms.releaseID}", style = MaterialTheme.typography.bodySmall)
+                    Text(terms.cancelTerms, style = MaterialTheme.typography.bodySmall)
+                    Text(terms.partialTerms, style = MaterialTheme.typography.bodySmall)
+                    if (!state.hasFunds) Text("Insufficient eligible credits. Your draft stays saved.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+                Text(state.preview.reason, style = MaterialTheme.typography.bodySmall)
+                state.preview.limitation?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                if (state.preview.capability?.qualified == false) Text("Local development fixture · AI model quality is unqualified.", style = MaterialTheme.typography.bodySmall)
+                if (state.inlineNotice.isNotEmpty()) Text(state.inlineNotice, style = MaterialTheme.typography.bodySmall, color = Sage)
+            }
+        }
+        if (state.preview.capability?.external == true) item {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("Provider handling", style = MaterialTheme.typography.titleSmall)
+                Text("${NativeCreateRules.providerField(state.preview.capability, "name")} · ${NativeCreateRules.providerField(state.preview.capability, "region")}", style = MaterialTheme.typography.bodySmall)
+                Text(NativeCreateRules.providerField(state.preview.capability, "retention"), style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = state.providerConsent, onCheckedChange = model::consent, enabled = editable && NativeCreateRules.providerTermsReady(state.preview.capability)); Text("Allow this provider to receive the prompt and approved assets for this job.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f)) }
+            }
+        }
+        item { Button(onClick = { model.generate() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("create-generation"), enabled = state.canGenerate) { Text(if (state.busy) "Creating…" else "Create"); Spacer(Modifier.weight(1f)); Icon(Icons.Outlined.ArrowForward, null) } }
         item { HorizontalDivider(); Spacer(Modifier.height(20.dp)); Text("From the first thought to the final take.", fontFamily = FontFamily.Serif, color = Sage) }
+    }
+}
+@Composable private fun CreateMenu(label: String, selected: String, options: Map<String, String>, enabled: Boolean, select: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("$label: $selected"); Spacer(Modifier.weight(1f)); Icon(Icons.Outlined.ExpandMore, null) }
+        DropdownMenu(expanded, { expanded = false }) { options.forEach { (id, title) -> DropdownMenuItem(text = { Text(title) }, onClick = { select(id); expanded = false }) } }
     }
 }
 @Composable private fun Projects(state: StudioState, model: WorkspaceViewModel, modifier: Modifier) {
@@ -132,11 +183,6 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
         item { TextButton(onClick = { confirm = true }) { Text("Delete account", color = MaterialTheme.colorScheme.error) }; TextButton(onClick = { model.logout() }) { Text("Sign out") } }
     }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Delete this account?") }, text = { Text("Export your work before continuing. Content becomes unavailable; required financial audit records follow server retention policy.") }, confirmButton = { TextButton(onClick = { model.deleteAccount(); confirm = false }) { Text("Delete account") } }, dismissButton = { TextButton(onClick = { confirm = false }) { Text("Keep account") } })
-}
-@Composable private fun QuoteDialog(quote: Quote, state: StudioState, model: WorkspaceViewModel) {
-    var now by remember { mutableStateOf(Instant.now()) }; LaunchedEffect(quote.id) { while (true) { delay(1000); now = Instant.now() } }
-    val expired = ClientRules.quoteExpired(quote.expires_at, now)
-    AlertDialog(onDismissRequest = model::dismissQuote, title = { Text("A moment before you make it.", fontFamily = FontFamily.Serif) }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text(quote.model_id, style = MaterialTheme.typography.titleSmall); Text(quote.input.prompt.take(500)); Text("Maximum ${quote.max_credits} credits"); Text("Funding: ${quote.funding_source}"); Text("Route: ${quote.route}"); Text(quote.cancel_terms ?: "Cancellation is confirmed by the server.", style = MaterialTheme.typography.bodySmall); Text(quote.partial_terms ?: "Unused credits return to the original source.", style = MaterialTheme.typography.bodySmall); if (expired) Text("This quote expired. Return to your draft and review again.", color = MaterialTheme.colorScheme.error) } }, confirmButton = { Button(onClick = { model.submit() }, enabled = !expired && !state.busy && (state.wallet?.available_credits ?: 0) >= quote.max_credits) { Text(if (state.busy) "Submitting…" else "Create now") } }, dismissButton = { TextButton(onClick = model::dismissQuote) { Text("Keep editing") } })
 }
 @Composable private fun JobResult(job: Job, state: StudioState, model: WorkspaceViewModel, onSource: (Source) -> Unit) {
     LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(.9f).padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(bottom = 30.dp)) {

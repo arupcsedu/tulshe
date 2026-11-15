@@ -21,6 +21,7 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     sourceSets["main"].java.srcDir("../../../sdk/kotlin")
+    sourceSets["test"].resources.srcDir("../../../contracts/fixtures")
     buildTypes { release { isMinifyEnabled = false; buildConfigField("String", "API_BASE_URL", "\"https://staging.invalid\"") } }
     lint { abortOnError = true }
 }

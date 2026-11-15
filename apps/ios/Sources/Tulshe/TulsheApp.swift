@@ -43,7 +43,6 @@ struct RootView: View {
             }
         }.foregroundStyle(ink).background(paper)
             .alert("A little interruption", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) { Button("OK") { store.error = nil } } message: { Text(store.error ?? "") }
-            .sheet(isPresented: Binding(get: { store.quote != nil }, set: { if !$0 { store.quote = nil } })) { QuoteReview() }
             .sheet(item: Binding(get: { store.selectedJob.map(JobPresentation.init) }, set: { if $0 == nil { store.selectedJob = nil } })) { item in NavigationStack { JobView().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { store.selectedJob = nil } } } }.environmentObject(store).id(item.id) }
     }
     @ViewBuilder func page(_ index: Int) -> some View { switch index { case 1: ProjectsView(); case 2: JobsView(); case 3: AccountView(); default: CreateView() } }
@@ -65,7 +64,7 @@ struct SignInView: View {
             Text("Words, sound, moving images. Your work, together in one private workspace.").font(.body).foregroundStyle(.secondary)
             #if DEBUG
             Text("LOCAL DEVELOPMENT ACCOUNTS").font(.caption).foregroundStyle(sage)
-            ForEach([("user_alice", "Alice · Alpha Studio"), ("user_bob", "Bob · Beta Studio"), ("user_viewer", "Viewer · Alpha Studio")], id: \.0) { user in Button(user.1) { Task { await store.loginFixture(user.0) } }.buttonStyle(.borderedProminent).disabled(store.busy) }
+            ForEach([("user_alice", "Alice · Alpha Studio"), ("user_bob", "Bob · Beta Studio"), ("user_viewer", "Viewer · Alpha Studio")], id: \.0) { user in Button(user.1) { Task { await store.loginFixture(user.0) } }.buttonStyle(.borderedProminent).disabled(store.busy || store.submissionPending) }
             #else
             Text("Sign-in is unavailable until this build has a qualified identity provider.").font(.body)
             #endif
@@ -78,25 +77,49 @@ struct CreateView: View {
     @EnvironmentObject var store: WorkspaceStore
     @State private var importing = false
     @State private var uploadStatus = ""
-    
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 18) {
                 Text("WHAT WILL YOU MAKE TODAY?").font(.caption).tracking(2).foregroundStyle(sage)
                 Text("Give an idea\nsomewhere to go.").font(.system(.largeTitle, design: .serif))
-                Text("Local development · deterministic CPU fixtures").font(.footnote).foregroundStyle(.secondary)
-                Picker("Model and creation mode", selection: $store.capabilityID) { ForEach(store.capabilities, id: \.id) { capability in Text(capability.external == true ? "\(capability.name) · provider review required" : "\(capability.name) · \(capability.price_credits) credits").tag(capability.id).disabled(capability.external == true || capability.available == false || capability.readiness == "blocked") } }.pickerStyle(.menu)
-                TextEditor(text: $store.prompt).frame(minHeight: 180).padding(10).scrollContentBackground(.hidden).background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(.quaternary)).accessibilityLabel("Creation prompt")
-                if !store.projects.isEmpty { Picker("Save to project", selection: $store.projectID) { ForEach(store.projects, id: \.id) { Text($0.name).tag($0.id) } } }
-                HStack { Button { importing = true } label: { Label("Attach file", systemImage: "paperclip") }; Spacer(); Text(uploadStatus).font(.caption).accessibilityAddTraits(.updatesFrequently) }
+                Picker("Create", selection: $store.modeGroup) { ForEach(CreateGroup.allCases, id: \.self) { Text($0.label).tag($0) } }.pickerStyle(.menu).disabled(store.busy || store.submissionPending)
+                Picker("Task difficulty", selection: $store.difficulty) { ForEach(CreateDifficulty.allCases, id: \.self) { Text($0.label).tag($0) } }.pickerStyle(.menu).disabled(store.busy || store.submissionPending)
+                if let detail = store.catalog?.routing?.difficulty_levels.first(where: { $0.id == store.difficulty.rawValue }) { Text(detail.description).font(.footnote).foregroundStyle(.secondary) }
+                Picker("Model", selection: $store.capabilityID) {
+                    Text("Auto").tag("auto")
+                    ForEach(store.capabilities.filter { store.modeGroup.matches($0) }, id: \.id) { capability in Text(capability.name).tag(capability.id).disabled(capability.available == false || capability.readiness == "blocked") }
+                    if store.capabilityID != "auto", !store.capabilities.contains(where: { $0.id == store.capabilityID }) { Text("Selected model unavailable").tag(store.capabilityID).disabled(true) }
+                }.pickerStyle(.menu).disabled(store.busy || store.submissionPending)
+                TextEditor(text: $store.prompt).frame(minHeight: 170).padding(10).scrollContentBackground(.hidden).background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(.quaternary)).accessibilityLabel("Creation prompt").disabled(store.busy || store.submissionPending)
+                if !store.projects.isEmpty { Picker("Save to project", selection: $store.projectID) { ForEach(store.projects, id: \.id) { Text($0.name).tag($0.id) } }.disabled(store.busy || store.submissionPending) }
+                HStack { Button { importing = true } label: { Label("Attach file", systemImage: "paperclip") }.disabled(store.busy || store.submissionPending || !store.canCreate); Spacer(); Text(uploadStatus).font(.caption).accessibilityAddTraits(.updatesFrequently) }
                 ForEach(store.inputAssets, id: \.id) { asset in Label("\(asset.filename) · \(asset.state)", systemImage: asset.state == "ready" ? "checkmark.circle" : "clock").font(.footnote) }
-                if let capability = store.selectedCapability { Text("Maximum \(capability.price_credits) credits. Review the route, quote and cancellation terms before submitting.").font(.footnote).foregroundStyle(.secondary) }
-                Button { Task { await store.review() } } label: { HStack { Text(store.busy ? "Preparing…" : "Review creation"); Spacer(); Image(systemName: "arrow.right") }.padding(9) }.buttonStyle(.borderedProminent).disabled(store.busy || store.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !store.canCreate || store.inputAssets.contains { $0.state != "ready" })
+                VStack(alignment: .leading, spacing: 9) {
+                    Text(store.displayedModel).font(.headline)
+                    if let terms = store.displayedTerms {
+                        Text("Maximum \(terms.maxCredits) credits").font(.subheadline.weight(.semibold))
+                        Text("Route: \(terms.route) · Release: \(terms.releaseID)").font(.caption).foregroundStyle(.secondary)
+                        Text(terms.cancelTerms).font(.footnote).foregroundStyle(.secondary)
+                        Text(terms.partialTerms).font(.footnote).foregroundStyle(.secondary)
+                        if !store.hasFunds { Text("Insufficient eligible credits. Your draft stays saved.").font(.footnote).foregroundStyle(.red) }
+                    }
+                    Text(store.preview.reason).font(.footnote)
+                    if let limitation = store.preview.limitation { Text(limitation).font(.footnote).foregroundStyle(.secondary) }
+                    if let capability = store.selectedCapability, !capability.qualified { Text("Local development fixture · AI model quality is unqualified.").font(.caption).foregroundStyle(.secondary) }
+                    if !store.inlineNotice.isEmpty { Text(store.inlineNotice).font(.footnote).foregroundStyle(sage).accessibilityAddTraits(.updatesFrequently) }
+                }
+                if store.selectedCapability?.external == true {
+                    VStack(alignment: .leading, spacing: 9) {
+                        Text("Provider handling").font(.headline)
+                        Text("\(NativeCreateRules.providerField(store.selectedCapability, "name")) · \(NativeCreateRules.providerField(store.selectedCapability, "region"))").font(.footnote)
+                        Text(NativeCreateRules.providerField(store.selectedCapability, "retention")).font(.footnote)
+                        Toggle("Allow this provider to receive the prompt and approved assets for this job.", isOn: $store.providerConsent).disabled(store.busy || store.submissionPending || !NativeCreateRules.providerTermsReady(store.selectedCapability))
+                    }
+                }
+                Button { Task { await store.generate() } } label: { HStack { Text(store.busy ? "Creating…" : "Create"); Spacer(); Image(systemName: "arrow.right") }.padding(9) }.buttonStyle(.borderedProminent).disabled(!store.canGenerate || !uploadStatus.isEmpty()).accessibilityIdentifier("create-generation")
             }.padding(24).frame(maxWidth: 820)
         }.navigationTitle("Create").background(paper)
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .pdf, .image, .audio, .movie]) { result in
-            if case .success(let url) = result { Task { await upload(url) } }
-        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .pdf, .image, .audio, .movie]) { result in if case .success(let url) = result { Task { await upload(url) } } }
     }
     private func upload(_ url: URL) async {
         let workspaceID = store.workspaceID
@@ -106,27 +129,8 @@ struct CreateView: View {
             uploadStatus = "Uploading"
             let asset = try await BackgroundUploads.shared.upload(file: url, projectID: store.projectID, api: store.api)
             guard store.workspaceID == workspaceID else { return }
-            store.inputAssets.append(asset); uploadStatus = asset.state == "ready" ? "Ready" : "Awaiting validation"
-        } catch { store.handle(error); uploadStatus = "Upload interrupted. Try again." }
-    }
-}
-struct QuoteReview: View {
-    @EnvironmentObject var store: WorkspaceStore
-    @Environment(\.dismiss) private var dismiss
-    var body: some View {
-        NavigationStack {
-            if let quote = store.quote {
-                Form {
-                    Section("Your creation") { Text(quote.model_id); Text(quote.input.prompt).font(.body); LabeledContent("Maximum charge", value: "\(quote.max_credits) credits"); LabeledContent("Funding", value: quote.funding_source); LabeledContent("Route", value: quote.route); LabeledContent("Price version", value: quote.price_version) }
-                    Section("Before you start") { Text(quote.cancel_terms ?? "The server records the final cancellation and settlement."); Text(quote.partial_terms ?? "Unused credits return to their original funding source.") }
-                    Section { TimelineView(.periodic(from: .now, by: 1)) { context in
-                        let expired = DraftIdentity.quoteExpired(quote, now: context.date)
-                        if expired { Text("This quote expired. Return to your draft and review again.").foregroundStyle(.red) }
-                        Button(store.busy ? "Submitting…" : "Create now") { Task { await store.submit() } }.disabled(expired || store.busy || (store.wallet?.available_credits ?? 0) < quote.max_credits)
-                    } }
-                }.navigationTitle("Review creation").toolbar { ToolbarItem(placement: .cancellationAction) { Button("Keep editing") { dismiss() } } }
-            }
-        }
+            store.inputAssets.append(asset); uploadStatus = asset.state == "ready" ? "" : "Awaiting validation"
+        } catch { store.handle(error); uploadStatus = "" }
     }
 }
 struct ProjectsView: View {

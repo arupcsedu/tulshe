@@ -37,7 +37,11 @@ targets:
   TulsheTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources:
+      - Tests
+      - path: ../../contracts/fixtures
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: Tulshe
   TulsheUITests:
