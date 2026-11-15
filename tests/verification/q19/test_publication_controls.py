@@ -154,6 +154,8 @@ def test_unsafe_control_masks_published_history_events_and_asset_links(isolated)
     masked=h.client.get('/v1/jobs/'+job['id']).json()
     assert masked['result'] is None and masked['output_text']=='' and masked['charged_credits']==60 and masked['error']['code']=='result_withdrawn'
     listed=h.client.get('/v1/jobs').json()['items'][0];assert listed['result'] is None
+    project_assets=h.client.get('/v1/projects/'+finished['project_id']+'/assets')
+    assert project_assets.status_code==200 and asset['asset_id'] not in [item['id'] for item in project_assets.json()['items']],project_assets.text
     for suffix in ['','/download','/manifest']:assert h.client.get('/v1/assets/'+asset['asset_id']+suffix).status_code==503
     assert h.client.get(link).status_code==503
     assert h.client.get('/v1/jobs/'+job['id']+'/events?follow=false').status_code==503
