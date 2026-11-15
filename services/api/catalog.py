@@ -1,7 +1,7 @@
 from . import config, routing
 from .limits import upload_policy
 
-def capabilities(plan):
+def capabilities(plan,workspace_id=None):
     specs=[
       ("text-standard","text","Qwen interactive · fixture",20,"fixture-vllm","fixture-text-v1",{"max_input_tokens":8000,"max_output_tokens":2000}),
       ("research-brief","research_brief","Research Brief · frozen corpus",80,"fixture-sglang","fixture-research-v1",{"max_searches":12,"max_pages":10,"max_output_tokens":2500}),
@@ -39,6 +39,11 @@ def capabilities(plan):
     from services.workers.media.native.registry import capabilities as native_media_capabilities
     for cap in native_media_capabilities(config.PLANS[plan]['retention_days']):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)
+        result.append(cap)
+    from ml.pretrained_registry import capabilities as trained_capabilities
+    for cap in trained_capabilities(config.PLANS[plan]['retention_days'],workspace_id):
+        cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
+        cap.setdefault('partial_terms',routing.PARTIAL_TERMS)
         result.append(cap)
     from services.workers.image.registry import capabilities as image_capabilities
     for cap in image_capabilities(plan,config.PLANS[plan]["retention_days"]):
