@@ -1,0 +1,13 @@
+import {describe,it,expect} from 'vitest';
+import {readDraftOrigin,originFromDraft,draftOriginError} from '../src/inputDraft';
+import type {JobDraft,Capability} from '../../../sdk/typescript';
+const draft={schema_version:'1.0.0',parent_job_id:'job_parent',project_id:'project_a',capability_id:'text-standard',model_id:'fixture-text',release_id:'release-1',mode:'text',mode_group:'text',task_type:'text',selection:'explicit',difficulty:'advanced',input:{prompt:'Original source prompt',asset_ids:[]},parameters:{max_output_tokens:64}} as JobDraft;
+const cap={id:draft.capability_id,model_id:draft.model_id} as Capability;
+describe('input draft lineage',()=>{
+ it('restores accepted explicit identity without carrying quote, key or consent',()=>{expect(originFromDraft(draft)).toEqual({parent_job_id:'job_parent',project_id:'project_a',capability_id:'text-standard',model_id:'fixture-text',confirm_model:true});});
+ it('retains a valid source only in its project and text/research groups',()=>{const origin=originFromDraft(draft);expect(readDraftOrigin(origin,'project_a','text')).toEqual(origin);expect(readDraftOrigin(origin,'project_a','research')).toEqual(origin);expect(readDraftOrigin(origin,'project_b','text')).toBeNull();for(const mode of ['music','image','video'] as const)expect(readDraftOrigin(origin,'project_a',mode)).toBeNull();});
+ it.each([null,{},[],{...originFromDraft(draft),parent_job_id:''},{...originFromDraft(draft),parent_job_id:'x\n'},{...originFromDraft(draft),confirm_model:'true'}])('fails closed on malformed persisted origin %j',value=>{expect(readDraftOrigin(value,'project_a','text')).toBeNull();});
+ it('requires deliberate model choice when the accepted model disappears or changes',()=>{const origin=originFromDraft(draft);expect(draftOriginError(origin,'project_a','text',cap)).toBeNull();expect(draftOriginError(origin,'project_a','text')).toContain('source model');expect(draftOriginError(origin,'project_a','text',{...cap,model_id:'replacement'})).toContain('source model');expect(draftOriginError({...origin,confirm_model:false},'project_a','research',{...cap,id:'research-brief'})).toBeNull();});
+ it('rejects cross-project creation even after deliberate model choice',()=>{expect(draftOriginError({...originFromDraft(draft),confirm_model:false},'project_b','text',cap)).toContain('source project');});
+ it.each([{...draft,mode:'video'},{...draft,selection:'auto'},{...draft,input:{prompt:4}},{...draft,input:{prompt:'source',asset_ids:'not-a-list'}}])('rejects unsupported or malformed source snapshots',value=>{expect(()=>originFromDraft(value as JobDraft)).toThrow('source draft');});
+});
