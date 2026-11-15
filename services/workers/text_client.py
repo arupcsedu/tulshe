@@ -10,7 +10,7 @@ from . import text_registry
 @contextmanager
 def _journal():
  path=Path(os.getenv('TULSHE_TEXT_ATTEMPT_DB',str(text_registry.ROOT/'.data/text-attempts.sqlite')));path.parent.mkdir(parents=True,exist_ok=True)
- db=sqlite3.connect(path,timeout=30);db.execute('CREATE TABLE IF NOT EXISTS attempts(request_id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, body_hash TEXT NOT NULL,state TEXT NOT NULL,usage_json TEXT,error_code TEXT,updated_at REAL NOT NULL)');db.commit()
+ db=sqlite3.connect(path,timeout=30);path.chmod(0o600);db.execute('CREATE TABLE IF NOT EXISTS attempts(request_id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, body_hash TEXT NOT NULL,state TEXT NOT NULL,usage_json TEXT,error_code TEXT,updated_at REAL NOT NULL)');db.commit()
  try:
   with db:yield db
  finally:db.close()
