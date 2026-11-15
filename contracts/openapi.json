@@ -1907,6 +1907,9 @@
           "output_text": {
             "type": "string"
           },
+          "progress": {
+            "$ref": "#/components/schemas/JobProgress"
+          },
           "project_id": {
             "type": "string"
           },
@@ -2145,6 +2148,9 @@
           "output_text": {
             "type": "string"
           },
+          "progress": {
+            "$ref": "#/components/schemas/JobProgress"
+          },
           "project_id": {
             "type": "string"
           },
@@ -2340,6 +2346,32 @@
         "required": [
           "items",
           "next_cursor"
+        ],
+        "type": "object"
+      },
+      "JobProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "completed_units": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "phase": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "total_units": {
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "phase",
+          "completed_units",
+          "total_units"
         ],
         "type": "object"
       },

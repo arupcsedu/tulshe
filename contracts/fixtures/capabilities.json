@@ -873,6 +873,7 @@
         ],
         "master_sample_width_bytes": 2,
         "max_duration_seconds": 5,
+        "max_execution_seconds": 600,
         "max_input_characters": 2000,
         "max_output_bytes": 20971520,
         "max_reference_height": 2048,
@@ -1012,6 +1013,7 @@
         ],
         "master_sample_width_bytes": 2,
         "max_duration_seconds": 5,
+        "max_execution_seconds": 600,
         "max_input_characters": 2000,
         "max_output_bytes": 20971520,
         "max_reference_height": 2048,
@@ -1129,7 +1131,7 @@
         "en"
       ],
       "license": "Apache-2.0",
-      "limitation": "Native model conditioning, not a posthoc audio mux. Performer/lip-sync and output-audio fidelity require separate qualification.",
+      "limitation": "Native model conditioning, not a posthoc audio mux. Performer/lip-sync and output-audio fidelity require separate qualification. May take up to 50 minutes locally. This explicit 40-step profile remains mechanically unqualified.",
       "limits": {
         "frame_count": 80,
         "frame_rate": 16,
@@ -1151,6 +1153,7 @@
         ],
         "master_sample_width_bytes": 2,
         "max_duration_seconds": 5,
+        "max_execution_seconds": 3000,
         "max_input_characters": 2000,
         "max_output_bytes": 20971520,
         "max_reference_height": 2048,
@@ -1291,6 +1294,7 @@
         ],
         "master_sample_width_bytes": 2,
         "max_duration_seconds": 5,
+        "max_execution_seconds": 600,
         "max_input_characters": 2000,
         "max_output_bytes": 20971520,
         "max_reference_height": 2048,
@@ -1497,7 +1501,7 @@
     }
   ],
   "catalog_version": "catalog_2026_11_v1",
-  "price_version": "price_2026_11_v2",
+  "price_version": "price_2026_11_v3",
   "routing": {
     "auto_routes": [
       {

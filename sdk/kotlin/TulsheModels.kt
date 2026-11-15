@@ -51,18 +51,18 @@ data class DevSessionRequest(
 )
 @Serializable
 data class Session(
-    val `is_staff`: Boolean? = null,
     val `user`: User,
     val `token`: String,
     val `csrf_token`: String,
     val `workspaces`: List<Workspace>,
+    val `is_staff`: Boolean? = null,
 )
 @Serializable
 data class SessionSnapshot(
-    val `is_staff`: Boolean? = null,
     val `user`: User,
     val `csrf_token`: String? = null,
     val `workspaces`: List<Workspace>,
+    val `is_staff`: Boolean? = null,
 )
 @Serializable
 data class ProjectCreate(
@@ -480,6 +480,7 @@ data class Job(
     val `event_cursor`: String,
     val `error`: ErrorDetail? = null,
     val `routing`: RoutingResolution? = null,
+    val `progress`: JobProgress? = null,
 )
 @Serializable
 data class JobEvent(
@@ -779,6 +780,7 @@ data class ExportedJob(
     val `routing`: RoutingResolution? = null,
     val `input`: JobInput?,
     val `accepted_terms`: Map<String, JsonElement>,
+    val `progress`: JobProgress? = null,
 )
 @Serializable
 data class ExportedJobEvent(
@@ -820,6 +822,12 @@ data class JobUsage(
     val `authoritative`: Boolean,
     val `scope`: String? = null,
     val `unknown_stages`: List<String>? = null,
+)
+@Serializable
+data class JobProgress(
+    val `phase`: String,
+    val `completed_units`: Long,
+    val `total_units`: Long,
 )
 @Serializable
 data class ProjectList(

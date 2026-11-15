@@ -38,6 +38,8 @@ def build_vectors(fixtures):
     add("provider-acceptance-unknown", "Job", dict(job, state="processing", route="fixture-mcp",
         charge_state="reserved", charged_credits=0, released_credits=0, reconciling=True,
         output_text="", result=None))
+    add("job-native-forward-progress", "Job", dict(job, state="processing",
+        progress={"phase":"denoising","completed_units":16,"total_units":80}))
     for state in ["uploading", "scanning", "ready", "rejected", "deleted", "expired"]:
         add("asset-" + state, "Asset", dict(asset, state=state))
     for tier in ["free", "creator", "pro", "team", "enterprise"]:
@@ -70,6 +72,8 @@ def build_vectors(fixtures):
         add("event-" + ty, "JobEvent", dict(event,id="job_fixture:"+str(n),sequence=n,type=ty,data=data))
     add("future-event", "JobEvent", dict(event,id="job_fixture:11",sequence=11,
         type="future_diagnostic",data={"state":"failed","diagnostic":"ignore me"}), future_enum=True)
+    add("event-native-forward-progress", "JobEvent", dict(event,id="job_fixture:12",sequence=12,
+        type="progress",data={"progress":{"phase":"encoding","completed_units":80,"total_units":80}}))
     add("paged-projects", "ProjectList", {"items": [project], "next_cursor": "opaque:page:2"})
     add("last-project-page", "ProjectList", {"items": [], "next_cursor": None})
     add("ready-image", "ArtifactManifest", {"schema_version":"1.0.0","asset_id":asset["id"],

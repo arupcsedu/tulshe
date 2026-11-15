@@ -187,7 +187,7 @@
         ],
         "paid_credits": 1000,
         "plan": "creator",
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "transactions": [],
         "workspace_id": "workspace_alpha"
       }
@@ -328,7 +328,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -417,7 +417,7 @@
         ],
         "paid_credits": 1000,
         "plan": "creator",
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "transactions": [],
         "workspace_id": "workspace_alpha"
       }
@@ -1383,6 +1383,7 @@
               ],
               "master_sample_width_bytes": 2,
               "max_duration_seconds": 5,
+              "max_execution_seconds": 600,
               "max_input_characters": 2000,
               "max_output_bytes": 20971520,
               "max_reference_height": 2048,
@@ -1522,6 +1523,7 @@
               ],
               "master_sample_width_bytes": 2,
               "max_duration_seconds": 5,
+              "max_execution_seconds": 600,
               "max_input_characters": 2000,
               "max_output_bytes": 20971520,
               "max_reference_height": 2048,
@@ -1639,7 +1641,7 @@
               "en"
             ],
             "license": "Apache-2.0",
-            "limitation": "Native model conditioning, not a posthoc audio mux. Performer/lip-sync and output-audio fidelity require separate qualification.",
+            "limitation": "Native model conditioning, not a posthoc audio mux. Performer/lip-sync and output-audio fidelity require separate qualification. May take up to 50 minutes locally. This explicit 40-step profile remains mechanically unqualified.",
             "limits": {
               "frame_count": 80,
               "frame_rate": 16,
@@ -1661,6 +1663,7 @@
               ],
               "master_sample_width_bytes": 2,
               "max_duration_seconds": 5,
+              "max_execution_seconds": 3000,
               "max_input_characters": 2000,
               "max_output_bytes": 20971520,
               "max_reference_height": 2048,
@@ -1801,6 +1804,7 @@
               ],
               "master_sample_width_bytes": 2,
               "max_duration_seconds": 5,
+              "max_execution_seconds": 600,
               "max_input_characters": 2000,
               "max_output_bytes": 20971520,
               "max_reference_height": 2048,
@@ -2007,7 +2011,7 @@
           }
         ],
         "catalog_version": "catalog_2026_11_v1",
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "routing": {
           "auto_routes": [
             {
@@ -2549,6 +2553,56 @@
       }
     },
     {
+      "id": "job-native-forward-progress",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "output_text": "Welcome to Tulshe.",
+        "progress": {
+          "completed_units": 16,
+          "phase": "denoising",
+          "total_units": 80
+        },
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 0,
+        "result": {
+          "assets": [],
+          "provenance": {
+            "environment_profile": "cpu-dev",
+            "synthetic": true
+          },
+          "text": "Welcome to Tulshe."
+        },
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "processing",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
       "id": "asset-uploading",
       "schema": "Asset",
       "value": {
@@ -2754,7 +2808,7 @@
         "lots": [],
         "paid_credits": 1000,
         "plan": "creator",
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "transactions": [
           {
             "created_at": "2026-11-14T20:00:00Z",
@@ -2805,7 +2859,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -2847,7 +2901,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -2889,7 +2943,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -3265,6 +3319,24 @@
       }
     },
     {
+      "id": "event-native-forward-progress",
+      "schema": "JobEvent",
+      "value": {
+        "created_at": "2026-11-14T20:00:00Z",
+        "data": {
+          "progress": {
+            "completed_units": 80,
+            "phase": "encoding",
+            "total_units": 80
+          }
+        },
+        "id": "job_fixture:12",
+        "job_id": "job_fixture",
+        "sequence": 12,
+        "type": "progress"
+      }
+    },
+    {
       "id": "paged-projects",
       "schema": "ProjectList",
       "value": {
@@ -3409,7 +3481,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -3519,7 +3591,7 @@
         ],
         "paid_credits": 1000,
         "plan": "creator",
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "transactions": [],
         "workspace_id": "workspace_alpha"
       }
@@ -4457,6 +4529,7 @@
               ],
               "master_sample_width_bytes": 2,
               "max_duration_seconds": 5,
+              "max_execution_seconds": 600,
               "max_input_characters": 2000,
               "max_output_bytes": 20971520,
               "max_reference_height": 2048,
@@ -4596,6 +4669,7 @@
               ],
               "master_sample_width_bytes": 2,
               "max_duration_seconds": 5,
+              "max_execution_seconds": 600,
               "max_input_characters": 2000,
               "max_output_bytes": 20971520,
               "max_reference_height": 2048,
@@ -4713,7 +4787,7 @@
               "en"
             ],
             "license": "Apache-2.0",
-            "limitation": "Native model conditioning, not a posthoc audio mux. Performer/lip-sync and output-audio fidelity require separate qualification.",
+            "limitation": "Native model conditioning, not a posthoc audio mux. Performer/lip-sync and output-audio fidelity require separate qualification. May take up to 50 minutes locally. This explicit 40-step profile remains mechanically unqualified.",
             "limits": {
               "frame_count": 80,
               "frame_rate": 16,
@@ -4735,6 +4809,7 @@
               ],
               "master_sample_width_bytes": 2,
               "max_duration_seconds": 5,
+              "max_execution_seconds": 3000,
               "max_input_characters": 2000,
               "max_output_bytes": 20971520,
               "max_reference_height": 2048,
@@ -4875,6 +4950,7 @@
               ],
               "master_sample_width_bytes": 2,
               "max_duration_seconds": 5,
+              "max_execution_seconds": 600,
               "max_input_characters": 2000,
               "max_output_bytes": 20971520,
               "max_reference_height": 2048,
@@ -5090,7 +5166,7 @@
           ],
           "version": 2
         },
-        "price_version": "price_2026_11_v2",
+        "price_version": "price_2026_11_v3",
         "routing": {
           "auto_routes": [
             {

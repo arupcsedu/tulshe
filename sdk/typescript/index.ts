@@ -27,17 +27,17 @@ export interface DevSessionRequest {
   user_id: string;
 }
 export interface Session {
-  is_staff?: boolean;
   user: User;
   token: string;
   csrf_token: string;
   workspaces: Array<Workspace>;
+  is_staff?: boolean;
 }
 export interface SessionSnapshot {
-  is_staff?: boolean;
   user: User;
   csrf_token?: string;
   workspaces: Array<Workspace>;
+  is_staff?: boolean;
 }
 export interface ProjectCreate {
   name: string;
@@ -423,6 +423,7 @@ export interface Job {
   event_cursor: string;
   error?: ErrorDetail | null;
   routing?: RoutingResolution;
+  progress?: JobProgress;
 }
 export interface JobEvent {
   id: string;
@@ -689,6 +690,7 @@ export interface ExportedJob {
   routing?: RoutingResolution;
   input: JobInput | null;
   accepted_terms: Record<string, unknown>;
+  progress?: JobProgress;
 }
 export interface ExportedJobEvent {
   job_id: string;
@@ -726,6 +728,11 @@ export interface JobUsage {
   authoritative: boolean;
   scope?: string;
   unknown_stages?: Array<string>;
+}
+export interface JobProgress {
+  phase: string;
+  completed_units: number;
+  total_units: number;
 }
 export interface ProjectList {
   items: Array<Project>;

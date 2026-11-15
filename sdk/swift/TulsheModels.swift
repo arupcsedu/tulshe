@@ -143,63 +143,63 @@ extension DevSessionRequest {
     }
 }
 public struct Session: Codable, Sendable {
-    public let `is_staff`: Bool?
     public let `user`: User
     public let `token`: String
     public let `csrf_token`: String
     public let `workspaces`: [Workspace]
+    public let `is_staff`: Bool?
 }
 extension Session {
     private enum CodingKeys: String, CodingKey {
-        case `is_staff`
         case `user`
         case `token`
         case `csrf_token`
         case `workspaces`
+        case `is_staff`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.`is_staff` = try c.decodeIfPresent(Bool.self, forKey: .`is_staff`)
         self.`user` = try c.decode(User.self, forKey: .`user`)
         self.`token` = try c.decode(String.self, forKey: .`token`)
         self.`csrf_token` = try c.decode(String.self, forKey: .`csrf_token`)
         self.`workspaces` = try c.decode([Workspace].self, forKey: .`workspaces`)
+        self.`is_staff` = try c.decodeIfPresent(Bool.self, forKey: .`is_staff`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encodeIfPresent(self.`is_staff`, forKey: .`is_staff`)
         try c.encode(self.`user`, forKey: .`user`)
         try c.encode(self.`token`, forKey: .`token`)
         try c.encode(self.`csrf_token`, forKey: .`csrf_token`)
         try c.encode(self.`workspaces`, forKey: .`workspaces`)
+        try c.encodeIfPresent(self.`is_staff`, forKey: .`is_staff`)
     }
 }
 public struct SessionSnapshot: Codable, Sendable {
-    public let `is_staff`: Bool?
     public let `user`: User
     public let `csrf_token`: String?
     public let `workspaces`: [Workspace]
+    public let `is_staff`: Bool?
 }
 extension SessionSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case `is_staff`
         case `user`
         case `csrf_token`
         case `workspaces`
+        case `is_staff`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.`is_staff` = try c.decodeIfPresent(Bool.self, forKey: .`is_staff`)
         self.`user` = try c.decode(User.self, forKey: .`user`)
         self.`csrf_token` = try c.decodeIfPresent(String.self, forKey: .`csrf_token`)
         self.`workspaces` = try c.decode([Workspace].self, forKey: .`workspaces`)
+        self.`is_staff` = try c.decodeIfPresent(Bool.self, forKey: .`is_staff`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encodeIfPresent(self.`is_staff`, forKey: .`is_staff`)
         try c.encode(self.`user`, forKey: .`user`)
         try c.encodeIfPresent(self.`csrf_token`, forKey: .`csrf_token`)
         try c.encode(self.`workspaces`, forKey: .`workspaces`)
+        try c.encodeIfPresent(self.`is_staff`, forKey: .`is_staff`)
     }
 }
 public struct ProjectCreate: Codable, Sendable {
@@ -1781,6 +1781,7 @@ public struct Job: Codable, Sendable {
     public let `event_cursor`: String
     public let `error`: ErrorDetail?
     public let `routing`: RoutingResolution?
+    public let `progress`: JobProgress?
 }
 extension Job {
     private enum CodingKeys: String, CodingKey {
@@ -1810,6 +1811,7 @@ extension Job {
         case `event_cursor`
         case `error`
         case `routing`
+        case `progress`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1839,6 +1841,7 @@ extension Job {
         self.`event_cursor` = try c.decode(String.self, forKey: .`event_cursor`)
         self.`error` = try c.decodeIfPresent(ErrorDetail.self, forKey: .`error`)
         self.`routing` = try c.decodeIfPresent(RoutingResolution.self, forKey: .`routing`)
+        self.`progress` = try c.decodeIfPresent(JobProgress.self, forKey: .`progress`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1868,6 +1871,7 @@ extension Job {
         try c.encode(self.`event_cursor`, forKey: .`event_cursor`)
         try c.encodeIfPresent(self.`error`, forKey: .`error`)
         try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
+        try c.encodeIfPresent(self.`progress`, forKey: .`progress`)
     }
 }
 public struct JobEvent: Codable, Sendable {
@@ -2971,6 +2975,7 @@ public struct ExportedJob: Codable, Sendable {
     public let `routing`: RoutingResolution?
     public let `input`: JobInput?
     public let `accepted_terms`: [String: JSONValue]
+    public let `progress`: JobProgress?
 }
 extension ExportedJob {
     private enum CodingKeys: String, CodingKey {
@@ -3002,6 +3007,7 @@ extension ExportedJob {
         case `routing`
         case `input`
         case `accepted_terms`
+        case `progress`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -3033,6 +3039,7 @@ extension ExportedJob {
         self.`routing` = try c.decodeIfPresent(RoutingResolution.self, forKey: .`routing`)
         self.`input` = try c.decode(JobInput?.self, forKey: .`input`)
         self.`accepted_terms` = try c.decode([String: JSONValue].self, forKey: .`accepted_terms`)
+        self.`progress` = try c.decodeIfPresent(JobProgress.self, forKey: .`progress`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -3064,6 +3071,7 @@ extension ExportedJob {
         try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
         try c.encode(self.`input`, forKey: .`input`)
         try c.encode(self.`accepted_terms`, forKey: .`accepted_terms`)
+        try c.encodeIfPresent(self.`progress`, forKey: .`progress`)
     }
 }
 public struct ExportedJobEvent: Codable, Sendable {
@@ -3228,6 +3236,30 @@ extension JobUsage {
         try c.encode(self.`authoritative`, forKey: .`authoritative`)
         try c.encodeIfPresent(self.`scope`, forKey: .`scope`)
         try c.encodeIfPresent(self.`unknown_stages`, forKey: .`unknown_stages`)
+    }
+}
+public struct JobProgress: Codable, Sendable {
+    public let `phase`: String
+    public let `completed_units`: Int64
+    public let `total_units`: Int64
+}
+extension JobProgress {
+    private enum CodingKeys: String, CodingKey {
+        case `phase`
+        case `completed_units`
+        case `total_units`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`phase` = try c.decode(String.self, forKey: .`phase`)
+        self.`completed_units` = try c.decode(Int64.self, forKey: .`completed_units`)
+        self.`total_units` = try c.decode(Int64.self, forKey: .`total_units`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`phase`, forKey: .`phase`)
+        try c.encode(self.`completed_units`, forKey: .`completed_units`)
+        try c.encode(self.`total_units`, forKey: .`total_units`)
     }
 }
 public struct ProjectList: Codable, Sendable {

@@ -58,9 +58,10 @@ def test_gpu1_native_boundary_drains_after_success_or_cancellation(monkeypatch,t
  from .conditioned_protocol import PROFILES
  image,master,sources=refs(tmp_path);target='kandinsky6-master-audio';trace=[]
  @contextmanager
- def physical(path,*,cancelled):
+ def physical(path,*,cancelled,synchronize):
   assert path=='/shared/gpu1.lock'
-  with serial(tmp_path/'device.lock',cancelled=cancelled,synchronize=lambda:trace.append('drained')):yield
+  def drain():synchronize();trace.append('drained')
+  with serial(tmp_path/'device.lock',cancelled=cancelled,synchronize=drain):yield
  monkeypatch.setattr(runtime,'serial',physical)
  def generate(*args,**kwargs):
   trace.append('generation')

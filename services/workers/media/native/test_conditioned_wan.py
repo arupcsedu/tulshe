@@ -27,14 +27,19 @@ def test_an_alternate_attention_engine_cannot_silently_replace_fa2(monkeypatch):
 
 @pytest.mark.parametrize('cancel',[False,True])
 def test_generation_binds_original_audio_single_clip_first_frame_and_removes_hook(monkeypatch,tmp_path,cancel):
- hooks=[];removed=[];encoded=[];muxed=[]
+ hooks=[];post=[];removed=[];encoded=[];muxed=[];cleanup=[];progress=[]
+ monkeypatch.setitem(sys.modules,'torch',types.SimpleNamespace(cuda=types.SimpleNamespace(empty_cache=lambda:cleanup.append('empty'))))
  class Video:
   def __getitem__(self,key):return 'synthetic-frames'
- def generate(**kwargs):hooks[-1](None,None);return Video()
- module=lambda:types.SimpleNamespace(register_forward_pre_hook=lambda hook:(hooks.append(hook) or types.SimpleNamespace(remove=lambda:removed.append(True))))
+ def generate(**kwargs):
+  for _ in range(80):hooks[-1](None,None);post[0](None,None,None)
+  return Video()
+ module=lambda:types.SimpleNamespace(cpu=lambda:cleanup.append('cpu'),register_forward_pre_hook=lambda hook:(hooks.append(hook) or types.SimpleNamespace(remove=lambda:removed.append(True))))
  text=module();text.blocks=[module(),module()]
- pipe=types.SimpleNamespace(text_encoder=types.SimpleNamespace(model=text),noise_model=module(),generate=Mock(side_effect=generate))
+ noise=module();noise.register_forward_hook=lambda hook:(post.append(hook) or types.SimpleNamespace(remove=lambda:removed.append(True)))
+ pipe=types.SimpleNamespace(text_encoder=types.SimpleNamespace(model=text),noise_model=noise,generate=Mock(side_effect=generate))
  adapter=wan_adapter.NativeWanAdapter(profile(),asset_root=tmp_path,pipeline=pipe)
+ adapter.progress=lambda phase,count:progress.append((phase,count))
  def encode(**kwargs):encoded.append(kwargs);Path(kwargs['save_file']).write_bytes(b'synthetic temporary encoding')
  monkeypatch.setitem(sys.modules,'wan.utils.utils',types.SimpleNamespace(save_video=encode));monkeypatch.setattr(wan_adapter,'run_private_command',lambda argv,**kwargs:muxed.append(argv))
  request=adapter.command('Original synthetic avatar.',tmp_path/'accepted.wav',tmp_path/'reference.png',tmp_path/'output.mp4',42)
@@ -48,22 +53,43 @@ def test_generation_binds_original_audio_single_clip_first_frame_and_removes_hoo
   assert kwargs['num_repeat']==1 and kwargs['init_first_frame'] is True and kwargs['infer_frames']==80 and kwargs['sampling_steps']==40
   assert kwargs['enable_tts'] is False and kwargs['pose_video'] is None and kwargs['tts_text'] is None
   assert '-shortest' in muxed[0] and str(tmp_path/'accepted.wav') in muxed[0]
- assert removed==[True]*4 and not (tmp_path/'output.native-silent.mp4').exists()
+  assert sorted({n for phase,n in progress if phase=='denoising'})==list(range(81))
+  assert progress[-1]==('encoding',80)
+ assert removed==[True]*5 and cleanup==['cpu','cpu','empty'] and not (tmp_path/'output.native-silent.mp4').exists()
 
 @pytest.mark.parametrize('stop',['cancel','deadline'])
 def test_stop_is_checked_inside_text_blocks_before_denoising(monkeypatch,tmp_path,stop):
- hooks=[];removed=[];state={'clock':0,'cancel':False};monkeypatch.setattr(wan_adapter.time,'monotonic',lambda:state['clock'])
- def module():return types.SimpleNamespace(register_forward_pre_hook=lambda hook:(hooks.append(hook) or types.SimpleNamespace(remove=lambda:removed.append(True))))
+ hooks=[];removed=[];state={'clock':0,'cancel':False};monkeypatch.setattr(wan_adapter.time,'monotonic',lambda:state['clock']);monkeypatch.setitem(sys.modules,'torch',types.SimpleNamespace(cuda=types.SimpleNamespace(empty_cache=lambda:None)))
+ def module():return types.SimpleNamespace(cpu=lambda:None,register_forward_pre_hook=lambda hook:(hooks.append(hook) or types.SimpleNamespace(remove=lambda:removed.append(True))))
  text=module();text.blocks=[module()]
  def generate(**kwargs):
-  state.update(clock=601 if stop=='deadline' else 0,cancel=stop=='cancel')
+  state.update(clock=3001 if stop=='deadline' else 0,cancel=stop=='cancel')
   hooks[1](None,None) # native T5 block boundary, before any DiT forward.
   raise AssertionError('A stopped text stage reached denoising')
- pipe=types.SimpleNamespace(text_encoder=types.SimpleNamespace(model=text),noise_model=module(),generate=generate)
+ noise=module();noise.register_forward_hook=lambda hook:types.SimpleNamespace(remove=lambda:removed.append(True))
+ pipe=types.SimpleNamespace(text_encoder=types.SimpleNamespace(model=text),noise_model=noise,generate=generate)
  adapter=wan_adapter.NativeWanAdapter(profile(),asset_root=tmp_path,pipeline=pipe)
  error=MediaError if stop=='deadline' else InterruptedError
  with pytest.raises(error):adapter._run(adapter.command('Synthetic.',tmp_path/'audio',tmp_path/'image',tmp_path/'out',42),cwd=tmp_path,cancelled=lambda:state['cancel'],timeout_seconds=600)
- assert removed==[True]*3
+ assert removed==[True]*4
+
+@pytest.mark.parametrize('offload_fault',[False,True])
+def test_partial_native_forwards_keep_measured_count_and_always_restore_both_models(monkeypatch,tmp_path,offload_fault):
+ pre=[];post=[];cleanup=[];progress=[]
+ monkeypatch.setitem(sys.modules,'torch',types.SimpleNamespace(cuda=types.SimpleNamespace(empty_cache=lambda:cleanup.append('empty'))))
+ def offload(name):
+  cleanup.append(name)
+  if name=='noise' and offload_fault:raise RuntimeError('synthetic offload failure')
+ def module(name):return types.SimpleNamespace(cpu=lambda:offload(name),register_forward_pre_hook=lambda hook:(pre.append(hook) or types.SimpleNamespace(remove=lambda:None)))
+ text=module('text');text.blocks=[];noise=module('noise');noise.register_forward_hook=lambda hook:(post.append(hook) or types.SimpleNamespace(remove=lambda:None))
+ def generate(**kwargs):
+  for _ in range(3):pre[-1](None,None);post[0](None,None,None)
+  raise MediaError('INFERENCE_TIMEOUT','Synthetic bounded native timeout')
+ adapter=wan_adapter.NativeWanAdapter(profile(),asset_root=tmp_path,pipeline=types.SimpleNamespace(text_encoder=types.SimpleNamespace(model=text),noise_model=noise,generate=generate));adapter.progress=lambda phase,n:progress.append((phase,n))
+ with pytest.raises(MediaError) as error:adapter._run(adapter.command('Private synthetic prompt.',tmp_path/'audio',tmp_path/'image',tmp_path/'out',42),cwd=tmp_path,cancelled=lambda:False,timeout_seconds=999999)
+ assert error.value.code==('RUNTIME_OFFLOAD_FAILED' if offload_fault else 'INFERENCE_TIMEOUT')
+ assert cleanup==['noise','text','empty'] and progress[-1]==('denoising',3)
+ assert adapter.cleanup_failed is offload_fault
 
 def test_reference_geometry_is_exact_before_native_dispatch(monkeypatch,tmp_path):
  from services.asset_processing import client

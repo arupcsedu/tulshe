@@ -1,13 +1,13 @@
 {
   "comparison": {
     "comparison": "Declared-field semantic JSON equality; optional null omission allowed, required null preserved in every current SDK. Unknown additive fields ignored. Historical Swift decoder-only nullable projection is explicitly scoped.",
-    "current_schema_validated_roundtrips": 234,
-    "current_typed_snapshots_per_language": 78,
+    "current_schema_validated_roundtrips": 240,
+    "current_typed_snapshots_per_language": 80,
     "event_admission_vectors_per_language": 8,
     "exact_rational_price_vectors": 4,
     "expiry_boundaries_per_language": 6,
     "invalid_wire_cases": 4,
-    "previous_consumer_snapshots_per_language": 76
+    "previous_consumer_snapshots_per_language": 78
   },
   "input_sha256": {
     "apps/android/app/build.gradle.kts": "4b11a52aa341843df3c96ec49f1eee779fcce2bb54ca4a03aabfc1848929fb33",
@@ -18,7 +18,7 @@
     "apps/ios/Sources/Tulshe/AccountModels.swift": "905a2c55bb759458be75b77be0f7ba33566a1a4b54dab0f32f39e676849ebde8",
     "apps/ios/Sources/Tulshe/CreateRules.swift": "ac3f0b3d53f813a125a230f2462376fed81370cf2b4255cf70f545a94d4668e8",
     "apps/ios/Sources/Tulshe/EditorRules.swift": "ff35a2be83f4d443463aafa0a46e5aa55c0246b739c63ac9da0e3de902e5d515",
-    "apps/web/src/state.ts": "232d3534222cc4cf2209c4dca407a2265142efd62e4a978e4cec7a2266724d91",
+    "apps/web/src/state.ts": "6e6ac7094f0ffb30d129475658ae089dee4a3a877e7d5dd47ca96f8674a7f0bb",
     "apps/web/tests/contracts.test.ts": "f11a684395e2dc9b777b3f5da887212878381da40e253717bffe0bacd0232e79",
     "contracts/checks/README.md": "0610164e6650095a08dd9401ee4549ae55e23cd8e26b4facd6f3aad4ff1ffdff",
     "contracts/checks/__init__.py": "234d88ce41304b31e3076423e300464bd7b9e289bae9e2913a4289af1ae2a35c",
@@ -28,18 +28,18 @@
     "contracts/checks/legacy/swift/ContractVectors.swift": "3df5251b27e5f31e68c42e6c9bca7a836e6aa17fe71a263d40d49170f6a71051",
     "contracts/checks/legacy/swift/TulsheModels.swift": "4b5becc10f3fd4bdd175f123a99f0e0231d3b2891109863f9c26f12056557bdb",
     "contracts/checks/legacy/typescript/index.ts": "91007b3436b3f84c355f4b3d200fc1f633976e3e52194efeb7a241db12af605a",
-    "contracts/checks/migrations.py": "d3768745b8dac93e017cd5b947c689aad94c66e3b046ff95199351f597322f68",
+    "contracts/checks/migrations.py": "7e5df1210618d1285aef54dc7a2b239eddba3b7aae0a370e9b63cc1a13da02d3",
     "contracts/checks/migrations/previous-app.sql": "bf5486569f3c7dee3ff45c65860b7722ac8b4497b386f658dbfae09f32481a52",
     "contracts/checks/node-test-types.d.ts": "d09d1e7bb1f38716b7bf011a83293f922cd77e535c6c114815b6bd2764730973",
     "contracts/checks/run.py": "6ec775a10e98778aeffd5436ea5a42a4703deadab67c3b08f81e42546df73202",
     "contracts/checks/swift/ContractVectors.swift": "75597683ba8b202bd528f8ce9c1d2c2860c90a4ec012d704524514977c24caa7",
-    "contracts/checks/vectors.py": "573877109b42bfd6436c9a4734a277c215c64c465696fc117450a95e69a9d432",
-    "contracts/fixtures/contract-vectors.json": "a4c6d3df7b5ff52ec0f6f0e093fc255717cab4c3279c647341066cbc3c74886f",
-    "contracts/openapi.json": "5b57ae953080034d5d40956eea8a3b2b2f3223cfc6ccf040dfc498894fa55c0c",
-    "sdk/kotlin/TulsheModels.kt": "8c61888f1d69b2b3c7ebc13b65eaf7b7a0e3961e9ddba97a668aa2d78e003c6c",
-    "sdk/swift/TulsheModels.swift": "25b669e90f26b6c00efb511b7e199978f35509f559f63778621e477751609043",
-    "sdk/typescript/index.ts": "85c04a6f79cd805a1be9d349da89e0b31e51442f08c7f8f9143f600704183e40",
-    "tools/contracts.py": "cc97686e9bcd533470e2305e48fa4effdf699c607342db0d0588535e6bc6a9dc"
+    "contracts/checks/vectors.py": "7fe48008bca87cd5e3f6f218eb65b1d36510827f3b79d1a2e0bcaef78e8001ec",
+    "contracts/fixtures/contract-vectors.json": "bd5caf3901c2ea975336a8e3a59664003853eab62570e45a9cac0765ff61414b",
+    "contracts/openapi.json": "0d37aa70d74f9a6bec6423fb7d924f98b52c9ffd6905cdd013c53ede0e94528d",
+    "sdk/kotlin/TulsheModels.kt": "fb4c6948a18ad2a0f8deb32b89c3e007c5ba6d6be899a449c559f1475f4a9ff6",
+    "sdk/swift/TulsheModels.swift": "d3902315d49bee156e1cc531780981aee11389284f25632bea818e0be4b8d24c",
+    "sdk/typescript/index.ts": "18f5ae18bb37d389a54bef2d62409e0e39fa2c17ebf5772d41edc23d634e49f8",
+    "tools/contracts.py": "ec9663b78d4f5b24942080df36e36a113d55ef7c635bd7fe80e550ed3500131e"
   },
   "lanes": {
     "kotlin": {
@@ -58,7 +58,7 @@
           ],
           "cwd": "apps/android",
           "exit_code": 0,
-          "seconds": 35.863
+          "seconds": 36.864
         }
       ],
       "compiler": "Kotlin 2.1.20 serialization plugin",
@@ -101,7 +101,7 @@
           ],
           "cwd": ".",
           "exit_code": 0,
-          "seconds": 15.064
+          "seconds": 16.597
         }
       ],
       "compiler": "Swift version 6.1.2 (swift-6.1.2-RELEASE)",
@@ -131,7 +131,7 @@
           ],
           "cwd": ".",
           "exit_code": 0,
-          "seconds": 0.146
+          "seconds": 0.154
         },
         {
           "command": [
@@ -142,7 +142,7 @@
           ],
           "cwd": "apps/web",
           "exit_code": 0,
-          "seconds": 0.705
+          "seconds": 0.8
         }
       ],
       "runtime": "v22.23.5",
