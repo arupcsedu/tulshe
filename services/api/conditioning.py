@@ -4,6 +4,34 @@ from datetime import datetime
 from .db import now
 from .errors import fail
 
+TARGETS={'kandinsky6-image','kandinsky6-master-audio','wan22-performer','ltx25-audio'}
+
+def execution_target(value):
+    conditioning=value.get('conditioning')
+    target=conditioning.get('target') if isinstance(conditioning,dict) else None
+    if not isinstance(target,str) or target not in TARGETS:
+        fail(503,'capacity_unavailable','This conditioned worker has no approved execution target.')
+    return target
+
+def execution_seconds(cap):
+    from services.workers.media.native.conditioned_registry import execution_seconds as expected
+    target=execution_target(cap)
+    try:budget=expected(target)
+    except ValueError:fail(503,'capacity_unavailable','This conditioned worker has no approved execution budget.')
+    declared=cap.get('limits',{}).get('max_execution_seconds')
+    # Accepted image jobs before this additive field retain the old600s policy.
+    if declared is None and target=='kandinsky6-image':return budget
+    if type(declared)is not int or declared!=budget:
+        fail(503,'capacity_unavailable','This conditioned worker has no matching execution budget.')
+    return budget
+
+def accepted_execution_seconds(quote):
+    target=execution_target(quote)
+    value=quote.get('limits',{}).get('max_execution_seconds',600)
+    allowed={600,3000} if target=='wan22-performer' else {600}
+    if type(value)is not int or value not in allowed:fail(503,'capacity_unavailable','The recorded execution budget is invalid.')
+    return value
+
 def resolve(conn,workspace,project_id,inputs,cap):
     from services.workers.media.native.conditioned_protocol import validate_inputs,settings,MAX_ASSET
     from services.workers.media.native.validation import MediaError
@@ -40,6 +68,7 @@ def resolve(conn,workspace,project_id,inputs,cap):
     return refs
 
 def validate_quote(conn,workspace,body,cap):
+    execution_seconds(cap)
     from services.workers.media.native.conditioned_protocol import settings
     from services.workers.media.native.validation import MediaError
     try:settings(cap['conditioning']['target'],body['input']['prompt'],body.get('parameters',{}))

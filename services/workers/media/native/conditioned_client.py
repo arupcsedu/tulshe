@@ -4,15 +4,25 @@ import base64,hashlib,json,os,re,time
 from pathlib import Path
 import httpx
 from .conditioned import LocalAsset,validate_conditioned_video,TARGETS
-from .conditioned_registry import configuration,resource_pool
+from .conditioned_registry import configuration,resource_pool,execution_seconds
 from .conditioned_protocol import PROFILES,MAX_OUTPUT,ID,settings,validate_inputs,digest
 from .validation import MediaError
 
-def generate_conditioned(prompt,parameters,output_path,*,target,job_id,workspace_id,request_id=None,reference=None,master=None,conditioning_refs,performer_consent=None,master_offset_ms=0,model_id,release_id,checkpoint_digest,runtime_image_digest,conditioning_adapter_digest,resource_pool_id=None,cancelled=lambda:False,_transport=None):
+def progress_value(value,ident):
+ if not isinstance(value,dict) or value.get('job_id')!=ident:return None
+ phase=value.get('phase');done=value.get('forward_returns');total=value.get('total_forwards')
+ if not isinstance(phase,str) or phase not in {'preparing','text_encoding','denoising','encoding','completed','failed','cancelled'} or type(done)is not int or type(total)is not int or total!=80 or not 0<=done<=total:return None
+ return {'phase':phase,'completed_units':done,'total_units':total}
+
+def generate_conditioned(prompt,parameters,output_path,*,target,job_id,workspace_id,request_id=None,reference=None,master=None,conditioning_refs,performer_consent=None,master_offset_ms=0,model_id,release_id,checkpoint_digest,runtime_image_digest,conditioning_adapter_digest,resource_pool_id=None,max_execution_seconds=None,on_progress=None,cancelled=lambda:False,_transport=None):
  parameters=settings(target,prompt,parameters);ident=request_id or job_id
  if any(not isinstance(value,str) or not ID.fullmatch(value) for value in [ident,job_id,workspace_id]):raise MediaError('INVALID_INPUT','Exact trusted conditioned identities are required')
  validate_inputs(target,conditioning_refs,workspace_id=workspace_id,reference_asset_id=reference.asset_id if isinstance(reference,LocalAsset) else None,master_asset_id=master.asset_id if isinstance(master,LocalAsset) else None,master_offset_ms=master_offset_ms,performer_consent=performer_consent)
  config,secret=configuration(target)
+ budget=execution_seconds(target)
+ if max_execution_seconds is not None and (type(max_execution_seconds)is not int or max_execution_seconds!=budget):raise MediaError('RELEASE_MISMATCH','Accepted conditioned execution budget changed before dispatch')
+ declared=config.get('max_execution_seconds',600 if target=='kandinsky6-image' else None)
+ if type(declared)is not int or declared!=budget:raise MediaError('RELEASE_MISMATCH','Private conditioned execution budget differs from the trusted profile')
  if resource_pool_id is not None and resource_pool_id!=config['resource_pool_id']:raise MediaError('RELEASE_MISMATCH','Accepted conditioned device pool changed before dispatch')
  pins={'model_id':model_id,'release_id':release_id,'checkpoint_digest':checkpoint_digest,'runtime_image_digest':runtime_image_digest,'adapter_digest':conditioning_adapter_digest}
  if any(config.get(key)!=value for key,value in pins.items()):raise MediaError('RELEASE_MISMATCH','Accepted conditioning pins changed before private dispatch')
@@ -43,11 +53,13 @@ def generate_conditioned(prompt,parameters,output_path,*,target,job_id,workspace
   try:health_pool=resource_pool(health,target)
   except ValueError:raise MediaError('RELEASE_MISMATCH','Private conditioned worker has no exact device pool') from None
   if health_pool!=config['resource_pool_id']:raise MediaError('RELEASE_MISMATCH','Private conditioned device pool differs from trusted configuration')
+  health_budget=health.get('max_execution_seconds',600 if target=='kandinsky6-image' else None)
+  if type(health_budget)is not int or health_budget!=budget:raise MediaError('RELEASE_MISMATCH','Private conditioned execution budget differs from accepted settings')
   try:
    code,state=request(client,'POST','/v1/conditioned/generate',body)
    if code not in {200,202}:raise MediaError('DISPATCH_REJECTED','Private conditioned request was rejected')
   except httpx.TransportError:pass # Status recovery only: never issue another submit.
-  deadline=time.monotonic()+660
+  deadline=time.monotonic()+budget+60;previous_progress=None
   while True:
    if cancelled():
     try:request(client,'POST','/v1/conditioned/'+ident+'/cancel')
@@ -55,12 +67,18 @@ def generate_conditioned(prompt,parameters,output_path,*,target,job_id,workspace
     raise InterruptedError('Conditioned cancellation requested')
    if isinstance(state,dict) and state.get('state') in {'completed','failed','cancelled'}:break
    if time.monotonic()>=deadline:raise MediaError('ATTEMPT_UNKNOWN','Conditioned attempt requires reconciliation; never redispatch')
-   time.sleep(.1)
+   time.sleep(1 if target=='wan22-performer' else .1)
    try:
     code,state=request(client,'GET','/v1/conditioned/'+ident)
     if code==404:raise MediaError('ATTEMPT_UNKNOWN','No durable conditioned receipt after ambiguous submit; never retry')
     if code!=200:raise MediaError('STATUS_FAILED','Conditioned receipt is unavailable')
    except httpx.TransportError:continue
+   if target=='wan22-performer' and on_progress is not None and state.get('state') in {'queued','processing'}:
+    try:
+     code,observed=request(client,'GET','/healthz')
+     value=progress_value(observed.get('native_progress'),job_id) if code==200 else None
+     if value is not None and value!=previous_progress:on_progress(value);previous_progress=value
+    except httpx.HTTPError:pass # Telemetry never authorizes another submission.
   if state['state']=='cancelled':raise InterruptedError('Conditioned attempt cancelled')
   if state['state']!='completed':
    error=state.get('error');reason=error.get('code') if isinstance(error,dict) else None

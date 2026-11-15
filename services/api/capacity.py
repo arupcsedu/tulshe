@@ -43,7 +43,11 @@ def requirements(q):
         tokens=limits.get('max_model_input_tokens',16000)+limits.get('max_model_output_tokens',limits.get('max_output_tokens',6000))
     if pool=='gpu-text':gpu=180000
     elif pool=='gpu-research':gpu=600000 # two bounded model stages plus retrieval
-    elif pool=='gpu-image':gpu=600000 if route=='native-conditioned-video' else 120000
+    elif pool=='gpu-image':
+        if route=='native-conditioned-video' and q.get('conditioning',{}).get('target')=='wan22-performer':
+            from .conditioning import accepted_execution_seconds
+            gpu=accepted_execution_seconds(q)*1000
+        else:gpu=600000 if route=='native-conditioned-video' else 120000
     elif pool=='gpu-media':
         # Separate from the real output duration/frames and authoritative usage.
         gpu={'native-qwen3-tts':180000,'native-acestep-music':600000,'native-kandinsky6-video':300000,'native-conditioned-video':300000,'native-moss-effects':180000}[route]

@@ -41,7 +41,18 @@ def public_job(row,*,conn=None):
         from .rights import withdrawn
         if withdrawn(conn,quote) or control(conn,quote,accepted=True):
             result.update(result=None,output_text='',error={'code':'result_withdrawn','message':'This output is unavailable because its model or source eligibility changed. Your charge history remains visible.'})
+        elif not quote.get('content_removed') and not expired(row) and row['state'] in {'processing','validating'} and quote.get('conditioning',{}).get('target')=='wan22-performer':
+            progress=last_progress(conn,row['id'])
+            if progress is not None:result['progress']=progress
     return result
+
+def last_progress(conn,ident):
+    row=conn.execute("SELECT data FROM job_events WHERE job_id=%s AND type='progress' AND data ? 'progress' ORDER BY sequence DESC LIMIT 1",(ident,)).fetchone()
+    value=row['data']['progress'] if row else None
+    if not isinstance(value,dict) or set(value)!={'phase','completed_units','total_units'}:return None
+    if not isinstance(value['phase'],str) or value['phase'] not in {'preparing','text_encoding','denoising','encoding','completed','failed','cancelled'}:return None
+    done=value['completed_units'];total=value['total_units']
+    return value if type(done)is int and type(total)is int and 0<=done<=total and 1<=total<=1000000 else None
 
 def emit(conn,job_id,event_type,data):
     row=conn.execute("UPDATE jobs SET event_cursor=event_cursor+1,updated_at=now() WHERE id=%s RETURNING event_cursor",(job_id,)).fetchone()
@@ -197,7 +208,9 @@ def admit(conn,workspace,user,quote_id,key):
         for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id'):
             if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
     if q['route']=='native-conditioned-video':
-        from .conditioning import validate_accepted
+        from .conditioning import validate_accepted,execution_seconds,accepted_execution_seconds
+        if q.get('conditioning',{}).get('target')!=cap.get('conditioning',{}).get('target') or accepted_execution_seconds(q)!=execution_seconds(cap):
+            fail(409,'release_withdrawn','The accepted execution budget changed. Request a fresh quote.')
         validate_accepted(conn,q)
     if q.get('research_model_pins') and q['research_model_pins']!=cap.get('research_model_pins'):fail(409,'release_withdrawn','The accepted research pipeline changed. Request a fresh quote before starting it.')
     if cap['route']!='editor-export':

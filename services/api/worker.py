@@ -17,6 +17,30 @@ def cancelled(ident):
 
 class LeaseLost(RuntimeError):pass
 
+PROGRESS_PHASES={'preparing':0,'text_encoding':1,'denoising':2,'encoding':3,'completed':4,'failed':4,'cancelled':4}
+
+def _progress(job,value):
+    """Project measured native work through the same scoped execution fence."""
+    if not job.get('_lease_token') or not isinstance(value,dict) or set(value)!={'phase','completed_units','total_units'}:return False
+    phase=value['phase'];completed=value['completed_units'];total=value['total_units']
+    if not isinstance(phase,str) or phase not in PROGRESS_PHASES or type(completed)is not int or type(total)is not int or not 0<=completed<=total or not 1<=total<=1000000:return False
+    with transaction() as conn:
+        workspace=conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(job['workspace_id'],)).fetchone()
+        if not workspace:return False
+        row=conn.execute('SELECT * FROM jobs WHERE id=%s AND workspace_id=%s FOR UPDATE',(job['id'],job['workspace_id'])).fetchone()
+        if not row or row['state'] not in {'processing','validating'} or row['cancel_requested'] or not _owns(conn,job):return False
+        accepted=row['payload']
+        if accepted.get('route')!='native-conditioned-video' or accepted.get('conditioning',{}).get('target')!='wan22-performer' or total!=2*accepted.get('parameters',{}).get('num_inference_steps',40):return False
+        from .operations import control
+        from .rights import withdrawn
+        if control(conn,accepted,accepted=True) or withdrawn(conn,accepted):return False
+        previous=jobs.last_progress(conn,job['id'])
+        if previous is not None:
+            if value==previous:return True
+            if total!=previous['total_units'] or completed<previous['completed_units'] or PROGRESS_PHASES[phase]<PROGRESS_PHASES.get(previous['phase'],100):return False
+        jobs.emit(conn,job['id'],'progress',{'progress':dict(value)})
+        return True
+
 def failure_details(error):
     """Keep a bounded native status code after private payload cleanup."""
     from services.workers.media.native.validation import MediaError
@@ -159,7 +183,7 @@ def _execute(job,lost):
                 if not inserted:raise ValueError('A durable conditioning intent already exists; never replay inference after failover')
             path=attempt_folder(job)/'video.mp4'
             with local_sources(q) as sources:
-                metadata=generate_conditioned(q['input']['prompt'],q['parameters'],path,target=q['conditioning']['target'],job_id=ident,workspace_id=workspace,request_id=ident,reference=sources.get('reference'),master=sources.get('master'),conditioning_refs=q['conditioning_refs'],performer_consent=q['input'].get('performer_consent'),master_offset_ms=q['input'].get('master_offset_ms') or 0,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q['checkpoint_digest'],runtime_image_digest=q['runtime_image_digest'],conditioning_adapter_digest=q['conditioning_adapter_digest'],resource_pool_id=q.get('resource_pool_id'),cancelled=interrupted)
+                metadata=generate_conditioned(q['input']['prompt'],q['parameters'],path,target=q['conditioning']['target'],job_id=ident,workspace_id=workspace,request_id=ident,reference=sources.get('reference'),master=sources.get('master'),conditioning_refs=q['conditioning_refs'],performer_consent=q['input'].get('performer_consent'),master_offset_ms=q['input'].get('master_offset_ms') or 0,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q['checkpoint_digest'],runtime_image_digest=q['runtime_image_digest'],conditioning_adapter_digest=q['conditioning_adapter_digest'],resource_pool_id=q.get('resource_pool_id'),max_execution_seconds=q['limits'].get('max_execution_seconds'),on_progress=(lambda value:_progress(job,value)) if q['conditioning']['target']=='wan22-performer' else None,cancelled=interrupted)
             metadata['source_assets']=[{'asset_id':ref['asset_id'],'sha256':ref['sha256']} for role,ref in q['conditioning_refs'].items() if role in {'reference','master'}]
             result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','conditioning_adapter_digest','conditioning_target')})
             _publish(job,result,path,'video/mp4',metadata)

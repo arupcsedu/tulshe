@@ -28,6 +28,7 @@ SERVICES={
     "admin-worker":([str(PY),"-m","services.api.admin"],ROOT,{}),
     "web":([str(NODE/"node"),"node_modules/vite/bin/vite.js","--host","127.0.0.1"],ROOT/"apps"/"web",{}),
     "temporal-interactive":([str(PY),"-m","services.worker_control.temporal_worker","worker","--queue","interactive"],ROOT,{}),
+    "temporal-long-media":([str(PY),"-m","services.worker_control.temporal_worker","worker","--queue","long-media"],ROOT,{}),
 }
 
 def record(name):

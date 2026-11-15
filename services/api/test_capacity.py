@@ -70,6 +70,7 @@ def test_gpu1_image_and_conditioned_video_share_one_execution_slot(pool,monkeypa
     for owner,mode,route in zip(owners,['image','video'],['native-diffusers-image','native-conditioned-video']):
         monkeypatch.setattr(jobs,'validate_quote',original_validate)
         old=quote(owner);q={**old,'id':uid('capacity_quote'),'mode':mode,'capability_id':'capacity-'+mode,'model_id':'synthetic-'+mode,'route':route,'environment_profile':'gpu-staging','resource_pool_id':'gpu-image','parameters':{},'limits':{}}
+        if route=='native-conditioned-video':q.update(conditioning={'target':'kandinsky6-master-audio'},limits={'max_execution_seconds':600})
         with transaction() as conn:conn.execute('INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)',(q['id'],owner['workspace_id'],owner['user']['user_id'],owner['project_id'],jsonb(q),q['expires_at']))
         monkeypatch.setattr(jobs,'validate_quote',lambda *_args,_cap=q,**_kwargs:_cap)
         accepted.append(admit(owner,q))

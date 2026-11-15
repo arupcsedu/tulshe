@@ -91,6 +91,7 @@ def check_prefix(base, prefix, paths):
             assert upgraded == prior, "Prior canonical/financial data changed during upgrade"
             assert [r["version"] for r in conn.execute("SELECT version FROM schema_migrations ORDER BY version")] == [p.name for p in paths]
             assert conn.execute("SELECT count(*) AS n FROM resource_pools").fetchone()["n"]==10
+            assert conn.execute("SELECT max_admitted_gpu_millis,policy_version FROM resource_pools WHERE id='gpu-image'").fetchone()=={'max_admitted_gpu_millis':6000000,'policy_version':'local-capacity-v2-long-native'}
             assert conn.execute("SELECT count(*) AS n FROM job_capacity").fetchone()["n"]==0
             assert conn.execute("SELECT count(*) AS n FROM admin_actions").fetchone()['n']==0
             assert conn.execute("SELECT count(*) AS n FROM cache_invalidations").fetchone()['n']==0
@@ -137,16 +138,16 @@ def main():
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     paths=sorted(MIGRATIONS.glob("*.sql"))
-    assert paths[-1].name=="032_admin_actions.sql", "Review and explicitly extend compatibility head before claiming new migrations"
+    assert paths[-1].name=="033_long_native_capacity.sql", "Review and explicitly extend compatibility head before claiming new migrations"
     with psycopg.connect(config.DATABASE_URL) as connection:
         server_version=connection.execute("SHOW server_version").fetchone()[0]
-    rows=[check_prefix(config.DATABASE_URL,prefix,paths) for prefix in ["001_control_plane.sql","014_scheduler_lanes.sql","030_push.sql","031_resource_admission.sql"]]
+    rows=[check_prefix(config.DATABASE_URL,prefix,paths) for prefix in ["001_control_plane.sql","014_scheduler_lanes.sql","030_push.sql","031_resource_admission.sql","032_admin_actions.sql"]]
     result={"status":"passed","postgresql":"actual disposable databases","postgresql_version":server_version,"cases":rows,
         "migration_sha256":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
         "fixture_sha256":hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
         "rollback_scope":"Prior explicit SQL projections/inserts/updates remain compatible with additive head. This does not qualify an old application binary to enforce the new operational resource policy. Pause admissions/drain new-policy queues before an application rollback; never destructively down-migrate financial/canonical data."}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
-    print("PASS: 4 real PostgreSQL prefixes →032; concurrent upgrade, prior reader/writer rollback, financial/admin/cache invariants, idempotent re-upgrade; disposable databases dropped")
+    print("PASS: 5 real PostgreSQL prefixes →033; concurrent upgrade, prior reader/writer rollback, financial/admin/cache/capacity invariants, idempotent re-upgrade; disposable databases dropped")
 
 if __name__=="__main__": main()
