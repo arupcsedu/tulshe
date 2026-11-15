@@ -9,6 +9,12 @@ from .conditioned_native_runtime import execution_seconds
 SOURCE='1ea34ff48f87168174e12956e200b1d908b1c5ff'
 FLASH_WHEEL_SHA256='910d8db9def162de5b7c15474b933e7e2371e93733b980e9d3c07cd3bf2f568e'
 PACKAGES={'torch':'2.10.0+cu130','transformers':'4.51.3','numpy':'1.26.4','diffusers':'0.35.1','flash-attn':'2.8.3'}
+def mux_arguments(silent,audio,output):
+ # FFmpeg4.4's -shortest can stop AAC at the copied H264 decoding timestamp,
+ # before reordered video frames finish. Both accepted sources are exactly5s;
+ # retain the full excerpt under that explicit output bound instead.
+ return ['/usr/bin/ffmpeg','-nostdin','-v','error','-i',str(silent),'-i',str(audio),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-map_metadata','-1','-t','5',str(output)]
+
 def runtime_versions():
  import sys
  values={name:version(name) for name in PACKAGES}
@@ -108,5 +114,5 @@ class NativeWanAdapter(NativeConditionedAdapter):
    # The native model has already consumed the same accepted audio. Muxing the
    # original excerpt is output assembly, never represented as conditioning.
    save_video(tensor=video[None],save_file=str(silent),fps=16,nrow=1,normalize=True,value_range=(-1,1))
-   run_private_command(['/usr/bin/ffmpeg','-nostdin','-v','error','-i',str(silent),'-i',str(request['audio']),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-map_metadata','-1','-shortest',str(request['output'])],cwd=cwd,cancelled=cancelled,timeout_seconds=30)
+   run_private_command(mux_arguments(silent,request['audio'],request['output']),cwd=cwd,cancelled=cancelled,timeout_seconds=30)
   finally:silent.unlink(missing_ok=True)

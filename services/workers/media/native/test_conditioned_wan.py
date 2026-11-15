@@ -52,7 +52,7 @@ def test_generation_binds_original_audio_single_clip_first_frame_and_removes_hoo
   assert kwargs['audio_path']==str(tmp_path/'accepted.wav') and kwargs['ref_image_path']==str(tmp_path/'reference.png')
   assert kwargs['num_repeat']==1 and kwargs['init_first_frame'] is True and kwargs['infer_frames']==80 and kwargs['sampling_steps']==40
   assert kwargs['enable_tts'] is False and kwargs['pose_video'] is None and kwargs['tts_text'] is None
-  assert '-shortest' in muxed[0] and str(tmp_path/'accepted.wav') in muxed[0]
+  assert '-shortest' not in muxed[0] and muxed[0][-3:-1]==['-t','5'] and str(tmp_path/'accepted.wav') in muxed[0]
   assert sorted({n for phase,n in progress if phase=='denoising'})==list(range(81))
   assert progress[-1]==('encoding',80)
  assert removed==[True]*5 and cleanup==['cpu','cpu','empty'] and not (tmp_path/'output.native-silent.mp4').exists()

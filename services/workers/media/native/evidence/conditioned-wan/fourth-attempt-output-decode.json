@@ -1,0 +1,126 @@
+{
+  "cause": "With copied reordered H264 and FFmpeg4.4, -shortest produces4.864s AAC against5s video, exceeding the unchanged100ms drift gate. Explicit-t5 yields5s AAC and0ms drift.",
+  "failed_job": {
+    "charged_credits": 0,
+    "id": "job_00154afcf14e4a5f964d0a62369d66e7",
+    "native_forward_returns": 80,
+    "original_output_recoverable": false,
+    "reason_code": "OUTPUT_DECODE",
+    "released_credits": 225,
+    "state": "failed"
+  },
+  "original_failure_history": {
+    "attempts": 4,
+    "released_credits": 900,
+    "successful_outputs": 0
+  },
+  "production_eligible": false,
+  "qualification": false,
+  "runtime_image": "sha256:54c5402942a7759d24968c7ea6a71da4365621ea4f9fe403ff9db4665f7be17c",
+  "runtime_mux_ffmpeg": "4.4.2-0ubuntu0.22.04.1",
+  "schema_version": "1.0.0",
+  "scope": "CPU-only reproduction of the source encoder/mux, not a retrospective probe of purged native output. CUDA hidden; zero model loads/inference.",
+  "synthetic_reproduction": {
+    "fixed": {
+      "probe": {
+        "_sandbox": {
+          "full_decode": true,
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "network": "none",
+          "policy": "decode-cell-v1",
+          "wall_seconds": 0.4632377829402685
+        },
+        "format": {
+          "bit_rate": "70651",
+          "duration": "5.000000",
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "size": "44157"
+        },
+        "full_decode": true,
+        "streams": [
+          {
+            "avg_frame_rate": "16/1",
+            "codec_name": "h264",
+            "codec_type": "video",
+            "duration": "5.000000",
+            "height": 704,
+            "index": 0,
+            "nb_frames": "80",
+            "nb_read_frames": "80",
+            "r_frame_rate": "16/1",
+            "time_base": "1/16384",
+            "width": 1024
+          },
+          {
+            "avg_frame_rate": "0/0",
+            "channel_layout": "mono",
+            "channels": 1,
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "duration": "5.000000",
+            "index": 1,
+            "nb_frames": "119",
+            "nb_read_frames": "118",
+            "r_frame_rate": "0/0",
+            "sample_rate": "24000",
+            "time_base": "1/24000"
+          }
+        ]
+      },
+      "sha256": "0bd794ff3ccaa976183e4a4eb56c253069bccfc7bea272714dd99cd74b0972f2",
+      "size_bytes": 44157
+    },
+    "old": {
+      "probe": {
+        "_sandbox": {
+          "full_decode": true,
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "network": "none",
+          "policy": "decode-cell-v1",
+          "wall_seconds": 0.40343249682337046
+        },
+        "format": {
+          "bit_rate": "13569",
+          "duration": "5.000000",
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "size": "8481"
+        },
+        "full_decode": true,
+        "streams": [
+          {
+            "avg_frame_rate": "16/1",
+            "codec_name": "h264",
+            "codec_type": "video",
+            "duration": "5.000000",
+            "height": 704,
+            "index": 0,
+            "nb_frames": "80",
+            "nb_read_frames": "80",
+            "r_frame_rate": "16/1",
+            "time_base": "1/16384",
+            "width": 1024
+          },
+          {
+            "avg_frame_rate": "0/0",
+            "channel_layout": "mono",
+            "channels": 1,
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "duration": "4.864000",
+            "index": 1,
+            "nb_frames": "115",
+            "nb_read_frames": "114",
+            "r_frame_rate": "0/0",
+            "sample_rate": "24000",
+            "time_base": "1/24000"
+          }
+        ]
+      },
+      "sha256": "eb22c302a4499da93053864557cbced7a56063adcc73d03278e4efb44db6f4a5",
+      "size_bytes": 8481
+    }
+  },
+  "test_command": ".venv/bin/python -m pytest -q services/workers/media/native/test_conditioned_wan.py services/workers/media/native/test_conditioned_wan_mux.py services/workers/media/native/test_conditioned_wan_recovery.py services/workers/media/native/test_conditioned_execution.py",
+  "tests_passed": 24,
+  "unchanged_common_adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c"
+}
