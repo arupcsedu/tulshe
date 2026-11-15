@@ -15,8 +15,13 @@ def test_key_inventory_includes_research_checkpoints_and_rotated_trace_spools(ac
     with transaction() as conn:conn.execute("INSERT INTO research_stages(job_id,stage_id,workspace_id,request_hash,pins,state,result_ciphertext) VALUES(%s,'plan',%s,%s,%s,'completed',%s)",(job['id'],workspace,'a'*64,jsonb({}),jsonb(sealed)))
     logs=tmp_path/'logs';logs.mkdir()
     for name in ('traces.enc','traces.enc.1'):(logs/name).write_text(json.dumps(sealed)+'\n')
+    from . import config
+    custody=config.DATA_ROOT/'registry-custody-drill';custody.mkdir(parents=True)
+    source=tmp_path/'synthetic-custody.txt';source.write_text('Synthetic key custody only.')
+    crypto.encrypt_file(source,custody/'archive.enc',context='synthetic-custody')
     after=inventory(log_root=logs)
-    assert after['key_reference_counts'][active]==before.get(active,0)+3
+    assert after['key_reference_counts'][active]==before.get(active,0)+4
+    assert after['retained_encrypted_backups']==1
     assert after['invalid_encrypted_headers']==0
     (logs/'traces.enc.2').write_text('{truncated encrypted record')
     assert inventory(log_root=logs)['invalid_encrypted_headers']==1

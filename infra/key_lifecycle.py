@@ -7,11 +7,12 @@ from services.api.crypto import Keyring,MAGIC,MAX_HEADER
 from services.api.db import transaction,audit
 
 def inventory(*,object_root=None,backup_root=None,keyrings=None,log_root=None):
-    references=Counter();invalid=0;backups=0
-    for kind,root in [('objects',Path(object_root or config.DATA_ROOT/'objects')),('backups',Path(backup_root or config.DATA_ROOT/'backups'))]:
+    references=Counter();invalid=0;backups=0;seen=set()
+    for kind,root in [('objects',Path(object_root or config.DATA_ROOT/'objects')),('backups',Path(backup_root or config.DATA_ROOT/'backups')),('custody',config.DATA_ROOT)]:
         if not root.exists():continue
-        for path in root.rglob('*'):
-            if not path.is_file():continue
+        for path in root.rglob('*.enc' if kind=='custody' else '*'):
+            if not path.is_file() or path.is_symlink() or path.resolve() in seen:continue
+            seen.add(path.resolve())
             with path.open('rb') as stream:
                 if stream.read(8)!=MAGIC:continue
                 try:
@@ -20,7 +21,7 @@ def inventory(*,object_root=None,backup_root=None,keyrings=None,log_root=None):
                     value=json.loads(stream.read(length));key=value['key_id']
                     if not isinstance(key,str):raise ValueError()
                     references[key]+=1
-                    if kind=='backups':backups+=1
+                    if kind in {'backups','custody'}:backups+=1
                 except Exception:invalid+=1
     with transaction() as conn:
         for table,column,path in [('assets','metadata','encryption'),('safety_case_events','reason_ciphertext',None),('quarantined_results','result_ciphertext',None),('research_stages','result_ciphertext',None)]:
