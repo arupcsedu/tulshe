@@ -104,3 +104,12 @@ def test_source_snapshot_drops_files_removed_since_previous_build(launch_world):
     stale=runtime.STATE/'source/services/workers/image/removed_module.py';stale.parent.mkdir(parents=True);stale.write_text('# stale unapproved source')
     assert runtime.launch()['ready'] is True
     assert not stale.exists()
+
+def test_failed_startup_never_restarts_legacy_rollback_after_device_poison(launch_world,monkeypatch):
+    launch_world.old['Image']=launch_world.old_image
+    def failed(_image):
+        marker=runtime.ROOT/'.data/gpu1-shared/gpu1.lock.poison';marker.write_text('{"version":1,"error_class":"SyntheticCudaFault"}')
+        raise RuntimeError('synthetic poisoned startup')
+    monkeypatch.setattr(runtime,'wait_ready',failed)
+    with pytest.raises(RuntimeError,match='startup|FENCED|fenc'):runtime.launch(replace=True)
+    assert not any(cmd[:2]==['docker','start'] for cmd in launch_world.commands),'Automatic rollback bypassed the persistent device fence'

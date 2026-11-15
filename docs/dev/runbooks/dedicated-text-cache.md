@@ -86,3 +86,13 @@ on this one host. Multi-host cache controllers, network-filesystem SQLite locks,
 fleet reuse and regional failover are not qualified by this packet. Restoring a
 registry backup never restores a warm cache; provision a fresh empty cell and
 qualify its immutable profile again.
+
+Future GPU1 cache windows now require every FLUX/audio/Wan CUDA process to be
+explicitly drained and unloaded first. The launcher refuses any visible GPU1
+compute PID or device poison marker. A separate `text_cache_entrypoint` rechecks
+the exact GPU UUID after acquiring `/shared/gpu1.lock`, bounds CPU threads, and
+holds that physical mutex for the full engine lifetime. The signed
+`text_cache_runtime.py` and its control digest remain unchanged. Historical
+co-resident cache evidence remains historical; this source hardening did not run
+another GPU campaign. Other GPU1 model routes stay unloaded/unready during an
+exclusive dedicated-cache window. There is no co-residency override.

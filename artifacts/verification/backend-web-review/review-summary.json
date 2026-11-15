@@ -10,9 +10,9 @@
     "services/workers/image/adapter.py": "361a6c8b4e02525d7ab920ef2b7ea29496cb092f2817398ab8408f97314fc1b5",
     "services/workers/gpu_device.py": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60"
   },
-  "tests_passed": 18,
-  "tests_skipped": 1,
-  "pending": "Cross-participant legacy media fault fencing awaits production isolated bootstrap; new audio/Wan profile loads remain held. Raw legacy pins source deliberately unchanged.",
+  "tests_passed": 20,
+  "tests_skipped": 0,
+  "pending": "Legacy resident deployments still require scheduled bootstrap rollout; source cross-participant fencing now passes through the authored production bootstrap.",
   "verified_fixes": [
     "CUDA synchronize exact device before mutex release on cancel/error",
     "Persistent poison prevents image startup and generation; unpersistable poison retains real mutex",
@@ -20,7 +20,8 @@
     "Same-image launch verifies health and restores ingress",
     "Replacement attests container and proxy ownership; retires old managed proxy",
     "Existing noninternal network refused; stale source files removed",
-    "Queued CPU warm actions revalidate assigned port before side effects"
+    "Queued CPU warm actions revalidate assigned port before side effects",
+    "Failed poisoned startup never restarts unguarded legacy rollback"
   ],
   "other_verified_boundaries": [
     "Staff role/step-up required despite spoofed service/BFF headers",

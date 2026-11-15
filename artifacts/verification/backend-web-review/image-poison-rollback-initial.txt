@@ -1,0 +1,11 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_failed_startup_never_restarts_legacy_rollback_after_device_poison ____
+tests/verification/backend_web_review/test_image_runtime_review.py:115: in test_failed_startup_never_restarts_legacy_rollback_after_device_poison
+    assert not any(cmd[:2]==['docker','start'] for cmd in launch_world.commands),'Automatic rollback bypassed the persistent device fence'
+E   AssertionError: Automatic rollback bypassed the persistent device fence
+E   assert not True
+E    +  where True = any(<generator object test_failed_startup_never_restarts_legacy_rollback_after_device_poison.<locals>.<genexpr> at 0x73c094409970>)
+=========================== short test summary info ============================
+FAILED tests/verification/backend_web_review/test_image_runtime_review.py::test_failed_startup_never_restarts_legacy_rollback_after_device_poison
+1 failed in 0.09s
