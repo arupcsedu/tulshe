@@ -1,0 +1,20 @@
+{
+  "at_utc": "2026-11-15T20:34:19.911935+00:00",
+  "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+  "workflow_id": "tulshe-job_cf71b290becf4fa9b08e1ce67a959438",
+  "run_id": "01a1e0c1-8868-7e19-859d-068a84e630a6",
+  "workflow_status": "COMPLETED",
+  "result": "completed",
+  "activities": [
+    {
+      "type": "execute_existing_job",
+      "start_to_close_seconds": 3060,
+      "schedule_to_close_seconds": 3300,
+      "heartbeat_seconds": 15,
+      "maximum_attempts": 1
+    }
+  ],
+  "history_event_count": 11,
+  "scope": "Actual local Temporal history projection. Opaque job ID and server timing policy only; prompt/asset content is not copied into this report.",
+  "inference_replayed": false
+}

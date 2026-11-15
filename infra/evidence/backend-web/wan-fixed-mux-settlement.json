@@ -1,0 +1,36 @@
+{
+  "at_utc": "2026-11-15T20:33:47.347149+00:00",
+  "job": {
+    "id": "job_cf71b290becf4fa9b08e1ce67a959438",
+    "state": "completed",
+    "charge_state": "settled",
+    "max_credits": 225,
+    "charged_credits": 225,
+    "released_credits": 0,
+    "reconciling": false,
+    "created_at": "2026-11-15 19:48:16.670895+00:00",
+    "updated_at": "2026-11-15 20:33:15.430908+00:00",
+    "wall_seconds_admission_to_terminal": 2698.76
+  },
+  "outbox": {
+    "attempts": 1,
+    "done": true,
+    "lease_token_cleared": true,
+    "lease_until_cleared": true
+  },
+  "durable_inference_intents": 1,
+  "settlement_journals": 1,
+  "runtime_purge": {
+    "state": "done",
+    "attempts": 1,
+    "last_error_class": null
+  },
+  "financials": {
+    "wallet_projection_drift": 0,
+    "unbalanced_journals": 0,
+    "terminal_unsettled": 0,
+    "runtime_purge_pending": 0
+  },
+  "global_held_credits": 0,
+  "production_qualified": false
+}

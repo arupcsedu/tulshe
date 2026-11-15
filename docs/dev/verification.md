@@ -63,7 +63,14 @@ explicit native/service boundaries. See
   timeout and final decode after80 native forwards. Exact CPU reproduction
   identifies136ms AAC truncation from `-shortest`; Wan-only explicit5s mux
   passes24 focused CPU cases with0ms drift. Original failed bytes were purged.
-  Fresh fixed8117/1c4b output verification remains pending; no failed job is replayed.
+  Fresh fixed8117/1c4b job `cf71…` passes full browser playback, downloaded SHA,
+  original-master/rights lineage and one225-credit settlement; zero credits held.
+  Independent canonical strict decode confirms80frames/16fps/1024×704,
+  video5.000s/audio5.000s and0ms drift. The encrypted asset SHA is
+  `5a045c0b050d867ee2ccb53584f434eea745dbe7739347008f7a10ed42f2923d`.
+  Exact evidence is `native-wan-real.json` and
+  `services/workers/media/native/evidence/conditioned-wan/fixed-mux-canonical-output.json`.
+  No failed job was replayed or reclassified.
 - Original input lineage passes9 owner API cases,8 independent cases and the
   scoped browser matrix. Canonical provider source passes77 focused source
   integration cases and an independent24-case draft/provider batch with separate
@@ -73,6 +80,12 @@ explicit native/service boundaries. See
   outbox retry check, and owner-locked native restart cleanup has isolated CPU
   regression coverage. Financial projections and journals are checked again
   after live jobs finish.
+- Final actual Temporal history has one native execution activity with3060s
+  start-to-close budget and maximum_attempts1; outbox attempt, inference intent
+  and settlement journal are each one. Runtime payload purge is confirmed, all
+  holds are zero, and wallet projection drift/unbalanced journals/unsettled
+  terminal jobs/runtime purge backlog are zero. Device-total GPU1 peak76401MiB
+  leaves4752MiB minimum free; this is not a per-process GPU-second measurement.
 
 These are separate, sometimes overlapping denominators. They are not summed into
 a blanket qualification or substituted for real provider/store accounts, human

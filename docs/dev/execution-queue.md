@@ -14,8 +14,8 @@ recovery and conditioned routes were not yet executed.
 | Runtime isolation | All eight allocated resident replacements are healthy;176 independent live checks and576 saved-source comparisons; model outputs repeated on new image pins |
 | Draft/research version lineage | Implemented and verified through scoped original-input API, fresh parent-bound quotes and three-browser UI; no automatic submission or old consent/quote reuse |
 | Provider canonical integration | Implemented and mock-verified through public paid quote/admission, typed MCP, strict ingest/publication, original-attempt cancellation/reconciliation and purge; real activation stays disabled pending external prerequisites |
-| Conditioned media | Image-conditioned and refreshed native audio-conditioned web outputs pass. Four failed Wan admissions/900released are retained. Full40-step inference reached80forwards but final decode rejected AAC truncation; Wan-only explicit5s mux fix passes24CPU cases. Fresh fixed8117/1c4b runtime has its own unchanged40-step browser run; its output remains a separate gate |
-| Final handoff | Reconcile final native evidence, readiness/funds/purge checks and documentation; retain exact external prerequisites |
+| Conditioned media | Image-conditioned, refreshed native audio-conditioned and fixed Wan8117/1c4b web outputs pass. Wan retains40steps/80frames/16fps; strict independent decode measures both streams5s/0ms drift. Full browser playback/SHA/lineage and one225-credit settlement pass. Four earlier failed admissions/900released remain retained |
+| Final handoff | Local backend/web implementation and verification complete. Final financial drift/journal/terminal/purge backlog checks are zero; all holds cleared and workers restored. External/mobile/human/fleet qualification remains explicitly separate |
 
 External acceptance remains explicit: registered payment/provider accounts,
 permissioned LTX weights/license, qualified moderation, managed KMS/database and

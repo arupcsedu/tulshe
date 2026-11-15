@@ -72,8 +72,12 @@ calls but failed strict final output decode; all four failed admissions released
 900 credits. CPU reproduction identified5.000s video versus4.864s AAC caused by
 `-shortest`; a Wan-only explicit5s mux passes strict validation with0ms drift.
 Original failed bytes were purged and are not retroactively reclassified. The
-fixed runtime preserves40 steps, input/model pins, strict validation and a
-separate fresh browser output gate. See
+fixed runtime preserves40 steps and the input/model pins. Its fresh job
+`job_cf71b290becf4fa9b08e1ce67a959438` passes full browser playback/download SHA,
+source/rights lineage and225-credit settlement with zero held. Independent strict
+decode confirms1024×704,80frames/16fps and both streams5s with0ms drift. This
+single approximately45-minute engineering run does not qualify model quality,
+lip-sync or the fast-video SLO. See
 [ADR0008](decisions/0008-bounded-long-native-execution.md).
 LTX remains
 disabled without its permissioned model/license prerequisites. None of these
