@@ -25,7 +25,8 @@ MODEL_PIN={
  'upstream_revision':'37561816e66b5b9153b1b64c10968c18c1e6f4a0',
  'tokenizer_digest':'0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3',
  'template_digest':'af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375',
- 'runtime_image_digest':'sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262',
+ # Source-only isolated derivative of the exact existing SGLang engine image.
+ 'runtime_image_digest':'sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d',
 }
 DATA_HANDLING_TERMS=(
  'The bounded question and up to four derived search queries (each at most 512 characters) '
