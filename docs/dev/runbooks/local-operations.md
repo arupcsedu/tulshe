@@ -5,6 +5,9 @@ profile available while qualifying engines or native clients. Every new route
 needs its own immutable model/image/license/evaluation manifest; a working HTTP
 adapter is not an approved customer capability.
 
+Run these commands from the repository root with the environment from
+`docs/dev/README.md`, or replace `python` with `.venv/bin/python`.
+
 ## Queue and restart
 
 Stop/restart `python -m services.api.worker` without deleting the database. A job,

@@ -5,7 +5,7 @@ from .db import transaction,audit
 
 def cleanup():
     with transaction() as conn:
-        rows=conn.execute("SELECT * FROM assets WHERE status IN ('deleted','expired') OR expires_at<=now() FOR UPDATE SKIP LOCKED LIMIT 100").fetchall()
+        rows=conn.execute("SELECT * FROM assets WHERE (status IN ('deleted','expired') OR expires_at<=now()) AND COALESCE(metadata->>'cleaned','false')<>'true' FOR UPDATE SKIP LOCKED LIMIT 100").fetchall()
         for row in rows:
             if row["metadata"].get("cleaned"):continue
             conn.execute("UPDATE assets SET status=CASE WHEN status='deleted' THEN 'deleted' ELSE 'expired' END WHERE id=%s",(row["id"],))

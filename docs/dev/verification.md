@@ -24,7 +24,7 @@ Important verifier-found regressions have executable tests: admission after
 entitlement revocation while blocked on a lock; partial allowance-first settlement;
 empty journals; mislabeled MP3; old-plan refund after upgrade; concurrent upload
 completion; unversioned S3 copy race; parser/null-content and cancelled prefill;
-token-equivalent dataset leakage; fabricated/private research sources; unknown
+queued-cancel/scheduler lock order; token-equivalent dataset leakage; fabricated/private research sources; unknown
 provider schemas; OIDC network failures; and one-time identity grant races.
 
 For a final reproducible D1 run, start API 8000, S3 API 8001, PostgreSQL, Temporal
@@ -40,3 +40,10 @@ terms/MCP/vendor billing, live read-only search, actual media weights/quality,
 pretrained SFT, measured target serving/load/failover, moderation, encryption/key
 management, OTel/alerting, production privacy/retention and regional recovery.
 These are open work items, not passing or skipped release gates.
+
+The bounded GPU artifacts pin image/model/tokenizer/template/workload and actual
+hardware measurements. Their initial harness did not capture the executing Git
+SHA or execution-file hashes. They therefore establish recorded runtime smoke,
+not a source-SHA-pinned qualification. A release campaign must capture those
+source identifiers before execution; current source hashes cannot prove which
+evolving harness revision produced a past sample.

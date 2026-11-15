@@ -28,6 +28,14 @@ existing local server if present, otherwise starts the Compose service. Migratio
 are versioned SQL applied transactionally under an advisory lock; seeding never
 resets wallets or resurrects deleted accounts. Default API/web ports are 8000/5173.
 
+For the manual `python`/`npm` commands below, set the project tools on PATH in
+each new shell (the `make` targets already do this themselves):
+
+```sh
+cd /raid/arup/tulshe
+export PATH="$PWD/.venv/bin:$PWD/.tools/node-v22.23.5-linux-x64/bin:$PATH"
+```
+
 | Fixture identity | Workspace | Role / starting entitlement |
 |---|---|---|
 | user_alice | workspace_alpha | Owner / Creator, 4,000 allowance + 1,000 paid credits |

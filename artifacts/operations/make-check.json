@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "command": "make check",
+  "candidate_sha": "7b47d6af2a90f486af4998476045d4a5bcf6166b",
+  "scope": "D0 default environment plus web build/state tests; optional D1 lanes require explicit environment and are recorded independently",
+  "log_summary": [
+    "PASS: 38 schemas, 12 canonical fixtures, 4 exact price vectors, monotonic SSE",
+    "102 passed, 72 skipped in 3.55s",
+    "Test Files  1 passed (1)",
+    "Tests  5 passed (5)"
+  ]
+}
