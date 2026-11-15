@@ -30,6 +30,10 @@ def emit(conn,job_id,event_type,data):
 
 def validate_quote(conn,workspace,body,*,with_routing=False):
     project(conn,workspace["id"],body["project_id"])
+    if body.get('capability_id','').startswith('export-'):
+        from .editing import validate_export
+        cap,resolution=validate_export(conn,workspace,body)
+        return (cap,resolution) if with_routing else cap
     cap,resolution=routing.resolve(capabilities(workspace["plan"])["capabilities"],body)
     inputs=body["input"]
     prompt=inputs.get("prompt","")
@@ -40,10 +44,18 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     for ident in inputs.get("asset_ids",[]):
         asset=conn.execute("SELECT * FROM assets WHERE id=%s AND workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now()",(ident,workspace["id"],body["project_id"])).fetchone()
         if not asset: fail(422,"asset_not_ready","An attached asset is unavailable or is still being checked.")
+    if cap['mode']=='image' and inputs.get('asset_ids') and not cap.get('supports_reference_images',False):
+        fail(422,'unsupported_conditioning','This image model currently accepts text prompts only.')
     # Model conditioning is gated separately from plain codec fixture generation.
     if inputs.get("master_asset_id"):
         fail(422,"unsupported_conditioning","Master-driven model generation has not been qualified; use the export editor for composition.")
     params=body.get("parameters",{})
+    if cap['mode']=='image':
+        from services.workers.image.registry import MODELS
+        from services.workers.image.validation import settings,ImageError
+        try:settings(params,MODELS[cap['id']])
+        except ImageError as exc:fail(422,exc.code.lower(),str(exc))
+        return (cap,resolution) if with_routing else cap
     allowed={"max_output_tokens","duration_seconds","language","voice","instrumental","aspect_ratio","resolution","max_searches","max_pages"}
     if set(params)-allowed: fail(422,"unsupported_parameter","This route does not support one or more selected options.",parameters=sorted(set(params)-allowed))
     numeric_limits={"max_output_tokens":cap["limits"].get("max_output_tokens",2000),"duration_seconds":cap["limits"].get("max_duration_seconds",0),"max_searches":cap["limits"].get("max_searches",0),"max_pages":cap["limits"].get("max_pages",0)}
@@ -68,6 +80,10 @@ def quote(conn,workspace,user,body):
     source="paid" if premium else "allowance" if balance["allowance_credits"]>=cap["price_credits"] else "mixed" if balance["allowance_credits"] else "paid"
     ident=uid("quote")
     payload={"id":ident,"workspace_id":workspace["id"],"project_id":body["project_id"],"capability_id":cap["id"],"mode":cap["mode"],"model_id":cap["model_id"],"route":cap["route"],"release_id":cap["release_id"],"price_version":config.PRICE_VERSION,"max_credits":cap["price_credits"],"funding_source":source,"expires_at":(now()+timedelta(minutes=5)).isoformat(),"created_at":now().isoformat(),"input":body["input"],"parameters":body.get("parameters",{}),"consent":body.get("consent"),"limits":cap["limits"],"input_digest":digest(body),"region":"us","retention_days":config.PLANS[workspace["plan"]]["retention_days"],"cancel_terms":routing.CANCEL_TERMS,"partial_terms":routing.PARTIAL_TERMS,"routing":resolution,"environment_profile":"cpu-dev"}
+    payload['environment_profile']=cap.get('environment_profile','cpu-dev')
+    payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'])
+    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license'):
+        if cap.get(key) is not None:payload[key]=cap[key]
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
     return payload
 
@@ -76,7 +92,7 @@ def admit(conn,workspace,user,quote_id,key):
     # Authorization snapshots read before a blocked lock can become stale. Re-read
     # both entitlement and membership after serializing admission.
     workspace=conn.execute("SELECT * FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],)).fetchone()
-    membership=conn.execute("SELECT role FROM memberships WHERE workspace_id=%s AND user_id=%s",(workspace["id"],user["user_id"])).fetchone()
+    membership=conn.execute("SELECT role,daily_spend_ceiling FROM memberships WHERE workspace_id=%s AND user_id=%s",(workspace["id"],user["user_id"])).fetchone()
     if not membership or membership["role"] not in {"owner","admin","editor"}:
         fail(403,"permission_denied","Workspace access changed before submission. Refresh and try again.")
     body_hash=digest({"quote_id":quote_id})
@@ -94,12 +110,19 @@ def admit(conn,workspace,user,quote_id,key):
     if active>=config.PLANS[workspace["plan"]]["active_jobs"]: fail(429,"concurrency_limit","Your workspace has reached its active-job limit. Wait or cancel an active job.")
     spent=conn.execute("SELECT COALESCE(sum(max_credits-released_credits),0) AS n FROM jobs WHERE workspace_id=%s AND created_at>=date_trunc('day',now())",(workspace["id"],)).fetchone()["n"]
     if spent+q["max_credits"]>workspace["spend_ceiling"]: fail(429,"spend_ceiling","The workspace daily spending limit has been reached.")
+    if q['max_credits']>workspace['per_job_spend_ceiling']:fail(429,'spend_ceiling','This job exceeds the workspace per-job spending limit.')
+    monthly=conn.execute("SELECT COALESCE(sum(max_credits-released_credits),0) n FROM jobs WHERE workspace_id=%s AND created_at>=date_trunc('month',now())",(workspace['id'],)).fetchone()['n']
+    if monthly+q['max_credits']>workspace['monthly_spend_ceiling']:fail(429,'spend_ceiling','The workspace monthly spending limit has been reached.')
+    if membership['daily_spend_ceiling'] is not None:
+        member_spent=conn.execute("SELECT COALESCE(sum(max_credits-released_credits),0) n FROM jobs WHERE workspace_id=%s AND user_id=%s AND created_at>=date_trunc('day',now())",(workspace['id'],user['user_id'])).fetchone()['n']
+        if member_spent+q['max_credits']>membership['daily_spend_ceiling']:fail(429,'member_spend_ceiling','Your daily workspace spending limit has been reached.')
+    if q['consent'] and q['consent'].get('provider') not in workspace['provider_allowlist']:fail(403,'provider_not_allowed','This provider is disabled by the workspace administrator.')
     pending=conn.execute("SELECT count(*) AS n FROM outbox WHERE done=false").fetchone()["n"]
     if pending>=1000: fail(429,"overloaded","The development queue is full. Retry shortly.")
     ident=uid("job")
     conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
     billing.reserve(conn,workspace["id"],ident,q["max_credits"],q["route"].startswith("fixture-provider"))
-    queue="research" if "research" in q["mode"] else "interactive" if q["mode"]=="text" else "provider" if q["route"].startswith("fixture-provider") else "media"
+    queue="encoding" if q['mode']=='export' else "research" if "research" in q["mode"] else "interactive" if q["mode"]=="text" else "provider" if q["route"].startswith("fixture-provider") else "media"
     conn.execute("INSERT INTO outbox(job_id,task_queue) VALUES(%s,%s)",(ident,queue))
     emit(conn,ident,"state",{"state":"queued","charge_state":"reserved","reserved_credits":q["max_credits"]})
     audit(conn,workspace["id"],user["user_id"],"job.admitted",ident,{"quote_id":quote_id,"max_credits":q["max_credits"]})

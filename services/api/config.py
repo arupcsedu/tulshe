@@ -8,7 +8,7 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://tulshe:tulshe_dev_only@12
 DATA_ROOT = Path(os.getenv("TULSHE_DATA_ROOT", str(ROOT / ".data"))).resolve()
 SECRET = os.getenv("TULSHE_SIGNING_KEY", "cpu-dev-signing-key-do-not-use-outside-loopback")
 WEB_ORIGIN = os.getenv("TULSHE_WEB_ORIGIN", "http://localhost:5173")
-PRICE_VERSION = "price_2026_11_v1"
+PRICE_VERSION = "price_2026_11_v2"
 TERMINAL = {"completed", "partial", "failed", "cancelled"}
 PLANS = {
     "free": {"credits": 100, "price_minor": 0, "active_jobs": 1, "retention_days": 7},

@@ -13,8 +13,7 @@ from .errors import fail
 from .jobs import project
 from . import object_store
 
-ALLOWED_MIME={"text/plain","audio/wav","audio/mpeg","video/mp4","image/png","image/jpeg"}
-MAX_UPLOAD=20*1024*1024
+from .limits import ALLOWED_UPLOAD_MIME as ALLOWED_MIME, MAX_UPLOAD_BYTES as MAX_UPLOAD
 
 def binary(name):
     configured=os.getenv(f"TULSHE_{name.upper()}")
@@ -56,6 +55,7 @@ def reserve_upload(conn,workspace,body,base_url):
     expires=int((now()+timedelta(minutes=15)).timestamp())
     conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,expires_at) VALUES(%s,%s,%s,'uploading',%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],body["project_id"],Path(body["filename"]).name[:200],body["mime_type"],body["size_bytes"],body["sha256"],f"{workspace['id']}/{ident}",now()+timedelta(days=config.PLANS[workspace["plan"]]["retention_days"])))
     row=get_asset(conn,workspace["id"],ident)
+    conn.execute('UPDATE assets SET metadata=metadata||%s WHERE id=%s',(jsonb({'storage_backend':'s3' if object_store.enabled() else 'local','quarantine_key':row['object_key'],'upload_link_expires_at':(now()+timedelta(minutes=15)).isoformat()}),ident))
     url=f"{base_url}/v1/assets/{ident}/content?expires={expires}&token={sign(ident,'upload',expires)}"
     if object_store.enabled():url=object_store.S3Store().upload_url(row["object_key"],row["mime_type"],row["size_bytes"])
     return {"asset":public_asset(row),"upload_url":url,"method":"PUT","headers":{"Content-Type":row["mime_type"]},"expires_at":(now()+timedelta(minutes=15)).isoformat()}

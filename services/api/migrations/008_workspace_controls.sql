@@ -1,0 +1,13 @@
+ALTER TABLE users ADD COLUMN is_staff boolean NOT NULL DEFAULT false;
+ALTER TABLE workspaces ADD COLUMN monthly_spend_ceiling integer NOT NULL DEFAULT 1000000 CHECK(monthly_spend_ceiling>=0);
+ALTER TABLE workspaces ADD COLUMN per_job_spend_ceiling integer NOT NULL DEFAULT 10000 CHECK(per_job_spend_ceiling>=0);
+ALTER TABLE workspaces ADD COLUMN retention_days integer;
+ALTER TABLE workspaces ADD COLUMN provider_allowlist jsonb NOT NULL DEFAULT '["fixture-provider"]';
+ALTER TABLE workspaces ADD COLUMN training_opt_in boolean NOT NULL DEFAULT false;
+ALTER TABLE memberships ADD COLUMN daily_spend_ceiling integer CHECK(daily_spend_ceiling>=0);
+ALTER TABLE sessions ADD COLUMN auth_time timestamptz NOT NULL DEFAULT now();
+ALTER TABLE sessions ADD COLUMN amr jsonb NOT NULL DEFAULT '[]';
+CREATE TABLE session_stepups(token_hash text PRIMARY KEY REFERENCES sessions(token_hash), expires_at timestamptz NOT NULL, method text NOT NULL);
+CREATE TABLE workspace_invites(id text PRIMARY KEY,workspace_id text NOT NULL REFERENCES workspaces(id),token_hash text NOT NULL UNIQUE,email text,role text NOT NULL CHECK(role IN ('admin','editor','viewer','billing_manager')),created_by text NOT NULL REFERENCES users(id),expires_at timestamptz NOT NULL,accepted_by text REFERENCES users(id),accepted_at timestamptz,revoked_at timestamptz,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE support_grants(id text PRIMARY KEY,workspace_id text NOT NULL REFERENCES workspaces(id),operator_id text NOT NULL REFERENCES users(id),approved_by text NOT NULL REFERENCES users(id),purpose text NOT NULL,expires_at timestamptz NOT NULL,revoked_at timestamptz,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX support_grants_active ON support_grants(operator_id,workspace_id,expires_at);

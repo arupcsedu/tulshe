@@ -41,12 +41,13 @@ def scoped(conn,request,write=False,billing=False):
         fail(403,"permission_denied","Billing access is required.")
     return session,row
 
-def create_session(conn,user_id):
+def create_session(conn,user_id,*,auth_time=None,amr=None):
     user=conn.execute("SELECT id,email,name FROM users WHERE id=%s AND deleted_at IS NULL",(user_id,)).fetchone()
     if not user:
         fail(401,"invalid_identity","The fixture identity is unavailable.")
     token=secrets.token_urlsafe(40)
     csrf=secrets.token_urlsafe(32)
-    conn.execute("INSERT INTO sessions(token_hash,user_id,csrf_token,expires_at) VALUES(%s,%s,%s,%s)",(token_hash(token),user_id,csrf,now()+timedelta(hours=12)))
+    from .db import jsonb
+    conn.execute("INSERT INTO sessions(token_hash,user_id,csrf_token,expires_at,auth_time,amr) VALUES(%s,%s,%s,%s,%s,%s)",(token_hash(token),user_id,csrf,now()+timedelta(hours=12),auth_time or now(),jsonb(amr or [])))
     audit(conn,None,user_id,"session.created")
     return {"user":user,"token":token,"csrf_token":csrf,"workspaces":workspaces(conn,user_id)}

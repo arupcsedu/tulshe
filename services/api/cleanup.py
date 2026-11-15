@@ -1,7 +1,9 @@
 """Retryable asset cleanup; access is revoked before physical removal."""
 import argparse
-from . import assets,object_store
-from .db import transaction,audit
+import shutil
+from datetime import datetime
+from . import assets,object_store,config
+from .db import transaction,audit,now
 
 def cleanup():
     with transaction() as conn:
@@ -10,9 +12,32 @@ def cleanup():
             if row["metadata"].get("cleaned"):continue
             conn.execute("UPDATE assets SET status=CASE WHEN status='deleted' THEN 'deleted' ELSE 'expired' END WHERE id=%s",(row["id"],))
             assets.path_for(row).unlink(missing_ok=True)
-            if object_store.enabled():object_store.S3Store().delete(row["object_key"])
-            conn.execute("UPDATE assets SET metadata=metadata||'{\"cleaned\":true}'::jsonb WHERE id=%s",(row["id"],))
+            if row['metadata'].get('storage_backend')=='s3' or object_store.enabled():object_store.S3Store().delete(row["object_key"])
+            shutil.rmtree(config.DATA_ROOT/'upload-parts'/row['workspace_id']/row['id'],ignore_errors=True)
+            link_expiry=row['metadata'].get('upload_link_expires_at')
+            if not link_expiry or datetime.fromisoformat(link_expiry)<=now():conn.execute("UPDATE assets SET metadata=metadata||'{\"cleaned\":true}'::jsonb WHERE id=%s",(row["id"],))
             audit(conn,row["workspace_id"],None,"asset.cleaned",row["id"])
+    # Revoke application access immediately. Remote presigns expire independently;
+    # repeat transport cleanup until the last issued link has expired, so a late
+    # PUT on an S3-compatible implementation cannot leave orphan quarantine bytes.
+    with transaction() as conn:
+        uploads=conn.execute("SELECT u.*,a.workspace_id,a.object_key FROM upload_sessions u JOIN assets a ON a.id=u.asset_id WHERE u.transport_cleaned=false AND (u.state<>'uploading' OR u.expires_at<=now() OR a.status IN ('deleted','expired','rejected')) FOR UPDATE OF u SKIP LOCKED LIMIT 100").fetchall()
+        for upload in uploads:
+            if upload['storage_backend']=='s3':
+                store=object_store.S3Store();key=f"{upload['workspace_id']}/{upload['asset_id']}"
+                try:store.multipart_abort(key,upload['upload_id'])
+                except Exception as error:
+                    if getattr(error,'response',{}).get('Error',{}).get('Code') not in {'NoSuchUpload','404'}:raise
+                store.delete(key)
+            shutil.rmtree(config.DATA_ROOT/'upload-parts'/upload['workspace_id']/upload['asset_id'],ignore_errors=True)
+            if upload['state']=='uploading':
+                conn.execute("UPDATE upload_sessions SET state='aborted' WHERE asset_id=%s",(upload['asset_id'],))
+                conn.execute("UPDATE assets SET status='deleted' WHERE id=%s",(upload['asset_id'],))
+            if not upload['last_link_expires_at'] or upload['last_link_expires_at']<=now():conn.execute('UPDATE upload_sessions SET transport_cleaned=true WHERE asset_id=%s',(upload['asset_id'],))
+        sealed=conn.execute("SELECT id,metadata FROM assets WHERE metadata->>'storage_backend'='s3' AND metadata->>'quarantine_key' IS NOT NULL AND object_key<>metadata->>'quarantine_key' AND COALESCE(metadata->>'transport_cleaned','false')<>'true' LIMIT 100 FOR UPDATE SKIP LOCKED").fetchall()
+        for row in sealed:
+            object_store.S3Store().delete(row['metadata']['quarantine_key'])
+            if datetime.fromisoformat(row['metadata']['upload_link_expires_at'])<=now():conn.execute("UPDATE assets SET metadata=metadata||'{\"transport_cleaned\":true}'::jsonb WHERE id=%s",(row['id'],))
     return len(rows)
 
 if __name__=="__main__":print({"processed":cleanup()})

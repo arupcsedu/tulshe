@@ -1,8 +1,4 @@
-"""Lease-based CPU-dev dispatcher and retry-safe activity shared with Temporal.
-
-The PostgreSQL outbox is durable; process restarts continue the same logical job.
-Only deterministic fixtures run in this profile. Engine workers are separate deployables.
-"""
+"""Durable dispatcher for explicit fixture and pinned private engine routes."""
 import argparse
 import shutil
 import time
@@ -43,11 +39,26 @@ def _token(ident,piece):
 
 def execute(job):
     ident=job["id"];workspace=job["workspace_id"];q=job["payload"]
-    if q["environment_profile"]!="cpu-dev":raise RuntimeError("CPU dispatcher cannot run live routes")
     if cancelled(ident):return
-    result={"provenance":{"environment_profile":"cpu-dev","synthetic":True,"release_id":q["release_id"],"engine":q["route"]}}
+    native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not native_image,"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
-        if q["mode"]=="text":
+        if q['environment_profile']!='cpu-dev' and not native_image:raise ValueError('No qualified adapter for the pinned execution profile')
+        if native_image:
+            from services.workers.image.client import generate_image
+            folder=config.DATA_ROOT/'scratch'/ident
+            path=folder/'image.png'
+            metadata=generate_image(q['input']['prompt'],q['parameters'],path,capability_id=q['capability_id'],request_id=ident,job_id=ident,workspace_id=workspace,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),cancelled=lambda:cancelled(ident))
+            result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision') if key in metadata})
+            _publish(job,result,path,'image/png',metadata)
+            return
+        elif q['mode']=='export' and q['route']=='editor-export':
+            from services.workers.media.editor import export
+            path,mime,metadata=export(job,lambda:cancelled(ident))
+            result['provenance'].update(synthetic=False,engine='ffmpeg-editor-v1',license='Source rights and provenance retained in the export manifest')
+            _publish(job,result,path,mime,metadata)
+            return
+        elif q["mode"]=="text":
             text="Welcome to Tulshe. This deterministic local response proves streaming, durable job history, and credit settlement. Your project is ready for a connected, qualified model.\n\nPrompt: "+q["input"]["prompt"]
             text=text[:q["parameters"].get("max_output_tokens",2000)]
             # The persisted prefix makes activity redelivery resume without duplicate text.
@@ -74,22 +85,8 @@ def execute(job):
             folder=config.DATA_ROOT/"scratch"/ident
             path,mime,metadata=generate(folder,q["mode"],params,cancelled=lambda:cancelled(ident))
             manifest=describe(path,mime,metadata)
-            asset_id=uid("asset")
-            manifest.update(schema_version="1.0.0",asset_id=asset_id,workspace_id=workspace,project_id=q["project_id"],job_id=ident,release_id=q["release_id"],model_id=q["model_id"],engine=q["route"],environment_profile="cpu-dev",synthetic=True,license="Synthetic local codec test; no generated speech, lyrics or model quality claim",created_at=now().isoformat(),expires_at=(now()+timedelta(days=q["retention_days"])).isoformat())
-            object_key=f"{workspace}/{asset_id}"
-            target=config.DATA_ROOT/"objects"/object_key
-            target.parent.mkdir(parents=True,exist_ok=True)
-            shutil.move(str(path),str(target))
-            if object_store.enabled():object_store.S3Store().put_file(object_key,target,mime)
-            with transaction() as conn:
-                conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace,))
-                current=jobs.get_job(conn,workspace,ident,True)
-                if current["state"] in config.TERMINAL:target.unlink(missing_ok=True);return
-                conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) VALUES(%s,%s,%s,'ready',%s,%s,%s,%s,%s,%s,%s)",(asset_id,workspace,q["project_id"],f"{q['mode']}-codec-fixture{path.suffix}",mime,manifest["size_bytes"],manifest["sha256"],object_key,jsonb({"manifest":manifest}),manifest["expires_at"]))
-                result["assets"]=[manifest]
-                # Publication and terminal arbitration share the same transaction.
-                _finish(conn,job,result)
-            shutil.rmtree(folder,ignore_errors=True)
+            manifest['license']='Synthetic local codec test; no generated speech, lyrics or model quality claim'
+            _publish(job,result,path,mime,manifest)
             return
         with transaction() as conn:_finish(conn,job,result)
     except InterruptedError:
@@ -97,10 +94,37 @@ def execute(job):
     except Exception as exc:
         with transaction() as conn:jobs.terminal(conn,workspace,ident,"failed",error={"code":"worker_failed","message":"The local worker could not validate a usable result. Your hold was released.","details":{"class":type(exc).__name__}})
 
+def _publish(job,result,path,mime,metadata):
+    """Commit verified bytes and result together, after cancellation arbitration."""
+    q=job['payload'];ident=job['id'];workspace=job['workspace_id'];asset_id=uid('asset')
+    manifest={**metadata,**result['provenance'],'schema_version':'1.0.0','asset_id':asset_id,'workspace_id':workspace,'project_id':q['project_id'],'job_id':ident,'created_at':now().isoformat(),'expires_at':(now()+timedelta(days=q['retention_days'])).isoformat()}
+    object_key=f'{workspace}/{asset_id}';target=config.DATA_ROOT/'objects'/object_key
+    target.parent.mkdir(parents=True,exist_ok=True)
+    shutil.move(str(path),str(target));published=False
+    try:
+        if object_store.enabled():object_store.S3Store().put_file(object_key,target,mime)
+        with transaction() as conn:
+            conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+            current=jobs.get_job(conn,workspace,ident,True)
+            if current['state'] in config.TERMINAL:return
+            if current['cancel_requested']:
+                jobs.terminal(conn,workspace,ident,'cancelled');return
+            conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) VALUES(%s,%s,%s,'ready',%s,%s,%s,%s,%s,%s,%s)",(asset_id,workspace,q['project_id'],f"{q['mode']}-{ident}{path.suffix}",mime,manifest['size_bytes'],manifest['sha256'],object_key,jsonb({'manifest':manifest,'storage_backend':'s3' if object_store.enabled() else 'local'}),manifest['expires_at']))
+            result['assets']=[manifest]
+            _finish(conn,job,result)
+        published=True
+    finally:
+        if not published:
+            target.unlink(missing_ok=True)
+            if object_store.enabled():object_store.S3Store().delete(object_key)
+        shutil.rmtree(config.DATA_ROOT/'scratch'/ident,ignore_errors=True)
+
 def _finish(conn,job,result):
     conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(job["workspace_id"],))
     current=jobs.get_job(conn,job["workspace_id"],job["id"],True)
     if current["state"] in config.TERMINAL:return
+    if current['cancel_requested']:
+        jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled');return
     conn.execute("UPDATE jobs SET state='validating' WHERE id=%s",(job["id"],))
     jobs.emit(conn,job["id"],"state",{"state":"validating","step":"Checking result integrity"})
     state="partial" if result.get("report",{}).get("coverage") in {"partial","none"} else "completed"

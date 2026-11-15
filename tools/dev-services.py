@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Detached local processes with explicit PID ownership and bounded shutdown."""
+import argparse
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+
+ROOT=Path(__file__).resolve().parents[1]
+RUN=ROOT/".data"/"run"
+PY=ROOT/".venv"/"bin"/"python"
+NODE=ROOT/".tools"/"node-v22.23.5-linux-x64"/"bin"
+SERVICES={
+    "api":([str(PY),"-m","uvicorn","services.api.main:app","--host","127.0.0.1","--port","8000","--no-access-log"],ROOT,{}),
+    "api-s3":([str(PY),"-m","uvicorn","services.api.main:app","--host","127.0.0.1","--port","8001","--no-access-log"],ROOT,{"TULSHE_STORAGE_BACKEND":"s3"}),
+    "worker":([str(PY),"-m","services.api.worker"],ROOT,{}),
+    "web":([str(NODE/"node"),"node_modules/vite/bin/vite.js","--host","127.0.0.1"],ROOT/"apps"/"web",{}),
+    "temporal-interactive":([str(PY),"-m","services.worker_control.temporal_worker","worker","--queue","interactive"],ROOT,{}),
+}
+
+def record(name):
+    try:return json.loads((RUN/f"{name}.json").read_text())
+    except (OSError,ValueError):return None
+
+def alive(row):
+    if not row:return False
+    try:
+        fields=Path(f"/proc/{row['pid']}/stat").read_text().split()
+        return fields[2]!="Z" and fields[21]==row["start_ticks"]
+    except (OSError,KeyError):return False
+
+def start(name):
+    row=record(name)
+    if alive(row):return row
+    RUN.mkdir(parents=True,exist_ok=True)
+    cmd,cwd,extra=SERVICES[name]
+    runtime_file=ROOT/'.data'/'runtime-env.json'
+    runtime=json.loads(runtime_file.read_text()) if runtime_file.exists() else {}
+    if not isinstance(runtime,dict) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in runtime.items()):raise ValueError('Runtime environment must contain string settings')
+    env={**os.environ,**runtime,**extra,"PATH":str(NODE)+":"+os.environ.get("PATH",""),"PYTHONUNBUFFERED":"1"}
+    log=RUN/f"{name}.log"
+    with log.open("ab") as output:
+        child=subprocess.Popen(cmd,cwd=cwd,env=env,stdin=subprocess.DEVNULL,stdout=output,stderr=subprocess.STDOUT,start_new_session=True)
+    time.sleep(.15)
+    if child.poll() is not None:raise RuntimeError(f"{name} exited; inspect {log}")
+    row={"pid":child.pid,"start_ticks":Path(f"/proc/{child.pid}/stat").read_text().split()[21],"command":cmd,"log":str(log)}
+    (RUN/f"{name}.json").write_text(json.dumps(row,indent=2)+"\n")
+    return row
+
+def stop(name):
+    row=record(name)
+    if not alive(row):return
+    os.killpg(row["pid"],signal.SIGTERM)
+    for _ in range(100):
+        if not alive(row):break
+        time.sleep(.1)
+    else:raise RuntimeError(f"{name} did not stop gracefully; its process was left intact")
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser();p.add_argument("action",choices=["start","stop","restart","status"]);p.add_argument("services",nargs="*",choices=list(SERVICES)+["all"])
+    args=p.parse_args();names=args.services or ["api","worker","web"]
+    if "all" in names:names=list(SERVICES)
+    for name in names:
+        if args.action in {"stop","restart"}:stop(name)
+        if args.action in {"start","restart"}:start(name)
+        row=record(name);print(json.dumps({"service":name,"running":alive(row),"pid":row["pid"] if alive(row) else None}))

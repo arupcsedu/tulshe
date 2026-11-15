@@ -1,0 +1,123 @@
+"""Versioned editorial snapshots and bounded, server-authored export quotes."""
+from typing import Literal
+from fastapi import APIRouter,Request
+from pydantic import BaseModel,ConfigDict,Field
+from . import config,identity,jobs
+from .db import transaction,jsonb,audit
+from .errors import fail
+
+router=APIRouter()
+@router.get('/v1/projects/{ident}/assets')
+def project_assets(ident:str,request:Request):
+    from .assets import public_asset
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        jobs.project(conn,workspace['id'],ident)
+        rows=conn.execute("SELECT * FROM assets WHERE workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now() ORDER BY created_at DESC,id LIMIT 100",(workspace['id'],ident)).fetchall()
+        return {'items':[public_asset(row) for row in rows],'next_cursor':None}
+
+class Strict(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+class Clip(Strict):
+    asset_id:str=Field(min_length=1,max_length=128)
+    offset_ms:int=Field(default=0,strict=True,ge=0,le=180000)
+    duration_ms:int=Field(strict=True,ge=100,le=180000)
+    fade_in_ms:int=Field(default=0,strict=True,ge=0,le=3000)
+    fade_out_ms:int=Field(default=0,strict=True,ge=0,le=3000)
+class Caption(Strict):
+    start_ms:int=Field(strict=True,ge=0,le=180000)
+    end_ms:int=Field(strict=True,ge=1,le=180000)
+    text:str=Field(min_length=1,max_length=500)
+class Timeline(Strict):
+    clips:list[Clip]=Field(default_factory=list,max_length=16)
+    captions:list[Caption]=Field(default_factory=list,max_length=100)
+    master_asset_id:str|None=None
+    master_offset_ms:int=Field(default=0,strict=True,ge=0,le=180000)
+    width:int=Field(default=1280,strict=True,ge=256,le=1920)
+    height:int=Field(default=720,strict=True,ge=256,le=1920)
+class TimelineUpdate(Strict):
+    base_revision:int=Field(strict=True,ge=1)
+    timeline:Timeline
+class ExportCreate(Strict):
+    format:Literal['mp4','wav','mp3','html']
+    timeline_revision:int|None=Field(default=None,strict=True,ge=1)
+    report_job_id:str|None=None
+
+def source(conn,workspace,project_id,asset_id):
+    row=conn.execute("SELECT * FROM assets WHERE workspace_id=%s AND project_id=%s AND id=%s AND status='ready' AND expires_at>now()",(workspace,project_id,asset_id)).fetchone()
+    if not row:fail(422,'asset_not_ready','An export source is missing, expired or unavailable in this project.')
+    return row
+
+def validate_timeline(conn,workspace,project_id,value,*,require_clips=False):
+    try:timeline=Timeline.model_validate(value).model_dump()
+    except ValueError:fail(422,'invalid_timeline','The timeline contains unsupported or out-of-range settings.')
+    clips=timeline['clips'];duration=sum(clip['duration_ms'] for clip in clips)
+    if require_clips and not clips:fail(422,'empty_timeline','Add at least one clip to export.')
+    if duration>180000:fail(422,'timeline_limit','The local editor supports at most three minutes per export.')
+    if timeline['width']%2 or timeline['height']%2:fail(422,'invalid_dimensions','Export dimensions must be even numbers.')
+    if timeline['width']*timeline['height']>2073600:fail(422,'invalid_dimensions','Export dimensions exceed the 1080p pixel limit.')
+    for clip in clips:
+        row=source(conn,workspace,project_id,clip['asset_id'])
+        if not row['mime_type'].startswith(('audio/','video/','image/')):fail(422,'unsupported_export_source','Only decoded audio, video and images can be placed on this timeline.')
+        if clip['fade_in_ms']+clip['fade_out_ms']>clip['duration_ms']:fail(422,'invalid_fade','Clip fades cannot overlap.')
+        if not row['mime_type'].startswith('image/'):
+            metadata=row['metadata'];manifest=metadata.get('manifest',{})
+            probe=metadata.get('probe',{})
+            length=manifest.get('duration_ms') or round(float(probe.get('format',{}).get('duration',0))*1000)
+            if not length or clip['offset_ms']+clip['duration_ms']>length+25:fail(422,'invalid_trim','A clip trim exceeds its decoded source duration.')
+        elif clip['offset_ms']:fail(422,'invalid_trim','A still image has no media offset.')
+    for caption in timeline['captions']:
+        if caption['start_ms']>=caption['end_ms'] or caption['end_ms']>duration or any(ord(c)<32 and c!='\n' for c in caption['text']):fail(422,'invalid_caption','Caption times must fit the timeline and contain plain text.')
+    if timeline['master_asset_id']:
+        row=source(conn,workspace,project_id,timeline['master_asset_id'])
+        if not row['mime_type'].startswith('audio/'):fail(422,'invalid_master','Choose an immutable audio source as the master.')
+        manifest=row['metadata'].get('manifest',{});probe=row['metadata'].get('probe',{})
+        length=manifest.get('duration_ms') or round(float(probe.get('format',{}).get('duration',0))*1000)
+        if timeline['master_offset_ms']+duration>length+25:fail(422,'invalid_master','The master audio excerpt is shorter than this timeline.')
+    return timeline
+
+@router.get('/v1/projects/{ident}/timeline')
+def get_timeline(ident:str,request:Request):
+    with transaction() as conn:
+        _,workspace=identity.scoped(conn,request)
+        row=jobs.project(conn,workspace['id'],ident)
+        return {'project_id':ident,'revision':row['revision'],'timeline':row['timeline']}
+
+@router.put('/v1/projects/{ident}/timeline')
+def save_timeline(ident:str,body:TimelineUpdate,request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,write=True)
+        row=conn.execute('SELECT * FROM projects WHERE id=%s AND workspace_id=%s AND archived=false FOR UPDATE',(ident,workspace['id'])).fetchone()
+        if not row:fail(404,'not_found','Project is unavailable.')
+        if row['revision']!=body.base_revision:fail(409,'revision_conflict','This project changed on another device. Reload its timeline before saving.')
+        timeline=validate_timeline(conn,workspace['id'],ident,body.timeline.model_dump())
+        revision=row['revision']+1
+        conn.execute('UPDATE projects SET timeline=%s,revision=%s,updated_at=now() WHERE id=%s',(jsonb(timeline),revision,ident))
+        conn.execute('INSERT INTO project_history(project_id,revision,snapshot) VALUES(%s,%s,%s)',(ident,revision,jsonb({'name':row['name'],'timeline':timeline})))
+        audit(conn,workspace['id'],user['user_id'],'project.timeline_saved',ident,{'revision':revision})
+        return {'project_id':ident,'revision':revision,'timeline':timeline}
+
+def validate_export(conn,workspace,body):
+    ident=body['capability_id'];fmt=ident.removeprefix('export-')
+    if fmt not in {'mp4','wav','mp3','html'}:fail(422,'unsupported_export','Choose a supported export format.')
+    project_id=body['project_id'];inputs=body['input']
+    if body.get('parameters'):fail(422,'unsupported_parameter','Export settings are frozen in the timeline snapshot.')
+    if fmt=='html':
+        report=jobs.get_job(conn,workspace['id'],inputs.get('report_job_id',''))
+        if report['project_id']!=project_id or report['state'] not in {'completed','partial'} or not (report['result'] or {}).get('report'):fail(422,'report_unavailable','Choose a completed research report in this project.')
+    else:
+        timeline=validate_timeline(conn,workspace['id'],project_id,inputs.get('timeline',{}),require_clips=True)
+        if fmt in {'wav','mp3'} and not timeline['master_asset_id']:
+            if any(not source(conn,workspace['id'],project_id,clip['asset_id'])['mime_type'].startswith('audio/') for clip in timeline['clips']):fail(422,'audio_source_required','Audio export needs audio clips or a selected master.')
+    cap={'id':ident,'mode':'export','model_id':'ffmpeg-editor-v1' if fmt!='html' else 'report-html-v1','route':'editor-export','release_id':'editor-export-v1','price_credits':5,'limits':{'max_duration_seconds':180,'max_clips':16,'max_output_bytes':134217728},'environment_profile':'cpu-dev'}
+    resolution={'version':'editor-v1','selection':'explicit','capability_id':ident,'difficulty':'standard','mode_group':'export','task_type':'export','limitation':None,'reason':'Immutable project export snapshot'}
+    return cap,resolution
+
+@router.post('/v1/projects/{ident}/exports/quote',status_code=201)
+def quote_export(ident:str,body:ExportCreate,request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,write=True)
+        row=jobs.project(conn,workspace['id'],ident)
+        if body.timeline_revision is not None and body.timeline_revision!=row['revision']:fail(409,'revision_conflict','Reload the latest project timeline before exporting.')
+        inputs={'prompt':'Export project','timeline':row['timeline'],'timeline_revision':row['revision'],'report_job_id':body.report_job_id}
+        return jobs.quote(conn,workspace,user,{'project_id':ident,'capability_id':'export-'+body.format,'input':inputs,'parameters':{},'consent':None})

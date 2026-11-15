@@ -56,13 +56,20 @@ def configured():
     return OIDCAdapter(issuer=os.environ["OIDC_ISSUER"],token_endpoint=os.environ["OIDC_TOKEN_ENDPOINT"],jwks_url=os.environ["OIDC_JWKS_URL"],clients=json.loads(os.environ["OIDC_CLIENTS_JSON"]),client_secret=os.getenv("OIDC_CLIENT_SECRET"))
 
 def bind_identity(conn,claims,code,link_user=None):
+    from datetime import datetime,timezone
+    timestamp=claims.get('auth_time',claims.get('iat'))
+    auth_time=datetime.fromtimestamp(timestamp,tz=timezone.utc) if isinstance(timestamp,(int,float)) and not isinstance(timestamp,bool) and 0<timestamp<=now().timestamp()+60 else None
+    # Missing authentication time cannot be promoted to a fresh strong-auth claim.
+    if auth_time is None:auth_time=datetime.fromtimestamp(0,tz=timezone.utc)
+    amr=claims.get('amr',[])
+    if not isinstance(amr,list) or any(not isinstance(item,str) for item in amr):amr=[]
     code_hash=hashlib.sha256(code.encode()).hexdigest()
     if not conn.execute("INSERT INTO oidc_code_uses(code_hash) VALUES(%s) ON CONFLICT DO NOTHING RETURNING code_hash",(code_hash,)).fetchone():fail(409,"authorization_code_replayed","Restart sign-in; this code was already used.")
     existing=conn.execute("SELECT e.user_id,u.deleted_at FROM external_identities e JOIN users u ON u.id=e.user_id WHERE e.issuer=%s AND e.subject=%s",(claims["iss"],claims["sub"])).fetchone()
     if existing:
         if existing["deleted_at"]:fail(401,"account_deleted","This account has been deleted.")
         if link_user and existing["user_id"]!=link_user:fail(409,"identity_link_conflict","This identity belongs to another account.")
-        return {"linked":True} if link_user else identity.create_session(conn,existing["user_id"])
+        return {"linked":True} if link_user else identity.create_session(conn,existing["user_id"],auth_time=auth_time,amr=amr)
     user_id=link_user
     if not user_id:
         if claims.get("email_verified") is not True or not isinstance(claims.get("email"),str):fail(401,"verified_email_required","Verify your email address with the identity provider.")
@@ -71,4 +78,4 @@ def bind_identity(conn,claims,code,link_user=None):
         conn.execute("INSERT INTO users(id,email,name) VALUES(%s,%s,%s)",(user_id,claims["email"],str(claims.get("name","Tulshe creator"))[:200]))
     conn.execute("INSERT INTO external_identities(issuer,subject,user_id) VALUES(%s,%s,%s)",(claims["iss"],claims["sub"],user_id))
     audit(conn,None,user_id,"identity.linked")
-    return {"linked":True} if link_user else identity.create_session(conn,user_id)
+    return {"linked":True} if link_user else identity.create_session(conn,user_id,auth_time=auth_time,amr=amr)

@@ -6,7 +6,7 @@ import secrets
 from contextlib import asynccontextmanager
 from datetime import timedelta
 from typing import Any, Literal
-from fastapi import FastAPI, Request, Response, Query
+from fastapi import FastAPI, Request, Response, Query, Body
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse, FileResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,6 +18,7 @@ from .seed import seed
 from .errors import fail
 from .catalog import capabilities
 from . import purchases,object_store,oidc
+from .editing import router as editing_router
 
 class StrictModel(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -42,8 +43,8 @@ class QuoteCreate(StrictModel):
     input: JobInput
     parameters: dict[str,Any]=Field(default_factory=dict)
     consent: dict[str,Any]|None=None
-    mode_group: Literal['text','music','video','research']|None=None
-    task_type: Literal['text','song','speech','effects','video','research']|None=None
+    mode_group: Literal['text','image','music','video','research']|None=None
+    task_type: Literal['text','image','song','speech','effects','video','research']|None=None
     difficulty: Literal['simple','standard','advanced']='standard'
     selection: Literal['auto','explicit']|None=None
 
@@ -56,6 +57,15 @@ class UploadCreate(StrictModel):
     mime_type:str
     size_bytes:int=Field(strict=True,gt=0,le=assets.MAX_UPLOAD)
     sha256:str=Field(pattern=r"^[0-9a-f]{64}$")
+    multipart:bool=False
+
+class UploadPartCompletion(StrictModel):
+    part_number:int=Field(strict=True,ge=1,le=10000)
+    etag:str=Field(min_length=1,max_length=128)
+
+class UploadComplete(StrictModel):
+    sha256:str|None=Field(default=None,pattern=r'^[0-9a-f]{64}$')
+    parts:list[UploadPartCompletion]|None=Field(default=None,max_length=10000)
 
 class PurchaseVerify(StrictModel):
     channel:str
@@ -124,7 +134,7 @@ def oidc_exchange(body:OIDCExchange,response:Response):
     return result
 
 @app.get("/v1/auth/oidc/start")
-def oidc_start(return_to:str="/"):
+def oidc_start(request:Request,return_to:str="/",purpose:Literal['sign_in','step_up']='sign_in'):
     import base64,os
     from urllib.parse import urlencode,urlsplit
     provider=oidc.configured()
@@ -137,10 +147,18 @@ def oidc_start(return_to:str="/"):
     if not return_to.startswith("/") or return_to.startswith("//") or "\\" in return_to or urlsplit(return_to).netloc:fail(422,"invalid_return_route","Choose a route inside the app.")
     state=secrets.token_urlsafe(32);nonce=secrets.token_urlsafe(32);verifier=secrets.token_urlsafe(48)
     challenge=base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
-    with transaction() as conn:conn.execute("INSERT INTO oidc_flows(state_hash,nonce,verifier,return_to,expires_at) VALUES(%s,%s,%s,%s,%s)",(identity.token_hash(state),nonce,verifier,return_to,now()+timedelta(minutes=5)))
-    response=RedirectResponse(endpoint+"?"+urlencode({"response_type":"code","client_id":client,"redirect_uri":redirect,"scope":"openid profile email","state":state,"nonce":nonce,"code_challenge":challenge,"code_challenge_method":"S256"}))
+    with transaction() as conn:
+        session=identity.authenticate(conn,request) if purpose=='step_up' else None
+        conn.execute("INSERT INTO oidc_flows(state_hash,nonce,verifier,return_to,expires_at,purpose,session_hash) VALUES(%s,%s,%s,%s,%s,%s,%s)",(identity.token_hash(state),nonce,verifier,return_to,now()+timedelta(minutes=5),purpose,session['token_hash'] if session else None))
+    params={"response_type":"code","client_id":client,"redirect_uri":redirect,"scope":"openid profile email","state":state,"nonce":nonce,"code_challenge":challenge,"code_challenge_method":"S256"}
+    if purpose=='step_up':params.update(prompt='login',max_age='0',acr_values=os.getenv('OIDC_STEP_UP_ACR','urn:mace:incommon:iap:silver'))
+    response=RedirectResponse(endpoint+"?"+urlencode(params))
     response.set_cookie("tulshe_oidc_state",state,httponly=True,samesite="lax",secure=config.PROFILE!="cpu-dev",max_age=300)
     return response
+
+@app.get('/v1/auth/oidc/step-up/start')
+def web_stepup_start(request:Request,return_to:str='/#/account'):
+    return oidc_start(request,return_to,'step_up')
 
 @app.get("/v1/auth/oidc/callback")
 def oidc_callback(request:Request,state:str,code:str):
@@ -153,9 +171,16 @@ def oidc_callback(request:Request,state:str,code:str):
     provider=oidc.configured()
     try:claims=provider.exchange({"client_id":os.getenv("OIDC_WEB_CLIENT_ID",""),"redirect_uri":os.getenv("OIDC_WEB_REDIRECT_URI",""),"code":code,"code_verifier":flow["verifier"],"nonce":flow["nonce"]})
     finally:provider.http.close()
-    with transaction() as conn:result=oidc.bind_identity(conn,claims,code)
+    with transaction() as conn:
+        if flow['purpose']=='step_up':
+            current=identity.authenticate(conn,request)
+            if current['token_hash']!=flow['session_hash']:fail(403,'session_changed','Restart identity verification from your current session.')
+            from .teams import record_oidc_stepup
+            record_oidc_stepup(conn,current,claims,code)
+            result=None
+        else:result=oidc.bind_identity(conn,claims,code)
     response=RedirectResponse(config.WEB_ORIGIN+flow["return_to"])
-    response.set_cookie("tulshe_session",result["token"],httponly=True,samesite="lax",secure=config.PROFILE!="cpu-dev",max_age=43200)
+    if result:response.set_cookie("tulshe_session",result["token"],httponly=True,samesite="lax",secure=config.PROFILE!="cpu-dev",max_age=43200)
     response.delete_cookie("tulshe_oidc_state")
     return response
 
@@ -163,7 +188,9 @@ def oidc_callback(request:Request,state:str,code:str):
 def oidc_link(body:OIDCExchange,request:Request):
     with transaction() as conn:
         user=identity.authenticate(conn,request)
-        if (now()-user["created_at"]).total_seconds()>300:fail(403,"reauthentication_required","Sign in again before linking an identity.")
+        if (now()-user["auth_time"]).total_seconds()>300:fail(403,"reauthentication_required","Sign in again before linking an identity.")
+        from .teams import require_stepup
+        require_stepup(conn,user)
     provider=oidc.configured()
     try:claims=provider.exchange(body.model_dump())
     finally:provider.http.close()
@@ -216,7 +243,7 @@ def refresh(request:Request,response:Response):
         current=conn.execute("SELECT revoked_at FROM sessions WHERE token_hash=%s",(user["token_hash"],)).fetchone()
         if current["revoked_at"]: fail(401,"session_replayed","This session was already rotated.")
         conn.execute("UPDATE sessions SET revoked_at=now() WHERE token_hash=%s",(user["token_hash"],))
-        result=identity.create_session(conn,user["user_id"])
+        result=identity.create_session(conn,user["user_id"],auth_time=user['auth_time'],amr=user['amr'])
     response.set_cookie("tulshe_session",result["token"],httponly=True,samesite="lax",secure=config.PROFILE!="cpu-dev",max_age=43200)
     return result
 
@@ -373,6 +400,9 @@ def plans(request:Request):
 def upload_reserve(body:UploadCreate,request:Request):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request,write=True)
+        if body.multipart:
+            from .multipart import reserve
+            return reserve(conn,workspace,body.model_dump(),str(request.base_url).rstrip('/'))
         return assets.reserve_upload(conn,workspace,body.model_dump(),str(request.base_url).rstrip("/"))
 
 @app.put("/v1/assets/{ident}/content")
@@ -402,12 +432,15 @@ async def upload_content(ident:str,request:Request,expires:int,token:str):
     return {"uploaded":True,"size_bytes":count}
 
 @app.post("/v1/assets/{ident}/complete")
-def upload_complete(ident:str,request:Request):
+def upload_complete(ident:str,request:Request,completion:UploadComplete|None=Body(default=None)):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request,write=True)
         conn.execute("SELECT id FROM assets WHERE id=%s AND workspace_id=%s FOR UPDATE",(ident,workspace["id"]))
         row=assets.get_asset(conn,workspace["id"],ident)
+        if completion and completion.sha256 and completion.sha256!=row['checksum']:fail(422,'checksum_conflict','Completion checksum differs from the reserved object.')
         if row["status"] in {"ready","rejected"}:return assets.public_asset(row)
+        from .multipart import complete as complete_parts
+        complete_parts(conn,row,[part.model_dump() for part in completion.parts] if completion and completion.parts is not None else None)
         conn.execute("UPDATE assets SET status='scanning' WHERE id=%s",(ident,))
         try:
             if object_store.enabled():object_store.S3Store().materialize(row,assets.path_for(row))
@@ -428,6 +461,11 @@ def upload_complete(ident:str,request:Request):
             state="rejected"
         conn.execute("UPDATE assets SET status=%s,metadata=%s WHERE id=%s",(state,jsonb(metadata),ident))
         return assets.public_asset(assets.get_asset(conn,workspace["id"],ident))
+
+@app.get('/v1/assets/uploads')
+def asset_pending_uploads(request:Request):
+    from .multipart import pending_uploads
+    return pending_uploads(request)
 
 @app.get("/v1/assets/{ident}")
 def asset_get(ident:str,request:Request):
@@ -508,15 +546,23 @@ def report_output(body:dict,request:Request):
 def account_export(request:Request):
     with transaction() as conn:
         user=identity.authenticate(conn,request)
-        return {"user":{"id":user["user_id"],"email":user["email"],"name":user["name"]},"workspaces":identity.workspaces(conn,user["user_id"]),"projects":conn.execute("SELECT p.* FROM projects p JOIN memberships m ON m.workspace_id=p.workspace_id WHERE m.user_id=%s",(user["user_id"],)).fetchall(),"training_opt_in":False}
+        from .teams import require_stepup
+        require_stepup(conn,user)
+        audit(conn,None,user['user_id'],'account.exported')
+        return {"user":{"id":user["user_id"],"email":user["email"],"name":user["name"]},"workspaces":identity.workspaces(conn,user["user_id"]),"projects":conn.execute("SELECT p.* FROM projects p JOIN memberships m ON m.workspace_id=p.workspace_id WHERE m.user_id=%s",(user["user_id"],)).fetchall(),"assets":conn.execute("SELECT a.id,a.workspace_id,a.project_id,a.filename,a.mime_type,a.size_bytes,a.checksum,a.status,a.created_at,a.expires_at FROM assets a JOIN memberships m ON m.workspace_id=a.workspace_id WHERE m.user_id=%s",(user['user_id'],)).fetchall(),"jobs":conn.execute('SELECT id,workspace_id,project_id,state,charge_state,max_credits,charged_credits,created_at FROM jobs WHERE user_id=%s',(user['user_id'],)).fetchall(),"training_opt_in":False,"asset_bytes":"Request authorized asset download links before expiry."}
 
 @app.delete("/v1/account")
 def account_delete(request:Request):
     with transaction() as conn:
         user=identity.authenticate(conn,request)
+        from .teams import require_stepup
+        require_stepup(conn,user)
         for workspace in identity.workspaces(conn,user["user_id"]):
             if workspace["role"]=="owner":
                 conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],))
+                counts=conn.execute("SELECT count(*) members,count(*) FILTER (WHERE role='owner') owners FROM memberships WHERE workspace_id=%s",(workspace['id'],)).fetchone()
+                if counts['owners']>1:continue
+                if counts['members']>1:fail(409,'ownership_transfer_required','Assign another workspace owner or remove its other members before deleting your account.')
                 for job in conn.execute("SELECT id FROM jobs WHERE workspace_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(workspace["id"],)).fetchall():jobs.terminal(conn,workspace["id"],job["id"],"cancelled")
                 conn.execute("UPDATE assets SET status='deleted' WHERE workspace_id=%s",(workspace["id"],))
                 conn.execute("UPDATE projects SET archived=true WHERE workspace_id=%s",(workspace["id"],))
@@ -525,3 +571,10 @@ def account_delete(request:Request):
         conn.execute("DELETE FROM memberships WHERE user_id=%s",(user["user_id"],))
         audit(conn,None,user["user_id"],"account.deleted",user["user_id"])
         return {"deleted":True,"cleanup_scheduled":True,"financial_records_retained":True}
+
+# Versioned modules use the same session/tenant/transaction boundaries.
+from .teams import router as team_router
+app.include_router(team_router)
+from .multipart import router as multipart_router
+app.include_router(multipart_router)
+app.include_router(editing_router)
