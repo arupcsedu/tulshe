@@ -63,6 +63,7 @@ def bind_identity(conn,claims,code,link_user=None):
     if auth_time is None:auth_time=datetime.fromtimestamp(0,tz=timezone.utc)
     amr=claims.get('amr',[])
     if not isinstance(amr,list) or any(not isinstance(item,str) for item in amr):amr=[]
+    if link_user:conn.execute('SELECT id FROM users WHERE id=%s FOR UPDATE',(link_user,))
     code_hash=hashlib.sha256(code.encode()).hexdigest()
     if not conn.execute("INSERT INTO oidc_code_uses(code_hash) VALUES(%s) ON CONFLICT DO NOTHING RETURNING code_hash",(code_hash,)).fetchone():fail(409,"authorization_code_replayed","Restart sign-in; this code was already used.")
     existing=conn.execute("SELECT e.user_id,u.deleted_at FROM external_identities e JOIN users u ON u.id=e.user_id WHERE e.issuer=%s AND e.subject=%s",(claims["iss"],claims["sub"])).fetchone()
@@ -75,7 +76,13 @@ def bind_identity(conn,claims,code,link_user=None):
         if claims.get("email_verified") is not True or not isinstance(claims.get("email"),str):fail(401,"verified_email_required","Verify your email address with the identity provider.")
         if conn.execute("SELECT id FROM users WHERE email=%s",(claims["email"],)).fetchone():fail(409,"identity_link_required","Sign in to the existing account and link this identity after reauthentication.")
         user_id=uid("user")
-        conn.execute("INSERT INTO users(id,email,name) VALUES(%s,%s,%s)",(user_id,claims["email"],str(claims.get("name","Tulshe creator"))[:200]))
-    conn.execute("INSERT INTO external_identities(issuer,subject,user_id) VALUES(%s,%s,%s)",(claims["iss"],claims["sub"],user_id))
+        from psycopg.errors import UniqueViolation
+        try:
+            with conn.transaction():conn.execute("INSERT INTO users(id,email,name) VALUES(%s,%s,%s)",(user_id,claims["email"],str(claims.get("name","Tulshe creator"))[:200]))
+        except UniqueViolation:fail(409,'identity_link_required','Sign in to the existing account and link this identity after verification.')
+    inserted=conn.execute("INSERT INTO external_identities(issuer,subject,user_id) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING RETURNING user_id",(claims["iss"],claims["sub"],user_id)).fetchone()
+    if not inserted:
+        winner=conn.execute('SELECT user_id FROM external_identities WHERE issuer=%s AND subject=%s',(claims['iss'],claims['sub'])).fetchone()
+        if winner['user_id']!=user_id:fail(409,'identity_link_conflict','This identity was linked to another account. Restart sign-in.')
     audit(conn,None,user_id,"identity.linked")
     return {"linked":True} if link_user else identity.create_session(conn,user_id,auth_time=auth_time,amr=amr)

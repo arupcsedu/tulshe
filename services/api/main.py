@@ -75,6 +75,7 @@ class PurchaseVerify(StrictModel):
 
 class CheckoutCreate(StrictModel):
     product_id:str
+    channel:Literal['fixture','stripe']='fixture'
 
 class OIDCExchange(StrictModel):
     code:str=Field(min_length=1,max_length=8192)
@@ -134,7 +135,7 @@ def oidc_exchange(body:OIDCExchange,response:Response):
     return result
 
 @app.get("/v1/auth/oidc/start")
-def oidc_start(request:Request,return_to:str="/",purpose:Literal['sign_in','step_up']='sign_in'):
+def oidc_start(request:Request,return_to:str="/",purpose:Literal['sign_in','step_up','link']='sign_in'):
     import base64,os
     from urllib.parse import urlencode,urlsplit
     provider=oidc.configured()
@@ -148,7 +149,10 @@ def oidc_start(request:Request,return_to:str="/",purpose:Literal['sign_in','step
     state=secrets.token_urlsafe(32);nonce=secrets.token_urlsafe(32);verifier=secrets.token_urlsafe(48)
     challenge=base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     with transaction() as conn:
-        session=identity.authenticate(conn,request) if purpose=='step_up' else None
+        session=identity.authenticate(conn,request) if purpose in {'step_up','link'} else None
+        if purpose=='link':
+            from .teams import require_stepup
+            require_stepup(conn,session)
         conn.execute("INSERT INTO oidc_flows(state_hash,nonce,verifier,return_to,expires_at,purpose,session_hash) VALUES(%s,%s,%s,%s,%s,%s,%s)",(identity.token_hash(state),nonce,verifier,return_to,now()+timedelta(minutes=5),purpose,session['token_hash'] if session else None))
     params={"response_type":"code","client_id":client,"redirect_uri":redirect,"scope":"openid profile email","state":state,"nonce":nonce,"code_challenge":challenge,"code_challenge_method":"S256"}
     if purpose=='step_up':params.update(prompt='login',max_age='0',acr_values=os.getenv('OIDC_STEP_UP_ACR','urn:mace:incommon:iap:silver'))
@@ -172,11 +176,16 @@ def oidc_callback(request:Request,state:str,code:str):
     try:claims=provider.exchange({"client_id":os.getenv("OIDC_WEB_CLIENT_ID",""),"redirect_uri":os.getenv("OIDC_WEB_REDIRECT_URI",""),"code":code,"code_verifier":flow["verifier"],"nonce":flow["nonce"]})
     finally:provider.http.close()
     with transaction() as conn:
-        if flow['purpose']=='step_up':
+        if flow['purpose'] in {'step_up','link'}:
             current=identity.authenticate(conn,request)
             if current['token_hash']!=flow['session_hash']:fail(403,'session_changed','Restart identity verification from your current session.')
-            from .teams import record_oidc_stepup
-            record_oidc_stepup(conn,current,claims,code)
+            if flow['purpose']=='step_up':
+                from .teams import record_oidc_stepup
+                record_oidc_stepup(conn,current,claims,code)
+            else:
+                from .teams import require_stepup
+                require_stepup(conn,current)
+                oidc.bind_identity(conn,claims,code,current['user_id'])
             result=None
         else:result=oidc.bind_identity(conn,claims,code)
     response=RedirectResponse(config.WEB_ORIGIN+flow["return_to"])
@@ -254,10 +263,10 @@ def catalog(request:Request):
         return capabilities(workspace["plan"])
 
 @app.get("/v1/projects")
-def projects_list(request:Request,cursor:str|None=None,limit:int=Query(30,ge=1,le=100)):
+def projects_list(request:Request,cursor:str|None=None,limit:int=Query(30,ge=1,le=100),include_archived:bool=False):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
-        rows=conn.execute("SELECT * FROM projects WHERE workspace_id=%s AND archived=false AND (%s::text IS NULL OR id>%s) ORDER BY id LIMIT %s",(workspace["id"],cursor,cursor,limit+1)).fetchall()
+        rows=conn.execute("SELECT * FROM projects WHERE workspace_id=%s AND archived=false AND (%s=true OR is_archived=false) AND (%s::text IS NULL OR id>%s) ORDER BY id LIMIT %s",(workspace["id"],include_archived,cursor,cursor,limit+1)).fetchall()
         return {"items":rows[:limit],"next_cursor":rows[limit-1]["id"] if len(rows)>limit else None}
 
 @app.post("/v1/projects",status_code=201)
@@ -508,6 +517,9 @@ def asset_delete(ident:str,request:Request):
 def checkout(body:CheckoutCreate,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request,billing=True)
+        if body.channel=='stripe':
+            from .commerce import checkout as stripe_checkout
+            return stripe_checkout(conn,workspace,user,body.product_id)
         return purchases.checkout(conn,workspace,user,body.product_id)
 
 @app.post("/v1/purchases/verify")
@@ -579,3 +591,5 @@ app.include_router(team_router)
 from .multipart import router as multipart_router
 app.include_router(multipart_router)
 app.include_router(editing_router)
+from .commerce import router as commerce_router
+app.include_router(commerce_router)

@@ -1,0 +1,1 @@
+CREATE TABLE inference_attempts(job_id text PRIMARY KEY REFERENCES jobs(id),workspace_id text NOT NULL REFERENCES workspaces(id),route text NOT NULL,request_hash text NOT NULL,lease_token text,state text NOT NULL DEFAULT 'dispatching',usage jsonb,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now());

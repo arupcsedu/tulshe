@@ -48,11 +48,17 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if cap['mode']=='image' and inputs.get('asset_ids') and not cap.get('supports_reference_images',False):
         fail(422,'unsupported_conditioning','This image model currently accepts text prompts only.')
     if cap['route']=='native-vllm-text' and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
+    if cap['route']=='wikipedia-readonly' and (inputs.get('asset_ids') or any(inputs.get(key) for key in ('lyrics','style','master_asset_id','master_offset_ms'))):fail(422,'unsupported_conditioning','Wikipedia research accepts a question only; workspace files are never forwarded.')
     # Model conditioning is gated separately from plain codec fixture generation.
     if inputs.get("master_asset_id"):
         fail(422,"unsupported_conditioning","Master-driven model generation has not been qualified; use the export editor for composition.")
     params=body.get("parameters",{})
+    if cap['route']=='native-vllm-text':
+        if set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the options declared for this text model.')
+        if any(inputs.get(key) for key in ('lyrics','style','master_offset_ms')):fail(422,'unsupported_conditioning','This text model accepts a plain text prompt only.')
+    if cap['route']=='wikipedia-readonly' and set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the declared bounded research budgets.')
     if cap['mode']=='image':
+        if any(inputs.get(key) for key in ('lyrics','style','master_offset_ms')):fail(422,'unsupported_conditioning','This image model accepts a plain text prompt only.')
         from services.workers.image.registry import MODELS
         from services.workers.image.validation import settings,ImageError
         try:settings(params,MODELS[cap['id']])
@@ -87,6 +93,7 @@ def quote(conn,workspace,user,body):
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'])
     for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license'):
         if cap.get(key) is not None:payload[key]=cap[key]
+    if cap.get('data_handling_terms'):payload['data_handling_terms']=cap['data_handling_terms']
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
     return payload
 
@@ -95,6 +102,8 @@ def admit(conn,workspace,user,quote_id,key):
     # Authorization snapshots read before a blocked lock can become stale. Re-read
     # both entitlement and membership after serializing admission.
     workspace=conn.execute("SELECT * FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],)).fetchone()
+    from .purchases import refresh_plan
+    workspace=refresh_plan(conn,workspace)
     membership=conn.execute("SELECT role,daily_spend_ceiling FROM memberships WHERE workspace_id=%s AND user_id=%s",(workspace["id"],user["user_id"])).fetchone()
     if not membership or membership["role"] not in {"owner","admin","editor"}:
         fail(403,"permission_denied","Workspace access changed before submission. Refresh and try again.")
@@ -147,6 +156,7 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
     billing.settle(conn,job,charged)
     conn.execute("UPDATE jobs SET state=%s,result=%s,error=%s,reconciling=false,updated_at=now() WHERE id=%s",(state,jsonb(result) if result is not None else None,jsonb(error) if error else None,ident))
     conn.execute("UPDATE outbox SET done=true,lease_until=NULL,lease_token=NULL WHERE job_id=%s",(ident,))
+    conn.execute('UPDATE inference_attempts SET state=%s,updated_at=now() WHERE job_id=%s',(state,ident))
     current=public_job(get_job(conn,workspace,ident))
     emit(conn,ident,"terminal",{"state":state,"charge_state":current["charge_state"],"charged_credits":current["charged_credits"],"released_credits":current["released_credits"]})
     return public_job(get_job(conn,workspace,ident))

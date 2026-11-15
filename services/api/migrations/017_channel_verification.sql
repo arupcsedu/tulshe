@@ -1,0 +1,16 @@
+CREATE TABLE channel_links(channel text NOT NULL,reference_hash text NOT NULL,reference_ciphertext text NOT NULL,workspace_id text NOT NULL REFERENCES workspaces(id),user_id text NOT NULL REFERENCES users(id),product_id text NOT NULL,customer_id text,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(channel,reference_hash));
+CREATE TABLE channel_observations(id text PRIMARY KEY,channel text NOT NULL,transaction_id text NOT NULL,workspace_id text NOT NULL REFERENCES workspaces(id),snapshot_hash text NOT NULL,payload jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TRIGGER immutable_channel_observations BEFORE UPDATE OR DELETE ON channel_observations FOR EACH ROW EXECUTE FUNCTION immutable_record();
+ALTER TABLE channel_links ADD COLUMN subscription_id text;
+CREATE INDEX channel_subscription_lookup ON channel_links(channel,subscription_id);
+CREATE TABLE channel_reference_aliases(channel text NOT NULL,remote_id text NOT NULL,reference_hash text NOT NULL,PRIMARY KEY(channel,remote_id),FOREIGN KEY(channel,reference_hash) REFERENCES channel_links(channel,reference_hash));
+ALTER TABLE purchases ADD COLUMN cancel_at_period_end boolean NOT NULL DEFAULT false;
+ALTER TABLE purchases ADD COLUMN fiat_verified boolean NOT NULL DEFAULT true;
+ALTER TABLE purchases ADD COLUMN subscription_id text;
+ALTER TABLE purchases ADD COLUMN period_start timestamptz;
+ALTER TABLE purchases ADD COLUMN canonical_hash text;
+ALTER TABLE purchases ADD COLUMN refunded_minor integer NOT NULL DEFAULT 0;
+ALTER TABLE purchases ADD COLUMN reversed_credits integer NOT NULL DEFAULT 0;
+ALTER TABLE purchases ADD COLUMN restorable_credits integer NOT NULL DEFAULT 0;
+ALTER TABLE fiat_events DROP CONSTRAINT fiat_events_transaction_id_version_key;
+ALTER TABLE fiat_events ADD UNIQUE(transaction_id,version,kind);

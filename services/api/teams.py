@@ -75,6 +75,7 @@ def auth_config():
     from urllib.parse import urlsplit
     enabled=all(os.getenv(k) for k in ['OIDC_ISSUER','OIDC_TOKEN_ENDPOINT','OIDC_JWKS_URL','OIDC_CLIENTS_JSON','OIDC_AUTHORIZATION_ENDPOINT'])
     platforms={}
+    hosts=set(os.getenv('OIDC_ENDPOINT_HOSTS',urlsplit(os.getenv('OIDC_ISSUER','')).hostname or '').split(','))
     try:
         clients=json.loads(os.getenv('OIDC_CLIENTS_JSON','{}'))
         configured=json.loads(os.getenv('OIDC_PLATFORM_CLIENTS_JSON','{}'))
@@ -85,7 +86,10 @@ def auth_config():
                 if platform in {'ios','android','web'} and isinstance(row,dict) and row.get('client_id') in clients and row.get('redirect_uri') in clients[row['client_id']]:
                     platforms[platform]={'client_id':row['client_id'],'redirect_uri':row['redirect_uri'],'authorization_endpoint':endpoint,'scope':'openid profile email','response_type':'code','code_challenge_method':'S256'}
     except (ValueError,TypeError,KeyError):enabled=False
-    return {'fixture_login_enabled':config.PROFILE=='cpu-dev','oidc_enabled':bool(enabled),'web_sign_in_url':'/v1/auth/oidc/start','web_step_up_url':'/v1/auth/oidc/step-up/start','platforms':platforms,'step_up_methods':['fixture'] if config.PROFILE=='cpu-dev' else ['oidc'],'session_refresh_url':'/v1/auth/refresh'}
+    recovery=os.getenv('OIDC_RECOVERY_URL')
+    recovery_url=urlsplit(recovery or '')
+    if recovery_url.scheme!='https' or recovery_url.hostname not in hosts or recovery_url.username or recovery_url.password:recovery=None
+    return {'fixture_login_enabled':config.PROFILE=='cpu-dev','oidc_enabled':bool(enabled),'web_sign_in_url':'/v1/auth/oidc/start','web_step_up_url':'/v1/auth/oidc/step-up/start','web_link_url':'/v1/auth/oidc/start?purpose=link','account_recovery_url':recovery,'platforms':platforms,'step_up_methods':['fixture'] if config.PROFILE=='cpu-dev' else ['oidc'],'session_refresh_url':'/v1/auth/refresh'}
 
 @router.get('/v1/auth/identities')
 def identities(request:Request):

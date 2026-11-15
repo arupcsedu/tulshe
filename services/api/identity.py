@@ -35,6 +35,8 @@ def scoped(conn,request,write=False,billing=False):
     row=conn.execute("SELECT w.*,m.role FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=%s AND m.user_id=%s",(workspace,session["user_id"])).fetchone()
     if not row:
         fail(404,"not_found","Workspace is unavailable.")
+    from .purchases import refresh_plan
+    row=refresh_plan(conn,row)
     if write and row["role"] not in {"owner","admin","editor"}:
         fail(403,"permission_denied","Your workspace role cannot create or change this resource.")
     if billing and row["role"] not in {"owner","admin","billing_manager"}:

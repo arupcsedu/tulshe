@@ -18,6 +18,20 @@ def project_assets(ident:str,request:Request):
 
 class Strict(BaseModel):
     model_config=ConfigDict(extra='forbid')
+class ArchiveUpdate(Strict):
+    archived:bool=Field(strict=True)
+
+@router.post('/v1/projects/{ident}/archive')
+def archive_project(ident:str,body:ArchiveUpdate,request:Request):
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,write=True)
+        row=conn.execute('SELECT * FROM projects WHERE id=%s AND workspace_id=%s AND archived=false FOR UPDATE',(ident,workspace['id'])).fetchone()
+        if not row:fail(404,'not_found','Project is unavailable.')
+        if row['is_archived']!=body.archived:
+            row=conn.execute('UPDATE projects SET is_archived=%s,revision=revision+1,updated_at=now() WHERE id=%s RETURNING *',(body.archived,ident)).fetchone()
+            conn.execute('INSERT INTO project_history(project_id,revision,snapshot) VALUES(%s,%s,%s)',(ident,row['revision'],jsonb({'name':row['name'],'timeline':row['timeline'],'is_archived':body.archived})))
+            audit(conn,workspace['id'],user['user_id'],'project.archived' if body.archived else 'project.restored',ident)
+        return row
 class Clip(Strict):
     asset_id:str=Field(min_length=1,max_length=128)
     offset_ms:int=Field(default=0,strict=True,ge=0,le=180000)

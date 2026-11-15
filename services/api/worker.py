@@ -72,11 +72,18 @@ def _execute(job,lost):
     if interrupted():return
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
     native_text=q['mode']=='text' and q['route']=='native-vllm-text' and q['environment_profile']=='gpu-staging'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or live_research),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
-        if q['environment_profile']!='cpu-dev' and not (native_image or native_text):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or live_research):raise ValueError('No qualified adapter for the pinned execution profile')
         if native_text:
             from services.workers.text_client import generate_text
+            with transaction() as conn:
+                conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+                jobs.get_job(conn,workspace,ident,True)
+                if not _owns(conn,job):raise LeaseLost('Text dispatch lease was superseded')
+                inserted=conn.execute("INSERT INTO inference_attempts(job_id,workspace_id,route,request_hash,lease_token) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING job_id",(ident,workspace,q['route'],q['input_digest'],job.get('_lease_token'))).fetchone()
+                if not inserted:raise ValueError('A durable inference intent already exists; never dispatch a second inference after lease failover')
             result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])}))
         elif native_image:
             from services.workers.image.client import generate_image
@@ -104,7 +111,8 @@ def _execute(job,lost):
                 time.sleep(.025)
             result["text"]=text
         elif "research" in q["mode"]:
-            from services.research.engine import run_research
+            if live_research:from services.research.live import run_live_research as run_research
+            else:from services.research.engine import run_research
             limits={**q["limits"],**q["parameters"]}
             result["report"]=run_research(q["input"]["prompt"],q["mode"],limits,cancelled=interrupted)
         else:
@@ -176,6 +184,7 @@ def _finish(conn,job,result):
     state="partial" if result.get("report",{}).get("coverage") in {"partial","none"} else "completed"
     charged=0 if result.get("report",{}).get("coverage")=="none" else current["max_credits"]
     jobs.emit(conn,job["id"],"result",result)
+    if result.get('usage'):conn.execute('UPDATE inference_attempts SET usage=%s,updated_at=now() WHERE job_id=%s',(jsonb(result['usage']),job['id']))
     jobs.terminal(conn,job["workspace_id"],job["id"],state,charged,result)
 
 def run_once(queue=None):
