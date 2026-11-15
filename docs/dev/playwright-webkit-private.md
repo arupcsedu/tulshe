@@ -36,3 +36,9 @@ PY
 `env.json` sets `TULSHE_BROWSER=webkit` and `TULSHE_PLAYWRIGHT_EXECUTABLE_PATH` to the private launcher. Q9 writes its own results under `artifacts/verification/q9/webkit`. The smoke's exact environment and the Q9 environment are separately retained in the aggregate evidence file. No inference request was dispatched by the launch smoke.
 
 To recreate the private dependency extraction, read the recorded package/version pairs, run `apt-get download package=version` in `.tools/playwright-deps/packages`, verify each downloaded `.deb` against its recorded SHA-256, then run `dpkg-deb --extract package.deb .tools/playwright-deps/root`. Recreate the launcher above with mode0700 and use the recorded `qa_environment` as the subprocess environment. Existing host libraries remain part of the tested baseline; this package list is the missing dependency closure for this Ubuntu host, not a complete standalone operating-system image.
+
+The same private codec closure is also required for Firefox MP4/AAC playback on
+this host. Independent web verification reused an existing conditioned MP4:
+host-only Firefox stayed at `readyState=0`; with the documented private
+`LD_LIBRARY_PATH` (and without a WebKit executable override), playback reached
+`ended` in 7.8 seconds. No new model generation was needed for this codec check.

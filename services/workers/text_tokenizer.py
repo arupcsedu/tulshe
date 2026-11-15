@@ -28,5 +28,10 @@ def main():
   if any(set(message)!={'role','content'} or message['role'] not in {'system','user','assistant'} or len(message['content'])>args.max_message_characters for message in body.messages):raise HTTPException(422,'Only bounded plain text messages are supported')
   tokens=tokenizer.apply_chat_template(body.messages,tokenize=True,add_generation_prompt=True,enable_thinking=False,return_dict=False)
   return {'count':len(tokens),'tokens':tokens,'max_model_len':args.context_window}
+ if os.getenv('TULSHE_CACHE_CELL_CONFIG_FILE'):
+  import json
+  from .text_cache_runtime import Guard
+  async def no_reset():return False
+  app=Guard(app,json.loads(Path(os.environ['TULSHE_CACHE_CELL_CONFIG_FILE']).read_text()),token,Path(os.environ['TULSHE_CACHE_CONTROL_TOKEN_FILE']).read_text().strip(),no_reset)
  uvicorn.run(app,host='0.0.0.0',port=args.port,access_log=False,log_level='warning')
 if __name__=='__main__':main()

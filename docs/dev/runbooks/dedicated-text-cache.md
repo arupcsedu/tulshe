@@ -1,0 +1,68 @@
+# Dedicated workspace text caches
+
+Shared language and research cells retain `cache_mode: disabled`. A dedicated
+cell is an explicit workspace capability; Auto does not select it. The operator
+must first qualify the exact immutable checkpoint/tokenizer/template/image,
+control shim, input/output/context limits and concurrency. Ed25519 profiles bind
+those values, workspace, origins, deployment cell, meter contract, proof digest
+and an expiry of at most one hour. A new cell/profile needs a new quote.
+
+`services.workers.text_cache.DedicatedCacheStore` stores cross-process admission
+leases and epochs in a private SQLite control directory. Its authority and
+inference/control credentials are private files. Profiles never rebind a cell to
+a new workspace or release. Prefix reuse is only inside that one cell. Host,
+storage, hierarchy and public-prefix tiers remain disabled. There is no shared
+cache namespace option pretending to isolate multiple workspaces.
+
+`invalidate(workspace_id=None, release_id=None, event_id=..., reason=...)` is a
+synchronous local fence with no HTTP. At least one scope is mandatory. It retires
+cells and invalidates every active lease immediately. An event records its
+original affected cells, so replay cannot silently retire a newly created cell.
+The PostgreSQL `cache_invalidations` outbox commits user deletion alongside the
+existing asset/account deletion boundary; rollback may over-invalidate safely.
+Cleanup retries native drain/reset and attested container destruction. A failed
+reset remains visibly unverified even when destruction proves the cell absent.
+Deletion is not reported as physically purged until destruction is verified.
+Expired cells follow the same retirement path. There is no automatic reactivation.
+
+The private engine shim denies native administrative routes, checks distinct
+inference/control credentials and exact workspace/release headers, counts the
+whole streaming response, drains before reset, and retires after a successful
+native reset. The pinned vLLM upstream HTTP reset discards the engine result; the
+shim instead checks the native boolean. SGLang checks the native flush result.
+vLLM requires `--enable-prompt-tokens-details`: this exact build omits the details
+object for zero reuse. That conditional-zero behavior is an explicit signed meter
+contract; positive reuse must be observed during qualification. SGLang requires
+`--enable-cache-report`. Unqualified/disabled profiles still reject reported reuse.
+
+The isolated launcher is `python -m infra.gpu.qualify_cache --engine vllm|sglang
+--cell-id cache-... --workspace ... --port 18320 --run`. This local maintenance
+launcher only permits assigned GPU1, existing pinned public Qwen3.5-9B bytes, an
+internal Docker network, read-only model/source mounts and credential-scoped
+private cells. It does not download weights or alter canonical services. Hold
+`.data/text-cache-maintenance/gpu1.lock` for the entire maintenance window. The
+private bridge address is signed into the profile: Docker internal networks on
+this host deliberately do not publish ingress ports. Only dedicated signed
+profiles permit that private 172.16/12 origin. API/workers need no Docker socket
+for inference; the host cleanup controller owns destruction authority.
+
+`python -m infra.gpu.cache_proof --launch-record ... --output NEW.json --retire
+--run` reserves evidence before credentials/network access and runs two public
+synthetic requests of at most eight output tokens. The aggregate proof requires
+observed reuse, workspace/release denial, verified native reset, retired request
+denial, destruction of the first cell and zero cached tokens in a separately
+launched replacement namespace. No reset/resume or cross-tenant reuse is inferred.
+No prompts, credentials or generated content are written to evidence. Startup
+logs are redacted; launch records and keys remain private under `.data/`.
+
+The local image service remains co-resident during these maintenance probes.
+Their timing does not qualify isolated GPU latency, production SLOs, response
+quality, long contexts, host offload or fleet throughput. The two engine probes
+use the same public 9B checkpoint; the canonical research cell uses 27B BF16 and
+is not a paired model-quality comparison.
+
+Run focused source checks with `python -m unittest services.workers.test_text_cache
+services.workers.test_text_adapter services.workers.test_text_client
+services.workers.test_text_registry`, then
+`pytest -q services/api/test_cache_lifecycle.py`. Database tests create and drop
+disposable schemas; they never reset the active app database.

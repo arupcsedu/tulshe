@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "public_synthetic": true,
+  "rows": [
+    {
+      "id": "short-rate",
+      "fixture": "library-v1",
+      "input_tokens": 128,
+      "output_tokens": 32,
+      "repetitions": 1,
+      "observation": "resident_state_unknown"
+    },
+    {
+      "id": "medium-rate",
+      "fixture": "library-v1",
+      "input_tokens": 1024,
+      "output_tokens": 32,
+      "repetitions": 1,
+      "observation": "resident_state_unknown"
+    },
+    {
+      "id": "long-rate",
+      "fixture": "library-v1",
+      "input_tokens": 4096,
+      "output_tokens": 32,
+      "repetitions": 1,
+      "observation": "resident_state_unknown"
+    }
+  ]
+}

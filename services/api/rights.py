@@ -10,8 +10,12 @@ def store():
 def enqueue_asset(conn,workspace,assets):
     for ident in assets:
         conn.execute("INSERT INTO rights_withdrawals(id,event_key,kind,subject_id,workspace_id) VALUES(%s,%s,'asset',%s,%s) ON CONFLICT(event_key) DO NOTHING",(uid('rights'),'asset:'+ident,ident,workspace))
+        from .cache_lifecycle import enqueue
+        enqueue(conn,workspace,event_key='cache:asset:'+ident,reason='asset_deleted_or_retained')
 
 def enqueue_account(conn,user):
+    from .cache_lifecycle import enqueue
+    for row in conn.execute('SELECT workspace_id FROM memberships WHERE user_id=%s',(user,)).fetchall():enqueue(conn,row['workspace_id'],event_key='cache:account:'+user+':'+row['workspace_id'],reason='account_deleted')
     conn.execute("INSERT INTO rights_withdrawals(id,event_key,kind,subject_id) VALUES(%s,%s,'account',%s) ON CONFLICT(event_key) DO NOTHING",(uid('rights'),'account:'+user,user))
 
 def withdrawn(conn,cap):

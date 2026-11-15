@@ -6,6 +6,8 @@ from . import assets,object_store,config
 from .db import transaction,audit,now
 
 def cleanup():
+    from .cache_lifecycle import process_pending as retire_private_caches
+    retire_private_caches()
     from .rights import cleanup as retire_withdrawn_sources
     retire_withdrawn_sources()
     from .notifications import service as notification_service

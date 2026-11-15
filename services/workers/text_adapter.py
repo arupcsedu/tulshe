@@ -15,7 +15,11 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import AsyncIterator,Callable
 from urllib.parse import urlsplit
-import httpx
+import httpx,ipaddress
+
+def _dedicated_private_ip(host):
+    try:return ipaddress.ip_address(host) in ipaddress.ip_network("172.16.0.0/12")
+    except ValueError:return False
 
 class TextAdapterError(ValueError):
     def __init__(self,code:str,message:str,*,retry_after:int|None=None):self.code=code;self.retry_after=retry_after;super().__init__(message)
@@ -30,6 +34,7 @@ class RuntimeConfig:
     template_digest:str
     image_digest:str
     upstream_revision:str
+    tokenizer_base_url:str|None=None
     workspace_namespace:str|None=None
     max_input_tokens:int=8000
     max_output_tokens:int=2000
@@ -38,6 +43,8 @@ class RuntimeConfig:
     concurrency:int=1
     cache_mode:str="disabled"
     cache_tiers:dict=field(default_factory=dict)
+    cache_profile:dict=field(default_factory=dict)
+    deployment_cell_id:str|None=None
     parser_profile:dict=field(default_factory=dict)
     parser_settings:dict=field(default_factory=dict)
     chat_template_kwargs:dict=field(default_factory=dict)
@@ -48,21 +55,29 @@ class RuntimeConfig:
         url=urlsplit(self.base_url)
         if url.scheme not in ["http","https"] or not url.hostname or url.username or url.password or url.path not in ["","/"] or url.query or url.fragment:raise TextAdapterError("ENDPOINT_POLICY","Runtime endpoint must be a configured private origin")
         # Operators configure a private deployment origin, never caller-supplied URLs.
-        if url.scheme=="http" and url.hostname not in ["localhost","127.0.0.1","::1","vllm","sglang","runtime.test"] and not url.hostname.endswith(".internal"):raise TextAdapterError("ENDPOINT_POLICY","Unencrypted runtime endpoint must be on the private service allowlist")
+        if url.scheme=="http" and url.hostname not in ["localhost","127.0.0.1","::1","vllm","sglang","runtime.test"] and not url.hostname.endswith(".internal") and not (self.cache_mode=="dedicated_workspace" and _dedicated_private_ip(url.hostname)):raise TextAdapterError("ENDPOINT_POLICY","Unencrypted runtime endpoint must be on the private service allowlist")
         for value in [self.checkpoint_digest,self.tokenizer_digest,self.template_digest]:
             if not re.fullmatch(r"[0-9a-f]{64}",value):raise TextAdapterError("UNPINNED_RELEASE","Pinned artifact digests are required")
         if not re.fullmatch(r"sha256:[0-9a-f]{64}",self.image_digest) or not re.fullmatch(r"[0-9a-f]{40}",self.upstream_revision):raise TextAdapterError("UNPINNED_RELEASE","Immutable image and upstream revisions are required")
-        if self.cache_mode!="disabled":raise TextAdapterError("CACHE_ISOLATION","Private prefix reuse requires a separately qualified isolation and invalidation profile")
-        if not isinstance(self.cache_tiers,dict) or set(self.cache_tiers)-{'prefix','radix','host','storage','public_prefix'} or any(value!='disabled' for value in self.cache_tiers.values()):raise TextAdapterError("CACHE_ISOLATION","Unqualified cache and offload tiers must remain disabled")
+        if self.cache_mode=='dedicated_workspace':
+            if not self.cache_profile:raise TextAdapterError('CACHE_ISOLATION','A signed exact dedicated cache profile is required')
+            from .text_cache import validate_profile,CacheError
+            try:validate_profile(self)
+            except CacheError as error:raise TextAdapterError(error.code,'The dedicated cache profile is not qualified for this cell') from None
+        elif self.cache_mode!='disabled' or self.cache_profile or not isinstance(self.cache_tiers,dict) or set(self.cache_tiers)-{'prefix','radix','host','storage','public_prefix'} or any(value!='disabled' for value in self.cache_tiers.values()):raise TextAdapterError("CACHE_ISOLATION","Unqualified cache and offload tiers must remain disabled")
         if type(self.reserved_context_tokens) is not int or not 0<=self.reserved_context_tokens<self.context_window:raise TextAdapterError("INVALID_LIMITS","Engine context overhead must be a bounded nonnegative integer")
         if self.max_input_tokens<1 or self.max_output_tokens<1 or self.context_window<1 or self.concurrency<1:raise TextAdapterError("INVALID_LIMITS","Positive runtime limits are required")
 
 class TextAdapter:
-    def __init__(self,config:RuntimeConfig,tokenize_chat:Callable[[list[dict]],list[int]],*,service_token:str,http_client:httpx.AsyncClient|None=None,clock:Callable[[],float]=time.time,tokenize_request:Callable[[dict],list[int]]|None=None):
+    def __init__(self,config:RuntimeConfig,tokenize_chat:Callable[[list[dict]],list[int]],*,service_token:str,http_client:httpx.AsyncClient|None=None,clock:Callable[[],float]=time.time,tokenize_request:Callable[[dict],list[int]]|None=None,cache_store=None):
         if not service_token or len(service_token)>4096:raise TextAdapterError("SERVICE_AUTH","Private runtime authentication is required")
         self.config=config;self.tokenize_chat=tokenize_chat;self.tokenize_request=tokenize_request;self.service_token=service_token;self.clock=clock
         self.http=http_client or httpx.AsyncClient(base_url=config.base_url,timeout=30,follow_redirects=False,trust_env=False)
         self._owns_http=http_client is None;self._active=0;self._draining=False;self._attempts=set()
+        self.cache_store=cache_store
+        if config.cache_mode=='dedicated_workspace' and cache_store is None:
+            from .text_cache import configured
+            self.cache_store=configured()
     async def close(self):
         if self._owns_http:await self.http.aclose()
     def drain(self):self._draining=True
@@ -72,6 +87,7 @@ class TextAdapter:
         if self._draining:return {"ready":False,"reason":"draining","engine":self.config.engine,"active":self._active}
         try:
             headers={"Authorization":"Bearer "+self.service_token}
+            if self.config.cache_mode=='dedicated_workspace':headers.update({'X-Workspace-ID':self.config.workspace_namespace,'X-Release-ID':self.config.release_id})
             health=await self.http.get(self.config.health_path,headers=headers,timeout=5)
             models=await self.http.get("/v1/models",headers=headers,timeout=5)
             payload=models.json()
@@ -90,6 +106,7 @@ class TextAdapter:
             if envelope[field_]!=expected:raise TextAdapterError("RELEASE_MISMATCH","Request is not pinned to this runtime release")
         if self.config.workspace_namespace and envelope["workspace_id"]!=self.config.workspace_namespace:raise TextAdapterError("TENANT_DENIED","Worker cell belongs to another workspace")
         if envelope["tenant_cache_namespace"]!=envelope["workspace_id"]:raise TextAdapterError("CACHE_ISOLATION","Cache namespace must follow the trusted workspace")
+        if self.config.cache_mode=='dedicated_workspace' and envelope.get('deployment_cell_id')!=self.config.deployment_cell_id:raise TextAdapterError('CACHE_CELL_MISMATCH','The request must pin its dedicated deployment cell')
         try:
             parsed_deadline=datetime.fromisoformat(envelope["deadline"].replace("Z","+00:00"))
             if parsed_deadline.tzinfo is None:raise ValueError("Timezone required")
@@ -156,12 +173,19 @@ class TextAdapter:
         attempt_id=envelope["attempt_id"]
         if attempt_id in self._attempts:raise TextAdapterError("ATTEMPT_REPLAY","An existing attempt must be resumed from control-plane events, never inferred again")
         if cancel_event is not None and cancel_event.is_set():return
+        permit=None
+        if self.config.cache_mode=='dedicated_workspace':
+            from .text_cache import CacheError
+            try:permit=self.cache_store.acquire(self.config,envelope['workspace_id'],deadline)
+            except CacheError as error:raise TextAdapterError(error.code,'The dedicated cache cell was retired or changed') from None
+            job_lease_valid=lease_valid;lease_valid=lambda:job_lease_valid() and permit.valid()
         self._attempts.add(attempt_id);self._active+=1;sequence=0
         def event(type_,data):
             nonlocal sequence
             sequence+=1
             return {"event_id":f"{attempt_id}:{sequence}","request_id":envelope["request_id"],"attempt_id":attempt_id,"job_id":envelope["job_id"],"type":type_,"data":data,"engine":self.config.engine,"release_id":self.config.release_id}
         headers={"Authorization":"Bearer "+self.service_token,"X-Request-ID":envelope["request_id"],"Accept":"text/event-stream"}
+        if self.config.cache_mode=='dedicated_workspace':headers.update({'X-Workspace-ID':self.config.workspace_namespace,'X-Release-ID':self.config.release_id})
         started=time.monotonic();ttft=None;usage=None;finish=None;done=False;seen=set();text=""
         try:
             # Exactly one transport request. Failures never trigger a hidden retry.
@@ -239,11 +263,12 @@ class TextAdapter:
                                 if isinstance(value,bool) or not isinstance(value,int) or value<0:raise TextAdapterError("INVALID_USAGE","Runtime usage must be measured nonnegative integers")
                             if inp!=expected_input_tokens or out>output_cap or total!=inp+out:raise TextAdapterError("USAGE_MISMATCH","Runtime token usage differs from the admitted tokenizer envelope")
                             details=observed.get("prompt_tokens_details")
-                            if details is None:details={}
+                            if details is None:details={'cached_tokens':0} if self.config.cache_mode=='dedicated_workspace' and self.config.cache_profile['manifest']['usage_meter']=='vllm-conditional-details-v1' else {}
                             if not isinstance(details,dict):raise TextAdapterError("INVALID_USAGE","Token usage details must be an object")
                             cached=details.get("cached_tokens",0)
                             if isinstance(cached,bool) or not isinstance(cached,int) or not 0<=cached<=inp:raise TextAdapterError("INVALID_USAGE","Cache usage must be bounded integer tokens")
-                            if cached:raise TextAdapterError("CACHE_POLICY_MISMATCH","Runtime reported prefix reuse on a disabled-cache profile")
+                            if cached and self.config.cache_mode=='disabled':raise TextAdapterError("CACHE_POLICY_MISMATCH","Runtime reported prefix reuse on a disabled-cache profile")
+                            if self.config.cache_mode=='dedicated_workspace' and 'cached_tokens' not in details:raise TextAdapterError('CACHE_METER_MISSING','The qualified cache profile requires measured cached tokens')
                             usage={"input_tokens":inp,"output_tokens":out,"cached_tokens":cached,"authoritative":True}
                 finally:
                     if pending is not None:
@@ -268,4 +293,6 @@ class TextAdapter:
             else:raise
         except httpx.TimeoutException:raise TextAdapterError("RUNTIME_TIMEOUT","Private runtime timed out; reconcile this attempt before retry") from None
         except httpx.HTTPError:raise TextAdapterError("RUNTIME_TRANSPORT","Private runtime disconnected; reconcile this attempt before retry") from None
-        finally:self._active-=1
+        finally:
+            self._active-=1
+            if permit:permit.close()
