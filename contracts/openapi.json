@@ -3521,7 +3521,7 @@
     },
     "/v1/jobs/{job_id}/events": {
       "get": {
-        "description": "Authenticated SSE; ID job_id:positive_sequence; monotonic per job; replay then live events. Duplicate IDs are ignored by clients. Heartbeat comments every 15 seconds. 410 EVENT_REPLAY_GAP requires GET canonical snapshot then reconnect from event_cursor. Disconnect never cancels work. Poll GET /jobs/{id} when streaming unavailable.",
+        "description": "Authenticated SSE; ID job_id:positive_sequence; monotonic per job; replay then live events. Duplicate IDs are ignored by clients. Heartbeat comments every 15 seconds. 410 replay_gap requires GET canonical snapshot then reconnect from event_cursor. Disconnect never cancels work. Poll GET /jobs/{id} when streaming unavailable.",
         "operationId": "streamJobEvents",
         "parameters": [
           {

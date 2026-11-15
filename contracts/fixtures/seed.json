@@ -18,18 +18,18 @@
       "id": "idempotent-replay"
     },
     {
-      "error_code": "IDEMPOTENCY_CONFLICT",
+      "error_code": "idempotency_conflict",
       "http_status": 409,
       "id": "changed-body"
     },
     {
-      "error_code": "QUOTE_EXPIRED",
+      "error_code": "stale_quote",
       "http_status": 409,
       "id": "stale-quote"
     },
     {
-      "error_code": "INSUFFICIENT_CREDITS",
-      "http_status": 409,
+      "error_code": "insufficient_credits",
+      "http_status": 402,
       "id": "insufficient-credit"
     },
     {
@@ -41,7 +41,7 @@
       "id": "viewer-submit"
     },
     {
-      "error_code": "EVENT_REPLAY_GAP",
+      "error_code": "replay_gap",
       "http_status": 410,
       "id": "event-replay-gap"
     },
