@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline_commit": "29e76f2",
-  "audited_commit": "8e2cd843e112445fa17ce623867ec6c2b28c8bb0",
+  "audited_commit": "a2ff4ced805c1186bcce1be3a1eb3d865d3cec5b",
   "audit_basis": "Baseline29e76f2 plus individually accepted deltas in tests/verification/requirements/accepted.json. Evidence identifies source/dirty-state limitations; unverified in-flight changes remain uncredited.",
   "accepted_updates": 53,
   "source": "docs/tulshe-dev.md",
@@ -12,8 +12,8 @@
     "Images added as the first current implementation priority"
   ],
   "summary": {
-    "implemented": 98,
-    "partial": 92,
+    "implemented": 100,
+    "partial": 90,
     "missing": 2,
     "superseded": 1
   },
@@ -2649,7 +2649,7 @@
       "packet": "I6",
       "requirement": "API job routing binds promoted releases and preserves in-flight executable pins",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "ml/pretrained_registry.py",
         "ml/serve_pretrained.py",
@@ -2661,15 +2661,15 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Retain an immutable signed serving-code bundle or complete app image perrelease and prove cold recovery of an older admitted release after ambientcode changes; current independentpositive checks use existing warmcells."
+          "kind": "qualification",
+          "detail": "Independent pairedquality/cost/shadow/canary workload and deployedmulti-node rollback campaign."
         },
         {
           "kind": "qualification",
-          "detail": "Independent pairedquality/cost/shadow/canary workload and deployedmulti-node rollback campaign."
+          "detail": "Cold-recreate an older release from its already captured signed code bundle after ambientsource changes and repeat pinnedjob/rollback recovery."
         }
       ],
-      "next_action": "Retain an immutable signed serving-code bundle or complete app image perrelease and prove cold recovery of an older admitted release after ambientcode changes; current independentpositive checks use existing warmcells.",
+      "next_action": "Retain independent pinning regressions and execute cold-recovery qualification using the existing immutable code bundle.",
       "owner": "contracts",
       "priority": 2,
       "launch_qualified": false,
@@ -4648,7 +4648,7 @@
       "packet": "SCENARIO",
       "requirement": "Inject a controlled canary quality, latency or settlement regression. Restore a recorded prior release and reconcile pinned work according to release policy.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4659,15 +4659,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: I6.api-release"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q7/Q8 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: I6.api-release",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,

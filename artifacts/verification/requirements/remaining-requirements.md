@@ -1,13 +1,13 @@
 # Independent remaining-requirements audit
 
-Audit generated at source: `8e2cd843e112445fa17ce623867ec6c2b28c8bb0`. Baseline: `29e76f2`.
+Audit generated at source: `a2ff4ced805c1186bcce1be3a1eb3d865d3cec5b`. Baseline: `29e76f2`.
 
 Implementation and qualification are separate. Existing evidence is historical and scoped; no row grants production readiness. Missing credentials or a Mac block only dependent qualification. Missing adapter/API/control code remains an implementation task.
 
 | State | Count |
 |---|---:|
-| implemented | 98 |
-| partial | 92 |
+| implemented | 100 |
+| partial | 90 |
 | missing | 2 |
 | superseded | 1 |
 
@@ -67,7 +67,6 @@ The machine-readable authority is `remaining-requirements.json`. Images has prio
 | I4.documents | partial | Independently verify newly added Markdown/PDF exports and target rendering/accessibility; HTML with complete escaped source provenance already passed.; Bounded PDF rendering and client/device export qualification. |
 | I4.synthesis | partial | Complete broader approved-source report synthesis,contradiction/corroboration and independent entailment/material-coverage evaluation beyond narrow Wikipedia exact-quote partial reports.; Human support/coverage annotation,approved source corpus and full-report release campaign. |
 | I5.asset-ingress | partial | Complete approved remotevideo result download/decode/publicasset import and distributed retention/purge integration after vendor contract is known.; Reviewed vendor URL/metering/retention contract and authorized sandbox. |
-| I6.api-release | partial | Retain an immutable signed serving-code bundle or complete app image perrelease and prove cold recovery of an older admitted release after ambientcode changes; current independentpositive checks use existing warmcells.; Independent pairedquality/cost/shadow/canary workload and deployedmulti-node rollback campaign. |
 | I6.media-training | missing | Implement documented compatible trainers or record exact unsupported combinations with functional alternatives disabled.; Component/dataset training rights and allocated compatible hardware |
 | I6.private-adapters | partial | Implement production adapter artifact import/scanning/resource/namespace enforcement beyond public tiny fixtures.; Reviewed serialization/runtime/component supply chain |
 | I6.withdrawal | partial | Complete durable user/source→dataset→checkpoint lineage and automatic account/source-rights withdrawal propagation beyond explicitdataset retirement.; Approved rights/retention/legalhold policy and authorized real corpus. |
@@ -102,7 +101,6 @@ The machine-readable authority is `remaining-requirements.json`. Images has prio
 | SCENARIO.MCP-01 | partial | Complete and independently verify dependencies: I5.asset-ingress; Run required scenario evidence levels: Q6 D1 + D2 |
 | SCENARIO.MEDIA-01 | partial | Complete and independently verify dependencies: I3.locales; Run required scenario evidence levels: Q5 D1 + D2 |
 | SCENARIO.MEDIA-02 | partial | Complete and independently verify dependencies: I3.audio-video, I3.performer; Run required scenario evidence levels: Q5 D1 + D2 |
-| SCENARIO.ML-02 | partial | Complete and independently verify dependencies: I6.api-release; Run required scenario evidence levels: Q7/Q8 D1 + D2 |
 | SCENARIO.OPS-02 | partial | Complete and independently verify dependencies: P5.fleet; Run required scenario evidence levels: Q8 D2 + D3 |
 | SCENARIO.PRICE-01 | partial | Complete and independently verify dependencies: P3.subscription-lifecycle; Run required scenario evidence levels: Q4 D0 + D1 |
 | SCENARIO.RESEARCH-01 | partial | Complete and independently verify dependencies: I4.synthesis, I4.audit; Run required scenario evidence levels: Q6 D1 + D2 |
