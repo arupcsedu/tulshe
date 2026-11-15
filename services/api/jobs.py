@@ -10,7 +10,7 @@ def project(conn, workspace, ident):
     return row
 
 def get_job(conn,workspace,ident,lock=False):
-    row=conn.execute("SELECT * FROM jobs WHERE workspace_id=%s AND id=%s"+(" FOR UPDATE" if lock else ""),(workspace,ident)).fetchone()
+    row=conn.execute("SELECT j.* FROM jobs j JOIN projects p ON p.id=j.project_id AND p.workspace_id=j.workspace_id WHERE j.workspace_id=%s AND j.id=%s AND p.archived=false"+(" FOR UPDATE OF j" if lock else ""),(workspace,ident)).fetchone()
     if not row: fail(404,"not_found","Job is unavailable.")
     return row
 

@@ -8,7 +8,7 @@ from datetime import timedelta
 from typing import Any
 from fastapi import FastAPI, Request, Response, Query
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
+from fastapi.responses import JSONResponse, StreamingResponse, FileResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -17,7 +17,7 @@ from .db import transaction, migrate, now, uid, jsonb, audit
 from .seed import seed
 from .errors import fail
 from .catalog import capabilities
-from . import purchases,object_store
+from . import purchases,object_store,oidc
 
 class StrictModel(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -53,6 +53,13 @@ class PurchaseVerify(StrictModel):
 
 class CheckoutCreate(StrictModel):
     product_id:str
+
+class OIDCExchange(StrictModel):
+    code:str=Field(min_length=1,max_length=8192)
+    code_verifier:str
+    nonce:str
+    redirect_uri:str
+    client_id:str
 
 @asynccontextmanager
 async def lifespan(app):
@@ -94,6 +101,65 @@ def dev_session(body:DevSession,response:Response):
     response.set_cookie("tulshe_session",result["token"],httponly=True,samesite="lax",secure=False,max_age=43200)
     return result
 
+@app.post("/v1/auth/oidc/exchange")
+def oidc_exchange(body:OIDCExchange,response:Response):
+    provider=oidc.configured()
+    try:claims=provider.exchange(body.model_dump())
+    finally:provider.http.close()
+    with transaction() as conn:result=oidc.bind_identity(conn,claims,body.code)
+    # Native exchange returns a bearer session. Browser cookies are established
+    # only by the server-owned state/nonce flow below, preventing login CSRF.
+    return result
+
+@app.get("/v1/auth/oidc/start")
+def oidc_start(return_to:str="/"):
+    import base64,os
+    from urllib.parse import urlencode,urlsplit
+    provider=oidc.configured()
+    client=os.getenv("OIDC_WEB_CLIENT_ID","");redirect=os.getenv("OIDC_WEB_REDIRECT_URI","")
+    endpoint=os.getenv("OIDC_AUTHORIZATION_ENDPOINT","")
+    part=urlsplit(endpoint)
+    if client not in provider.clients or redirect not in provider.clients[client] or part.scheme!="https" or part.hostname!=urlsplit(provider.issuer).hostname:
+        provider.http.close();fail(503,"identity_not_configured","Browser sign-in is awaiting registered issuer and callback settings.")
+    provider.http.close()
+    if not return_to.startswith("/") or return_to.startswith("//") or "\\" in return_to or urlsplit(return_to).netloc:fail(422,"invalid_return_route","Choose a route inside the app.")
+    state=secrets.token_urlsafe(32);nonce=secrets.token_urlsafe(32);verifier=secrets.token_urlsafe(48)
+    challenge=base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    with transaction() as conn:conn.execute("INSERT INTO oidc_flows(state_hash,nonce,verifier,return_to,expires_at) VALUES(%s,%s,%s,%s,%s)",(identity.token_hash(state),nonce,verifier,return_to,now()+timedelta(minutes=5)))
+    response=RedirectResponse(endpoint+"?"+urlencode({"response_type":"code","client_id":client,"redirect_uri":redirect,"scope":"openid profile email","state":state,"nonce":nonce,"code_challenge":challenge,"code_challenge_method":"S256"}))
+    response.set_cookie("tulshe_oidc_state",state,httponly=True,samesite="lax",secure=config.PROFILE!="cpu-dev",max_age=300)
+    return response
+
+@app.get("/v1/auth/oidc/callback")
+def oidc_callback(request:Request,state:str,code:str):
+    import os
+    if not secrets.compare_digest(state,request.cookies.get("tulshe_oidc_state","")):fail(401,"invalid_oidc_state","Restart sign-in from the app.")
+    with transaction() as conn:
+        flow=conn.execute("SELECT * FROM oidc_flows WHERE state_hash=%s AND consumed=false AND expires_at>now() FOR UPDATE",(identity.token_hash(state),)).fetchone()
+        if not flow:fail(401,"invalid_oidc_state","This sign-in expired or was already used. Start again.")
+        conn.execute("UPDATE oidc_flows SET consumed=true WHERE state_hash=%s",(identity.token_hash(state),))
+    provider=oidc.configured()
+    try:claims=provider.exchange({"client_id":os.getenv("OIDC_WEB_CLIENT_ID",""),"redirect_uri":os.getenv("OIDC_WEB_REDIRECT_URI",""),"code":code,"code_verifier":flow["verifier"],"nonce":flow["nonce"]})
+    finally:provider.http.close()
+    with transaction() as conn:result=oidc.bind_identity(conn,claims,code)
+    response=RedirectResponse(config.WEB_ORIGIN+flow["return_to"])
+    response.set_cookie("tulshe_session",result["token"],httponly=True,samesite="lax",secure=config.PROFILE!="cpu-dev",max_age=43200)
+    response.delete_cookie("tulshe_oidc_state")
+    return response
+
+@app.post("/v1/auth/oidc/link")
+def oidc_link(body:OIDCExchange,request:Request):
+    with transaction() as conn:
+        user=identity.authenticate(conn,request)
+        if (now()-user["created_at"]).total_seconds()>300:fail(403,"reauthentication_required","Sign in again before linking an identity.")
+    provider=oidc.configured()
+    try:claims=provider.exchange(body.model_dump())
+    finally:provider.http.close()
+    with transaction() as conn:
+        current=identity.authenticate(conn,request)
+        oidc.bind_identity(conn,claims,body.code,current["user_id"])
+    return {"linked":True}
+
 @app.get("/v1/me")
 def me(request:Request):
     with transaction() as conn:
@@ -110,10 +176,14 @@ def workspace_list(request:Request):
 def create_workspace(body:ProjectCreate,request:Request):
     with transaction() as conn:
         user=identity.authenticate(conn,request)
+        subject=conn.execute("SELECT allowance_issued FROM users WHERE id=%s FOR UPDATE",(user["user_id"],)).fetchone()
         ident=uid("workspace")
         conn.execute("INSERT INTO workspaces(id,name,plan) VALUES(%s,%s,'free')",(ident,body.name.strip()))
         conn.execute("INSERT INTO memberships(workspace_id,user_id,role) VALUES(%s,%s,'owner')",(ident,user["user_id"]))
-        # Promotional grants are identity-wide, never awarded on arbitrary workspace creation.
+        # One promotional grant per verified identity, serialized across all its workspaces.
+        if not subject["allowance_issued"]:
+            billing.grant(conn,ident,"allowance",100,f"onboarding:{user['user_id']}",now()+timedelta(days=30))
+            conn.execute("UPDATE users SET allowance_issued=true WHERE id=%s",(user["user_id"],))
         audit(conn,ident,user["user_id"],"workspace.created",ident)
         return {"id":ident,"name":body.name.strip(),"plan":"free","role":"owner"}
 
@@ -189,10 +259,10 @@ def project_delete(ident:str,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request,write=True)
         jobs.project(conn,workspace["id"],ident)
-        conn.execute("UPDATE projects SET archived=true,updated_at=now() WHERE id=%s",(ident,))
         conn.execute("UPDATE assets SET status='deleted' WHERE project_id=%s AND workspace_id=%s",(ident,workspace["id"]))
         for job in conn.execute("SELECT id FROM jobs WHERE project_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(ident,)).fetchall():
             jobs.terminal(conn,workspace["id"],job["id"],"cancelled")
+        conn.execute("UPDATE projects SET archived=true,updated_at=now() WHERE id=%s",(ident,))
         audit(conn,workspace["id"],user["user_id"],"project.deleted",ident)
         return {"deleted":True}
 
@@ -212,7 +282,7 @@ def create_job(body:JobCreate,request:Request):
 def list_jobs(request:Request,project_id:str|None=None,cursor:str|None=None,limit:int=Query(30,ge=1,le=100)):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
-        rows=conn.execute("SELECT * FROM jobs WHERE workspace_id=%s AND (%s::text IS NULL OR project_id=%s) AND (%s::text IS NULL OR id>%s) ORDER BY id LIMIT %s",(workspace["id"],project_id,project_id,cursor,cursor,limit+1)).fetchall()
+        rows=conn.execute("SELECT j.* FROM jobs j JOIN projects p ON p.id=j.project_id AND p.workspace_id=j.workspace_id WHERE j.workspace_id=%s AND p.archived=false AND (%s::text IS NULL OR j.project_id=%s) AND (%s::text IS NULL OR j.id>%s) ORDER BY j.id LIMIT %s",(workspace["id"],project_id,project_id,cursor,cursor,limit+1)).fetchall()
         return {"items":[jobs.public_job(j) for j in rows[:limit]],"next_cursor":rows[limit-1]["id"] if len(rows)>limit else None}
 
 @app.get("/v1/jobs/{ident}")
@@ -323,8 +393,8 @@ async def upload_content(ident:str,request:Request,expires:int,token:str):
 def upload_complete(ident:str,request:Request):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request,write=True)
+        conn.execute("SELECT id FROM assets WHERE id=%s AND workspace_id=%s FOR UPDATE",(ident,workspace["id"]))
         row=assets.get_asset(conn,workspace["id"],ident)
-        conn.execute("SELECT id FROM assets WHERE id=%s FOR UPDATE",(ident,))
         if row["status"] in {"ready","rejected"}:return assets.public_asset(row)
         conn.execute("UPDATE assets SET status='scanning' WHERE id=%s",(ident,))
         try:
@@ -334,7 +404,7 @@ def upload_complete(ident:str,request:Request):
                 # A still-valid upload URL can write only the quarantine key; the
                 # immutable ready object receives a separate, checksum-bound key.
                 original=assets.path_for(row)
-                sealed=object_store.S3Store().seal(row["object_key"],row["checksum"])
+                sealed=object_store.S3Store().seal(row["object_key"],row["checksum"],original,row["mime_type"])
                 row["object_key"]=sealed
                 target=assets.path_for(row);target.parent.mkdir(parents=True,exist_ok=True)
                 original.replace(target)

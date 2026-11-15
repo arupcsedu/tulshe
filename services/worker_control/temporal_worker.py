@@ -40,11 +40,11 @@ async def execute_existing_job(job_id:str)->str:
         raise
     with transaction() as conn:return conn.execute("SELECT state FROM jobs WHERE id=%s",(job_id,)).fetchone()["state"]
 
-async def relay_once(client):
+async def relay_once(client,job_id=None):
     from services.api.db import transaction
     from services.api import config
     with transaction() as conn:
-        item=conn.execute("SELECT o.* FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND o.dispatched_at IS NULL AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.created_at FOR UPDATE OF o SKIP LOCKED LIMIT 1").fetchone()
+        item=conn.execute("SELECT o.* FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND o.dispatched_at IS NULL AND j.state NOT IN ('completed','partial','failed','cancelled') AND (%s::text IS NULL OR o.job_id=%s) ORDER BY o.created_at FOR UPDATE OF o SKIP LOCKED LIMIT 1",(job_id,job_id)).fetchone()
         if not item:return False
         workflow_id=f"tulshe-{item['job_id']}"
         conn.execute("UPDATE outbox SET workflow_id=%s WHERE job_id=%s",(workflow_id,item["job_id"]))
@@ -59,13 +59,14 @@ async def main():
     parser.add_argument("action",choices=["worker","relay"])
     parser.add_argument("--queue",default="interactive",choices=["interactive","research","media","provider","encoding","training"])
     parser.add_argument("--once",action="store_true")
+    parser.add_argument("--job-id",default=None)
     args=parser.parse_args()
     client=await Client.connect(os.getenv("TEMPORAL_ADDRESS","127.0.0.1:7233"))
     if args.action=="worker":
         async with Worker(client,task_queue=f"tulshe-{args.queue}",workflows=[TulsheJob],activities=[execute_existing_job],max_concurrent_activities=4):await asyncio.Event().wait()
     else:
         while True:
-            worked=await relay_once(client)
+            worked=await relay_once(client,args.job_id)
             if args.once:return
             if not worked:await asyncio.sleep(.25)
 

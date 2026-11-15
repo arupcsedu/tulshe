@@ -14,7 +14,7 @@ db:
 	@$(PY) -c 'import psycopg; psycopg.connect("postgresql://tulshe:tulshe_dev_only@127.0.0.1:55432/tulshe").close()' 2>/dev/null || ./tools/compose -f infra/compose.yaml up -d --wait postgres
 	$(PY) -m services.api.seed
 api:
-	$(PY) -m uvicorn services.api.main:app --host 127.0.0.1 --port 8000
+	$(PY) -m uvicorn services.api.main:app --host 127.0.0.1 --port 8000 --no-access-log
 worker:
 	$(PY) -m services.api.worker
 web:

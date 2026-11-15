@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "Real CPU container health + PostgreSQL; no model/provider qualification",
+  "image_id": "sha256:e3cad2160ccaf4bbcc2ce01b5c617b9abd3e450f063d1093b2e7036cd9e6f179",
+  "runtime_user": "10001",
+  "health": {
+    "status": "ok",
+    "profile": "cpu-dev",
+    "version": "0.1.0"
+  },
+  "candidate_sha": "25ead952a58532cef1e44328ff895ebd87152ce8",
+  "dirty_source": true
+}

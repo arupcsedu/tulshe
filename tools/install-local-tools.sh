@@ -19,6 +19,7 @@ if ! command -v ffmpeg >/dev/null && [[ ! -x "$project_root/.tools/ffmpeg-7.0.2-
   task_tmp="$(mktemp -d)"
   trap 'rm -rf "$task_tmp"' EXIT
   curl -fsSL https://johnvansickle.com/ffmpeg/releases/ffmpeg-7.0.2-amd64-static.tar.xz -o "$task_tmp/ffmpeg.tar.xz"
+  printf 'abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67  %s\n' "$task_tmp/ffmpeg.tar.xz" | sha256sum -c -
   tar -xJf "$task_tmp/ffmpeg.tar.xz" -C "$project_root/.tools"
 fi
 printf 'Local tools ready; run make api, make worker, and make web in separate terminals.\n'

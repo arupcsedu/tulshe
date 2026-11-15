@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: tulshe
       POSTGRES_PASSWORD: ${TULSHE_DATABASE_PASSWORD:-tulshe_dev_only}
       POSTGRES_DB: tulshe
-    ports: ["127.0.0.1:55432:5432"]
+    ports: ["127.0.0.1:${TULSHE_POSTGRES_PORT:-55432}:5432"]
     volumes: ["postgres:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U tulshe -d tulshe"]
@@ -22,7 +22,7 @@ services:
       TEMPORAL_ADDRESS: temporal:7233
       S3_ENDPOINT_URL: http://objects:8333
       S3_PUBLIC_ENDPOINT_URL: http://localhost:59000
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:${TULSHE_API_PORT:-8000}:8000"]
     volumes: ["artifacts:/data"]
     depends_on: {postgres: {condition: service_healthy}}
   worker:
@@ -40,7 +40,7 @@ services:
     profiles: ["durable"]
   objects:
     image: chrislusf/seaweedfs:4.01@sha256:d91cdf769018b143f1c944085b36d29893d9af199e656b2537367c35744fc221
-    command: ["server","-dir=/data","-s3","-s3.port=8333","-s3.config=/etc/tulshe/s3.json","-ip=objects","-volume.max=5"]
+    command: ["server","-dir=/data","-s3","-s3.port=8333","-s3.config=/etc/tulshe/s3.json","-ip=objects","-volume.max=20"]
     ports: ["127.0.0.1:59000:8333"]
     volumes: ["objects:/data","./s3-dev.json:/etc/tulshe/s3.json:ro"]
     profiles: ["durable"]

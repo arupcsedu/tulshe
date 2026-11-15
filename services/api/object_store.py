@@ -51,9 +51,11 @@ class S3Store:
 
     def delete(self,key):self.client.delete_object(Bucket=self.bucket,Key=key)
 
-    def seal(self,key,checksum):
+    def seal(self,key,checksum,validated_path,mime):
         sealed=f"validated/{key}/{checksum}"
-        self.client.copy_object(Bucket=self.bucket,Key=sealed,CopySource={"Bucket":self.bucket,"Key":key})
+        # The quarantine key may still be overwritten through a live presign.
+        # Publish only the exact local bytes which passed checksum and decoding.
+        self.put_file(sealed,validated_path,mime)
         self.delete(key)
         return sealed
 

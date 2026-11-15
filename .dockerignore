@@ -8,3 +8,7 @@
 artifacts/local
 *.egg-info
 **/__pycache__
+**/.tools
+**/.gradle
+**/build
+apps/web/test-results

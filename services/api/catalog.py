@@ -17,5 +17,14 @@ def capabilities(plan):
     for ident,mode,label,price,route,release,limits in specs:
         external=route.startswith("fixture-provider")
         allowed=not(plan=="free" and (mode in {"video","deep_research"} or external))
-        result.append({"id":ident,"label":label,"name":label,"mode":mode,"model_id":ident,"route":route,"release_id":release,"price_credits":price,"readiness":"dev_ready","qualified":False,"available":allowed,"unavailable_reason":None if allowed else "A paid plan is required.","environment_profile":"cpu-dev","languages":["en"],"inputs":["text"],"outputs":["text" if mode=="text" else "report" if "research" in mode else "audio" if mode in {"song","speech","effects"} else "video"],"limits":limits,"parameters":limits,"external":external,"paid_only":external or mode in {"video","deep_research"},"retention_days":config.PLANS[plan]["retention_days"],"provider":"fixture-provider" if external else None,"provider_details": {"id":"fixture-provider","name":"Local provider simulator","region":"us","retention":"No external transfer; local deterministic test only"} if external else {}})
+        controls={}
+        if mode=="text":controls["max_output_tokens"]={"type":"integer","minimum":1,"maximum":2000,"default":512,"title":"Maximum output tokens"}
+        elif "research" in mode:
+            controls={"max_searches":{"type":"integer","minimum":1,"maximum":limits["max_searches"],"default":limits["max_searches"],"title":"Search budget"},"max_pages":{"type":"integer","minimum":1,"maximum":limits["max_pages"],"default":limits["max_pages"],"title":"Page budget"}}
+        else:
+            controls["duration_seconds"]={"type":"integer","minimum":1,"maximum":limits["max_duration_seconds"],"default":min(3,limits["max_duration_seconds"]),"title":"Duration (seconds)"}
+            if mode=="video":
+                controls["aspect_ratio"]={"type":"string","enum":["16:9","9:16","1:1"],"default":"16:9","title":"Aspect ratio"}
+                if "resolution" in limits:controls["resolution"]={"type":"string","enum":[limits["resolution"]],"default":limits["resolution"],"title":"Resolution"}
+        result.append({"id":ident,"label":label,"name":label,"mode":mode,"model_id":ident,"route":route,"release_id":release,"price_credits":price,"readiness":"dev_ready","qualified":False,"available":allowed,"unavailable_reason":None if allowed else "A paid plan is required.","environment_profile":"cpu-dev","languages":["en"],"inputs":["text"],"outputs":["text" if mode=="text" else "report" if "research" in mode else "audio" if mode in {"song","speech","effects"} else "video"],"limits":limits,"parameters":controls,"external":external,"paid_only":external or mode in {"video","deep_research"},"retention_days":config.PLANS[plan]["retention_days"],"provider":"fixture-provider" if external else None,"provider_details": {"id":"fixture-provider","name":"Local provider simulator","region":"us","retention":"No external transfer; local deterministic test only"} if external else {}})
     return {"schema_version":"1.0.0","environment_profile":"cpu-dev","capabilities":result}
