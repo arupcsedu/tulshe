@@ -1,0 +1,26 @@
+# Conditioned video source adapters
+
+`conditioned.py` implements four distinct native call boundaries. None is advertised as ready or added to Auto. The default profile refuses inference before importing a model. CPU tests use synthetic assets, injected model boundaries and actual FFmpeg encode/decode; they are not model or human quality qualification.
+
+| Target | Exact source binding | Present blocker |
+| --- | --- | --- |
+| `ltx25-audio` | `Lightricks/LTX-2.5@49b093a39c19169a8a81721dcc541e07e945232f`; native `ltx_pipelines.a2vid_two_stage` at Git `f0f2f8607189c78a72420b2b63cb1975b5eca179` | Gated weights/custom license acceptance, exact selected transformer/text encoder/AV VAEs/upsampler/distilled LoRA file manifest, separate runtime image and bounded GPU qualification |
+| `wan22-performer` | `Wan-AI/Wan2.2-S2V-14B@dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b`; native `generate.py --task s2v-14B` at Git `1ea34ff48f87168174e12956e200b1d908b1c5ff` | Exact 49.15GB snapshot not staged; separate native runtime, performer/reference consent and bounded GPU/AV qualification |
+| `kandinsky6-image` | The existing pinned Lite-distilled Diffusers checkpoint and actual `image=` conditioning API | Same bytes have text-only GPU smoke evidence; image conditioning has only injected-boundary CPU tests, so its availability remains false |
+| `kandinsky6-master-audio` | Same Lite-distilled checkpoint with native Kandinsky Git `73b892b730885e02ab58fbf7fc5cb10b78e1e3da`; native `audio=` input, audio-VAE encoder enabled | Separate native Python3.13+/kernel runtime and audio-conditioning GPU/AV qualification; the current Diffusers text profile cannot stand in for it |
+
+LTX's [official pinned audio pipeline](https://github.com/Lightricks/LTX-2/blob/f0f2f8607189c78a72420b2b63cb1975b5eca179/packages/ltx-pipelines/src/ltx_pipelines/a2vid_two_stage.py) freezes conditioning audio during video generation and exposes explicit audio paths and offsets. The wrapper supplies an already bounded five-second excerpt and exact frame/geometry caps, without a prompt enhancer or alternate model. All six required components must belong to a verified immutable snapshot manifest. The [exact model card](https://huggingface.co/Lightricks/LTX-2.5/tree/49b093a39c19169a8a81721dcc541e07e945232f) remains gated and carries a custom community license; no acceptance or weights access is claimed.
+
+Wan's [pinned native entry point](https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/generate.py) passes reference image and source audio to `WanS2V.generate`. The wrapper never enables CosyVoice/TTS, pose inputs, cloud prompt extension or model substitution. This target requires an exact boolean consent record bound to the reference asset, subject, performer-animation purpose and consent evidence before loading. It does not infer consent from owning an image.
+
+Kandinsky's [pinned native generation modes](https://github.com/kandinskylab/kandinsky-6/blob/73b892b730885e02ab58fbf7fc5cb10b78e1e3da/docs/generation_modes.md) document image and audio conditioning as separate modes. They cannot be combined in this native profile. Source audio must be passed to the model's audio input; an unconditioned generation followed by muxing is not substituted. The native factory binds all component paths to the already verified local checkpoint, enables the audio VAE encoder, and disables prompt beautification and cache. No mutable Hub branch lookup is needed.
+
+`NativeConditionedAdapter.generate(prompt, output_path, *, workspace_id, job_id, master=None, reference=None, master_offset_ms=0, duration_ms=5000, seed=42, performer_consent=None, cancelled=...)` returns a quarantined MP4 manifest. Master/reference assets are typed `LocalAsset` values with workspace, immutable SHA, local canonical path and MIME. The adapter rejects cross-workspace assets, symlinks, mismatched SHA/MIME/pixels, truncated PCM, out-of-bounds excerpts, incompatible references and undeclared duration. Excerpts are private temporary files and disappear after completion or failure. The original master is rehashed after inference and stays unchanged; the manifest returns its ID, offset and SHA so P2 can use the original master in final composition. This states preservation of the source asset, not bit-identical AAC compression of a shot's audio track.
+
+Enabling a future private cell requires explicit license/access approval, an asserted exact runtime image, offline Hub flags, clean exact upstream source, a verified complete weight manifest and approved exact GPU profile. The wrapper performs one inference attempt, kills its subprocess group on cancellation/deadline, has no retries, and removes output after cancellation or validation failure. FFprobe frame/geometry/codec/AV-sync checks and full FFmpeg decode precede the quarantined result. Shared server/API/worker integration and active conditioned catalog entries remain absent by design until these tests pass on an actual qualified cell.
+
+```sh
+.venv/bin/python -m unittest services.workers.media.native.test_conditioned -q
+```
+
+Current evidence: 13 owned CPU source-boundary tests, zero LTX/Wan/native-audio GPU generations, no gated downloads, no additional GPU/runtime changes.
