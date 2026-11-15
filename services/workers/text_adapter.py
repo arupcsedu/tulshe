@@ -68,19 +68,26 @@ class TextAdapter:
             headers={"Authorization":"Bearer "+self.service_token}
             health=await self.http.get(self.config.health_path,headers=headers,timeout=5)
             models=await self.http.get("/v1/models",headers=headers,timeout=5)
-            ready=health.status_code==200 and models.status_code==200 and any(row.get("id")==self.config.model_id for row in models.json().get("data",[]))
+            payload=models.json()
+            entries=payload.get("data",[]) if isinstance(payload,dict) else []
+            ready=health.status_code==200 and models.status_code==200 and isinstance(entries,list) and any(isinstance(row,dict) and row.get("id")==self.config.model_id for row in entries)
             return {"ready":ready,"engine":self.config.engine,"release_id":self.config.release_id,"active":self._active,"cache_mode":self.config.cache_mode}
         except (httpx.HTTPError,ValueError):return {"ready":False,"reason":"runtime_unavailable","engine":self.config.engine,"active":self._active}
 
     def _normalize(self,envelope:dict):
         required=["schema_version","request_id","attempt_id","job_id","workspace_id","model_id","release_id","checkpoint_digest","input","limits","deadline","lease_id","tenant_cache_namespace"]
         if not isinstance(envelope,dict) or any(key not in envelope for key in required):raise TextAdapterError("INVALID_ENVELOPE","Trusted worker envelope is incomplete")
+        for identifier in ["request_id","attempt_id","job_id","workspace_id","lease_id","tenant_cache_namespace"]:
+            if not isinstance(envelope[identifier],str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}",envelope[identifier]):raise TextAdapterError("INVALID_ENVELOPE","Opaque operation identifiers must be bounded ASCII strings")
         if envelope["schema_version"]!="1.0.0":raise TextAdapterError("SCHEMA_VERSION","Unsupported worker envelope version")
         for field_,expected in [("model_id",self.config.model_id),("release_id",self.config.release_id),("checkpoint_digest",self.config.checkpoint_digest)]:
             if envelope[field_]!=expected:raise TextAdapterError("RELEASE_MISMATCH","Request is not pinned to this runtime release")
         if self.config.workspace_namespace and envelope["workspace_id"]!=self.config.workspace_namespace:raise TextAdapterError("TENANT_DENIED","Worker cell belongs to another workspace")
         if envelope["tenant_cache_namespace"]!=envelope["workspace_id"]:raise TextAdapterError("CACHE_ISOLATION","Cache namespace must follow the trusted workspace")
-        try:deadline=datetime.fromisoformat(envelope["deadline"].replace("Z","+00:00")).timestamp()
+        try:
+            parsed_deadline=datetime.fromisoformat(envelope["deadline"].replace("Z","+00:00"))
+            if parsed_deadline.tzinfo is None:raise ValueError("Timezone required")
+            deadline=parsed_deadline.timestamp()
         except (ValueError,AttributeError):raise TextAdapterError("DEADLINE_INVALID","Worker deadline is invalid")
         if deadline<=self.clock():raise TextAdapterError("DEADLINE_EXCEEDED","Worker lease has expired")
         data=envelope["input"]
@@ -201,7 +208,8 @@ class TextAdapter:
                             for value in [inp,out,total]:
                                 if isinstance(value,bool) or not isinstance(value,int) or value<0:raise TextAdapterError("INVALID_USAGE","Runtime usage must be measured nonnegative integers")
                             if inp!=expected_input_tokens or out>output_cap or total!=inp+out:raise TextAdapterError("USAGE_MISMATCH","Runtime token usage differs from the admitted tokenizer envelope")
-                            details=observed.get("prompt_tokens_details") or {}
+                            details=observed.get("prompt_tokens_details")
+                            if details is None:details={}
                             if not isinstance(details,dict):raise TextAdapterError("INVALID_USAGE","Token usage details must be an object")
                             cached=details.get("cached_tokens",0)
                             if isinstance(cached,bool) or not isinstance(cached,int) or not 0<=cached<=inp:raise TextAdapterError("INVALID_USAGE","Cache usage must be bounded integer tokens")

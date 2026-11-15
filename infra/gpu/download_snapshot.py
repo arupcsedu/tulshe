@@ -23,8 +23,9 @@ def download(repo,revision,destination,max_bytes=21000000000):
         target=destination/name;expected=row.get('lfs',{}).get('sha256');expected_git=row.get('blobId')
         def verify():
             if not target.exists() or target.stat().st_size!=row['size']:return False
+            if expected:
+                with open(target,'rb') as file:return hashlib.file_digest(file,'sha256').hexdigest()==expected
             data=target.read_bytes()
-            if expected:return hashlib.sha256(data).hexdigest()==expected
             return expected_git is not None and hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==expected_git
         if not verify():
             temp=target.with_suffix(target.suffix+'.partial')

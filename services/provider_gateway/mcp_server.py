@@ -9,7 +9,7 @@ import json
 import os
 from pathlib import Path
 from typing import Annotated,Any,Literal
-from pydantic import BaseModel,ConfigDict,Field,StrictInt
+from pydantic import BaseModel,ConfigDict,Field,StrictInt,field_validator
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import CallToolResult,TextContent,ToolAnnotations
@@ -19,6 +19,11 @@ ID=Annotated[str,Field(min_length=1,max_length=128)]
 class StrictModel(BaseModel):model_config=ConfigDict(extra='forbid',strict=True)
 class ProviderConsent(StrictModel):
     accepted:Literal[True]
+    @field_validator('accepted',mode='before')
+    @classmethod
+    def exact_consent(cls,value):
+        if value is not True:raise ValueError('Explicit boolean consent is required')
+        return value
     provider:Literal['fixture-provider']
     region:Literal['us']
     policy_version:Literal['fixture-consent-v1']
