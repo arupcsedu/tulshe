@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "job_id": "job_00154afcf14e4a5f964d0a62369d66e7",
+  "state": "failed",
+  "error": {
+    "code": "worker_failed",
+    "details": {
+      "class": "MediaError",
+      "reason_code": "OUTPUT_DECODE"
+    },
+    "message": "The worker could not validate a complete result. Your hold was released."
+  },
+  "charged_credits": 0,
+  "released_credits": 225,
+  "held_credits": 0,
+  "declared_budget_seconds": 3000,
+  "last_actual_progress": {
+    "phase": "encoding",
+    "total_units": 80,
+    "completed_units": 80
+  },
+  "outbox": {
+    "attempts": 1,
+    "done": true,
+    "workflow_id": "tulshe-job_00154afcf14e4a5f964d0a62369d66e7"
+  },
+  "durable_inference_intents": 1,
+  "published_result_present": false,
+  "one_browser_submit": true,
+  "browser": {
+    "private_report_sha256": "d3b5b0a3b756d369c95105bd3e0bd0a68da48345ed48e6558603db7fd021964d",
+    "started_at": "2026-11-15T18:47:18.929Z",
+    "duration_ms": 2707954.212,
+    "counts": {
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+    "cases": [
+      {
+        "title": "one scheduled original synthetic subject animation binds scoped rights and publishes exact source lineage",
+        "test_source": "backend-wan-conditioned.spec.ts:14",
+        "engine": "chromium",
+        "status": "failed",
+        "duration_ms": 2692834
+      }
+    ]
+  },
+  "qualification": "All80 native forward returns were observed, then strict output validation failed. No successful publication, playback, download integrity, lip-sync or quality claim. Same-job progress/reload/offline checks passed earlier. No replay or second submit.",
+  "private_report_archive": "apps/web/test-results/native-wan-temporal-3000-output-decode-chromium-results.json"
+}

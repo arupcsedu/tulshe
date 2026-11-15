@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Actual disposable PostgreSQL API8023 and isolated Vite5174; native, live network research, trained and provider profiles disabled. Real CPU text/frozen-research execution and authorization/ledger endpoints. No shared API restart or physical model call.",
+  "feature_source_commit": "ff36323",
+  "source_footprint": "Tests ran against the pre-commit web bytes subsequently committed as ff36323; backend draft endpoint was its coordinated working-tree candidate, not the main still-running API process. Backend owner independently passed9 cases and root8.",
+  "passed_cases": 12,
+  "engines": {
+    "chromium": {
+      "private_report_sha256": "a9dad9c4e2cc8f7fd4fd986a3f7efd9b2c5b8fec4aecff07d4fb754d16cb7c14",
+      "started_at": "2026-11-15T19:13:27.316Z",
+      "duration_ms": 10685.664,
+      "counts": {
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "text input draft restores explicit model and parameters across reload, then admits exactly one child with immutable lineage",
+          "test_source": "backend-branch.spec.ts:18",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2544
+        },
+        {
+          "title": "research versions remain editable across Texts and Research while media changes detach their lineage",
+          "test_source": "backend-branch.spec.ts:24",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2386
+        },
+        {
+          "title": "viewer and foreign workspaces cannot read input drafts or create child lineage",
+          "test_source": "backend-branch.spec.ts:27",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2789
+        },
+        {
+          "title": "a missing restored model stays explicit and blocked until the user deliberately selects a current model",
+          "test_source": "backend-branch.spec.ts:30",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2096
+        }
+      ]
+    },
+    "firefox": {
+      "private_report_sha256": "b97007f441e91cee3f9a8232259e4cacea45af1053dbab0934f1834e895fa4ad",
+      "started_at": "2026-11-15T19:13:27.330Z",
+      "duration_ms": 15085.033,
+      "counts": {
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "text input draft restores explicit model and parameters across reload, then admits exactly one child with immutable lineage",
+          "test_source": "backend-branch.spec.ts:18",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 4264
+        },
+        {
+          "title": "research versions remain editable across Texts and Research while media changes detach their lineage",
+          "test_source": "backend-branch.spec.ts:24",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 3174
+        },
+        {
+          "title": "viewer and foreign workspaces cannot read input drafts or create child lineage",
+          "test_source": "backend-branch.spec.ts:27",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 3746
+        },
+        {
+          "title": "a missing restored model stays explicit and blocked until the user deliberately selects a current model",
+          "test_source": "backend-branch.spec.ts:30",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2342
+        }
+      ]
+    },
+    "webkit": {
+      "private_report_sha256": "b69fad06813897e532adbd58e3819048ff74e07a0e3fec3118671f120b34a68c",
+      "started_at": "2026-11-15T19:13:27.329Z",
+      "duration_ms": 17315.325999999997,
+      "counts": {
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "text input draft restores explicit model and parameters across reload, then admits exactly one child with immutable lineage",
+          "test_source": "backend-branch.spec.ts:18",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 3761
+        },
+        {
+          "title": "research versions remain editable across Texts and Research while media changes detach their lineage",
+          "test_source": "backend-branch.spec.ts:24",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 3585
+        },
+        {
+          "title": "viewer and foreign workspaces cannot read input drafts or create child lineage",
+          "test_source": "backend-branch.spec.ts:27",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 5948
+        },
+        {
+          "title": "a missing restored model stays explicit and blocked until the user deliberately selects a current model",
+          "test_source": "backend-branch.spec.ts:30",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 3053
+        }
+      ]
+    }
+  },
+  "initial_harness_failures": {
+    "cause": "Two invocations used the wrong working directory before file-relative fixture resolution; all failed before API requests. Original private reports preserved.",
+    "reports": {
+      "branch-isolated-chromium-initial-cwd": {
+        "private_report_sha256": "9e5fa51b87402ad49b4d329daba424605c5c8064995bef142aa9c6a7e3f9aefb",
+        "started_at": "2026-11-15T19:12:14.697Z",
+        "duration_ms": 2161.2430000000004,
+        "counts": {
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 3,
+          "flaky": 0
+        },
+        "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+        "cases": [
+          {
+            "title": "text input draft restores explicit model and parameters across reload, then admits exactly one child with immutable lineage",
+            "test_source": "backend-branch.spec.ts:17",
+            "engine": "chromium",
+            "status": "failed",
+            "duration_ms": 102
+          },
+          {
+            "title": "research versions remain editable across Texts and Research while media changes detach their lineage",
+            "test_source": "backend-branch.spec.ts:23",
+            "engine": "chromium",
+            "status": "failed",
+            "duration_ms": 103
+          },
+          {
+            "title": "viewer and foreign workspaces cannot read input drafts or create child lineage",
+            "test_source": "backend-branch.spec.ts:26",
+            "engine": "chromium",
+            "status": "failed",
+            "duration_ms": 103
+          }
+        ]
+      },
+      "branch-isolated-final-chromium": {
+        "private_report_sha256": "a82e84e73b7a1f4b01e00d1e49df6713a7642bc629ca6bea0fbb64abfc327fa0",
+        "started_at": "2026-11-15T19:12:56.798Z",
+        "duration_ms": 2974.918,
+        "counts": {
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 4,
+          "flaky": 0
+        },
+        "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+        "cases": [
+          {
+            "title": "text input draft restores explicit model and parameters across reload, then admits exactly one child with immutable lineage",
+            "test_source": "backend-branch.spec.ts:17",
+            "engine": "chromium",
+            "status": "failed",
+            "duration_ms": 107
+          },
+          {
+            "title": "research versions remain editable across Texts and Research while media changes detach their lineage",
+            "test_source": "backend-branch.spec.ts:23",
+            "engine": "chromium",
+            "status": "failed",
+            "duration_ms": 104
+          },
+          {
+            "title": "viewer and foreign workspaces cannot read input drafts or create child lineage",
+            "test_source": "backend-branch.spec.ts:26",
+            "engine": "chromium",
+            "status": "failed",
+            "duration_ms": 104
+          },
+          {
+            "title": "a missing restored model stays explicit and blocked until the user deliberately selects a current model",
+            "test_source": "backend-branch.spec.ts:29",
+            "engine": "chromium",
+            "status": "failed",
+            "duration_ms": 107
+          }
+        ]
+      }
+    }
+  },
+  "qualification": "Input restoration, explicit unavailable-model handling, no automatic submit, same-project immutable parent lineage and original unchanged, research version creation, media detachment, viewer/foreign denial. Case proof does not claim all endpoint permutations or production model quality.",
+  "fixture_execution_scope": {
+    "total_cpu_executions_including_prior_three_case_pass": 23,
+    "every_job_execution_count_one": true,
+    "physical_generation_boundary": "The fixture enforces native/live/trained flags0 and restricts execute to CPU text/frozen-research routes.",
+    "teardown": "Original branch fixture stopped and its schema dropped before starting a new provider fixture on the same8023port; private stopped.json retained."
+  }
+}

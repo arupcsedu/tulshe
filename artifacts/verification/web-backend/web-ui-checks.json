@@ -1,0 +1,30 @@
+{
+  "build": {
+    "status": "PASS",
+    "source_commit": "49fc1896538a154de64c0587bdb09ef649ea6928",
+    "command": "make web-ci"
+  },
+  "unit": {
+    "status": "PASS",
+    "cases": 290,
+    "files": 11,
+    "source_commit": "49fc1896538a154de64c0587bdb09ef649ea6928",
+    "command": "make web-ci"
+  },
+  "integrated_ci": {
+    "record": "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+    "source_commit": "49fc1896538a154de64c0587bdb09ef649ea6928",
+    "python_passed": 869,
+    "python_explicit_skips": 293,
+    "source_bytes_unchanged": true
+  },
+  "post_ci_targeted_check": {
+    "source_commit": "6e0a720",
+    "change": "One-line nullable member-ceiling input rendering uses an empty string. No behavioral/backend change.",
+    "build": "PASS",
+    "unit_cases_passed": 290,
+    "unit_files_passed": 11,
+    "full_ci_repeated": false
+  },
+  "scope": "Integrated code gate and narrowly scoped post-CI rendering fix checks are separate. Physical model and real browser execution are not unit-test claims."
+}

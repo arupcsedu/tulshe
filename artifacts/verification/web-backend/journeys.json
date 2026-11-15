@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "collected_at_source_sha": "032f2ba64df8ee7e8d755c37138a7eee1a184820",
+  "collected_at_source_sha": "6e0a7201b7a8c658ec09faaa6208a3738b9302bd",
   "scope": "Actual local web/public API acceptance. Case-level proof does not claim every route permutation, human quality, production readiness or a deployed fleet SLO.",
   "raw_evidence_policy": "Private Playwright traces and identity recovery URLs are Git-ignored and mode0700/0600. Only titles, counts, durations and hashes are published.",
   "reports": {
@@ -1061,6 +1061,48 @@
         }
       ]
     },
+    "native-wan": {
+      "private_report_sha256": "46d1acf43fd825ff283ae8b64b28f4065e894c882d87bd2770a6f616374ccda2",
+      "started_at": "2026-11-15T17:06:06.397Z",
+      "duration_ms": 661583.2579999999,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "one scheduled original synthetic subject animation binds scoped rights and publishes exact source lineage",
+          "test_source": "backend-wan-conditioned.spec.ts:14",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 657166
+        }
+      ]
+    },
+    "native-wan-gpu-t5": {
+      "private_report_sha256": "f0c1d7c503b70cfaccb32fe8eea4061043b79390e28209825c6a1a3237f73080",
+      "started_at": "2026-11-15T17:34:56.329Z",
+      "duration_ms": 621899.9330000001,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "one scheduled original synthetic subject animation binds scoped rights and publishes exact source lineage",
+          "test_source": "backend-wan-conditioned.spec.ts:14",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 617881
+        }
+      ]
+    },
     "boundaries-initial": {
       "private_report_sha256": "72b3ece133261a39c7e4331de291c44f81d5d45de145632fffbe12524293bc5b",
       "started_at": "2026-11-15T16:36:04.907Z",
@@ -1289,6 +1331,293 @@
           "engine": "webkit",
           "status": "passed",
           "duration_ms": 15450
+        }
+      ]
+    },
+    "native-isolation-gpu0": {
+      "private_report_sha256": "841360b918abd01091cff09b699c000ba518640a493ba3862b432974ac418698",
+      "started_at": "2026-11-15T17:23:36.587Z",
+      "duration_ms": 11316.067000000001,
+      "counts": {
+        "expected": 1,
+        "skipped": 9,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "actual canonical text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 10066
+        },
+        {
+          "title": "actual canonical trained-text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 58
+        },
+        {
+          "title": "actual canonical image creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 44
+        },
+        {
+          "title": "actual canonical research-brief creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        },
+        {
+          "title": "actual canonical research-deep creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 38
+        },
+        {
+          "title": "actual canonical speech creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 38
+        },
+        {
+          "title": "actual canonical instrumental creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 37
+        },
+        {
+          "title": "actual canonical lyrical creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 37
+        },
+        {
+          "title": "actual canonical effects creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 38
+        },
+        {
+          "title": "actual canonical video creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        }
+      ]
+    },
+    "native-isolation-gpu2": {
+      "private_report_sha256": "0cd334c112411482d1947b0254a8a12341e32ddcce6f2423854b6877ec205754",
+      "started_at": "2026-11-15T17:23:36.595Z",
+      "duration_ms": 48577.499,
+      "counts": {
+        "expected": 2,
+        "skipped": 8,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "actual canonical text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 64
+        },
+        {
+          "title": "actual canonical trained-text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 45
+        },
+        {
+          "title": "actual canonical image creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 37
+        },
+        {
+          "title": "actual canonical research-brief creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 10072
+        },
+        {
+          "title": "actual canonical research-deep creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 37295
+        },
+        {
+          "title": "actual canonical speech creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 42
+        },
+        {
+          "title": "actual canonical instrumental creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 36
+        },
+        {
+          "title": "actual canonical lyrical creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 37
+        },
+        {
+          "title": "actual canonical effects creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 38
+        },
+        {
+          "title": "actual canonical video creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 36
+        }
+      ]
+    },
+    "native-isolation-gpu4": {
+      "private_report_sha256": "c12a4026b87671b64573cc50fe75249d8d8ff3270292dc3def866ba58adaf81c",
+      "started_at": "2026-11-15T17:23:36.583Z",
+      "duration_ms": 172775.26499999998,
+      "counts": {
+        "expected": 5,
+        "skipped": 5,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "actual canonical text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 64
+        },
+        {
+          "title": "actual canonical trained-text creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 45
+        },
+        {
+          "title": "actual canonical image creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        },
+        {
+          "title": "actual canonical research-brief creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 38
+        },
+        {
+          "title": "actual canonical research-deep creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        },
+        {
+          "title": "actual canonical speech creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 13418
+        },
+        {
+          "title": "actual canonical instrumental creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 17675
+        },
+        {
+          "title": "actual canonical lyrical creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 16663
+        },
+        {
+          "title": "actual canonical effects creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 8569
+        },
+        {
+          "title": "actual canonical video creates once through web and renders its accepted output",
+          "test_source": "backend-native.spec.ts:19",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 115319
+        }
+      ]
+    },
+    "conditioned-isolation": {
+      "private_report_sha256": "e186e2f81ef752d5f9c9d840164943a83e6eebe8e7284d4b5e9bd94a34a5cb57",
+      "started_at": "2026-11-15T17:26:45.785Z",
+      "duration_ms": 141863.344,
+      "counts": {
+        "expected": 1,
+        "skipped": 2,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "one actual CC0 reference-conditioned Create preserves exact source lineage and publishes a playable downloadable MP4",
+          "test_source": "backend-conditioned.spec.ts:7",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 141121
+        },
+        {
+          "title": "existing conditioned result reopens and plays without another generation",
+          "test_source": "backend-conditioned.spec.ts:10",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 45
+        },
+        {
+          "title": "deleting the accepted reference revokes the generated derivative and old download link",
+          "test_source": "backend-conditioned.spec.ts:11",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 38
         }
       ]
     },
@@ -1729,6 +2058,559 @@
           "engine": "webkit",
           "status": "passed",
           "duration_ms": 7359
+        }
+      ]
+    },
+    "budget-chromium": {
+      "private_report_sha256": "b7410f6e1aac15989dc38b687afe86e6b07da68e8424cc2152369489c748ac65",
+      "started_at": "2026-11-15T18:23:59.576Z",
+      "duration_ms": 4520.248,
+      "counts": {
+        "expected": 2,
+        "skipped": 1,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "declared generation time drift is disclosed before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 1959
+        },
+        {
+          "title": "declared generation time must be present before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 1783
+        },
+        {
+          "title": "an existing active native job restores actual progress through reload and offline reconnect without another admission",
+          "test_source": "backend-progress.spec.ts:14",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        }
+      ]
+    },
+    "budget-firefox": {
+      "private_report_sha256": "0608fe4a5776591cebba5ecdeb4d3f8893b70d73d4f8796f5ef0afc797a28045",
+      "started_at": "2026-11-15T18:34:50.314Z",
+      "duration_ms": 6452.295,
+      "counts": {
+        "expected": 2,
+        "skipped": 1,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "declared generation time drift is disclosed before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2931
+        },
+        {
+          "title": "declared generation time must be present before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2034
+        },
+        {
+          "title": "an existing active native job restores actual progress through reload and offline reconnect without another admission",
+          "test_source": "backend-progress.spec.ts:14",
+          "engine": "firefox",
+          "status": "skipped",
+          "duration_ms": 217
+        }
+      ]
+    },
+    "budget-webkit": {
+      "private_report_sha256": "67f07c065eac2beb8493529ed406fbe087b2425478118b4f33757edb0d6b2871",
+      "started_at": "2026-11-15T18:34:57.313Z",
+      "duration_ms": 6757.33,
+      "counts": {
+        "expected": 2,
+        "skipped": 1,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "declared generation time drift is disclosed before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 2924
+        },
+        {
+          "title": "declared generation time must be present before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 2674
+        },
+        {
+          "title": "an existing active native job restores actual progress through reload and offline reconnect without another admission",
+          "test_source": "backend-progress.spec.ts:14",
+          "engine": "webkit",
+          "status": "skipped",
+          "duration_ms": 412
+        }
+      ]
+    },
+    "active-progress-chromium": {
+      "private_report_sha256": "1bbf3bacda699820fa574ff3e54d1d8f42383ed2f6c7932473b4d76e823e8c98",
+      "started_at": "2026-11-15T18:53:12.041Z",
+      "duration_ms": 3376.867,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "an existing active native job restores actual progress through reload and offline reconnect without another admission",
+          "test_source": "backend-progress.spec.ts:14",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2764
+        }
+      ]
+    },
+    "active-progress-firefox": {
+      "private_report_sha256": "a8e023f27c03a73b68e2f01e0457a69ac54bad6d5224ed3e6d5063770d20c23b",
+      "started_at": "2026-11-15T18:53:15.979Z",
+      "duration_ms": 4463.109,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "an existing active native job restores actual progress through reload and offline reconnect without another admission",
+          "test_source": "backend-progress.spec.ts:14",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 3115
+        }
+      ]
+    },
+    "active-progress-webkit": {
+      "private_report_sha256": "87cee401f08c80af47c3e77c8271d0118f06de44226f84811816dea4defceb00",
+      "started_at": "2026-11-15T18:53:20.990Z",
+      "duration_ms": 4141.222,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "an existing active native job restores actual progress through reload and offline reconnect without another admission",
+          "test_source": "backend-progress.spec.ts:14",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 3440
+        }
+      ]
+    },
+    "native-audio-refreshed-budget": {
+      "private_report_sha256": "08d8c4f82bb77adcd050e9c599916fd3bc2d3df4d4fe667bcc7d97b194d6de0c",
+      "started_at": "2026-11-15T18:31:52.564Z",
+      "duration_ms": 120265.058,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "one scheduled native audio-conditioned web Create publishes exact source lineage and a playable verified MP4",
+          "test_source": "backend-audio-conditioned.spec.ts:14",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 119517
+        }
+      ]
+    },
+    "provider-protocol-chromium": {
+      "private_report_sha256": "3bc5e15c2845122315fc467a43dfb633c5441810ed34848203aea7ccd879f42d",
+      "started_at": "2026-11-15T19:37:05.494Z",
+      "duration_ms": 40468.37899999999,
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "canonical runway protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 6344
+        },
+        {
+          "title": "canonical vertex-lyria protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 33426
+        }
+      ]
+    },
+    "provider-protocol-firefox": {
+      "private_report_sha256": "b9048d5c8ca9c2ddf4630e0eb7df1497586c9d2d050724b1776b7ea1763f8349",
+      "started_at": "2026-11-15T19:41:09.380Z",
+      "duration_ms": 43555.882,
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "canonical runway protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 8502
+        },
+        {
+          "title": "canonical vertex-lyria protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 33765
+        }
+      ]
+    },
+    "provider-protocol-webkit": {
+      "private_report_sha256": "76d94c38815a68325964e4369807d1f6e39d11f1703c18b4aab27a39ebbec231",
+      "started_at": "2026-11-15T19:41:59.797Z",
+      "duration_ms": 42519.829000000005,
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "canonical runway protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 7352
+        },
+        {
+          "title": "canonical vertex-lyria protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 34351
+        }
+      ]
+    },
+    "provider-protocol-parallel-firefox": {
+      "private_report_sha256": "84fc169d86f3c4fa3ce2f42292c385beaf6f559833e9deb55be8075fc7c3f4ca",
+      "started_at": "2026-11-15T19:39:33.361Z",
+      "duration_ms": 44737.369,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "canonical runway protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 8450
+        },
+        {
+          "title": "canonical vertex-lyria protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "firefox",
+          "status": "failed",
+          "duration_ms": 34310
+        }
+      ]
+    },
+    "provider-protocol-parallel-webkit": {
+      "private_report_sha256": "3df2647a246bed258d8d10cc7262b0b1ace7fb77957644d542f30f289fae12b0",
+      "started_at": "2026-11-15T19:39:33.368Z",
+      "duration_ms": 45326.387,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "canonical runway protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "webkit",
+          "status": "failed",
+          "duration_ms": 7227
+        },
+        {
+          "title": "canonical vertex-lyria protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "webkit",
+          "status": "failed",
+          "duration_ms": 36045
+        }
+      ]
+    },
+    "branch-main": {
+      "private_report_sha256": "2d7f977381700c14b5ed40c2e9b24085e29205c9511fee82941d69442e4d1626",
+      "started_at": "2026-11-15T19:42:32.342Z",
+      "duration_ms": 4819.393,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "reloaded main API creates a CPU text draft version with one fresh child and immutable parent",
+          "test_source": "backend-branch-main.spec.ts:4",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 4111
+        }
+      ]
+    },
+    "branch-chromium": {
+      "private_report_sha256": "a9dad9c4e2cc8f7fd4fd986a3f7efd9b2c5b8fec4aecff07d4fb754d16cb7c14",
+      "started_at": "2026-11-15T19:13:27.316Z",
+      "duration_ms": 10685.664,
+      "counts": {
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "text input draft restores explicit model and parameters across reload, then admits exactly one child with immutable lineage",
+          "test_source": "backend-branch.spec.ts:18",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2544
+        },
+        {
+          "title": "research versions remain editable across Texts and Research while media changes detach their lineage",
+          "test_source": "backend-branch.spec.ts:24",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2386
+        },
+        {
+          "title": "viewer and foreign workspaces cannot read input drafts or create child lineage",
+          "test_source": "backend-branch.spec.ts:27",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2789
+        },
+        {
+          "title": "a missing restored model stays explicit and blocked until the user deliberately selects a current model",
+          "test_source": "backend-branch.spec.ts:30",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 2096
+        }
+      ]
+    },
+    "branch-firefox": {
+      "private_report_sha256": "b97007f441e91cee3f9a8232259e4cacea45af1053dbab0934f1834e895fa4ad",
+      "started_at": "2026-11-15T19:13:27.330Z",
+      "duration_ms": 15085.033,
+      "counts": {
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "text input draft restores explicit model and parameters across reload, then admits exactly one child with immutable lineage",
+          "test_source": "backend-branch.spec.ts:18",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 4264
+        },
+        {
+          "title": "research versions remain editable across Texts and Research while media changes detach their lineage",
+          "test_source": "backend-branch.spec.ts:24",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 3174
+        },
+        {
+          "title": "viewer and foreign workspaces cannot read input drafts or create child lineage",
+          "test_source": "backend-branch.spec.ts:27",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 3746
+        },
+        {
+          "title": "a missing restored model stays explicit and blocked until the user deliberately selects a current model",
+          "test_source": "backend-branch.spec.ts:30",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2342
+        }
+      ]
+    },
+    "branch-webkit": {
+      "private_report_sha256": "b69fad06813897e532adbd58e3819048ff74e07a0e3fec3118671f120b34a68c",
+      "started_at": "2026-11-15T19:13:27.329Z",
+      "duration_ms": 17315.325999999997,
+      "counts": {
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "text input draft restores explicit model and parameters across reload, then admits exactly one child with immutable lineage",
+          "test_source": "backend-branch.spec.ts:18",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 3761
+        },
+        {
+          "title": "research versions remain editable across Texts and Research while media changes detach their lineage",
+          "test_source": "backend-branch.spec.ts:24",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 3585
+        },
+        {
+          "title": "viewer and foreign workspaces cannot read input drafts or create child lineage",
+          "test_source": "backend-branch.spec.ts:27",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 5948
+        },
+        {
+          "title": "a missing restored model stays explicit and blocked until the user deliberately selects a current model",
+          "test_source": "backend-branch.spec.ts:30",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 3053
+        }
+      ]
+    },
+    "branch-cwd-initial": {
+      "private_report_sha256": "9e5fa51b87402ad49b4d329daba424605c5c8064995bef142aa9c6a7e3f9aefb",
+      "started_at": "2026-11-15T19:12:14.697Z",
+      "duration_ms": 2161.2430000000004,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 3,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "text input draft restores explicit model and parameters across reload, then admits exactly one child with immutable lineage",
+          "test_source": "backend-branch.spec.ts:17",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 102
+        },
+        {
+          "title": "research versions remain editable across Texts and Research while media changes detach their lineage",
+          "test_source": "backend-branch.spec.ts:23",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 103
+        },
+        {
+          "title": "viewer and foreign workspaces cannot read input drafts or create child lineage",
+          "test_source": "backend-branch.spec.ts:26",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 103
+        }
+      ]
+    },
+    "branch-cwd-second": {
+      "private_report_sha256": "a82e84e73b7a1f4b01e00d1e49df6713a7642bc629ca6bea0fbb64abfc327fa0",
+      "started_at": "2026-11-15T19:12:56.798Z",
+      "duration_ms": 2974.918,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 4,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "text input draft restores explicit model and parameters across reload, then admits exactly one child with immutable lineage",
+          "test_source": "backend-branch.spec.ts:17",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 107
+        },
+        {
+          "title": "research versions remain editable across Texts and Research while media changes detach their lineage",
+          "test_source": "backend-branch.spec.ts:23",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 104
+        },
+        {
+          "title": "viewer and foreign workspaces cannot read input drafts or create child lineage",
+          "test_source": "backend-branch.spec.ts:26",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 104
+        },
+        {
+          "title": "a missing restored model stays explicit and blocked until the user deliberately selects a current model",
+          "test_source": "backend-branch.spec.ts:29",
+          "engine": "chromium",
+          "status": "failed",
+          "duration_ms": 107
         }
       ]
     }

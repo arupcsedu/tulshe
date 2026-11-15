@@ -1,50 +1,91 @@
 {
-  "schema_version": "1.0.0",
-  "collected_source_sha": "f2807d58210e260336b06d40ed48557643f6b180",
-  "scope": "Backend functionality independent of native clients, exercised through desktop web. Family journeys and prior point-engine/identity evidence are scoped separately, never added into one all-prompts/production pass.",
+  "schema_version": "1.1.0",
+  "collected_source_sha": "6e0a7201b7a8c658ec09faaa6208a3738b9302bd",
+  "scope": "Backend functionality independent of native clients, exercised through desktop web. Family journeys and point-engine/identity evidence are scoped separately, never one all-prompts or production pass.",
   "desktop_engines": {
     "chromium": {
-      "passed": 22,
+      "passed": 31,
       "failed": 0,
       "skipped": 0,
+      "unique_cases": 31,
       "evidence": [
         "journeys.json#reports.parity-chromium",
         "journeys.json#reports.boundaries-chromium",
-        "safety-web.json#engines.chromium"
+        "safety-web.json#engines.chromium",
+        "journeys.json#reports.budget-chromium",
+        "journeys.json#reports.active-progress-chromium",
+        "journeys.json#reports.branch-chromium",
+        "journeys.json#reports.provider-protocol-chromium"
       ]
     },
     "firefox": {
-      "passed": 22,
+      "passed": 31,
       "failed": 0,
       "skipped": 0,
+      "unique_cases": 31,
       "evidence": [
         "journeys.json#reports.parity-firefox",
         "journeys.json#reports.boundaries-firefox",
-        "safety-web.json#engines.firefox"
+        "safety-web.json#engines.firefox",
+        "journeys.json#reports.budget-firefox",
+        "journeys.json#reports.active-progress-firefox",
+        "journeys.json#reports.branch-firefox",
+        "journeys.json#reports.provider-protocol-firefox"
       ]
     },
     "webkit": {
-      "passed": 22,
+      "passed": 31,
       "failed": 0,
       "skipped": 0,
+      "unique_cases": 31,
       "evidence": [
         "journeys.json#reports.parity-webkit",
         "journeys.json#reports.boundaries-webkit",
-        "safety-web.json#engines.webkit"
+        "safety-web.json#engines.webkit",
+        "journeys.json#reports.budget-webkit",
+        "journeys.json#reports.active-progress-webkit",
+        "journeys.json#reports.branch-webkit",
+        "journeys.json#reports.provider-protocol-webkit"
       ]
     }
   },
-  "desktop_case_passes": 66,
+  "desktop_case_passes": 93,
+  "desktop_case_failures": 0,
+  "desktop_optin_skips": 0,
   "web_build_and_unit": {
-    "build": "PASS",
-    "unit_tests": 237,
-    "web_production_commit": "032f2ba",
-    "scope": "TypeScript/Vite production build and nine Vitest files on the final safety-display guard. Later documentation/evidence commits do not repeat model inference."
+    "build": {
+      "status": "PASS",
+      "source_commit": "49fc1896538a154de64c0587bdb09ef649ea6928",
+      "command": "make web-ci"
+    },
+    "unit": {
+      "status": "PASS",
+      "cases": 290,
+      "files": 11,
+      "source_commit": "49fc1896538a154de64c0587bdb09ef649ea6928",
+      "command": "make web-ci"
+    },
+    "integrated_ci": {
+      "record": "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+      "source_commit": "49fc1896538a154de64c0587bdb09ef649ea6928",
+      "python_passed": 869,
+      "python_explicit_skips": 293,
+      "source_bytes_unchanged": true
+    },
+    "post_ci_targeted_check": {
+      "source_commit": "6e0a720",
+      "change": "One-line nullable member-ceiling input rendering uses an empty string. No behavioral/backend change.",
+      "build": "PASS",
+      "unit_cases_passed": 290,
+      "unit_files_passed": 11,
+      "full_ci_repeated": false
+    },
+    "scope": "Integrated code gate and narrowly scoped post-CI rendering fix checks are separate. Physical model and real browser execution are not unit-test claims."
   },
   "backend_routes": {
-    "count": 109,
+    "count": 110,
     "status_counts": {
-      "family-journey-verified": 87,
+      "family-journey-verified": 88,
       "implemented-disabled-external-qualification": 1,
       "implemented-unconfigured-supplier-store": 1,
       "native-excluded": 4,
@@ -52,16 +93,25 @@
       "service-boundary": 14
     },
     "openapi_crosscheck": {
-      "openapi_sha256": "03005212e2a56a1a15ef32da3c32c8a70ec381fb08fc3562c2b24678733ecb04",
-      "route_count": 109,
+      "openapi_sha256": "e12dc940f151e76d14bdb2a9cca9fa55defbc769086182fb4c2720c19edd8b0f",
+      "route_count": 110,
       "not_in_inventory": [],
       "not_in_running_api": []
     }
   },
   "canonical_web_profiles": {
-    "completed": 10,
+    "completed_cases": 10,
     "evidence": "native-real.json",
-    "qualification": "One bounded actual Create per profile; no human/model quality or fleet qualification."
+    "qualification": "Bounded actual Create per recorded case; no human/model quality or fleet qualification."
+  },
+  "post_isolation_web_cases": {
+    "canonical_passes": 8,
+    "reference_conditioned_passes": 1,
+    "evidence": [
+      "native-isolated-real.json",
+      "conditioned-isolated-real.json"
+    ],
+    "scope": "Fresh web cases after source-only isolation. Research may contain its two declared model stages; case counts are not counts of internal inferences."
   },
   "separate_web_acceptance": {
     "identity": [
@@ -69,28 +119,129 @@
       "mail-sink reset and old-password rejection",
       "password-only step-up denied; real password+fresh TOTP export permitted"
     ],
+    "input_drafts": "branch-web.json",
+    "main_cpu_branch_sanity": "journeys.json#reports.branch-main",
+    "canonical_mocked_providers": "provider-protocol-web.json",
     "reference_conditioned": "conditioned-real.json",
-    "native_audio_conditioned": "native-audio-real.json",
+    "original_native_audio": "native-audio-real-before-budget.json",
+    "refreshed_audio_budget": "native-audio-budget-real.json",
     "dedicated_cache": "cache-real.json",
     "cpu_training_registry": "training-web.json",
     "music_training_mechanics": "music-training-real.json",
     "staff_operations": "journeys.json#reports.staff-operations"
   },
   "wan_integration": {
-    "first_job": "job_64a0648264124a0d84d8e37721b15b54",
-    "state": "failed/refunded",
-    "charged_credits": 0,
-    "released_credits": 225,
-    "diagnostic": "Fresh diagnostic requires corrected runtime and explicit coordinator allocation; no replay.",
-    "evidence": "retained-native-attempts.json"
+    "state": "awaiting_verified_full_budget_output",
+    "current_admission": {
+      "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+      "user_id": "web_user_b6c3f4c4352541689cb6119595fbcad2",
+      "workspace_id": "web_workspace_b6c3f4c4352541689cb6119595fbcad2",
+      "project_id": "project_3ab8a2d4a67841c1a153d8d0775374ff",
+      "master_asset_id": "asset_eb8c3b4c321445e89e221b2a8c058f39",
+      "reference_asset_id": "asset_22c7ef68cd1d48eda87265fd4f4cab91",
+      "declared_budget_seconds": 3000
+    },
+    "current_failure": null,
+    "actual_progress": {
+      "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+      "declared_budget_seconds": 3000,
+      "before_reload": {
+        "phase": "denoising",
+        "total_units": 80,
+        "completed_units": 1
+      },
+      "after_reconnect": {
+        "phase": "denoising",
+        "total_units": 80,
+        "completed_units": 1
+      },
+      "post_submissions": 1,
+      "source": "Actual server-reported forward returns; no ETA or whole-job percentage."
+    },
+    "result": null,
+    "output_verified": false,
+    "result_evidence": null,
+    "failed_history": {
+      "admitted_jobs": 4,
+      "charged_credits": 0,
+      "released_credits": 900,
+      "attempts": [
+        {
+          "job_id": "job_64a0648264124a0d84d8e37721b15b54",
+          "state": "failed",
+          "charged_credits": 0,
+          "released_credits": 225,
+          "error": {
+            "code": "worker_failed",
+            "details": {
+              "class": "MediaError"
+            },
+            "message": "The worker could not validate a complete result. Your hold was released."
+          },
+          "evidence": "retained-native-attempts.json"
+        },
+        {
+          "job_id": "job_e008f9c7c1e0466aa4df06b22ad9f88e",
+          "state": "failed",
+          "charged_credits": 0,
+          "released_credits": 225,
+          "error": {
+            "code": "worker_failed",
+            "details": {
+              "class": "MediaError",
+              "reason_code": "ATTEMPT_UNKNOWN"
+            },
+            "message": "The worker could not validate a complete result. Your hold was released."
+          },
+          "evidence": "wan-timeout.json"
+        },
+        {
+          "job_id": "job_83a7d56fb2f043328eeae61cdd294971",
+          "state": "failed",
+          "charged_credits": 0,
+          "released_credits": 225,
+          "error": {
+            "code": "worker_failed",
+            "details": {
+              "class": "MediaError",
+              "reason_code": "INFERENCE_TIMEOUT"
+            },
+            "message": "The worker could not validate a complete result. Your hold was released."
+          },
+          "evidence": "wan-gpu-t5-timeout.json"
+        },
+        {
+          "job_id": "job_00154afcf14e4a5f964d0a62369d66e7",
+          "state": "failed",
+          "charged_credits": 0,
+          "released_credits": 225,
+          "error": {
+            "code": "worker_failed",
+            "details": {
+              "class": "MediaError",
+              "reason_code": "OUTPUT_DECODE"
+            },
+            "message": "The worker could not validate a complete result. Your hold was released."
+          },
+          "evidence": "wan-full-budget-failure.json"
+        }
+      ],
+      "original_three_failures": {
+        "admitted_jobs": 3,
+        "charged_credits": 0,
+        "released_credits": 675
+      },
+      "evidence": "wan-failed-history.json"
+    },
+    "qualification": "Original synthetic artwork/tone mechanics only. No human/actual-person-consent, lip-sync, fidelity or production qualification. A pending admission/progress record is not a successful output."
   },
   "remaining_boundaries": [
     "Real supplier approval/credentials/authentic invoice stores and vendor canaries; local simulations do not qualify vendors.",
-    "Real payment/store account and product qualification; configured channels remain disabled without approved evidence.",
-    "Native APNs/FCM and bearer OIDC protocol variants are excluded from this web-only task; no unsupported Web Push is advertised.",
-    "Human screen-reader, model/content/locale/fidelity and actual-person consent qualification; automated browser/synthetic artwork tests are scoped evidence.",
+    "Real payment/store account and product qualification; channels stay disabled without approved evidence.",
+    "Native APNs/FCM and bearer OIDC variants are excluded from this web-only task; no unsupported Web Push is advertised.",
+    "Human screen-reader, model/content/locale/fidelity and actual-person-consent qualification; automated browser/synthetic artwork tests are scoped evidence.",
     "Actual mobile Safari/device/signing/store acceptance and representative fleet SLO, capacity, failover/cost/load gates.",
-    "Destructive live restore, key retirement and human promotion attestations stay operator-only; the staff web exposes bounded verification and fenced current-cell actions."
+    "Destructive live restore, key retirement and human promotion attestations stay operator-only; staff web exposes bounded verification and fenced current-cell actions."
   ],
-  "historical_audit": "The original193-row audit remains a separate historical brief classification. Excluded native rows are not silently marked complete."
+  "historical_audit": "The original193-row audit remains separate. Excluded native rows are not silently marked complete."
 }

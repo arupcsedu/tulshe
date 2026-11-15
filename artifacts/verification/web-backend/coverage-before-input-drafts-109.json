@@ -1,0 +1,1520 @@
+{
+  "schema_version": "1.1.0",
+  "scope": "Backend functionality independent of iOS/Android; desktop web coverage only. Native requirements in the193-row brief matrix remain separate.",
+  "source_sha": "032f2ba64df8ee7e8d755c37138a7eee1a184820",
+  "qualification": "Each row maps an actual backend route to its implemented web family and bounded actual journey evidence. Family verification is not every route permutation, external vendor registration, human/model quality or production qualification. Historical source footprints and initial failures are retained in journeys.json.",
+  "running_api_crosscheck": {
+    "openapi_sha256": "03005212e2a56a1a15ef32da3c32c8a70ec381fb08fc3562c2b24678733ecb04",
+    "route_count": 109,
+    "not_in_inventory": [],
+    "not_in_running_api": []
+  },
+  "status_counts": {
+    "family-journey-verified": 87,
+    "implemented-disabled-external-qualification": 1,
+    "implemented-unconfigured-supplier-store": 1,
+    "native-excluded": 4,
+    "native-protocol-variant-excluded": 2,
+    "service-boundary": 14
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "source": "services/api/main.py:135",
+      "family": "health",
+      "web_surface": "Health probe; staff overview for deployment diagnostics",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Deployment probe; staff readiness view is exercised in web acceptance."
+    },
+    {
+      "method": "GET",
+      "path": "/internal/operations/controls",
+      "source": "services/api/operations.py:133",
+      "family": "operations-internal",
+      "web_surface": "Service/operator boundary; browser uses server-owned /v1/admin BFF",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Service-credential route stays outside browser; the staff BFF covers approved bounded operations without exposing service credentials."
+    },
+    {
+      "method": "PUT",
+      "path": "/internal/operations/controls",
+      "source": "services/api/operations.py:123",
+      "family": "operations-internal",
+      "web_surface": "Service/operator boundary; browser uses server-owned /v1/admin BFF",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Service-credential route stays outside browser; the staff BFF covers approved bounded operations without exposing service credentials."
+    },
+    {
+      "method": "GET",
+      "path": "/internal/operations/metrics",
+      "source": "services/api/operations.py:182",
+      "family": "operations-internal",
+      "web_surface": "Service/operator boundary; browser uses server-owned /v1/admin BFF",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Service-credential route stays outside browser; the staff BFF covers approved bounded operations without exposing service credentials."
+    },
+    {
+      "method": "GET",
+      "path": "/internal/operations/provider-reconciliation",
+      "source": "services/api/provider_reconciliation.py:42",
+      "family": "operations-internal",
+      "web_surface": "Service/operator boundary; browser uses server-owned /v1/admin BFF",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Service-credential route stays outside browser; the staff BFF covers approved bounded operations without exposing service credentials."
+    },
+    {
+      "method": "GET",
+      "path": "/internal/operations/readiness",
+      "source": "services/api/operations.py:220",
+      "family": "operations-internal",
+      "web_surface": "Service/operator boundary; browser uses server-owned /v1/admin BFF",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Service-credential route stays outside browser; the staff BFF covers approved bounded operations without exposing service credentials."
+    },
+    {
+      "method": "POST",
+      "path": "/internal/operations/safety/{ident}/resolve",
+      "source": "services/api/safety.py:162",
+      "family": "operations-internal",
+      "web_surface": "Service/operator boundary; browser uses server-owned /v1/admin BFF",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Service-credential route stays outside browser; the staff BFF covers approved bounded operations without exposing service credentials."
+    },
+    {
+      "method": "GET",
+      "path": "/internal/operations/writer",
+      "source": "services/api/operations.py:47",
+      "family": "operations-internal",
+      "web_surface": "Service/operator boundary; browser uses server-owned /v1/admin BFF",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Service-credential route stays outside browser; the staff BFF covers approved bounded operations without exposing service credentials."
+    },
+    {
+      "method": "POST",
+      "path": "/internal/operations/writer/promote",
+      "source": "services/api/operations.py:52",
+      "family": "operations-internal",
+      "web_surface": "Service/operator boundary; browser uses server-owned /v1/admin BFF",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Service-credential route stays outside browser; the staff BFF covers approved bounded operations without exposing service credentials."
+    },
+    {
+      "method": "POST",
+      "path": "/internal/operations/writer/renew",
+      "source": "services/api/operations.py:58",
+      "family": "operations-internal",
+      "web_surface": "Service/operator boundary; browser uses server-owned /v1/admin BFF",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Service-credential route stays outside browser; the staff BFF covers approved bounded operations without exposing service credentials."
+    },
+    {
+      "method": "GET",
+      "path": "/internal/support/{workspace_id}/diagnostics",
+      "source": "services/api/teams.py:333",
+      "family": "operations-internal",
+      "web_surface": "Service/operator boundary; browser uses server-owned /v1/admin BFF",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Service-credential route stays outside browser; the staff BFF covers approved bounded operations without exposing service credentials."
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/account",
+      "source": "services/api/main.py:656",
+      "family": "account",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx; apps/web/src/api.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.identity-mfa"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/account/export",
+      "source": "services/api/main.py:645",
+      "family": "account",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx; apps/web/src/api.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.identity-mfa"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/account/export/archive",
+      "source": "services/api/main.py:637",
+      "family": "account",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx; apps/web/src/api.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.identity-mfa"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/actions",
+      "source": "services/api/admin.py:144",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/actions/{ident}",
+      "source": "services/api/admin.py:165",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/actions/{ident}/cancel",
+      "source": "services/api/admin.py:173",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/billing/events",
+      "source": "services/api/admin.py:102",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/billing/purchases",
+      "source": "services/api/admin.py:92",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/controls",
+      "source": "services/api/admin.py:63",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/overview",
+      "source": "services/api/admin.py:51",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/provider-reconciliation",
+      "source": "services/api/admin.py:74",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "implemented-unconfigured-supplier-store",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "Staff reads explicit unconfigured state. No supplier invoice store was fabricated or substituted with the fixture purchase DB."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/safety/{ident}/resolve",
+      "source": "services/api/admin.py:67",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/support/{workspace_id}/diagnostics",
+      "source": "services/api/admin.py:80",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/writer",
+      "source": "services/api/admin.py:114",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/writer/promote",
+      "source": "services/api/admin.py:120",
+      "family": "staff",
+      "web_surface": "apps/web/src/admin/StaffWorkspace.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "training-web.json",
+        "journeys.json#reports.staff-operations",
+        "music-training-real.json",
+        "cache-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/artifact-signing-key",
+      "source": "services/api/main.py:554",
+      "family": "assets",
+      "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "conditioned-real.json",
+        "native-real.json",
+        "native-audio-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/assets/uploads",
+      "source": "services/api/main.py:537",
+      "family": "assets-multipart",
+      "web_surface": "apps/web/src/uploads.ts; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/assets/uploads",
+      "source": "services/api/main.py:468",
+      "family": "assets-multipart",
+      "web_surface": "apps/web/src/uploads.ts; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/assets/{ident}",
+      "source": "services/api/main.py:583",
+      "family": "assets",
+      "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "conditioned-real.json",
+        "native-real.json",
+        "native-audio-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/assets/{ident}",
+      "source": "services/api/main.py:542",
+      "family": "assets",
+      "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "conditioned-real.json",
+        "native-real.json",
+        "native-audio-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/assets/{ident}/abort",
+      "source": "services/api/multipart.py:161",
+      "family": "assets-multipart",
+      "web_surface": "apps/web/src/uploads.ts; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/assets/{ident}/complete",
+      "source": "services/api/main.py:503",
+      "family": "assets",
+      "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "conditioned-real.json",
+        "native-real.json",
+        "native-audio-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/assets/{ident}/content",
+      "source": "services/api/main.py:477",
+      "family": "assets",
+      "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "conditioned-real.json",
+        "native-real.json",
+        "native-audio-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/assets/{ident}/download",
+      "source": "services/api/main.py:548",
+      "family": "assets",
+      "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "conditioned-real.json",
+        "native-real.json",
+        "native-audio-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/assets/{ident}/download-content",
+      "source": "services/api/main.py:568",
+      "family": "assets",
+      "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "conditioned-real.json",
+        "native-real.json",
+        "native-audio-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/assets/{ident}/manifest",
+      "source": "services/api/main.py:559",
+      "family": "assets",
+      "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "conditioned-real.json",
+        "native-real.json",
+        "native-audio-real.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/assets/{ident}/parts",
+      "source": "services/api/multipart.py:63",
+      "family": "assets-multipart",
+      "web_surface": "apps/web/src/uploads.ts; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/assets/{ident}/parts/{number}/content",
+      "source": "services/api/multipart.py:96",
+      "family": "assets-multipart",
+      "web_surface": "apps/web/src/uploads.ts; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/assets/{ident}/parts/{number}/url",
+      "source": "services/api/multipart.py:79",
+      "family": "assets-multipart",
+      "web_surface": "apps/web/src/uploads.ts; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/config",
+      "source": "services/api/teams.py:73",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/dev-session",
+      "source": "services/api/main.py:140",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/identities",
+      "source": "services/api/teams.py:95",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/identities/unlink",
+      "source": "services/api/teams.py:106",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/logout",
+      "source": "services/api/main.py:278",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/logout-all",
+      "source": "services/api/teams.py:179",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/oidc/callback",
+      "source": "services/api/main.py:195",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/oidc/exchange",
+      "source": "services/api/main.py:147",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "native-protocol-variant-excluded",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "Bearer code-exchange variant for native clients. Web uses server-owned state/PKCE callback and real provider step-up; common issuer/claims checks have API coverage."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/oidc/link",
+      "source": "services/api/main.py:236",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/oidc/start",
+      "source": "services/api/main.py:157",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/oidc/step-up/start",
+      "source": "services/api/main.py:191",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/refresh",
+      "source": "services/api/main.py:289",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/sessions",
+      "source": "services/api/teams.py:162",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/auth/sessions/{session_id}",
+      "source": "services/api/teams.py:170",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/step-up",
+      "source": "services/api/teams.py:119",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/step-up/oidc",
+      "source": "services/api/teams.py:152",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "native-protocol-variant-excluded",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "Bearer code-exchange variant for native clients. Web uses server-owned state/PKCE callback and real provider step-up; common issuer/claims checks have API coverage."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/billing/checkout",
+      "source": "services/api/main.py:595",
+      "family": "billing",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.provider-simulators",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/billing/config",
+      "source": "services/api/commerce.py:115",
+      "family": "billing",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.provider-simulators",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/billing/credits",
+      "source": "services/api/main.py:457",
+      "family": "billing",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.provider-simulators",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/billing/plans",
+      "source": "services/api/main.py:463",
+      "family": "billing",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.provider-simulators",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/billing/portal",
+      "source": "services/api/commerce.py:134",
+      "family": "billing",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "implemented-disabled-external-qualification",
+      "evidence": [
+        "journeys.json#reports.provider-simulators",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "Server-configured Stripe sandbox portal button is correctly disabled without approved channel evidence and credentials. No live vendor is claimed."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/capabilities",
+      "source": "services/api/main.py:303",
+      "family": "creation",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "native-real.json",
+        "native-audio-real.json",
+        "conditioned-real.json",
+        "cache-real.json",
+        "journeys.json#reports.provider-simulators"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/invites/accept",
+      "source": "services/api/teams.py:253",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/jobs",
+      "source": "services/api/main.py:381",
+      "family": "creation",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "native-real.json",
+        "native-audio-real.json",
+        "conditioned-real.json",
+        "cache-real.json",
+        "journeys.json#reports.provider-simulators"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/jobs",
+      "source": "services/api/main.py:374",
+      "family": "creation",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "native-real.json",
+        "native-audio-real.json",
+        "conditioned-real.json",
+        "cache-real.json",
+        "journeys.json#reports.provider-simulators"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/jobs/{ident}",
+      "source": "services/api/main.py:388",
+      "family": "creation",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "native-real.json",
+        "native-audio-real.json",
+        "conditioned-real.json",
+        "cache-real.json",
+        "journeys.json#reports.provider-simulators"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/jobs/{ident}/cancel",
+      "source": "services/api/main.py:394",
+      "family": "creation",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "native-real.json",
+        "native-audio-real.json",
+        "conditioned-real.json",
+        "cache-real.json",
+        "journeys.json#reports.provider-simulators"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/jobs/{ident}/events",
+      "source": "services/api/main.py:419",
+      "family": "creation",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "native-real.json",
+        "native-audio-real.json",
+        "conditioned-real.json",
+        "cache-real.json",
+        "journeys.json#reports.provider-simulators"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/jobs/{ident}/stop",
+      "source": "services/api/main.py:407",
+      "family": "creation",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "native-real.json",
+        "native-audio-real.json",
+        "conditioned-real.json",
+        "cache-real.json",
+        "journeys.json#reports.provider-simulators"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/me",
+      "source": "services/api/main.py:251",
+      "family": "identity",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.identity-link-fixed",
+        "journeys.json#reports.identity-recovery",
+        "journeys.json#reports.identity-mfa",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/projects",
+      "source": "services/api/main.py:310",
+      "family": "projects",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/projects",
+      "source": "services/api/main.py:317",
+      "family": "projects",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/projects/{ident}",
+      "source": "services/api/main.py:351",
+      "family": "projects",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/projects/{ident}",
+      "source": "services/api/main.py:328",
+      "family": "projects",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/projects/{ident}",
+      "source": "services/api/main.py:334",
+      "family": "projects",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/App.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/projects/{ident}/archive",
+      "source": "services/api/editing.py:35",
+      "family": "project-editor",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/project/BatchCreation.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/projects/{ident}/assets",
+      "source": "services/api/editing.py:11",
+      "family": "project-editor",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/project/BatchCreation.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/projects/{ident}/branches",
+      "source": "services/api/branching.py:18",
+      "family": "project-editor",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/project/BatchCreation.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/projects/{ident}/exports/quote",
+      "source": "services/api/editing.py:157",
+      "family": "project-editor",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/project/BatchCreation.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/projects/{ident}/history",
+      "source": "services/api/main.py:344",
+      "family": "project-editor",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/project/BatchCreation.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/projects/{ident}/timeline",
+      "source": "services/api/editing.py:106",
+      "family": "project-editor",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/project/BatchCreation.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/projects/{ident}/timeline",
+      "source": "services/api/editing.py:113",
+      "family": "project-editor",
+      "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/project/BatchCreation.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/purchases",
+      "source": "services/api/main.py:610",
+      "family": "billing",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.provider-simulators",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/purchases/verify",
+      "source": "services/api/main.py:604",
+      "family": "billing",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.provider-simulators",
+        "journeys.json#reports.parity-chromium"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/push/config",
+      "source": "services/push/routes.py:22",
+      "family": "push-native",
+      "web_surface": "Native APNs/FCM installation transport; no web-push adapter is advertised",
+      "status": "native-excluded",
+      "evidence": [],
+      "verification_scope": "APNs/FCM device installation protocol is excluded from this web-only task. No unsupported Web Push service or native completion is claimed."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/push/installations",
+      "source": "services/push/routes.py:25",
+      "family": "push-native",
+      "web_surface": "Native APNs/FCM installation transport; no web-push adapter is advertised",
+      "status": "native-excluded",
+      "evidence": [],
+      "verification_scope": "APNs/FCM device installation protocol is excluded from this web-only task. No unsupported Web Push service or native completion is claimed."
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/push/installations/{ident}",
+      "source": "services/push/routes.py:47",
+      "family": "push-native",
+      "web_surface": "Native APNs/FCM installation transport; no web-push adapter is advertised",
+      "status": "native-excluded",
+      "evidence": [],
+      "verification_scope": "APNs/FCM device installation protocol is excluded from this web-only task. No unsupported Web Push service or native completion is claimed."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/push/installations/{ident}/revoke",
+      "source": "services/push/routes.py:38",
+      "family": "push-native",
+      "web_surface": "Native APNs/FCM installation transport; no web-push adapter is advertised",
+      "status": "native-excluded",
+      "evidence": [],
+      "verification_scope": "APNs/FCM device installation protocol is excluded from this web-only task. No unsupported Web Push service or native completion is claimed."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/quotes",
+      "source": "services/api/main.py:367",
+      "family": "creation",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "native-real.json",
+        "native-audio-real.json",
+        "conditioned-real.json",
+        "cache-real.json",
+        "journeys.json#reports.provider-simulators"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/reports",
+      "source": "services/api/main.py:625",
+      "family": "safety",
+      "web_surface": "apps/web/src/SafetyCase.tsx; apps/web/src/ResourceReport.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "safety-web.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/safety/cases/{ident}",
+      "source": "services/api/safety.py:129",
+      "family": "safety",
+      "web_surface": "apps/web/src/SafetyCase.tsx; apps/web/src/ResourceReport.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "safety-web.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/safety/cases/{ident}/appeal",
+      "source": "services/api/safety.py:141",
+      "family": "safety",
+      "web_surface": "apps/web/src/SafetyCase.tsx; apps/web/src/ResourceReport.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "safety-web.json"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/webhooks/fixture",
+      "source": "services/api/main.py:618",
+      "family": "billing-webhook",
+      "web_surface": "Signed vendor/server ingress; never expose signing keys to the browser",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Signed server ingress, not a customer browser action. Local billing reducer is exercised through the protected staff web surface; real vendor ingress qualification remains gated."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/webhooks/{channel}",
+      "source": "services/api/commerce.py:165",
+      "family": "billing-webhook",
+      "web_surface": "Signed vendor/server ingress; never expose signing keys to the browser",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Signed server ingress, not a customer browser action. Local billing reducer is exercised through the protected staff web surface; real vendor ingress qualification remains gated."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/workspaces",
+      "source": "services/api/main.py:257",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/workspaces",
+      "source": "services/api/main.py:263",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/workspaces/{workspace_id}/audit",
+      "source": "services/api/teams.py:300",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/workspaces/{workspace_id}/invites",
+      "source": "services/api/teams.py:237",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/workspaces/{workspace_id}/invites",
+      "source": "services/api/teams.py:221",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/workspaces/{workspace_id}/invites/{invite_id}",
+      "source": "services/api/teams.py:244",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/workspaces/{workspace_id}/members",
+      "source": "services/api/teams.py:188",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/workspaces/{workspace_id}/members/{user_id}",
+      "source": "services/api/teams.py:211",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/workspaces/{workspace_id}/members/{user_id}",
+      "source": "services/api/teams.py:196",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/workspaces/{workspace_id}/settings",
+      "source": "services/api/teams.py:276",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/workspaces/{workspace_id}/settings",
+      "source": "services/api/teams.py:282",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/workspaces/{workspace_id}/support-grants",
+      "source": "services/api/teams.py:306",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/workspaces/{workspace_id}/support-grants",
+      "source": "services/api/teams.py:313",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/workspaces/{workspace_id}/support-grants/{grant_id}",
+      "source": "services/api/teams.py:324",
+      "family": "teams",
+      "web_surface": "apps/web/src/account/AccountCenter.tsx",
+      "status": "family-journey-verified",
+      "evidence": [
+        "journeys.json#reports.parity-chromium",
+        "journeys.json#reports.parity-firefox",
+        "journeys.json#reports.parity-webkit"
+      ],
+      "verification_scope": "The linked family journey is verified. This row is a surface mapping, not a claim that every parameter/security permutation of this endpoint was clicked."
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/fixture",
+      "source": "services/api/main.py:618",
+      "family": "billing-webhook",
+      "web_surface": "Signed vendor/server ingress; never expose signing keys to the browser",
+      "status": "service-boundary",
+      "evidence": [],
+      "verification_scope": "Signed server ingress, not a customer browser action. Local billing reducer is exercised through the protected staff web surface; real vendor ingress qualification remains gated."
+    }
+  ],
+  "external_gates": [
+    "Real payment/store identities and vendor sandbox qualification remain separate from local canonical purchase simulation.",
+    "APNs/FCM installation and delivery are native/server boundaries, not Web Push functionality.",
+    "Human/model quality, fleet SLO and production deployment approval are not established by web acceptance.",
+    "Local OIDC issuer/mail-sink proves protocol journeys without qualifying an external identity provider.",
+    "Unsafe live restore/key retirement and human promotion attestations remain operator-only commands; the web exposes bounded verification and current-cell fencing."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "job_id": "job_83a7d56fb2f043328eeae61cdd294971",
+  "state": "failed",
+  "charge_state": "released",
+  "charged_credits": 0,
+  "released_credits": 225,
+  "error": {
+    "code": "worker_failed",
+    "details": {
+      "class": "MediaError",
+      "reason_code": "INFERENCE_TIMEOUT"
+    },
+    "message": "The worker could not validate a complete result. Your hold was released."
+  },
+  "browser_report": "journeys.json#reports.native-wan-gpu-t5",
+  "new_submission_count": 1,
+  "retry_or_replay": false,
+  "result_published": false,
+  "qualification": "Third distinct admitted Wan job failed at the native inference timeout. No output/playback or quality qualification claimed."
+}

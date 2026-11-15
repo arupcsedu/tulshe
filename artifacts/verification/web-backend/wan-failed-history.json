@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Separate history of four distinct failed admissions; original three remain675released, latest complete-forward attempt adds225, total900released. No usable output or replay.",
+  "attempts": [
+    {
+      "job_id": "job_64a0648264124a0d84d8e37721b15b54",
+      "state": "failed",
+      "charged_credits": 0,
+      "released_credits": 225,
+      "error": {
+        "code": "worker_failed",
+        "details": {
+          "class": "MediaError"
+        },
+        "message": "The worker could not validate a complete result. Your hold was released."
+      },
+      "evidence": "retained-native-attempts.json"
+    },
+    {
+      "job_id": "job_e008f9c7c1e0466aa4df06b22ad9f88e",
+      "state": "failed",
+      "charged_credits": 0,
+      "released_credits": 225,
+      "error": {
+        "code": "worker_failed",
+        "details": {
+          "class": "MediaError",
+          "reason_code": "ATTEMPT_UNKNOWN"
+        },
+        "message": "The worker could not validate a complete result. Your hold was released."
+      },
+      "evidence": "wan-timeout.json"
+    },
+    {
+      "job_id": "job_83a7d56fb2f043328eeae61cdd294971",
+      "state": "failed",
+      "charged_credits": 0,
+      "released_credits": 225,
+      "error": {
+        "code": "worker_failed",
+        "details": {
+          "class": "MediaError",
+          "reason_code": "INFERENCE_TIMEOUT"
+        },
+        "message": "The worker could not validate a complete result. Your hold was released."
+      },
+      "evidence": "wan-gpu-t5-timeout.json"
+    },
+    {
+      "job_id": "job_00154afcf14e4a5f964d0a62369d66e7",
+      "state": "failed",
+      "charged_credits": 0,
+      "released_credits": 225,
+      "error": {
+        "code": "worker_failed",
+        "details": {
+          "class": "MediaError",
+          "reason_code": "OUTPUT_DECODE"
+        },
+        "message": "The worker could not validate a complete result. Your hold was released."
+      },
+      "evidence": "wan-full-budget-failure.json"
+    }
+  ],
+  "original_three_failures": {
+    "admitted_jobs": 3,
+    "charged_credits": 0,
+    "released_credits": 675
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "job_id": "job_696d13efe9c648dfafcf9ba909dc2f07",
+  "user_id": "web_user_12216f940e2d4f3d8f1b4491333a4e24",
+  "workspace_id": "web_workspace_12216f940e2d4f3d8f1b4491333a4e24",
+  "project_id": "project_2bb7231addd8451897dfc83061923908",
+  "asset_id": "asset_4f992d79f73c4a33b5403056a849d203",
+  "master_asset_id": "asset_7fce6f4ec0484cceafa8a4155eadf887",
+  "manifest": {
+    "seed": 42,
+    "codec": "h264+aac",
+    "width": 864,
+    "engine": "native-conditioned-video",
+    "height": 480,
+    "job_id": "job_696d13efe9c648dfafcf9ba909dc2f07",
+    "sha256": "a4890e067aebde2129ea6875cc49f50755873ebf49318e9f9778b80f93cc4d97",
+    "license": "MIT",
+    "asset_id": "asset_4f992d79f73c4a33b5403056a849d203",
+    "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "mime_type": "video/mp4",
+    "qualified": false,
+    "synthetic": false,
+    "created_at": "2026-11-15T18:33:45.374607+00:00",
+    "expires_at": "2027-05-14T18:31:55.175726+00:00",
+    "frame_rate": 24,
+    "project_id": "project_2bb7231addd8451897dfc83061923908",
+    "release_id": "kandinsky6-a2av-4c487e8b-native-v1",
+    "size_bytes": 1809126,
+    "av_drift_ms": 0,
+    "duration_ms": 5042,
+    "frame_count": 121,
+    "workspace_id": "web_workspace_12216f940e2d4f3d8f1b4491333a4e24",
+    "audio_present": true,
+    "capability_id": "video-kandinsky6-audio",
+    "source_assets": [
+      {
+        "sha256": "422981fef257ebbc12807ef93ef0e3bebec0a4fc6218a2a718cd7e74c7265e1c",
+        "asset_id": "asset_7fce6f4ec0484cceafa8a4155eadf887"
+      }
+    ],
+    "decode_sandbox": {
+      "policy": "decode-cell-v1",
+      "network": "none",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "full_decode": true,
+      "wall_seconds": 1.0493893837556243
+    },
+    "schema_version": "1.0.0",
+    "master_asset_id": "asset_7fce6f4ec0484cceafa8a4155eadf887",
+    "source_revision": "73b892b730885e02ab58fbf7fc5cb10b78e1e3da",
+    "master_offset_ms": 1000,
+    "resource_pool_id": "gpu-image",
+    "validation_state": "quarantined",
+    "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+    "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+    "completion_seconds": 107.19693766906857,
+    "reference_asset_id": null,
+    "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+    "conditioning_target": "kandinsky6-master-audio",
+    "environment_profile": "gpu-staging",
+    "native_audio_policy": "Accepted five-second excerpt conditions the audio VAE. Upstream converts it to44100Hz mono and may zero-pad at most one video frame for temporal alignment. AAC output is not bit-identical original audio; P2 uses the immutable original master.",
+    "num_inference_steps": 10,
+    "master_source_sha256": "422981fef257ebbc12807ef93ef0e3bebec0a4fc6218a2a718cd7e74c7265e1c",
+    "runtime_image_digest": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+    "master_audio_preserved": false,
+    "master_source_unchanged": true,
+    "reference_source_sha256": null,
+    "performer_consent_digest": null,
+    "audio_preservation_policy": "The unchanged accepted master is retained for P2. Native audio conditioning does not imply bit-identical compressed output audio.",
+    "model_conditions_on_audio": true,
+    "conditioning_adapter_digest": "7d192188e867c365e269a2238c2a646ae647d0155cd229cea6c8a2ecd564791f"
+  },
+  "wallet": {
+    "workspace_id": "web_workspace_12216f940e2d4f3d8f1b4491333a4e24",
+    "plan": "team",
+    "price_version": "price_2026_11_v3",
+    "available_credits": 820,
+    "held_credits": 0,
+    "allowance_credits": 820,
+    "paid_credits": 0,
+    "lots": [
+      {
+        "id": "web_user_12216f940e2d4f3d8f1b4491333a4e24_lot",
+        "workspace_id": "web_workspace_12216f940e2d4f3d8f1b4491333a4e24",
+        "source": "allowance",
+        "available": 820,
+        "held": 0,
+        "expires_at": "2026-12-15T18:31:53.425630+00:00",
+        "origin": "web_user_12216f940e2d4f3d8f1b4491333a4e24_grant",
+        "created_at": "2026-11-15T18:31:53.425630+00:00",
+        "frozen": false,
+        "available_credits": 820,
+        "held_credits": 0
+      }
+    ],
+    "transactions": [
+      {
+        "id": "journal_fb6dabf98c0f4c498fe79acbbbd0b9ef",
+        "workspace_id": "web_workspace_12216f940e2d4f3d8f1b4491333a4e24",
+        "operation_id": "settle:job_696d13efe9c648dfafcf9ba909dc2f07",
+        "kind": "settle",
+        "job_id": "job_696d13efe9c648dfafcf9ba909dc2f07",
+        "metadata": {},
+        "created_at": "2026-11-15T18:33:45.418259+00:00",
+        "postings": [
+          {
+            "lot_id": "web_user_12216f940e2d4f3d8f1b4491333a4e24_lot",
+            "account": "held",
+            "credits": -180
+          },
+          {
+            "lot_id": "web_user_12216f940e2d4f3d8f1b4491333a4e24_lot",
+            "account": "spent",
+            "credits": 180
+          }
+        ],
+        "credits": 0,
+        "reference": "settle:job_696d13efe9c648dfafcf9ba909dc2f07"
+      },
+      {
+        "id": "journal_683c9ca69ab54fdf90b25bd7098846e2",
+        "workspace_id": "web_workspace_12216f940e2d4f3d8f1b4491333a4e24",
+        "operation_id": "reserve:job_696d13efe9c648dfafcf9ba909dc2f07",
+        "kind": "reserve",
+        "job_id": "job_696d13efe9c648dfafcf9ba909dc2f07",
+        "metadata": {},
+        "created_at": "2026-11-15T18:31:56.402048+00:00",
+        "postings": [
+          {
+            "lot_id": "web_user_12216f940e2d4f3d8f1b4491333a4e24_lot",
+            "account": "available",
+            "credits": -180
+          },
+          {
+            "lot_id": "web_user_12216f940e2d4f3d8f1b4491333a4e24_lot",
+            "account": "held",
+            "credits": 180
+          }
+        ],
+        "credits": -180,
+        "reference": "reserve:job_696d13efe9c648dfafcf9ba909dc2f07"
+      },
+      {
+        "id": "web_user_12216f940e2d4f3d8f1b4491333a4e24_journal",
+        "workspace_id": "web_workspace_12216f940e2d4f3d8f1b4491333a4e24",
+        "operation_id": "web_user_12216f940e2d4f3d8f1b4491333a4e24_grant",
+        "kind": "grant",
+        "job_id": null,
+        "metadata": {},
+        "created_at": "2026-11-15T18:31:53.425630+00:00",
+        "postings": [
+          {
+            "lot_id": "web_user_12216f940e2d4f3d8f1b4491333a4e24_lot",
+            "account": "available",
+            "credits": 1000
+          },
+          {
+            "lot_id": "web_user_12216f940e2d4f3d8f1b4491333a4e24_lot",
+            "account": "issuance",
+            "credits": -1000
+          }
+        ],
+        "credits": 1000,
+        "reference": "web_user_12216f940e2d4f3d8f1b4491333a4e24_grant"
+      }
+    ]
+  },
+  "one_submit": true,
+  "full_playback": true,
+  "download_sha256_verified": true,
+  "source_original_unchanged": true,
+  "qualification": "One fresh audio-conditioned public web job after shared budget helper refresh. Full playback/hash/original-master lineage and canonical settlement; no fidelity or human-quality claim.",
+  "accounting": {
+    "state": "completed",
+    "charge_state": "settled",
+    "max_credits": 180,
+    "charged_credits": 180,
+    "released_credits": 0,
+    "held_credits": 0
+  },
+  "declared_execution_budget_seconds": 600
+}

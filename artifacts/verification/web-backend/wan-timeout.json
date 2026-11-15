@@ -1,0 +1,24 @@
+{
+  "job_id": "job_e008f9c7c1e0466aa4df06b22ad9f88e",
+  "state": "failed",
+  "charged_credits": 0,
+  "released_credits": 225,
+  "error": {
+    "code": "worker_failed",
+    "details": {
+      "class": "MediaError",
+      "reason_code": "ATTEMPT_UNKNOWN"
+    },
+    "message": "The worker could not validate a complete result. Your hold was released."
+  },
+  "browser_terminal_poll_ms": 650000,
+  "browser_report": "journeys.json#reports.native-wan",
+  "cancellation_attempt": "A second context tried the actual Cancel job button during the timeout race but received no matching response; no completed cancellation is claimed, canonical cancel_requested=false.",
+  "cause": "BF16 CPU T5 encoding on the EPYC host exceeded the native bound before the denoising cancellation hook. Coordinator requested physical stop of only this runtime; no replay.",
+  "qualification": "Failed bounded integration, not a successful or qualified native output.",
+  "cleanup": {
+    "status": "done",
+    "attempts": 2,
+    "verified_by": "Coordinator reported canonical runtime purge done after stopping only the timed-out Wan cell."
+  }
+}

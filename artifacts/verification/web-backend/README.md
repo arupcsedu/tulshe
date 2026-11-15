@@ -2,7 +2,7 @@
 
 This is the later web-only scope. It does not replace the original 193-row brief
 audit or turn excluded native-client requirements into passes. `coverage.json`
-maps 109 backend routes, including native/service boundaries, and cross-checks
+maps 110 backend routes, including native/service boundaries, and cross-checks
 the running OpenAPI with zero missing routes. A family journey is evidence for
 that user flow, not every endpoint/parameter/security permutation.
 
@@ -33,6 +33,41 @@ rejection, and password-only denial versus actual fresh password+TOTP step-up.
 Raw identity traces/one-time URLs stay ignored with directories0700/files0600.
 This verifies a real local issuer protocol, not an external provider account.
 
+## Scoped additions
+
+`summary.json` derives the accepted case counts from bounded reports: 93 desktop
+cases pass with zero failures. This combines the57 main journeys, nine isolated
+safety cases, six generation-budget guards, three read-only active-job progress
+checks,12 isolated input-draft cases and six canonical mocked-provider cases. It does not add repeated executions of
+the same case or count an unfinished native job as a successful output.
+
+`branch-web.json` verifies Use as draft and New research version against a real
+API in a disposable PostgreSQL schema, with native engines disabled. Source
+inputs restore as an explicit editable model/project/parameter selection;
+restoring sends no quote or job. A fresh Create produces a new child with
+immutable parent lineage, leaving the original unchanged. Research/Text changes
+retain lineage; media changes detach it. Unavailable models remain explicit and
+blocked until deliberate selection. Viewer/foreign access is denied. All four
+cases pass in Chromium, Firefox and WebKit. The main API was not restarted while
+the long native job ran. Earlier working-directory harness failures are retained.
+
+`progress-budget-browser.json` retains changed/missing server-budget guards
+before admission. `journeys.json` contains the later actual progress recovery
+checks: all three engines read the same accepted job through reload and offline
+reconnect, without another POST. Counts describe actual native generation
+passes, without ETA or whole-job percentage.
+
+`provider-protocol-web.json` records Runway and Vertex Lyria real-protocol MCP
+fixtures, two cases in each engine. They pass handling consent, one canonical
+submission, paid-only settlement/history, strict output decode, full playback and
+download SHA. The supplier requests are MockTransport responses; sync/async TCP
+HTTP transports fail closed, with only the Unix codec broker permitted. No vendor
+model, credential, invoice or live-rate qualification is claimed. Earlier
+parallel shared-wallet observation races are retained; sequential runs keep the
+exact settlement assertions unchanged. The isolated fixture/schema and Vite are
+now stopped. A separate cheap CPU sanity also passed against the reloaded main
+API for the new draft endpoint, outside the93 desktop-case total.
+
 ## Real engines and staff operations
 
 `native-real.json` records ten canonical profiles created through the public web:
@@ -47,7 +82,9 @@ of its existing MP4 and successful source/derivative revocation. Its optional
 master was editor lineage, not model audio conditioning. `native-audio-real.json`
 records one actual audio-conditioned five-second web result, exact original
 master/excerpt lineage, full playback/download hash and180-credit settlement.
-Compressed generated audio is not claimed to preserve original PCM bytes.
+The latest shared600s audio-helper profile has a separate fresh successful web
+proof in `native-audio-budget-real.json`; the prior proof is preserved in
+`native-audio-real-before-budget.json`. Compressed generated audio is not claimed to preserve original PCM bytes.
 
 `cache-real.json` records two identical public synthetic prompts with measured
 cached tokens 0→528, followed by deletion, route fencing and independently
@@ -59,14 +96,33 @@ trained release was restored. `music-training-real.json` records exactly two
 CC0 optimizer steps through the staff UI, without serving promotion or quality
 qualification. Browser staff access never receives a service credential.
 
+After source-only worker isolation, eight canonical cases and one reference-
+conditioned case passed again with fresh quotes and accepted runtime pins.
+`native-isolated-real.json` and `conditioned-isolated-real.json` include scoped
+canonical settlement and zero held credits. The earlier packets remain archived;
+unchanged FLUX, native-audio and trained-text profiles were not generated again.
+
 ## Retained failures and remaining boundaries
 
 Initial failures are retained alongside the corrected results: FLUX thread
 exhaustion with 0 charged/20 released, the dedicated-text quote heuristic, legacy
 cache-schema compatibility during source deletion, canary rollback semantics,
 the local MFA fixture encoding, missing Firefox codecs and test setup/selectors.
-The first Wan synthetic-subject job failed with 0 charged/225 released and is not
-replayed. Its diagnostic/follow-up scope is recorded separately.
+The original three distinct Wan synthetic-subject jobs failed with 0 charged/
+225 released each (675 total); none is replayed. The second exceeded its bound in BF16 CPU T5 encoding.
+The GPU-T5 diagnostic then reached the enforced INFERENCE_TIMEOUT. The route
+subsequently completed80/80 actual native forward returns in a new3000s
+Temporal-backed admission, then failed strict output validation with OUTPUT_DECODE.
+Its single outbox attempt and durable inference intent produced no published
+result;0credits were charged,225released and0held. This fourth failed admission
+brings the total to900released, while the original675history stays distinct.
+`wan-full-budget-failure.json` retains the44.9-minute browser failure.
+`wan-full-budget-failure.json` and `wan-active-progress-output-decode.json`
+retain that failed00154job and its successful same-job reconnect evidence.
+The later `wan-current-admission.json` is a separate fresh fixed-mux job
+`job_cf71b290…`, currently in flight. Its own `wan-active-progress.json` appears
+only after that job reports actual passes and completes its reconnect check. No successful output is claimed. See `wan-timeout.json` and
+`wan-gpu-t5-timeout.json`; no successful Wan output is claimed.
 
 Safety review/appeal/publication, reporting and quarantined upload acceptance
 pass three cases in each browser (nine additional cases, 66 combined with the

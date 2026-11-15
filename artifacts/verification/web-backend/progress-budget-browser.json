@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Real API fixture actors with controlled quote/feed term-change fault injection;0jobPOSTs/0nativeinference. The separate real active-job progress case is skipped until scheduled.",
+  "web_source_commit": "2ed9fbc",
+  "reports": {
+    "chromium": {
+      "private_report_sha256": "b7410f6e1aac15989dc38b687afe86e6b07da68e8424cc2152369489c748ac65",
+      "started_at": "2026-11-15T18:23:59.576Z",
+      "duration_ms": 4520.248,
+      "counts": {
+        "expected": 2,
+        "skipped": 1,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "declared generation time drift is disclosed before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 1959
+        },
+        {
+          "title": "declared generation time must be present before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 1783
+        },
+        {
+          "title": "an existing active native job restores actual progress through reload and offline reconnect without another admission",
+          "test_source": "backend-progress.spec.ts:14",
+          "engine": "chromium",
+          "status": "skipped",
+          "duration_ms": 39
+        }
+      ]
+    },
+    "firefox": {
+      "private_report_sha256": "0608fe4a5776591cebba5ecdeb4d3f8893b70d73d4f8796f5ef0afc797a28045",
+      "started_at": "2026-11-15T18:34:50.314Z",
+      "duration_ms": 6452.295,
+      "counts": {
+        "expected": 2,
+        "skipped": 1,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "declared generation time drift is disclosed before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2931
+        },
+        {
+          "title": "declared generation time must be present before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 2034
+        },
+        {
+          "title": "an existing active native job restores actual progress through reload and offline reconnect without another admission",
+          "test_source": "backend-progress.spec.ts:14",
+          "engine": "firefox",
+          "status": "skipped",
+          "duration_ms": 217
+        }
+      ]
+    },
+    "webkit": {
+      "private_report_sha256": "67f07c065eac2beb8493529ed406fbe087b2425478118b4f33757edb0d6b2871",
+      "started_at": "2026-11-15T18:34:57.313Z",
+      "duration_ms": 6757.33,
+      "counts": {
+        "expected": 2,
+        "skipped": 1,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "declared generation time drift is disclosed before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 2924
+        },
+        {
+          "title": "declared generation time must be present before any admission",
+          "test_source": "backend-progress.spec.ts:6",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 2674
+        },
+        {
+          "title": "an existing active native job restores actual progress through reload and offline reconnect without another admission",
+          "test_source": "backend-progress.spec.ts:14",
+          "engine": "webkit",
+          "status": "skipped",
+          "duration_ms": 412
+        }
+      ]
+    }
+  },
+  "passed": 6,
+  "qualification": "Budget disclosure/recovery UI acceptance, not a generation performance estimate."
+}

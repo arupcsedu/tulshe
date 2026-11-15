@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Actual web/API/real canonical worker and five-tool MCP implementation with synthetic operator facts and injected MockTransport. Both HTTPTransport constructors are denied except Unix-domain broker transports. No supplier or model call, live rates, vendor qualification or authentic invoice truth.",
+  "fixture_counters": {
+    "cpu_jobs_including_initial_parallel_runs": 10,
+    "every_job_execution_once": true,
+    "vendor_posts": 10,
+    "output_downloads": 5,
+    "tool_calls": [
+      "generation.status.v1",
+      "generation.submit.v1",
+      "usage.reconcile.v1",
+      "generation.status.v1",
+      "generation.submit.v1",
+      "generation.status.v1",
+      "generation.submit.v1",
+      "usage.reconcile.v1",
+      "generation.status.v1",
+      "generation.submit.v1",
+      "usage.reconcile.v1",
+      "generation.status.v1",
+      "generation.submit.v1",
+      "generation.status.v1",
+      "generation.submit.v1",
+      "generation.status.v1",
+      "generation.submit.v1",
+      "usage.reconcile.v1",
+      "generation.status.v1",
+      "generation.submit.v1",
+      "generation.status.v1",
+      "generation.submit.v1",
+      "usage.reconcile.v1",
+      "generation.status.v1",
+      "generation.submit.v1"
+    ],
+    "denied_tcp_http": 0
+  },
+  "network_guard_test": {
+    "status": "PASS",
+    "source": "tests/verification/web_branch/test_network_guard.py",
+    "scope": "Separate offline child process proves sync+async TCP constructors fail, MockTransport returns its synthetic response and Unix constructor remains allowed."
+  },
+  "qualification": "Browser consent, priced paid-only canonical settlement/history, strict sandbox decode, source/profile pins, full playback and SHA-verified downloads. No paid request, external credentials or invoice was used.",
+  "engines": {
+    "chromium": {
+      "private_report_sha256": "3bc5e15c2845122315fc467a43dfb633c5441810ed34848203aea7ccd879f42d",
+      "started_at": "2026-11-15T19:37:05.494Z",
+      "duration_ms": 40468.37899999999,
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "canonical runway protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 6344
+        },
+        {
+          "title": "canonical vertex-lyria protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "chromium",
+          "status": "passed",
+          "duration_ms": 33426
+        }
+      ]
+    },
+    "firefox": {
+      "private_report_sha256": "b9048d5c8ca9c2ddf4630e0eb7df1497586c9d2d050724b1776b7ea1763f8349",
+      "started_at": "2026-11-15T19:41:09.380Z",
+      "duration_ms": 43555.882,
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "canonical runway protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 8502
+        },
+        {
+          "title": "canonical vertex-lyria protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 33765
+        }
+      ]
+    },
+    "webkit": {
+      "private_report_sha256": "76d94c38815a68325964e4369807d1f6e39d11f1703c18b4aab27a39ebbec231",
+      "started_at": "2026-11-15T19:41:59.797Z",
+      "duration_ms": 42519.829000000005,
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "canonical runway protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 7352
+        },
+        {
+          "title": "canonical vertex-lyria protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "webkit",
+          "status": "passed",
+          "duration_ms": 34351
+        }
+      ]
+    }
+  },
+  "passed_cases": 6,
+  "initial_parallel_reports": {
+    "firefox": {
+      "private_report_sha256": "84fc169d86f3c4fa3ce2f42292c385beaf6f559833e9deb55be8075fc7c3f4ca",
+      "started_at": "2026-11-15T19:39:33.361Z",
+      "duration_ms": 44737.369,
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "canonical runway protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "firefox",
+          "status": "passed",
+          "duration_ms": 8450
+        },
+        {
+          "title": "canonical vertex-lyria protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "firefox",
+          "status": "failed",
+          "duration_ms": 34310
+        }
+      ]
+    },
+    "webkit": {
+      "private_report_sha256": "3df2647a246bed258d8d10cc7262b0b1ace7fb77957644d542f30f289fae12b0",
+      "started_at": "2026-11-15T19:39:33.368Z",
+      "duration_ms": 45326.387,
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+      "cases": [
+        {
+          "title": "canonical runway protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "webkit",
+          "status": "failed",
+          "duration_ms": 7227
+        },
+        {
+          "title": "canonical vertex-lyria protocol fixture uses explicit consent, one MCP submission, paid settlement and a validated downloadable result",
+          "test_source": "backend-provider-protocol.spec.ts:7",
+          "engine": "webkit",
+          "status": "failed",
+          "duration_ms": 36045
+        }
+      ]
+    }
+  },
+  "initial_parallel_cause": "Separate browser processes shared one wallet and correctly included each other's completed charges in the before/after window. All original reports are retained; sequential engine runs pass unchanged exact settlement assertions.",
+  "main_cpu_branch_sanity": {
+    "private_report_sha256": "2d7f977381700c14b5ed40c2e9b24085e29205c9511fee82941d69442e4d1626",
+    "started_at": "2026-11-15T19:42:32.342Z",
+    "duration_ms": 4819.393,
+    "counts": {
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "source_footprint": "Historical coordinated working-tree run; exact execution SHA is not inferred from the later collection SHA.",
+    "cases": [
+      {
+        "title": "reloaded main API creates a CPU text draft version with one fresh child and immutable parent",
+        "test_source": "backend-branch-main.spec.ts:4",
+        "engine": "chromium",
+        "status": "passed",
+        "duration_ms": 4111
+      }
+    ]
+  },
+  "teardown": {
+    "fixture_stopped": true,
+    "own_schema_dropped": true,
+    "remaining_web_branch_schemas": 0,
+    "owned_vite5174_stopped": true
+  }
+}

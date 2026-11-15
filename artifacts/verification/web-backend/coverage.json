@@ -1,16 +1,16 @@
 {
   "schema_version": "1.1.0",
   "scope": "Backend functionality independent of iOS/Android; desktop web coverage only. Native requirements in the193-row brief matrix remain separate.",
-  "source_sha": "032f2ba64df8ee7e8d755c37138a7eee1a184820",
+  "source_sha": "6e0a7201b7a8c658ec09faaa6208a3738b9302bd",
   "qualification": "Each row maps an actual backend route to its implemented web family and bounded actual journey evidence. Family verification is not every route permutation, external vendor registration, human/model quality or production qualification. Historical source footprints and initial failures are retained in journeys.json.",
   "running_api_crosscheck": {
-    "openapi_sha256": "03005212e2a56a1a15ef32da3c32c8a70ec381fb08fc3562c2b24678733ecb04",
-    "route_count": 109,
+    "openapi_sha256": "e12dc940f151e76d14bdb2a9cca9fa55defbc769086182fb4c2720c19edd8b0f",
+    "route_count": 110,
     "not_in_inventory": [],
     "not_in_running_api": []
   },
   "status_counts": {
-    "family-journey-verified": 87,
+    "family-journey-verified": 88,
     "implemented-disabled-external-qualification": 1,
     "implemented-unconfigured-supplier-store": 1,
     "native-excluded": 4,
@@ -21,7 +21,7 @@
     {
       "method": "GET",
       "path": "/healthz",
-      "source": "services/api/main.py:135",
+      "source": "services/api/main.py:136",
       "family": "health",
       "web_surface": "Health probe; staff overview for deployment diagnostics",
       "status": "service-boundary",
@@ -131,7 +131,7 @@
     {
       "method": "DELETE",
       "path": "/v1/account",
-      "source": "services/api/main.py:656",
+      "source": "services/api/main.py:664",
       "family": "account",
       "web_surface": "apps/web/src/account/AccountCenter.tsx; apps/web/src/api.ts",
       "status": "family-journey-verified",
@@ -144,7 +144,7 @@
     {
       "method": "GET",
       "path": "/v1/account/export",
-      "source": "services/api/main.py:645",
+      "source": "services/api/main.py:653",
       "family": "account",
       "web_surface": "apps/web/src/account/AccountCenter.tsx; apps/web/src/api.ts",
       "status": "family-journey-verified",
@@ -157,7 +157,7 @@
     {
       "method": "GET",
       "path": "/v1/account/export/archive",
-      "source": "services/api/main.py:637",
+      "source": "services/api/main.py:645",
       "family": "account",
       "web_surface": "apps/web/src/account/AccountCenter.tsx; apps/web/src/api.ts",
       "status": "family-journey-verified",
@@ -350,7 +350,7 @@
     {
       "method": "GET",
       "path": "/v1/artifact-signing-key",
-      "source": "services/api/main.py:554",
+      "source": "services/api/main.py:562",
       "family": "assets",
       "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
       "status": "family-journey-verified",
@@ -365,7 +365,7 @@
     {
       "method": "GET",
       "path": "/v1/assets/uploads",
-      "source": "services/api/main.py:537",
+      "source": "services/api/main.py:545",
       "family": "assets-multipart",
       "web_surface": "apps/web/src/uploads.ts; apps/web/src/App.tsx",
       "status": "family-journey-verified",
@@ -379,7 +379,7 @@
     {
       "method": "POST",
       "path": "/v1/assets/uploads",
-      "source": "services/api/main.py:468",
+      "source": "services/api/main.py:476",
       "family": "assets-multipart",
       "web_surface": "apps/web/src/uploads.ts; apps/web/src/App.tsx",
       "status": "family-journey-verified",
@@ -393,7 +393,7 @@
     {
       "method": "DELETE",
       "path": "/v1/assets/{ident}",
-      "source": "services/api/main.py:583",
+      "source": "services/api/main.py:591",
       "family": "assets",
       "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
       "status": "family-journey-verified",
@@ -408,7 +408,7 @@
     {
       "method": "GET",
       "path": "/v1/assets/{ident}",
-      "source": "services/api/main.py:542",
+      "source": "services/api/main.py:550",
       "family": "assets",
       "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
       "status": "family-journey-verified",
@@ -437,7 +437,7 @@
     {
       "method": "POST",
       "path": "/v1/assets/{ident}/complete",
-      "source": "services/api/main.py:503",
+      "source": "services/api/main.py:511",
       "family": "assets",
       "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
       "status": "family-journey-verified",
@@ -452,7 +452,7 @@
     {
       "method": "PUT",
       "path": "/v1/assets/{ident}/content",
-      "source": "services/api/main.py:477",
+      "source": "services/api/main.py:485",
       "family": "assets",
       "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
       "status": "family-journey-verified",
@@ -467,7 +467,7 @@
     {
       "method": "GET",
       "path": "/v1/assets/{ident}/download",
-      "source": "services/api/main.py:548",
+      "source": "services/api/main.py:556",
       "family": "assets",
       "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
       "status": "family-journey-verified",
@@ -482,7 +482,7 @@
     {
       "method": "GET",
       "path": "/v1/assets/{ident}/download-content",
-      "source": "services/api/main.py:568",
+      "source": "services/api/main.py:576",
       "family": "assets",
       "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
       "status": "family-journey-verified",
@@ -497,7 +497,7 @@
     {
       "method": "GET",
       "path": "/v1/assets/{ident}/manifest",
-      "source": "services/api/main.py:559",
+      "source": "services/api/main.py:567",
       "family": "assets",
       "web_surface": "apps/web/src/AssetViewer.tsx; apps/web/src/project/ProjectDetail.tsx",
       "status": "family-journey-verified",
@@ -569,7 +569,7 @@
     {
       "method": "POST",
       "path": "/v1/auth/dev-session",
-      "source": "services/api/main.py:140",
+      "source": "services/api/main.py:141",
       "family": "identity",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -614,7 +614,7 @@
     {
       "method": "POST",
       "path": "/v1/auth/logout",
-      "source": "services/api/main.py:278",
+      "source": "services/api/main.py:279",
       "family": "identity",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -644,7 +644,7 @@
     {
       "method": "GET",
       "path": "/v1/auth/oidc/callback",
-      "source": "services/api/main.py:195",
+      "source": "services/api/main.py:196",
       "family": "identity",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -659,7 +659,7 @@
     {
       "method": "POST",
       "path": "/v1/auth/oidc/exchange",
-      "source": "services/api/main.py:147",
+      "source": "services/api/main.py:148",
       "family": "identity",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
       "status": "native-protocol-variant-excluded",
@@ -674,7 +674,7 @@
     {
       "method": "POST",
       "path": "/v1/auth/oidc/link",
-      "source": "services/api/main.py:236",
+      "source": "services/api/main.py:237",
       "family": "identity",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -689,7 +689,7 @@
     {
       "method": "GET",
       "path": "/v1/auth/oidc/start",
-      "source": "services/api/main.py:157",
+      "source": "services/api/main.py:158",
       "family": "identity",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -704,7 +704,7 @@
     {
       "method": "GET",
       "path": "/v1/auth/oidc/step-up/start",
-      "source": "services/api/main.py:191",
+      "source": "services/api/main.py:192",
       "family": "identity",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -719,7 +719,7 @@
     {
       "method": "POST",
       "path": "/v1/auth/refresh",
-      "source": "services/api/main.py:289",
+      "source": "services/api/main.py:290",
       "family": "identity",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -794,7 +794,7 @@
     {
       "method": "POST",
       "path": "/v1/billing/checkout",
-      "source": "services/api/main.py:595",
+      "source": "services/api/main.py:603",
       "family": "billing",
       "web_surface": "apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -820,7 +820,7 @@
     {
       "method": "GET",
       "path": "/v1/billing/credits",
-      "source": "services/api/main.py:457",
+      "source": "services/api/main.py:465",
       "family": "billing",
       "web_surface": "apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -833,7 +833,7 @@
     {
       "method": "GET",
       "path": "/v1/billing/plans",
-      "source": "services/api/main.py:463",
+      "source": "services/api/main.py:471",
       "family": "billing",
       "web_surface": "apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -859,7 +859,7 @@
     {
       "method": "GET",
       "path": "/v1/capabilities",
-      "source": "services/api/main.py:303",
+      "source": "services/api/main.py:304",
       "family": "creation",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
       "status": "family-journey-verified",
@@ -889,7 +889,7 @@
     {
       "method": "GET",
       "path": "/v1/jobs",
-      "source": "services/api/main.py:381",
+      "source": "services/api/main.py:382",
       "family": "creation",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
       "status": "family-journey-verified",
@@ -905,7 +905,7 @@
     {
       "method": "POST",
       "path": "/v1/jobs",
-      "source": "services/api/main.py:374",
+      "source": "services/api/main.py:375",
       "family": "creation",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
       "status": "family-journey-verified",
@@ -921,7 +921,7 @@
     {
       "method": "GET",
       "path": "/v1/jobs/{ident}",
-      "source": "services/api/main.py:388",
+      "source": "services/api/main.py:389",
       "family": "creation",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
       "status": "family-journey-verified",
@@ -937,7 +937,7 @@
     {
       "method": "POST",
       "path": "/v1/jobs/{ident}/cancel",
-      "source": "services/api/main.py:394",
+      "source": "services/api/main.py:402",
       "family": "creation",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
       "status": "family-journey-verified",
@@ -952,8 +952,21 @@
     },
     {
       "method": "GET",
+      "path": "/v1/jobs/{ident}/draft",
+      "source": "services/api/main.py:395",
+      "family": "creation",
+      "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
+      "status": "family-journey-verified",
+      "evidence": [
+        "branch-web.json",
+        "journeys.json#reports.branch-main"
+      ],
+      "verification_scope": "Input restoration, no automatic submission, immutable parent/project lineage and source immutability;12 isolated three-engine cases plus one main CPU sanity. Separate backend tests cover additional status/rights permutations."
+    },
+    {
+      "method": "GET",
       "path": "/v1/jobs/{ident}/events",
-      "source": "services/api/main.py:419",
+      "source": "services/api/main.py:427",
       "family": "creation",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
       "status": "family-journey-verified",
@@ -969,7 +982,7 @@
     {
       "method": "POST",
       "path": "/v1/jobs/{ident}/stop",
-      "source": "services/api/main.py:407",
+      "source": "services/api/main.py:415",
       "family": "creation",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
       "status": "family-journey-verified",
@@ -985,7 +998,7 @@
     {
       "method": "GET",
       "path": "/v1/me",
-      "source": "services/api/main.py:251",
+      "source": "services/api/main.py:252",
       "family": "identity",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -1000,7 +1013,7 @@
     {
       "method": "GET",
       "path": "/v1/projects",
-      "source": "services/api/main.py:310",
+      "source": "services/api/main.py:311",
       "family": "projects",
       "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/App.tsx",
       "status": "family-journey-verified",
@@ -1014,7 +1027,7 @@
     {
       "method": "POST",
       "path": "/v1/projects",
-      "source": "services/api/main.py:317",
+      "source": "services/api/main.py:318",
       "family": "projects",
       "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/App.tsx",
       "status": "family-journey-verified",
@@ -1028,7 +1041,7 @@
     {
       "method": "DELETE",
       "path": "/v1/projects/{ident}",
-      "source": "services/api/main.py:351",
+      "source": "services/api/main.py:352",
       "family": "projects",
       "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/App.tsx",
       "status": "family-journey-verified",
@@ -1042,7 +1055,7 @@
     {
       "method": "GET",
       "path": "/v1/projects/{ident}",
-      "source": "services/api/main.py:328",
+      "source": "services/api/main.py:329",
       "family": "projects",
       "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/App.tsx",
       "status": "family-journey-verified",
@@ -1056,7 +1069,7 @@
     {
       "method": "PATCH",
       "path": "/v1/projects/{ident}",
-      "source": "services/api/main.py:334",
+      "source": "services/api/main.py:335",
       "family": "projects",
       "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/App.tsx",
       "status": "family-journey-verified",
@@ -1126,7 +1139,7 @@
     {
       "method": "GET",
       "path": "/v1/projects/{ident}/history",
-      "source": "services/api/main.py:344",
+      "source": "services/api/main.py:345",
       "family": "project-editor",
       "web_surface": "apps/web/src/project/ProjectDetail.tsx; apps/web/src/project/BatchCreation.tsx",
       "status": "family-journey-verified",
@@ -1168,7 +1181,7 @@
     {
       "method": "GET",
       "path": "/v1/purchases",
-      "source": "services/api/main.py:610",
+      "source": "services/api/main.py:618",
       "family": "billing",
       "web_surface": "apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -1181,7 +1194,7 @@
     {
       "method": "POST",
       "path": "/v1/purchases/verify",
-      "source": "services/api/main.py:604",
+      "source": "services/api/main.py:612",
       "family": "billing",
       "web_surface": "apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -1234,7 +1247,7 @@
     {
       "method": "POST",
       "path": "/v1/quotes",
-      "source": "services/api/main.py:367",
+      "source": "services/api/main.py:368",
       "family": "creation",
       "web_surface": "apps/web/src/App.tsx; apps/web/src/composer.ts",
       "status": "family-journey-verified",
@@ -1250,7 +1263,7 @@
     {
       "method": "POST",
       "path": "/v1/reports",
-      "source": "services/api/main.py:625",
+      "source": "services/api/main.py:633",
       "family": "safety",
       "web_surface": "apps/web/src/SafetyCase.tsx; apps/web/src/ResourceReport.tsx",
       "status": "family-journey-verified",
@@ -1286,7 +1299,7 @@
     {
       "method": "POST",
       "path": "/v1/webhooks/fixture",
-      "source": "services/api/main.py:618",
+      "source": "services/api/main.py:626",
       "family": "billing-webhook",
       "web_surface": "Signed vendor/server ingress; never expose signing keys to the browser",
       "status": "service-boundary",
@@ -1306,7 +1319,7 @@
     {
       "method": "GET",
       "path": "/v1/workspaces",
-      "source": "services/api/main.py:257",
+      "source": "services/api/main.py:258",
       "family": "teams",
       "web_surface": "apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -1320,7 +1333,7 @@
     {
       "method": "POST",
       "path": "/v1/workspaces",
-      "source": "services/api/main.py:263",
+      "source": "services/api/main.py:264",
       "family": "teams",
       "web_surface": "apps/web/src/account/AccountCenter.tsx",
       "status": "family-journey-verified",
@@ -1502,7 +1515,7 @@
     {
       "method": "POST",
       "path": "/webhooks/fixture",
-      "source": "services/api/main.py:618",
+      "source": "services/api/main.py:626",
       "family": "billing-webhook",
       "web_surface": "Signed vendor/server ingress; never expose signing keys to the browser",
       "status": "service-boundary",
@@ -1516,5 +1529,7 @@
     "Human/model quality, fleet SLO and production deployment approval are not established by web acceptance.",
     "Local OIDC issuer/mail-sink proves protocol journeys without qualifying an external identity provider.",
     "Unsafe live restore/key retirement and human promotion attestations remain operator-only commands; the web exposes bounded verification and current-cell fencing."
-  ]
+  ],
+  "prior_inventory": "coverage-before-input-drafts-109.json",
+  "read_only_evidence_augmentation": "The new input-draft row is bound to its actual isolated and main-browser evidence after generator mapping; no generator source was changed."
 }

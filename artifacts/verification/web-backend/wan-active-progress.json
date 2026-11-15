@@ -1,0 +1,16 @@
+{
+  "job_id": "job_cf71b290becf4fa9b08e1ce67a959438",
+  "declared_budget_seconds": 3000,
+  "before_reload": {
+    "phase": "denoising",
+    "total_units": 80,
+    "completed_units": 1
+  },
+  "after_reconnect": {
+    "phase": "denoising",
+    "total_units": 80,
+    "completed_units": 1
+  },
+  "post_submissions": 1,
+  "source": "Actual server-reported forward returns; no ETA or whole-job percentage."
+}
