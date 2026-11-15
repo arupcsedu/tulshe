@@ -1,4 +1,5 @@
 import type {Job, JobEvent, Quote} from './types';
+import {reportedProgress} from './progress';
 export const terminal = (state:string) => ['completed','partial','failed','cancelled'].includes(state);
 export const stateCopy:Record<string,string> = {queued:'In the queue',processing:'Creating',validating:'Checking the result',completed:'Ready',partial:'Partial result',failed:'Could not finish',cancelled:'Cancelled'};
 export function quoteExpired(quote:Quote, now=Date.now()):boolean {const expiry=new Date(quote.expires_at).getTime();return !Number.isFinite(expiry)||expiry<=now;}
@@ -13,6 +14,7 @@ export function applyEvent(job:Job,event:JobEvent):Job {
   if(typeof d.state==='string')next.state=d.state as Job['state'];
   if(typeof d.charge_state==='string')next.charge_state=d.charge_state as Job['charge_state'];
   if(typeof d.reconciling==='boolean')next.reconciling=d.reconciling;
+  if(event.type==='progress'){const progress=reportedProgress(d.progress);if(progress)next.progress=progress;}
   return next;
 }
 export function safeSourceURL(raw:string):string|null {

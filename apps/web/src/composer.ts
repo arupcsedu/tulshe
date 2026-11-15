@@ -21,6 +21,7 @@ export function composerModel(feed: Capabilities | null, type: CreationType, dif
 export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVersion?: string,routingVersion?:string): boolean {
   return quote.capability_id === capability.id && quote.model_id === capability.model_id &&
     quote.route === capability.route && quote.release_id === capability.release_id &&
+    (quote.limits.max_execution_seconds??null)===(capability.limits?.max_execution_seconds??null) &&
     (quote.conditioning_adapter_digest??'')===(capability.conditioning_adapter_digest??capability.conditioning?.adapter_digest??'') &&
     ['cache_profile_id','cache_profile_digest','deployment_cell_id'].every(key=>(quote[key as keyof Quote]??'')===(capability[key as keyof Capability]??'')) &&
     quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
