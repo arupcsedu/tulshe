@@ -39,7 +39,7 @@ class LineageTests(unittest.TestCase):
   self.assertEqual(self.store.apply_withdrawals(registry)['retired_releases'],[related])
   with self.assertRaises(TrainingError):registry.read(related)
   self.assertEqual(registry.read(unrelated)['release_id'],unrelated);self.assertFalse(self.store.dependencies(unrelated)['indexed'])
-  self.assertEqual(self.store.apply_withdrawals(registry)['pending'],[])
+  self.assertEqual(self.store.apply_withdrawals(registry)['pending'],[]);self.assertEqual(LineageStore(self.store.root).retired_release_ids(),[related])
  def test_per_object_rights_consent_namespace_region_retention_and_exact_sample_mapping(self):
   manifest,objects=self.dataset('workspace_one',account='account_one')
   for field,value in [('rights_approved',False),('rights_evidence',None),('training_consent',False),('consent_evidence',None),('region','eu'),('workspace_namespace','workspace_other'),('retain_until','2000-01-01T00:00:00Z'),('sample_sha256',['0'*64])]:

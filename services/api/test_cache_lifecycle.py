@@ -48,3 +48,13 @@ def test_failed_purge_remains_pending_then_completes_and_global_release_scope(sc
  scope.purged=True;assert cache_lifecycle.process_pending()==1
  with transaction() as conn:row=conn.execute('SELECT * FROM cache_invalidations').fetchone();assert row['state']=='done' and row['attempts']==2 and row['last_error_class'] is None
  assert scope.fenced[0][0] is None
+
+def test_release_retirement_outbox_can_reconcile_after_post_file_pg_rollback(scope):
+ releases=['release_retired_one','release_retired_two']
+ with pytest.raises(RuntimeError),transaction() as conn:
+  rights._enqueue_retired_caches(conn,releases);raise RuntimeError('Synthetic crash after signed retirement but before PG commit')
+ with transaction() as conn:assert conn.execute('SELECT count(*) n FROM cache_invalidations').fetchone()['n']==0
+ with transaction() as conn:rights._enqueue_retired_caches(conn,releases);rights._enqueue_retired_caches(conn,releases)
+ with transaction() as conn:
+  rows=conn.execute('SELECT * FROM cache_invalidations').fetchall();assert len(rows)==2 and all(row['workspace_id'] is None and row['reason']=='release_retired' for row in rows)
+ assert {kwargs['release_id'] for _,kwargs in scope.fenced}==set(releases)

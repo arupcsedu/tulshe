@@ -42,6 +42,11 @@ def backfill(limit=1000):
           LIMIT %s ON CONFLICT(event_key) DO NOTHING""",(limit,)).rowcount
     return assets+accounts
 
+def _enqueue_retired_caches(conn,release_ids):
+    from .cache_lifecycle import enqueue
+    for release in sorted(set(release_ids)):
+        enqueue(conn,release_id=release,event_key='cache:release-retired:'+release,reason='release_retired')
+
 def cleanup(limit=100):
     from ml.pretrained_registry import configured
     backfill()
@@ -54,8 +59,12 @@ def cleanup(limit=100):
                 if row['kind']=='asset':lineage.withdraw_source(source_id=row['subject_id'],event_id=row['event_key'])
                 else:lineage.withdraw_account(row['subject_id'],event_id=row['event_key'])
                 if registry is None:registry=configured()
-                lineage.apply_withdrawals(registry)
+                result=lineage.apply_withdrawals(registry)
+                _enqueue_retired_caches(conn,result['retired_releases'])
                 conn.execute("UPDATE rights_withdrawals SET state='done',attempts=attempts+1,last_error_class=NULL,updated_at=now() WHERE id=%s",(row['id'],));processed+=1
             except Exception as error:conn.execute('UPDATE rights_withdrawals SET attempts=attempts+1,last_error_class=%s,updated_at=now() WHERE id=%s',(type(error).__name__[:80],row['id']))
-    lineage.apply_withdrawals(registry or configured())
+    result=lineage.apply_withdrawals(registry or configured())
+    # Signed lineage survives a PostgreSQL rollback/crash after file retirement.
+    # Reconcile historic IDs so that boundary never loses cache invalidation.
+    with transaction() as conn:_enqueue_retired_caches(conn,result['retired_releases']+lineage.retired_release_ids())
     return processed

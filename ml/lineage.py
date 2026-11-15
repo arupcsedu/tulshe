@@ -188,6 +188,9 @@ class LineageStore:
   now=_date(now) if isinstance(now,str) else now or _now()
   sources=sorted({o['source_id'] for dataset in self._state()['datasets'].values() for o in dataset['objects'] if _date(o['retain_until'])<=now})
   return [self.withdraw_source(source_id=source,event_id='retention:'+source) for source in sources]
+ def retired_release_ids(self):
+  state=self._state()
+  return sorted({ident for ident,release in state['releases'].items() if release['retired']}|{ident for values in state['applied'].values() for ident in values})
  def apply_withdrawals(self,registry):
   retired=[]
   for ident in list(self._state()['pending']):
