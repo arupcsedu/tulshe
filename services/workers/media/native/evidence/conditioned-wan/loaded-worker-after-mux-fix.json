@@ -1,0 +1,117 @@
+{
+  "cpu_gates": {
+    "base_image_id": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+    "cpu_full_source_weight_gate_passed": true,
+    "cpu_full_source_weight_gate_seconds": 35.785643042996526,
+    "cpu_package_import_ready": true,
+    "cpu_package_import_seconds": 2.268439991865307,
+    "flash_wheel_sha256": "910d8db9def162de5b7c15474b933e7e2371e93733b980e9d3c07cd3bf2f568e",
+    "gate_gpu_approval_flags": "True only for no-GPU permission/source/hash checks, not hardware execution or qualification.",
+    "gpu_attached": false,
+    "gpu_device_sha256": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+    "image_id": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+    "inference_calls": 0,
+    "model_loads": 0,
+    "native_source": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+    "native_source_import_requires_cuda": true,
+    "overlay_lock_sha256": "fc5c303226a6f277ea76ec7ec14f2165ad8376701bc1f524c0abc4d94a5abfcf",
+    "public_enabled": false,
+    "qualified": false,
+    "schema_version": "1.0.0",
+    "source_sha256": {
+      "conditioned_native_runtime.py": "736636604a4f1439d7e661e50d0257c0de91a844281163751211544019c3fb71",
+      "conditioned_wan.py": "690244145d618efccbf2cd7a6cea7a1fa766d268c8abc33fc550e04e791057b0",
+      "conditioned_wan_runtime.py": "d775e54476e89f84f9547c062778f8fbc3d6b31dc2f77ce6b5f4e659be7370a8"
+    }
+  },
+  "gpu1_idle_mib_used_free_utilization": "18753, 62400, 0",
+  "model_math_unchanged": {
+    "dtype": "bfloat16",
+    "fps": 16,
+    "frames": 80,
+    "guidance_scale": 4.5,
+    "height": 704,
+    "native_forward_returns_expected": 80,
+    "steps": 40,
+    "width": 1024
+  },
+  "new_container_id": "8e108f1cb137fcf5edf86e3405231862cda57074e27b7f4dbed23037dc18b11c",
+  "preserved_stopped_container": {
+    "id": "f4b809ddf58be04f9fc76a58fb16e066e6e0cd204841f0d77c082047a0576608",
+    "image_id": "sha256:54c5402942a7759d24968c7ea6a71da4365621ea4f9fe403ff9db4665f7be17c",
+    "name": "/tulshe-conditioned-wan-gpu1-pre-mux-f4b809ddf58b",
+    "running": false
+  },
+  "preserved_targets": {
+    "kandinsky6-image": {
+      "adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c",
+      "runtime_image_digest": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "unchanged": true
+    },
+    "kandinsky6-master-audio": {
+      "adapter_digest": "7d192188e867c365e269a2238c2a646ae647d0155cd229cea6c8a2ecd564791f",
+      "runtime_image_digest": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+      "unchanged": true
+    }
+  },
+  "production_eligible": false,
+  "qualification": false,
+  "runtime_merge": {
+    "backup": ".data/conditioned-runtime/backups/runtime.pre-wan.20261115T194542Z.1fa2408c.json",
+    "changed": true,
+    "image_target_preserved": true,
+    "preserved_targets": [
+      "kandinsky6-image",
+      "kandinsky6-master-audio"
+    ],
+    "runtime_sha256": "602dce4662df950bc55ad8a144a526c1c29cf47b4ed90e79e3a7e04cf4fd8f1f",
+    "target": "wan22-performer"
+  },
+  "schema_version": "1.0.0",
+  "scope": "Loaded-only refresh after CPU-reproduced mux correction; no new model generation and no original-output recovery.",
+  "source_commit": "b16b3ddd9bc5f587e4cb32ead0341bbc514465c1",
+  "startup": {
+    "gpu": 1,
+    "health": {
+      "adapter_digest": "1c4b785ce545fa8d502ac44e286a27a4595306a19c246e08f66322b226c500d6",
+      "attention": "flash-attn2",
+      "capability_id": "video-wan22-performer",
+      "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
+      "cpu_threads": {
+        "inter_op": 2,
+        "intra_op": 4
+      },
+      "environment_profile": "gpu-staging",
+      "initial_denoiser_placement": "cpu",
+      "load_seconds": 150.2199575630948,
+      "max_execution_seconds": 3000,
+      "model_id": "Wan-AI/Wan2.2-S2V-14B",
+      "native_source_revision": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+      "offload": "cpu",
+      "qualified": false,
+      "ready": true,
+      "release_id": "wan22-s2v-dab4e9c5-native-v1",
+      "resource_pool_id": "gpu-image",
+      "runtime_image_digest": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+      "runtime_versions": {
+        "diffusers": "0.35.1",
+        "flash-attn": "2.8.3",
+        "numpy": "1.26.4",
+        "python": "3.12.13",
+        "torch": "2.10.0+cu130",
+        "transformers": "4.51.3"
+      },
+      "synthetic": false,
+      "target": "wan22-performer",
+      "text_encoder_placement": "cuda-bfloat16-staged-before-denoiser",
+      "upstream_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b"
+    },
+    "inference_calls": 0,
+    "initial_free_vram_mib": 63408,
+    "model_loads": 1,
+    "public_enabled": false,
+    "qualified": false,
+    "startup_seconds": 151.6273941253312
+  },
+  "unchanged_common_adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c"
+}
