@@ -62,6 +62,32 @@ The production worker supplies both PostgreSQL callbacks from `services.api.rese
 
 The index uses exact embedding revision, checkpoint, tokenizer, dimension, query-template, and transform metadata. Alias changes require explicit rebuilt generations and compare-and-swap activation. All reads and mutations bind a trusted workspace. Source/workspace deletion removes vectors. The live workflow uses an in-memory index closed in all outcomes; no private evidence/vector cache survives the invocation. Persistent index support is an internal primitive and requires its caller to implement retention/deletion hooks before deployment.
 
+The v2 pipeline adds source-bound comparisons and evidence-triggered follow-ups.
+The planner proposes candidates; actual captured evidence decides the next query.
+Brief permits one follow-up (two total queries), Deep three (four total), always
+within the original search/page/evidence-unit/deadline and durable attempt caps.
+Possible discrepancies take priority over remaining complementary candidates.
+Each decision records its trigger, source count and matching relation IDs in the
+report plan. It adds no model stage: the hard maximum remains plan+synthesis.
+
+`relations.py` compares only explicit English founding/establishment/opening/
+launch/birth years and bounded population/capacity/length/height statements.
+Subjects, predicates, units and explicit as-of dates must match. Numeric comma
+formatting and a few identical unit names normalize without converting units.
+At most20sources,12facts/source and32pairs are examined. Equal values record
+same-publisher agreement; unequal values create **possible source disagreement**
+flags. Each pair carries exact captured substrings and source digests; the final
+verifier recomputes all pairs and displayed flags, rejecting forged or changed
+metadata. Identical mirrors/repeated single-source statements cannot corroborate.
+Claims are flagged only when their quoted text contains the compared statement.
+
+These bounded syntactic checks cannot determine semantic contradiction, human
+truth, source independence or material coverage. Unmatched statements remain
+unassessed. Reports stay partial, independent_corroboration remains false, and the
+three clients/export label flags as possible source disagreement. The complete
+relation module is included in immutable pipeline pins; v1 quotes do not dispatch
+the changed v2 workflow. New report metadata is an additive optional SDK field.
+
 ## Evidence and limits
 
 `services/workers/retrieval/evidence/cpu-smoke.json` records real ranking on two small relevance pairs and real ASR on two synthetic speech samples and one original-lyrics music sample. The transcription tool compares alphabetic word tokens; number spelling (`nine` versus `9`) and the proper name `Tulshe` affect its error rate. This is automatic lexical evidence, not a human intelligibility or native-speaker assessment. English only is declared.

@@ -204,7 +204,7 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
         job.error?.let { item { Text(it.message, color = MaterialTheme.colorScheme.error) } }
         job.result?.report?.let { report ->
             item { Text(report.title, style = MaterialTheme.typography.headlineSmall); Text(report.summary); if (report.coverage != "complete") Text("Incomplete report: ${report.completion_reason.replace('_', ' ')}", color = Sage) }
-            items(report.claims, key = { it.id }) { claim -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(claim.text); if (claim.conflict == true) Text("Conflicting evidence", style = MaterialTheme.typography.labelSmall); claim.source_ids.forEach { id -> report.sources.find { it.id == id }?.let { s -> TextButton(onClick = { onSource(s) }) { Icon(Icons.Outlined.FindInPage, null); Spacer(Modifier.width(8.dp)); Text(s.title) } } } } }
+            items(report.claims, key = { it.id }) { claim -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(claim.text); if (claim.conflict == true) Text("Possible source disagreement", style = MaterialTheme.typography.labelSmall); claim.source_ids.forEach { id -> report.sources.find { it.id == id }?.let { s -> TextButton(onClick = { onSource(s) }) { Icon(Icons.Outlined.FindInPage, null); Spacer(Modifier.width(8.dp)); Text(s.title) } } } } }
             if (report.unresolved_questions.isNotEmpty()) item { Text("Open questions", style = MaterialTheme.typography.titleMedium); report.unresolved_questions.forEach { Text(it) } }
         }
         items(job.result?.assets.orEmpty(), key = { it.asset_id }) { asset -> MediaPreview(asset, model) }

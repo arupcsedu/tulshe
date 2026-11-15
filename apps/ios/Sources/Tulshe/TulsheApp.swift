@@ -189,7 +189,7 @@ struct JobView: View {
                     if let report = job.result?.report {
                         Text(report.title).font(.title2); Text(report.summary)
                         if report.coverage != "complete" { Label("Incomplete report · \(report.completion_reason.replacingOccurrences(of: "_", with: " "))", systemImage: "info.circle").font(.footnote) }
-                        ForEach(report.claims, id: \.id) { claim in VStack(alignment: .leading, spacing: 9) { Text(claim.text); if claim.conflict == true { Text("Conflicting evidence").font(.caption) }; ForEach(claim.source_ids, id: \.self) { id in if let source = report.sources.first(where: { $0.id == id }) { Button { selectedSource = source } label: { Label(source.title, systemImage: "doc.text.magnifyingglass").font(.footnote) } } } }.padding(.vertical, 8) }
+                        ForEach(report.claims, id: \.id) { claim in VStack(alignment: .leading, spacing: 9) { Text(claim.text); if claim.conflict == true { Text("Possible source disagreement").font(.caption) }; ForEach(claim.source_ids, id: \.self) { id in if let source = report.sources.first(where: { $0.id == id }) { Button { selectedSource = source } label: { Label(source.title, systemImage: "doc.text.magnifyingglass").font(.footnote) } } } }.padding(.vertical, 8) }
                         if !report.unresolved_questions.isEmpty { Text("Open questions").font(.headline); ForEach(report.unresolved_questions, id: \.self) { Text($0).font(.footnote) } }
                         if let data = try? JSONEncoder().encode(report), let text = String(data: data, encoding: .utf8) { ShareLink("Export research evidence", item: text) }
                     }

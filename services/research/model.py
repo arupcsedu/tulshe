@@ -11,13 +11,14 @@ from pathlib import Path
 from .engine import ResearchBudget,ResearchError,_integer_limit,verify_report
 from .live import HOST,SCOPE_NOTE,run_live_research
 from .index import VectorIndex,IndexVersion,packed
+from .relations import analyze as analyze_relations,annotate as annotate_relations,VERSION as RELATION_VERSION
 from services.workers.retrieval import client as retrieval
 from services.workers.retrieval.pins import MODELS,TOKENIZERS,RELEASE,IMAGE,ADAPTER_DIGEST
 from services.workers.retrieval.runtime import RetrievalError
 from services.workers.text_client import generate_text
 from services.workers.text_adapter import TextAdapterError
 
-PIPELINE_RELEASE='wikipedia-qwen38-verified-quotes-v1'
+PIPELINE_RELEASE='wikipedia-qwen38-verified-quotes-v2'
 MODEL_PIN={
  'model_id':'Qwen/Qwen3.8-27B','release_id':'qwen38-27b-37561816-sglang-0519',
  'checkpoint_digest':'08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566',
@@ -29,13 +30,13 @@ MODEL_PIN={
 DATA_HANDLING_TERMS=(
  'The bounded question and up to four derived search queries (each at most 512 characters) '
  'are sent to English Wikipedia. No workspace files are sent. Planning, ranking and quote '
- 'selection run locally. Results contain verified captured Wikipedia quotations; unsupported '
+ 'selection and bounded possible-discrepancy checks run locally. Results contain verified captured Wikipedia quotations; unsupported '
  'model wording is omitted. This does not establish independent corroboration or full-web coverage.'
 )
 PARTIAL_TERMS=('Verified captured evidence may be delivered and charged up to the quoted maximum '
  'when model stages are incomplete. No automatic model re-inference occurs. No usable verified findings means zero charge.')
 
-_SOURCE_RECORDS=[{'file':name,'sha256':hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()} for name in ['model.py','live.py','engine.py','index.py','fetch.py']]
+_SOURCE_RECORDS=[{'file':name,'sha256':hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()} for name in ['model.py','live.py','engine.py','index.py','fetch.py','relations.py']]
 _PIPELINE_DIGEST=hashlib.sha256(packed(_SOURCE_RECORDS).encode()).hexdigest()
 
 def component_pins():
@@ -44,7 +45,7 @@ def component_pins():
          'language_model':dict(MODEL_PIN),'retrieval_release_id':RELEASE,'retrieval_runtime_image_digest':IMAGE.split('@',1)[1],'retrieval_adapter_digest':ADAPTER_DIGEST,
          'embedding':{**MODELS['embedding'],'tokenizer_digest':TOKENIZERS['embedding'],'dimensions':1024},
          'reranker':{**MODELS['reranker'],'tokenizer_digest':TOKENIZERS['reranker']},
-         'verifier':'exact-source-substring-sha256-v1','index_policy':'workspace-request-local-v1'}
+         'verifier':'exact-source-substring-sha256-v1','source_relation_policy':RELATION_VERSION,'index_policy':'workspace-request-local-v1'}
 
 class StageUnavailable(ResearchError):pass
 
@@ -162,9 +163,11 @@ def run_model_research(prompt,mode='research_brief',limits=None,*,job_id,workspa
  limits=limits or {};deep=mode=='deep_research';started=time.monotonic();deadline=started+(360 if deep else 240)
  budget=DurableBudget(_integer_limit(limits,('searches','max_searches'),60 if deep else 12),_integer_limit(limits,('pages','max_pages'),20 if deep else 10),_integer_limit(limits,('tokens','max_tokens'),32000 if deep else 12000),reserve=tool_reserve)
  halted=lambda:cancelled() or time.monotonic()>=deadline
- source_by_id={};seen=set();stages=[];retrieval_usage=[];unresolved=[SCOPE_NOTE];queries=[prompt.strip()[:512]];reason='scope_limited_wikipedia';ranking=[];claims=[];rejected=0;synthesis_used=False
+ source_by_id={};seen=set();stages=[];retrieval_usage=[];unresolved=[SCOPE_NOTE];queries=[prompt.strip()[:512]];query_candidates=[];reason='scope_limited_wikipedia';ranking=[];claims=[];rejected=0;synthesis_used=False
+ maximum_queries=4 if deep else 2;maximum_followups=maximum_queries-1;followups=[]
  plan={'question':prompt,'mode':mode,'branches':['bounded local query planning','Wikipedia evidence capture','hybrid retrieval and local reranking','local exact-quote selection','independent source verification'],
-   'read_only':True,'corpus_version':'wikipedia-summary-v1','synthesis':'model-selected-verified-quotes','source_scope':'English Wikipedia summaries only','query_disclosure':DATA_HANDLING_TERMS,'partial_terms':PARTIAL_TERMS,'search_queries':queries}
+   'read_only':True,'corpus_version':'wikipedia-summary-v1','synthesis':'model-selected-verified-quotes','source_scope':'English Wikipedia summaries only','query_disclosure':DATA_HANDLING_TERMS,'partial_terms':PARTIAL_TERMS,'search_queries':queries,
+   'query_candidates':query_candidates,'followups':followups,'max_followup_rounds':maximum_followups,'max_search_queries':maximum_queries,'source_relation_policy':RELATION_VERSION}
  if len(prompt.strip())>512:unresolved.append('Planning and search use the first512characters of the question under the disclosed transfer bound.')
  if not halted() and budget.search_limit and budget.page_limit:
   planner=('Produce only JSON with exactly the key "queries" and an array of up to '+str(4 if deep else 2)+' concise English Wikipedia search queries. '
@@ -173,7 +176,7 @@ def run_model_research(prompt,mode='research_brief',limits=None,*,job_id,workspa
   try:
    proposed=_model_stage('plan',planner,lambda v:checked_plan(v,4 if deep else 2),job_id=job_id,workspace_id=workspace_id,cancelled=halted,intent=model_intent,complete=model_result,stages=stages,generate=_generate)
    for query in proposed['queries']:
-    if query not in queries and len(queries)<(4 if deep else 2):queries.append(query)
+    if query not in queries and query not in query_candidates:query_candidates.append(query)
   except StageUnavailable as exc:unresolved.append('Local planning was incomplete: '+exc.code)
  for query in queries:
   if halted():reason='cancelled' if cancelled() else 'deadline_exhausted';break
@@ -183,6 +186,25 @@ def run_model_research(prompt,mode='research_brief',limits=None,*,job_id,workspa
    if source['id'] not in source_by_id and source['url'] not in seen and source['digest'] not in seen:
     source_by_id[source['id']]=source;seen.update([source['url'],source['digest']])
   if report['completion_reason'] in {'cancelled','deadline_exhausted','token_budget_exhausted'}:reason=report['completion_reason'];break
+  # Follow-up is decided from the evidence actually captured so far. Model
+  # candidates cannot expand the fixed route or any durable attempt ceiling.
+  if len(queries)<maximum_queries and len(followups)<maximum_followups:
+   current=list(source_by_id.values());relations=analyze_relations(current)
+   conflicts=[row for row in relations if row['kind']=='possible_conflict']
+   trigger='possible_source_discrepancy' if conflicts else 'missing_evidence' if not current else 'single_publisher_coverage'
+   candidate=None
+   if conflicts:
+    relation=conflicts[0]
+    candidate=(relation['evidence'][0]['quote'].split(' was ',1)[0].split(' has ',1)[0]+' '+relation['attribute']+' history')[:512]
+   if not candidate or candidate in queries:
+    candidate=next((item for item in query_candidates if item not in queries),None)
+   if candidate and not halted() and budget.pages_used<budget.page_limit and budget.searches_used<budget.search_limit:
+    # Reuse the exact planner validator for evidence-derived terms as well.
+    try:candidate=checked_plan({'queries':[candidate]},1)['queries'][0]
+    except ValueError:candidate=None
+    if candidate:
+     followups.append({'round':len(followups)+1,'query':candidate,'trigger':trigger,'trigger_relation_ids':[row['id'] for row in conflicts[:4]],'sources_at_decision':len(current),'possible_conflicts_at_decision':len(conflicts)})
+     queries.append(candidate)
  sources=list(source_by_id.values());docs=documents(sources)
  # Lexical fallback is an explicit evidence view, not a fabricated model result.
  terms=set(re.findall(r'\w+',prompt.casefold()))
@@ -228,11 +250,14 @@ def run_model_research(prompt,mode='research_brief',limits=None,*,job_id,workspa
   unresolved.append('Showing captured evidence excerpts because no model-selected finding passed every check.')
  if halted():reason='cancelled' if cancelled() else 'deadline_exhausted'
  elif not claims:reason='no_verified_findings'
+ elif budget.pages_used>=budget.page_limit or budget.searches_used>=budget.search_limit:reason='retrieval_budget_exhausted'
+ relations=annotate_relations(sources,claims)
+ if any(row['kind']=='possible_conflict' for row in relations):unresolved.append('Captured explicit date/value statements may disagree. These bounded syntactic flags need human interpretation; no semantic contradiction was established.')
  report={'title':prompt.strip()[:160],'summary':'\n\n'.join(claim['text'] for claim in claims) or 'No verified usable findings were captured from the approved Wikipedia profile.',
   'claims':claims,'sources':sources,'coverage':'partial' if claims else 'none','completion_reason':reason,'unresolved_questions':unresolved,'budget':budget.snapshot(),'plan':plan,
   'qualification':{'profile':'research-staging','synthetic_corpus':False,'live_search':True,'llm_synthesis':synthesis_used,'synthesis_kind':'model-selected-exact-quotes' if synthesis_used else 'captured-evidence-fallback',
    'independent_corroboration':False,'entailment_model':False,'source_scope':'English Wikipedia summaries only','human_audited':False,'qualified':False,'paid_upstream_calls':False},
-  'component_pins':component_pins(),'model_stages':stages,'retrieval_usage':retrieval_usage,
-  'audit':{'verified_claims':len(claims),'rejected_model_findings':rejected,'retained_sources':len(sources),'claim_support_method':'exact-source-substring-and-sha256','material_coverage':'not_human_audited','wall_seconds':time.monotonic()-started,'paid_upstream_calls':0}}
+  'component_pins':component_pins(),'model_stages':stages,'retrieval_usage':retrieval_usage,'evidence_relations':relations,
+  'audit':{'verified_claims':len(claims),'rejected_model_findings':rejected,'retained_sources':len(sources),'claim_support_method':'exact-source-substring-and-sha256','source_relation_method':RELATION_VERSION,'relation_assessment':'bounded-patterns-only','independent_corroboration':False,'material_coverage':'not_human_audited','wall_seconds':time.monotonic()-started,'paid_upstream_calls':0}}
  verify_report(report,allowed_hosts={HOST})
  return report
