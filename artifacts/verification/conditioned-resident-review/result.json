@@ -1,0 +1,24 @@
+{
+  "source_commit": "e21d33cbb692a545fda3e878149f76a66eadc4cd",
+  "command": ".venv/bin/python -m pytest -q tests/verification/conditioned_resident_review",
+  "exit_code": 0,
+  "passed": 3,
+  "docker_operations": 0,
+  "model_loads": 0,
+  "inference_calls": 0,
+  "source_sha256": {
+    "infra/gpu/resident_hardening.py": "6638b50c40f4fb14f419119a5f14c2325b10425a7f627d0bfeffb1a0e246e894",
+    "services/workers/isolated_entrypoint.py": "457f8a5d267bae41f8e391cdf0bb9a5203f9e9c2495a5f1155d041ce67f2d04b",
+    "tests/verification/conditioned_resident_review/test_rollback.py": "68fcf469fd248781697890e26ec89ced75b82ef88dc94059e5237197a28bd211",
+    "tests/verification/conditioned_resident_review/test_bootstrap.py": "5dec80f51fcd043a6f79d9b84e83ccc2d5c16350ca17018cf1930911b30da95f"
+  },
+  "scope": [
+    "failure injection after original stop before rename",
+    "constructor and generation physical lock/drain ordering",
+    "preserved upstream imports, scoped mounts, no inline token"
+  ],
+  "qualification": {
+    "actual_replacement_startup": false,
+    "production_eligible": false
+  }
+}
