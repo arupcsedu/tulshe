@@ -36,6 +36,8 @@ Authorization renewal supports original-operation reconciliation. Retain the imm
 
 Canonical terminal results and safety-held artifacts enqueue `runtime_purges`. Cleanup requires explicit gateway purge acknowledgment and retries on error. Purge removes private WAV payloads and output URLs while retaining intent/usage receipts; late responses cannot repopulate purged data. Preserve the private gateway SQLite ledger and profile snapshots in controlled custody until all original operations and invoice obligations are resolved.
 
+For the existing private staff reconciliation view, explicitly mount that same ledger read-only and set `TULSHE_PROVIDER_EVIDENCE_DB` to the absolute `TULSHE_DATA_ROOT/live-provider/operations.sqlite` path. This view joins provider request/job/reservation identities to the canonical PostgreSQL credit journal without converting supplier fiat into application credits. Its evidence-store setting is separate from execution authorization and cannot activate supplier transport.
+
 ## Offline verification and browser fixture
 
 Run the bounded canonical owner packet from the repository root:
