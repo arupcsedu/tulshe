@@ -48,3 +48,14 @@ hardware fiat cost remains unpriced. See
 `artifacts/verification/text-load-bounded/summary.json` and the four complete
 campaign reports for pins, request counts, usage, scheduling, latency intervals,
 cancellation and goodput denominators.
+
+The ordinary web UI also exercised the signed dedicated profile with exactly two
+identical public observatory prompts. Each authoritatively used 1,049 input and
+six output tokens; displayed cached tokens rose from zero to 528. Deleting an
+uploaded source removed the model option, and private staff status showed the
+cell retired and physically purged. Independent controller checks confirmed a
+verified native reset, zero active leases, no remaining cache containers and
+GPU1 restored to its original 16,113 MiB image-model allocation. Both jobs had
+exactly one reservation and one settlement, all journals balanced, and the cache
+invalidation outbox was complete. The maintenance lock was released. See
+`artifacts/verification/text-cache/web-lifecycle.json`.

@@ -99,5 +99,10 @@
     }
   ],
   "generation_call_ceiling_including_incomplete": 15,
-  "startup_failure_generation_calls": 0
+  "startup_failure_generation_calls": 0,
+  "web_generation_requests": 2,
+  "total_accepted_generation_calls_including_incomplete": 17,
+  "final_owned_cache_containers": 0,
+  "gpu1_restored_to_original_resident_image_memory": true,
+  "maintenance_lock_released": true
 }

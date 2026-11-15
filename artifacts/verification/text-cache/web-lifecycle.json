@@ -1,0 +1,45 @@
+{
+  "public_synthetic": true,
+  "web_generation_requests": 2,
+  "usage": [
+    {
+      "input_tokens": 1049,
+      "authoritative": true,
+      "cached_tokens": 0,
+      "output_tokens": 6
+    },
+    {
+      "input_tokens": 1049,
+      "authoritative": true,
+      "cached_tokens": 528,
+      "output_tokens": 6
+    }
+  ],
+  "same_profile": true,
+  "same_deployment_cell": true,
+  "source_deleted_in_web": true,
+  "scoped_capability_removed_in_web": true,
+  "staff_retired_purge_verified_in_web": true,
+  "independent_controller": {
+    "state": "retired",
+    "epoch": 1,
+    "purge_state": "done",
+    "error_code": null,
+    "reset_verified": 1,
+    "purge_verified": 1,
+    "active_leases": 0
+  },
+  "container_absent": true,
+  "remaining_owned_cache_containers": 0,
+  "gpu1_after_cleanup_mib_utilization": "16113, 65040, 0",
+  "canonical_containers_restarted": false,
+  "quality_qualified": false,
+  "production_slo_qualified": false,
+  "ledger_journal_counts": {
+    "reserve": 2,
+    "settle": 2
+  },
+  "all_journals_balanced": true,
+  "cache_invalidation_outbox_pending": 0,
+  "gpu1_maintenance_lock_released": true
+}
