@@ -1,0 +1,58 @@
+{
+  "synthetic_prompts_only": true,
+  "samples": [
+    {
+      "id": "job_18be47562e3a4c21913f1dae5b8f6a2b",
+      "state": "partial",
+      "charge_state": "released",
+      "max_credits": 20,
+      "charged_credits": 0,
+      "released_credits": 20,
+      "output_text": "1. Red is the",
+      "result": {
+        "text": "1. Red is the",
+        "provenance": {
+          "model_id": "Qwen/Qwen3.5-9B",
+          "synthetic": false,
+          "release_id": "qwen35-9b-c2022362-vllm-0191",
+          "environment_profile": "gpu-staging"
+        }
+      }
+    },
+    {
+      "id": "job_22f0df09fea0429fa05a4a20a3789468",
+      "state": "completed",
+      "charge_state": "settled",
+      "max_credits": 20,
+      "charged_credits": 20,
+      "released_credits": 0,
+      "output_text": "verification complete",
+      "result": {
+        "text": "verification complete",
+        "usage": {
+          "input_tokens": 20,
+          "authoritative": true,
+          "cached_tokens": 0,
+          "output_tokens": 3
+        },
+        "provenance": {
+          "engine": "vllm",
+          "model_id": "Qwen/Qwen3.5-9B",
+          "qualified": false,
+          "synthetic": false,
+          "cache_mode": "disabled",
+          "release_id": "qwen35-9b-c2022362-vllm-0191",
+          "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+          "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+          "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+          "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+          "environment_profile": "gpu-staging",
+          "runtime_image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833"
+        },
+        "finish_reason": "stop",
+        "completion_seconds": 0.17287721717730165,
+        "time_to_first_token_seconds": 0.1234388342127204
+      }
+    }
+  ]
+}

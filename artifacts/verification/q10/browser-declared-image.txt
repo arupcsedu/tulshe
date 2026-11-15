@@ -1,0 +1,17 @@
+{
+  "packet": "Q10 Images browser",
+  "candidate_sha": "d4f896c896920ad84170ef1f131c502ea8b6d0c6",
+  "dirty_source": true,
+  "timestamp_utc": "2026-11-15T04:20:34.602Z",
+  "base_url": "http://127.0.0.1:5173",
+  "browser": "Chromium",
+  "real_image_output_enabled": false,
+  "results": [
+    {
+      "name": "declared-image-controls-and-invalid-dimensions-block-dispatch",
+      "status": "PASS"
+    }
+  ],
+  "quality_or_slo": "NOT QUALIFIED",
+  "native_device": "NOT RUN"
+}

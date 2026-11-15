@@ -1,23 +1,20 @@
 # Independent remaining-requirements audit
 
-Audited source: `18683110f0d0c288c121949817afffc5a0bb00cf`. Baseline: `29e76f2`.
+Audit generated at source: `971245131065a9755b29fa2bf5e97ac88b010cac`. Baseline: `29e76f2`.
 
 Implementation and qualification are separate. Existing evidence is historical and scoped; no row grants production readiness. Missing credentials or a Mac block only dependent qualification. Missing adapter/API/control code remains an implementation task.
 
 | State | Count |
 |---|---:|
-| implemented | 62 |
-| partial | 93 |
-| missing | 37 |
+| implemented | 75 |
+| partial | 90 |
+| missing | 27 |
 | superseded | 1 |
 
 The machine-readable authority is `remaining-requirements.json`. Images has priority0; shared trust/financial/asset/orchestration implementation has priority1. The brief's Review step is superseded by the user's later instruction.
 
 | Requirement | State | Next local work / external qualification |
 |---|---|---|
-| XIMAGE.catalog | missing | Complete Images FIRST under Q10, with public PNG/shape/budget contracts and compatible model readiness. |
-| XIMAGE.inference | missing | Implement and smoke the exact ungated image model/runtime before declaring it available outside fixtures.; Allocated local A100,exact public checkpoint/runtime/component rights |
-| XIMAGE.publication | missing | Verify published PNG dimensions/checksum/decode,unsupported/cross-tenant references,job pin/idempotency and all three client previews. |
 | I3.audio-video | missing | Implement real LTX-2.5 inference/conditioning adapter and mocked-boundary tests, separate from tone/test-pattern codec fixture.; Exact compatible weights/runtime/component rights; GPU output, locale/human quality and conditioning qualification |
 | I3.av | missing | Implement real Kandinsky inference/conditioning adapter and mocked-boundary tests, separate from tone/test-pattern codec fixture.; Exact compatible weights/runtime/component rights; GPU output, locale/human quality and conditioning qualification |
 | I3.performer | missing | Implement real Wan2.2-S2V inference/conditioning adapter and mocked-boundary tests, separate from tone/test-pattern codec fixture.; Exact compatible weights/runtime/component rights; GPU output, locale/human quality and conditioning qualification |
@@ -26,15 +23,8 @@ The machine-readable authority is `remaining-requirements.json`. Images has prio
 | I3.tts | missing | Implement real Qwen3-TTS/Indic Parler inference/conditioning adapter and mocked-boundary tests, separate from tone/test-pattern codec fixture.; Exact compatible weights/runtime/component rights; GPU output, locale/human quality and conditioning qualification |
 | P1.delete | partial | Complete derivative/research/training-reference cleanup and retention/legal-hold exceptions, with audit.; Vendor/backup purge obligations and production retention policy |
 | P1.export | partial | Expand metadata-only account export to all eligible retained user data with bounded download/export lifecycle. |
-| P1.invites | missing | Implement server-authorized invitation/member/role APIs and negative role-escalation tests. |
 | P1.linking | partial | Complete and independently test step-up freshness and recovery around identity linking.; Live federated issuer account-recovery cases |
-| P1.spend-roles | partial | Implement per-member limits and auditable team policy changes. |
-| P1.step-up | missing | Implement step-up challenge/session assurance contract and enforcement before sensitive writes.; Chosen MFA/WebAuthn provider qualification |
-| P1.support | missing | Implement auditable time-bounded support grants and expiry/revocation enforcement. |
-| P2.editor | missing | Implement typed editorial timeline/render jobs, ownership checks and deterministic composition. |
-| P2.exports | partial | Add user-facing format conversion, report Markdown/HTML/PDF and export-job lineage; generated WAV/MP4/JSON alone is insufficient.; Qualified codecs and target-device playback |
-| P2.master | missing | Add master/shot lineage and independent timing/audio-preservation regression. |
-| P2.multipart | missing | Expose guarded multipart sessions/parts/complete/abort/renewal; low-level S3 methods alone do not satisfy the public workflow. |
+| P2.exports | partial | Complete report Markdown/PDF and remaining user-facing format/export lifecycle surfaces; MP4/WAV/MP3/HTML APIs are accepted.; Target-device share/playback and bounded report rendering qualification. |
 | P2.projects | partial | Add copy/branch lineage and complete prompt/result history beyond name revisions. |
 | P2.retention | partial | Implement derivative graph cleanup and retention exception policy without extending expired allowance or output lifetimes. |
 | P2.scan | partial | Run scanning/decoding in a constrained no-egress sandbox with resource/metadata stripping policy.; Malware/content scanner qualification |
@@ -45,9 +35,8 @@ The machine-readable authority is `remaining-requirements.json`. Images has prio
 | P3.stripe | missing | Implement pinned official Stripe server adapter and synthetic signed-event tests before live sandbox qualification.; Stripe sandbox identity/credentials and webhook configuration |
 | P3.subscription-lifecycle | missing | Implement canonical subscription lifecycle/state reducer and dated renewal/proration fixtures. |
 | P3.team-wallet | partial | Implement individual/team wallet entitlement snapshots and actor-specific ceilings. |
-| P4.fairness | partial | Implement measured capacity admission and weighted service across tenants/queues beyond FIFO/active-job limits.; Representative mixed-load/failure test |
-| P4.fencing | partial | Implement durable fencing tokens and failure-injection recovery across multiple workers/regions.; Isolated multi-node fault/restore environment |
-| P4.live-dispatch | missing | Add explicit enabled live-profile worker-control bridge to pinned real engine cells; standalone GPU smoke does not wire API jobs.; Exact engine/model profile qualification |
+| P4.fairness | partial | Independently measure weighted per-lane fairness and add capacity/resource admission beyond active-job and monetary limits.; Representative mixed-load and dependency-failure traces. |
+| P4.live-dispatch | partial | Integrate the real SGLang research lane and complete target text/research profile qualification; app-facing vLLM9B is implemented.; Exact engine/checkpoint profile latency,quality,context/cache and workload qualification. |
 | P5.alerts | missing | Implement tested alert rules and escalation signals with synthetic incidents.; On-call ownership and notification destinations |
 | P5.encryption | missing | Implement encryption/key-management integration and backup/restore key-recovery procedures.; Approved KMS/key custody environment |
 | P5.fleet | partial | Add executable arrival/service-time replay, worker drain and resource-backed capacity tests; planning arithmetic is not a load proof.; Approved isolated load/overflow fleet and measured route costs |
@@ -117,29 +106,27 @@ The machine-readable authority is `remaining-requirements.json`. Images has prio
 | GATE.promotion | partial | Implement/execute the exact release campaign and retain all admitted/success/partial/cancel/fail denominators; small smoke is insufficient.; Approved release/evaluation corpus,reviewers and isolated deployment/load environment |
 | GATE.research | partial | Implement/execute the exact release campaign and retain all admitted/success/partial/cancel/fail denominators; small smoke is insufficient.; Independent human audits and permitted live corpus/search/model budgets |
 | GATE.video | partial | Implement/execute the exact release campaign and retain all admitted/success/partial/cancel/fail denominators; small smoke is insufficient.; Qualified actual audiovisual models and annotated timing/quality/load corpus |
-| SCENARIO.ASSET-01 | partial | Complete and independently verify dependencies: P2.multipart, P2.scan; Run required scenario evidence levels: Q3/Q4/Q5 D1 |
-| SCENARIO.AUTH-01 | partial | Complete and independently verify dependencies: P1.invites, P1.spend-roles; Run required scenario evidence levels: Q4 D1 |
+| SCENARIO.ASSET-01 | partial | Complete and independently verify dependencies: P2.scan; Run required scenario evidence levels: Q3/Q4/Q5 D1 |
 | SCENARIO.AUTH-02 | partial | Complete and independently verify dependencies: P1.delete, I6.withdrawal; Run required scenario evidence levels: Q4/Q6 D1 |
 | SCENARIO.CLIENT-01 | partial | Complete and independently verify dependencies: C1.lifecycle, C2.lifecycle, C3.lifecycle; Run required scenario evidence levels: Q1/Q2/Q3 D1 + D2 |
 | SCENARIO.CLIENT-02 | partial | Complete and independently verify dependencies: C1.accessibility, C2.accessibility, C3.accessibility, I3.songs, I4.synthesis; Run required scenario evidence levels: Q1/Q2/Q3 D2 |
-| SCENARIO.CLIENT-03 | partial | Complete and independently verify dependencies: P2.multipart, C1.lifecycle, C2.lifecycle; Run required scenario evidence levels: Q1/Q2/Q3 D1 + D2 |
+| SCENARIO.CLIENT-03 | partial | Complete and independently verify dependencies: C1.lifecycle, C2.lifecycle; Run required scenario evidence levels: Q1/Q2/Q3 D1 + D2 |
 | SCENARIO.CLIENT-05 | partial | Complete and independently verify dependencies: I3.songs, I3.av, P2.exports, C1.media, C2.media, C3.media; Run required scenario evidence levels: Q1/Q2/Q3 D2 |
 | SCENARIO.CLIENT-06 | partial | Complete and independently verify dependencies: P3.apple, P3.play, C1.commerce, C2.commerce; Run required scenario evidence levels: Q1/Q2/Q3 D2 |
 | SCENARIO.CONTRACT-01 | partial | Complete and independently verify dependencies: F0.roundtrip, F0.migrations; Run required scenario evidence levels: F0/Q3/Q5 D0 + D1 |
 | SCENARIO.ECON-01 | partial | Complete and independently verify dependencies: P5.fleet, I1.profiles, I2.profiles, P3.reconcile; Run required scenario evidence levels: Q4/Q8 D1 + D2 |
-| SCENARIO.EDIT-01 | partial | Complete and independently verify dependencies: P2.editor, P2.master, P2.exports; Run required scenario evidence levels: Q3/Q5 D1 + D2 |
+| SCENARIO.EDIT-01 | partial | Complete and independently verify dependencies: P2.exports; Run required scenario evidence levels: Q3/Q5 D1 + D2 |
 | SCENARIO.LEDGER-03 | partial | Complete and independently verify dependencies: P3.reconcile; Run required scenario evidence levels: Q4 D1 + D2 |
 | SCENARIO.LEDGER-05 | partial | Complete and independently verify dependencies: P3.subscription-lifecycle, P3.stripe, P3.apple, P3.play, P3.chargeback; Run required scenario evidence levels: Q4 D1 + D2 |
 | SCENARIO.LLM-01 | partial | Complete and independently verify dependencies: I1.structured, I2.structured, I1.profiles, I2.profiles; Run required scenario evidence levels: Q5 D0 + D2 |
-| SCENARIO.LLM-02 | partial | Complete and independently verify dependencies: P4.live-dispatch, P4.fencing, I1.profiles, I2.profiles; Run required scenario evidence levels: Q5 D2 |
+| SCENARIO.LLM-02 | partial | Complete and independently verify dependencies: P4.live-dispatch, I1.profiles, I2.profiles; Run required scenario evidence levels: Q5 D2 |
 | SCENARIO.MCP-01 | partial | Complete and independently verify dependencies: I5.video-vendor, I5.audio-vendor, I5.asset-ingress; Run required scenario evidence levels: Q6 D1 + D2 |
 | SCENARIO.MCP-02 | partial | Complete and independently verify dependencies: I5.video-vendor, I5.invoices; Run required scenario evidence levels: Q6 D1 + D2 |
 | SCENARIO.MEDIA-01 | partial | Complete and independently verify dependencies: I3.songs, I3.tts, I3.locales; Run required scenario evidence levels: Q5 D1 + D2 |
 | SCENARIO.MEDIA-02 | partial | Complete and independently verify dependencies: I3.av, I3.audio-video, I3.performer; Run required scenario evidence levels: Q5 D1 + D2 |
 | SCENARIO.ML-01 | partial | Complete and independently verify dependencies: I6.pretrained; Run required scenario evidence levels: Q7 D1 + D2 |
-| SCENARIO.ML-02 | partial | Complete and independently verify dependencies: I6.api-release, P4.fencing; Run required scenario evidence levels: Q7/Q8 D1 + D2 |
-| SCENARIO.OPS-01 | partial | Complete and independently verify dependencies: P4.fencing; Run required scenario evidence levels: Q8 D1 + D2 |
-| SCENARIO.OPS-02 | partial | Complete and independently verify dependencies: P5.fleet, P4.fencing; Run required scenario evidence levels: Q8 D2 + D3 |
+| SCENARIO.ML-02 | partial | Complete and independently verify dependencies: I6.api-release; Run required scenario evidence levels: Q7/Q8 D1 + D2 |
+| SCENARIO.OPS-02 | partial | Complete and independently verify dependencies: P5.fleet; Run required scenario evidence levels: Q8 D2 + D3 |
 | SCENARIO.PRICE-01 | partial | Complete and independently verify dependencies: P3.subscription-lifecycle, P3.team-wallet; Run required scenario evidence levels: Q4 D0 + D1 |
 | SCENARIO.RESEARCH-01 | partial | Complete and independently verify dependencies: I4.search, I4.synthesis, I4.audit; Run required scenario evidence levels: Q6 D1 + D2 |
 | SCENARIO.RESEARCH-02 | partial | Complete and independently verify dependencies: I4.fetch, I4.synthesis; Run required scenario evidence levels: Q6 D1 |

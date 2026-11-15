@@ -1,0 +1,333 @@
+{
+  "schema_version": "1.0.0",
+  "basis": "Independent local acceptance deltas afterbaseline29e76f2; seeeach evidence source caveat.",
+  "updates": [
+    {
+      "id": "XIMAGE.catalog",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/workers/image/registry.py",
+        "services/api/routing.py",
+        "apps"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Execute native platform image creation and accessible preview on actual iOS/Android runners."
+        }
+      ],
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
+      "accepted_scope": "Images is the fifth option,Auto/manual/difficulty bind the server catalog,noReview,unavailable candidate remains disabled."
+    },
+    {
+      "id": "XIMAGE.inference",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/workers/image"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "artifacts/verification/q10/gpu-review.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Representative image quality,safety,concurrency and production price/cost qualification."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Second compatible model Z-Image-Turbo remains disabled until its own exact smoke."
+        }
+      ],
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
+      "accepted_scope": "Pinned FLUX2Klein4B actual A100 inference;3originalPNGs independently decoded/CRC/hash/pins and2publicAPI/browser outputs accepted."
+    },
+    {
+      "id": "XIMAGE.publication",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/worker.py",
+        "services/api/assets.py",
+        "apps"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Actual native preview/share/device lifecycle lanes."
+        }
+      ],
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
+      "accepted_scope": "Actual PNG job/manifest/signeddownload decode+pinnedprovenance,unsupported/cross-tenant references,onejob retry and390px/axe browser checks."
+    },
+    {
+      "id": "P1.invites",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/teams.py",
+        "services/api/identity.py",
+        "services/api/jobs.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
+      "blockers": [],
+      "next_action": "Retain scoped regression coverage.",
+      "accepted_scope": "Q11publicAPI24cases cover role/seat/invite/scope/policy and recent-auth/session safety; support output remains redacted and read-only."
+    },
+    {
+      "id": "P1.spend-roles",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/teams.py",
+        "services/api/identity.py",
+        "services/api/jobs.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
+      "blockers": [],
+      "next_action": "Retain scoped regression coverage.",
+      "accepted_scope": "Q11publicAPI24cases cover role/seat/invite/scope/policy and recent-auth/session safety; support output remains redacted and read-only."
+    },
+    {
+      "id": "P1.support",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/teams.py",
+        "services/api/identity.py",
+        "services/api/jobs.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
+      "blockers": [],
+      "next_action": "Retain scoped regression coverage.",
+      "accepted_scope": "Q11publicAPI24cases cover role/seat/invite/scope/policy and recent-auth/session safety; support output remains redacted and read-only."
+    },
+    {
+      "id": "P1.step-up",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/teams.py",
+        "services/api/main.py",
+        "services/api/oidc.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Live configured OIDC/MFA assurance,identity-provider recovery and native/system sign-in qualification."
+        }
+      ],
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
+      "accepted_scope": "Fixture server step-up expiry/fresh-auth enforcement; privileged writes,account export/delete/link,session revocation and support staff access are guarded."
+    },
+    {
+      "id": "P2.multipart",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/multipart.py",
+        "services/api/assets.py",
+        "services/api/object_store.py",
+        "services/api/cleanup.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Production object-store compatibility and native process-kill/background transfer qualification."
+        }
+      ],
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
+      "accepted_scope": "Public resumable local+realS3 parts/retry/resume/integrity/completion/abort; late Seaweed presigns are denied publication and their orphan bytes repeatedly reaped."
+    },
+    {
+      "id": "P2.editor",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/editing.py",
+        "services/workers/media/editor.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Target device playback/accessibility and representative large composition performance."
+        }
+      ],
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
+      "accepted_scope": "Immutable revisioned timeline,shot order,trim,dip fades,captions/master composition andpublic FFmpeg export accepted; no professional timeline/crossfade claim."
+    },
+    {
+      "id": "P2.master",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/editing.py",
+        "services/workers/media/editor.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Qualified generated song/video conditioning and target-device A/V playback."
+        }
+      ],
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
+      "accepted_scope": "WAV exact PCM excerpt matched,MP4 shot order independently pixel checked,source hashes+offset/duration lineage retained."
+    },
+    {
+      "id": "P2.exports",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/api/editing.py",
+        "services/workers/media/editor.py",
+        "apps"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Complete report Markdown/PDF and remaining user-facing format/export lifecycle surfaces; MP4/WAV/MP3/HTML APIs are accepted."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Target-device share/playback and bounded report rendering qualification."
+        }
+      ],
+      "next_action": "Complete report Markdown/PDF and remaining user-facing format/export lifecycle surfaces; MP4/WAV/MP3/HTML APIs are accepted.",
+      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
+    },
+    {
+      "id": "P4.fencing",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/api/worker.py",
+        "services/api/jobs.py",
+        "services/worker_control/temporal_worker.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q14/run.json",
+        "artifacts/verification/q15/run.json",
+        "artifacts/verification/q15/public-samples.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Actual multi-host/region failure and recovery environment with measured production retry behavior."
+        }
+      ],
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
+      "accepted_scope": "Durable tokens guard stream/publish/settle/cancel; heartbeat renewal,queue isolation,per-attempt staging and canonicalPG no-reinfer intent passedcontrolled independent cases."
+    },
+    {
+      "id": "P4.fairness",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/migrations/014_scheduler_lanes.sql"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q14/run.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Independently measure weighted per-lane fairness and add capacity/resource admission beyond active-job and monetary limits."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Representative mixed-load and dependency-failure traces."
+        }
+      ],
+      "next_action": "Independently measure weighted per-lane fairness and add capacity/resource admission beyond active-job and monetary limits.",
+      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
+    },
+    {
+      "id": "P4.live-dispatch",
+      "implementation": "partial",
+      "implementation_paths": [
+        "services/api/worker.py",
+        "services/workers/text_client.py",
+        "services/workers/text_registry.py"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q15/run.json",
+        "artifacts/verification/q15/public-samples.json"
+      ],
+      "blockers": [
+        {
+          "kind": "implementation",
+          "detail": "Integrate the real SGLang research lane and complete target text/research profile qualification; app-facing vLLM9B is implemented."
+        },
+        {
+          "kind": "qualification",
+          "detail": "Exact engine/checkpoint profile latency,quality,context/cache and workload qualification."
+        }
+      ],
+      "next_action": "Integrate the real SGLang research lane and complete target text/research profile qualification; app-facing vLLM9B is implemented.",
+      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
+    },
+    {
+      "id": "I1.runtime",
+      "implementation": "implemented",
+      "implementation_paths": [
+        "services/workers/vllm",
+        "services/workers/text_adapter.py",
+        "services/workers/text_client.py",
+        "infra/gpu"
+      ],
+      "existing_evidence": [
+        "artifacts/verification/q15/run.json",
+        "artifacts/verification/q15/public-samples.json",
+        "services/workers/text-evidence/bridge-smoke.json"
+      ],
+      "blockers": [
+        {
+          "kind": "qualification",
+          "detail": "Sustained cell health/drain/isolation/deletion and full representative profile qualification."
+        }
+      ],
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
+      "accepted_scope": "Persistent privately authenticated pinned Qwen9B vLLM now serves actual publicAPI jobs; exacttokenizer/pins/usage/SSE/stop/no-reinfer mechanics accepted."
+    }
+  ]
+}

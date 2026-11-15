@@ -1,0 +1,10 @@
+{
+  "job_id": "job_35e6c9bc0d0a4ecc8a4f183bad7f21cd",
+  "quote_id": "quote_6433f29737b94dd4a87d2d5afc82c6df",
+  "dimensions": {
+    "width": 512,
+    "height": 512
+  },
+  "attempt_count": 2,
+  "qualification": "GPU smoke only; no model quality or SLO claim"
+}

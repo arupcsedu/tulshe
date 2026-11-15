@@ -250,7 +250,16 @@ scenario_dependencies = {
  "STORE-01": ["P3.apple", "P3.play", "C1.commerce", "C2.commerce"],
  "ECON-01": ["P5.fleet", "I1.profiles", "I2.profiles", "P3.reconcile"],
 }
+# Accepted deltas are independent evidence, not an optimistic projection of in-flight work.
+accepted_path = ROOT / "tests/verification/requirements/accepted.json"
+accepted = json.loads(accepted_path.read_text()) if accepted_path.exists() else {"updates": []}
 by_id = {item["id"]: item for item in rows}
+for update in accepted["updates"]:
+    ident = update["id"]
+    assert ident in by_id, f"Unknown accepted requirement: {ident}"
+    assert update["implementation"] in {"implemented", "partial"}
+    by_id[ident].update({key: value for key, value in update.items() if key != "id"})
+    by_id[ident]["launch_qualified"] = False
 for line in (ROOT / "docs/tulshe-dev.md").read_text().splitlines():
     match = re.match(r"\| ([A-Z]+-\d+) \| ([^|]+) \| (.+) \|$", line)
     if not match or match[1] not in scenario_dependencies:
@@ -279,13 +288,14 @@ def build():
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     counts = {status: sum(row["implementation"] == status for row in rows) for status in ["implemented", "partial", "missing", "superseded"]}
     report = {"schema_version": "1.0.0", "baseline_commit": "29e76f2", "audited_commit": sha,
-        "audit_basis": "Committed baseline29e76f2. In-flight packet changes are not credited until independent verification; reconcile rows as accepted implementations land.",
+        "audit_basis": "Baseline29e76f2 plus individually accepted deltas in tests/verification/requirements/accepted.json. Evidence identifies source/dirty-state limitations; unverified in-flight changes remain uncredited.",
+        "accepted_updates": len(accepted["updates"]),
         "source": str(brief.relative_to(ROOT)), "source_sha256": hashlib.sha256(brief.read_bytes()).hexdigest(),
         "scope": "Independent source/evidence audit. Historical evidence references are not fresh qualification passes.",
         "user_overrides": ["Separate Review step replaced by direct Create and inline binding terms", "Images added as the first current implementation priority"],
         "summary": counts, "requirements": rows}
     (OUT / "remaining-requirements.json").write_text(json.dumps(report, indent=2) + "\n")
-    lines = ["# Independent remaining-requirements audit", "", f"Audited source: `{sha}`. Baseline: `29e76f2`.", "",
+    lines = ["# Independent remaining-requirements audit", "", f"Audit generated at source: `{sha}`. Baseline: `29e76f2`.", "",
       "Implementation and qualification are separate. Existing evidence is historical and scoped; no row grants production readiness. Missing credentials or a Mac block only dependent qualification. Missing adapter/API/control code remains an implementation task.", "",
       "| State | Count |", "|---|---:|"]
     lines += [f"| {state} | {count} |" for state, count in counts.items()]

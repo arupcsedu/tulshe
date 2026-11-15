@@ -1,0 +1,163 @@
+{
+  "packet": "Q10 independent GPU image evidence review",
+  "reviewed_head": "d4f896c896920ad84170ef1f131c502ea8b6d0c6",
+  "owner_evidence_sha256": "f1dfde30dd23e78fc998c7c74671e2816875776d08bba66af09bf74c95119552",
+  "owner_candidate_sha": "d4f896c896920ad84170ef1f131c502ea8b6d0c6",
+  "owner_dirty_source": true,
+  "source_hash_matches_now": {
+    "services/workers/image/__init__.py": true,
+    "services/workers/image/adapter.py": true,
+    "services/workers/image/client.py": true,
+    "services/workers/image/download.py": true,
+    "services/workers/image/registry.py": true,
+    "services/workers/image/server.py": true,
+    "services/workers/image/stage.py": true,
+    "services/workers/image/test_image.py": true,
+    "services/workers/image/validation.py": true
+  },
+  "runtime_image_digest_matches_local_docker": true,
+  "hardware_record": "1, GPU-46c1e4fa-15e0-69ab-5675-722040fc535e, NVIDIA A100-SXM4-80GB, 580.178.04, 1",
+  "records": [
+    {
+      "path": ".data/image-runtime/smoke/image-512.png",
+      "size_bytes": 358510,
+      "sha256": "6542388dc22fb257e6c6b577c11548d5a2150fa0280b003dbca9e9181658af65",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "color_mode": "RGB",
+      "png_chunks": [
+        "IHDR",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IEND"
+      ],
+      "channel_extrema": [
+        [
+          6,
+          255
+        ],
+        [
+          16,
+          255
+        ],
+        [
+          2,
+          255
+        ]
+      ],
+      "full_pillow_decode": "PASS",
+      "all_chunk_crc": "PASS"
+    },
+    {
+      "path": ".data/image-runtime/smoke/image-768.png",
+      "size_bytes": 858000,
+      "sha256": "865c321b7921190c07fe62af68ecb6effdb043603968ca60bb4dfc967224114e",
+      "width": 768,
+      "height": 768,
+      "format": "PNG",
+      "color_mode": "RGB",
+      "png_chunks": [
+        "IHDR",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IEND"
+      ],
+      "channel_extrema": [
+        [
+          3,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "full_pillow_decode": "PASS",
+      "all_chunk_crc": "PASS"
+    },
+    {
+      "path": ".data/image-runtime/smoke/image-1024.png",
+      "size_bytes": 1737613,
+      "sha256": "92f16f9978253be9b34fd08f044f1be83192fdb57c61d8b4235fe9b05d589219",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGB",
+      "png_chunks": [
+        "IHDR",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IEND"
+      ],
+      "channel_extrema": [
+        [
+          8,
+          255
+        ],
+        [
+          5,
+          255
+        ],
+        [
+          2,
+          255
+        ]
+      ],
+      "full_pillow_decode": "PASS",
+      "all_chunk_crc": "PASS"
+    }
+  ],
+  "result": "PASS",
+  "limits": [
+    "Three synthetic prompts/dimensions at concurrency1 establish a bounded real-inference smoke only.",
+    "No release quality, safety, language, throughput, price or production-SLO qualification is claimed.",
+    "Owner evidence was captured from dirty source; exact file hashes are preserved and compared above.",
+    "Image references are unsupported, and the second compatible model remains unavailable."
+  ]
+}

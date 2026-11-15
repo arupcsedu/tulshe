@@ -1,0 +1,33 @@
+{
+  "packet": "Q10 Images browser",
+  "candidate_sha": "beb403d93139e0beb8c1178af7293e94db55d0c0",
+  "dirty_source": true,
+  "timestamp_utc": "2026-11-15T04:30:09.292Z",
+  "base_url": "http://127.0.0.1:5173",
+  "browser": "Chromium",
+  "real_image_output_enabled": true,
+  "results": [
+    {
+      "name": "images-option-auto-price-and-no-review",
+      "status": "PASS"
+    },
+    {
+      "name": "image-difficulty-and-manual-model-remain-explicit",
+      "status": "PASS"
+    },
+    {
+      "name": "declared-image-controls-and-invalid-dimensions-block-dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "one-image-job-survives-lost-ack-and-publishes-preview",
+      "status": "PASS"
+    },
+    {
+      "name": "image-mobile-keyboard-and-accessibility",
+      "status": "PASS"
+    }
+  ],
+  "quality_or_slo": "NOT QUALIFIED",
+  "native_device": "NOT RUN"
+}

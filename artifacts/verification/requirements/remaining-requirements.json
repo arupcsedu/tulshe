@@ -1,8 +1,9 @@
 {
   "schema_version": "1.0.0",
   "baseline_commit": "29e76f2",
-  "audited_commit": "18683110f0d0c288c121949817afffc5a0bb00cf",
-  "audit_basis": "Committed baseline29e76f2. In-flight packet changes are not credited until independent verification; reconcile rows as accepted implementations land.",
+  "audited_commit": "971245131065a9755b29fa2bf5e97ac88b010cac",
+  "audit_basis": "Baseline29e76f2 plus individually accepted deltas in tests/verification/requirements/accepted.json. Evidence identifies source/dirty-state limitations; unverified in-flight changes remain uncredited.",
+  "accepted_updates": 15,
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Independent source/evidence audit. Historical evidence references are not fresh qualification passes.",
@@ -11,9 +12,9 @@
     "Images added as the first current implementation priority"
   ],
   "summary": {
-    "implemented": 62,
-    "partial": 93,
-    "missing": 37,
+    "implemented": 75,
+    "partial": 90,
+    "missing": 27,
     "superseded": 1
   },
   "requirements": [
@@ -287,97 +288,97 @@
       "packet": "P1",
       "requirement": "Workspace invitations, acceptance/revocation and role administration",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api"
+        "services/api/teams.py",
+        "services/api/identity.py",
+        "services/api/jobs.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
       ],
-      "blockers": [
-        {
-          "kind": "implementation",
-          "detail": "Implement server-authorized invitation/member/role APIs and negative role-escalation tests."
-        }
-      ],
-      "next_action": "Implement server-authorized invitation/member/role APIs and negative role-escalation tests.",
+      "blockers": [],
+      "next_action": "Retain scoped regression coverage.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Q11publicAPI24cases cover role/seat/invite/scope/policy and recent-auth/session safety; support output remains redacted and read-only."
     },
     {
       "id": "P1.spend-roles",
       "packet": "P1",
       "requirement": "Admin/billing-manager permissions and per-member spend ceilings",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
+        "services/api/teams.py",
         "services/api/identity.py",
         "services/api/jobs.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
       ],
-      "blockers": [
-        {
-          "kind": "implementation",
-          "detail": "Implement per-member limits and auditable team policy changes."
-        }
-      ],
-      "next_action": "Implement per-member limits and auditable team policy changes.",
+      "blockers": [],
+      "next_action": "Retain scoped regression coverage.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Q11publicAPI24cases cover role/seat/invite/scope/policy and recent-auth/session safety; support output remains redacted and read-only."
     },
     {
       "id": "P1.support",
       "packet": "P1",
       "requirement": "Temporary support access with expiry, scope and audit",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api"
+        "services/api/teams.py",
+        "services/api/identity.py",
+        "services/api/jobs.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
       ],
-      "blockers": [
-        {
-          "kind": "implementation",
-          "detail": "Implement auditable time-bounded support grants and expiry/revocation enforcement."
-        }
-      ],
-      "next_action": "Implement auditable time-bounded support grants and expiry/revocation enforcement.",
+      "blockers": [],
+      "next_action": "Retain scoped regression coverage.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Q11publicAPI24cases cover role/seat/invite/scope/policy and recent-auth/session safety; support output remains redacted and read-only."
     },
     {
       "id": "P1.step-up",
       "packet": "P1",
       "requirement": "MFA/step-up for privileged and sensitive operations",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api"
+        "services/api/teams.py",
+        "services/api/main.py",
+        "services/api/oidc.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement step-up challenge/session assurance contract and enforcement before sensitive writes."
-        },
-        {
           "kind": "qualification",
-          "detail": "Chosen MFA/WebAuthn provider qualification"
+          "detail": "Live configured OIDC/MFA assurance,identity-provider recovery and native/system sign-in qualification."
         }
       ],
-      "next_action": "Implement step-up challenge/session assurance contract and enforcement before sensitive writes.",
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Fixture server step-up expiry/fresh-auth enforcement; privileged writes,account export/delete/link,session revocation and support staff access are guarded."
     },
     {
       "id": "P1.export",
@@ -477,23 +478,29 @@
       "packet": "P2",
       "requirement": "Public resumable multipart sessions, parts, retry/resume and completion integrity",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api/object_store.py"
+        "services/api/multipart.py",
+        "services/api/assets.py",
+        "services/api/object_store.py",
+        "services/api/cleanup.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Expose guarded multipart sessions/parts/complete/abort/renewal; low-level S3 methods alone do not satisfy the public workflow."
+          "kind": "qualification",
+          "detail": "Production object-store compatibility and native process-kill/background transfer qualification."
         }
       ],
-      "next_action": "Expose guarded multipart sessions/parts/complete/abort/renewal; low-level S3 methods alone do not satisfy the public workflow.",
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Public resumable local+realS3 parts/retry/resume/integrity/completion/abort; late Seaweed presigns are denied publication and their orphan bytes repeatedly reaped."
     },
     {
       "id": "P2.scan",
@@ -564,23 +571,27 @@
       "packet": "P2",
       "requirement": "Shot order, trim, transitions, captions and master-audio composition",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/asset-processing"
+        "services/api/editing.py",
+        "services/workers/media/editor.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement typed editorial timeline/render jobs, ownership checks and deterministic composition."
+          "kind": "qualification",
+          "detail": "Target device playback/accessibility and representative large composition performance."
         }
       ],
-      "next_action": "Implement typed editorial timeline/render jobs, ownership checks and deterministic composition.",
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Immutable revisioned timeline,shot order,trim,dip fades,captions/master composition andpublic FFmpeg export accepted; no professional timeline/crossfade claim."
     },
     {
       "id": "P2.exports",
@@ -589,49 +600,57 @@
       "source": "docs/tulshe-dev.md",
       "implementation": "partial",
       "implementation_paths": [
-        "services/workers/media/codec.py",
-        "apps/web/src/App.tsx"
+        "services/api/editing.py",
+        "services/workers/media/editor.py",
+        "apps"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
       ],
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Add user-facing format conversion, report Markdown/HTML/PDF and export-job lineage; generated WAV/MP4/JSON alone is insufficient."
+          "detail": "Complete report Markdown/PDF and remaining user-facing format/export lifecycle surfaces; MP4/WAV/MP3/HTML APIs are accepted."
         },
         {
           "kind": "qualification",
-          "detail": "Qualified codecs and target-device playback"
+          "detail": "Target-device share/playback and bounded report rendering qualification."
         }
       ],
-      "next_action": "Add user-facing format conversion, report Markdown/HTML/PDF and export-job lineage; generated WAV/MP4/JSON alone is insufficient.",
+      "next_action": "Complete report Markdown/PDF and remaining user-facing format/export lifecycle surfaces; MP4/WAV/MP3/HTML APIs are accepted.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
     },
     {
       "id": "P2.master",
       "packet": "P2",
       "requirement": "Music master is immutable; shot offsets and final export preserve timing",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/asset-processing"
+        "services/api/editing.py",
+        "services/workers/media/editor.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json"
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Add master/shot lineage and independent timing/audio-preservation regression."
+          "kind": "qualification",
+          "detail": "Qualified generated song/video conditioning and target-device A/V playback."
         }
       ],
-      "next_action": "Add master/shot lineage and independent timing/audio-preservation regression.",
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "WAV exact PCM excerpt matched,MP4 shot order independently pixel checked,source hashes+offset/duration lineage retained."
     },
     {
       "id": "P2.retention",
@@ -1084,56 +1103,58 @@
       "implementation": "partial",
       "implementation_paths": [
         "services/api/jobs.py",
-        "services/api/worker.py"
+        "services/api/worker.py",
+        "services/api/migrations/014_scheduler_lanes.sql"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/q14/run.json"
       ],
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Implement measured capacity admission and weighted service across tenants/queues beyond FIFO/active-job limits."
+          "detail": "Independently measure weighted per-lane fairness and add capacity/resource admission beyond active-job and monetary limits."
         },
         {
           "kind": "qualification",
-          "detail": "Representative mixed-load/failure test"
+          "detail": "Representative mixed-load and dependency-failure traces."
         }
       ],
-      "next_action": "Implement measured capacity admission and weighted service across tenants/queues beyond FIFO/active-job limits.",
+      "next_action": "Independently measure weighted per-lane fairness and add capacity/resource admission beyond active-job and monetary limits.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
     },
     {
       "id": "P4.live-dispatch",
       "packet": "P4",
       "requirement": "Public admitted text/research jobs dispatch to qualified vLLM/SGLang",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "partial",
       "implementation_paths": [
-        "services/api/worker.py"
+        "services/api/worker.py",
+        "services/workers/text_client.py",
+        "services/workers/text_registry.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/q15/run.json",
+        "artifacts/verification/q15/public-samples.json"
       ],
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Add explicit enabled live-profile worker-control bridge to pinned real engine cells; standalone GPU smoke does not wire API jobs."
+          "detail": "Integrate the real SGLang research lane and complete target text/research profile qualification; app-facing vLLM9B is implemented."
         },
         {
           "kind": "qualification",
-          "detail": "Exact engine/model profile qualification"
+          "detail": "Exact engine/checkpoint profile latency,quality,context/cache and workload qualification."
         }
       ],
-      "next_action": "Add explicit enabled live-profile worker-control bridge to pinned real engine cells; standalone GPU smoke does not wire API jobs.",
+      "next_action": "Integrate the real SGLang research lane and complete target text/research profile qualification; app-facing vLLM9B is implemented.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Independently exercised local implementation; release and native-device qualification remain separate."
     },
     {
       "id": "P4.provider-unknown",
@@ -1166,30 +1187,28 @@
       "packet": "P4",
       "requirement": "Single-writer/lease fencing, orphan cleanup and production retry policy",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "services/api/worker.py",
-        "services/worker_control"
+        "services/api/jobs.py",
+        "services/worker_control/temporal_worker.py"
       ],
       "existing_evidence": [
-        "artifacts/verification/q0/run.json",
-        "artifacts/verification/q9/run.json",
-        "artifacts/verification/q9/browser.json"
+        "artifacts/verification/q14/run.json",
+        "artifacts/verification/q15/run.json",
+        "artifacts/verification/q15/public-samples.json"
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement durable fencing tokens and failure-injection recovery across multiple workers/regions."
-        },
-        {
           "kind": "qualification",
-          "detail": "Isolated multi-node fault/restore environment"
+          "detail": "Actual multi-host/region failure and recovery environment with measured production retry behavior."
         }
       ],
-      "next_action": "Implement durable fencing tokens and failure-injection recovery across multiple workers/regions.",
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
       "owner": "root",
       "priority": 1,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Durable tokens guard stream/publish/settle/cancel; heartbeat renewal,queue isolation,per-attempt staging and canonicalPG no-reinfer intent passedcontrolled independent cases."
     },
     {
       "id": "P5.cpu-env",
@@ -1470,23 +1489,25 @@
       "implementation_paths": [
         "services/workers/vllm",
         "services/workers/text_adapter.py",
+        "services/workers/text_client.py",
         "infra/gpu"
       ],
       "existing_evidence": [
-        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
-        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
-        "artifacts/verification/q5/"
+        "artifacts/verification/q15/run.json",
+        "artifacts/verification/q15/public-samples.json",
+        "services/workers/text-evidence/bridge-smoke.json"
       ],
       "blockers": [
         {
           "kind": "qualification",
-          "detail": "Sustained deployment cell health/drain and deletion behavior"
+          "detail": "Sustained cell health/drain/isolation/deletion and full representative profile qualification."
         }
       ],
-      "next_action": "Run the named external qualification on the pinned implementation.",
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
       "owner": "contracts",
       "priority": 2,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Persistent privately authenticated pinned Qwen9B vLLM now serves actual publicAPI jobs; exacttokenizer/pins/usage/SSE/stop/no-reinfer mechanics accepted."
     },
     {
       "id": "I1.smoke9b",
@@ -3697,72 +3718,87 @@
       "packet": "XIMAGE",
       "requirement": "User-added Images option,Auto/manual compatible model list,difficulty and honest qualification",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api/catalog.py",
+        "services/workers/image/registry.py",
         "services/api/routing.py",
         "apps"
       ],
-      "existing_evidence": [],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete Images FIRST under Q10, with public PNG/shape/budget contracts and compatible model readiness."
+          "kind": "qualification",
+          "detail": "Execute native platform image creation and accessible preview on actual iOS/Android runners."
         }
       ],
-      "next_action": "Complete Images FIRST under Q10, with public PNG/shape/budget contracts and compatible model readiness.",
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
       "owner": "contracts",
       "priority": 0,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Images is the fifth option,Auto/manual/difficulty bind the server catalog,noReview,unavailable candidate remains disabled."
     },
     {
       "id": "XIMAGE.inference",
       "packet": "XIMAGE",
       "requirement": "Real pinned image worker and independently decoded GPU artifact",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/workers/image",
-        "infra/gpu"
+        "services/workers/image"
       ],
-      "existing_evidence": [],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "artifacts/verification/q10/gpu-review.json"
+      ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Implement and smoke the exact ungated image model/runtime before declaring it available outside fixtures."
+          "kind": "qualification",
+          "detail": "Representative image quality,safety,concurrency and production price/cost qualification."
         },
         {
           "kind": "qualification",
-          "detail": "Allocated local A100,exact public checkpoint/runtime/component rights"
+          "detail": "Second compatible model Z-Image-Turbo remains disabled until its own exact smoke."
         }
       ],
-      "next_action": "Implement and smoke the exact ungated image model/runtime before declaring it available outside fixtures.",
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
       "owner": "contracts",
       "priority": 0,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Pinned FLUX2Klein4B actual A100 inference;3originalPNGs independently decoded/CRC/hash/pins and2publicAPI/browser outputs accepted."
     },
     {
       "id": "XIMAGE.publication",
       "packet": "XIMAGE",
       "requirement": "One-action image job,reference gates,validated manifest,preview and secure download",
       "source": "docs/tulshe-dev.md",
-      "implementation": "missing",
+      "implementation": "implemented",
       "implementation_paths": [
-        "services/api",
-        "apps",
-        "tests/verification/q10"
+        "services/api/worker.py",
+        "services/api/assets.py",
+        "apps"
       ],
-      "existing_evidence": [],
+      "existing_evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json"
+      ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Verify published PNG dimensions/checksum/decode,unsupported/cross-tenant references,job pin/idempotency and all three client previews."
+          "kind": "qualification",
+          "detail": "Actual native preview/share/device lifecycle lanes."
         }
       ],
-      "next_action": "Verify published PNG dimensions/checksum/decode,unsupported/cross-tenant references,job pin/idempotency and all three client previews.",
+      "next_action": "Execute the named external qualification without changing the accepted local claim.",
       "owner": "root",
       "priority": 0,
-      "launch_qualified": false
+      "launch_qualified": false,
+      "accepted_scope": "Actual PNG job/manifest/signeddownload decode+pinnedprovenance,unsupported/cross-tenant references,onejob retry and390px/axe browser checks."
     },
     {
       "id": "SCENARIO.CLIENT-01",
@@ -3852,14 +3888,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P2.multipart, C1.lifecycle, C2.lifecycle"
+          "detail": "Complete and independently verify dependencies: C1.lifecycle, C2.lifecycle"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q1/Q2/Q3 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P2.multipart, C1.lifecycle, C2.lifecycle",
+      "next_action": "Complete and independently verify dependencies: C1.lifecycle, C2.lifecycle",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -3979,7 +4015,7 @@
       "packet": "SCENARIO",
       "requirement": "Exercise two tenants with similarly named projects and invited roles. Scoped API, object and artifact access, invite permissions and revoked session effects agree.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -3990,15 +4026,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P1.invites, P1.spend-roles"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q4 D1"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P1.invites, P1.spend-roles",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4252,14 +4284,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P4.live-dispatch, P4.fencing, I1.profiles, I2.profiles"
+          "detail": "Complete and independently verify dependencies: P4.live-dispatch, I1.profiles, I2.profiles"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q5 D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P4.live-dispatch, P4.fencing, I1.profiles, I2.profiles",
+      "next_action": "Complete and independently verify dependencies: P4.live-dispatch, I1.profiles, I2.profiles",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4562,14 +4594,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: I6.api-release, P4.fencing"
+          "detail": "Complete and independently verify dependencies: I6.api-release"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q7/Q8 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: I6.api-release, P4.fencing",
+      "next_action": "Complete and independently verify dependencies: I6.api-release",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4584,7 +4616,7 @@
       "packet": "SCENARIO",
       "requirement": "Restart workers after a durable state transition, interrupt transport and dependency availability, expire an object URL, then restore. Verify effective retries, status, ledger and audit trail.",
       "source": "docs/tulshe-dev.md",
-      "implementation": "partial",
+      "implementation": "implemented",
       "implementation_paths": [
         "tests/verification"
       ],
@@ -4595,15 +4627,11 @@
       ],
       "blockers": [
         {
-          "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P4.fencing"
-        },
-        {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q8 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P4.fencing",
+      "next_action": "Run the named external qualification on the pinned implementation.",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4632,14 +4660,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P5.fleet, P4.fencing"
+          "detail": "Complete and independently verify dependencies: P5.fleet"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q8 D2 + D3"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P5.fleet, P4.fencing",
+      "next_action": "Complete and independently verify dependencies: P5.fleet",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4700,14 +4728,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P2.multipart, P2.scan"
+          "detail": "Complete and independently verify dependencies: P2.scan"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q3/Q4/Q5 D1"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P2.multipart, P2.scan",
+      "next_action": "Complete and independently verify dependencies: P2.scan",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
@@ -4768,14 +4796,14 @@
       "blockers": [
         {
           "kind": "implementation",
-          "detail": "Complete and independently verify dependencies: P2.editor, P2.master, P2.exports"
+          "detail": "Complete and independently verify dependencies: P2.exports"
         },
         {
           "kind": "qualification",
           "detail": "Run required scenario evidence levels: Q3/Q5 D1 + D2"
         }
       ],
-      "next_action": "Complete and independently verify dependencies: P2.editor, P2.master, P2.exports",
+      "next_action": "Complete and independently verify dependencies: P2.exports",
       "owner": "verification",
       "priority": 3,
       "launch_qualified": false,
