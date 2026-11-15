@@ -86,6 +86,7 @@ export interface Capability {
   price_scope?: string;
   source_scope?: string;
   data_handling_terms?: string;
+  limitation?: string;
 }
 export interface DifficultyLevel {
   id: "simple" | "standard" | "advanced";
@@ -282,6 +283,14 @@ export interface ArtifactManifest {
   runtime_versions?: Record<string, unknown>;
   voice?: string;
   language?: string;
+  instrumental?: boolean;
+  lm_enabled?: boolean;
+  source_revision?: string;
+  codec_model_id?: string;
+  codec_revision?: string;
+  codec_digest?: string;
+  frame_count?: number;
+  av_drift_ms?: number;
   duration_limit_seconds?: number;
   duration_ms?: number;
   width?: number;

@@ -98,6 +98,7 @@ data class Capability(
     val `price_scope`: String? = null,
     val `source_scope`: String? = null,
     val `data_handling_terms`: String? = null,
+    val `limitation`: String? = null,
 )
 @Serializable
 data class DifficultyLevel(
@@ -317,6 +318,14 @@ data class ArtifactManifest(
     val `runtime_versions`: Map<String, JsonElement>? = null,
     val `voice`: String? = null,
     val `language`: String? = null,
+    val `instrumental`: Boolean? = null,
+    val `lm_enabled`: Boolean? = null,
+    val `source_revision`: String? = null,
+    val `codec_model_id`: String? = null,
+    val `codec_revision`: String? = null,
+    val `codec_digest`: String? = null,
+    val `frame_count`: Long? = null,
+    val `av_drift_ms`: Long? = null,
     val `duration_limit_seconds`: Long? = null,
     val `duration_ms`: Long? = null,
     val `width`: Long? = null,

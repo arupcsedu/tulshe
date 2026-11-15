@@ -1,0 +1,46 @@
+{
+  "profile": "gpu-staging",
+  "workload": "effects",
+  "health": {
+    "ready": true,
+    "capability_id": "effects-moss",
+    "model_id": "OpenMOSS-Team/MOSS-SoundEffect",
+    "release_id": "moss-effects-1cc77ff2-t523-native-v1",
+    "upstream_revision": "1cc77ff2357c8aa8f95fd0c6512cf3cf65860d6e",
+    "checkpoint_digest": "6d861b9bf42054deb199021c1e0aa0ffd9bfc933b4547173000af4fe37d65719",
+    "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+    "codec_model_id": "OpenMOSS-Team/MOSS-Audio-Tokenizer",
+    "codec_revision": "3cd226ba2947efa357ef453bcad111b6eafba782",
+    "codec_digest": "158f27acf9e15743bd2384129b3a2462159e27d9fcac2e9a8f5a18148052972e",
+    "load_seconds": 11.421725056134164,
+    "runtime_versions": {
+      "torch": "2.10.0+cu130",
+      "transformers": "5.23.0",
+      "av": "16.1.0"
+    },
+    "conditioning": [
+      "text"
+    ],
+    "qualified": false
+  },
+  "startup_seconds": 33.52843654388562,
+  "hardware": "4, GPU-65be4c86-ba09-d1e9-808c-982249492645, NVIDIA A100-SXM4-80GB, 580.178.04, 35423",
+  "persistent": true,
+  "production_eligible": false,
+  "source_sha256": {
+    "services/workers/media/native/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "services/workers/media/native/client.py": "355e440afa9f7c883a0fe414eb0531ee3a4bdc5c9efe1506aa33591c04691b15",
+    "services/workers/media/native/client_media.py": "a328dddf46d378c7ec292de2234c642cb9bc17ff233c57b3f6f60a2c2a137ef8",
+    "services/workers/media/native/effects.py": "175c66d3ab11d99f22125c93c78a327969cc1d58099d1b7c928bfbc8cf800412",
+    "services/workers/media/native/music.py": "46b52afc821de72b85448bb5c8a9875d3f90c3dd79956a6565b768a62aaac763",
+    "services/workers/media/native/pins.py": "ce01222ee8fb8f28d9120ba755910ace647822aa48e3e131a3d9e7423ec56e69",
+    "services/workers/media/native/registry.py": "f36c38b2c29a7649ea6c4b53587b064fc57670fd277752c528e545cf38c912e4",
+    "services/workers/media/native/server.py": "0b5f171ebda15060bc737530fef2c94cd4f0574867d2ad8125c5116b8e6e2ed1",
+    "services/workers/media/native/speech.py": "6a9f073a6fcfccec6f9461cb010143f894ebc578bcfe0f7c8e81dd20ccb82b20",
+    "services/workers/media/native/stage_speech.py": "a2c80debd1ae4c337584ca8b119b79281a2351b14838b8c53cb1daf07347fb53",
+    "services/workers/media/native/test_media.py": "c8b4272a8f7b8af36c3d22374944dccbf2aeecfcacdaec3daaa513fb0c5e0cb7",
+    "services/workers/media/native/test_native.py": "ae9868ebbfcc8305523e5bf41ec28c65a3166477cda47b725918ccc4c201933e",
+    "services/workers/media/native/validation.py": "921bebd4753de3714a83d70f4becb4085f395deaabb4223176ecc1dd2b7f5cc8",
+    "services/workers/media/native/video.py": "06c1374100690ddad7dcf3410227f17cc964724d184150c17e008e0bbbc4278c"
+  }
+}

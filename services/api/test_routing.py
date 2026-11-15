@@ -1,5 +1,6 @@
 """Task/difficulty policy checks; no model, payment or GPU calls."""
 from copy import deepcopy
+from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 from fastapi import HTTPException
@@ -74,20 +75,22 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(body,original)
     def test_quote_records_resolved_route_without_reservation(self):
         class Query:
-            def fetchone(self):return {"id":"project_fixture"}
+            def __init__(self,value=None):self.value=value
+            def fetchone(self):return self.value
         class Connection:
             def __init__(self):self.statements=[]
             def execute(self,sql,parameters):
                 self.statements.append(sql)
-                if sql.startswith("SELECT * FROM projects") or sql.startswith("INSERT INTO quotes"):return Query()
+                if sql.startswith("SELECT * FROM projects") or sql.startswith("INSERT INTO quotes"):return Query({"id":"project_fixture"})
+                if sql.startswith("SELECT * FROM operations_controls"):return Query()
                 raise AssertionError("Quote must not write jobs, holds, ledger or outbox")
         conn=Connection();body={**self.request("research","advanced"),"project_id":"project_fixture","input":{"prompt":"Solar power"},"parameters":{}}
-        with patch.object(jobs.billing,"credits",return_value={"allowance_credits":4000}):
+        with patch.object(jobs.billing,"credits",return_value={"allowance_credits":4000}), patch("services.api.safety.check_input",return_value=SimpleNamespace(status="allow")):
             quote=jobs.quote(conn,{"id":"workspace_alpha","plan":"creator"},{"user_id":"user_alice"},body)
         self.assertEqual(quote["capability_id"],"research-deep")
         self.assertEqual(quote["max_credits"],350)
         self.assertEqual(quote["routing"]["selection"],"auto")
         self.assertEqual(quote["routing"]["difficulty"],"advanced")
         self.assertEqual(quote["cancel_terms"],catalog.capabilities("creator")["capabilities"][0]["cancel_terms"])
-        self.assertEqual(len(conn.statements),2)
+        self.assertEqual(len([sql for sql in conn.statements if not sql.startswith("SELECT * FROM operations_controls")]),2)
 if __name__=="__main__":unittest.main()

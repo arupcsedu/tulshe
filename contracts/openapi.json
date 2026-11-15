@@ -53,6 +53,10 @@
           "audio_present": {
             "type": "boolean"
           },
+          "av_drift_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "captions": {
             "items": {
               "additionalProperties": true,
@@ -68,6 +72,15 @@
             "type": "string"
           },
           "codec": {
+            "type": "string"
+          },
+          "codec_digest": {
+            "type": "string"
+          },
+          "codec_model_id": {
+            "type": "string"
+          },
+          "codec_revision": {
             "type": "string"
           },
           "color_mode": {
@@ -100,6 +113,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "frame_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "frame_rate": {
             "type": "number"
           },
@@ -113,6 +130,9 @@
               "JPEG"
             ],
             "type": "string"
+          },
+          "instrumental": {
+            "type": "boolean"
           },
           "job_id": {
             "type": "string"
@@ -128,6 +148,9 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "lm_enabled": {
+            "type": "boolean"
           },
           "master_asset_id": {
             "anyOf": [
@@ -183,6 +206,9 @@
           "size_bytes": {
             "minimum": 0,
             "type": "integer"
+          },
+          "source_revision": {
+            "type": "string"
           },
           "synthetic": {
             "type": "boolean"
@@ -539,6 +565,9 @@
             "type": "array"
           },
           "license": {
+            "type": "string"
+          },
+          "limitation": {
             "type": "string"
           },
           "limits": {

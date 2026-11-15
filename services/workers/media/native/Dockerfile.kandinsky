@@ -1,0 +1,4 @@
+FROM vllm/vllm-openai@sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833
+RUN /usr/bin/python3 -m pip install --no-cache-dir diffusers==0.43.0 transformers==5.23.0 accelerate==1.13.0 av==16.1.0 imageio-ffmpeg==0.6.0 soundfile==0.13.1
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+ENTRYPOINT ["/usr/bin/python3"]

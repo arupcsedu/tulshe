@@ -1,0 +1,64 @@
+{
+  "configuration": {
+    "engine": "sglang",
+    "base_url": "http://127.0.0.1:18001",
+    "tokenizer_base_url": "http://127.0.0.1:18002",
+    "model_id": "Qwen/Qwen3.8-27B",
+    "release_id": "qwen38-27b-37561816-sglang-0519",
+    "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+    "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+    "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+    "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+    "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+    "max_input_tokens": 30000,
+    "max_output_tokens": 2000,
+    "context_window": 32768,
+    "cache_mode": "disabled",
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "startup_seconds": 124.5962456939742,
+    "persistent": true,
+    "qualification": "Exact27B32K compatibility only; full research quality/load and64K unqualified",
+    "production_eligible": false,
+    "runtime_versions": {
+      "sglang": "0.5.19",
+      "torch": "2.13.0+cu130",
+      "transformers": "5.12.1"
+    }
+  },
+  "hardware": "2, GPU-339b264e-4bc7-76ab-bb53-758d0be55742, NVIDIA A100-SXM4-80GB, 580.178.04, 81920",
+  "flags": [
+    "--model-path",
+    "/models",
+    "--tokenizer-path",
+    "/models",
+    "--served-model-name",
+    "Qwen/Qwen3.8-27B",
+    "--dtype",
+    "bfloat16",
+    "--context-length",
+    "32768",
+    "--max-running-requests",
+    "1",
+    "--mem-fraction-static",
+    "0.88",
+    "--max-total-tokens",
+    "32768",
+    "--max-mamba-cache-size",
+    "1",
+    "--chunked-prefill-size",
+    "2048",
+    "--disable-radix-cache",
+    "--host",
+    "0.0.0.0",
+    "--port",
+    "8000"
+  ],
+  "candidate_sha": "cdc4223ad39a3ac5f75faafacacfadf337d4bf60",
+  "source_sha256": {
+    "services/workers/text_tokenizer.py": "8e4509ffdcb90adb83798fe3987277969cacaa05675fa092474bc989cab29014",
+    "services/workers/text_runtime_entry.py": "980a19d6c2f6deaf00bdc51a389f86b55862638fd955205d7ea8de1826e038ef",
+    "infra/gpu/text-runtime-qwen38.py": "595833e2b6bd930079c934c7e0b1708d4e881a6c13377daa3879249f68bcecd4"
+  }
+}

@@ -67,3 +67,14 @@ def generate_speech(prompt,parameters,output_path,*,job_id,workspace_id,request_
   if cancelled():raise InterruptedError('Native media cancelled before publication')
   path=Path(output_path);path.parent.mkdir(parents=True,exist_ok=True);temp=path.with_suffix(path.suffix+'.quarantine');temp.write_bytes(data);os.replace(temp,path)
   return metadata
+
+
+def purge_media(request_id,workspace_id,*,profile='speech'):
+ if profile not in {'speech','music','video','effects'}:raise MediaError('UNSUPPORTED_PROFILE','Unknown private media profile')
+ if not isinstance(request_id,str) or not re.fullmatch(r'[A-Za-z0-9_:.\-]{1,160}',request_id):raise MediaError('INVALID_INPUT','Invalid immutable media attempt ID')
+ variable={'speech':'TULSHE_MEDIA_URL','music':'TULSHE_MUSIC_URL','video':'TULSHE_VIDEO_URL','effects':'TULSHE_EFFECTS_URL'}[profile]
+ port={'speech':18104,'music':18105,'video':18106,'effects':18107}[profile];endpoint=private_origin(os.getenv(variable,f'http://127.0.0.1:{port}'));secret=token()
+ if len(secret)<32:raise MediaError('RUNTIME_UNAVAILABLE','Private media identity is missing')
+ with httpx.Client(timeout=3,trust_env=False,follow_redirects=False) as client:response=client.delete(endpoint+'/v1/media/'+request_id,headers={'Authorization':'Bearer '+secret,'X-Workspace-ID':workspace_id})
+ if response.status_code!=200:raise MediaError('PURGE_FAILED','Private media purge must be retried without inference')
+ return response.json().get('deleted') is True

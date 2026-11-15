@@ -110,6 +110,7 @@ public struct Capability: Codable, Sendable {
     public let `price_scope`: String?
     public let `source_scope`: String?
     public let `data_handling_terms`: String?
+    public let `limitation`: String?
 }
 public struct DifficultyLevel: Codable, Sendable {
     public let `id`: String
@@ -306,6 +307,14 @@ public struct ArtifactManifest: Codable, Sendable {
     public let `runtime_versions`: [String: JSONValue]?
     public let `voice`: String?
     public let `language`: String?
+    public let `instrumental`: Bool?
+    public let `lm_enabled`: Bool?
+    public let `source_revision`: String?
+    public let `codec_model_id`: String?
+    public let `codec_revision`: String?
+    public let `codec_digest`: String?
+    public let `frame_count`: Int64?
+    public let `av_drift_ms`: Int64?
     public let `duration_limit_seconds`: Int64?
     public let `duration_ms`: Int64?
     public let `width`: Int64?

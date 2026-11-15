@@ -1,0 +1,5 @@
+FROM vllm/vllm-openai@sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833
+RUN /usr/bin/python3 -m pip install --no-cache-dir transformers==4.57.3 accelerate==1.12.0 diffusers==0.37.0 soundfile==0.13.1 librosa==0.11.0 loguru==0.7.3 vector-quantize-pytorch==1.27.15 peft==0.18.1 diskcache==5.6.3 gradio==6.2.0 pytorch-wavelets==1.3.0 PyWavelets==1.9.0
+RUN /usr/bin/python3 -c "import io,tarfile,urllib.request; data=urllib.request.urlopen('https://github.com/ace-step/ACE-Step-1.5/archive/ca1e85fe9430179831e6bc6be790c332190a3866.tar.gz').read(); tarfile.open(fileobj=io.BytesIO(data)).extractall('/opt',filter='data')" && mv /opt/ACE-Step-1.5-ca1e85fe9430179831e6bc6be790c332190a3866 /opt/acestep
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONPATH=/opt/acestep:/workspace
+ENTRYPOINT ["/usr/bin/python3"]

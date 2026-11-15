@@ -1,0 +1,84 @@
+{
+  "profile": "gpu-staging",
+  "engine": "sglang",
+  "exact_model": "Qwen/Qwen3.8-27B",
+  "precision": "bfloat16",
+  "configured_context_window": 32768,
+  "admitted": 2,
+  "successful": 2,
+  "failed": 0,
+  "records": [
+    {
+      "case": "short",
+      "state": "completed",
+      "prompt_sha256": "7369bf3b9cb71df3ef558a9dc0944cb8554acf72d52f7044141f624eb1bb0acd",
+      "prompt_characters": 44,
+      "text_sha256": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+      "text_preview": "12",
+      "wall_seconds": 0.3366372101008892,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 3,
+        "cached_tokens": 0,
+        "authoritative": true
+      },
+      "finish_reason": "stop",
+      "time_to_first_token_seconds": 0.13836687617003918,
+      "completion_seconds": 0.2238446343690157,
+      "provenance": {
+        "environment_profile": "gpu-staging",
+        "synthetic": false,
+        "model_id": "Qwen/Qwen3.8-27B",
+        "release_id": "qwen38-27b-37561816-sglang-0519",
+        "engine": "sglang",
+        "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+        "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+        "runtime_image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+        "cache_mode": "disabled",
+        "qualified": false
+      }
+    },
+    {
+      "case": "near32k",
+      "state": "completed",
+      "prompt_sha256": "744bf091ca9c38f2aff1fe71213b6be1f1e8bdefb9aca44ff6a8e727607f3bb3",
+      "prompt_characters": 179703,
+      "text_sha256": "7dfbabae41f844f19b9ef2a1eee7605e3f490d4463492715984a2c28196324b1",
+      "text_preview": "1. Apple\n2. Banana\n3. Chair\n4. Table\n5. Lamp\n6. Book\n7. Pen\n8. Pencil\n9. Eraser\n10. Notebook\n11. Ruler\n12. Scissors\n13. Glue\n14. Tape\n15. Stapler\n16. Paperclip\n",
+      "wall_seconds": 81.47192772198468,
+      "usage": {
+        "input_tokens": 29970,
+        "output_tokens": 2000,
+        "cached_tokens": 0,
+        "authoritative": true
+      },
+      "finish_reason": "length",
+      "time_to_first_token_seconds": 9.120832525193691,
+      "completion_seconds": 81.32095949398354,
+      "provenance": {
+        "environment_profile": "gpu-staging",
+        "synthetic": false,
+        "model_id": "Qwen/Qwen3.8-27B",
+        "release_id": "qwen38-27b-37561816-sglang-0519",
+        "engine": "sglang",
+        "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+        "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+        "runtime_image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+        "cache_mode": "disabled",
+        "qualified": false
+      }
+    }
+  ],
+  "quality_qualified": false,
+  "production_eligible": false,
+  "caveat": "Mechanical streamed usage/context smoke only; no research quality,64K,tools,locales,SLO/load or fleet claim",
+  "source_sha256": {
+    "services/workers/text_client.py": "e4f817f82e5cae9263d49018325bd8cf034593b2131898a088aab81ef677bcc8",
+    "services/workers/text_adapter.py": "58c08eecbd9ce4652e2a543e0c236a8303d460156a9ed560b14a6b0e3f972285",
+    "services/workers/text_registry.py": "79880a40815470963a2b4760e9054a686daec36fdf836498b69bfe29817a8c99"
+  }
+}

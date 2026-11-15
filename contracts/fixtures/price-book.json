@@ -189,6 +189,45 @@
       "mode": "speech"
     },
     {
+      "capability_id": "song-acestep15",
+      "credits": 50,
+      "limits": {
+        "channels": 2,
+        "max_duration_seconds": 60,
+        "max_input_characters": 500,
+        "max_lyrics_characters": 4096,
+        "max_output_bytes": 11520044,
+        "sample_rate": 48000
+      },
+      "mode": "song"
+    },
+    {
+      "capability_id": "video-kandinsky6-lite",
+      "credits": 225,
+      "limits": {
+        "max_duration_ms": 5100,
+        "max_duration_seconds": 5.1,
+        "max_frames": 121,
+        "max_height": 480,
+        "max_input_characters": 2000,
+        "max_output_bytes": 20971520,
+        "max_width": 864
+      },
+      "mode": "video"
+    },
+    {
+      "capability_id": "effects-moss",
+      "credits": 50,
+      "limits": {
+        "channels": 1,
+        "max_duration_seconds": 10,
+        "max_input_characters": 500,
+        "max_output_bytes": 480044,
+        "sample_rate": 24000
+      },
+      "mode": "effects"
+    },
+    {
       "capability_id": "research-live-brief",
       "credits": 80,
       "limits": {

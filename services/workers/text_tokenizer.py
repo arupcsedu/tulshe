@@ -7,7 +7,7 @@ from pydantic import BaseModel,ConfigDict,Field
 def main():
  import uvicorn
  from transformers import AutoTokenizer
- p=argparse.ArgumentParser();p.add_argument('--model-path',required=True);p.add_argument('--port',type=int,default=18002);args=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--model-path',required=True);p.add_argument('--port',type=int,default=18002);p.add_argument('--model-id',default='Qwen/Qwen3.5-9B');p.add_argument('--context-window',type=int,default=10000);p.add_argument('--max-message-characters',type=int,default=32000);args=p.parse_args()
  tokenizer=AutoTokenizer.from_pretrained(args.model_path,local_files_only=True,trust_remote_code=False);token=Path(os.environ['TULSHE_TOKENIZER_TOKEN_FILE']).read_text().strip()
  app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
  class Tokenize(BaseModel):
@@ -24,9 +24,9 @@ def main():
  @app.post('/tokenize')
  def tokenize(body:Tokenize,request:Request):
   auth(request)
-  if body.model!='Qwen/Qwen3.5-9B' or body.chat_template_kwargs!={'enable_thinking':False} or body.add_special_tokens or not body.add_generation_prompt:raise HTTPException(422,'Tokenizer request does not match the pinned profile')
-  if any(set(message)!={'role','content'} or message['role'] not in {'system','user','assistant'} or len(message['content'])>32000 for message in body.messages):raise HTTPException(422,'Only bounded plain text messages are supported')
+  if body.model!=args.model_id or body.chat_template_kwargs!={'enable_thinking':False} or body.add_special_tokens or not body.add_generation_prompt:raise HTTPException(422,'Tokenizer request does not match the pinned profile')
+  if any(set(message)!={'role','content'} or message['role'] not in {'system','user','assistant'} or len(message['content'])>args.max_message_characters for message in body.messages):raise HTTPException(422,'Only bounded plain text messages are supported')
   tokens=tokenizer.apply_chat_template(body.messages,tokenize=True,add_generation_prompt=True,enable_thinking=False,return_dict=False)
-  return {'count':len(tokens),'tokens':tokens,'max_model_len':10000}
+  return {'count':len(tokens),'tokens':tokens,'max_model_len':args.context_window}
  uvicorn.run(app,host='0.0.0.0',port=args.port,access_log=False,log_level='warning')
 if __name__=='__main__':main()

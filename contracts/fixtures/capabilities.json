@@ -552,6 +552,279 @@
     {
       "available": false,
       "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+      "checkpoint_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "song-acestep15",
+      "inputs": [
+        "text",
+        "lyrics",
+        "style"
+      ],
+      "label": "ACE-Step1.5 Turbo · local song",
+      "languages": [
+        "en"
+      ],
+      "license": "MIT; component licenses retained in snapshot",
+      "limitation": "Blank lyrics selects instrumental; original lyrics are passed directly. English lyric-order/intelligibility and60/120second quality remain unqualified.",
+      "limits": {
+        "channels": 2,
+        "max_duration_seconds": 60,
+        "max_input_characters": 500,
+        "max_lyrics_characters": 4096,
+        "max_output_bytes": 11520044,
+        "sample_rate": 48000
+      },
+      "mode": "song",
+      "model_id": "ACE-Step/Ace-Step1.5",
+      "name": "ACE-Step1.5 Turbo · local song",
+      "output_mime_types": [
+        "audio/wav"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "paid_only": false,
+      "parameters": {
+        "bpm": {
+          "default": 120,
+          "maximum": 300,
+          "minimum": 30,
+          "title": "Tempo (BPM)",
+          "type": "integer"
+        },
+        "duration_seconds": {
+          "default": 30,
+          "maximum": 60,
+          "minimum": 10,
+          "title": "Song duration (seconds)",
+          "type": "integer"
+        },
+        "inference_steps": {
+          "default": 8,
+          "enum": [
+            8
+          ],
+          "maximum": 8,
+          "minimum": 8,
+          "title": "Native diffusion steps",
+          "type": "integer"
+        },
+        "language": {
+          "default": "en",
+          "enum": [
+            "en"
+          ],
+          "title": "Lyrics language",
+          "type": "string"
+        },
+        "seed": {
+          "default": 42,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 50,
+      "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "acestep15-turbo-19671f40-native-v1",
+      "retention_days": 30,
+      "route": "native-acestep-music",
+      "runtime_image_digest": null,
+      "runtime_version": "ACE-Step1.5 native pinned source",
+      "supports_reference_audio": false,
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The exact native media worker is not ready."
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "video-kandinsky6-lite",
+      "inputs": [
+        "text"
+      ],
+      "label": "Kandinsky6 Lite · local SD audio/video",
+      "languages": [
+        "en"
+      ],
+      "license": "MIT; component licenses retained in snapshot",
+      "limitation": "Fixed864×480 SD,121frames@24fps with generated audio; container up to5.1s. No720p/1080p, image/audio conditioning or lip-sync qualification.",
+      "limits": {
+        "max_duration_ms": 5100,
+        "max_duration_seconds": 5.1,
+        "max_frames": 121,
+        "max_height": 480,
+        "max_input_characters": 2000,
+        "max_output_bytes": 20971520,
+        "max_width": 864
+      },
+      "mode": "video",
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "name": "Kandinsky6 Lite · local SD audio/video",
+      "output_mime_types": [
+        "video/mp4"
+      ],
+      "outputs": [
+        "video",
+        "audio"
+      ],
+      "paid_only": true,
+      "parameters": {
+        "duration_seconds": {
+          "default": 5,
+          "enum": [
+            5
+          ],
+          "maximum": 5,
+          "minimum": 5,
+          "title": "Model clip length (~5s; container up to5.1s)",
+          "type": "integer"
+        },
+        "height": {
+          "default": 480,
+          "enum": [
+            480
+          ],
+          "maximum": 480,
+          "minimum": 480,
+          "title": "Height (pixels)",
+          "type": "integer"
+        },
+        "num_inference_steps": {
+          "default": 10,
+          "enum": [
+            10
+          ],
+          "maximum": 10,
+          "minimum": 10,
+          "title": "Native diffusion steps",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 42,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "default": 864,
+          "enum": [
+            864
+          ],
+          "maximum": 864,
+          "minimum": 864,
+          "title": "Width (pixels)",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 225,
+      "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "kandinsky6-lite-distill-4c487e8b-d043-offload-v2",
+      "retention_days": 30,
+      "route": "native-kandinsky6-video",
+      "runtime_image_digest": null,
+      "runtime_version": "diffusers==0.43.0",
+      "supports_reference_audio": false,
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The exact native media worker is not ready."
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "checkpoint_digest": "6d861b9bf42054deb199021c1e0aa0ffd9bfc933b4547173000af4fe37d65719",
+      "checkpoint_revision": "1cc77ff2357c8aa8f95fd0c6512cf3cf65860d6e",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "effects-moss",
+      "inputs": [
+        "text"
+      ],
+      "label": "MOSS SoundEffect · local ambience/foley",
+      "languages": [
+        "en"
+      ],
+      "license": "Apache-2.0",
+      "limitation": "Text-to-effect only, maximum duration rather than exact length; semantic fidelity and30second quality/load qualification remain open.",
+      "limits": {
+        "channels": 1,
+        "max_duration_seconds": 10,
+        "max_input_characters": 500,
+        "max_output_bytes": 480044,
+        "sample_rate": 24000
+      },
+      "mode": "effects",
+      "model_id": "OpenMOSS-Team/MOSS-SoundEffect",
+      "name": "MOSS SoundEffect · local ambience/foley",
+      "output_mime_types": [
+        "audio/wav"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "paid_only": false,
+      "parameters": {
+        "duration_seconds": {
+          "default": 4,
+          "maximum": 10,
+          "minimum": 2,
+          "title": "Maximum duration (seconds)",
+          "type": "integer"
+        },
+        "language": {
+          "default": "en",
+          "enum": [
+            "en"
+          ],
+          "title": "Prompt language",
+          "type": "string"
+        },
+        "seed": {
+          "default": 42,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 50,
+      "price_scope": "Provisional local engineering credits; production pricing unqualified.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "moss-effects-1cc77ff2-t523-bounded-v2",
+      "retention_days": 30,
+      "route": "native-moss-effects",
+      "runtime_image_digest": null,
+      "runtime_version": "MOSS native pinned remote code; transformers==5.23.0",
+      "supports_reference_audio": false,
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The pinned native effects worker is not ready."
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "data_handling_terms": "The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. Results are captured Wikipedia summaries, not full-web research or independent corroboration.",
       "environment_profile": "live-read-only",
       "external": false,
@@ -728,27 +1001,27 @@
         "available": true,
         "capability_id": "song-standard",
         "difficulty": "simple",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
         "mode_group": "music",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
         "task_type": "song"
       },
       {
         "available": true,
         "capability_id": "song-standard",
         "difficulty": "standard",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
         "mode_group": "music",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
         "task_type": "song"
       },
       {
         "available": true,
         "capability_id": "song-standard",
         "difficulty": "advanced",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
         "mode_group": "music",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
         "task_type": "song"
       },
       {
@@ -782,54 +1055,54 @@
         "available": true,
         "capability_id": "effects-standard",
         "difficulty": "simple",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
         "mode_group": "music",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
         "task_type": "effects"
       },
       {
         "available": true,
         "capability_id": "effects-standard",
         "difficulty": "standard",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
         "mode_group": "music",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
         "task_type": "effects"
       },
       {
         "available": true,
         "capability_id": "effects-standard",
         "difficulty": "advanced",
-        "limitation": "Only one local fixture model is available for this task; difficulty does not change its model.",
+        "limitation": "This fixture does not generate requested music or lyrics; difficulty does not change its model.",
         "mode_group": "music",
-        "reason": "Using the available first-party route for this task.",
+        "reason": "The native audio model is unavailable; using the disclosed synthetic codec fixture.",
         "task_type": "effects"
       },
       {
         "available": true,
         "capability_id": "video-draft",
         "difficulty": "simple",
-        "limitation": "Video output is a synthetic codec test; real video generation remains unqualified.",
+        "limitation": "This difficulty uses a lower route because of current plan or availability limits. Video output is a synthetic codec test; real video generation remains unqualified.",
         "mode_group": "video",
-        "reason": "Using the draft video preset.",
+        "reason": "The preferred advanced route is unavailable; using the eligible standard route.",
         "task_type": "video"
       },
       {
         "available": true,
         "capability_id": "video-draft",
         "difficulty": "standard",
-        "limitation": "Video output is a synthetic codec test; real video generation remains unqualified.",
+        "limitation": "This difficulty uses a lower route because of current plan or availability limits. Video output is a synthetic codec test; real video generation remains unqualified.",
         "mode_group": "video",
-        "reason": "Using the draft video preset.",
+        "reason": "The preferred advanced route is unavailable; using the eligible standard route.",
         "task_type": "video"
       },
       {
         "available": true,
         "capability_id": "video-quality",
         "difficulty": "advanced",
-        "limitation": "Video output is a synthetic codec test; real video generation remains unqualified.",
+        "limitation": "This difficulty uses a lower route because of current plan or availability limits. Video output is a synthetic codec test; real video generation remains unqualified.",
         "mode_group": "video",
-        "reason": "Advanced uses the quality video preset.",
+        "reason": "The preferred advanced route is unavailable; using the eligible standard route.",
         "task_type": "video"
       },
       {

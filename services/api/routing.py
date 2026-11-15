@@ -23,10 +23,10 @@ MODE_TASKS = {"image": "image", "text": "text", "song": "song", "speech": "speec
 ROUTES = {
     "image": {level: ["image-flux-klein"] for level in ("simple", "standard", "advanced")},
     "text": {level: ["text-qwen35-9b", "text-standard"] for level in ("simple", "standard", "advanced")},
-    "song": {level: ["song-standard"] for level in ("simple", "standard", "advanced")},
+    "song": {level: ["song-acestep15", "song-standard"] for level in ("simple", "standard", "advanced")},
     "speech": {level: ["speech-qwen3-06b", "speech-standard"] for level in ("simple", "standard", "advanced")},
-    "effects": {level: ["effects-standard"] for level in ("simple", "standard", "advanced")},
-    "video": {"simple": ["video-draft"], "standard": ["video-draft"], "advanced": ["video-quality", "video-draft"]},
+    "effects": {level: ["effects-moss", "effects-standard"] for level in ("simple", "standard", "advanced")},
+    "video": {"simple": ["video-kandinsky6-lite", "video-draft"], "standard": ["video-kandinsky6-lite", "video-draft"], "advanced": ["video-kandinsky6-lite", "video-quality", "video-draft"]},
     "research": {"simple": ["research-brief"], "standard": ["research-brief"], "advanced": ["research-deep", "research-brief"]},
 }
 
@@ -79,6 +79,13 @@ def _auto_option(catalog, group, task, difficulty):
     elif task == "speech":
         reason = "The native speech model is unavailable; using the disclosed CPU codec fixture."
         limitation = "This synthetic audio fixture does not speak the requested text; difficulty does not change its model."
+    elif task in {"song","video","effects"} and chosen.get("environment_profile")=="gpu-staging":
+        reason = "Using the compatible pinned native media model."
+        limitation = chosen.get("limitation") or "This native media profile has not completed quality/load qualification."
+        limitation += " Difficulty does not replace this native model or upgrade its measured resolution."
+    elif task in {"song","effects"}:
+        reason = "The native audio model is unavailable; using the disclosed synthetic codec fixture."
+        limitation = "This fixture does not generate requested music or lyrics; difficulty does not change its model."
     elif chosen["id"] != preferred[0]:
         reason = "The preferred advanced route is unavailable; using the eligible standard route."
         limitation = "This difficulty uses a lower route because of current plan or availability limits."
@@ -93,7 +100,7 @@ def _auto_option(catalog, group, task, difficulty):
     else:
         reason = "Advanced uses the quality video preset." if difficulty == "advanced" else "Using the draft video preset."
     if chosen is not None:
-        profile_note = "Research uses a frozen synthetic corpus; no live web search is enabled." if task == "research" and chosen.get("environment_profile")=="cpu-dev" else "Video output is a synthetic codec test; real video generation remains unqualified." if task == "video" else None
+        profile_note = "Research uses a frozen synthetic corpus; no live web search is enabled." if task == "research" and chosen.get("environment_profile")=="cpu-dev" else "Video output is a synthetic codec test; real video generation remains unqualified." if task == "video" and chosen.get("environment_profile")=="cpu-dev" else None
         if profile_note: limitation = " ".join(value for value in (limitation, profile_note) if value)
     return {"mode_group": group, "task_type": task, "difficulty": difficulty, "capability_id": chosen["id"] if chosen else None, "available": chosen is not None, "reason": reason, "limitation": limitation}
 

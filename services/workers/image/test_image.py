@@ -1,4 +1,4 @@
-import base64,json,tempfile
+import base64,json,tempfile,threading,time
 from pathlib import Path
 import unittest
 from fastapi.testclient import TestClient
@@ -41,12 +41,38 @@ class ImageTests(unittest.TestCase):
   body={'schema_version':'1.0.0','request_id':'test_request','job_id':'test_job','workspace_id':'test_workspace','model_id':model['model_id'],'release_id':model['release_id'],'prompt':'A synthetic protocol fixture','parameters':{}}
   with TestClient(app) as client:
    self.assertEqual(client.get('/healthz').status_code,401)
-   headers={'Authorization':'Bearer '+TOKEN};bad={**body,'release_id':'wrong'}
+   headers={'Authorization':'Bearer '+TOKEN,'X-Workspace-ID':body['workspace_id']};bad={**body,'release_id':'wrong'}
    self.assertEqual(client.post('/v1/images/generate',headers=headers,json=bad).status_code,409)
+   self.assertEqual(client.post('/v1/images/generate',headers=headers,json={**body,'request_id':'..'}).status_code,422)
    result=client.post('/v1/images/generate',headers=headers,json=body);self.assertEqual(result.status_code,200)
    self.assertEqual(result.json()['state'],'completed')
    self.assertEqual(client.post('/v1/images/generate',headers=headers,json=body).json()['state'],'completed')
    self.assertEqual(stub.count,1)
    self.assertEqual(client.post('/v1/images/generate',headers=headers,json={**body,'prompt':'changed'}).status_code,409)
    self.assertTrue(base64.b64decode(result.json()['image_base64']).startswith(b'\x89PNG'))
+   self.assertEqual(client.request('DELETE','/v1/images/test_request',headers={**headers,'X-Workspace-ID':'other'},json={}).status_code,404)
+   self.assertTrue(client.request('DELETE','/v1/images/test_request',headers=headers,json={}).json()['deleted'])
+   replay=client.post('/v1/images/generate',headers=headers,json=body).json()
+   self.assertTrue(replay['artifact_purged']);self.assertNotIn('image_base64',replay);self.assertEqual(stub.count,1)
+   self.assertFalse((self.root/'worker/test_request/image.png').exists())
+   self.assertEqual(client.request('DELETE','/v1/images/not_started',headers=headers,json={}).status_code,200)
+   self.assertEqual(client.post('/v1/images/generate',headers=headers,json={**body,'request_id':'not_started'}).status_code,409)
+   self.assertEqual(stub.count,1)
+ def test_scoped_purge_proof_and_late_generation_tombstone(self):
+  model=MODELS['image-flux-klein'];started=threading.Event();gate=threading.Event()
+  class Late:
+   count=0
+   def health(inner):return {'ready':True,'model_id':model['model_id'],'release_id':model['release_id'],'checkpoint_digest':model['checkpoint_digest'],'runtime_image_digest':'sha256:'+'a'*64}
+   def generate(inner,prompt,parameters,path,*,cancelled):inner.count+=1;started.set();gate.wait(2);return synthetic_png(path,512,512)
+  gen=Late();app=create_app(gen,TOKEN,self.root/'purge');body={'schema_version':'1.0.0','request_id':'late','job_id':'job','workspace_id':'alpha','model_id':model['model_id'],'release_id':model['release_id'],'prompt':'Synthetic input','parameters':{}}
+  h={'Authorization':'Bearer '+TOKEN,'X-Workspace-ID':'alpha'}
+  with TestClient(app) as client:
+   results=[];thread=threading.Thread(target=lambda:results.append(client.post('/v1/images/generate',headers=h,json=body)));thread.start();self.assertTrue(started.wait(1))
+   self.assertTrue(client.request('DELETE','/v1/images/late',headers=h,json={}).json()['pending']);gate.set();thread.join(2)
+   self.assertFalse((self.root/'purge/late/image.png').exists());state=client.get('/v1/images/late',headers=h).json();self.assertTrue(state['artifact_purged']);self.assertNotIn('image_base64',state);self.assertEqual(gen.count,1)
+   # Remove scope to model a pre-migration receipt; ownership must be proven.
+   path=self.root/'purge/late/state.json';state=json.loads(path.read_text());state.pop('workspace_id');state.pop('job_id');path.write_text(json.dumps(state))
+   self.assertEqual(client.request('DELETE','/v1/images/late',headers=h,json={}).status_code,409)
+   self.assertEqual(client.request('DELETE','/v1/images/late',headers=h,json={'proof':body}).status_code,200)
+   self.assertEqual(client.request('DELETE','/v1/images/late',headers=h,json={}).status_code,200)
 if __name__=='__main__':unittest.main()

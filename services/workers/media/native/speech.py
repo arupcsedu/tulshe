@@ -3,6 +3,7 @@ import hashlib,json,threading,time,wave
 from pathlib import Path
 from .stage_speech import MODEL,REVISION
 from .validation import MediaError,settings,validate_wav
+from .pins import gpu_serial
 RELEASE='qwen3tts-06b-85e237c1-011-v1'
 CHECKPOINT='2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889'
 class NativeSpeechGenerator:
@@ -35,7 +36,7 @@ class NativeSpeechGenerator:
   p=settings(prompt,parameters)
   class Cancel(StoppingCriteria):
    def __call__(self,input_ids,scores,**kwargs):return torch.tensor([bool(cancelled())],device=input_ids.device)
-  with self.lock:
+  with self.lock,gpu_serial(cancelled):
    if cancelled():raise InterruptedError('Speech cancelled before model dispatch')
    torch.manual_seed(p['seed']);torch.cuda.reset_peak_memory_stats();started=time.monotonic()
    wavs,sr=self.model.generate_custom_voice(text=prompt,language='English',speaker=p['voice'],do_sample=False,subtalker_dosample=False,max_new_tokens=p['duration_seconds']*12,stopping_criteria=StoppingCriteriaList([Cancel()]))

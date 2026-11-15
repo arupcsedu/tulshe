@@ -1,0 +1,21 @@
+{
+  "profile": "gpu-staging",
+  "admitted": 2,
+  "successful": 0,
+  "failed": 2,
+  "records": [
+    {
+      "state": "failed",
+      "wall_seconds": 3.7331298920325935,
+      "code": "GENERATION_FAILED"
+    },
+    {
+      "state": "failed",
+      "wall_seconds": 2.8914357870817184,
+      "code": "GENERATION_FAILED"
+    }
+  ],
+  "quality_qualified": false,
+  "production_eligible": false,
+  "workload": "Two4second text-to-effect requests; no30second/quality/semantic fidelity claim"
+}

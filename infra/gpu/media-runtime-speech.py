@@ -1,11 +1,11 @@
 """Start a private resident Qwen3 stock-voice worker on reserved GPU4."""
-import hashlib,json,os,subprocess,time,urllib.request,urllib.error
+import argparse,hashlib,json,os,subprocess,time,urllib.request,urllib.error
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 IMAGE='tulshe-speech:qwen3-06b-011'
 MODEL=Path('/raid/arup/.cache/tulshe-models/Qwen3-TTS-0.6B-CustomVoice/85e237c12c027371202489a0ec509ded67b5e4b5')
 def command(args,**kw):return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
-def main():
+def main(serve_only=False):
  name='tulshe-speech-gpu4';runtime=ROOT/'.data/speech-runtime';runtime.mkdir(parents=True,exist_ok=True)
  # A previous direct Docker smoke may have created this bind mount as root.
  if runtime.stat().st_uid!=os.getuid():
@@ -14,11 +14,13 @@ def main():
  if not secret_path.exists():
   fd=os.open(secret_path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
   with os.fdopen(fd,'w') as f:f.write(os.urandom(32).hex())
+ shared=ROOT/'.data/media-gpu4';shared.mkdir(exist_ok=True)
  secret=secret_path.read_text().strip();digest=command(['docker','image','inspect',IMAGE,'--format','{{.Id}}']).stdout.strip()
  hardware=command(['nvidia-smi','-i','4','--query-gpu=index,uuid,name,driver_version,memory.used','--format=csv,noheader,nounits']).stdout.strip()
- if int(hardware.split(',')[-1].strip())>1000:raise ValueError('Reserved GPU4 is not idle')
+ if not serve_only and int(hardware.split(',')[-1].strip())>1000:raise ValueError('Reserved GPU4 is not idle for an isolated qualification')
+ if serve_only and int(command(['nvidia-smi','-i','4','--query-gpu=memory.free','--format=csv,noheader,nounits']).stdout.strip())<8000:raise ValueError('Reserved GPU4 has insufficient speech-serving headroom')
  started=time.monotonic()
- command(['docker','run','-d','--name',name,'--user',f'{os.getuid()}:{os.getgid()}','--gpus','device=4','--shm-size','2g','-p','127.0.0.1:18104:18104','-e','PYTHONPATH=/workspace','-e','LOGNAME=tulshe','-e','USER=tulshe','-e','HF_HOME=/runtime/hf-cache','-e','NUMBA_CACHE_DIR=/runtime/numba-cache','-e','TULSHE_MEDIA_TOKEN_FILE=/run/media.token','-e','TULSHE_MEDIA_RUNTIME_DIGEST='+digest,'-v',f'{ROOT}:/workspace:ro','-v',f'{MODEL}:/models:ro','-v',f'{runtime}:/runtime','-v',f'{secret_path}:/run/media.token:ro',IMAGE,'-m','services.workers.media.native.server','--model-path','/models','--root','/runtime/requests'])
+ command(['docker','run','-d','--name',name,'--user',f'{os.getuid()}:{os.getgid()}','--gpus','device=4','--shm-size','2g','-p','127.0.0.1:18104:18104','-e','TULSHE_MEDIA_GPU_LOCK=/shared/gpu4.lock','-v',f'{shared}:/shared','-e','PYTHONPATH=/workspace','-e','LOGNAME=tulshe','-e','USER=tulshe','-e','HF_HOME=/runtime/hf-cache','-e','NUMBA_CACHE_DIR=/runtime/numba-cache','-e','TULSHE_MEDIA_TOKEN_FILE=/run/media.token','-e','TULSHE_MEDIA_RUNTIME_DIGEST='+digest,'-v',f'{ROOT}:/workspace:ro','-v',f'{MODEL}:/models:ro','-v',f'{runtime}:/runtime','-v',f'{secret_path}:/run/media.token:ro',IMAGE,'-m','services.workers.media.native.server','--model-path','/models','--root','/runtime/requests'])
  try:
   while time.monotonic()-started<120:
    if command(['docker','inspect','--format','{{.State.Running}}',name]).stdout.strip()!='true':raise RuntimeError('Speech runtime exited before readiness')
@@ -29,6 +31,8 @@ def main():
    except (urllib.error.URLError,TimeoutError,ConnectionError):pass
    time.sleep(1)
   else:raise TimeoutError('Speech runtime startup cap exceeded')
+  if serve_only:
+   print(json.dumps({'ready':True,'startup_seconds':time.monotonic()-started,'health':health,'serve_only':True},indent=2));return
   from services.workers.media.native.client import generate_speech
   os.environ.update(TULSHE_MEDIA_URL='http://127.0.0.1:18104',TULSHE_MEDIA_TOKEN_FILE=str(secret_path))
   records=[];startup=time.monotonic()-started
@@ -39,5 +43,6 @@ def main():
   out=ROOT/'services/workers/media/native/evidence';out.mkdir(exist_ok=True);(out/'gpu-smoke.json').write_text(json.dumps(evidence,indent=2)+'\n')
   print(json.dumps({k:v for k,v in evidence.items() if k not in {'records','source_sha256'}},indent=2))
  finally:
-  logs=subprocess.run(['docker','logs',name],capture_output=True,text=True);out=ROOT/'services/workers/media/native/evidence';out.mkdir(exist_ok=True);(out/'runtime.log').write_text((logs.stdout+logs.stderr).replace(secret,'[REDACTED]'))
-if __name__=='__main__':main()
+  logs=subprocess.run(['docker','logs',name],capture_output=True,text=True);out=ROOT/'services/workers/media/native/evidence';out.mkdir(exist_ok=True);(out/('runtime-maintenance.log' if serve_only else 'runtime.log')).write_text((logs.stdout+logs.stderr).replace(secret,'[REDACTED]'))
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('--serve-only',action='store_true');main(p.parse_args().serve_only)

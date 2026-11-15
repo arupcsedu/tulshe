@@ -1,0 +1,47 @@
+{
+  "profile": "gpu-staging",
+  "workload": "music",
+  "health": {
+    "ready": true,
+    "capability_id": "song-acestep15",
+    "model_id": "ACE-Step/Ace-Step1.5",
+    "release_id": "acestep15-turbo-19671f40-native-v1",
+    "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+    "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+    "runtime_image_digest": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01",
+    "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+    "load_seconds": 4.918016063049436,
+    "runtime_versions": {
+      "torch": "2.10.0+cu130",
+      "transformers": "4.57.3",
+      "diffusers": "0.37.0",
+      "soundfile": "0.13.1"
+    },
+    "lm_enabled": false,
+    "conditioning": [
+      "text",
+      "lyrics",
+      "style"
+    ],
+    "qualified": false
+  },
+  "startup_seconds": 26.394520214758813,
+  "hardware": "4, GPU-65be4c86-ba09-d1e9-808c-982249492645, NVIDIA A100-SXM4-80GB, 580.178.04, 10851",
+  "persistent": true,
+  "production_eligible": false,
+  "source_sha256": {
+    "services/workers/media/native/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "services/workers/media/native/client.py": "355e440afa9f7c883a0fe414eb0531ee3a4bdc5c9efe1506aa33591c04691b15",
+    "services/workers/media/native/client_media.py": "5a6ae7e71a82a0fe3ecdc7bae19ed67f25808d77cd448253050c2712253e967c",
+    "services/workers/media/native/music.py": "46b52afc821de72b85448bb5c8a9875d3f90c3dd79956a6565b768a62aaac763",
+    "services/workers/media/native/pins.py": "ce01222ee8fb8f28d9120ba755910ace647822aa48e3e131a3d9e7423ec56e69",
+    "services/workers/media/native/registry.py": "bf03ec10d5d02779f94368407efefa72dfb71015d99ec879b12a806bbbe19ec7",
+    "services/workers/media/native/server.py": "e869be4a64bafa7b915ab9ef54c9a680777d66a79eaa9b8557b7e9515ba9f5a6",
+    "services/workers/media/native/speech.py": "6a9f073a6fcfccec6f9461cb010143f894ebc578bcfe0f7c8e81dd20ccb82b20",
+    "services/workers/media/native/stage_speech.py": "a2c80debd1ae4c337584ca8b119b79281a2351b14838b8c53cb1daf07347fb53",
+    "services/workers/media/native/test_media.py": "c8b4272a8f7b8af36c3d22374944dccbf2aeecfcacdaec3daaa513fb0c5e0cb7",
+    "services/workers/media/native/test_native.py": "ae9868ebbfcc8305523e5bf41ec28c65a3166477cda47b725918ccc4c201933e",
+    "services/workers/media/native/validation.py": "921bebd4753de3714a83d70f4becb4085f395deaabb4223176ecc1dd2b7f5cc8",
+    "services/workers/media/native/video.py": "3b461e1f4e068b96569b3a9d8f7a776761f9bc0066e5e4395969a399fc6ed786"
+  }
+}

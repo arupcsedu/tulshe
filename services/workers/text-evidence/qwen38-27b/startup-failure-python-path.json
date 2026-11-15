@@ -1,0 +1,8 @@
+{
+  "stage": "preflight image metadata",
+  "model_inference_attempts": 0,
+  "gpu_mutation": false,
+  "failure": "System /usr/bin/python3 does not contain the SGLang venv packages.",
+  "correction": "Use the actual pinned image interpreter /opt/sglang/bin/python3.",
+  "runtime_image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+}

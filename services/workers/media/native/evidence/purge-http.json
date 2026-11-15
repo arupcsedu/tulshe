@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "profile": "private-http-cpu-control",
+  "checks": [
+    {
+      "profile": "image",
+      "healthy": true,
+      "purge_ack": true,
+      "repeat_ack": true,
+      "unknown_id_tombstone": true,
+      "payload_absent": true,
+      "wrong_scope_http": 404
+    },
+    {
+      "profile": "speech",
+      "healthy": true,
+      "purge_ack": true,
+      "repeat_ack": true,
+      "unknown_id_tombstone": true,
+      "payload_absent": true,
+      "wrong_scope_http": 404
+    },
+    {
+      "profile": "music",
+      "healthy": true,
+      "purge_ack": true,
+      "repeat_ack": true,
+      "unknown_id_tombstone": true,
+      "payload_absent": true,
+      "wrong_scope_http": 404
+    },
+    {
+      "profile": "video",
+      "healthy": true,
+      "purge_ack": true,
+      "repeat_ack": true,
+      "unknown_id_tombstone": true,
+      "payload_absent": true,
+      "wrong_scope_http": 404
+    },
+    {
+      "profile": "effects",
+      "healthy": true,
+      "purge_ack": true,
+      "repeat_ack": true,
+      "unknown_id_tombstone": true,
+      "payload_absent": true,
+      "wrong_scope_http": 404
+    }
+  ],
+  "model_inference_attempts": 0
+}

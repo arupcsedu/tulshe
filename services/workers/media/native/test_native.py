@@ -78,6 +78,24 @@ class NativeTests(unittest.TestCase):
    with patch.dict(os.environ,{'TULSHE_MEDIA_TOKEN_FILE':str(token)}):
     out=Path(tmp)/'out.wav';result=generate_speech('Hello',{},out,job_id='job1',workspace_id='alpha',_transport=httpx.MockTransport(handle))
    self.assertEqual(len(posts),1);self.assertEqual(out.read_bytes(),data);self.assertEqual(result['sha256'],meta['sha256'])
+ def test_purge_unknown_and_late_generation_cannot_repopulate(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   model=FakeGenerator();store=Store(tmp,model)
+   self.assertTrue(store.purge('request1','alpha')['deleted'])
+   with self.assertRaises(MediaError):store.submit(body())
+   self.assertEqual(model.calls,0)
+   class Late(FakeGenerator):
+    def generate(inner,prompt,parameters,path,*,cancelled):
+     inner.calls+=1;inner.gate.wait(2);Path(path).write_bytes(audio());return {**validate_wav(audio()),'model_id':MODEL,'release_id':RELEASE,'checkpoint_digest':CHECKPOINT,'runtime_image_digest':DIGEST}
+   late=Late();late.gate.clear();store=Store(tmp,late);b={**body(),'request_id':'late'};store.submit(b)
+   for _ in range(100):
+    if late.calls:break
+    time.sleep(.005)
+   self.assertTrue(store.purge('late','alpha')['pending']);late.gate.set()
+   for _ in range(100):
+    if store.status('late','alpha')['state']=='cancelled':break
+    time.sleep(.005)
+   self.assertFalse(store.output_path('late').exists());self.assertNotIn('audio_base64',store.status('late','alpha'));self.assertEqual(late.calls,1)
  def test_private_origin_rejects_user_endpoint(self):
   for url in ['https://example.org','http://127.0.0.1:18104?x=1','http://user@127.0.0.1','http://127.0.0.1/path','http://169.254.169.254','http://localhost:bad']:
    with self.assertRaises(MediaError):private_origin(url)

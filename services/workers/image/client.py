@@ -14,7 +14,7 @@ def generate_image(prompt,parameters,output_path,*,capability_id='image-flux-kle
  if url.scheme!='http' or url.hostname not in {'127.0.0.1','localhost','image-worker','image-worker.internal'} or url.username or url.password or url.path or url.query or url.fragment:raise ImageError('IMAGE_ENDPOINT_POLICY','Only a configured private image origin is allowed')
  if len(token)<32:raise ImageError('IMAGE_SERVICE_AUTH','Private image service identity is unavailable')
  body={'schema_version':'1.0.0','request_id':request_id,'job_id':job_id,'workspace_id':workspace_id,'model_id':model_id or model['model_id'],'release_id':release_id or model['release_id'],'prompt':prompt,'parameters':values,'checkpoint_digest':checkpoint_digest,'runtime_image_digest':runtime_image_digest}
- headers={'Authorization':'Bearer '+token};deadline=time.monotonic()+180
+ headers={'Authorization':'Bearer '+token,'X-Workspace-ID':workspace_id};deadline=time.monotonic()+180
  def request(method,path,data=None):
   with httpx.Client(timeout=180,trust_env=False,follow_redirects=False) as client:
    with client.stream(method,endpoint+path,headers=headers,json=data) as response:
@@ -58,3 +58,22 @@ def generate_image(prompt,parameters,output_path,*,capability_id='image-flux-kle
   finally:quarantine.unlink(missing_ok=True)
   return metadata
  finally:pool.shutdown(wait=False,cancel_futures=True)
+
+
+def purge_image(request_id,workspace_id,*,job_id=None,quote=None):
+ """Idempotently remove payload while retaining the original attempt receipt."""
+ endpoint=os.getenv('TULSHE_IMAGE_URL','http://127.0.0.1:18101').rstrip('/')
+ from urllib.parse import urlsplit
+ parsed=urlsplit(endpoint)
+ if parsed.scheme!='http' or parsed.hostname not in {'127.0.0.1','localhost','image-worker','image-worker.internal'} or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment:raise ImageError('IMAGE_ENDPOINT_POLICY','Only a private image origin is allowed')
+ if not isinstance(request_id,str) or not __import__('re').fullmatch(r'[A-Za-z0-9_.:-]{1,128}',request_id):raise ImageError('IMAGE_ENDPOINT_POLICY','Invalid immutable image attempt ID')
+ secret=service_token()
+ if len(secret)<32:raise ImageError('IMAGE_SERVICE_AUTH','Private image identity is missing')
+ payload={}
+ if quote is not None:
+  model=MODELS[quote['capability_id']]
+  payload['proof']={'schema_version':'1.0.0','request_id':request_id,'job_id':job_id or request_id,'workspace_id':workspace_id,'model_id':quote['model_id'],'release_id':quote['release_id'],'prompt':quote['input']['prompt'],'parameters':settings(quote.get('parameters',{}),model),'checkpoint_digest':quote.get('checkpoint_digest'),'runtime_image_digest':quote.get('runtime_image_digest')}
+ with httpx.Client(timeout=3,trust_env=False,follow_redirects=False) as client:
+  response=client.request('DELETE',endpoint+'/v1/images/'+request_id,headers={'Authorization':'Bearer '+secret,'X-Workspace-ID':workspace_id},json=payload)
+ if response.status_code!=200:raise ImageError('IMAGE_PURGE_FAILED','Private payload purge must be retried without inference')
+ return response.json().get('deleted') is True

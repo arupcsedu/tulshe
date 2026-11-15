@@ -1,0 +1,45 @@
+{
+  "profile": "gpu-staging",
+  "workload": "video",
+  "health": {
+    "ready": true,
+    "capability_id": "video-kandinsky6-lite",
+    "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "release_id": "kandinsky6-lite-distill-4c487e8b-d043-offload-v2",
+    "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+    "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+    "runtime_image_digest": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+    "load_seconds": 2.5297758909873664,
+    "runtime_versions": {
+      "torch": "2.10.0+cu130",
+      "transformers": "5.23.0",
+      "diffusers": "0.43.0",
+      "av": "16.1.0"
+    },
+    "conditioning": [
+      "text"
+    ],
+    "memory_profile": "model-cpu-offload",
+    "audio_to_video": false,
+    "qualified": false
+  },
+  "startup_seconds": 35.462253506761044,
+  "hardware": "4, GPU-65be4c86-ba09-d1e9-808c-982249492645, NVIDIA A100-SXM4-80GB, 580.178.04, 10669",
+  "persistent": true,
+  "production_eligible": false,
+  "source_sha256": {
+    "services/workers/media/native/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "services/workers/media/native/client.py": "355e440afa9f7c883a0fe414eb0531ee3a4bdc5c9efe1506aa33591c04691b15",
+    "services/workers/media/native/client_media.py": "5a6ae7e71a82a0fe3ecdc7bae19ed67f25808d77cd448253050c2712253e967c",
+    "services/workers/media/native/music.py": "46b52afc821de72b85448bb5c8a9875d3f90c3dd79956a6565b768a62aaac763",
+    "services/workers/media/native/pins.py": "ce01222ee8fb8f28d9120ba755910ace647822aa48e3e131a3d9e7423ec56e69",
+    "services/workers/media/native/registry.py": "f36c38b2c29a7649ea6c4b53587b064fc57670fd277752c528e545cf38c912e4",
+    "services/workers/media/native/server.py": "e869be4a64bafa7b915ab9ef54c9a680777d66a79eaa9b8557b7e9515ba9f5a6",
+    "services/workers/media/native/speech.py": "6a9f073a6fcfccec6f9461cb010143f894ebc578bcfe0f7c8e81dd20ccb82b20",
+    "services/workers/media/native/stage_speech.py": "a2c80debd1ae4c337584ca8b119b79281a2351b14838b8c53cb1daf07347fb53",
+    "services/workers/media/native/test_media.py": "c8b4272a8f7b8af36c3d22374944dccbf2aeecfcacdaec3daaa513fb0c5e0cb7",
+    "services/workers/media/native/test_native.py": "ae9868ebbfcc8305523e5bf41ec28c65a3166477cda47b725918ccc4c201933e",
+    "services/workers/media/native/validation.py": "921bebd4753de3714a83d70f4becb4085f395deaabb4223176ecc1dd2b7f5cc8",
+    "services/workers/media/native/video.py": "06c1374100690ddad7dcf3410227f17cc964724d184150c17e008e0bbbc4278c"
+  }
+}
