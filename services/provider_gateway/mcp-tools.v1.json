@@ -1,0 +1,371 @@
+{
+  "schema_version": "1.0.0",
+  "sdk": "mcp==1.21.0",
+  "tools": [
+    {
+      "name": "model.capabilities.v1",
+      "description": "Discover only reviewed local provider fixture capabilities.",
+      "inputSchema": {
+        "properties": {
+          "schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "title": "capabilitiesArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "capabilitiesDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "generation.submit.v1",
+      "description": "Submit one explicitly scoped immutable request; uncertainty never repeats a chargeable attempt.",
+      "inputSchema": {
+        "$defs": {
+          "Invocation": {
+            "additionalProperties": false,
+            "properties": {
+              "schema_version": {
+                "const": "1.0.0",
+                "title": "Schema Version",
+                "type": "string"
+              },
+              "request_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Request Id",
+                "type": "string"
+              },
+              "attempt_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Attempt Id",
+                "type": "string"
+              },
+              "job_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Job Id",
+                "type": "string"
+              },
+              "reservation_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Reservation Id",
+                "type": "string"
+              },
+              "provider_id": {
+                "const": "fixture-provider",
+                "title": "Provider Id",
+                "type": "string"
+              },
+              "model_id": {
+                "enum": [
+                  "external-video-fixture",
+                  "external-audio-fixture"
+                ],
+                "title": "Model Id",
+                "type": "string"
+              },
+              "region": {
+                "const": "us",
+                "title": "Region",
+                "type": "string"
+              },
+              "rate_revision": {
+                "const": "fixture-rate-v1",
+                "title": "Rate Revision",
+                "type": "string"
+              },
+              "max_spend_minor": {
+                "exclusiveMinimum": 0,
+                "maximum": 65,
+                "title": "Max Spend Minor",
+                "type": "integer"
+              },
+              "currency": {
+                "const": "USD",
+                "title": "Currency",
+                "type": "string"
+              },
+              "max_units": {
+                "exclusiveMinimum": 0,
+                "maximum": 120,
+                "title": "Max Units",
+                "type": "integer"
+              },
+              "unit": {
+                "const": "seconds",
+                "title": "Unit",
+                "type": "string"
+              },
+              "consent": {
+                "$ref": "#/$defs/ProviderConsent"
+              },
+              "asset_refs": {
+                "items": {
+                  "$ref": "#/$defs/ScopedAsset"
+                },
+                "maxItems": 4,
+                "title": "Asset Refs",
+                "type": "array"
+              },
+              "input": {
+                "$ref": "#/$defs/ProviderInput"
+              },
+              "deadline": {
+                "title": "Deadline",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema_version",
+              "request_id",
+              "attempt_id",
+              "job_id",
+              "reservation_id",
+              "provider_id",
+              "model_id",
+              "region",
+              "rate_revision",
+              "max_spend_minor",
+              "currency",
+              "max_units",
+              "unit",
+              "consent",
+              "asset_refs",
+              "input",
+              "deadline"
+            ],
+            "title": "Invocation",
+            "type": "object"
+          },
+          "ProviderConsent": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "const": true,
+                "title": "Accepted",
+                "type": "boolean"
+              },
+              "provider": {
+                "const": "fixture-provider",
+                "title": "Provider",
+                "type": "string"
+              },
+              "region": {
+                "const": "us",
+                "title": "Region",
+                "type": "string"
+              },
+              "policy_version": {
+                "const": "fixture-consent-v1",
+                "title": "Policy Version",
+                "type": "string"
+              },
+              "retention_policy": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retention Policy"
+              },
+              "accepted_at": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accepted At"
+              }
+            },
+            "required": [
+              "accepted",
+              "provider",
+              "region",
+              "policy_version"
+            ],
+            "title": "ProviderConsent",
+            "type": "object"
+          },
+          "ProviderInput": {
+            "additionalProperties": false,
+            "properties": {
+              "prompt": {
+                "maxLength": 32000,
+                "minLength": 1,
+                "title": "Prompt",
+                "type": "string"
+              },
+              "lyrics": {
+                "anyOf": [
+                  {
+                    "maxLength": 32000,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Lyrics"
+              },
+              "style": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Style"
+              }
+            },
+            "required": [
+              "prompt"
+            ],
+            "title": "ProviderInput",
+            "type": "object"
+          },
+          "ScopedAsset": {
+            "additionalProperties": false,
+            "properties": {
+              "asset_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Asset Id",
+                "type": "string"
+              },
+              "url": {
+                "maxLength": 2048,
+                "title": "Url",
+                "type": "string"
+              },
+              "expires_at": {
+                "title": "Expires At",
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset_id",
+              "url",
+              "expires_at"
+            ],
+            "title": "ScopedAsset",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "envelope": {
+            "$ref": "#/$defs/Invocation"
+          }
+        },
+        "required": [
+          "envelope"
+        ],
+        "title": "submitArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "generation.status.v1",
+      "description": "Read the recorded provider state for an authorized control-plane request.",
+      "inputSchema": {
+        "properties": {
+          "request_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "title": "statusArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "generation.cancel.v1",
+      "description": "Request best-effort cancellation; uncertain work retains its original operation.",
+      "inputSchema": {
+        "properties": {
+          "request_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "title": "cancelArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "usage.reconcile.v1",
+      "description": "Poll the approved original operation; never accepts caller-authored usage or new submits.",
+      "inputSchema": {
+        "properties": {
+          "request_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "title": "reconcileArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

@@ -53,7 +53,7 @@ def main(args):
             time.sleep(1)
         else:raise TimeoutError('Runtime startup budget exhausted')
         startup=time.monotonic()-started
-        qualification=['docker','run','--rm','--gpus',f'device={args.gpu_index}','--network','host','-e','TULSHE_INFERENCE_API_KEY','-v',f'{model}:/models:ro','-v',f'{ROOT}:/workspace:ro','-v',f'{output}:/evidence','--entrypoint','/usr/bin/python3',args.image,'/workspace/infra/gpu/qualify_text.py','--engine',args.engine,'--base-url',f'http://127.0.0.1:{args.port}','--model-path','/models','--model-id',snapshot['model_id'],'--release-id',args.release_id,'--image-digest',args.image.split('@')[1],'--samples',str(args.samples),'--output','/evidence/result.json']
+        qualification=['docker','run','--rm','--user',f'{os.getuid()}:{os.getgid()}','--gpus',f'device={args.gpu_index}','--network','host','-e','TULSHE_INFERENCE_API_KEY','-v',f'{model}:/models:ro','-v',f'{ROOT}:/workspace:ro','-v',f'{output}:/evidence','--entrypoint','/usr/bin/python3',args.image,'/workspace/infra/gpu/qualify_text.py','--engine',args.engine,'--base-url',f'http://127.0.0.1:{args.port}','--model-path','/models','--model-id',snapshot['model_id'],'--release-id',args.release_id,'--image-digest',args.image.split('@')[1],'--samples',str(args.samples),'--output','/evidence/result.json']
         completed=subprocess.run(qualification,env=env,capture_output=True,text=True,timeout=180)
         (output/'harness.log').write_text((completed.stdout+completed.stderr).replace(key,'[REDACTED]'))
         if (output/'result.json').exists():

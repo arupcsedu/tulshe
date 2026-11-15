@@ -32,7 +32,7 @@ async def main(args):
     if snapshot['model_id']!=args.model_id:raise ValueError('Snapshot model must exactly match the admitted model')
     tokenizer=AutoTokenizer.from_pretrained(model_path,local_files_only=True,trust_remote_code=False)
     template_kwargs={'enable_thinking':False}
-    tokenize=lambda messages:tokenizer.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,**template_kwargs)
+    tokenize=lambda messages:tokenizer.apply_chat_template(messages,tokenize=True,return_dict=False,add_generation_prompt=True,**template_kwargs)
     cfg=RuntimeConfig(engine=args.engine,base_url=args.base_url,model_id=args.model_id,release_id=args.release_id,checkpoint_digest=snapshot['checkpoint_digest'],tokenizer_digest=sha(model_path/'tokenizer.json'),template_digest=sha(model_path/'chat_template.jinja'),image_digest=args.image_digest,upstream_revision=snapshot['upstream_revision'],chat_template_kwargs=template_kwargs,max_input_tokens=8000,max_output_tokens=2000,context_window=10000)
     adapter=TextAdapter(cfg,tokenize,service_token=os.environ['TULSHE_INFERENCE_API_KEY'])
     if not (await adapter.readiness())['ready']:raise ValueError('Exact model runtime is not ready')
