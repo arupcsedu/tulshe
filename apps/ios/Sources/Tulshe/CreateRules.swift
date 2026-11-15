@@ -22,11 +22,12 @@ struct CreateTerms: Equatable {
     let routingVersion: String
     let cancelTerms: String
     let partialTerms: String
+    let dataHandlingTerms: String
     init(capability: Capability, catalog: Capabilities) {
-        capabilityID = capability.id; modelID = capability.model_id; releaseID = capability.release_id; route = capability.route; maxCredits = capability.price_credits; priceVersion = catalog.price_version ?? ""; routingVersion = catalog.routing?.version ?? ""; cancelTerms = capability.cancel_terms ?? ""; partialTerms = capability.partial_terms ?? ""
+        capabilityID = capability.id; modelID = capability.model_id; releaseID = capability.release_id; route = capability.route; maxCredits = capability.price_credits; priceVersion = catalog.price_version ?? ""; routingVersion = catalog.routing?.version ?? ""; cancelTerms = capability.cancel_terms ?? ""; partialTerms = capability.partial_terms ?? ""; dataHandlingTerms = capability.data_handling_terms ?? ""
     }
     init(quote: Quote) {
-        capabilityID = quote.capability_id; modelID = quote.model_id; releaseID = quote.release_id; route = quote.route; maxCredits = quote.max_credits; priceVersion = quote.price_version; routingVersion = quote.routing?.version ?? ""; cancelTerms = quote.cancel_terms ?? ""; partialTerms = quote.partial_terms ?? ""
+        capabilityID = quote.capability_id; modelID = quote.model_id; releaseID = quote.release_id; route = quote.route; maxCredits = quote.max_credits; priceVersion = quote.price_version; routingVersion = quote.routing?.version ?? ""; cancelTerms = quote.cancel_terms ?? ""; partialTerms = quote.partial_terms ?? ""; dataHandlingTerms = quote.data_handling_terms ?? ""
     }
 }
 struct CreatePreview {
@@ -46,7 +47,7 @@ enum NativeCreateRules {
         let eligible = capability.map { $0.available != false && $0.readiness != "blocked" && (!automatic || (row?.available == true && $0.external != true)) } ?? false
         return CreatePreview(capability: capability, terms: capability.map { CreateTerms(capability: $0, catalog: catalog) }, available: eligible,
             reason: automatic ? (row?.reason ?? "Auto routing is unavailable. Choose an available model.") : (capability?.unavailable_reason ?? "Your selected model stays pinned."),
-            limitation: automatic ? row?.limitation : (capability?.qualified == false ? "This development fixture does not establish model quality for this difficulty." : nil))
+            limitation: automatic ? row?.limitation : (capability?.qualified == false ? "Model quality for this route and difficulty has not been qualified." : nil))
     }
     static func providerField(_ capability: Capability?, _ key: String) -> String {
         if case .string(let value) = capability?.provider_details?[key] { return value }; return ""
@@ -62,6 +63,8 @@ struct NativeDraft: Codable {
     let difficulty: CreateDifficulty
     let capabilityID: String
     let parameters: [String: JSONValue]?
+    let projectID: String?
+    let assetIDs: [String]?
 }
 struct PendingSubmission: Codable {
     let quoteID: String

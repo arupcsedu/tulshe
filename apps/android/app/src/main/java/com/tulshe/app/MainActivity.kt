@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
     val state by model.state.collectAsStateWithLifecycle()
     var section by rememberSaveable { mutableIntStateOf(0) }
     var source by remember { mutableStateOf<Source?>(null) }
+    LaunchedEffect(state.session?.user?.id,state.workspaceID){source=null}
     val lifecycle = LocalLifecycleOwner.current
     DisposableEffect(lifecycle, state.session?.user?.id) { val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME && state.session != null) model.refresh() }; lifecycle.lifecycle.addObserver(observer); onDispose { lifecycle.lifecycle.removeObserver(observer) } }
     BoxWithConstraints(Modifier.fillMaxSize().background(Paper)) {
@@ -75,7 +76,7 @@ class MainActivity : ComponentActivity() {
                 TopAppBar(title = { Text("tulshe.", fontFamily = FontFamily.Serif, fontSize = 28.sp) }, actions = { if (state.session != null) WorkspaceMenu(state, model) }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Paper))
             }, bottomBar = { if (!large && state.session != null) NavigationBar(containerColor = Paper) { BottomItems(section) { section = it } } }) { inset ->
                 if (state.session == null) SignIn(state, model, Modifier.padding(inset))
-                else when (section) { 0 -> Create(state, model, Modifier.padding(inset)); 1 -> Projects(state, model, Modifier.padding(inset)); 2 -> Jobs(state, model, Modifier.padding(inset)); else -> Account(state, model, Modifier.padding(inset)) }
+                else when (section) { 0 -> Create(state, model, Modifier.padding(inset)); 1 -> Projects(state, model, Modifier.padding(inset)); 2 -> Jobs(state, model, Modifier.padding(inset)); else -> AccountWorkspace(state, model, Modifier.padding(inset)) }
             }
         }
     }
@@ -89,9 +90,12 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
 @Composable private fun RowScope.BottomItems(selected: Int, onSelect: (Int) -> Unit) { sections.forEachIndexed { i, name -> NavigationBarItem(selected == i, { onSelect(i) }, icon = { Icon(sectionIcons[i], contentDescription = name) }, label = { Text(name) }) } }
 @Composable private fun WorkspaceMenu(state: StudioState, model: WorkspaceViewModel) { var expanded by remember { mutableStateOf(false) }; Box { TextButton(onClick = { expanded = true }) { Text(state.workspace?.name ?: "Workspace"); Icon(Icons.Outlined.ExpandMore, contentDescription = "Switch workspace") }; DropdownMenu(expanded, { expanded = false }) { state.session?.workspaces?.forEach { workspace -> DropdownMenuItem(text = { Text(workspace.name) }, onClick = { expanded = false; model.switchWorkspace(workspace.id) }) } } } }
 @Composable private fun SignIn(state: StudioState, model: WorkspaceViewModel, modifier: Modifier) {
+    var fixtureAllowed by remember{mutableStateOf(false)}
+    LaunchedEffect(Unit){runCatching{model.api.request<kotlinx.serialization.json.JsonObject>("/v1/auth/config")}.getOrNull()?.let{fixtureAllowed=(it["fixture_login_enabled"] as? JsonPrimitive)?.content=="true"}}
     Column(modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Spacer(Modifier.weight(1f)); Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Sage, modifier = Modifier.size(42.dp)); Text("A little space\nfor big ideas.", fontFamily = FontFamily.Serif, fontSize = 43.sp, lineHeight = 49.sp, modifier = Modifier.semantics { heading() }); Text("Words, sound, moving images. A place to bring it all together.", style = MaterialTheme.typography.bodyLarge)
-        if (BuildConfig.DEBUG) { Text("LOCAL DEVELOPMENT ACCOUNTS", style = MaterialTheme.typography.labelSmall); listOf("user_alice" to "Alice · Alpha Studio", "user_bob" to "Bob · Beta Studio", "user_viewer" to "Viewer · Alpha Studio").forEach { (id, name) -> Button(onClick = { model.login(id) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(name) } } } else Text("Sign-in is unavailable until this build has a qualified identity provider.")
+        RegisteredAndroidIdentity(model)
+        if (BuildConfig.DEBUG&&fixtureAllowed) { Text("LOCAL DEVELOPMENT ACCOUNTS", style = MaterialTheme.typography.labelSmall); listOf("user_alice" to "Alice · Alpha Studio", "user_bob" to "Bob · Beta Studio", "user_viewer" to "Viewer · Alpha Studio").forEach { (id, name) -> Button(onClick = { model.login(id) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(name) } } } else Text("Sign-in is unavailable until this build has a qualified identity provider.")
         Spacer(Modifier.weight(1f)); Text("Private by default. Excluded from model training.", style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -100,8 +104,9 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
     var modelsExpanded by remember { mutableStateOf(false) }
     var projectsExpanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    var expectedUploadID by remember { mutableStateOf<String?>(null) }
     val editable = !state.busy && !state.submissionAttempted
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION); model.upload(it) } }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION); model.upload(it,expectedUploadID);expectedUploadID=null } }
     LazyColumn(modifier.fillMaxSize().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 35.dp)) {
         item { PageHeading("A LITTLE SPACE FOR BIG IDEAS", "What will you\nmake today?", "Choose a task, add an idea, and create.") }
         item { CreateMenu("Create", CreateChoices.groups[state.modeGroup].orEmpty(), CreateChoices.groups, editable, model::selectGroup) }
@@ -122,13 +127,15 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
         }
         item { OutlinedTextField(value = state.prompt, onValueChange = model::editPrompt, label = { Text("Creation prompt") }, placeholder = { Text("A story, a song, a question. What’s on your mind?") }, minLines = 7, enabled = editable, modifier = Modifier.fillMaxWidth()) }
         if (state.modeGroup != "image" || GenerationSettings.supportsImageReferences(state.preview.capability)) item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { TextButton(onClick = { picker.launch(arrayOf("text/plain", "image/*", "audio/*", "video/mp4")) }, enabled = editable && state.canCreate && state.uploadStatus.isEmpty()) { Icon(Icons.Outlined.AttachFile, null); Text("Attach file") }; Spacer(Modifier.weight(1f)); Text(state.uploadStatus, style = MaterialTheme.typography.bodySmall) } }
-        items(state.assets, key = { it.id }) { asset -> Row(verticalAlignment = Alignment.CenterVertically) { Text("${asset.filename} · ${asset.state}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)); TextButton(onClick = { model.removeAsset(asset.id) }, enabled = editable) { Text("Remove") } } }
+        items(state.assets, key = { it.id }) { asset -> Row(verticalAlignment = Alignment.CenterVertically) { Text("${asset.filename} · ${asset.state}${asset.rejection_reason?.let{" · $it"}.orEmpty()}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)); TextButton(onClick = { model.removeAsset(asset.id) }, enabled = editable) { Text("Remove") } } }
+        items(state.unavailableAssetIDs,key={it}){id->Row{Text("A saved attachment is unavailable.",modifier=Modifier.weight(1f));TextButton(onClick={model.removeMissingAsset(id)},enabled=editable){Text("Remove")}}}
+        items(state.pendingUploads,key={it.asset.id}){pending->Column{Text("${pending.asset.filename} · upload paused",style=MaterialTheme.typography.bodySmall);Row{TextButton(onClick={model.selectProject(pending.asset.project_id);expectedUploadID=pending.asset.id;picker.launch(arrayOf(pending.asset.mime_type))},enabled=editable&&state.canCreate){Text("Choose original file to resume")};TextButton(onClick={model.abortUpload(pending.asset.id)},enabled=editable&&state.canCreate){Text("Cancel upload")}}}}
         if (GenerationSettings.controls(state.preview.capability).isNotEmpty()) item { NativeGenerationSettings(state, model, editable) }
         state.inputError?.let { error -> item { Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) } }
         if (state.projects.isNotEmpty()) item {
             Box {
                 TextButton(onClick = { projectsExpanded = true }, enabled = editable) { Icon(Icons.Outlined.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text(state.projects.find { it.id == state.projectID }?.name ?: "New project") }
-                DropdownMenu(projectsExpanded, { projectsExpanded = false }) { state.projects.forEach { project -> DropdownMenuItem(text = { Text(project.name) }, onClick = { model.selectProject(project.id); projectsExpanded = false }) } }
+                DropdownMenu(projectsExpanded, { projectsExpanded = false }) { state.projects.filter{it.is_archived!=true}.forEach { project -> DropdownMenuItem(text = { Text(project.name) }, onClick = { model.selectProject(project.id); projectsExpanded = false }) } }
             }
         }
         item {
@@ -138,7 +145,8 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
                     Text("Maximum ${terms.maxCredits} credits", style = MaterialTheme.typography.titleSmall)
                     Text("Route: ${terms.route} · Release: ${terms.releaseID}", style = MaterialTheme.typography.bodySmall)
                     Text(terms.cancelTerms, style = MaterialTheme.typography.bodySmall)
-                    Text(terms.partialTerms, style = MaterialTheme.typography.bodySmall)
+                    if(terms.dataHandlingTerms.isNotEmpty())Text(terms.dataHandlingTerms)
+                Text(terms.partialTerms, style = MaterialTheme.typography.bodySmall)
                     if (!state.hasFunds) Text("Insufficient eligible credits. Your draft stays saved.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
                 Text(state.preview.reason, style = MaterialTheme.typography.bodySmall)
@@ -167,11 +175,13 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
     }
 }
 @Composable private fun Projects(state: StudioState, model: WorkspaceViewModel, modifier: Modifier) {
+    var selected by rememberSaveable(state.workspaceID) { mutableStateOf<String?>(null) }
+    state.projects.find { it.id == selected }?.let { project -> ProjectWorkspace(state, model, project, { selected = null }, modifier); return }
     var name by rememberSaveable { mutableStateOf("") }
     LazyColumn(modifier.fillMaxSize().padding(horizontal = 24.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item { PageHeading("YOUR CREATIVE SHELF", "All your beginnings.", "Drafts, takes and finished work, together.") }
         item { OutlinedTextField(name, { name = it }, label = { Text("New project name") }, modifier = Modifier.fillMaxWidth()); Button(onClick = { model.createProject(name); name = "" }, enabled = name.isNotBlank() && state.canCreate) { Text("Create project") } }
-        items(state.projects, key = { it.id }) { p -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { Icon(Icons.Outlined.FolderOpen, null); Text(p.name, style = MaterialTheme.typography.titleMedium); Text("Version ${p.revision}", style = MaterialTheme.typography.bodySmall); state.jobs.filter { it.project_id == p.id }.forEach { j -> TextButton(onClick = { model.observe(j.id) }) { Text("${j.mode} · ${j.state}") } } } } }
+        items(state.projects, key = { it.id }) { p -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { Icon(Icons.Outlined.FolderOpen, null); Text(p.name, style = MaterialTheme.typography.titleMedium); Text("Version ${p.revision}${if(p.is_archived==true) " · Archived" else ""}", style = MaterialTheme.typography.bodySmall); TextButton(onClick={selected=p.id}){Text("Open project / editor")}; state.jobs.filter { it.project_id == p.id }.forEach { j -> TextButton(onClick = { model.observe(j.id) }) { Text("${j.mode} · ${j.state}") } } } } }
     }
 }
 @Composable private fun Jobs(state: StudioState, model: WorkspaceViewModel, modifier: Modifier) {
@@ -180,19 +190,6 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
         if (state.jobs.isEmpty()) item { Text("A little quiet here. Your creations will arrive here, whichever device starts them.") }
         items(state.jobs, key = { it.id }) { job -> OutlinedCard(onClick = { model.observe(job.id) }, modifier = Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(state.projects.find { it.id == job.project_id }?.name ?: job.mode, style = MaterialTheme.typography.titleMedium); Text(if (job.reconciling) "Awaiting provider reconciliation" else job.state, color = Sage); Text("${job.charged_credits} credits spent · ${job.released_credits} released", style = MaterialTheme.typography.bodySmall) } } }
     }
-}
-@Composable private fun Account(state: StudioState, model: WorkspaceViewModel, modifier: Modifier) {
-    var confirm by remember { mutableStateOf(false) }; val context = LocalContext.current; val scope = rememberCoroutineScope()
-    LazyColumn(modifier.fillMaxSize().padding(horizontal = 24.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        item { PageHeading("YOUR CORNER OF TULSHE", "Room for your ideas.", "Every credit, clearly accounted for.") }
-        item { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Text("${state.wallet?.available_credits ?: 0}", fontFamily = FontFamily.Serif, fontSize = 38.sp); Text("Available credits"); Text("${state.wallet?.held_credits ?: 0} reserved for active jobs"); Text("Plan: ${state.wallet?.plan ?: ""}") } } }
-        item { Text(state.session?.user?.email.orEmpty()); Text("Private by default. Your work is excluded from model training.", style = MaterialTheme.typography.bodySmall) }
-        items(state.wallet?.transactions.orEmpty(), key = { it.id }) { t -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(t.kind.replace('_', ' ')); Text("${t.credits} credits") } }
-        item { Text("Store checkout is disabled until approved products, server verification and storefront qualification are configured.", style = MaterialTheme.typography.bodySmall) }
-        item { OutlinedButton(onClick = { scope.launch { try { val exported: JsonElement = model.api.request("/v1/account/export"); context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_TEXT, exported.toString()), "Export account")) } catch (e: Exception) { model.notifyError(e.message ?: "Export failed") } } }) { Text("Export account data") } }
-        item { TextButton(onClick = { confirm = true }) { Text("Delete account", color = MaterialTheme.colorScheme.error) }; TextButton(onClick = { model.logout() }) { Text("Sign out") } }
-    }
-    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Delete this account?") }, text = { Text("Export your work before continuing. Content becomes unavailable; required financial audit records follow server retention policy.") }, confirmButton = { TextButton(onClick = { model.deleteAccount(); confirm = false }) { Text("Delete account") } }, dismissButton = { TextButton(onClick = { confirm = false }) { Text("Keep account") } })
 }
 @Composable private fun JobResult(job: Job, state: StudioState, model: WorkspaceViewModel, onSource: (Source) -> Unit) {
     LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(.9f).padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(bottom = 30.dp)) {
@@ -207,7 +204,7 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
             if (report.unresolved_questions.isNotEmpty()) item { Text("Open questions", style = MaterialTheme.typography.titleMedium); report.unresolved_questions.forEach { Text(it) } }
         }
         items(job.result?.assets.orEmpty(), key = { it.asset_id }) { asset -> MediaPreview(asset, model) }
-        item { Text("Pinned release: ${job.release_id}", style = MaterialTheme.typography.bodySmall) }
+        item { ResourceReport(job.id,model);Text("Pinned release: ${job.release_id}", style = MaterialTheme.typography.bodySmall) }
     }
 }
 @Composable private fun SourceDialog(source: Source, close: () -> Unit) {
@@ -247,7 +244,7 @@ private val sectionIcons = listOf(Icons.Outlined.AutoAwesome, Icons.Outlined.Fol
             } catch (e: Exception) { model.notifyError(e.message ?: "Image preview could not load.") }
         }
     }
-    val player = remember(url) { if (manifest.mime_type.startsWith("image/")) null else url?.let { ExoPlayer.Builder(context).build().apply { setMediaItem(MediaItem.fromUri(it)); prepare() } } }
+    val player = remember(url) { if (!manifest.mime_type.startsWith("audio/")&&!manifest.mime_type.startsWith("video/")) null else url?.let { ExoPlayer.Builder(context).build().apply { setMediaItem(MediaItem.fromUri(it)); prepare() } } }
     DisposableEffect(player) { onDispose { player?.release() } }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         bitmap?.let { Image(bitmap = it.asImageBitmap(), contentDescription = "Generated image result", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp)) }

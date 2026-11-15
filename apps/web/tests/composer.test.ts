@@ -27,7 +27,7 @@ describe('task-based creation',()=>{
   const cap=catalog.capabilities.find(item=>item.id==='text-standard')!;
   const quote={...quoteFixture,model_id:cap.model_id,cancel_terms:cap.cancel_terms,partial_terms:cap.partial_terms} as Quote;
   expect(sameDisplayedTerms(quote,cap,quote.price_version)).toBe(true);
-  for(const change of [{max_credits:999},{model_id:'other-model'},{release_id:'changed'},{route:'other'},{price_version:'other'},{cancel_terms:'different'}])
+  for(const change of [{max_credits:999},{model_id:'other-model'},{release_id:'changed'},{route:'other'},{price_version:'other'},{cancel_terms:'different'},{data_handling_terms:'Changed data destination'}])
    expect(sameDisplayedTerms({...quote,...change},cap,quote.price_version)).toBe(false);
  });
  it('recovers an interrupted dispatched request with its original key',()=>{

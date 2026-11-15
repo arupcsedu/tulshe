@@ -53,7 +53,16 @@
     "purchase_refunded",
     "membership_revoked",
     "session_expired",
-    "large_text"
+    "large_text",
+    "upload_paused",
+    "upload_aborted",
+    "revision_conflict",
+    "export_quote_expired",
+    "step_up_required",
+    "reauthentication_required",
+    "workspace_access_removed",
+    "checkout_uncertain",
+    "batch_paused"
   ],
   "create": {
     "groups": [
@@ -79,5 +88,24 @@
     "external_consent": "explicit model and inline server-versioned scope required",
     "image_inputs": "text only unless selected route explicitly supports and declares image conditioning",
     "image_preview": "signed image rendition and original PNG download"
+  },
+  "uploads": {
+    "limit_source": "Capabilities.uploads",
+    "identity": "asset/upload ID plus full checksum, project, MIME and size",
+    "resume": "list confirmed parts, skip matches, renew missing part URLs",
+    "signed_put_credentials": "omit",
+    "ready_gate": true
+  },
+  "editor": {
+    "location": "Project detail",
+    "conflicts": "preserve scoped local draft, reload canonical revision",
+    "export": "visible maximum then immutable quote/job",
+    "retry": "same quote and idempotency key"
+  },
+  "account": {
+    "sensitive_action": "verify explicitly, then repeat original action",
+    "revoked_workspace": "mask payload before refreshing memberships",
+    "pending_purchase": "no client grant",
+    "external_channels": "server capabilities and independent qualification"
   }
 }

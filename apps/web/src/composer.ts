@@ -23,7 +23,7 @@ export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVe
     quote.route === capability.route && quote.release_id === capability.release_id &&
     quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
     (!capability.cancel_terms || quote.cancel_terms === capability.cancel_terms) &&
-    (!capability.partial_terms || quote.partial_terms === capability.partial_terms) && (!routingVersion || quote.routing?.version === routingVersion);
+    (!capability.partial_terms || quote.partial_terms === capability.partial_terms) && (quote.data_handling_terms??'')===(capability.data_handling_terms??'') && (!routingVersion || quote.routing?.version === routingVersion);
 }
 
 export interface PreparedCreation {

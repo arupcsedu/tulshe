@@ -23,7 +23,7 @@ final class CreateRulesTests: XCTestCase {
         let quoteData = try data("quote")
         let quote = try JSONDecoder().decode(Quote.self, from: quoteData)
         XCTAssertEqual(visible, CreateTerms(quote: quote))
-        for (key, value) in [("max_credits", 21 as Any), ("model_id", "other" as Any), ("release_id", "new-release" as Any), ("route", "other-provider" as Any), ("price_version", "new-price" as Any), ("cancel_terms", "Changed terms" as Any)] {
+        for (key, value) in [("max_credits", 21 as Any), ("model_id", "other" as Any), ("release_id", "new-release" as Any), ("route", "other-provider" as Any), ("price_version", "new-price" as Any), ("cancel_terms", "Changed terms" as Any), ("data_handling_terms", "Changed data destination" as Any)] {
             var object = try XCTUnwrap(JSONSerialization.jsonObject(with: quoteData) as? [String: Any]); object[key] = value
             let changed = try JSONDecoder().decode(Quote.self, from: JSONSerialization.data(withJSONObject: object))
             XCTAssertNotEqual(visible, CreateTerms(quote: changed))

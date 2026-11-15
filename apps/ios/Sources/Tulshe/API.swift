@@ -13,10 +13,12 @@ struct APIProblem: Error, LocalizedError {
 final class API {
     let baseURL: URL
     var token = ""
+    var userID = ""
     var workspaceID = ""
     init(baseURL: URL = URL(string: ProcessInfo.processInfo.environment["TULSHE_API_URL"] ?? "http://localhost:8000")!) { self.baseURL = baseURL }
     func url(_ path: String) -> URL { URL(string: path, relativeTo: baseURL)!.absoluteURL }
     func request<T: Decodable>(_ path: String, method: String = "GET", body: Data? = nil, idempotencyKey: String? = nil) async throws -> T {
+        let identity = token; let workspace = workspaceID
         var request = URLRequest(url: url(path)); request.httpMethod = method; request.httpBody = body
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -24,6 +26,7 @@ final class API {
         if !workspaceID.isEmpty { request.setValue(workspaceID, forHTTPHeaderField: "X-Workspace-ID") }
         if let key = idempotencyKey { request.setValue(key, forHTTPHeaderField: "Idempotency-Key") }
         let (data, response) = try await URLSession.shared.data(for: request)
+        guard identity == token, workspace == workspaceID else { throw URLError(.cancelled) }
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         guard (200..<300).contains(http.statusCode) else {
             let problem = try? JSONDecoder().decode(ErrorResponse.self, from: data)
@@ -32,6 +35,8 @@ final class API {
         if T.self == EmptyResponse.self, data.isEmpty { return EmptyResponse() as! T }
         return try JSONDecoder().decode(T.self, from: data)
     }
+    func allProjects() async throws -> ProjectList { let user = userID; let workspace = workspaceID; var items: [Project] = []; var cursor: String? = nil; var seen = Set<String>(); repeat { let page: ProjectList = try await request("/v1/projects?include_archived=true&limit=100" + (cursor.map { "&cursor=\($0.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")" } ?? "")); guard userID == user, workspaceID == workspace else { throw URLError(.cancelled) }; items.append(contentsOf: page.items); cursor = page.next_cursor; if let cursor, !seen.insert(cursor).inserted { throw URLError(.cannotParseResponse) } } while cursor != nil; return ProjectList(items: items, next_cursor: nil) }
+    func allJobs() async throws -> JobList { let user = userID; let workspace = workspaceID; var items: [Job] = []; var cursor: String? = nil; var seen = Set<String>(); repeat { let page: JobList = try await request("/v1/jobs?limit=100" + (cursor.map { "&cursor=\($0.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")" } ?? "")); guard userID == user, workspaceID == workspace else { throw URLError(.cancelled) }; items.append(contentsOf: page.items); cursor = page.next_cursor; if let cursor, !seen.insert(cursor).inserted { throw URLError(.cannotParseResponse) } } while cursor != nil; return JobList(items: items, next_cursor: nil) }
     func encoded<T: Encodable>(_ value: T) throws -> Data { try JSONEncoder().encode(value) }
     func stream(jobID: String, cursor: String, receive: @escaping @MainActor (JobEvent) async -> Void) async throws {
         var request = URLRequest(url: url("/v1/jobs/\(jobID)/events")); request.cachePolicy = .reloadIgnoringLocalCacheData

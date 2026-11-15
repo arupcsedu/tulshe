@@ -8,16 +8,18 @@ final class WorkspaceStore: ObservableObject {
     @Published var workspaceID = ""
     @Published var catalog: Capabilities?
     @Published var capabilities: [Capability] = []
+    @Published var pendingUploads: [PendingUpload] = []
+    @Published var unavailableAssetIDs: [String] = []
     @Published var projects: [Project] = []
     @Published var jobs: [Job] = []
     @Published var wallet: Credits?
-    @Published var projectID = "" { didSet { invalidateDraft() } }
+    @Published var projectID = "" { didSet { invalidateDraft(); saveDraft() } }
     @Published var modeGroup: CreateGroup = .text { didSet { if oldValue != modeGroup { capabilityID = "auto"; providerConsent = false; parameters = [:] }; invalidateDraft(); saveDraft() } }
     @Published var difficulty: CreateDifficulty = .standard { didSet { invalidateDraft(); saveDraft() } }
     @Published var capabilityID = "auto" { didSet { if oldValue != capabilityID { providerConsent = false; parameters = [:] }; invalidateDraft(); saveDraft() } }
     @Published var prompt = "" { didSet { invalidateDraft(); saveDraft() } }
     @Published var parameters: [String: JSONValue] = [:] { didSet { invalidateDraft(); saveDraft() } }
-    @Published var inputAssets: [Asset] = [] { didSet { invalidateDraft() } }
+    @Published var inputAssets: [Asset] = [] { didSet { invalidateDraft(); saveDraft() } }
     @Published var providerConsent = false { didSet { invalidateDraft() } }
     @Published var quote: Quote?
     @Published var inlineNotice = ""
@@ -45,27 +47,33 @@ final class WorkspaceStore: ObservableObject {
     var hasRequiredConsent: Bool { selectedCapability?.external != true || (providerConsent && NativeCreateRules.providerTermsReady(selectedCapability)) }
     var submissionPending: Bool { submissionAttempted }
     var hasFunds: Bool { if submissionAttempted { return true }; guard let terms = displayedTerms else { return false }; return (selectedCapability?.external == true ? wallet?.paid_credits ?? 0 : wallet?.available_credits ?? 0) >= terms.maxCredits }
-    var inputError: String? { NativeCreateRules.parameterError(selectedCapability, parameters) ?? (modeGroup == .image ? NativeCreateRules.imageInputError(selectedCapability, inputAssets) : nil) }
-    var canGenerate: Bool { if submissionAttempted { return !busy && session != nil }; return !busy && canCreate && !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && inputAssets.allSatisfy { $0.state == "ready" } && preview.available && hasRequiredConsent && hasFunds && inputError == nil }
+    var inputError: String? { if inputAssets.contains(where: { $0.project_id != projectID }) { return "An attachment belongs to a different project. Return to its project or remove it." }; return NativeCreateRules.parameterError(selectedCapability, parameters) ?? (modeGroup == .image ? NativeCreateRules.imageInputError(selectedCapability, inputAssets) : nil) }
+    var canGenerate: Bool { if submissionAttempted { return !busy && session != nil }; return !busy && canCreate && !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && inputAssets.allSatisfy { $0.state == "ready" } && unavailableAssetIDs.isEmpty && preview.available && hasRequiredConsent && hasFunds && inputError == nil }
     private func pendingKey() -> String? { session.map { "pending:\($0.user.id):\(workspaceID)" } }
     private func invalidateDraft() {
         guard !suppressDraft, !submissionAttempted else { return }
         draftRevision += 1; quote = nil; idempotencyKey = ""; submissionAttempted = false; inlineNotice = ""
     }
     func handle(_ error: Error) {
+        if let problem = error as? APIProblem, problem.code == "workspace_access_removed" {
+            clearPrivateViews(); workspaceID = ""; api.workspaceID = ""; self.error = "Workspace access was removed. Choose another workspace."
+            Task { do { try await reloadIdentity(); if let id = session?.workspaces.first?.id { await switchWorkspace(id) } } catch { handle(error) } }; return
+        }
         self.error = error.localizedDescription
-        if let problem = error as? APIProblem, problem.status == 401 { clearPrivateViews(); session = nil; Keychain.write(nil, account: "session") }
+        if let problem = error as? APIProblem, problem.status == 401 { endSession() }
     }
     func restore() async {
         guard let token = Keychain.read("session") else { return }; api.token = token
-        do { session = try await api.request("/v1/me"); if let id = session?.workspaces.first?.id { await switchWorkspace(id) } } catch { handle(error) }
+        do { session = try await api.request("/v1/me"); api.userID = session?.user.id ?? ""; if let id = session?.workspaces.first?.id { await switchWorkspace(id) } } catch { handle(error) }
     }
+    func acceptIdentitySession(_ value: Session) async { api.token = value.token; api.userID = value.user.id; Keychain.write(value.token, account: "session"); session = SessionSnapshot(user: value.user, csrf_token: value.csrf_token, workspaces: value.workspaces); if let id = value.workspaces.first?.id { await switchWorkspace(id) } }
+    func reloadIdentity() async throws { let value: SessionSnapshot = try await api.request("/v1/me"); session = value; api.userID = value.user.id }
     #if DEBUG
     func loginFixture(_ userID: String) async {
         busy = true; defer { busy = false }
         do {
             let value: Session = try await api.request("/v1/auth/dev-session", method: "POST", body: api.encoded(DevSessionRequest(user_id: userID)))
-            api.token = value.token; Keychain.write(value.token, account: "session")
+            api.token = value.token; api.userID = value.user.id; Keychain.write(value.token, account: "session")
             session = SessionSnapshot(user: value.user, csrf_token: value.csrf_token, workspaces: value.workspaces)
             if let id = value.workspaces.first?.id { await switchWorkspace(id) }
         } catch { handle(error) }
@@ -73,34 +81,42 @@ final class WorkspaceStore: ObservableObject {
     #endif
     private func clearPrivateViews() {
         suppressDraft = true; defer { suppressDraft = false }
-        scope = UUID(); draftRevision += 1; streamTask?.cancel(); pollTask?.cancel(); catalog = nil; parameters = [:]; projects = []; jobs = []; capabilities = []; wallet = nil; selectedJob = nil; streamedText = ""; quote = nil; inputAssets = []; prompt = ""; projectID = ""; capabilityID = "auto"; modeGroup = .text; difficulty = .standard; providerConsent = false; inlineNotice = ""; idempotencyKey = ""; pendingQuoteID = nil; submissionAttempted = false
+        scope = UUID(); draftRevision += 1; streamTask?.cancel(); pollTask?.cancel(); catalog = nil; parameters = [:]; pendingUploads = []; unavailableAssetIDs = []; projects = []; jobs = []; capabilities = []; wallet = nil; selectedJob = nil; streamedText = ""; quote = nil; inputAssets = []; prompt = ""; projectID = ""; capabilityID = "auto"; modeGroup = .text; difficulty = .standard; providerConsent = false; inlineNotice = ""; idempotencyKey = ""; pendingQuoteID = nil; submissionAttempted = false
     }
     func switchWorkspace(_ id: String) async {
         guard session?.workspaces.contains(where: { $0.id == id }) == true else { return }
         saveDraft(); clearPrivateViews(); workspaceID = id; api.workspaceID = id
+        var savedAssets: [String] = []
         if let user = session?.user.id, let value = Keychain.read(DraftIdentity.key(userID: user, workspaceID: id)) {
             suppressDraft = true
-            if let data = value.data(using: .utf8), let draft = try? JSONDecoder().decode(NativeDraft.self, from: data) { modeGroup = draft.group; difficulty = draft.difficulty; capabilityID = draft.capabilityID; prompt = draft.prompt; parameters = draft.parameters ?? [:] } else { prompt = value }
+            if let data = value.data(using: .utf8), let draft = try? JSONDecoder().decode(NativeDraft.self, from: data) { modeGroup = draft.group; difficulty = draft.difficulty; capabilityID = draft.capabilityID; prompt = draft.prompt; parameters = draft.parameters ?? [:]; projectID = draft.projectID ?? ""; savedAssets = draft.assetIDs ?? [] } else { prompt = value }
             suppressDraft = false
         }
+        let generation = scope
         await refresh()
+        guard generation == scope, session != nil else { return }
+        var restored: [Asset] = []; var missing: [String] = []
+        for id in savedAssets.prefix(20) { do { let asset: Asset = try await api.request("/v1/assets/\(id)"); restored.append(asset) } catch { missing.append(id) } }
+        if generation == scope { suppressDraft = true; inputAssets = restored; unavailableAssetIDs = missing; suppressDraft = false; saveDraft(); Task { await self.resumeUploads() } }
         if let key = pendingKey(), let saved = Keychain.read(key)?.data(using: .utf8), let pending = try? JSONDecoder().decode(PendingSubmission.self, from: saved) { pendingQuoteID = pending.quoteID; idempotencyKey = pending.key; submissionAttempted = true; inlineNotice = "Recovering the previous creation with its original quote."; await submitPending(quoteID: pending.quoteID, key: pending.key) }
         if let id = Keychain.read("pending_job") { Keychain.write(nil, account: "pending_job"); await observe(id) }
     }
+    func refreshInputAssets() async { let generation = scope; var updated: [Asset] = []; for asset in inputAssets where ["uploading", "scanning"].contains(asset.state) { do { let value: Asset = try await api.request("/v1/assets/\(asset.id)"); updated.append(value) } catch { if generation == scope { handle(error) } } }; guard generation == scope else { return }; if !updated.isEmpty { suppressDraft = true; inputAssets = inputAssets.map { old in updated.first { $0.id == old.id } ?? old }; suppressDraft = false; saveDraft() } }
     func saveDraft() {
-        guard !suppressDraft, let user = session?.user.id, !workspaceID.isEmpty, let data = try? JSONEncoder().encode(NativeDraft(prompt: prompt, group: modeGroup, difficulty: difficulty, capabilityID: capabilityID, parameters: parameters)), let value = String(data: data, encoding: .utf8) else { return }
+        guard !suppressDraft, let user = session?.user.id, !workspaceID.isEmpty, let data = try? JSONEncoder().encode(NativeDraft(prompt: prompt, group: modeGroup, difficulty: difficulty, capabilityID: capabilityID, parameters: parameters, projectID: projectID, assetIDs: inputAssets.map(\.id) + unavailableAssetIDs)), let value = String(data: data, encoding: .utf8) else { return }
         Keychain.write(value, account: DraftIdentity.key(userID: user, workspaceID: workspaceID))
     }
     func refresh() async {
         let generation = scope
         do {
             async let c: Capabilities = api.request("/v1/capabilities")
-            async let p: ProjectList = api.request("/v1/projects")
-            async let j: JobList = api.request("/v1/jobs")
+            async let p: ProjectList = api.allProjects()
+            async let j: JobList = api.allJobs()
             async let w: Credits = api.request("/v1/billing/credits")
-            let result = try await (c,p,j,w); guard generation == scope else { return }
-            catalog = result.0; capabilities = result.0.capabilities; projects = result.1.items; jobs = result.2.items; wallet = result.3
-            if projectID.isEmpty { suppressDraft = true; projectID = projects.first?.id ?? ""; suppressDraft = false }
+            async let uploads: PendingUploadList = api.request("/v1/assets/uploads")
+            let result = try await (c,p,j,w,uploads); guard generation == scope else { return }
+            catalog = result.0; capabilities = result.0.capabilities; projects = result.1.items; jobs = result.2.items; wallet = result.3; pendingUploads = result.4.items
+            if projectID.isEmpty { suppressDraft = true; projectID = projects.first { $0.is_archived != true }?.id ?? ""; suppressDraft = false }
             // An explicit model that disappears stays unavailable; never replace it silently.
             if let job = selectedJob { await observe(job.id) }
         } catch { if generation == scope { handle(error) } }
@@ -109,6 +125,20 @@ final class WorkspaceStore: ObservableObject {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         do { let project: Project = try await api.request("/v1/projects", method: "POST", body: api.encoded(ProjectCreate(name: name))); projects.insert(project, at: 0); projectID = project.id } catch { handle(error) }
     }
+    func resumeUploads() async {
+        let generation = scope
+        let recovered = await BackgroundUploads.shared.recover(api: api)
+        guard generation == scope else { return }
+        for asset in recovered where asset.project_id == projectID { inputAssets.removeAll { $0.id == asset.id }; inputAssets.append(asset) }
+        await refresh()
+    }
+    func removeAttachment(_ asset: Asset) async {
+        do {
+            if asset.state == "uploading" { try await BackgroundUploads.shared.abort(assetID: asset.id, api: api) }
+            inputAssets.removeAll { $0.id == asset.id }; pendingUploads.removeAll { $0.asset.id == asset.id }
+        } catch { handle(error) }
+    }
+    func removeMissingAttachment(_ id: String) { unavailableAssetIDs.removeAll { $0 == id }; saveDraft() }
     func generate() async {
         guard canGenerate else { return }
         busy = true; defer { busy = false }
@@ -122,7 +152,7 @@ final class WorkspaceStore: ObservableObject {
             if projectID.isEmpty {
                 let project: Project = try await api.request("/v1/projects", method: "POST", body: api.encoded(ProjectCreate(name: String(prompt.prefix(60)))))
                 guard generation == scope, revision == draftRevision else { return }
-                projects.insert(project, at: 0); suppressDraft = true; projectID = project.id; suppressDraft = false
+                projects.insert(project, at: 0); suppressDraft = true; projectID = project.id; suppressDraft = false; saveDraft()
             }
             let input = JobInput(prompt: prompt, asset_ids: inputAssets.map(\.id), lyrics: nil, style: nil, master_asset_id: nil, master_offset_ms: nil)
             let capability = selectedCapability
@@ -187,7 +217,8 @@ final class WorkspaceStore: ObservableObject {
         guard let job = selectedJob else { return }; cancellationPending = true
         do { let action = job.mode == "text" ? "stop" : "cancel"; selectedJob = try await api.request("/v1/jobs/\(job.id)/\(action)", method: "POST", body: Data("{}".utf8)); await observe(job.id) } catch { cancellationPending = false; handle(error) }
     }
+    func endSession() { clearPrivateViews(); session = nil; api.token = ""; api.userID = ""; Keychain.write(nil, account: "session") }
     func logout() async {
-        do { let _: EmptyResponse = try await api.request("/v1/auth/logout", method: "POST"); clearPrivateViews(); session = nil; api.token = ""; Keychain.write(nil, account: "session") } catch { handle(error) }
+        do { let _: EmptyResponse = try await api.request("/v1/auth/logout", method: "POST"); endSession() } catch { handle(error) }
     }
 }

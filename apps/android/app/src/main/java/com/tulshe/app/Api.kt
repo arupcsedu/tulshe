@@ -44,6 +44,7 @@ class TulsheAPI(private val vault: SecureVault) {
     var token = vault.get("session") ?: ""
     internal val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     internal suspend inline fun <reified T> request(path: String, method: String = "GET", body: String? = null, key: String? = null): T = withContext(Dispatchers.IO) {
+        val identity=token;val workspace=workspaceID
         val connection = URL(BuildConfig.API_BASE_URL + path).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = method; connection.connectTimeout = 15_000; connection.readTimeout = 30_000; connection.useCaches = false
@@ -54,6 +55,7 @@ class TulsheAPI(private val vault: SecureVault) {
             if (body != null) { connection.doOutput = true; connection.outputStream.use { it.write(body.toByteArray()) } }
             val status = connection.responseCode
             val text = (if (status in 200..299) connection.inputStream else connection.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            check(identity==token&&workspace==workspaceID){"The account or workspace changed during this request."}
             if (status !in 200..299) {
                 val error = runCatching { json.decodeFromString<ErrorResponse>(text).error }.getOrNull()
                 throw ApiFailure(status, error?.code ?: "request_failed", error?.message ?: "The request could not be completed.")
@@ -61,6 +63,8 @@ class TulsheAPI(private val vault: SecureVault) {
             json.decodeFromString<T>(if (text.isEmpty()) "{}" else text)
         } finally { connection.disconnect() }
     }
+    suspend fun allProjects():ProjectList { val workspace=workspaceID;val identity=token;val items=mutableListOf<Project>();var cursor:String?=null;val seen=mutableSetOf<String>();do{val page=request<ProjectList>("/v1/projects?include_archived=true&limit=100"+(cursor?.let{"&cursor="+java.net.URLEncoder.encode(it,"UTF-8")}?:""));check(workspace==workspaceID&&identity==token);items+=page.items;cursor=page.next_cursor;check(cursor==null||seen.add(cursor))}while(cursor!=null);return ProjectList(items,null) }
+    suspend fun allJobs():JobList { val workspace=workspaceID;val identity=token;val items=mutableListOf<Job>();var cursor:String?=null;val seen=mutableSetOf<String>();do{val page=request<JobList>("/v1/jobs?limit=100"+(cursor?.let{"&cursor="+java.net.URLEncoder.encode(it,"UTF-8")}?:""));check(workspace==workspaceID&&identity==token);items+=page.items;cursor=page.next_cursor;check(cursor==null||seen.add(cursor))}while(cursor!=null);return JobList(items,null) }
     suspend fun stream(job: Job, cursor: String, receive: suspend (JobEvent) -> Unit) = withContext(Dispatchers.IO) {
         val connection = URL("${BuildConfig.API_BASE_URL}/v1/jobs/${job.id}/events").openConnection() as HttpURLConnection
         try {
