@@ -59,8 +59,8 @@ def check_schema(schema):
    names=value.get('required');require(isinstance(names,list) and len(names)==len(set(names)) and set(names)==set(value['properties']),'SCHEMA_UNSUPPORTED')
    for name,child in value['properties'].items():require(isinstance(name,str) and re.fullmatch(NAME,name),'SCHEMA_UNSUPPORTED');visit(child,depth+1)
   elif kind=='array':
-   require(not set(value)-common-{'items','minItems','maxItems'} and type(value.get('maxItems')) is int and 0<=value.get('minItems',0)<=value['maxItems']<=64,'SCHEMA_UNSUPPORTED');visit(value.get('items'),depth+1)
-  elif kind=='string':require(not set(value)-common-{'minLength','maxLength'} and type(value.get('maxLength')) is int and 0<=value.get('minLength',0)<=value['maxLength']<=4096,'SCHEMA_UNSUPPORTED')
+   require(not set(value)-common-{'items','minItems','maxItems'} and type(value.get('minItems',0)) is int and type(value.get('maxItems')) is int and 0<=value.get('minItems',0)<=value['maxItems']<=64,'SCHEMA_UNSUPPORTED');visit(value.get('items'),depth+1)
+  elif kind=='string':require(not set(value)-common-{'minLength','maxLength'} and type(value.get('minLength',0)) is int and type(value.get('maxLength')) is int and 0<=value.get('minLength',0)<=value['maxLength']<=4096,'SCHEMA_UNSUPPORTED')
   elif kind in {'integer','number'}:
    require(not set(value)-common-{'minimum','maximum'},'SCHEMA_UNSUPPORTED')
    for key in ['minimum','maximum']:

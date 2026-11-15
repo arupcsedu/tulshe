@@ -89,6 +89,14 @@ class StructuredParserTests(unittest.IsolatedAsyncioTestCase):
   events=[event async for event in adapter.stream(self.request(),cancel_event=cancel)];self.assertEqual([event['type'] for event in events],['terminal']);self.assertEqual(events[0]['data']['state'],'cancelled');self.assertFalse(events[0]['data']['usage_authoritative']);self.assertTrue(source.closed);self.assertEqual(adapter.active_requests,0)
 
 class StrictJsonTests(unittest.TestCase):
+ def test_cardinality_bounds_require_strict_nonboolean_integers(self):
+  shapes=[({'type':'string','minLength':0,'maxLength':8},['minLength','maxLength']),({'type':'array','items':{'type':'string','maxLength':8},'minItems':0,'maxItems':8},['minItems','maxItems'])]
+  for child,fields in shapes:
+   schema={'type':'object','properties':{'value':child},'required':['value'],'additionalProperties':False};self.assertEqual(check_schema(schema),schema)
+   for field in fields:
+    for invalid in [True,False,1.0,-1]:
+     changed=copy.deepcopy(schema);changed['properties']['value'][field]=invalid
+     with self.subTest(field=field,value=invalid),self.assertRaises(ParserError):check_schema(changed)
  def test_boundaries_reject_deep_huge_nonfinite_and_unsupported_schema_nodes(self):
   for value in ['{"x":1e999}','['*18+'0'+']'*18,'{"x":'+('9'*129)+'}','{"x":"'+('a'*262145)+'"}']:
    with self.assertRaises(ParserError):strict_json(value)
