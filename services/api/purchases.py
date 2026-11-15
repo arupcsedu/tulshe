@@ -98,5 +98,10 @@ def reduce_event(conn,event):
     # A pending/failed notification cannot erase a verified canonical grant.
     if row["status"]=="verified" and state in {"pending","failed"}:state="verified"
     updated=conn.execute("UPDATE purchases SET status=%s,version=%s,credits=%s WHERE transaction_id=%s RETURNING *",(state,event["version"],granted,row["transaction_id"])).fetchone()
+    if product.get("plan"):
+        # Project every transition from canonical purchase order rather than
+        # webhook arrival order, including late verification of an older plan.
+        active_plan=conn.execute("SELECT effective_plan FROM purchases WHERE workspace_id=%s AND status='verified' AND effective_plan IS NOT NULL AND (period_end IS NULL OR period_end>now()) ORDER BY created_at DESC,transaction_id DESC LIMIT 1",(workspace["id"],)).fetchone()
+        conn.execute("UPDATE workspaces SET plan=%s WHERE id=%s",(active_plan["effective_plan"] if active_plan else "free",workspace["id"]))
     audit(conn,workspace["id"],row["user_id"],f"purchase.{state}",row["transaction_id"],{"event_id":event["event_id"],"version":event["version"]})
     return {"accepted":True,"duplicate":False,"purchase":public_purchase(updated)}
