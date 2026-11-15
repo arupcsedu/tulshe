@@ -16,7 +16,7 @@ def authenticate(conn,request:Request):
     auth=request.headers.get("authorization","")
     bearer=auth.startswith("Bearer ")
     token=auth[7:] if bearer else request.cookies.get("tulshe_session","")
-    row=conn.execute("SELECT s.*,u.email,u.name FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=%s AND s.revoked_at IS NULL AND s.expires_at>now() AND u.deleted_at IS NULL",(token_hash(token),)).fetchone()
+    row=conn.execute("SELECT s.*,u.email,u.name,u.is_staff FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=%s AND s.revoked_at IS NULL AND s.expires_at>now() AND u.deleted_at IS NULL",(token_hash(token),)).fetchone()
     if not row:
         fail(401,"unauthenticated","Sign in to continue.")
     if not bearer and request.method not in ("GET","HEAD","OPTIONS"):
@@ -49,7 +49,7 @@ def scoped(conn,request,write=False,billing=False):
     return session,row
 
 def create_session(conn,user_id,*,auth_time=None,amr=None):
-    user=conn.execute("SELECT id,email,name FROM users WHERE id=%s AND deleted_at IS NULL",(user_id,)).fetchone()
+    user=conn.execute("SELECT id,email,name,is_staff FROM users WHERE id=%s AND deleted_at IS NULL",(user_id,)).fetchone()
     if not user:
         fail(401,"invalid_identity","The fixture identity is unavailable.")
     token=secrets.token_urlsafe(40)

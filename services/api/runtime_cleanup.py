@@ -1,7 +1,7 @@
 """Durable deletion of private inference payload caches after canonical custody."""
 from .db import transaction
 
-ROUTES={'native-diffusers-image','native-qwen3-tts','native-acestep-music','native-kandinsky6-video','native-moss-effects','trained-smollm-cpu'}
+ROUTES={'native-diffusers-image','native-qwen3-tts','native-acestep-music','native-kandinsky6-video','native-conditioned-video','native-moss-effects','trained-smollm-cpu'}
 def enqueue(conn,job):
     route=job['payload']['route']
     if route in ROUTES:conn.execute('INSERT INTO runtime_purges(job_id,workspace_id,route) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING',(job['id'],job['workspace_id'],route))
@@ -18,6 +18,9 @@ def cleanup(limit=20):
                 elif row['route']=='trained-smollm-cpu':
                     from ml.pretrained_client import purge
                     acknowledged=purge(row['job_id'],row['workspace_id'],row['payload']['release_id'])
+                elif row['route']=='native-conditioned-video':
+                    from services.workers.media.native.conditioned_client import purge_conditioned
+                    acknowledged=purge_conditioned(row['job_id'],row['workspace_id'],target=row['payload']['conditioning']['target'])
                 else:
                     from services.workers.media.native.client import purge_media
                     profile={'native-qwen3-tts':'speech','native-acestep-music':'music','native-kandinsky6-video':'video','native-moss-effects':'effects'}[row['route']]

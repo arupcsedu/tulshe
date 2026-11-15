@@ -12,6 +12,7 @@ def seed():
         conn.execute("SELECT pg_advisory_xact_lock(7092122)")
         for ident,email,name in [("user_alice","alice@example.test","Alice Rivera"),("user_bob","bob@example.test","Bob Chen"),("user_viewer","viewer@example.test","Sam Lee")]:
             conn.execute("INSERT INTO users(id,email,name) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING",(ident,email,name))
+        conn.execute("INSERT INTO users(id,email,name,is_staff) VALUES('user_operator','operator@example.test','Local Operations',true) ON CONFLICT DO NOTHING")
         for ident,name,plan,user,role in [("workspace_alpha","Rivera Studio","creator","user_alice","owner"),("workspace_beta","Field Notes","free","user_bob","owner")]:
             conn.execute("INSERT INTO workspaces(id,name,plan) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING",(ident,name,plan))
             conn.execute("INSERT INTO memberships(workspace_id,user_id,role) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING",(ident,user,role))

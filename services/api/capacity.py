@@ -25,10 +25,10 @@ def requirements(q):
     route=q['route'];mode=q['mode'];limits=q['limits'];params=q.get('parameters',{})
     tokens=0;gpu=0
     if route=='trained-smollm-cpu':pool='cpu-trained'
-    elif route=='native-vllm-text':pool='gpu-text'
+    elif route in {'native-vllm-text','native-dedicated-text'}:pool='gpu-text'
     elif route=='wikipedia-qwen38-research':pool='gpu-research'
     elif route=='native-diffusers-image':pool='gpu-image'
-    elif route in {'native-qwen3-tts','native-acestep-music','native-kandinsky6-video','native-moss-effects'}:pool='gpu-media'
+    elif route in {'native-qwen3-tts','native-acestep-music','native-kandinsky6-video','native-conditioned-video','native-moss-effects'}:pool='gpu-media'
     elif mode=='export':pool='cpu-encoding'
     elif route.startswith('fixture-provider'):pool='external-provider'
     elif mode=='text':pool='cpu-interactive'
@@ -43,7 +43,7 @@ def requirements(q):
     elif pool=='gpu-image':gpu=120000
     elif pool=='gpu-media':
         # Separate from the real output duration/frames and authoritative usage.
-        gpu={'native-qwen3-tts':180000,'native-acestep-music':600000,'native-kandinsky6-video':300000,'native-moss-effects':180000}[route]
+        gpu={'native-qwen3-tts':180000,'native-acestep-music':600000,'native-kandinsky6-video':300000,'native-conditioned-video':300000,'native-moss-effects':180000}[route]
     if q.get('environment_profile')=='gpu-staging' and not pool.startswith('gpu-'):
         fail(503,'capacity_unavailable','This model has no deployed GPU capacity policy.')
     units=gpu if gpu else tokens if tokens else max(1,params.get('duration_seconds',1))*1000

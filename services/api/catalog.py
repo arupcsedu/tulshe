@@ -32,6 +32,8 @@ def capabilities(plan,workspace_id=None):
     native_text=text_capability(config.PLANS[plan]["retention_days"])
     native_text.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)
     result.append(native_text)
+    from services.workers.text_registry import dedicated_capabilities
+    result.extend(dedicated_capabilities(config.PLANS[plan]['retention_days'],workspace_id))
     from services.research.registry import capabilities as research_capabilities
     for cap in research_capabilities(plan,config.PLANS[plan]['retention_days']):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)
@@ -46,6 +48,10 @@ def capabilities(plan,workspace_id=None):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)
         result.append(cap)
     from ml.pretrained_registry import capabilities as trained_capabilities
+    from services.workers.media.native.conditioned_registry import capabilities as conditioned_capabilities
+    for cap in conditioned_capabilities(plan,config.PLANS[plan]['retention_days']):
+        cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
+        result.append(cap)
     for cap in trained_capabilities(config.PLANS[plan]['retention_days'],workspace_id):
         cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
         cap.setdefault('partial_terms',routing.PARTIAL_TERMS)

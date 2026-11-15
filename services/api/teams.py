@@ -302,6 +302,13 @@ def audit_history(workspace_id:str,request:Request):
         admin(conn,request,workspace_id)
         return {'items':conn.execute('SELECT id,user_id,action,resource_id,detail,created_at FROM audit WHERE workspace_id=%s ORDER BY created_at DESC,id LIMIT 100',(workspace_id,)).fetchall(),'next_cursor':None}
 
+@router.get('/v1/workspaces/{workspace_id}/support-grants')
+def support_grants(workspace_id:str,request:Request):
+    with transaction() as conn:
+        admin(conn,request,workspace_id)
+        rows=conn.execute('SELECT id,workspace_id,operator_id,approved_by,purpose,expires_at,revoked_at FROM support_grants WHERE workspace_id=%s ORDER BY expires_at DESC,id LIMIT 100',(workspace_id,)).fetchall()
+        return {'items':[{**row,'scope':'redacted_diagnostics_read_only'} for row in rows],'next_cursor':None}
+
 @router.post('/v1/workspaces/{workspace_id}/support-grants',status_code=201)
 def support_grant(workspace_id:str,body:SupportCreate,request:Request):
     with transaction() as conn:

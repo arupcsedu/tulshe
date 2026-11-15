@@ -18,7 +18,9 @@ class OIDCAdapter:
         for url in (issuer,token_endpoint,jwks_url):
             part=urlsplit(url)
             if part.scheme!="https" or part.hostname not in allowed or part.username or part.password or part.fragment:raise ValueError("OIDC endpoints must use approved HTTPS hosts")
-        self.http=http or httpx.Client(timeout=10,follow_redirects=False,trust_env=False)
+        import ssl
+        ca=os.getenv('OIDC_CA_BUNDLE_FILE')
+        self.http=http or httpx.Client(timeout=10,follow_redirects=False,trust_env=False,verify=ssl.create_default_context(cafile=ca) if ca else True)
 
     def exchange(self,body):
         client=body["client_id"];redirect=body["redirect_uri"]

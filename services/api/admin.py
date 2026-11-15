@@ -1,0 +1,240 @@
+"""Staff browser BFF and durable bounded local training/release actions.
+
+No service credential enters browser state. Every staff operation checks the
+current session, fresh step-up and current staff role. This does not grant
+production launch approval or vendor spending authority.
+"""
+import argparse,json,os,re,secrets,subprocess,threading,time
+from pathlib import Path
+from typing import Literal
+from fastapi import APIRouter,Depends,Request
+from pydantic import BaseModel,ConfigDict,Field
+from . import config,identity,operations
+from .db import transaction,uid,digest,jsonb,audit,now
+from .errors import fail
+
+def authorize(request:Request):
+    with transaction() as conn:operations.staff_operator(conn,request)
+    request.state.staff_bff_authorized=True
+
+router=APIRouter(prefix='/v1/admin',dependencies=[Depends(authorize)])
+
+class ActionCreate(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    kind:Literal['training.verify','training.register','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate']
+    parameters:dict=Field(default_factory=dict)
+
+def public_action(row):
+    return {key:row[key] for key in ('id','kind','parameters','state','cancellable','cancel_requested','result','error_code','created_at','updated_at')}
+
+def training_snapshot():
+    from ml.pretrained_registry import configured
+    from ml.pipeline import TrainingError
+    registry=configured();state=registry.state();releases=[]
+    for path in sorted((registry.root/'releases').glob('pretrained-release-*'))[:100]:
+        try:
+            m=registry.read(path.name,allow_retired=True)
+            releases.append({key:m.get(key) for key in ['release_id','model_id','checkpoint_digest','adapter_sha256','dataset_id','dataset_digest','evaluation','quality_qualified','production_eligible']})
+        except (TrainingError,OSError,ValueError):continue
+    return {'available':config.PROFILE=='cpu-dev','local_only':True,'production_eligible':False,'routing':{**state,'warm':list(state['warm'])},'warm_cells':[{'release_id':ident,'port':port} for ident,port in state['warm'].items()],'releases':releases}
+
+def cache_snapshot():
+    try:
+        from services.workers.text_cache import configured
+        store=configured()
+        return {'configured':True,'profiles':store.snapshot()}
+    except (ImportError,AttributeError,OSError,ValueError):
+        return {'configured':False,'profiles':[],'reason':'No dedicated cache controller is configured.'}
+
+@router.get('/overview')
+def overview(request:Request):
+    with transaction() as conn:
+        user=operations.staff_operator(conn,request)
+        cases=conn.execute("SELECT id,workspace_id,job_id,asset_id,phase,status,created_at,updated_at,expires_at FROM safety_cases ORDER BY created_at DESC LIMIT100".replace('LIMIT100','LIMIT 100')).fetchall()
+        controls=conn.execute('SELECT scope,resource_id,paused,unsafe,reason_code,expires_at,updated_at FROM operations_controls ORDER BY scope,resource_id').fetchall()
+        workspaces=conn.execute('SELECT id,name,plan FROM workspaces ORDER BY id LIMIT 200').fetchall()
+        actions=conn.execute('SELECT * FROM admin_actions ORDER BY created_at DESC LIMIT 100').fetchall()
+        metrics=operations.database_metrics(conn)
+        audit(conn,None,user['user_id'],'admin.overview_read')
+    return {'schema_version':'1.0.0','readiness':operations.readiness(),'metrics':metrics,'controls':controls,'safety_cases':cases,'workspaces':workspaces,'actions':[public_action(row) for row in actions],'training':training_snapshot(),'cache':cache_snapshot(),'provider_reconciliation_configured':bool(os.getenv('TULSHE_PROVIDER_EVIDENCE_DB'))}
+
+@router.put('/controls')
+def controls(body:operations.ControlUpdate,request:Request):
+    return operations.set_control(body,request)
+
+@router.post('/safety/{ident}/resolve')
+def resolve(ident:str,body:dict,request:Request):
+    from .safety import Resolution,resolve as handler
+    try:value=Resolution.model_validate(body)
+    except ValueError:fail(422,'invalid_resolution','Provide a decision, reason and evidence ID.')
+    return handler(ident,value,request)
+
+@router.get('/provider-reconciliation')
+def reconciliation(request:Request,cursor:str|None=None,limit:int=100):
+    from .provider_reconciliation import reconcile
+    if not 1<=limit<=1000:fail(422,'invalid_limit','Choose a limit between1and1000.')
+    return reconcile(request,cursor,limit)
+
+@router.get('/support/{workspace_id}/diagnostics')
+def support_diagnostics(workspace_id:str,request:Request):
+    from .teams import support_diagnostics as handler
+    return handler(workspace_id,request)
+
+class SandboxBillingEvent(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    event_id:str=Field(min_length=1,max_length=128,pattern=r'^[A-Za-z0-9_-]+$')
+    transaction_id:str=Field(min_length=1,max_length=160)
+    version:int=Field(strict=True,ge=1,le=2147483647)
+    state:Literal['pending','verified','grace','expired','refunded','revoked','failed']
+
+@router.get('/billing/purchases')
+def billing_purchases(workspace_id:str,request:Request):
+    if config.PROFILE!='cpu-dev':fail(404,'not_found','Local billing simulation is disabled.')
+    from .purchases import public_purchase
+    with transaction() as conn:
+        user=operations.staff_operator(conn,request)
+        rows=conn.execute("SELECT * FROM purchases WHERE workspace_id=%s AND channel='fixture' ORDER BY created_at DESC LIMIT 100",(workspace_id,)).fetchall()
+        audit(conn,workspace_id,user['user_id'],'admin.billing_sandbox_read')
+        return {'items':[{**public_purchase(row),'version':row['version']} for row in rows],'next_cursor':None,'local_only':True}
+
+@router.post('/billing/events')
+def billing_event(body:SandboxBillingEvent,request:Request):
+    if config.PROFILE!='cpu-dev':fail(404,'not_found','Local billing simulation is disabled.')
+    from .purchases import reduce_event
+    with transaction() as conn:
+        user=operations.staff_operator(conn,request)
+        row=conn.execute("SELECT workspace_id,channel FROM purchases WHERE transaction_id=%s",(body.transaction_id,)).fetchone()
+        if not row or row['channel']!='fixture':fail(404,'not_found','Choose an existing local fixture purchase.')
+        result=reduce_event(conn,body.model_dump())
+        audit(conn,row['workspace_id'],user['user_id'],'admin.billing_sandbox_event',body.transaction_id,{'event_id':body.event_id,'state':body.state,'version':body.version})
+        return {**result,'local_only':True,'vendor_verified':False}
+
+def validate_action(body):
+    p=body.parameters;kind=body.kind
+    allowed={'training.verify':set(),'training.register':{'source_action_id'},'registry.warm':{'release_id','port'},'registry.pause':set(),'registry.resume':set(),'registry.promote':{'release_id','percentage'},'registry.rollback':set(),'cache.invalidate':{'workspace_id','release_id','reason'}}
+    if set(p)-allowed[kind]:fail(422,'invalid_action','This action contains unsupported parameters.')
+    if kind=='training.register' and (not isinstance(p.get('source_action_id'),str) or not re.fullmatch(r'admin_[a-f0-9]{32}',p['source_action_id'])):fail(422,'invalid_action','Choose a completed training action.')
+    if kind in {'registry.warm','registry.promote'} and (not isinstance(p.get('release_id'),str) or not re.fullmatch(r'pretrained-release-[a-f0-9]{16}',p['release_id'])):fail(422,'invalid_release','Choose a registered release.')
+    if kind=='registry.warm':
+        if type(p.get('port')) is not int or not 18200<=p['port']<=18209:fail(422,'invalid_port','Choose a reserved local CPU cell port.')
+        from ml.pretrained_registry import configured
+        warm=configured().state()['warm']
+        if p['port']<18204 and warm.get(p['release_id'])!=p['port']:fail(422,'invalid_port','Ports18200through18203 are reserved for their existing releases.')
+        if any(ident!=p['release_id'] and port==p['port'] for ident,port in warm.items()):fail(409,'port_in_use','This CPU cell port belongs to a different release.')
+    if kind=='registry.promote' and (type(p.get('percentage',100)) is not int or p.get('percentage',100) not in {1,5,25,50,100}):fail(422,'invalid_percentage','Choose an approved local canary percentage.')
+    if kind=='cache.invalidate':
+        if not p.get('workspace_id') and not p.get('release_id'):fail(422,'invalid_scope','Choose a workspace or release.')
+        if any(not isinstance(p[k],str) or not 1<=len(p[k])<=160 for k in p):fail(422,'invalid_scope','Invalid cache scope or reason.')
+    return p
+
+@router.post('/actions',status_code=202)
+def action_create(body:ActionCreate,request:Request):
+    if config.PROFILE!='cpu-dev':fail(503,'local_actions_disabled','Local training and release actions are disabled in this deployment.')
+    p=validate_action(body);key=request.headers.get('idempotency-key','')
+    if not 1<=len(key)<=128:fail(422,'idempotency_key_required','Keep one action key until its result is confirmed.')
+    fingerprint=digest(body.model_dump())
+    with transaction() as conn:
+        user=operations.staff_operator(conn,request)
+        conn.execute('SELECT id FROM users WHERE id=%s FOR UPDATE',(user['user_id'],))
+        user=operations.staff_operator(conn,request)
+        old=conn.execute('SELECT * FROM admin_actions WHERE operator_id=%s AND idempotency_key=%s',(user['user_id'],key)).fetchone()
+        if old:
+            if old['request_hash']!=fingerprint:fail(409,'idempotency_conflict','This action key belongs to different inputs.')
+            return public_action(old)
+        conn.execute('SELECT pg_advisory_xact_lock(7092124)')
+        if conn.execute("SELECT count(*) n FROM admin_actions WHERE state IN ('queued','running')").fetchone()['n']>=4:fail(429,'admin_overloaded','The local staff action queue is full.')
+        ident=uid('admin')
+        row=conn.execute("INSERT INTO admin_actions(id,operator_id,session_hash,idempotency_key,request_hash,kind,parameters,state) VALUES(%s,%s,%s,%s,%s,%s,%s,'queued') RETURNING *",(ident,user['user_id'],user['token_hash'],key,fingerprint,body.kind,jsonb(p))).fetchone()
+        audit(conn,None,user['user_id'],'admin.action_queued',ident,{'kind':body.kind})
+        return public_action(row)
+
+@router.get('/actions/{ident}')
+def action_status(ident:str,request:Request):
+    with transaction() as conn:
+        operations.staff_operator(conn,request)
+        row=conn.execute('SELECT * FROM admin_actions WHERE id=%s',(ident,)).fetchone()
+        if not row:fail(404,'not_found','Action is unavailable.')
+        return public_action(row)
+
+@router.post('/actions/{ident}/cancel')
+def cancel(ident:str,request:Request):
+    with transaction() as conn:
+        user=operations.staff_operator(conn,request)
+        row=conn.execute('SELECT * FROM admin_actions WHERE id=%s FOR UPDATE',(ident,)).fetchone()
+        if not row:fail(404,'not_found','Action is unavailable.')
+        if row['state'] not in {'queued','running'}:return public_action(row)
+        if not row['cancellable']:fail(409,'action_committing','This action has reached its commit point.')
+        state='cancelled' if row['state']=='queued' else row['state']
+        row=conn.execute('UPDATE admin_actions SET state=%s,cancel_requested=true,updated_at=now() WHERE id=%s RETURNING *',(state,ident)).fetchone()
+        audit(conn,None,user['user_id'],'admin.action_cancelled',ident)
+        return public_action(row)
+
+def claim():
+    with transaction() as conn:
+        conn.execute('SELECT pg_advisory_xact_lock(7092124)')
+        # A process crash cannot dispatch another optimizer/inference attempt.
+        conn.execute("UPDATE admin_actions SET state='failed',error_code='interrupted_unknown',lease_until=NULL,updated_at=now() WHERE state='running' AND lease_until<=now()")
+        if conn.execute("SELECT 1 FROM admin_actions WHERE state='running'").fetchone():return None
+        row=conn.execute("SELECT * FROM admin_actions WHERE state='queued' ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1").fetchone()
+        if not row:return None
+        authorized=conn.execute("SELECT 1 FROM users u JOIN sessions s ON s.user_id=u.id JOIN session_stepups p ON p.token_hash=s.token_hash WHERE u.id=%s AND u.is_staff=true AND u.deleted_at IS NULL AND s.token_hash=%s AND s.revoked_at IS NULL AND s.expires_at>now() AND p.expires_at>now()",(row['operator_id'],row['session_hash'])).fetchone()
+        if not authorized:
+            conn.execute("UPDATE admin_actions SET state='cancelled',error_code='authorization_changed',updated_at=now() WHERE id=%s",(row['id'],));return None
+        token=secrets.token_hex(20)
+        conn.execute("UPDATE admin_actions SET state='running',cancellable=%s,lease_token=%s,lease_until=now()+interval '120 seconds',updated_at=now() WHERE id=%s",(row['kind']=='training.verify',token,row['id']))
+        return {**row,'lease_token':token}
+
+def run_once():
+    row=claim()
+    if not row:return False
+    stop=threading.Event();lost=threading.Event()
+    def heartbeat():
+        while not stop.wait(10):
+            try:
+                with transaction() as conn:
+                    found=conn.execute("UPDATE admin_actions SET lease_until=now()+interval '120 seconds' WHERE id=%s AND lease_token=%s AND state='running' RETURNING cancel_requested",(row['id'],row['lease_token'])).fetchone()
+                if not found:lost.set();return
+                if found['cancel_requested'] and row['kind']=='training.verify':
+                    subprocess.run(['docker','stop','-t','2','tulshe-pretrained-'+row['id']],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=10)
+            except Exception:lost.set();return
+    thread=threading.Thread(target=heartbeat,daemon=True);thread.start();result=None;error=None
+    try:
+        from ml.pretrained_registry import configured
+        from ml.pipeline import TrainingError
+        registry=configured();p=row['parameters'];kind=row['kind']
+        if kind=='training.verify':
+            from ml.experiment import verify
+            value=verify(row['id'])
+            result={'checks_passed':value['checks_passed'],'before':value['full']['before'],'after':value['full']['after'],'adapter_sha256':value['full']['adapter_sha256'],'quality_qualified':False,'production_eligible':False}
+        elif kind=='training.register':
+            with transaction() as conn:source=conn.execute("SELECT * FROM admin_actions WHERE id=%s AND kind='training.verify' AND state='completed'",(p['source_action_id'],)).fetchone()
+            if not source:raise ValueError('Training source is incomplete')
+            m=registry.register(config.ROOT/'.data/pretrained-smoke'/source['id']/'full');result=m
+        elif kind=='registry.warm':
+            from ml.launch_pretrained import launch
+            launch(p['release_id'],Path(os.getenv('TULSHE_TRAINING_BASE_PATH','/raid/arup/.cache/tulshe-models/SmolLM2-135M')),p['port']);result={'release_id':p['release_id'],'warm':True,'production_eligible':False}
+        elif kind in {'registry.pause','registry.resume'}:registry.pause(kind=='registry.pause');result=registry.state()
+        elif kind=='registry.promote':result=registry.rollout(p['release_id'],p.get('percentage',100))
+        elif kind=='registry.rollback':result=registry.rollback()
+        elif kind=='cache.invalidate':
+            from .cache_lifecycle import enqueue,process_pending
+            with transaction() as conn:enqueue(conn,workspace_id=p.get('workspace_id'),release_id=p.get('release_id'),event_key=row['id'],reason=p.get('reason','staff_requested'))
+            process_pending();result={'invalidated':True}
+        else:raise ValueError('Unsupported staff action')
+    except Exception as exc:error=type(exc).__name__
+    finally:
+        stop.set();thread.join(timeout=1)
+    with transaction() as conn:
+        current=conn.execute('SELECT * FROM admin_actions WHERE id=%s FOR UPDATE',(row['id'],)).fetchone()
+        if current['state']=='running' and current['lease_token']==row['lease_token'] and not lost.is_set():
+            state='cancelled' if current['cancel_requested'] else 'failed' if error else 'completed'
+            conn.execute('UPDATE admin_actions SET state=%s,result=%s,error_code=%s,lease_until=NULL,updated_at=now() WHERE id=%s',(state,jsonb(result) if state=='completed' else None,error,row['id']))
+            audit(conn,None,row['operator_id'],'admin.action_'+state,row['id'],{'kind':row['kind']})
+    return True
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('--once',action='store_true');args=parser.parse_args()
+    while True:
+        worked=run_once()
+        if args.once:break
+        if not worked:time.sleep(.5)

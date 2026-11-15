@@ -30,6 +30,15 @@ class DevSession(StrictModel):
 class ProjectCreate(StrictModel):
     name: str=Field(min_length=1,max_length=160)
 
+class PerformerConsent(StrictModel):
+    accepted:Literal[True]
+    purpose:Literal['performer-animation']
+    version:Literal['performer-animation-v1']
+    subject_id:str=Field(min_length=1,max_length=128)
+    reference_asset_id:str=Field(min_length=1,max_length=160)
+    evidence_id:str=Field(min_length=1,max_length=160)
+    accepted_at:str=Field(min_length=1,max_length=64)
+
 class JobInput(StrictModel):
     prompt:str=Field(min_length=1,max_length=32000)
     asset_ids:list[str]=Field(default_factory=list,max_length=20)
@@ -37,6 +46,8 @@ class JobInput(StrictModel):
     style:str|None=Field(default=None,max_length=2000)
     master_asset_id:str|None=None
     master_offset_ms:int|None=Field(default=None,strict=True,ge=0)
+    reference_asset_id:str|None=Field(default=None,min_length=1,max_length=160)
+    performer_consent:PerformerConsent|None=None
 
 class QuoteCreate(StrictModel):
     project_id: str
@@ -164,6 +175,7 @@ def oidc_start(request:Request,return_to:str="/",purpose:Literal['sign_in','step
         conn.execute("INSERT INTO oidc_flows(state_hash,nonce,verifier,return_to,expires_at,purpose,session_hash) VALUES(%s,%s,%s,%s,%s,%s,%s)",(identity.token_hash(state),nonce,verifier,return_to,now()+timedelta(minutes=5),purpose,session['token_hash'] if session else None))
     params={"response_type":"code","client_id":client,"redirect_uri":redirect,"scope":"openid profile email","state":state,"nonce":nonce,"code_challenge":challenge,"code_challenge_method":"S256"}
     if purpose=='step_up':params.update(prompt='login',max_age='0',acr_values=os.getenv('OIDC_STEP_UP_ACR','urn:mace:incommon:iap:silver'))
+    if purpose=='link':params.update(prompt='login',max_age='0')
     response=RedirectResponse(endpoint+"?"+urlencode(params))
     response.set_cookie("tulshe_oidc_state",state,httponly=True,samesite="lax",secure=config.PROFILE!="cpu-dev",max_age=300)
     return response
@@ -173,29 +185,41 @@ def web_stepup_start(request:Request,return_to:str='/#/account'):
     return oidc_start(request,return_to,'step_up')
 
 @app.get("/v1/auth/oidc/callback")
-def oidc_callback(request:Request,state:str,code:str):
+def oidc_callback(request:Request,state:str,code:str|None=None,error:str|None=None):
     import os
     if not secrets.compare_digest(state,request.cookies.get("tulshe_oidc_state","")):fail(401,"invalid_oidc_state","Restart sign-in from the app.")
     with transaction() as conn:
         flow=conn.execute("SELECT * FROM oidc_flows WHERE state_hash=%s AND consumed=false AND expires_at>now() FOR UPDATE",(identity.token_hash(state),)).fetchone()
         if not flow:fail(401,"invalid_oidc_state","This sign-in expired or was already used. Start again.")
         conn.execute("UPDATE oidc_flows SET consumed=true WHERE state_hash=%s",(identity.token_hash(state),))
-    provider=oidc.configured()
-    try:claims=provider.exchange({"client_id":os.getenv("OIDC_WEB_CLIENT_ID",""),"redirect_uri":os.getenv("OIDC_WEB_REDIRECT_URI",""),"code":code,"code_verifier":flow["verifier"],"nonce":flow["nonce"]})
-    finally:provider.http.close()
-    with transaction() as conn:
-        if flow['purpose'] in {'step_up','link'}:
-            current=identity.authenticate(conn,request)
-            if current['token_hash']!=flow['session_hash']:fail(403,'session_changed','Restart identity verification from your current session.')
-            if flow['purpose']=='step_up':
-                from .teams import record_oidc_stepup
-                record_oidc_stepup(conn,current,claims,code)
-            else:
-                from .teams import require_stepup
-                require_stepup(conn,current)
-                oidc.bind_identity(conn,claims,code,current['user_id'])
-            result=None
-        else:result=oidc.bind_identity(conn,claims,code)
+    if error is not None or not code:
+        response=RedirectResponse(config.WEB_ORIGIN+'/?auth_error=sign_in_interrupted')
+        response.delete_cookie('tulshe_oidc_state')
+        return response
+    try:
+        provider=oidc.configured()
+        try:claims=provider.exchange({"client_id":os.getenv("OIDC_WEB_CLIENT_ID",""),"redirect_uri":os.getenv("OIDC_WEB_REDIRECT_URI",""),"code":code,"code_verifier":flow["verifier"],"nonce":flow["nonce"]})
+        finally:provider.http.close()
+        with transaction() as conn:
+            if flow['purpose'] in {'step_up','link'}:
+                current=identity.authenticate(conn,request)
+                if current['token_hash']!=flow['session_hash']:fail(403,'session_changed','Restart identity verification from your current session.')
+                if flow['purpose']=='step_up':
+                    from .teams import record_oidc_stepup
+                    record_oidc_stepup(conn,current,claims,code)
+                else:
+                    from .teams import require_stepup
+                    require_stepup(conn,current)
+                    oidc.bind_identity(conn,claims,code,current['user_id'])
+                result=None
+            else:result=oidc.bind_identity(conn,claims,code)
+    except HTTPException as exc:
+        known={'strong_authentication_required','identity_mismatch','session_changed','step_up_required','identity_link_required','identity_link_conflict','verified_email_required','account_deleted','invalid_identity_token','oidc_exchange_failed','identity_unavailable'}
+        error_code=exc.detail.get('code') if isinstance(exc.detail,dict) else None
+        if error_code not in known:raise
+        response=RedirectResponse(config.WEB_ORIGIN+'/?auth_error='+error_code)
+        response.delete_cookie('tulshe_oidc_state')
+        return response
     response=RedirectResponse(config.WEB_ORIGIN+flow["return_to"])
     if result:response.set_cookie("tulshe_session",result["token"],httponly=True,samesite="lax",secure=config.PROFILE!="cpu-dev",max_age=43200)
     response.delete_cookie("tulshe_oidc_state")
@@ -220,7 +244,7 @@ def oidc_link(body:OIDCExchange,request:Request):
 def me(request:Request):
     with transaction() as conn:
         user=identity.authenticate(conn,request)
-        return {"user":{"id":user["user_id"],"email":user["email"],"name":user["name"]},"csrf_token":user["csrf_token"],"workspaces":identity.workspaces(conn,user["user_id"])}
+        return {"user":{"id":user["user_id"],"email":user["email"],"name":user["name"],"is_staff":user['is_staff']},"csrf_token":user["csrf_token"],"workspaces":identity.workspaces(conn,user["user_id"])}
 
 @app.get("/v1/workspaces")
 def workspace_list(request:Request):
@@ -663,6 +687,8 @@ from .commerce import router as commerce_router
 app.include_router(commerce_router)
 from .operations import router as operations_router
 app.include_router(operations_router)
+from .admin import router as admin_router
+app.include_router(admin_router)
 from . import safety
 from .worker import resolve_quarantined
 safety.set_resolution_handler(resolve_quarantined)

@@ -111,18 +111,19 @@ def _execute(job,lost):
     if interrupted():return
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
     trained_text=q['mode']=='text' and q['route']=='trained-smollm-cpu' and q['environment_profile']=='cpu-pretrained-staging'
-    native_text=(q['mode']=='text' and q['route']=='native-vllm-text' and q['environment_profile']=='gpu-staging') or trained_text
+    native_text=(q['mode']=='text' and q['route'] in {'native-vllm-text','native-dedicated-text'} and q['environment_profile']=='gpu-staging') or trained_text
     native_speech=q['mode']=='speech' and q['route']=='native-qwen3-tts' and q['environment_profile']=='gpu-staging'
     native_media=q['environment_profile']=='gpu-staging' and (q['mode'],q['route']) in {('song','native-acestep-music'),('video','native-kandinsky6-video'),('effects','native-moss-effects')}
+    native_conditioned=q['environment_profile']=='gpu-staging' and q['route']=='native-conditioned-video' and q['mode']=='video'
     live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
     model_research='research' in q['mode'] and q['route']=='wikipedia-qwen38-research' and q['environment_profile']=='research-staging'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or live_research or model_research),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
         from .operations import assert_route
         with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
-        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or live_research or model_research or native_export):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research or native_export):raise ValueError('No qualified adapter for the pinned execution profile')
         if native_text:
             from services.workers.text_client import generate_text
             with transaction() as conn:
@@ -134,7 +135,26 @@ def _execute(job,lost):
             if trained_text:
                 from ml.pretrained_client import generate
                 result.update(generate(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,release_id=q['release_id'],checkpoint_digest=q['checkpoint_digest'],on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted))
-            else:result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),tokenizer_digest=q.get('tokenizer_digest'),template_digest=q.get('template_digest'),upstream_revision=q.get('upstream_revision'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])}))
+            else:
+                cache_args={key:q[key] for key in ('cache_profile_id','cache_profile_digest','deployment_cell_id') if q.get(key)}
+                if q['route']=='native-dedicated-text':cache_args['runtime_profile']='dedicated'
+                result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),tokenizer_digest=q.get('tokenizer_digest'),template_digest=q.get('template_digest'),upstream_revision=q.get('upstream_revision'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])},**cache_args))
+        elif native_conditioned:
+            from .conditioning import local_sources
+            from services.workers.media.native.conditioned_client import generate_conditioned
+            with transaction() as conn:
+                conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+                jobs.internal_job(conn,workspace,ident,True)
+                if not _owns(conn,job):raise LeaseLost('Conditioned dispatch lease was superseded')
+                inserted=conn.execute('INSERT INTO inference_attempts(job_id,workspace_id,route,request_hash,lease_token) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING job_id',(ident,workspace,q['route'],q['input_digest'],job.get('_lease_token'))).fetchone()
+                if not inserted:raise ValueError('A durable conditioning intent already exists; never replay inference after failover')
+            path=attempt_folder(job)/'video.mp4'
+            with local_sources(q) as sources:
+                metadata=generate_conditioned(q['input']['prompt'],q['parameters'],path,target=q['conditioning']['target'],job_id=ident,workspace_id=workspace,request_id=ident,reference=sources.get('reference'),master=sources.get('master'),conditioning_refs=q['conditioning_refs'],performer_consent=q['input'].get('performer_consent'),master_offset_ms=q['input'].get('master_offset_ms') or 0,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q['checkpoint_digest'],runtime_image_digest=q['runtime_image_digest'],conditioning_adapter_digest=q['conditioning_adapter_digest'],cancelled=interrupted)
+            metadata['source_assets']=[{'asset_id':ref['asset_id'],'sha256':ref['sha256']} for role,ref in q['conditioning_refs'].items() if role in {'reference','master'}]
+            result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','conditioning_adapter_digest','conditioning_target')})
+            _publish(job,result,path,'video/mp4',metadata)
+            return
         elif native_image:
             from services.workers.image.client import generate_image
             folder=attempt_folder(job)
@@ -243,6 +263,10 @@ def _publish(job,result,path,mime,metadata):
                 from .editing import validate_export,source_expiry
                 validate_export(conn,{'id':workspace},q)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(conn,workspace,q)).isoformat()
+            if q['route']=='native-conditioned-video':
+                from .conditioning import validate_accepted,source_expiry
+                validate_accepted(conn,q)
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(q)).isoformat()
             decision=safety.check_output(conn,job,artifact_path=path,metadata=manifest)
             if decision.status=='block':
                 jobs.terminal(conn,workspace,ident,'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()});return
@@ -261,6 +285,10 @@ def _publish(job,result,path,mime,metadata):
                 from .editing import validate_export,source_expiry
                 validate_export(conn,{'id':workspace},q)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(conn,workspace,q)).isoformat()
+            if q['route']=='native-conditioned-video':
+                from .conditioning import validate_accepted,source_expiry
+                validate_accepted(conn,q)
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(q)).isoformat()
             conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",(asset_id,workspace,q['project_id'],'ready' if decision.status=='allow' else 'scanning',f"{q['mode']}-{ident}{path.suffix}",mime,manifest['size_bytes'],manifest['sha256'],object_key,jsonb(stored_metadata),manifest['expires_at']))
             result['assets']=[manifest]
             safety.bind_artifact(conn,decision,asset_id)

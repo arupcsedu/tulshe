@@ -72,7 +72,14 @@ def require_service(request):
     if len(secret)<32 or not hmac.compare_digest(supplied,secret):fail(401,'operations_auth_required','Private operations authentication is required.')
 
 def operator(conn,request):
-    require_service(request);user=identity.authenticate(conn,request)
+    # Only the server-owned staff BFF dependency can establish this state.
+    # Ordinary HTTP headers/JSON cannot opt out of private service auth.
+    if not (request.url.path.startswith('/v1/admin/') and getattr(request.state,'staff_bff_authorized',False)):
+        require_service(request)
+    return staff_operator(conn,request)
+
+def staff_operator(conn,request):
+    user=identity.authenticate(conn,request)
     from .teams import require_stepup
     require_stepup(conn,user)
     if not conn.execute('SELECT 1 FROM users WHERE id=%s AND is_staff=true AND deleted_at IS NULL',(user['user_id'],)).fetchone():fail(403,'operator_required','A current operations role is required.')

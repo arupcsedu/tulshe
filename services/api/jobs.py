@@ -61,6 +61,12 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     cap,resolution=routing.resolve(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))["capabilities"],body)
     assert_route(conn,cap)
     inputs=body["input"]
+    if cap['route']=='native-conditioned-video':
+        from .conditioning import validate_quote as validate_conditioning
+        validate_conditioning(conn,workspace['id'],body,cap)
+        return (cap,resolution) if with_routing else cap
+    if inputs.get('reference_asset_id') or inputs.get('performer_consent'):
+        fail(422,'unsupported_conditioning','This model does not accept a reference image or performer consent.')
     prompt=inputs.get("prompt","")
     if not isinstance(prompt,str) or not prompt.strip(): fail(422,"invalid_input","Enter a prompt or research question.")
     max_input=cap["limits"].get("max_input_tokens",8000)
@@ -72,7 +78,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         if not asset: fail(422,"asset_not_ready","An attached asset is unavailable or is still being checked.")
     if cap['mode']=='image' and inputs.get('asset_ids') and not cap.get('supports_reference_images',False):
         fail(422,'unsupported_conditioning','This image model currently accepts text prompts only.')
-    if cap['route'] in {'native-vllm-text','trained-smollm-cpu'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
+    if cap['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
     if cap['route'] in {'wikipedia-readonly','wikipedia-qwen38-research'} and (inputs.get('asset_ids') or any(inputs.get(key) for key in ('lyrics','style','master_asset_id','master_offset_ms'))):fail(422,'unsupported_conditioning','Wikipedia research accepts a question only; workspace files are never forwarded.')
     # Model conditioning is gated separately from plain codec fixture generation.
     if inputs.get("master_asset_id"):
@@ -98,7 +104,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         try:settings(prompt,params)
         except MediaError as error:fail(422,error.code.lower(),str(error))
         return (cap,resolution) if with_routing else cap
-    if cap['route'] in {'native-vllm-text','trained-smollm-cpu'}:
+    if cap['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu'}:
         if set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the options declared for this text model.')
         if any(inputs.get(key) for key in ('lyrics','style','master_offset_ms')):fail(422,'unsupported_conditioning','This text model accepts a plain text prompt only.')
     if cap['route'] in {'wikipedia-readonly','wikipedia-qwen38-research'} and set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the declared bounded research budgets.')
@@ -120,10 +126,10 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if params.get("aspect_ratio","16:9") not in {"16:9","9:16","1:1"}: fail(422,"invalid_parameter","Choose an admitted aspect ratio.")
     if "resolution" in params and params["resolution"]!=cap["limits"].get("resolution"):
         fail(422,"invalid_parameter","Resolution does not match the selected preset.")
-    if cap['route']=='native-vllm-text':
+    if cap['route'] in {'native-vllm-text','native-dedicated-text'}:
         from services.workers.text_preflight import input_tokens
         from services.workers.text_adapter import TextAdapterError
-        try:input_tokens(prompt,cap,params)
+        try:input_tokens(prompt,cap,params,workspace_id=workspace['id'])
         except TextAdapterError as error:fail(422 if error.code=='TOKEN_LIMIT' else 503,'input_limit_exceeded' if error.code=='TOKEN_LIMIT' else 'tokenizer_unavailable','The exact model input envelope could not be admitted.',reason_code=error.code)
     external=cap["route"].startswith("fixture-provider")
     consent=body.get("consent")
@@ -146,8 +152,11 @@ def quote(conn,workspace,user,body):
     payload['partial_terms']=cap.get('partial_terms',routing.PARTIAL_TERMS)
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'])
-    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision'):
+    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest'):
         if cap.get(key) is not None:payload[key]=cap[key]
+    if cap['route']=='native-conditioned-video':
+        from .conditioning import validate_quote as validate_conditioning
+        payload['conditioning_refs']=validate_conditioning(conn,workspace['id'],body,cap)
     if cap.get('data_handling_terms'):payload['data_handling_terms']=cap['data_handling_terms']
     if cap.get('research_model_pins'):payload['research_model_pins']=cap['research_model_pins']
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
@@ -185,8 +194,11 @@ def admit(conn,workspace,user,quote_id,key):
     immutable={"project_id":q["project_id"],"capability_id":q["capability_id"],"input":q["input"],"parameters":q["parameters"],"consent":q["consent"]}
     cap=validate_quote(conn,workspace,immutable)
     if q['route']!='trained-smollm-cpu':
-        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision'):
+        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest'):
             if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
+    if q['route']=='native-conditioned-video':
+        from .conditioning import validate_accepted
+        validate_accepted(conn,q)
     if q.get('research_model_pins') and q['research_model_pins']!=cap.get('research_model_pins'):fail(409,'release_withdrawn','The accepted research pipeline changed. Request a fresh quote before starting it.')
     if cap['route']!='editor-export':
         from .safety import check_input
