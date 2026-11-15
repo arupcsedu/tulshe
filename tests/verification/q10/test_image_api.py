@@ -1,8 +1,10 @@
 """Independent Images HTTP checks; no private or cross-tenant image is dispatched."""
 import hashlib
 import io
+import json
 import os
 import time
+from pathlib import Path
 from uuid import uuid4
 
 from PIL import Image
@@ -175,3 +177,7 @@ def test_actual_image_publication_matches_pinned_quote_and_download_bytes(wallet
     assert other.request("GET",f"/v1/assets/{manifest['asset_id']}/download").status_code==404
     assert owner.request("GET","/v1/billing/credits").json()["held_credits"]==0
     reconcile(verification_dsn,owner.workspace_id)
+    folder=os.getenv('TULSHE_VERIFY_EVIDENCE_DIR')
+    if folder:
+        target=Path(folder);target.mkdir(parents=True,exist_ok=True)
+        (target/'public-image.json').write_text(json.dumps({'synthetic_public_prompt':True,'user_id':owner.user_id,'workspace_id':owner.workspace_id,'job_id':ident,'quote':quote,'manifest':manifest,'independent_full_png_decode':True,'sha256':hashlib.sha256(downloaded.content).hexdigest(),'charged_credits':job['charged_credits'],'quality_qualified':False},indent=2)+'\n')
