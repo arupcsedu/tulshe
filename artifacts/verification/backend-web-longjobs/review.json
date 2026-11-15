@@ -1,0 +1,89 @@
+{
+  "scope": "Independent long-job backend review: disposable PostgreSQL schemas, synthetic prevalidated source metadata, virtual-clock private HTTP, captured Temporal scheduling. No service restart, registry mutation, native inference, GPU generation or paid-provider calls.",
+  "root_source_commits": [
+    "d0d3da8",
+    "0cc8f58"
+  ],
+  "candidate_sha_after_focused_checks": "0cc8f58a6d8247545c8844084dc03474a12dac22",
+  "working_tree_note": "First run began against root code-ready frozen bytes, which were committed as0cc8f58 during the run; focused finalizer rerun used the committed source. Only owned test assertions/evidence changed afterward.",
+  "commands": [
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/verification/backend_web_longjobs",
+        "--tb=short"
+      ],
+      "passed": 56,
+      "failed": 0,
+      "warnings": 1,
+      "wall_seconds": 30.2,
+      "log": "focused-initial.log"
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/verification/backend_web_longjobs/test_finalizer.py",
+        "--tb=short"
+      ],
+      "passed": 2,
+      "failed": 0,
+      "warnings": 1,
+      "wall_seconds": 2.17,
+      "reason": "Strengthened the two existing finalizer cases with strict pending\u2192confirmed private purge acknowledgements",
+      "log": "finalizer-purge.log"
+    }
+  ],
+  "unique_cases": 56,
+  "warning_scope": "Starlette testclient dependency deprecation",
+  "verified_boundaries": [
+    "Server-declared Wan3000s/audio600s budgets; user parameters and malformed declarations cannot create a hold",
+    "Faithful40-step settings; two3million-ms Wan admissions exactly fill6million-ms pool; concurrent excess rejects atomically without hold/outbox",
+    "Event-backed measured progress: duplicate suppression, known phases, exact80units, strict integers, monotonic counts/phases/total, scoped positive current lease",
+    "Missing/stale/expired lease, foreign job/workspace, cancel/terminal and expired snapshot progress denied or masked",
+    "Virtual-clock Wan request passes the old660s boundary; audio stays bounded; one generation submit only",
+    "Private health progress selects actual job_id even when request_id differs, and projects only phase/completed_units/total_units",
+    "Old one-argument Temporal workflow remains accepted; long native activity budget is bounded with maximum_attempts1",
+    "Native activity failure schedules only financial finalization; cancellation wins and repeated finalization settles once",
+    "Finalization clears publication lease; native purge outbox remains pending on an intent acknowledgement and completes only after confirmed deletion"
+  ],
+  "draft_findings_owner_fixed_before_code_ready": [
+    "Temporal native finalizer originally returned literal failed even when cancellation was persisted; now returns actual terminal state",
+    "Private progress originally matched request_id rather than body job_id; now filters exact job_id"
+  ],
+  "source_sha256": {
+    "services/api/worker.py": "6244b4b096288b0f1024f50507dbbe360f67cd30f812d84d2ddfc8b1f46df164",
+    "services/api/jobs.py": "277cd40d2bb6744cadc186c45534cd48c27c7165045ff08f8064cb48f51b1dad",
+    "services/api/conditioning.py": "16ea3e04009a9095537517a9f5909cc3df5902432610efe268b47e559f7b3ca3",
+    "services/api/capacity.py": "ffee1fe336c99cefbaa894ce80c035c46d61f1984668dfa86625961e2a2729d4",
+    "services/worker_control/temporal_worker.py": "49ce87724ab97c138e397bcccf19febd40060fcfc51c83989c0de4005d2ce4e7",
+    "services/workers/media/native/conditioned_client.py": "54eb3362e0c6424d2e7e3494423dc8c4f1f54e21b3536fd8024cec6561cb1155",
+    "services/workers/media/native/conditioned_native_runtime.py": "736636604a4f1439d7e661e50d0257c0de91a844281163751211544019c3fb71",
+    "services/workers/media/native/conditioned_wan.py": "c4d2784e0659da4619fd48250d28aaecc98f62fbe056fadf9d46a8384f28ed14",
+    "services/api/migrations/033_long_native_capacity.sql": "35733b0f4d0e3922e6d29561a0571e9816212c849ec564676cd7f91456d5b2e0",
+    "contracts/checks/migrations.py": "7e5df1210618d1285aef54dc7a2b239eddba3b7aae0a370e9b63cc1a13da02d3",
+    "tools/contracts.py": "ec9663b78d4f5b24942080df36e36a113d55ef7c635bd7fe80e550ed3500131e"
+  },
+  "test_sha256": {
+    "tests/verification/backend_web_longjobs/conftest.py": "06ea409dd3e7071dd82fb8f44d2efecb909a26ab016185849e8cd591bbddef9d",
+    "tests/verification/backend_web_longjobs/test_budget_capacity.py": "45da7677c16c013b7f17865ac097e118e546744acaa5c0e67c05c9628cb2d117",
+    "tests/verification/backend_web_longjobs/test_finalizer.py": "671f6146924169c461045ceab9cfd613dfb073e3c982030d6f026b20ca2e90dd",
+    "tests/verification/backend_web_longjobs/test_private_client.py": "262c2cd7f7ce28b06f5433b557915afed70fc7f017b325b08c9b1bf6d99438e8",
+    "tests/verification/backend_web_longjobs/test_progress.py": "ea49b2a1279d14d000701e8da66493b0bd9ad35e8640113c71e50de2b9a1b63b",
+    "tests/verification/backend_web_longjobs/test_temporal.py": "809ab89aa3feda112171342f7e663a5f98b5a11f31aaf0e9ec856be2a22875af"
+  },
+  "log_sha256": {
+    "focused-initial.log": "f17a31da728e3353127bc79c21c669372b229f09b0ceb980179ba7840f5d2c17",
+    "finalizer-purge.log": "5e7c5b51465f0faf9232f79607e7529ee2da0d4418ff362afbfe57c8c375f4a2"
+  },
+  "actual_long_wan_execution": false,
+  "actual_temporal_server_execution": false,
+  "actual_sse_browser_execution": false,
+  "full_ci": "Held until final web source freeze; recorded separately when executed",
+  "production_qualified": false
+}
