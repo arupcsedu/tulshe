@@ -40,31 +40,31 @@ emulator gate is now resolved, with instrumented execution tracked separately.
 Portable Swift tests and syntax pass; iOS SDK compilation still needs Mac/Xcode.
 Client-owned and independent test counts describe different denominators.
 
-The earlier integrated make check at clean6f3b17a passed549Python tests with289
-explicit dependency/physical skips, plus the web build/222tests. Separate focused
-Q21/Q29/Q30/Q31 acceptance passed91cases/1explicit actual-research skip; the
+The earlier integrated make check at clean `6f3b17a` passed 549 Python tests with 289
+explicit dependency/physical skips, plus the web build/222 tests. Separate focused
+Q21/Q29/Q30/Q31 acceptance passed 91 cases/1 explicit actual-research skip; the
 separate newly changed v2research case then passed through the actual API/model
-in10.51s. Its raw dirty flag records only the concurrent root check-evidence JSON,
-later committed697d2ec, and is not relabeled clean. Earlier real image/research
+in 10.51s. Its raw dirty flag records only the concurrent root check-evidence JSON,
+later committed `697d2ec`, and is not relabeled clean. Earlier real image/research
 checks, full Q0, client/native and model campaigns have their own exact source
 and overlap scopes. Do not add overlapping denominators or count skips as passes.
 
-Later read-only review reproduced a generic worker liveness failure:50blocked
+Later read-only review reproduced a generic worker liveness failure: 50 blocked
 candidates in one saturated resource pool hid eligible work in another. ee92c10
-uses the full1000-admission bound; the allocated real-PostgreSQL owner suite
-passed6/6 after the reproduced failure. The next public recovery run exposed a
-stream/Stop deadlock.1666dd6 makes token writes take workspace then job locks,
+uses the full 1000-admission bound; the allocated real-PostgreSQL owner suite
+passed 6/6 after the reproduced failure. The next public recovery run exposed a
+stream/Stop deadlock. `1666dd6` makes token writes take workspace then job locks,
 matching Stop and settlement; its deterministic synchronized regression passes.
 Final focused recovery/actual Temporal/fencing/capacity/Stop acceptance passed
-30/30 with no skips. Initial28/1 failure and its wait graph remain preserved.
+30/30 with no skips. The initial 28/1 failure and its wait graph remain preserved.
 
-The final full real-service Q0 run passed141/141 with no skips at clean3c99b88,
+The final full real-service Q0 run passed 141/141 with no skips at clean `3c99b88`,
 including PostgreSQL, Temporal and S3, then restored the managed worker. Final
-Q32/Q33 passed21/21 offline on the same source. The subsequent full make ci at
-clean4aa3bc9 passed601Python tests/290explicit opt-in or dependency skips, the web
-build/222tests,234current cross-language roundtrips,76previous-consumer snapshots
-per language, all three migration prefixes and12load-driver tests. The only
-source correction after3c99b88 was an absolute import in the standalone harness
+Q32/Q33 passed 21/21 offline on the same source. The subsequent full make ci at
+clean `4aa3bc9` passed 601 Python tests/290 explicit opt-in or dependency skips, the
+web build/222 tests, 234 current cross-language roundtrips, 76 previous-consumer
+snapshots per language, all three migration prefixes and 12 load-driver tests. The
+only source correction after `3c99b88` was an absolute import in the standalone harness
 test. Its initial CI collection failure and fully passing rerun are both retained
 under infra/evidence/final/ci-initial.json and ci.json. No model, purchase or vendor
 call was made by these final CI/Q0/offline lanes.
