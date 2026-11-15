@@ -1,0 +1,23 @@
+{
+  "scope": "Disposable PostgreSQL schema; two declared3000s synthetic Wan admissions, first claimed, second activity invoked with model execution forbidden. No real Temporal server or model call.",
+  "admitted_jobs": 2,
+  "first_claimed": true,
+  "second_activity_exception_class": "RuntimeError",
+  "second_state_before_finalizer": "queued",
+  "second_finalizer_result": "failed",
+  "job_states": [
+    "processing",
+    "failed"
+  ],
+  "charges": [
+    0,
+    0
+  ],
+  "releases": [
+    0,
+    20
+  ],
+  "workflow_policy": "Native maxAttempts1 converts this pre-inference capacity exception into the finalizer path.",
+  "inference_calls": 0,
+  "schema_dropped_on_exit": true
+}

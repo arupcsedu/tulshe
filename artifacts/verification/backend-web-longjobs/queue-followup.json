@@ -1,0 +1,114 @@
+{
+  "scope": "Independent queue correction verification; disposablePG, virtualworkflowclock and explicitly opted-in existing localTemporal namespace with unique worker queues/workflow IDs and a synthetic execute stub. No model/GPU/native generation or main service/control mutations.",
+  "code_sha_at_check": "28bd3ad07fb024e2134177d8c943c465b43e8c26",
+  "working_tree_source": "Root-ready Temporal queue code after explicit wait_for_capacity compatibility flag and5s durable poll refinement; root production commit pending at time of checks.",
+  "cpu_packet": {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/verification/backend_web_longjobs",
+      "--tb=short"
+    ],
+    "passed": 61,
+    "failed": 0,
+    "warnings": 1,
+    "wall_seconds": 33.76,
+    "log": "queue-cpu.log"
+  },
+  "actual_temporal": {
+    "command": "TULSHE_VERIFY_TEMPORAL_LONGJOBS=1 TULSHE_TEMPORAL_LONGJOBS_EVIDENCE_DIR=artifacts/verification/backend-web-longjobs/temporal-real .venv/bin/python -m pytest -q tests/verification/backend_web_longjobs/test_temporal_server.py --tb=short",
+    "passed": 2,
+    "failed": 0,
+    "warnings": 1,
+    "wall_seconds": 12.56,
+    "release": {
+      "profile": "Actual local Temporal server, unique worker taskqueue, disposable PostgreSQL schema and synthetic execute stub",
+      "outcome": "release_slot",
+      "real_timer_events": 1,
+      "scheduled_execution_activities": 2,
+      "start_to_close_seconds": [
+        3060,
+        3060
+      ],
+      "native_maximum_attempts": [
+        1,
+        1
+      ],
+      "synthetic_execute_calls": 1,
+      "settlements": 1,
+      "charged_fixture_credits": 20,
+      "released_fixture_credits": 0,
+      "wall_seconds": 5.368,
+      "real_model_calls": 0,
+      "real_gpu_calls": 0,
+      "actual_wan_output_qualified": false
+    },
+    "cancel": {
+      "profile": "Actual local Temporal server, unique worker taskqueue, disposable PostgreSQL schema and synthetic execute stub",
+      "outcome": "cancel_waiter",
+      "real_timer_events": 1,
+      "scheduled_execution_activities": 2,
+      "start_to_close_seconds": [
+        3060,
+        3060
+      ],
+      "native_maximum_attempts": [
+        1,
+        1
+      ],
+      "synthetic_execute_calls": 0,
+      "settlements": 1,
+      "charged_fixture_credits": 0,
+      "released_fixture_credits": 20,
+      "wall_seconds": 5.175,
+      "real_model_calls": 0,
+      "real_gpu_calls": 0,
+      "actual_wan_output_qualified": false
+    },
+    "default_ci_behavior": "Two tests skipped unless explicit opt-in is set; no native model calls even when opted in."
+  },
+  "legacy_capacity_fixture": {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/verification/backend_web_review/test_capacity_review.py",
+      "--tb=short"
+    ],
+    "passed": 2,
+    "wall_seconds": 2.11,
+    "correction": "Unknown synthetic conditioning target replaced by known kandinsky6-image with declared600s budget. Every original behavioral assertion retained."
+  },
+  "transition_run": {
+    "passed": 56,
+    "failed": 4,
+    "wall_seconds": 32.73,
+    "reason": "Tests began before the explicit wait_for_capacity activity ABI refinement. One old capture assertion and three adapters were updated to the explicit native args; stable61case run above supersedes this transition run."
+  },
+  "original_queue_defect": "pre-inference-queue-failure.json",
+  "verified_queue_policy": [
+    "Busy native activity returns private marker only for explicitTrue flag; historical single-argument call retains old retry behavior",
+    "Durable5s timer preserves every3060s execution activity window even after2500s simulated queue wait",
+    "Queued cancellation releases once without inference;3600s virtualdeadline produces canonical queue-timeout refund with0execution claims",
+    "ActivityError after a claimed execution finalizes; it never re-enters safe queue loop or resubmits inference",
+    "Actual localTemporal history contains real TimerStarted; activity scheduling remains maxAttempts1 and3060s before/after slot release"
+  ],
+  "source_sha256": {
+    "services/worker_control/temporal_worker.py": "082faade2d1ba10ae14b5a9410719315addaebe026845bd4af16d9651f7e6169"
+  },
+  "test_sha256": {
+    "tests/verification/backend_web_longjobs/conftest.py": "06ea409dd3e7071dd82fb8f44d2efecb909a26ab016185849e8cd591bbddef9d",
+    "tests/verification/backend_web_longjobs/test_finalizer.py": "671f6146924169c461045ceab9cfd613dfb073e3c982030d6f026b20ca2e90dd",
+    "tests/verification/backend_web_longjobs/test_temporal_server.py": "200fcb8361f7f003e25f53dd4ed0e433f74a5643d462bd7977bc8c88805e8851",
+    "tests/verification/backend_web_longjobs/test_progress.py": "ea49b2a1279d14d000701e8da66493b0bd9ad35e8640113c71e50de2b9a1b63b",
+    "tests/verification/backend_web_longjobs/test_private_client.py": "262c2cd7f7ce28b06f5433b557915afed70fc7f017b325b08c9b1bf6d99438e8",
+    "tests/verification/backend_web_longjobs/test_temporal.py": "23048f196292797b8ef11933a40980749d157a1695ff0e3810f4c24c35082a09",
+    "tests/verification/backend_web_longjobs/test_budget_capacity.py": "45da7677c16c013b7f17865ac097e118e546744acaa5c0e67c05c9628cb2d117",
+    "tests/verification/backend_web_longjobs/test_temporal_queue.py": "886451bc91b6147903f084effa344e53e071558b6e429c7f4262109178c247ef"
+  },
+  "actual_wan_output_qualified": false,
+  "production_qualified": false
+}

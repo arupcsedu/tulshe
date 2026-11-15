@@ -20,7 +20,7 @@ async def test_declared_long_native_activity_has_bounded_margin_and_no_retry(mon
     async def activity(*args,**kwargs):calls.append((args,kwargs));return 'completed'
     monkeypatch.setattr(temporal.workflow,'execute_activity',activity)
     assert await temporal.TulsheJob().run('public-synthetic-wan',3000,True)=='completed'
-    args,options=calls[0];assert args==('execute_existing_job','public-synthetic-wan')
+    args,options=calls[0];assert args==('execute_existing_job',) and options['args']==['public-synthetic-wan',True]
     start=options['start_to_close_timeout'].total_seconds();schedule=options['schedule_to_close_timeout'].total_seconds()
     assert 3000<=start<=3900 and start<=schedule<=4800
     assert options['retry_policy'].maximum_attempts==1
