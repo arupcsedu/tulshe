@@ -2,7 +2,7 @@ SHELL := /bin/bash
 PY := .venv/bin/python
 NODE_BIN := $(CURDIR)/.tools/node-v22.23.5-linux-x64/bin
 export PATH := $(NODE_BIN):$(CURDIR)/.venv/bin:$(PATH)
-.PHONY: bootstrap tools db api worker web test contracts contracts-roundtrip migrations-compat check ci compose down sandbox
+.PHONY: bootstrap tools db api worker web test contracts contracts-roundtrip migrations-compat workload-tests check ci compose down sandbox
 bootstrap:
 	python3 -m venv .venv
 	$(PY) -m pip install -r requirements.lock
@@ -27,11 +27,13 @@ contracts-roundtrip: contracts
 	$(PY) contracts/checks/run.py --output .data/contract-checks/languages.json
 migrations-compat:
 	$(PY) contracts/checks/migrations.py --output .data/contract-checks/migrations.json
+workload-tests:
+	$(PY) -m pytest -q infra/gpu/test_text_load.py
 test:
 	$(PY) -m pytest -q
 check: contracts test
 	cd apps/web && npm run build && npm test -- --run
-ci: check contracts-roundtrip migrations-compat
+ci: check contracts-roundtrip migrations-compat workload-tests
 compose:
 	./tools/compose -f infra/compose.yaml --profile durable up -d --build
 down:
