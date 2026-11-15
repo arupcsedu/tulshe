@@ -22,7 +22,7 @@ test('rechecking a pending local receipt cannot mint credits in the browser',asy
 });
 
 test('batch retry after a lost acknowledgement keeps one identity per item across reload',async({page})=>{
- const owner=await connect(page),draft=await project(page,owner,'Batch recovery');await openProject(page,draft.id);await page.getByText('Batch creation',{exact:true}).click();await page.getByLabel('Batch model',{exact:true}).selectOption('text-standard');
+ const owner=await connect(page),draft=await project(page,owner,'Batch recovery');await page.reload();await openProject(page,draft.id);await page.getByText('Batch creation',{exact:true}).click();await page.getByLabel('Batch model',{exact:true}).selectOption('text-standard');
  await page.getByLabel('Batch prompt 1',{exact:true}).fill('Public synthetic batch item one.');await page.getByRole('button',{name:'Add batch item',exact:true}).click();await page.getByLabel('Batch prompt 2',{exact:true}).fill('Public synthetic batch item two.');
  const attempts:{key:string|undefined;body:string|null}[]=[];let once=true;page.on('request',request=>{if(new URL(request.url()).pathname==='/v1/jobs'&&request.method()==='POST')attempts.push({key:request.headers()['idempotency-key'],body:request.postData()});});
  await page.route('**/v1/jobs',async route=>{if(once&&route.request().method()==='POST'){once=false;await route.fetch();await route.abort('failed');}else await route.continue();});
