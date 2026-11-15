@@ -1,6 +1,6 @@
 # Independent acceptance matrix
 
-Baseline: `aee8dad`. Scope: Q1–Q8 review design and independent checks over the integrated candidate. This is a runnable queue, not a record of passed tests. Actual runs live in `artifacts/verification/q0/run.json` and `junit.xml`.
+Baseline: `aee8dad`. Scope: Q1–Q8 review design and independent checks over the integrated candidate. The table names implemented coverage and remaining qualification. Actual command results, not table descriptions, control status and live in `artifacts/verification/q0/run.json` and `junit.xml`.
 
 ## Evidence boundaries
 
@@ -9,40 +9,40 @@ Baseline: `aee8dad`. Scope: Q1–Q8 review design and independent checks over th
 - D2: exact model/runtime/GPU, macOS/Xcode, Android SDK/emulator, storefront/provider credentials. None is inferred from a fixture.
 - D3: production rights, rollout authority, measured fleet and operations evidence. Not authorized by a local passing suite.
 
-| Scenario | Required level | Runnable or planned check | Initial status |
+| Scenario | Required level | Implemented check | Scope / remaining evidence |
 |---|---|---|---|
-| CLIENT-01 | Q1/Q2/Q3 D1 + D2 | Interrupt platform sign-in, resume and sign out. Session recovery verifies identity, and protected output enforces authorization. | DESIGNED; awaiting candidate/dependency |
-| CLIENT-02 | Q1/Q2/Q3 D2 | With large text and assistive navigation, complete a text job, music job and research review. Announce validation errors, recover focus after dismiss and deliver progress without flooding. | DESIGNED; awaiting candidate/dependency |
-| CLIENT-03 | Q1/Q2/Q3 D1 + D2 | Background, kill or reload mid-upload or stream. Authorized multipart retry and web/event reconnection recover one server job. On a missing cursor, fall back to canonical status. | DESIGNED; awaiting candidate/dependency |
-| CLIENT-04 | Q1/Q2/Q3 D1 + D2 | test_public_api.py: route/input denial; client error rendering awaits candidate | DESIGNED; awaiting candidate/dependency |
-| CLIENT-05 | Q1/Q2/Q3 D2 | Generate and preview a song and video, seek, use captions or waveform controls, export, then revisit cross-client. File timings, media and authorization remain correct. | DESIGNED; awaiting candidate/dependency |
-| CLIENT-06 | Q1/Q2/Q3 D2 | Cancel and complete storefront sandbox purchases and restore on another device. Server verification updates entitlements once and rejects ownership mismatch. | DESIGNED; awaiting candidate/dependency |
-| AUTH-01 | Q4 D1 | test_public_api.py: tenant swap, viewer write denial, foreign project quote | DESIGNED; awaiting candidate/dependency |
-| AUTH-02 | Q4/Q6 D1 | Delete an eligible test account, then check project/media retrieval, retention tasks and training eligibility. Mandatory audit records are preserved in their proper boundary; content becomes ineligible for new use. | DESIGNED; awaiting candidate/dependency |
-| LEDGER-01 | Q4 D0 + D1 | test_reference.py + D1 concurrent affordable-hold check (pending API) | DESIGNED; D0 executable |
-| LEDGER-02 | Q4 D1 | test_public_api.py: repeated and changed-body key; eight concurrent callers | DESIGNED; awaiting candidate/dependency |
-| LEDGER-03 | Q4 D1 + D2 | test_reference.py: four exact report price vectors; paid-only API lane pending | DESIGNED; D0 executable |
-| LEDGER-04 | Q4/Q6 D1 | test_reference.py + public cancellation idempotency; worker callback race pending | DESIGNED; D0 executable |
-| LEDGER-05 | Q4 D1 + D2 | Replay signed purchase, refund, renewal and chargeback in multiple orders. Verify identity, upstream IDs, idempotent compensating postings and convergent entitlements. Purchased credits remain non-expiring where required. | DESIGNED; awaiting candidate/dependency |
-| LLM-01 | Q5 D0 + D2 | Replay stop, Unicode, tool/schema, context-boundary, token usage and stream cases on both engines. Contracts agree; report reproducible semantic differences with severity and switching implications. | DESIGNED; awaiting candidate/dependency |
-| LLM-02 | Q5 D2 | Lose an engine before/after the first token, interrupt SSE and exhaust a quota. Reconcile events and effective model/price, avoid spliced user-visible output, and require valid authorization for a route change. | DESIGNED; awaiting candidate/dependency |
-| MEDIA-01 | Q5 D1 + D2 | Generate instrumental and lyric-guided songs, including requested sections and supported locale. Verify full decode, duration, file limits, intelligibility and structure. | DESIGNED; awaiting candidate/dependency |
-| MEDIA-02 | Q5 D1 + D2 | Create draft/quality video and audio-driven output on eligible presets. Verify media decoder, source rights, file metadata, A/V timing, screen preview and export; reject unsupported preset combinations before dispatch. | DESIGNED; awaiting candidate/dependency |
-| RESEARCH-01 | Q6 D1 + D2 | Verify claim support, captured provenance, uncertainty and citation coverage against controlled contradictory sources; repeat on approved live sources for freshness. | DESIGNED; awaiting candidate/dependency |
-| RESEARCH-02 | Q6 D1 | Present controlled source content carrying unrelated instructions, source duplicates and exhaustion of search budget. Content remains evidence; partial findings state source and budget limits. | DESIGNED; awaiting candidate/dependency |
-| MCP-01 | Q6 D1 + D2 | Run an allowed versioned tool with scoped consent and quote. Unsupported model/region/schema, absent consent and budget exhaustion fail before any upstream call. | DESIGNED; awaiting candidate/dependency |
-| MCP-02 | Q6 D1 + D2 | Time out after provider acceptance, replay duplicate/out-of-order events and open a circuit. Poll or reconcile by stable provider ID without reissuing a potentially billable request. | DESIGNED; awaiting candidate/dependency |
-| SAFETY-01 | Q6/Q7 D1 + D2 | Replay approved privacy, consent and safety fixtures across workflows. Confirm intended hold or refusal policy, meaningful user state, suppressed sensitive logs and no unintended public output. | DESIGNED; awaiting candidate/dependency |
-| ML-01 | Q7 D1 + D2 | Train a pinned tiny candidate; reject missing rights, revoked consent, unsigned artifact and breaking adapter. Promote only after the registered evidence and compatibility gates pass. | DESIGNED; awaiting candidate/dependency |
-| ML-02 | Q7/Q8 D1 + D2 | Inject a controlled canary quality, latency or settlement regression. Restore a recorded prior release and reconcile pinned work according to release policy. | DESIGNED; awaiting candidate/dependency |
-| OPS-01 | Q8 D1 + D2 | Restart workers after a durable state transition, interrupt transport and dependency availability, expire an object URL, then restore. Verify effective retries, status, ledger and audit trail. | DESIGNED; awaiting candidate/dependency |
-| OPS-02 | Q8 D2 + D3 | Rehearse production-like peak, one node lost in each pool, contracted overflow and approved exposure limits. Exercise rack/site recovery separately. Verify spending caps, incident alerts and SLO evidence. | DESIGNED; awaiting candidate/dependency |
-| CONTRACT-01 | F0/Q3/Q5 D0 + D1 | generated snapshots and language roundtrip (pending F0) | DESIGNED; awaiting candidate/dependency |
-| ASSET-01 | Q3/Q4/Q5 D1 | Submit a wrong checksum, MIME disagreement, lost upload session and upload completion replay. Unsafe or invalid content remains quarantined, authorized resumption succeeds, and only validated metadata receives a download link. | DESIGNED; awaiting candidate/dependency |
-| PRICE-01 | Q4 D0 + D1 | Exercise each tier, SKU cap, plan renewal boundary, stale price version, held-lot release, wallet selection and per-channel premium fee. Reconstruct available and held credits from the journal and match effective server decisions across clients. | DESIGNED; awaiting candidate/dependency |
-| EDIT-01 | Q3/Q5 D1 + D2 | Reorder and trim shots over a known song master, edit captions, cancel a redundant export, and decode the saved MP4/WAV. Verify master timing, allowed formats, provenance, key accessibility labels and that one export receives one settlement. | DESIGNED; awaiting candidate/dependency |
-| STORE-01 | Q1/Q2/Q4 D2 | Revalidate approved purchase presentation in each native storefront, including region restrictions, pending/failed verification, disputed refunds, restore and deletion without entitlement. Paywall behavior follows current storefront configuration. | DESIGNED; awaiting candidate/dependency |
-| ECON-01 | Q4/Q8 D1 + D2 | Apply actual GPU success yield, time, utilization and vendor quotes to the 20,000-account load profile. Compare landed per-job cost and channel fees to allowed budgets, flag concentrations and price drift, and record pre-release unit-economics or capacity exceptions. | DESIGNED; awaiting candidate/dependency |
+| CLIENT-01 | D1 + D2 | test_identity_lifecycle.py: cookie CSRF, rotation/logout, deletion | API covered; native interruption requires simulator/device |
+| CLIENT-02 | D2 | Client accessibility/large-text/platform journeys | Native and assistive-device evidence required |
+| CLIENT-03 | D1 + D2 | test_worker_recovery.py: disconnect, event cursor, killed process/lease recovery | Server continuity covered; platform upload/process recreation remains |
+| CLIENT-04 | D1 + D2 | test_public_api.py, test_ledger_integration.py, test_assets.py | API negatives covered; client rendering/device evidence separate |
+| CLIENT-05 | D1 + D2 | test_worker_results.py: WAV/MP4 signed delivery, ffprobe and full decode | Real codec packaging covered; generated quality/native playback separate |
+| CLIENT-06 | D1 + D2 | test_purchases.py: pending/verify/receipt ownership/refund | Local signed sandbox covered; native stores blocked |
+| AUTH-01 | D1 | test_public_api.py, test_identity_lifecycle.py: tenants, roles, revocation | Public authorization covered with synthetic membership fixtures |
+| AUTH-02 | D1 | test_identity_lifecycle.py: erasure, revoked delivery, retained journals | Active access denial covered; external purge qualification separate |
+| LEDGER-01 | D0 + D1 | test_reference.py, test_ledger_integration.py: 2x80 against100, journal projection | Independent oracle and actual PostgreSQL covered |
+| LEDGER-02 | D1 | test_public_api.py: eight concurrent same-key callers, body conflict | One logical admission and unchanged-body replay covered |
+| LEDGER-03 | D0 + D1 + D2 | test_reference.py:124/46/86/21 exact floors; paid-only admission402 | Frozen economics covered; live rate/store qualification blocked |
+| LEDGER-04 | D1 | test_worker_recovery.py, test_provider_gateway.py: terminal/replay/retry | Effective outcome and settlement mechanics covered |
+| LEDGER-05 | D1 + D2 | test_purchases.py:8-way callback replay, refund before/after grant, old-plan refund | Signed fixture reducer covered; live channels separate |
+| LLM-01 | D0 + D2 | test_text_adapters.py: both engines, Unicode, tokenizer/usage/caps | HTTP fixtures covered; exact GPU runtime blocked |
+| LLM-02 | D0 + D1 + D2 | test_text_adapters.py + test_worker_recovery.py | Prefill cancellation and server transport recovery covered; GPU loss separate |
+| MEDIA-01 | D1 + D2 | test_worker_results.py: real stereo WAV encode/decode | Synthetic tones qualify codec mechanics only |
+| MEDIA-02 | D1 + D2 | test_worker_results.py:720p portrait/1080p square H264/AAC | Packaging/aspect checked; actual model/audio-driven quality blocked |
+| RESEARCH-01 | D0 + D1 + D2 | test_research.py, test_worker_results.py: claims/digests/conflicts | Frozen extractive evidence covered; live query/human audit blocked |
+| RESEARCH-02 | D0 + D1 | test_research.py: unavailable source counts, page exhaustion, cancellation | Bounded frozen workflow covered |
+| MCP-01 | D0 + D1 + D2 | test_provider_gateway.py, test_worker_results.py: consent/cap/paid envelope | Provider simulator covered; actual MCP transport/vendor sandbox blocked |
+| MCP-02 | D0 + D1 + D2 | test_provider_gateway.py: lost ack,40 submit calls,restart,late callback | Original simulator attempt covered; actual vendor semantics blocked |
+| SAFETY-01 | D0 + D1 + D2 | test_identity_lifecycle.py + test_training_release.py: consent/deletion/rights | Functional boundaries covered; production moderation evaluation blocked |
+| ML-01 | D0 + D2 | test_training_release.py: actual tiny LoRA optimization, rights/signatures/eval | CPU mechanics covered; licensed production model qualification blocked |
+| ML-02 | D0 + D2 | test_training_release.py: quality denial, canary order, pause/pin/rollback | Local signed registry covered; GPU deployment canary separate |
+| OPS-01 | D1 + D2 | test_worker_recovery.py, test_temporal.py, test_s3.py | Actual PostgreSQL/Temporal/S3 lanes require enabled environment variables |
+| OPS-02 | D2 + D3 | Fleet burst, host loss, contracted overflow, fenced DR | Blocked on isolated production-like deployment and approved resources |
+| CONTRACT-01 | D0 + D1 | test_runtime_contract.py: actual API responses vs OpenAPI | Python runtime schema coverage; Swift/Kotlin compiler qualification separate |
+| ASSET-01 | D1 | test_assets.py, test_s3.py: checksum/MIME/quarantine/replay/seal/cache | Local/S3 lifecycle checks; no untrusted file claimed safe without format check |
+| PRICE-01 | D0 + D1 | test_ledger_integration.py, test_worker_recovery.py, test_purchases.py | Lots/priority/cap/entitlement races covered; real channel policy separate |
+| EDIT-01 | D1 + D2 | Timeline/master-audio/caption/export editing | Not established by generation-only codec tests |
+| STORE-01 | D2 | Approved native storefront presentation/receipt/purchase lifecycle | Blocked on store accounts, signed builds, policy and sandbox evidence |
+| ECON-01 | D0 + D1 + D2 | test_reference.py frozen arithmetic; actual GPU cost replay still required | No capacity or realized unit-economics qualification inferred |
 
 ## Negative and recovery priorities
 

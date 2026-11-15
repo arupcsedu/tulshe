@@ -82,6 +82,13 @@ def test_premium_cannot_spend_allowance_and_missing_consent_cannot_reserve(walle
     response = owner.request("POST", "/v1/quotes", json=body)
     assert response.status_code in (403, 422), response.text
     assert before == owner.request("GET", "/v1/billing/credits").json()
+    body["consent"] = {"accepted": True, "provider": "fixture-provider", "region": "us", "policy_version": "fixture-consent-v1"}
+    quote = owner.request("POST", "/v1/quotes", json=body)
+    assert quote.status_code in (200, 201), quote.text
+    response = owner.submit(quote.json())
+    assert response.status_code == 402, response.text
+    assert error_code(response) == "insufficient_credits"
+    assert before == owner.request("GET", "/v1/billing/credits").json()
 
 
 def test_entitlement_is_rechecked_after_waiting_for_admission_lock(wallet_factory, verification_dsn):
