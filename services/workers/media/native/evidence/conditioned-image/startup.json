@@ -1,0 +1,22 @@
+{
+  "health": {
+    "adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c",
+    "capability_id": "video-kandinsky6-image",
+    "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+    "environment_profile": "gpu-staging",
+    "load_seconds": 54.397794442251325,
+    "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "qualified": false,
+    "ready": true,
+    "release_id": "kandinsky6-i2av-4c487e8b-d043-v1",
+    "runtime_image_digest": "sha256:b840363e26e4fe5c68e567b8548600b87e13679fb00da532868251200d4cfa5d",
+    "synthetic": false,
+    "target": "kandinsky6-image",
+    "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81"
+  },
+  "initial_free_vram_mib": 45678,
+  "model_directory": "/raid/arup/.cache/tulshe-models/Kandinsky-6.0-Lite-distill-5s-Diffusers/4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+  "persistent": true,
+  "production_eligible": false,
+  "startup_seconds": 187.5213636532426
+}

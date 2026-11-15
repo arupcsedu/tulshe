@@ -1,0 +1,7 @@
+FROM tulshe-media:kandinsky6-d043
+WORKDIR /app
+COPY services /app/services
+COPY infra/sandbox/Dockerfile /app/infra/sandbox/Dockerfile
+COPY infra/sandbox/fonts.conf /app/infra/sandbox/fonts.conf
+ENV PYTHONPATH=/app HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+ENTRYPOINT ["/usr/bin/python3"]

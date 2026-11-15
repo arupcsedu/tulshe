@@ -228,6 +228,158 @@
       "mode": "effects"
     },
     {
+      "capability_id": "video-kandinsky6-image",
+      "credits": 180,
+      "limits": {
+        "frame_count": 121,
+        "frame_rate": 24,
+        "height": 480,
+        "master_audio_mime_types": [
+          "audio/wav"
+        ],
+        "master_channels": [
+          1,
+          2
+        ],
+        "master_clip_duration_ms": 5000,
+        "master_max_duration_seconds": 120,
+        "master_max_offset_ms": 120000,
+        "master_sample_rates": [
+          24000,
+          44100,
+          48000
+        ],
+        "master_sample_width_bytes": 2,
+        "max_duration_seconds": 5,
+        "max_input_characters": 2000,
+        "max_output_bytes": 20971520,
+        "max_reference_height": 2048,
+        "max_reference_image_pixels": 4194304,
+        "max_reference_width": 2048,
+        "min_reference_dimension": 32,
+        "reference_mime_types": [
+          "image/png",
+          "image/jpeg"
+        ],
+        "width": 864
+      },
+      "mode": "video"
+    },
+    {
+      "capability_id": "video-kandinsky6-audio",
+      "credits": 0,
+      "limits": {
+        "frame_count": 121,
+        "frame_rate": 24,
+        "height": 480,
+        "master_audio_mime_types": [
+          "audio/wav"
+        ],
+        "master_channels": [
+          1,
+          2
+        ],
+        "master_clip_duration_ms": 5000,
+        "master_max_duration_seconds": 120,
+        "master_max_offset_ms": 120000,
+        "master_sample_rates": [
+          24000,
+          44100,
+          48000
+        ],
+        "master_sample_width_bytes": 2,
+        "max_duration_seconds": 5,
+        "max_input_characters": 2000,
+        "max_output_bytes": 20971520,
+        "max_reference_height": 2048,
+        "max_reference_image_pixels": 4194304,
+        "max_reference_width": 2048,
+        "min_reference_dimension": 32,
+        "reference_mime_types": [
+          "image/png",
+          "image/jpeg"
+        ],
+        "width": 864
+      },
+      "mode": "video"
+    },
+    {
+      "capability_id": "video-wan22-performer",
+      "credits": 0,
+      "limits": {
+        "frame_count": 80,
+        "frame_rate": 16,
+        "height": 704,
+        "master_audio_mime_types": [
+          "audio/wav"
+        ],
+        "master_channels": [
+          1,
+          2
+        ],
+        "master_clip_duration_ms": 5000,
+        "master_max_duration_seconds": 120,
+        "master_max_offset_ms": 120000,
+        "master_sample_rates": [
+          24000,
+          44100,
+          48000
+        ],
+        "master_sample_width_bytes": 2,
+        "max_duration_seconds": 5,
+        "max_input_characters": 2000,
+        "max_output_bytes": 20971520,
+        "max_reference_height": 2048,
+        "max_reference_image_pixels": 4194304,
+        "max_reference_width": 2048,
+        "min_reference_dimension": 32,
+        "reference_mime_types": [
+          "image/png",
+          "image/jpeg"
+        ],
+        "width": 1024
+      },
+      "mode": "video"
+    },
+    {
+      "capability_id": "video-ltx25-audio",
+      "credits": 0,
+      "limits": {
+        "frame_count": 121,
+        "frame_rate": 24,
+        "height": 512,
+        "master_audio_mime_types": [
+          "audio/wav"
+        ],
+        "master_channels": [
+          1,
+          2
+        ],
+        "master_clip_duration_ms": 5000,
+        "master_max_duration_seconds": 120,
+        "master_max_offset_ms": 120000,
+        "master_sample_rates": [
+          24000,
+          44100,
+          48000
+        ],
+        "master_sample_width_bytes": 2,
+        "max_duration_seconds": 5,
+        "max_input_characters": 2000,
+        "max_output_bytes": 20971520,
+        "max_reference_height": 2048,
+        "max_reference_image_pixels": 4194304,
+        "max_reference_width": 2048,
+        "min_reference_dimension": 32,
+        "reference_mime_types": [
+          "image/png",
+          "image/jpeg"
+        ],
+        "width": 768
+      },
+      "mode": "video"
+    },
+    {
       "capability_id": "research-live-brief",
       "credits": 80,
       "limits": {

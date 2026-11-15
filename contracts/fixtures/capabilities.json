@@ -824,6 +824,556 @@
     },
     {
       "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
+      "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "conditioning": {
+        "adapter_digest": null,
+        "master_audio": "editor-only",
+        "model_conditions_on_audio": false,
+        "performer_consent_required": false,
+        "reference_image": "required",
+        "target": "kandinsky6-image"
+      },
+      "conditioning_adapter_digest": null,
+      "data_handling_terms": "Only the selected authorized immutable reference image and original master WAV, when supplied, are staged in the private local worker. It validates/selects the accepted five-second excerpt. Editor-only masters never condition the image model; P2 retains the unchanged original for composition. Staged inputs/outputs are purged after canonical publication or cancellation.",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "video-kandinsky6-image",
+      "inputs": [
+        "text",
+        "reference_image",
+        "master_audio"
+      ],
+      "label": "Kandinsky6 · reference image to SD video/audio",
+      "languages": [
+        "en"
+      ],
+      "license": "MIT",
+      "limitation": "Reference image conditions the first frame. Optional original master is retained only for P2 composition; generated audio is separate.",
+      "limits": {
+        "frame_count": 121,
+        "frame_rate": 24,
+        "height": 480,
+        "master_audio_mime_types": [
+          "audio/wav"
+        ],
+        "master_channels": [
+          1,
+          2
+        ],
+        "master_clip_duration_ms": 5000,
+        "master_max_duration_seconds": 120,
+        "master_max_offset_ms": 120000,
+        "master_sample_rates": [
+          24000,
+          44100,
+          48000
+        ],
+        "master_sample_width_bytes": 2,
+        "max_duration_seconds": 5,
+        "max_input_characters": 2000,
+        "max_output_bytes": 20971520,
+        "max_reference_height": 2048,
+        "max_reference_image_pixels": 4194304,
+        "max_reference_width": 2048,
+        "min_reference_dimension": 32,
+        "reference_mime_types": [
+          "image/png",
+          "image/jpeg"
+        ],
+        "width": 864
+      },
+      "mode": "video",
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "name": "Kandinsky6 · reference image to SD video/audio",
+      "output_mime_types": [
+        "video/mp4"
+      ],
+      "outputs": [
+        "video",
+        "audio"
+      ],
+      "paid_only": true,
+      "parameters": {
+        "duration_seconds": {
+          "default": 5,
+          "enum": [
+            5
+          ],
+          "maximum": 5,
+          "minimum": 5,
+          "title": "Model clip length (~5s; container up to5.1s)",
+          "type": "integer"
+        },
+        "height": {
+          "default": 480,
+          "enum": [
+            480
+          ],
+          "maximum": 480,
+          "minimum": 480,
+          "title": "Height",
+          "type": "integer"
+        },
+        "num_inference_steps": {
+          "default": 10,
+          "enum": [
+            10
+          ],
+          "maximum": 10,
+          "minimum": 10,
+          "title": "Num inference steps",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 42,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "default": 864,
+          "enum": [
+            864
+          ],
+          "maximum": 864,
+          "minimum": 864,
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "No unchecked or incomplete clip is published. Cancellation or unusable output releases the hold. P2 composition preserves the accepted original master.",
+      "price_credits": 180,
+      "price_scope": "Provisional local engineering credits; production pricing/quality unqualified.",
+      "provider": null,
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "kandinsky6-i2av-4c487e8b-d043-v1",
+      "retention_days": 30,
+      "route": "native-conditioned-video",
+      "runtime_image_digest": null,
+      "runtime_version": "Exact private native conditioned profile; see worker health pins",
+      "supports_reference_audio": false,
+      "supports_reference_images": true,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The exact image-conditioned private runtime is not enabled or healthy; retained smoke evidence does not bypass readiness."
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
+      "checkpoint_digest": null,
+      "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "conditioning": {
+        "adapter_digest": null,
+        "master_audio": "required",
+        "model_conditions_on_audio": true,
+        "performer_consent_required": false,
+        "reference_image": "unsupported",
+        "target": "kandinsky6-master-audio"
+      },
+      "conditioning_adapter_digest": null,
+      "data_handling_terms": "Only the selected authorized immutable reference image and original master WAV, when supplied, are staged in the private local worker. It validates/selects the accepted five-second excerpt. Editor-only masters never condition the image model; P2 retains the unchanged original for composition. Staged inputs/outputs are purged after canonical publication or cancellation.",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "video-kandinsky6-audio",
+      "inputs": [
+        "text",
+        "master_audio"
+      ],
+      "label": "Kandinsky6 native · audio-conditioned video",
+      "languages": [
+        "en"
+      ],
+      "license": "MIT",
+      "limitation": "Native model conditioning, not a posthoc audio mux. Performer/lip-sync and output-audio fidelity require separate qualification.",
+      "limits": {
+        "frame_count": 121,
+        "frame_rate": 24,
+        "height": 480,
+        "master_audio_mime_types": [
+          "audio/wav"
+        ],
+        "master_channels": [
+          1,
+          2
+        ],
+        "master_clip_duration_ms": 5000,
+        "master_max_duration_seconds": 120,
+        "master_max_offset_ms": 120000,
+        "master_sample_rates": [
+          24000,
+          44100,
+          48000
+        ],
+        "master_sample_width_bytes": 2,
+        "max_duration_seconds": 5,
+        "max_input_characters": 2000,
+        "max_output_bytes": 20971520,
+        "max_reference_height": 2048,
+        "max_reference_image_pixels": 4194304,
+        "max_reference_width": 2048,
+        "min_reference_dimension": 32,
+        "reference_mime_types": [
+          "image/png",
+          "image/jpeg"
+        ],
+        "width": 864
+      },
+      "mode": "video",
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "name": "Kandinsky6 native · audio-conditioned video",
+      "output_mime_types": [
+        "video/mp4"
+      ],
+      "outputs": [
+        "video",
+        "audio"
+      ],
+      "paid_only": true,
+      "parameters": {
+        "duration_seconds": {
+          "default": 5,
+          "enum": [
+            5
+          ],
+          "maximum": 5,
+          "minimum": 5,
+          "title": "Model clip length (~5s; container up to5.1s)",
+          "type": "integer"
+        },
+        "height": {
+          "default": 480,
+          "enum": [
+            480
+          ],
+          "maximum": 480,
+          "minimum": 480,
+          "title": "Height",
+          "type": "integer"
+        },
+        "num_inference_steps": {
+          "default": 10,
+          "enum": [
+            10
+          ],
+          "maximum": 10,
+          "minimum": 10,
+          "title": "Num inference steps",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 42,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "default": 864,
+          "enum": [
+            864
+          ],
+          "maximum": 864,
+          "minimum": 864,
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "No unchecked or incomplete clip is published. Cancellation or unusable output releases the hold. P2 composition preserves the accepted original master.",
+      "price_credits": 0,
+      "price_scope": "Unpriced blocked candidate; zero is not a purchasable quote.",
+      "provider": null,
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "kandinsky6-a2av-4c487e8b-native-v1",
+      "retention_days": 30,
+      "route": "native-conditioned-video",
+      "runtime_image_digest": null,
+      "runtime_version": "Exact private native conditioned profile; see worker health pins",
+      "supports_reference_audio": true,
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "Native audio-VAE-encoder activation, Python3.13+/SageAttention runtime and conditioned GPU qualification absent; Diffusers text-only profile is not a substitute."
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
+      "checkpoint_digest": null,
+      "checkpoint_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b",
+      "conditioning": {
+        "adapter_digest": null,
+        "master_audio": "required",
+        "model_conditions_on_audio": true,
+        "performer_consent_required": true,
+        "reference_image": "required",
+        "target": "wan22-performer"
+      },
+      "conditioning_adapter_digest": null,
+      "data_handling_terms": "Only the selected authorized immutable reference image and original master WAV, when supplied, are staged in the private local worker. It validates/selects the accepted five-second excerpt. Editor-only masters never condition the image model; P2 retains the unchanged original for composition. Staged inputs/outputs are purged after canonical publication or cancellation.",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "video-wan22-performer",
+      "inputs": [
+        "text",
+        "reference_image",
+        "master_audio"
+      ],
+      "label": "Wan2.2 · consented performer clip",
+      "languages": [
+        "en"
+      ],
+      "license": "Apache-2.0",
+      "limitation": "Native model conditioning, not a posthoc audio mux. Performer/lip-sync and output-audio fidelity require separate qualification.",
+      "limits": {
+        "frame_count": 80,
+        "frame_rate": 16,
+        "height": 704,
+        "master_audio_mime_types": [
+          "audio/wav"
+        ],
+        "master_channels": [
+          1,
+          2
+        ],
+        "master_clip_duration_ms": 5000,
+        "master_max_duration_seconds": 120,
+        "master_max_offset_ms": 120000,
+        "master_sample_rates": [
+          24000,
+          44100,
+          48000
+        ],
+        "master_sample_width_bytes": 2,
+        "max_duration_seconds": 5,
+        "max_input_characters": 2000,
+        "max_output_bytes": 20971520,
+        "max_reference_height": 2048,
+        "max_reference_image_pixels": 4194304,
+        "max_reference_width": 2048,
+        "min_reference_dimension": 32,
+        "reference_mime_types": [
+          "image/png",
+          "image/jpeg"
+        ],
+        "width": 1024
+      },
+      "mode": "video",
+      "model_id": "Wan-AI/Wan2.2-S2V-14B",
+      "name": "Wan2.2 · consented performer clip",
+      "output_mime_types": [
+        "video/mp4"
+      ],
+      "outputs": [
+        "video",
+        "audio"
+      ],
+      "paid_only": true,
+      "parameters": {
+        "duration_seconds": {
+          "default": 5,
+          "enum": [
+            5
+          ],
+          "maximum": 5,
+          "minimum": 5,
+          "title": "Model clip length (~5s; container up to5.1s)",
+          "type": "integer"
+        },
+        "height": {
+          "default": 704,
+          "enum": [
+            704
+          ],
+          "maximum": 704,
+          "minimum": 704,
+          "title": "Height",
+          "type": "integer"
+        },
+        "num_inference_steps": {
+          "default": 40,
+          "enum": [
+            40
+          ],
+          "maximum": 40,
+          "minimum": 40,
+          "title": "Num inference steps",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 42,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "default": 1024,
+          "enum": [
+            1024
+          ],
+          "maximum": 1024,
+          "minimum": 1024,
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "No unchecked or incomplete clip is published. Cancellation or unusable output releases the hold. P2 composition preserves the accepted original master.",
+      "price_credits": 0,
+      "price_scope": "Unpriced blocked candidate; zero is not a purchasable quote.",
+      "provider": null,
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "wan22-s2v-dab4e9c5-native-v1",
+      "retention_days": 30,
+      "route": "native-conditioned-video",
+      "runtime_image_digest": null,
+      "runtime_version": "Exact private native conditioned profile; see worker health pins",
+      "supports_reference_audio": true,
+      "supports_reference_images": true,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "Exact49.15GB snapshot/native runtime and consent-conditioned GPU/AV qualification absent."
+    },
+    {
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
+      "checkpoint_digest": null,
+      "checkpoint_revision": "49b093a39c19169a8a81721dcc541e07e945232f",
+      "conditioning": {
+        "adapter_digest": null,
+        "master_audio": "required",
+        "model_conditions_on_audio": true,
+        "performer_consent_required": false,
+        "reference_image": "unsupported",
+        "target": "ltx25-audio"
+      },
+      "conditioning_adapter_digest": null,
+      "data_handling_terms": "Only the selected authorized immutable reference image and original master WAV, when supplied, are staged in the private local worker. It validates/selects the accepted five-second excerpt. Editor-only masters never condition the image model; P2 retains the unchanged original for composition. Staged inputs/outputs are purged after canonical publication or cancellation.",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "video-ltx25-audio",
+      "inputs": [
+        "text",
+        "master_audio"
+      ],
+      "label": "LTX2.5 · native audio-driven video",
+      "languages": [
+        "en"
+      ],
+      "license": "ltx-2.x-community-license-agreement",
+      "limitation": "Native model conditioning, not a posthoc audio mux. Performer/lip-sync and output-audio fidelity require separate qualification.",
+      "limits": {
+        "frame_count": 121,
+        "frame_rate": 24,
+        "height": 512,
+        "master_audio_mime_types": [
+          "audio/wav"
+        ],
+        "master_channels": [
+          1,
+          2
+        ],
+        "master_clip_duration_ms": 5000,
+        "master_max_duration_seconds": 120,
+        "master_max_offset_ms": 120000,
+        "master_sample_rates": [
+          24000,
+          44100,
+          48000
+        ],
+        "master_sample_width_bytes": 2,
+        "max_duration_seconds": 5,
+        "max_input_characters": 2000,
+        "max_output_bytes": 20971520,
+        "max_reference_height": 2048,
+        "max_reference_image_pixels": 4194304,
+        "max_reference_width": 2048,
+        "min_reference_dimension": 32,
+        "reference_mime_types": [
+          "image/png",
+          "image/jpeg"
+        ],
+        "width": 768
+      },
+      "mode": "video",
+      "model_id": "Lightricks/LTX-2.5",
+      "name": "LTX2.5 · native audio-driven video",
+      "output_mime_types": [
+        "video/mp4"
+      ],
+      "outputs": [
+        "video",
+        "audio"
+      ],
+      "paid_only": true,
+      "parameters": {
+        "duration_seconds": {
+          "default": 5,
+          "enum": [
+            5
+          ],
+          "maximum": 5,
+          "minimum": 5,
+          "title": "Model clip length (~5s; container up to5.1s)",
+          "type": "integer"
+        },
+        "height": {
+          "default": 512,
+          "enum": [
+            512
+          ],
+          "maximum": 512,
+          "minimum": 512,
+          "title": "Height",
+          "type": "integer"
+        },
+        "num_inference_steps": {
+          "default": 30,
+          "enum": [
+            30
+          ],
+          "maximum": 30,
+          "minimum": 30,
+          "title": "Num inference steps",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 42,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "default": 768,
+          "enum": [
+            768
+          ],
+          "maximum": 768,
+          "minimum": 768,
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "No unchecked or incomplete clip is published. Cancellation or unusable output releases the hold. P2 composition preserves the accepted original master.",
+      "price_credits": 0,
+      "price_scope": "Unpriced blocked candidate; zero is not a purchasable quote.",
+      "provider": null,
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "ltx25-a2v-49b093a3-native-v1",
+      "retention_days": 30,
+      "route": "native-conditioned-video",
+      "runtime_image_digest": null,
+      "runtime_version": "Exact private native conditioned profile; see worker health pins",
+      "supports_reference_audio": true,
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "Gated weights/custom license acceptance, complete component pins and native runtime/GPU qualification absent."
+    },
+    {
+      "available": false,
       "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "data_handling_terms": "The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. Results are captured Wikipedia summaries, not full-web research or independent corroboration.",
       "environment_profile": "live-read-only",

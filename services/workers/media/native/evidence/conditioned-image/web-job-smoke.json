@@ -1,0 +1,140 @@
+{
+  "adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c",
+  "admitted": 1,
+  "artifact_manifest": {
+    "asset_id": "asset_ffc60d3cd5084bdf937efcafa0716889",
+    "audio_present": true,
+    "audio_preservation_policy": "The unchanged accepted master excerpt is retained for P2 composition. Generated clip audio is separate and is not claimed to preserve the original master.",
+    "av_drift_ms": 20,
+    "capability_id": "video-kandinsky6-image",
+    "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+    "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+    "codec": "h264+aac",
+    "completion_seconds": 129.71423909906298,
+    "conditioning_adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c",
+    "conditioning_target": "kandinsky6-image",
+    "created_at": "2026-11-15T14:43:57.840866+00:00",
+    "decode_sandbox": {
+      "full_decode": true,
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "network": "none",
+      "policy": "decode-cell-v1",
+      "wall_seconds": 0.7459652642719448
+    },
+    "duration_ms": 5042,
+    "engine": "native-conditioned-video",
+    "environment_profile": "gpu-staging",
+    "expires_at": "2027-05-14T14:41:44.663508+00:00",
+    "frame_count": 121,
+    "frame_rate": 24,
+    "height": 480,
+    "job_id": "job_d889a65b17f7465ba6aa8a7cb98586db",
+    "master_asset_id": "asset_f88a357958d14a909aab1a693b764433",
+    "master_audio_preserved": false,
+    "master_offset_ms": 0,
+    "master_source_sha256": "9fb951ecd5a072ac4951291abf91e48785ac5dccf284fd792551b868b28e74a8",
+    "master_source_unchanged": true,
+    "mime_type": "video/mp4",
+    "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "num_inference_steps": 10,
+    "performer_consent_digest": null,
+    "project_id": "project_3c05224517d14e04af66dc1d4a527679",
+    "qualified": false,
+    "reference_asset_id": "asset_41e761aa0d8445b1bc6e5d2cf3f42d82",
+    "reference_source_sha256": "3c3266116fe05f4b89caa2dd46530cf45b4a7534f7e833ccd946f7106e1170b6",
+    "release_id": "kandinsky6-i2av-4c487e8b-d043-v1",
+    "runtime_image_digest": "sha256:b840363e26e4fe5c68e567b8548600b87e13679fb00da532868251200d4cfa5d",
+    "schema_version": "1.0.0",
+    "seed": 42,
+    "sha256": "bc41d73305866ad98bf2d8060513921298597d8e70cea03f8d75433830e6e3af",
+    "size_bytes": 626602,
+    "source_assets": [
+      {
+        "asset_id": "asset_f88a357958d14a909aab1a693b764433",
+        "sha256": "9fb951ecd5a072ac4951291abf91e48785ac5dccf284fd792551b868b28e74a8"
+      },
+      {
+        "asset_id": "asset_41e761aa0d8445b1bc6e5d2cf3f42d82",
+        "sha256": "3c3266116fe05f4b89caa2dd46530cf45b4a7534f7e833ccd946f7106e1170b6"
+      }
+    ],
+    "source_revision": null,
+    "synthetic": false,
+    "validation_state": "quarantined",
+    "width": 864,
+    "workspace_id": "web_workspace_9d5f0b60258b4530807446614c021371"
+  },
+  "canonical_state": "completed",
+  "charge_state": "settled",
+  "charged_credits": 180,
+  "completed": 1,
+  "failed": 0,
+  "gpu": {
+    "device_peak_used_mib": 79383,
+    "device_samples": 685,
+    "index": 4,
+    "name": "NVIDIA A100-SXM4-80GB",
+    "post_job_total_used_mib": 36615,
+    "process_peak_used_mib": {
+      "1317873": 43900,
+      "3786480": 7862,
+      "3787090": 950,
+      "3787459": 23958,
+      "3789181": 2676
+    },
+    "sample_scope": "NVML device and process observations; total includes idle canonical native cells. Sampling maxima are observed lower bounds, not kernel memory proofs.",
+    "successful_allocated_gpu_seconds_upper_bound": 129.71423909906298,
+    "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645"
+  },
+  "input_master_role": "P2 composition only; not model audio conditioning",
+  "input_master_sha256": "9fb951ecd5a072ac4951291abf91e48785ac5dccf284fd792551b868b28e74a8",
+  "input_reference_sha256": "3c3266116fe05f4b89caa2dd46530cf45b4a7534f7e833ccd946f7106e1170b6",
+  "job_id": "job_d889a65b17f7465ba6aa8a7cb98586db",
+  "model_completion_seconds": 129.71423909906298,
+  "post_proof_change_scope": "Registry disclosure/control title clarified original master staging and ~5 second container. Host bridge now supplies fixed-profile license/upstream_revision on future manifests; the historical manifest here is unchanged and its accepted quote carried MIT license. Engine adapter digest and immutable runtime bytes are unchanged.",
+  "private_purge": {
+    "artifact_purged": true,
+    "private_output_exists": false,
+    "retained_receipt_fields": [
+      "artifact_purged",
+      "body_hash",
+      "created_at",
+      "job_id",
+      "purge_requested",
+      "request_id",
+      "state",
+      "workspace_id"
+    ],
+    "staged_input_directories": 0
+  },
+  "private_retries": 0,
+  "profile": "single-public-web-image-conditioning-mechanical-proof",
+  "qualification": {
+    "720p_1080p": false,
+    "functional_single_sample": true,
+    "human_quality": false,
+    "load_or_slo": false,
+    "native_audio_conditioning": false,
+    "performer_lipsync": false,
+    "production_eligible": false
+  },
+  "released_credits": 0,
+  "runtime_image_digest": "sha256:b840363e26e4fe5c68e567b8548600b87e13679fb00da532868251200d4cfa5d",
+  "runtime_versions": {
+    "accelerate": "1.13.0",
+    "av": "16.1.0",
+    "diffusers": "0.43.0",
+    "torch": "2.10.0+cu130",
+    "transformers": "5.23.0"
+  },
+  "schema_version": "1.0.0",
+  "source_sha256": {
+    "services/workers/media/native/conditioned.py": "09c3776505b1714442df7b418ecf866ab826f9c94fe2adacfead58ca9deaec04",
+    "services/workers/media/native/conditioned_client.py": "654302931815357eb45cdf33bfb28bf573070bcd3684d15a964b849de95af815",
+    "services/workers/media/native/conditioned_protocol.py": "6fd5486c48336131e599e4d9925bb4bfb4f3e71adad7678777a4c2215c118346",
+    "services/workers/media/native/conditioned_registry.py": "4cd198b0a07f1779f1c53cf6c42cb8192306e322691049878f8e3010d2afab8b",
+    "services/workers/media/native/conditioned_runtime.py": "51176b786e84ff562f864403c5f71bf85fa17a45815dfcfbf6fa31ddbd6f1a85",
+    "services/workers/media/native/conditioned_server.py": "02e2d97da9206d20fa1b718b56792cc00093557c3ebdd5177c2db21eee3aed85"
+  },
+  "web_verification": "artifacts/verification/web-backend/conditioned-real.json (independent browser artifact)"
+}

@@ -33,6 +33,7 @@ data class ErrorResponse(
 )
 @Serializable
 data class User(
+    val `is_staff`: Boolean? = null,
     val `id`: String,
     val `email`: String,
     val `name`: String,
@@ -50,6 +51,7 @@ data class DevSessionRequest(
 )
 @Serializable
 data class Session(
+    val `is_staff`: Boolean? = null,
     val `user`: User,
     val `token`: String,
     val `csrf_token`: String,
@@ -57,6 +59,7 @@ data class Session(
 )
 @Serializable
 data class SessionSnapshot(
+    val `is_staff`: Boolean? = null,
     val `user`: User,
     val `csrf_token`: String? = null,
     val `workspaces`: List<Workspace>,
@@ -80,6 +83,8 @@ data class Project(
 )
 @Serializable
 data class Capability(
+    val `conditioning`: ConditioningRequirements? = null,
+    val `conditioning_adapter_digest`: String? = null,
     val `id`: String,
     val `model_id`: String,
     val `name`: String,
@@ -181,7 +186,45 @@ data class Consent(
     val `accepted_at`: String? = null,
 )
 @Serializable
+data class PerformerConsent(
+    val `accepted`: Boolean,
+    val `purpose`: String,
+    val `version`: String,
+    val `subject_id`: String,
+    val `reference_asset_id`: String,
+    val `evidence_id`: String,
+    val `accepted_at`: String,
+)
+@Serializable
+data class ConditioningAssetRef(
+    val `asset_id`: String,
+    val `workspace_id`: String? = null,
+    val `project_id`: String? = null,
+    val `sha256`: String,
+    val `mime_type`: String,
+    val `size_bytes`: Long,
+    val `expires_at`: String,
+)
+@Serializable
+data class ConditioningRefs(
+    val `reference`: ConditioningAssetRef? = null,
+    val `master`: ConditioningAssetRef? = null,
+    val `master_offset_ms`: Long? = null,
+    val `duration_ms`: Long? = null,
+)
+@Serializable
+data class ConditioningRequirements(
+    val `target`: String,
+    val `reference_image`: String,
+    val `master_audio`: String,
+    val `performer_consent_required`: Boolean,
+    val `model_conditions_on_audio`: Boolean,
+    val `adapter_digest`: String? = null,
+)
+@Serializable
 data class JobInput(
+    val `reference_asset_id`: String? = null,
+    val `performer_consent`: PerformerConsent? = null,
     val `prompt`: String,
     val `asset_ids`: List<String>? = null,
     val `lyrics`: String? = null,
@@ -203,6 +246,9 @@ data class QuoteRequest(
 )
 @Serializable
 data class Quote(
+    val `conditioning`: ConditioningRequirements? = null,
+    val `conditioning_refs`: ConditioningRefs? = null,
+    val `conditioning_adapter_digest`: String? = null,
     val `id`: String,
     val `workspace_id`: String,
     val `project_id`: String,
@@ -331,6 +377,9 @@ data class ResearchReport(
 )
 @Serializable
 data class ArtifactManifest(
+    val `reference_source_sha256`: String? = null,
+    val `conditioning_adapter_digest`: String? = null,
+    val `performer_consent_digest`: String? = null,
     val `schema_version`: String,
     val `asset_id`: String,
     val `workspace_id`: String,
@@ -394,6 +443,9 @@ data class JobResult(
 )
 @Serializable
 data class Job(
+    val `conditioning`: ConditioningRequirements? = null,
+    val `conditioning_refs`: ConditioningRefs? = null,
+    val `conditioning_adapter_digest`: String? = null,
     val `id`: String,
     val `workspace_id`: String,
     val `project_id`: String,
@@ -582,6 +634,7 @@ data class Purchase(
     val `period_end`: String? = null,
     val `cancel_at_period_end`: Boolean? = null,
     val `fiat_verified`: Boolean? = null,
+    val `version`: Long? = null,
 )
 @Serializable
 data class PushPlatform(
@@ -686,6 +739,9 @@ data class ProjectHistoryEntry(
 )
 @Serializable
 data class ExportedJob(
+    val `conditioning`: ConditioningRequirements? = null,
+    val `conditioning_refs`: ConditioningRefs? = null,
+    val `conditioning_adapter_digest`: String? = null,
     val `id`: String,
     val `workspace_id`: String,
     val `project_id`: String,
@@ -772,4 +828,90 @@ data class CreditTransactionList(
 data class PurchaseList(
     val `items`: List<Purchase>,
     val `next_cursor`: String?,
+)
+@Serializable
+data class AdminActionCreate(
+    val `kind`: String,
+    val `parameters`: Map<String, JsonElement>? = null,
+)
+@Serializable
+data class AdminActionDTO(
+    val `id`: String,
+    val `kind`: String,
+    val `parameters`: Map<String, JsonElement>,
+    val `state`: String,
+    val `cancellable`: Boolean,
+    val `cancel_requested`: Boolean,
+    val `result`: Map<String, JsonElement>?,
+    val `error_code`: String?,
+    val `created_at`: String,
+    val `updated_at`: String,
+)
+@Serializable
+data class AdminOverview(
+    val `schema_version`: String,
+    val `readiness`: Map<String, JsonElement>,
+    val `metrics`: Map<String, JsonElement>,
+    val `controls`: List<Map<String, JsonElement>>,
+    val `safety_cases`: List<Map<String, JsonElement>>,
+    val `workspaces`: List<Map<String, JsonElement>>,
+    val `actions`: List<AdminActionDTO>,
+    val `training`: AdminTrainingSnapshot,
+    val `cache`: Map<String, JsonElement>,
+    val `provider_reconciliation_configured`: Boolean,
+)
+@Serializable
+data class AdminTrainingSnapshot(
+    val `available`: Boolean,
+    val `local_only`: Boolean,
+    val `production_eligible`: Boolean,
+    val `routing`: Map<String, JsonElement>,
+    val `profiles`: List<Map<String, JsonElement>>,
+    val `warm_cells`: List<Map<String, JsonElement>>,
+    val `releases`: List<Map<String, JsonElement>>,
+)
+@Serializable
+data class WriterPromotion(
+    val `active_cell`: String,
+    val `expected_epoch`: Long,
+    val `minutes`: Long? = null,
+)
+@Serializable
+data class WriterState(
+    val `active_cell`: String,
+    val `epoch`: Long,
+    val `lease_until`: String,
+    val `valid`: Boolean? = null,
+    val `updated_at`: String? = null,
+)
+@Serializable
+data class AdminBillingEvent(
+    val `event_id`: String,
+    val `transaction_id`: String,
+    val `version`: Long,
+    val `state`: String,
+)
+@Serializable
+data class AdminPurchaseList(
+    val `items`: List<Purchase>,
+    val `next_cursor`: String?,
+    val `local_only`: Boolean,
+)
+@Serializable
+data class AdminBillingResult(
+    val `accepted`: Boolean,
+    val `duplicate`: Boolean? = null,
+    val `stale`: Boolean? = null,
+    val `purchase`: Purchase? = null,
+    val `local_only`: Boolean,
+    val `vendor_verified`: Boolean,
+)
+@Serializable
+data class SupportDiagnostics(
+    val `workspace_id`: String,
+    val `jobs`: List<Map<String, JsonElement>>,
+    val `redacted`: Boolean,
+    val `prompts_included`: Boolean,
+    val `media_included`: Boolean,
+    val `payment_details_included`: Boolean,
 )

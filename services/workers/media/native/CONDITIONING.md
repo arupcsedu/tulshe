@@ -1,12 +1,12 @@
 # Conditioned video source adapters
 
-`conditioned.py` implements four distinct native call boundaries. None is advertised as ready or added to Auto. The default profile refuses inference before importing a model. CPU tests use synthetic assets, injected model boundaries and actual FFmpeg encode/decode; they are not model or human quality qualification.
+`conditioned.py` implements four distinct native call boundaries. The separately configured Kandinsky image route is now available in GPU staging after the public-web single-sample proof below. Audio-driven and performer targets remain blocked; none is added to Auto. The default profile refuses inference before importing a model. CPU tests use synthetic assets, injected model boundaries and actual FFmpeg encode/decode; they are not model or human quality qualification.
 
 | Target | Exact source binding | Present blocker |
 | --- | --- | --- |
 | `ltx25-audio` | `Lightricks/LTX-2.5@49b093a39c19169a8a81721dcc541e07e945232f`; native `ltx_pipelines.a2vid_two_stage` at Git `f0f2f8607189c78a72420b2b63cb1975b5eca179` | Gated weights/custom license acceptance, exact selected transformer/text encoder/AV VAEs/upsampler/distilled LoRA file manifest, separate runtime image and bounded GPU qualification |
 | `wan22-performer` | `Wan-AI/Wan2.2-S2V-14B@dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b`; native `generate.py --task s2v-14B` at Git `1ea34ff48f87168174e12956e200b1d908b1c5ff` | Exact 49.15GB snapshot not staged; separate native runtime, performer/reference consent and bounded GPU/AV qualification |
-| `kandinsky6-image` | The existing pinned Lite-distilled Diffusers checkpoint and actual `image=` conditioning API | Same bytes have text-only GPU smoke evidence; image conditioning has only injected-boundary CPU tests, so its availability remains false |
+| `kandinsky6-image` | The existing pinned Lite-distilled Diffusers checkpoint and actual `image=` conditioning API | One real public-web image-conditioned clip completed through the private runtime, strict decoder and artifact service; GPU-staging available with qualified:false. Human quality/load and720p/1080p remain unqualified |
 | `kandinsky6-master-audio` | Same Lite-distilled checkpoint with native Kandinsky Git `73b892b730885e02ab58fbf7fc5cb10b78e1e3da`; native `audio=` input, audio-VAE encoder enabled | Separate native Python3.13+/kernel runtime and audio-conditioning GPU/AV qualification; the current Diffusers text profile cannot stand in for it |
 
 LTX's [official pinned audio pipeline](https://github.com/Lightricks/LTX-2/blob/f0f2f8607189c78a72420b2b63cb1975b5eca179/packages/ltx-pipelines/src/ltx_pipelines/a2vid_two_stage.py) freezes conditioning audio during video generation and exposes explicit audio paths and offsets. The wrapper supplies an already bounded five-second excerpt and exact frame/geometry caps, without a prompt enhancer or alternate model. All six required components must belong to a verified immutable snapshot manifest. The [exact model card](https://huggingface.co/Lightricks/LTX-2.5/tree/49b093a39c19169a8a81721dcc541e07e945232f) remains gated and carries a custom community license; no acceptance or weights access is claimed.
@@ -24,3 +24,79 @@ Enabling a future private cell requires explicit license/access approval, an ass
 ```
 
 Current evidence: 13 owned CPU source-boundary tests, zero LTX/Wan/native-audio GPU generations, no gated downloads, no additional GPU/runtime changes.
+
+
+## Public app and private worker boundary
+
+`conditioned_registry.capabilities(plan, retention_days)` advertises exact targets,
+required reference/master roles, performer permission scope, parameter bounds,
+source limits, pins and availability. Only `video-kandinsky6-image` has a priced
+active profile:180 provisional local engineering credits. Other candidates are
+blocked/unpriced; zero is never a purchasable quote. Auto retains its existing
+route. Images are PNG/JPEG32..2048pixels/side (20MiB); masters are PCM16 WAV at
+24/44.1/48kHz, mono/stereo, up to120s/20MiB, with an exact five-second excerpt.
+
+Public quote input uses `reference_asset_id`, optional `master_asset_id` and
+integer `master_offset_ms`, with `asset_ids:[]`. Performer routes additionally
+require literal accepted=true, performer-animation purpose/version, subject,
+exact reference ID, evidence ID and acceptance date. The API owns authorization,
+ready/safety state, same-project scope, frozen reference SHA/MIME/size/expiry and
+quote/dispatch/publication rechecks. Output expiry cannot outlive its sources.
+Source deletion revokes descendant output. These are native-worker boundaries;
+clients never receive the private origin or service token.
+
+`conditioned_client.generate_conditioned(...)` takes root-resolved `LocalAsset`
+values plus accepted `conditioning_refs` and component pins. It sends one
+submission only, then status recovery after an ambiguous acknowledgement. The
+private authenticated `/v1/conditioned/*` service stores durable hash/identity/
+state receipts before inference; restarts never replay recorded attempts.
+Cancellation propagates through the shared GPU lock and native denoising callback.
+Purge creates a tombstone even before submit and cannot be undone by a late result.
+Private source files are removed; completed output/metadata are removed after
+canonical publication, leaving the immutable receipt. No browser token enters
+this service.
+
+The image-conditioned model receives `image=` and generates its own audio. An
+optional master is only validated editorial lineage for P2, not native audio
+conditioning. `master_source_unchanged:true` and `master_audio_preserved:false`
+are deliberately distinct. The original asset stays byte-identical for P2's
+accepted composition/export; muxing is never called model conditioning.
+
+## Reproduction and exact evidence
+
+```sh
+.venv/bin/python -m pytest -q services/workers/media/native/test_conditioned_service.py services/workers/media/native/test_conditioned.py
+.venv/bin/python infra/gpu/conditioned-runtime.py build
+.venv/bin/python infra/gpu/conditioned-runtime.py start
+```
+
+The launcher requires the exact already-installed5836d58c dependency image and
+builds a source layer with no network/dependency install. Its new private cell
+shares the GPU4 mutex, has an internal no-egress network, read-only code/weights,
+bounded CPU/RAM/processes and only a decoder UDS/token mount (no Docker socket).
+A fixed loopback proxy makes the internal cell reachable to trusted API workers.
+Enable `TULSHE_CONDITIONED_RUNTIME_FILE=.data/conditioned-runtime/runtime.json`
+only for the intended API/worker environment. No canonical cell is replaced.
+The optional `smoke` command is an actual one-output GPU call requiring a reserved
+window; it was **not** used for the accepted web proof, to avoid duplicate runs.
+
+`evidence/conditioned-image/web-job-smoke.json` records public job
+`job_d889a65b17f7465ba6aa8a7cb98586db`: one submit, one completed/settled180-credit
+job,129.714s model/worker completion,864×480/121frames,5.042s container and20ms
+structural AV-duration drift. It used the original CC0 procedural PNG under
+`fixtures/` and an original synthetic8s PCM master for editor-only lineage.
+Private input/output purge passed. Independent Chromium/Firefox/WebKit playback,
+checksum download and source-deletion revocation are recorded separately in
+`artifacts/verification/web-backend/conditioned-real.json`. This is desktop web
+mechanics, not Apple/Android, human fidelity, lip-sync, throughput or SLO evidence.
+
+The exact source-layer image is
+`sha256:b840363e26e4fe5c68e567b8548600b87e13679fb00da532868251200d4cfa5d`,
+Diffusers0.43.0/Transformers5.23.0/Torch2.10.0+cu130, with accepted adapter digest
+`366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c`.
+Observed device peak was79,383MiB including idle canonical cells; the conditioned
+process peaked43,900MiB and returned to1,132MiB idle. The narrow~1.7GiB remaining
+usable headroom is not a general co-residency or larger-profile guarantee.
+The existing offload-v2 plain-video profile has a distinct prior23,796MiB Torch
+peak; all shared-GPU work remains serialized. Runtime/preset changes require a
+separate measured window and admission/headroom assessment.

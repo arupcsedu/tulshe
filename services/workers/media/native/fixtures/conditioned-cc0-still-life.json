@@ -1,0 +1,13 @@
+{
+  "id": "conditioned-original-still-life-v1",
+  "path": "conditioned-cc0-still-life.png",
+  "sha256": "3c3266116fe05f4b89caa2dd46530cf45b4a7534f7e833ccd946f7106e1170b6",
+  "mime_type": "image/png",
+  "size_bytes": 3356,
+  "width": 864,
+  "height": 480,
+  "license": "CC0-1.0",
+  "provenance": "Original procedural rectangles/ellipse/color canvas authored solely for local image-conditioning evaluation. No real person, photograph, voice or third-party model output.",
+  "purpose": "evaluation and app integration proof",
+  "generation": "PIL Image/ImageDraw deterministic geometry; seedless"
+}

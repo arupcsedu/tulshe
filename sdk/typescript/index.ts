@@ -12,6 +12,7 @@ export interface ErrorResponse {
   error: ErrorDetail;
 }
 export interface User {
+  is_staff?: boolean;
   id: string;
   email: string;
   name: string;
@@ -26,12 +27,14 @@ export interface DevSessionRequest {
   user_id: string;
 }
 export interface Session {
+  is_staff?: boolean;
   user: User;
   token: string;
   csrf_token: string;
   workspaces: Array<Workspace>;
 }
 export interface SessionSnapshot {
+  is_staff?: boolean;
   user: User;
   csrf_token?: string;
   workspaces: Array<Workspace>;
@@ -52,6 +55,8 @@ export interface Project {
   parent_revision?: number | null;
 }
 export interface Capability {
+  conditioning?: ConditioningRequirements;
+  conditioning_adapter_digest?: string | null;
   id: string;
   model_id: string;
   name: string;
@@ -145,7 +150,41 @@ export interface Consent {
   policy_version: string;
   accepted_at?: string;
 }
+export interface PerformerConsent {
+  accepted: boolean;
+  purpose: "performer-animation";
+  version: "performer-animation-v1";
+  subject_id: string;
+  reference_asset_id: string;
+  evidence_id: string;
+  accepted_at: string;
+}
+export interface ConditioningAssetRef {
+  asset_id: string;
+  workspace_id?: string;
+  project_id?: string;
+  sha256: string;
+  mime_type: string;
+  size_bytes: number;
+  expires_at: string;
+}
+export interface ConditioningRefs {
+  reference?: ConditioningAssetRef;
+  master?: ConditioningAssetRef;
+  master_offset_ms?: number;
+  duration_ms?: 5000;
+}
+export interface ConditioningRequirements {
+  target: string;
+  reference_image: "required" | "unsupported";
+  master_audio: "required" | "editor-only" | "unsupported";
+  performer_consent_required: boolean;
+  model_conditions_on_audio: boolean;
+  adapter_digest?: string | null;
+}
 export interface JobInput {
+  reference_asset_id?: string;
+  performer_consent?: PerformerConsent;
   prompt: string;
   asset_ids?: Array<string>;
   lyrics?: string;
@@ -165,6 +204,9 @@ export interface QuoteRequest {
   consent?: Consent | null;
 }
 export interface Quote {
+  conditioning?: ConditioningRequirements;
+  conditioning_refs?: ConditioningRefs;
+  conditioning_adapter_digest?: string;
   id: string;
   workspace_id: string;
   project_id: string;
@@ -280,6 +322,9 @@ export interface ResearchReport {
   audit?: Record<string, unknown>;
 }
 export interface ArtifactManifest {
+  reference_source_sha256?: string | null;
+  conditioning_adapter_digest?: string;
+  performer_consent_digest?: string | null;
   schema_version: string;
   asset_id: string;
   workspace_id: string;
@@ -300,7 +345,7 @@ export interface ArtifactManifest {
   language?: string;
   instrumental?: boolean;
   lm_enabled?: boolean;
-  source_revision?: string;
+  source_revision?: string | null;
   codec_model_id?: string;
   codec_revision?: string;
   codec_digest?: string;
@@ -341,6 +386,9 @@ export interface JobResult {
   provenance?: Record<string, unknown>;
 }
 export interface Job {
+  conditioning?: ConditioningRequirements;
+  conditioning_refs?: ConditioningRefs;
+  conditioning_adapter_digest?: string;
   id: string;
   workspace_id: string;
   project_id: string;
@@ -509,6 +557,7 @@ export interface Purchase {
   period_end?: string | null;
   cancel_at_period_end?: boolean;
   fiat_verified?: boolean;
+  version?: number;
 }
 export interface PushPlatform {
   enabled: boolean;
@@ -600,6 +649,9 @@ export interface ProjectHistoryEntry {
   created_at?: string;
 }
 export interface ExportedJob {
+  conditioning?: ConditioningRequirements;
+  conditioning_refs?: ConditioningRefs;
+  conditioning_adapter_digest?: string;
   id: string;
   workspace_id: string;
   project_id: string;
@@ -677,6 +729,82 @@ export interface CreditTransactionList {
 export interface PurchaseList {
   items: Array<Purchase>;
   next_cursor: string | null;
+}
+export interface AdminActionCreate {
+  kind: "training.verify" | "training.music_verify" | "training.register" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory";
+  parameters?: Record<string, unknown>;
+}
+export interface AdminActionDTO {
+  id: string;
+  kind: "training.verify" | "training.music_verify" | "training.register" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory";
+  parameters: Record<string, unknown>;
+  state: "queued" | "running" | "completed" | "failed" | "cancelled";
+  cancellable: boolean;
+  cancel_requested: boolean;
+  result: Record<string, unknown> | null;
+  error_code: string | null;
+  created_at: string;
+  updated_at: string;
+}
+export interface AdminOverview {
+  schema_version: string;
+  readiness: Record<string, unknown>;
+  metrics: Record<string, unknown>;
+  controls: Array<Record<string, unknown>>;
+  safety_cases: Array<Record<string, unknown>>;
+  workspaces: Array<Record<string, unknown>>;
+  actions: Array<AdminActionDTO>;
+  training: AdminTrainingSnapshot;
+  cache: Record<string, unknown>;
+  provider_reconciliation_configured: boolean;
+}
+export interface AdminTrainingSnapshot {
+  available: boolean;
+  local_only: boolean;
+  production_eligible: boolean;
+  routing: Record<string, unknown>;
+  profiles: Array<Record<string, unknown>>;
+  warm_cells: Array<Record<string, unknown>>;
+  releases: Array<Record<string, unknown>>;
+}
+export interface WriterPromotion {
+  active_cell: string;
+  expected_epoch: number;
+  minutes?: number;
+}
+export interface WriterState {
+  active_cell: string;
+  epoch: number;
+  lease_until: string;
+  valid?: boolean;
+  updated_at?: string;
+}
+export interface AdminBillingEvent {
+  event_id: string;
+  transaction_id: string;
+  version: number;
+  state: "pending" | "verified" | "grace" | "expired" | "refunded" | "revoked" | "failed";
+}
+export interface AdminPurchaseList {
+  items: Array<Purchase>;
+  next_cursor: string | null;
+  local_only: boolean;
+}
+export interface AdminBillingResult {
+  accepted: boolean;
+  duplicate?: boolean;
+  stale?: boolean;
+  purchase?: Purchase;
+  local_only: boolean;
+  vendor_verified: boolean;
+}
+export interface SupportDiagnostics {
+  workspace_id: string;
+  jobs: Array<Record<string, unknown>>;
+  redacted: boolean;
+  prompts_included: boolean;
+  media_included: boolean;
+  payment_details_included: boolean;
 }
 
 export class TulsheApiError extends Error {
