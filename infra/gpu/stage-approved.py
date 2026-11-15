@@ -4,6 +4,7 @@ from pathlib import Path
 PROFILES={
  'moss-effects':('OpenMOSS-Team/MOSS-SoundEffect','1cc77ff2357c8aa8f95fd0c6512cf3cf65860d6e','apache-2.0',17_000_000_000),
  'moss-codec':('OpenMOSS-Team/MOSS-Audio-Tokenizer','3cd226ba2947efa357ef453bcad111b6eafba782','apache-2.0',7_200_000_000),
+ 'qwen38-27b-fp8':('Qwen/Qwen3.8-27B-FP8','c3a462cc3d38cf351f3b26cbd763469eeb74ef81','apache-2.0',31_000_000_000),
  'qwen38-27b':('Qwen/Qwen3.8-27B','37561816e66b5b9153b1b64c10968c18c1e6f4a0','apache-2.0',60_000_000_000),
  'acestep15':('ACE-Step/Ace-Step1.5','19671f406d603126926c1b7e2adc169acbcade22','mit',7_000_000_000),
  'kandinsky6-lite':('kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers','4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81','mit',28_000_000_000),

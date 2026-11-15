@@ -1,0 +1,49 @@
+[
+  {
+    "profile": "64k",
+    "admitted": true,
+    "state": "completed",
+    "requested_output_tokens": 2048,
+    "retries": 0,
+    "padding_word_count": 63421,
+    "prompt_sha256": "92d349d0b0885546a244ae832c1da149fa6b541100f89a11504732fbe735664b",
+    "token_ids_sha256": "71ad068616e54b7b9ca2cbd37999340104297a31e4e2bb42cfc3f2cb22060052",
+    "templated_input_tokens": 63488,
+    "accepted_context_tokens": 65536,
+    "usage": {
+      "input_tokens": 63488,
+      "output_tokens": 2046,
+      "cached_tokens": 0,
+      "authoritative": true
+    },
+    "finish_reason": "length",
+    "time_to_first_token_seconds": 22.29185998486355,
+    "completion_seconds": 98.45498189609498,
+    "output_sha256": "c15df8bfbae13c8795b19fc7b50af62e98bc5ad4ab6de37501f1972465fb59ae",
+    "output_cap_reached": false,
+    "wall_seconds": 99.19212465221062
+  },
+  {
+    "profile": "short",
+    "admitted": true,
+    "state": "completed",
+    "requested_output_tokens": 32,
+    "retries": 0,
+    "prompt_sha256": "b381d4c4de14e66028b317244bdd026ea80274b6f87b13271c9158f086600db3",
+    "token_ids_sha256": "baa77b621e3f7fd70f67d7800670cde543cd752daecae50d5cb6fa4aa726a4e9",
+    "templated_input_tokens": 23,
+    "accepted_context_tokens": 55,
+    "usage": {
+      "input_tokens": 23,
+      "output_tokens": 24,
+      "cached_tokens": 0,
+      "authoritative": true
+    },
+    "finish_reason": "stop",
+    "time_to_first_token_seconds": 0.07584811793640256,
+    "completion_seconds": 0.8686741418205202,
+    "output_sha256": "3ce3703089247d106b33d4ce48ba922337ee07e35fb29a666f74d69c8f8e997e",
+    "output_cap_reached": false,
+    "wall_seconds": 0.9231577371247113
+  }
+]
