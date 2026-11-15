@@ -1,0 +1,58 @@
+{
+  "activation": {
+    "engineering_credits": 225,
+    "preserved_targets": [
+      "kandinsky6-image",
+      "kandinsky6-master-audio"
+    ],
+    "price_version": "price_2026_11_v3",
+    "qualified": false,
+    "runtime_sha256": "b33d694910084f7e47d1501d54d4843ce867660ee0b6843298c2e3bdee3a9519",
+    "target_only": true
+  },
+  "gpu": 1,
+  "health": {
+    "adapter_digest": "80a3cdb7231b7397cd729092dc9d872f6186a218e96aebad873378bb0de2cfea",
+    "attention": "flash-attn2",
+    "capability_id": "video-wan22-performer",
+    "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
+    "cpu_threads": {
+      "inter_op": 2,
+      "intra_op": 4
+    },
+    "environment_profile": "gpu-staging",
+    "load_seconds": 125.08015646319836,
+    "model_id": "Wan-AI/Wan2.2-S2V-14B",
+    "native_source_revision": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+    "offload": "cpu",
+    "qualified": false,
+    "ready": true,
+    "release_id": "wan22-s2v-dab4e9c5-native-v1",
+    "resource_pool_id": "gpu-image",
+    "runtime_image_digest": "sha256:1dfced4a1d49a07e138d99b7a6de4688806cdc908d3e8b14b1bf373c99541f41",
+    "runtime_versions": {
+      "diffusers": "0.35.1",
+      "flash-attn": "2.8.3",
+      "numpy": "1.26.4",
+      "python": "3.12.13",
+      "torch": "2.10.0+cu130",
+      "transformers": "4.51.3"
+    },
+    "synthetic": false,
+    "target": "wan22-performer",
+    "upstream_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b"
+  },
+  "inference_calls": 0,
+  "initial_free_vram_mib": 63410,
+  "model_loads": 1,
+  "public_enabled": false,
+  "qualified": false,
+  "rollback_snapshot": {
+    "initial_failed_attempt_preserved": true,
+    "old_image_id": "sha256:b5e45d9555fdc87799dcf724aa676df0502a83ae259a702a6e1f36d81ec42bd7",
+    "original_source_private_sha256": "fe6ec31a7dbcd2711cc091350fd0308d516f7e1ffeb35ad1e862eb941655bc38",
+    "stopped_container": "tulshe-conditioned-wan-gpu1-pre-png-fix-555d806ee130"
+  },
+  "scope": "Loaded-only replacement; zero generation/replay by this agent.",
+  "startup_seconds": 126.73152280878276
+}

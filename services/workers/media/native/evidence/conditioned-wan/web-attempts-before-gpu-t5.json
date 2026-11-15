@@ -1,0 +1,63 @@
+{
+  "profile": "bounded-public-synthetic-avatar-wan-attempts",
+  "qualified": false,
+  "production_eligible": false,
+  "attempts": 2,
+  "completed": 0,
+  "failed": 2,
+  "outputs": 0,
+  "charged_credits": 0,
+  "released_credits": 450,
+  "replays": 0,
+  "initial_attempt": {
+    "job_id": "job_64a0648264124a0d84d8e37721b15b54",
+    "failure": "durationless_png_temporal_probe",
+    "observed_gpu_busy_max_percent": 0,
+    "charged_credits": 0,
+    "released_credits": 225,
+    "cpu_regression": "png-preparation-fixed-cpu.json"
+  },
+  "fresh_attempt": {
+    "id": "job_e008f9c7c1e0466aa4df06b22ad9f88e",
+    "state": "failed",
+    "charge_state": "released",
+    "reconciling": false,
+    "cancel_requested": false,
+    "error": {
+      "code": "worker_failed",
+      "details": {
+        "class": "MediaError",
+        "reason_code": "ATTEMPT_UNKNOWN"
+      },
+      "message": "The worker could not validate a complete result. Your hold was released."
+    },
+    "created_at": "2026-11-15T17:06:11.118015+00:00",
+    "updated_at": "2026-11-15T17:17:11.722645+00:00",
+    "max_credits": 225,
+    "charged_credits": 0,
+    "released_credits": 225,
+    "capability_id": "video-wan22-performer",
+    "model_id": "Wan-AI/Wan2.2-S2V-14B",
+    "route": "native-conditioned-video",
+    "release_id": "wan22-s2v-dab4e9c5-native-v1",
+    "price_version": "price_2026_11_v3",
+    "canonical_elapsed_seconds": 660.60463
+  },
+  "fixed_runtime_image_digest": "sha256:1dfced4a1d49a07e138d99b7a6de4688806cdc908d3e8b14b1bf373c99541f41",
+  "fixed_adapter_digest": "80a3cdb7231b7397cd729092dc9d872f6186a218e96aebad873378bb0de2cfea",
+  "browser_observation": {
+    "terminal_predicate_timeout_seconds": 650,
+    "completed_cancellation": false,
+    "successful_output_playback": false
+  },
+  "diagnosis": {
+    "source_fact": "The pinned default t5_dtype is bfloat16. t5_cpu=True computes positive and negative UMT5 contexts on CPU before denoising.",
+    "host_fact": "AMD EPYC7742 has no native BF16 instructions.",
+    "observed_parent_device_peak_mib": 64549,
+    "current_stage_stack_captured": false,
+    "inference": "Long CPU utilization after GPU preprocessing is consistent with slow BF16 CPU text encoding; no stack sample establishes the exact current operation.",
+    "next_candidate": "Use upstream-supported t5_cpu=False with explicit initial DiT CPU offload, retaining BF16 weights and native per-stage offload. No candidate generation is included in this evidence."
+  },
+  "independent_browser_suite": "native-wan-chromium-fixed",
+  "public_terminal_receipt_recorded": true
+}

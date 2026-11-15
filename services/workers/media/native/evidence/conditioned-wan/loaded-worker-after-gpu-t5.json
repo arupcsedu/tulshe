@@ -1,0 +1,80 @@
+{
+  "startup_seconds": 147.83832800900564,
+  "gpu": 1,
+  "initial_free_vram_mib": 63410,
+  "health": {
+    "ready": true,
+    "target": "wan22-performer",
+    "capability_id": "video-wan22-performer",
+    "model_id": "Wan-AI/Wan2.2-S2V-14B",
+    "upstream_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b",
+    "release_id": "wan22-s2v-dab4e9c5-native-v1",
+    "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
+    "runtime_image_digest": "sha256:6802f225d5e448858778334457c29440a0a47f3e0c548e6918d787d99258d5a0",
+    "adapter_digest": "bd31ceb93fb343fdaf9586a1aa6a95d490462ed2dacd5b47d735382cd6a3eeb2",
+    "load_seconds": 146.51688962522894,
+    "qualified": false,
+    "synthetic": false,
+    "environment_profile": "gpu-staging",
+    "resource_pool_id": "gpu-image",
+    "cpu_threads": {
+      "intra_op": 4,
+      "inter_op": 2
+    },
+    "runtime_versions": {
+      "python": "3.12.13",
+      "torch": "2.10.0+cu130",
+      "transformers": "4.51.3",
+      "numpy": "1.26.4",
+      "diffusers": "0.35.1",
+      "flash-attn": "2.8.3"
+    },
+    "attention": "flash-attn2",
+    "offload": "cpu",
+    "text_encoder_placement": "cuda-bfloat16-staged-before-denoiser",
+    "initial_denoiser_placement": "cpu",
+    "native_source_revision": "1ea34ff48f87168174e12956e200b1d908b1c5ff"
+  },
+  "model_loads": 1,
+  "inference_calls": 0,
+  "public_enabled": false,
+  "qualified": false,
+  "source_commit": "53f6339",
+  "scope": "Loaded-only staged GPU-T5 replacement; no generation/replay by this agent.",
+  "idle_device": {
+    "used_mib": 18751,
+    "free_mib": 62402,
+    "utilization_percent": 0,
+    "includes_resident_flux_and_native_audio": true,
+    "generation_peak_measured": false
+  },
+  "activation": {
+    "target_only": true,
+    "engineering_credits": 225,
+    "price_version": "price_2026_11_v3",
+    "qualified": false,
+    "preserved_targets": [
+      "kandinsky6-image",
+      "kandinsky6-master-audio"
+    ],
+    "preserved_target_hashes_match": true,
+    "runtime_sha256": "27cc20b37438fbaada0ad6f12b0351669fe4186706537f75bb6cb34d7d08d8f1"
+  },
+  "rollback": {
+    "old_image_id": "sha256:1dfced4a1d49a07e138d99b7a6de4688806cdc908d3e8b14b1bf373c99541f41",
+    "stopped_container": "tulshe-conditioned-wan-gpu1-pre-gpu-t5-6c6cc07dc329",
+    "both_prior_failed_attempt_receipts_retained": true
+  },
+  "startup_recovery": {
+    "pre_start_abandoned_payload_directories": 0,
+    "owner_locked_cleanup_tested": true,
+    "symlink_targets_preserved_tested": true,
+    "actual_original_payloads_deleted_by_this_startup": false
+  },
+  "aborted_candidate": {
+    "image_id": "sha256:35deb274b2786517d8519c0daff2e2fde0388d71dcd010a50dc8f228ba5d953f",
+    "reason": "Stopped before health to include owner-locked crash cleanup in final source image.",
+    "completed_startup": false,
+    "generation_calls": 0
+  }
+}

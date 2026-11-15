@@ -1,56 +1,25 @@
 {
-  "adapter_digest": "d4b08c589445a514420464259c70926956a6dd98a2e3accd66e882b3d225ff71",
+  "schema_version": "1.0.0",
+  "image_id": "sha256:6802f225d5e448858778334457c29440a0a47f3e0c548e6918d787d99258d5a0",
   "base_image_id": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
-  "cpu_full_source_weight_gate_passed": true,
-  "cpu_full_source_weight_gate_seconds": 35.290657956153154,
-  "cpu_package_import_ready": true,
-  "cpu_package_import_seconds": 2.8195513607934117,
-  "cpu_source_import_limit": "Native source T5 default device initializes CUDA at import; full source import/model initialization deferred until explicitly reserved GPU window.",
-  "cpu_thread_validation": "Actual CPU preflight asserts torch.get_num_threads()==4 and get_num_interop_threads()==2 before package/config imports.",
-  "cpu_threads": {
-    "inter_op": 2,
-    "intra_op": 4
-  },
-  "flash_wheel_sha256": "910d8db9def162de5b7c15474b933e7e2371e93733b980e9d3c07cd3bf2f568e",
-  "gate_gpu_approval_flags": "True only for no-GPU permission/source/hash checks, not hardware execution or qualification.",
-  "gpu_attached": false,
-  "gpu_device_sha256": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
-  "image_id": "sha256:b5e45d9555fdc87799dcf724aa676df0502a83ae259a702a6e1f36d81ec42bd7",
-  "inference_calls": 0,
-  "model_loads": 0,
   "native_source": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
-  "native_source_import_requires_cuda": true,
+  "flash_wheel_sha256": "910d8db9def162de5b7c15474b933e7e2371e93733b980e9d3c07cd3bf2f568e",
   "overlay_lock_sha256": "fc5c303226a6f277ea76ec7ec14f2165ad8376701bc1f524c0abc4d94a5abfcf",
-  "production_eligible": false,
+  "cpu_package_import_ready": true,
+  "native_source_import_requires_cuda": true,
+  "cpu_package_import_seconds": 2.168976181652397,
+  "gpu_attached": false,
+  "model_loads": 0,
+  "inference_calls": 0,
   "public_enabled": false,
   "qualified": false,
-  "retained_preflight_failures": [
-    {
-      "log_sha256": "eb02f8be906059df63f0b05035482993785f731c419f3c3de16fe4240adca615",
-      "reason": "First unconstrained isolated overlay resolver selected Torch2.15; removed its local CUDA/Torch packages and froze no-deps overlay retaining exactbaseTorch2.10. No sharedenvmutation or GPU execution."
-    },
-    {
-      "log_sha256": "3eeede790c669c8e756734fe15d85f4fb5eb4a039666597b4675d3da36fcef15",
-      "reason": "Missing USER/LOGNAME for unmapped UID in first no-GPU sourceimport; launcher/environment corrected."
-    },
-    {
-      "log_sha256": "37a596f60a1a3c435a591717da99c192b1661246f78163bbc862598684bac24c",
-      "reason": "Full source import requires CUDA because upstream T5 defaultargument calls current_device; no GPU attached, no model loaded."
-    }
-  ],
-  "schema_version": "1.0.0",
   "source_sha256": {
-    "conditioned_native_runtime.py": "415a738e7139a874b219d6fe1f98b01917e9573eb7b76e68e130b25a7b80b561",
-    "conditioned_wan.py": "fe6ec31a7dbcd2711cc091350fd0308d516f7e1ffeb35ad1e862eb941655bc38",
-    "conditioned_wan_runtime.py": "d0cc1b3ca7eceb4717b89df088e7f174561b2d9e0aeeb70011da9316ff67332f"
+    "conditioned_wan.py": "142097c9ffbc3a004debc314a397ff718ca2e23033891cd88db98b470c04eba0",
+    "conditioned_wan_runtime.py": "d775e54476e89f84f9547c062778f8fbc3d6b31dc2f77ce6b5f4e659be7370a8",
+    "conditioned_native_runtime.py": "415a738e7139a874b219d6fe1f98b01917e9573eb7b76e68e130b25a7b80b561"
   },
-  "validated_runtime_versions": {
-    "diffusers": "0.35.1",
-    "flash-attn": "2.8.3",
-    "numpy": "1.26.4",
-    "python": "3.12.13",
-    "torch": "2.10.0+cu130",
-    "transformers": "4.51.3"
-  },
-  "window_state": "Zero GPU attachment, model loads and inference. GPU1 load remains held until FLUX proof completes."
+  "gpu_device_sha256": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+  "cpu_full_source_weight_gate_passed": true,
+  "cpu_full_source_weight_gate_seconds": 35.65382597176358,
+  "gate_gpu_approval_flags": "True only for no-GPU permission/source/hash checks, not hardware execution or qualification."
 }

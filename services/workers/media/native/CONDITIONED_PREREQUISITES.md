@@ -2,9 +2,13 @@
 
 The image-conditioned route's existing immutable runtime remains unchanged.
 Native audio and Wan are separate releases. Native audio is loaded on GPU1 with
-an explicit 180-credit local engineering staging profile; its first public
-generation is pending. Wan has a prepared 225-credit manual engineering profile
-but remains blocked until exact loaded health. Neither has human quality,
+an explicit 180-credit local engineering staging profile; one public web job
+completed with full playback and a checksum-verified download. Wan's separate
+225-credit manual engineering profile has loaded exact healthy weights; its
+first public attempt failed before model dispatch and was fully refunded. A
+fresh attempt on the corrected runtime also failed without a completed output;
+both 225-credit holds were released.
+Neither has human quality,
 lip-sync, load or production qualification.
 
 ## Kandinsky native audio
@@ -45,6 +49,16 @@ the actual health, exact pins and zero inference calls. The approved manual
 profile is 180 local engineering credits under `price_2026_11_v3`; Auto excludes
 it. The old image target remains unchanged in the atomically merged private
 configuration, with a durable backup of its original bytes.
+
+The subsequent single public native-audio job completed in 107.51 s of measured
+model time, with a 5042 ms, 864x480, 121-frame H.264/AAC output. The original
+master SHA and 1000 ms excerpt offset match the accepted quote; the original
+master remained unchanged. Playback and the downloaded SHA passed in the web
+client. It settled 180 credits. The parent's 346 device samples observed a
+45493 MiB device-memory peak and 35660 MiB minimum free, including resident
+FLUX. This is one sampled mechanical result, not a load or quality test.
+[web-job-smoke.json](evidence/conditioned-audio/web-job-smoke.json) retains the
+manifest, exact runtime pins, accounting and independent browser evidence path.
 
 `conditioned_audio.py` explicitly chooses A100, Sage, module offload, the audio
 encoder, and no cache/compile/beautifier. Actual DiT forward hooks check the
@@ -105,7 +119,8 @@ require an explicit matching trusted config/health pool. The legacy image
 runtime defaults to `gpu-media` without changing its adapter digest.
 The merge helper also accepts explicit `--target wan22-performer`, preserving
 both image and audio entries. It refuses an unapproved target or missing exact
-healthy worker. Wan's private configuration has not been merged at this stage.
+healthy worker. Wan's later target-only merge preserved both existing targets
+and backed up the prior configuration before atomic replacement.
 GPU1 also mounts the same `.data/gpu1-shared` directory as FLUX and holds
 `/shared/gpu1.lock`, including while a cancelled native kernel drains. The
 shared device helper synchronizes loaded CUDA before physical unlock and
@@ -135,7 +150,7 @@ bundled wav2vec card are recorded as upstream license evidence.
 ```
 
 [staging.json](evidence/conditioned-wan/staging.json) records all exact file hashes.
-No Wan model has been loaded or executed. The
+The
 [native source](https://github.com/Wan-Video/Wan2.2/tree/1ea34ff48f87168174e12956e200b1d908b1c5ff)
 documents one 80 GB GPU with CPU offload, including 480p and 720p S2V. That is an
 upstream support statement, not a measured co-resident fit on this host.
@@ -149,13 +164,15 @@ The explicit overlay lock excludes Torch/CUDA/Triton and installs with
 An initial isolated resolver upgrade was removed before the final image;
 the shared environment was unchanged.
 
-The final image is
+The initial image was
 `sha256:b5e45d9555fdc87799dcf724aa676df0502a83ae259a702a6e1f36d81ec42bd7`.
 Actual no-GPU package/kernel/service imports passed in 2.82 s and the complete
 49 GB checkpoint plus clean native-source gate passed in 35.29 s. Full native
-source import intentionally waits for GPU authorization: upstream T5's class
-default argument initializes `torch.cuda.current_device()` at import. This
-is recorded separately from package readiness, with zero model loads/inference.
+source import could not run without GPU authorization: upstream T5's class
+default argument initializes `torch.cuda.current_device()` at import. The later
+authorized loaded-only startup completed in 130.97 s, including a 129.46 s model
+load. Device usage was 49885 MiB with 31268 MiB free, including FLUX and native
+audio. That observation established loaded health rather than generation fit.
 
 ```sh
 .venv/bin/python infra/gpu/conditioned-wan-build.py stage
@@ -166,7 +183,7 @@ is recorded separately from package readiness, with zero model loads/inference.
 The last command is reserved GPU loading, not a CPU check or generation. It
 requires 60 GiB currently free and 128 GiB CPU memory, keeps the private cell on
 port 18110, and uses the same 300 s / 2 GiB startup guards and physical GPU1 fence.
-It is held until FLUX's verification window is released.
+It requires a coordinated idle window and performs no generation.
 
 [cpu-readiness.json](evidence/conditioned-wan/cpu-readiness.json) records the
 exact source/helper/overlay/wheel pins and CPU results. The private native
@@ -174,13 +191,14 @@ binding preloads only its exact model; it passes the accepted reference and
 audio directly to native `WanS2V.generate`, then assembles the output audio.
 Bundled UMT5, VAE and wav2vec components are present; CosyVoice/TTS, cloud prompt
 extension, pose inputs and remote downloads must remain disabled. An explicit
-single clip, T5 CPU offload and `start_from_ref` avoid upstream's default
-first-clip three-frame removal and keep the declared 80-frame profile. The
+single clip and `start_from_ref` avoid upstream's default first-clip three-frame
+removal and keep the declared 80-frame profile. The corrected placement stages
+BF16 T5 on GPU and returns it to CPU before DiT, using native offload. The
 initial reference must be exactly 1024x704; no hidden crop or shape switch occurs.
 
-A later bounded mechanics run may use only an original procedural avatar and
-original synthetic audio, with purpose-specific scoped ownership/permission
-records. It cannot establish human performer consent or lip-sync quality. The
+Bounded mechanics runs use only an original procedural avatar and original
+synthetic audio, with purpose-specific scoped ownership/permission records.
+They cannot establish human performer consent or lip-sync quality. The
 runtime requires a measured free-memory guard and shared GPU1 admission with
 FLUX; the cache cell's temporary memory inventory is not its final headroom.
 
@@ -190,21 +208,21 @@ LTX 2.5 remains gated with a custom community license. No license acceptance or
 weights access/download is performed. The existing guarded adapter source and
 component requirements remain available without advertising an enabled route.
 
-The combined conditioned source/service/native-audio/Wan/activation suite passes 50 CPU
+The combined conditioned source/service/native-audio/Wan/activation suite passes 55 CPU
 tests, including scoped inputs, exact pins/geometry, no attention substitution,
 cancellation, one-attempt ambiguity recovery, GPU1 drain/fence and thread bounds.
-These tests perform no model inference. Native-audio GPU evidence is a weight
-load, with no generated result yet. Wan's 225-credit engineering override is
-prepared in price v3 but has no loaded GPU worker or generated result,
-and neither profile claims human performer consent or quality.
+These tests perform no model inference. The native-audio public generation is
+recorded separately above. Both native profiles use price v3 and remain manual
+engineering profiles with `qualified:false`; neither claims human performer
+consent or quality.
 
 ## Wan still-image boundary correction
 
 The first public Wan job failed during image preparation before model dispatch;
-all225 credits were released. A temporal media probe incorrectly rejected the
+all 225 credits were released. A temporal media probe incorrectly rejected the
 normalized PNG because a still image has no container duration. The Wan-only
 adapter now uses the isolated image scan recipe with normalized SHA/size and
-exact1024x704 geometry. The common image core is unchanged.
+exact 1024x704 geometry. The common image core is unchanged.
 
 The original mannequin and tone passed the exact checkpoint/source gate and
 five-second excerpt check. The old temporal probe failed while the same PNG's
@@ -212,4 +230,63 @@ full image scan passed. The corrected method produces identical normalized
 PNG bytes and passes the real CPU decoder regression. Both diagnostic runs
 had CUDA hidden, no model loading and no generation. Before/after evidence is
 retained in `evidence/conditioned-wan/png-preparation-*.json`; no failed request
-is replayed. A separate replacement runtime/fresh public job is required.
+is replayed.
+
+The corrected Wan-only source image is
+`sha256:1dfced4a1d49a07e138d99b7a6de4688806cdc908d3e8b14b1bf373c99541f41`,
+with adapter digest
+`80a3cdb7231b7397cd729092dc9d872f6186a218e96aebad873378bb0de2cfea`.
+Its actual CPU source/checkpoint gate passed. Loaded-only replacement completed
+in 126.73 s, including a 125.08 s model load, with no generation by the loader.
+The exact original container, source/config snapshots and terminal failed
+receipt were retained for rollback. Only its attested loopback proxy and
+container were stopped; FLUX and native audio stayed resident. The new target
+merge preserved image and audio configuration. Evidence is in
+[loaded-worker-after-png-fix.json](evidence/conditioned-wan/loaded-worker-after-png-fix.json).
+
+The fresh public job reached GPU preprocessing, then remained CPU busy before
+any observed denoising progress. The browser's 650 s terminal predicate timed
+out. Its canonical terminal receipt arrived at 660.60 s with `ATTEMPT_UNKNOWN`,
+zero charged and all 225 credits released. No successful cancellation is
+claimed. Across the two distinct public jobs there are two failures, no
+completed outputs, zero charges and 450 released credits; no request was
+replayed. See
+[web-attempts-before-gpu-t5.json](evidence/conditioned-wan/web-attempts-before-gpu-t5.json).
+
+Source inspection confirms that upstream `t5_cpu=True` runs both UMT5 contexts
+in BF16 on CPU. This EPYC7742 has no native BF16 instructions. The observations
+are consistent with that slow path, although no captured stack establishes the
+exact blocked operation. The correction uses upstream's GPU text-encoder
+option with an explicit initial denoiser CPU offload, preserving BF16 weights
+and native per-stage offload. Text-model and per-block hooks now check the same
+stop/deadline before denoising. A block hook bounds interruption between native
+forwards; it does not preempt a kernel already running. The execution deadline
+remains 600 s.
+
+The new immutable image is
+`sha256:6802f225d5e448858778334457c29440a0a47f3e0c548e6918d787d99258d5a0`,
+with adapter digest
+`bd31ceb93fb343fdaf9586a1aa6a95d490462ed2dacd5b47d735382cd6a3eeb2`.
+Actual no-GPU imports passed in 2.17 s; the full 49 GB checkpoint and native
+source gate passed in 35.65 s. The initial source image's loaded-only startup
+was intentionally aborted before health so the final image could include crash
+cleanup, without submitting a job.
+
+Wan startup creates the durable store and acquires its exact owner flock before
+pruning stale `attempts/conditioned-*` temporary directories and binding HTTP.
+Existing input staging cleanup already runs under that lock. The new cleanup
+refuses active attempts, uses descriptor-safe deletion, follows no symlinks,
+and retains receipts, completed MP4s and unrelated directories. The CPU recovery
+tests cover each boundary. An actual pre-start scan found no abandoned payload
+directories; existing failed-attempt receipts and source/config/container
+snapshots remain private. This candidate has no inference result yet.
+
+The final loaded-only replacement passed authenticated health after 147.84 s,
+including a 146.52 s load. GPU1 then used 18751 MiB with 62402 MiB free and zero
+utilization, including resident FLUX and native audio. Explicit initial DiT CPU
+offload removed the prior 31 GB GPU residency. The target-only atomic merge
+preserved the exact JSON values of the other two targets.
+[loaded-worker-after-gpu-t5.json](evidence/conditioned-wan/loaded-worker-after-gpu-t5.json)
+records the pins, placement, rollback and activation. This is loaded readiness,
+with zero generation by the loader and no measured generation peak for the new
+placement. A new public job requires a fresh quote; neither failed job is replayed.

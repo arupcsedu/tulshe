@@ -1,0 +1,28 @@
+{
+  "base_image_id": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+  "cpu_full_source_weight_gate_passed": true,
+  "cpu_full_source_weight_gate_seconds": 35.887853952590376,
+  "cpu_package_import_ready": true,
+  "cpu_package_import_seconds": 2.1682448773644865,
+  "flash_wheel_sha256": "910d8db9def162de5b7c15474b933e7e2371e93733b980e9d3c07cd3bf2f568e",
+  "gate_gpu_approval_flags": "True only for no-GPU permission/source/hash checks, not hardware execution or qualification.",
+  "gpu_attached": false,
+  "gpu_device_sha256": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+  "image_id": "sha256:1dfced4a1d49a07e138d99b7a6de4688806cdc908d3e8b14b1bf373c99541f41",
+  "inference_calls": 0,
+  "model_generation_calls": 0,
+  "model_loads": 0,
+  "native_source": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+  "native_source_import_requires_cuda": true,
+  "overlay_lock_sha256": "fc5c303226a6f277ea76ec7ec14f2165ad8376701bc1f524c0abc4d94a5abfcf",
+  "production_eligible": false,
+  "public_enabled": false,
+  "qualified": false,
+  "schema_version": "1.0.0",
+  "source_fix": "Wan-only normalized PNG scan instead of temporal probe; real CPU regression passed.",
+  "source_sha256": {
+    "conditioned_native_runtime.py": "415a738e7139a874b219d6fe1f98b01917e9573eb7b76e68e130b25a7b80b561",
+    "conditioned_wan.py": "9c736dc2bc56389c850a4e25cb310208447c3a30bc6c6bb7792c97dc91fa6f4f",
+    "conditioned_wan_runtime.py": "d0cc1b3ca7eceb4717b89df088e7f174561b2d9e0aeeb70011da9316ff67332f"
+  }
+}
