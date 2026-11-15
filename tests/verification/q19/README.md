@@ -1,0 +1,5 @@
+# Q19: publication safety and private operational boundaries
+
+These independent ASGI tests use complete migrations in disposable PostgreSQL schemas and synthetic identities. The scanner is an explicitly injected decision fixture; no safety model quality is inferred. They check persisted/no-hold input cases, encrypted appeals/held text, allow/block/expiry release without re-inference, operator assurance, separate upload bindings, ciphertext integrity/context/key rotation, Ed25519 manifests, revoked session/membership links, recursive derivative deletion, unsafe history masking, writer promotion and retryable scoped purge. Private image/media tombstones are exercised without a model.
+
+The snapshot/restore evidence is an independently executed real encrypted PostgreSQL dump/restore. It preserves source tables, checks every restored public table count and journal/wallet pins, and removes its temporary database and plaintext tmpfs files. This is local recovery, not a physical regional failover or RPO/RTO qualification.
