@@ -38,6 +38,8 @@ class RuntimeConfig:
     concurrency:int=1
     cache_mode:str="disabled"
     cache_tiers:dict=field(default_factory=dict)
+    parser_profile:dict=field(default_factory=dict)
+    parser_settings:dict=field(default_factory=dict)
     chat_template_kwargs:dict=field(default_factory=dict)
     health_path:str="/health"
     idle_timeout_seconds:float=30
@@ -56,9 +58,9 @@ class RuntimeConfig:
         if self.max_input_tokens<1 or self.max_output_tokens<1 or self.context_window<1 or self.concurrency<1:raise TextAdapterError("INVALID_LIMITS","Positive runtime limits are required")
 
 class TextAdapter:
-    def __init__(self,config:RuntimeConfig,tokenize_chat:Callable[[list[dict]],list[int]],*,service_token:str,http_client:httpx.AsyncClient|None=None,clock:Callable[[],float]=time.time):
+    def __init__(self,config:RuntimeConfig,tokenize_chat:Callable[[list[dict]],list[int]],*,service_token:str,http_client:httpx.AsyncClient|None=None,clock:Callable[[],float]=time.time,tokenize_request:Callable[[dict],list[int]]|None=None):
         if not service_token or len(service_token)>4096:raise TextAdapterError("SERVICE_AUTH","Private runtime authentication is required")
-        self.config=config;self.tokenize_chat=tokenize_chat;self.service_token=service_token;self.clock=clock
+        self.config=config;self.tokenize_chat=tokenize_chat;self.tokenize_request=tokenize_request;self.service_token=service_token;self.clock=clock
         self.http=http_client or httpx.AsyncClient(base_url=config.base_url,timeout=30,follow_redirects=False,trust_env=False)
         self._owns_http=http_client is None;self._active=0;self._draining=False;self._attempts=set()
     async def close(self):
@@ -98,10 +100,14 @@ class TextAdapter:
         if not isinstance(data,dict) or not isinstance(data.get("prompt"),str) or not data["prompt"].strip():raise TextAdapterError("INVALID_INPUT","A text prompt is required")
         if data.get("asset_ids") or envelope.get("input_asset_refs"):raise TextAdapterError("UNSUPPORTED_INPUT","This text-only runtime has no qualified attachment parser")
         if set(data)-{"prompt","messages","asset_ids"}:raise TextAdapterError("UNSUPPORTED_INPUT","Unqualified text input field")
-        messages=data.get("messages",[{"role":"user","content":data["prompt"]}])
-        if not isinstance(messages,list) or not messages or any(not isinstance(m,dict) or set(m)!={"role","content"} or m["role"] not in ["system","user","assistant"] or not isinstance(m["content"],str) for m in messages):raise TextAdapterError("UNSUPPORTED_INPUT","Only plain authorized text messages are supported")
         parameters=envelope.get("parameters",{})
-        if not isinstance(parameters,dict) or set(parameters)-{"temperature","top_p","max_output_tokens"}:raise TextAdapterError("UNSUPPORTED_OPTION","Tool, reasoning and structured modes require separate exact-parser qualification")
+        if not isinstance(parameters,dict) or set(parameters)-{"temperature","top_p","max_output_tokens","response_format","tools","tool_choice","parallel_tool_calls"}:raise TextAdapterError("UNSUPPORTED_OPTION","Tool, reasoning and structured modes require separate exact-parser qualification")
+        messages=data.get("messages",[{"role":"user","content":data["prompt"]}]);parser=None
+        if set(parameters)&{'response_format','tools','tool_choice','parallel_tool_calls'}:
+            from .text_parsing import StructuredSession,ParserError
+            try:parser=StructuredSession(self.config,parameters);messages=parser.messages(messages)
+            except ParserError as error:raise TextAdapterError(error.code,'The exact structured-output profile did not admit this request') from None
+        elif not isinstance(messages,list) or not messages or any(not isinstance(m,dict) or set(m)!={"role","content"} or m["role"] not in ["system","user","assistant"] or not isinstance(m["content"],str) for m in messages):raise TextAdapterError("UNSUPPORTED_INPUT","Only plain authorized text messages are supported")
         limits=envelope["limits"]
         if not isinstance(limits,dict):raise TextAdapterError("INVALID_LIMITS","Worker limits are required")
         input_cap=limits.get("input_tokens",limits.get("max_input_tokens",self.config.max_input_tokens))
@@ -109,18 +115,21 @@ class TextAdapter:
         requested=parameters.get("max_output_tokens",output_cap)
         for value,cap in [(input_cap,self.config.max_input_tokens),(output_cap,self.config.max_output_tokens),(requested,output_cap)]:
             if isinstance(value,bool) or not isinstance(value,int) or not 0<value<=cap:raise TextAdapterError("TOKEN_LIMIT","Requested tokens exceed the admitted profile")
-        # Exact tokenizer includes chat template, system and generation prefix overhead.
-        try:prompt_tokens=self.tokenize_chat(messages)
-        except Exception:raise TextAdapterError("TOKENIZER_FAILED","Pinned tokenizer failed to render the request") from None
-        if not isinstance(prompt_tokens,(list,tuple)) or any(isinstance(token,bool) or not isinstance(token,int) or token<0 for token in prompt_tokens):raise TextAdapterError("TOKENIZER_FAILED","Tokenizer must return actual integer token IDs")
-        if len(prompt_tokens)>input_cap or len(prompt_tokens)+requested+self.config.reserved_context_tokens>self.config.context_window:raise TextAdapterError("TOKEN_LIMIT","Templated request exceeds admitted context")
         body={"model":self.config.model_id,"messages":messages,"stream":True,"stream_options":{"include_usage":True},"max_tokens":requested}
         for name,default in [("temperature",0.7),("top_p",0.8)]:
             value=parameters.get(name,default)
             if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or not (0<=value<=2 if name=="temperature" else 0<value<=1):raise TextAdapterError("UNSUPPORTED_OPTION","Sampling parameter is outside the approved range")
             body[name]=value
         if self.config.chat_template_kwargs:body["chat_template_kwargs"]=dict(self.config.chat_template_kwargs)
-        return body,deadline,len(prompt_tokens),requested
+        if parser:
+            body.update(parser.options)
+            if self.tokenize_request is None:raise TextAdapterError('TOKENIZER_PROFILE_REQUIRED','Structured profiles require exact full-request tokenization including schema and tool overhead')
+        # A message-only token count cannot admit a request containing tools.
+        try:prompt_tokens=self.tokenize_request(body) if parser else self.tokenize_chat(messages)
+        except Exception:raise TextAdapterError("TOKENIZER_FAILED","Pinned tokenizer failed to render the request") from None
+        if not isinstance(prompt_tokens,(list,tuple)) or any(isinstance(token,bool) or not isinstance(token,int) or token<0 for token in prompt_tokens):raise TextAdapterError("TOKENIZER_FAILED","Tokenizer must return actual integer token IDs")
+        if len(prompt_tokens)>input_cap or len(prompt_tokens)+requested+self.config.reserved_context_tokens>self.config.context_window:raise TextAdapterError("TOKEN_LIMIT","Templated request exceeds admitted context")
+        return body,deadline,len(prompt_tokens),requested,parser
 
     @asynccontextmanager
     async def _open_stream(self,headers,body,deadline,cancel_event,lease_valid):
@@ -141,7 +150,7 @@ class TextAdapter:
             if entered:await context.__aexit__(None,None,None)
 
     async def stream(self,envelope:dict,*,cancel_event:asyncio.Event|None=None,lease_valid:Callable[[],bool]=lambda:True)->AsyncIterator[dict]:
-        body,deadline,expected_input_tokens,output_cap=self._normalize(envelope)
+        body,deadline,expected_input_tokens,output_cap,parser=self._normalize(envelope)
         if self._draining:raise TextAdapterError("DRAINING","Worker is draining")
         if self._active>=self.config.concurrency:raise TextAdapterError("BACKPRESSURE","Worker context slots are full",retry_after=1)
         attempt_id=envelope["attempt_id"]
@@ -176,12 +185,21 @@ class TextAdapter:
                         except StopAsyncIteration:break
                         pending=None
                         if line.startswith(":"):continue
-                        if line.startswith("id:"):frame_id=line[3:].strip();continue
-                        if line.startswith("data:"):frame.append(line[5:].lstrip());continue
+                        if len(line.encode())>1048576:raise TextAdapterError('OUTPUT_LIMIT','Runtime SSE line exceeded its bound')
+                        if line.startswith("id:"):
+                            frame_id=line[3:].strip()
+                            if len(frame_id)>128:raise TextAdapterError('MALFORMED_STREAM','Runtime SSE identity exceeded its bound')
+                            continue
+                        if line.startswith("data:"):
+                            frame.append(line[5:].lstrip())
+                            if sum(len(part.encode()) for part in frame)>1048576:raise TextAdapterError('OUTPUT_LIMIT','Runtime SSE frame exceeded its bound')
+                            continue
                         if line!="" or not frame:continue
                         payload="\n".join(frame);frame=[];last_data=time.monotonic()
                         if frame_id and frame_id in seen:frame_id=None;continue
-                        if frame_id:seen.add(frame_id)
+                        if frame_id:
+                            if len(seen)>=65536:raise TextAdapterError('OUTPUT_LIMIT','Runtime SSE event count exceeded its bound')
+                            seen.add(frame_id)
                         frame_id=None
                         if payload=="[DONE]":done=True;break
                         try:chunk=json.loads(payload)
@@ -193,8 +211,15 @@ class TextAdapter:
                         for choice in choices:
                             if not isinstance(choice,dict):raise TextAdapterError("MALFORMED_STREAM","Completion choice must be an object")
                             delta=choice.get("delta",{})
-                            if not isinstance(delta,dict) or delta.get("tool_calls") or delta.get("reasoning_content") or delta.get("reasoning"):raise TextAdapterError("UNQUALIFIED_PARSER","Runtime emitted an unqualified tool or reasoning format")
-                            content=delta.get("content")
+                            if not isinstance(delta,dict):raise TextAdapterError("MALFORMED_STREAM","Completion delta must be an object")
+                            if finish is not None and (any(value not in (None,'',[],{}) for value in delta.values()) or choice.get('finish_reason') is not None):raise TextAdapterError('MALFORMED_STREAM','Runtime emitted completion data after its final choice')
+                            if parser:
+                                from .text_parsing import ParserError
+                                if ttft is None and (delta.get('content') or delta.get('tool_calls')):ttft=time.monotonic()-started
+                                try:parser.feed(delta)
+                                except ParserError as error:raise TextAdapterError(error.code,'Structured runtime output failed bounded parsing') from None
+                            elif delta.get("tool_calls") or delta.get("reasoning_content") or delta.get("reasoning"):raise TextAdapterError("UNQUALIFIED_PARSER","Runtime emitted an unqualified tool or reasoning format")
+                            content=delta.get("content") if parser is None else None
                             if content is not None:
                                 if not isinstance(content,str):raise TextAdapterError("MALFORMED_STREAM","Token content must be text")
                                 if content:
@@ -203,7 +228,8 @@ class TextAdapter:
                                     if len(text)>1048576:raise TextAdapterError("OUTPUT_LIMIT","Runtime output exceeds the bounded text buffer")
                                     yield event("token",{"text":content})
                             if choice.get("finish_reason") is not None:
-                                if choice["finish_reason"] not in ["stop","length"]:raise TextAdapterError("FINISH_REASON","Unsupported runtime finish reason")
+                                allowed=['stop','length','tool_calls'] if parser and parser.mode=='tools' else ['stop','length']
+                                if choice["finish_reason"] not in allowed:raise TextAdapterError("FINISH_REASON","Unsupported runtime finish reason")
                                 finish=choice["finish_reason"]
                         if chunk.get("usage") is not None:
                             observed=chunk["usage"]
@@ -225,7 +251,17 @@ class TextAdapter:
                         await asyncio.gather(pending,return_exceptions=True)
                 if not done or finish is None:raise TextAdapterError("INCOMPLETE_STREAM","Runtime disconnected before an authoritative finish")
                 if usage is None:raise TextAdapterError("MISSING_USAGE","Runtime did not provide authoritative usage")
+                parsed=[]
+                if parser:
+                    from .text_parsing import ParserError
+                    try:parsed=parser.finish(finish)
+                    except ParserError as error:raise TextAdapterError(error.code,'Structured runtime output did not finish with a valid schema') from None
+                    text=parser.text
+                if cancel_event is not None and cancel_event.is_set():yield event('terminal',{'state':'cancelled','usage_authoritative':False});return
+                if not lease_valid():raise TextAdapterError('LEASE_LOST','Execution lease is no longer valid')
+                if self.clock()>=deadline:raise TextAdapterError('DEADLINE_EXCEEDED','Worker deadline elapsed before completion')
                 yield event("usage",usage)
+                for kind,value in parsed:yield event(kind,value)
                 yield event("terminal",{"state":"completed","finish_reason":finish,"text":text,"time_to_first_token_seconds":ttft,"completion_seconds":time.monotonic()-started,"usage_authoritative":True})
         except TextAdapterError as error:
             if error.code=="CANCELLED":yield event("terminal",{"state":"cancelled","usage_authoritative":False})
