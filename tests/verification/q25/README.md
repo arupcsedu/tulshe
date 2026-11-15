@@ -1,0 +1,3 @@
+# Q25: portability, branches and document exports
+
+Complete migrations run in disposable PostgreSQL schemas with private encrypted storage and tmpfs plaintext scratch. Tests independently verify ZIP original bytes, authorized scope, expired-content masking, rechecks after membership/session/asset changes, pre-decrypt size limits, step-up/storage guards, cleanup, historical/nested branch lineage, copy rollback and cascade revocation. Markdown/PDF preserve complete provenance and inert untrusted text; API publication uses one priced idempotent job and one settlement. The research and worker responses are explicitly CPU fixture data.

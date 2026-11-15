@@ -1,0 +1,3 @@
+# Q26: source/account withdrawal and private adapter quarantine
+
+Tests bind original synthetic dataset objects to copied signed pretrained registry entries and existing warm-cell health. They inject a clearly synthetic worker result; no model inference runs. A pending SQL withdrawal must suppress history/events/idempotent replay, deny fresh quotes and immutable old-release admission even after promotion, then retire the signed release idempotently. Private safetensors tests parse only bounded primitive tensor bytes, enforce exact base/rank/namespace/consent/region/retention, reject executable/duplicate/nonfinite payloads and preserve encrypted unservable quarantine.

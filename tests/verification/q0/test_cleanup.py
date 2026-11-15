@@ -17,6 +17,7 @@ def test_cleanup_drains_101_expired_assets_and_skips_previously_cleaned_rows(ver
     monkeypatch.setattr(config, "DATABASE_URL", isolated)
     monkeypatch.setattr(config, "DATA_ROOT", tmp_path)
     monkeypatch.setenv("TULSHE_STORAGE_BACKEND", "local")
+    monkeypatch.setenv('TULSHE_LINEAGE_ROOT',str(tmp_path/'lineage'))
     try:
         from services.api.db import migrate
         migrate()

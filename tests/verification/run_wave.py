@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('packet',choices=['q19','q20','q21','q22','q23','q24']);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('packet',choices=['q19','q20','q21','q22','q23','q24','q25','q26','q27','q28']);args=parser.parse_args()
     out=ROOT/'artifacts/verification'/args.packet;out.mkdir(parents=True,exist_ok=True)
     sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     dirty=bool(subprocess.check_output(['git','status','--porcelain','--','.',':!artifacts/verification'],cwd=ROOT,text=True).strip())

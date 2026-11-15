@@ -157,6 +157,7 @@ def test_real_s3_multipart_abort_is_idempotent_and_late_presign_bytes_are_reaped
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
     isolated=make_conninfo(verification_dsn,options=f'-csearch_path={schema}')
     monkeypatch.setattr(config,'DATABASE_URL',isolated);monkeypatch.setattr(config,'DATA_ROOT',tmp_path)
+    monkeypatch.setenv('TULSHE_LINEAGE_ROOT',str(tmp_path/'lineage'))
     store=S3Store()
     try:
         from services.api.db import migrate

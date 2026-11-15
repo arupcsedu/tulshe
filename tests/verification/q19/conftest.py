@@ -67,6 +67,7 @@ def isolated(verification_dsn,tmp_path,monkeypatch):
     with psycopg.connect(verification_dsn) as conn:conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
     dsn=make_conninfo(verification_dsn,options='-csearch_path='+schema)
     monkeypatch.setattr(config,'DATABASE_URL',dsn);monkeypatch.setattr(config,'DATA_ROOT',tmp_path/'data')
+    monkeypatch.setenv('TULSHE_LINEAGE_ROOT',str(tmp_path/'lineage'))
     monkeypatch.setenv('TULSHE_STORAGE_BACKEND','local');monkeypatch.setenv('TULSHE_OBJECT_ENCRYPTION','1')
     monkeypatch.delenv('TULSHE_WRITER_FENCE_REQUIRED',raising=False)
     monkeypatch.setenv('TULSHE_SAFETY_MODE','development');monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION','qa-policy-v1');monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE','qa-scanner-v1')
