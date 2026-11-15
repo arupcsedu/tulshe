@@ -1,0 +1,25 @@
+..FFF                                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_running_same_image_is_not_readiness_when_health_fails __________
+tests/verification/backend_web_review/test_image_runtime_review.py:73: in test_running_same_image_is_not_readiness_when_health_fails
+    assert result.get('ready') is not True,'Running container state is not authenticated service readiness'
+E   AssertionError: Running container state is not authenticated service readiness
+E   assert True is not True
+E    +  where True = <built-in method get of dict object at 0x7c9c8002a280>('ready')
+E    +    where <built-in method get of dict object at 0x7c9c8002a280> = {'already_running': True, 'ready': True, 'runtime_image_digest': 'sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'}.get
+________ test_same_image_recovers_missing_proxy_before_reporting_ready _________
+tests/verification/backend_web_review/test_image_runtime_review.py:78: in test_same_image_recovers_missing_proxy_before_reporting_ready
+    assert launch_world.proxy_calls>=1 and launch_world.health_calls>=1,'Idempotent launcher omitted ingress recovery/health validation'
+E   AssertionError: Idempotent launcher omitted ingress recovery/health validation
+E   assert (0 >= 1)
+E    +  where 0 = namespace(old_image='sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', new_image='sha256:bbbbb....tulshe.image-cell': 'true'}}, 'NetworkSettings': {'Networks': {'tulshe-image-private': {'IPAddress': '172.23.0.2'}}}}).proxy_calls
+___________ test_replace_never_stops_an_unowned_same_name_container ____________
+tests/verification/backend_web_review/test_image_runtime_review.py:85: in test_replace_never_stops_an_unowned_same_name_container
+    assert not destructive,'Replacement mutated an unrelated same-name container before ownership attestation'
+E   AssertionError: Replacement mutated an unrelated same-name container before ownership attestation
+E   assert not [['docker', 'stop', '--time', '20', 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'], ['docker', 'rename', 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 'tulshe-image-gpu1-rollback-1234567890']]
+=========================== short test summary info ============================
+FAILED tests/verification/backend_web_review/test_image_runtime_review.py::test_running_same_image_is_not_readiness_when_health_fails
+FAILED tests/verification/backend_web_review/test_image_runtime_review.py::test_same_image_recovers_missing_proxy_before_reporting_ready
+FAILED tests/verification/backend_web_review/test_image_runtime_review.py::test_replace_never_stops_an_unowned_same_name_container
+3 failed, 2 passed in 0.29s

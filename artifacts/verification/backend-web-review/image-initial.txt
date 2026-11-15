@@ -1,0 +1,26 @@
+..FF.                                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_running_same_image_is_not_readiness_when_health_fails __________
+tests/verification/backend_web_review/test_image_runtime_review.py:71: in test_running_same_image_is_not_readiness_when_health_fails
+    try:result=runtime.launch()
+               ^^^^^^^^^^^^^^^^
+infra/gpu/image_runtime.py:28: in launch
+    shutil.copyfile(ROOT/'services/workers/gpu_device.py',source/'services/workers/gpu_device.py')
+/usr/lib/python3.12/shutil.py:260: in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-arup/pytest-169/test_running_same_image_is_not0/project/services/workers/gpu_device.py'
+________ test_same_image_recovers_missing_proxy_before_reporting_ready _________
+tests/verification/backend_web_review/test_image_runtime_review.py:76: in test_same_image_recovers_missing_proxy_before_reporting_ready
+    result=runtime.launch()
+           ^^^^^^^^^^^^^^^^
+infra/gpu/image_runtime.py:28: in launch
+    shutil.copyfile(ROOT/'services/workers/gpu_device.py',source/'services/workers/gpu_device.py')
+/usr/lib/python3.12/shutil.py:260: in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-arup/pytest-169/test_same_image_recovers_missi0/project/services/workers/gpu_device.py'
+=========================== short test summary info ============================
+FAILED tests/verification/backend_web_review/test_image_runtime_review.py::test_running_same_image_is_not_readiness_when_health_fails
+FAILED tests/verification/backend_web_review/test_image_runtime_review.py::test_same_image_recovers_missing_proxy_before_reporting_ready
+2 failed, 3 passed in 0.33s

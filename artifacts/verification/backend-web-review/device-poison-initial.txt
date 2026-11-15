@@ -1,0 +1,10 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_persistent_device_fault_fences_every_gpu1_participant_without_clear ___
+tests/verification/backend_web_review/test_device_fault_review.py:18: in test_persistent_device_fault_fences_every_gpu1_participant_without_clear
+    with participant():pytest.fail('Fenced participant reached GPU work')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Fenced participant reached GPU work
+=========================== short test summary info ============================
+FAILED tests/verification/backend_web_review/test_device_fault_review.py::test_persistent_device_fault_fences_every_gpu1_participant_without_clear
+1 failed, 1 passed in 0.15s

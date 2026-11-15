@@ -1,0 +1,16 @@
+........F........                                                        [100%]
+=================================== FAILURES ===================================
+___ test_persistent_device_fault_fences_every_gpu1_participant_without_clear ___
+tests/verification/backend_web_review/test_device_fault_review.py:18: in test_persistent_device_fault_fences_every_gpu1_participant_without_clear
+    with participant():pytest.fail('Fenced participant reached GPU work')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Fenced participant reached GPU work
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:51
+  /raid/arup/tulshe/.venv/lib/python3.12/site-packages/starlette/testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/verification/backend_web_review/test_device_fault_review.py::test_persistent_device_fault_fences_every_gpu1_participant_without_clear
+1 failed, 16 passed, 1 warning in 4.48s

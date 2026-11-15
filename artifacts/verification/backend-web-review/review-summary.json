@@ -1,0 +1,35 @@
+{
+  "scope": "Independent backend staff/capacity/image review. No model calls, Docker mutations, canonical restarts, live registry changes or default-schema writes. SQL tests used disposable schemas; pipeline/device/network tests used synthetic objects and temporary files.",
+  "source_sha256": {
+    "services/api/admin.py": "f195bed0fdeeb4b6893d41145ddfb3c7a080f78768d695cb679876ba0b8fdad9",
+    "services/api/capacity.py": "5e82ea4e37985b41aefdffc25b4ba78e0e96974c56b37986058babdb8afde428",
+    "services/api/jobs.py": "8564e9245e7c25b6e7b1f6b8eecc35a2487a11332220ae19cca5b681aaab01e2",
+    "services/api/worker.py": "64507e0220dc1877c46e0ae0a06b5bb630d1362e6038e37992c94f77704e2d9e",
+    "infra/gpu/image_runtime.py": "f5b87907a8b0ef411e11330129ac99f83cfb92158c357fb124706ed673c579fb",
+    "services/workers/image/device.py": "5213aa309bdc2ef39831a75891eef2f2fad2369f0880095aa8d285e12e56bc3a",
+    "services/workers/image/adapter.py": "361a6c8b4e02525d7ab920ef2b7ea29496cb092f2817398ab8408f97314fc1b5",
+    "services/workers/gpu_device.py": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60"
+  },
+  "tests_passed": 18,
+  "tests_skipped": 1,
+  "pending": "Cross-participant legacy media fault fencing awaits production isolated bootstrap; new audio/Wan profile loads remain held. Raw legacy pins source deliberately unchanged.",
+  "verified_fixes": [
+    "CUDA synchronize exact device before mutex release on cancel/error",
+    "Persistent poison prevents image startup and generation; unpersistable poison retains real mutex",
+    "Image model loading waits for existing physical GPU owner",
+    "Same-image launch verifies health and restores ingress",
+    "Replacement attests container and proxy ownership; retires old managed proxy",
+    "Existing noninternal network refused; stale source files removed",
+    "Queued CPU warm actions revalidate assigned port before side effects"
+  ],
+  "other_verified_boundaries": [
+    "Staff role/step-up required despite spoofed service/BFF headers",
+    "Concurrent idempotent admin replay creates exactly one action; changed input conflicts",
+    "Revoked queued action never mutates registry",
+    "Running cancellation suppresses result and never redispatches optimizer",
+    "Changed device-pool quote rejected before funding",
+    "Image and conditioned-video DB execution leases share one device pool across queues"
+  ],
+  "initial_evidence_note": "image-initial.txt includes a fixture setup error because shared helper was added during review; actual launcher failures are preserved separately in image-before-launcher-fixes.txt. Kernel gap identified by source review; tests ran after root had already fixed it.",
+  "production_qualified": false
+}

@@ -1,0 +1,37 @@
+..FF.F.F                                                                 [100%]
+=================================== FAILURES ===================================
+__________ test_running_same_image_is_not_readiness_when_health_fails __________
+tests/verification/backend_web_review/test_image_runtime_review.py:71: in test_running_same_image_is_not_readiness_when_health_fails
+    try:result=runtime.launch()
+               ^^^^^^^^^^^^^^^^
+infra/gpu/image_runtime.py:77: in launch
+    if subprocess.run(['docker','network','inspect',NETWORK],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:command(['docker','network','create','--internal','--label',LABEL+'=true',NETWORK])
+                                                                    ^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'DEVNULL'
+________ test_same_image_recovers_missing_proxy_before_reporting_ready _________
+tests/verification/backend_web_review/test_image_runtime_review.py:76: in test_same_image_recovers_missing_proxy_before_reporting_ready
+    result=runtime.launch()
+           ^^^^^^^^^^^^^^^^
+infra/gpu/image_runtime.py:77: in launch
+    if subprocess.run(['docker','network','inspect',NETWORK],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:command(['docker','network','create','--internal','--label',LABEL+'=true',NETWORK])
+                                                                    ^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'DEVNULL'
+___ test_persistent_device_fault_fences_every_gpu1_participant_without_clear ___
+tests/verification/backend_web_review/test_device_fault_review.py:18: in test_persistent_device_fault_fences_every_gpu1_participant_without_clear
+    with participant():pytest.fail('Fenced participant reached GPU work')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Fenced participant reached GPU work
+_________ test_new_image_cell_refuses_model_load_when_device_poisoned __________
+tests/verification/backend_web_review/test_device_fault_review.py:56: in test_new_image_cell_refuses_model_load_when_device_poisoned
+    try:adapter.NativeImageGenerator(snapshot,capability_id='synthetic-image',runtime_image_digest='sha256:'+'a'*64)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/workers/image/adapter.py:13: in __init__
+    if device_fenced():raise ImageError('GPU_DEVICE_FENCED','The physical GPU requires an operator reset')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   services.workers.image.validation.ImageError: The physical GPU requires an operator reset
+=========================== short test summary info ============================
+FAILED tests/verification/backend_web_review/test_image_runtime_review.py::test_running_same_image_is_not_readiness_when_health_fails
+FAILED tests/verification/backend_web_review/test_image_runtime_review.py::test_same_image_recovers_missing_proxy_before_reporting_ready
+FAILED tests/verification/backend_web_review/test_device_fault_review.py::test_persistent_device_fault_fences_every_gpu1_participant_without_clear
+FAILED tests/verification/backend_web_review/test_device_fault_review.py::test_new_image_cell_refuses_model_load_when_device_poisoned
+4 failed, 4 passed in 0.42s

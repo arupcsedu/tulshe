@@ -1,0 +1,16 @@
+F.F                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_persistent_device_fault_fences_every_gpu1_participant_without_clear ___
+tests/verification/backend_web_review/test_device_fault_review.py:18: in test_persistent_device_fault_fences_every_gpu1_participant_without_clear
+    with participant():pytest.fail('Fenced participant reached GPU work')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Fenced participant reached GPU work
+_________ test_new_image_cell_refuses_model_load_when_device_poisoned __________
+tests/verification/backend_web_review/test_device_fault_review.py:58: in test_new_image_cell_refuses_model_load_when_device_poisoned
+    assert not calls,'A poisoned physical device still admitted model loading/CUDA transfer during startup'
+E   AssertionError: A poisoned physical device still admitted model loading/CUDA transfer during startup
+E   assert not ['model-load', 'cuda-transfer']
+=========================== short test summary info ============================
+FAILED tests/verification/backend_web_review/test_device_fault_review.py::test_persistent_device_fault_fences_every_gpu1_participant_without_clear
+FAILED tests/verification/backend_web_review/test_device_fault_review.py::test_new_image_cell_refuses_model_load_when_device_poisoned
+2 failed, 1 passed in 0.15s

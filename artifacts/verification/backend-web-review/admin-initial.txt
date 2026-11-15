@@ -1,0 +1,16 @@
+....F                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_queued_warm_revalidates_port_after_another_action_claims_it _______
+tests/verification/backend_web_review/test_admin_review.py:65: in test_queued_warm_revalidates_port_after_another_action_claims_it
+    assert not launches,'An accepted queued action used a CPU port reassigned after its initial validation'
+E   AssertionError: An accepted queued action used a CPU port reassigned after its initial validation
+E   assert not [('pretrained-release-aaaaaaaaaaaaaaaa', PosixPath('/raid/arup/.cache/tulshe-models/SmolLM2-135M'), 18205)]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:51
+  /raid/arup/tulshe/.venv/lib/python3.12/site-packages/starlette/testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/verification/backend_web_review/test_admin_review.py::test_queued_warm_revalidates_port_after_another_action_claims_it
+1 failed, 4 passed, 1 warning in 3.98s
