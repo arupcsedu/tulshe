@@ -84,6 +84,11 @@ class CacheAdapterTests(CacheFixture,unittest.IsolatedAsyncioTestCase):
   await self.store.process_pending(limit=1,http_factory=factory,destroy=destroy);status=self.store.status()[0];self.assertEqual(destroyed,['a'*64]);self.assertEqual(status['purge_verified'],1);self.assertEqual(status['reset_verified'],0);self.assertEqual(status['state'],'retired')
 
 class RuntimeGuardTests(unittest.IsolatedAsyncioTestCase):
+ async def test_engine_startup_metadata_reaches_original_lifespan_app(self):
+  class Application:pass
+  original=Application();guard=Guard(original,{},'inference','control',None)
+  for name,value in [('is_single_tokenizer_mode',True),('server_args',object()),('warmup_thread_kwargs',{'public_fixture':True})]:setattr(guard,name,value);self.assertIs(getattr(original,name),value)
+  guard.active=2;self.assertEqual(guard.active,2);self.assertFalse(hasattr(original,'active'))
  async def test_auth_namespace_release_full_stream_drain_and_verified_native_bool(self):
   entered=asyncio.Event();release=asyncio.Event();resets=[];verified=False
   async def native_reset():resets.append(1);return verified

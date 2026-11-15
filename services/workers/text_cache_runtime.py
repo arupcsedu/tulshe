@@ -15,6 +15,11 @@ class Guard:
  def __init__(self,app,config,inference_token,control_token,reset):
   self.app=app;self.config=config;self.inference=inference_token;self.control=control_token;self.reset_native=reset;self.active=0;self.draining=False;self.retired=False;self.epoch=0;self.lock=asyncio.Lock();self.reset_lock=asyncio.Lock()
  def __getattr__(self,name):return getattr(self.app,name)
+ def __setattr__(self,name,value):
+  # SGLang attaches lifespan startup metadata after wrapping the app. Its
+  # lifespan receives the original FastAPI object, so writes must reach it.
+  if name in {'is_single_tokenizer_mode','server_args','warmup_thread_kwargs'} and 'app' in self.__dict__:setattr(self.app,name,value)
+  else:object.__setattr__(self,name,value)
  async def reply(self,send,status,value):
   body=json.dumps(value,separators=(',',':')).encode();await send({'type':'http.response.start','status':status,'headers':[(b'content-type',b'application/json'),(b'cache-control',b'no-store')]});await send({'type':'http.response.body','body':body})
  async def __call__(self,scope,receive,send):
