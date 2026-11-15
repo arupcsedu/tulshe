@@ -9,12 +9,20 @@ from .errors import fail
 router=APIRouter()
 @router.get('/v1/projects/{ident}/assets')
 def project_assets(ident:str,request:Request):
-    from .assets import public_asset
+    from .assets import public_asset,assert_safe
+    from fastapi import HTTPException
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
         jobs.project(conn,workspace['id'],ident)
         rows=conn.execute("SELECT * FROM assets WHERE workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now() ORDER BY created_at DESC,id LIMIT 100",(workspace['id'],ident)).fetchall()
-        return {'items':[public_asset(row) for row in rows],'next_cursor':None}
+        visible=[]
+        for row in rows:
+            try:assert_safe(conn,row)
+            except HTTPException as error:
+                if isinstance(error.detail,dict) and error.detail.get('code')=='route_suspended':continue
+                raise
+            visible.append(public_asset(row))
+        return {'items':visible,'next_cursor':None}
 
 class Strict(BaseModel):
     model_config=ConfigDict(extra='forbid')
@@ -60,6 +68,8 @@ class ExportCreate(Strict):
 def source(conn,workspace,project_id,asset_id):
     row=conn.execute("SELECT * FROM assets WHERE workspace_id=%s AND project_id=%s AND id=%s AND status='ready' AND expires_at>now()",(workspace,project_id,asset_id)).fetchone()
     if not row:fail(422,'asset_not_ready','An export source is missing, expired or unavailable in this project.')
+    from .assets import assert_safe
+    assert_safe(conn,row)
     return row
 
 def validate_timeline(conn,workspace,project_id,value,*,require_clips=False):

@@ -5,6 +5,13 @@ from .errors import fail
 from . import config, billing, routing
 from .catalog import capabilities
 
+class SafetyInputDenied(Exception):
+    def __init__(self,decision):self.decision=decision
+    def response(self):
+        from fastapi.responses import JSONResponse
+        decision=self.decision
+        return JSONResponse({'error':{'code':'safety_review_required' if decision.status in {'review','appealed'} else 'safety_blocked','message':'This request needs a safety decision before generation can begin. No credits were reserved.','details':decision.public()}},status_code=422)
+
 def project(conn, workspace, ident):
     row=conn.execute("SELECT * FROM projects WHERE workspace_id=%s AND id=%s AND archived=false",(workspace,ident)).fetchone()
     if not row: fail(404,"not_found","Project is unavailable.")
@@ -15,12 +22,22 @@ def get_job(conn,workspace,ident,lock=False):
     if not row: fail(404,"not_found","Job is unavailable.")
     return row
 
-def public_job(row):
+def internal_job(conn,workspace,ident,lock=False):
+    """Private worker accounting lookup survives authorized project deletion."""
+    row=conn.execute('SELECT * FROM jobs WHERE workspace_id=%s AND id=%s'+(' FOR UPDATE' if lock else ''),(workspace,ident)).fetchone()
+    if not row:fail(404,'not_found','Job is unavailable.')
+    return row
+
+def public_job(row,*,conn=None):
     quote=row["payload"]
     result={k:v for k,v in row.items() if k not in {"payload","idempotency_key","request_hash","user_id"}}
     result.update({k:quote[k] for k in ("capability_id","mode","model_id","route","release_id","price_version","limits")})
     if "routing" in quote: result["routing"]=quote["routing"]
     result["event_cursor"]=f"{row['id']}:{row['event_cursor']}"
+    if conn:
+        from .operations import control
+        if control(conn,quote,accepted=True):
+            result.update(result=None,output_text='',error={'code':'result_withdrawn','message':'This output is unavailable while its model or provider is quarantined. Your charge history remains visible.'})
     return result
 
 def emit(conn,job_id,event_type,data):
@@ -34,8 +51,11 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if body.get('capability_id','').startswith('export-'):
         from .editing import validate_export
         cap,resolution=validate_export(conn,workspace,body)
+        from .operations import assert_route
+        assert_route(conn,cap)
         return (cap,resolution) if with_routing else cap
-    cap,resolution=routing.resolve(capabilities(workspace["plan"])["capabilities"],body)
+    from .operations import filter_capabilities
+    cap,resolution=routing.resolve(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))["capabilities"],body)
     inputs=body["input"]
     prompt=inputs.get("prompt","")
     if not isinstance(prompt,str) or not prompt.strip(): fail(422,"invalid_input","Enter a prompt or research question.")
@@ -47,16 +67,36 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         if not asset: fail(422,"asset_not_ready","An attached asset is unavailable or is still being checked.")
     if cap['mode']=='image' and inputs.get('asset_ids') and not cap.get('supports_reference_images',False):
         fail(422,'unsupported_conditioning','This image model currently accepts text prompts only.')
-    if cap['route']=='native-vllm-text' and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
-    if cap['route']=='wikipedia-readonly' and (inputs.get('asset_ids') or any(inputs.get(key) for key in ('lyrics','style','master_asset_id','master_offset_ms'))):fail(422,'unsupported_conditioning','Wikipedia research accepts a question only; workspace files are never forwarded.')
+    if cap['route'] in {'native-vllm-text','trained-smollm-cpu'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
+    if cap['route'] in {'wikipedia-readonly','wikipedia-qwen38-research'} and (inputs.get('asset_ids') or any(inputs.get(key) for key in ('lyrics','style','master_asset_id','master_offset_ms'))):fail(422,'unsupported_conditioning','Wikipedia research accepts a question only; workspace files are never forwarded.')
     # Model conditioning is gated separately from plain codec fixture generation.
     if inputs.get("master_asset_id"):
         fail(422,"unsupported_conditioning","Master-driven model generation has not been qualified; use the export editor for composition.")
     params=body.get("parameters",{})
-    if cap['route']=='native-vllm-text':
+    if cap['route'] in {'native-acestep-music','native-kandinsky6-video','native-moss-effects'}:
+        from services.workers.media.native.validation import MediaError
+        if inputs.get('asset_ids') or inputs.get('master_asset_id') or inputs.get('master_offset_ms'):fail(422,'unsupported_conditioning','This native profile has no approved reference or master-audio conditioning.')
+        try:
+            if cap['route']=='native-acestep-music':
+                from services.workers.media.native.music import settings
+                settings(prompt,params,lyrics=inputs.get('lyrics',''),style=inputs.get('style',''))
+            else:
+                if inputs.get('lyrics') or inputs.get('style'):fail(422,'unsupported_conditioning','This model accepts a plain descriptive prompt only.')
+                if cap['route']=='native-kandinsky6-video':from services.workers.media.native.video import settings
+                else:from services.workers.media.native.effects import settings
+                settings(prompt,params)
+        except MediaError as error:fail(422,error.code.lower(),str(error))
+        return (cap,resolution) if with_routing else cap
+    if cap['route']=='native-qwen3-tts':
+        if inputs.get('asset_ids') or any(inputs.get(key) for key in ('lyrics','style','master_asset_id','master_offset_ms')):fail(422,'unsupported_conditioning','Choose plain text and an approved stock voice; cloned voices and reference audio are not supported.')
+        from services.workers.media.native.validation import settings,MediaError
+        try:settings(prompt,params)
+        except MediaError as error:fail(422,error.code.lower(),str(error))
+        return (cap,resolution) if with_routing else cap
+    if cap['route'] in {'native-vllm-text','trained-smollm-cpu'}:
         if set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the options declared for this text model.')
         if any(inputs.get(key) for key in ('lyrics','style','master_offset_ms')):fail(422,'unsupported_conditioning','This text model accepts a plain text prompt only.')
-    if cap['route']=='wikipedia-readonly' and set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the declared bounded research budgets.')
+    if cap['route'] in {'wikipedia-readonly','wikipedia-qwen38-research'} and set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the declared bounded research budgets.')
     if cap['mode']=='image':
         if any(inputs.get(key) for key in ('lyrics','style','master_offset_ms')):fail(422,'unsupported_conditioning','This image model accepts a plain text prompt only.')
         from services.workers.image.registry import MODELS
@@ -83,17 +123,23 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
 
 def quote(conn,workspace,user,body):
     cap,resolution=validate_quote(conn,workspace,body,with_routing=True)
+    if cap['route']!='editor-export':
+        from .safety import check_input
+        decision=check_input(conn,workspace['id'],body,cap)
+        if decision.status!='allow':raise SafetyInputDenied(decision)
     balance=billing.credits(conn,workspace["id"],workspace["plan"])
     premium=cap["route"].startswith("fixture-provider")
     source="paid" if premium else "allowance" if balance["allowance_credits"]>=cap["price_credits"] else "mixed" if balance["allowance_credits"] else "paid"
     ident=uid("quote")
     payload={"id":ident,"workspace_id":workspace["id"],"project_id":body["project_id"],"capability_id":cap["id"],"mode":cap["mode"],"model_id":cap["model_id"],"route":cap["route"],"release_id":cap["release_id"],"price_version":config.PRICE_VERSION,"max_credits":cap["price_credits"],"funding_source":source,"expires_at":(now()+timedelta(minutes=5)).isoformat(),"created_at":now().isoformat(),"input":body["input"],"parameters":body.get("parameters",{}),"consent":body.get("consent"),"limits":cap["limits"],"input_digest":digest(body),"region":"us","retention_days":config.PLANS[workspace["plan"]]["retention_days"],"cancel_terms":routing.CANCEL_TERMS,"partial_terms":routing.PARTIAL_TERMS,"routing":resolution,"environment_profile":"cpu-dev"}
     payload['environment_profile']=cap.get('environment_profile','cpu-dev')
-    if cap['route']=='native-vllm-text':payload['partial_terms']='Explicit stop saves available text. This staging profile releases the hold when authoritative terminal usage is unavailable.'
+    payload['partial_terms']=cap.get('partial_terms',routing.PARTIAL_TERMS)
+    payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'])
-    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license'):
+    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision'):
         if cap.get(key) is not None:payload[key]=cap[key]
     if cap.get('data_handling_terms'):payload['data_handling_terms']=cap['data_handling_terms']
+    if cap.get('research_model_pins'):payload['research_model_pins']=cap['research_model_pins']
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
     return payload
 
@@ -111,13 +157,26 @@ def admit(conn,workspace,user,quote_id,key):
     existing=conn.execute("SELECT * FROM jobs WHERE workspace_id=%s AND idempotency_key=%s",(workspace["id"],key)).fetchone()
     if existing:
         if existing["request_hash"]!=body_hash: fail(409,"idempotency_conflict","This submission key already belongs to different inputs.")
-        return public_job(existing)
+        return public_job(existing,conn=conn)
+    from .operations import assert_writer
+    assert_writer(conn)
     row=conn.execute("SELECT * FROM quotes WHERE workspace_id=%s AND id=%s AND user_id=%s",(workspace["id"],quote_id,user["user_id"])).fetchone()
     if not row: fail(404,"not_found","Quote is unavailable.")
     if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
     q=row["payload"]
+    if q['route']=='trained-smollm-cpu':
+        from ml.pretrained_registry import configured
+        from ml.pipeline import TrainingError
+        try:configured().read(q['release_id'])
+        except (TrainingError,OSError,ValueError):fail(409,'release_withdrawn','The accepted adapter release is unavailable or was withdrawn. Request a fresh quote.')
     if q["price_version"]!=config.PRICE_VERSION: fail(409,"stale_quote","Prices changed; review a fresh quote.")
-    validate_quote(conn,workspace,{"project_id":q["project_id"],"capability_id":q["capability_id"],"input":q["input"],"parameters":q["parameters"],"consent":q["consent"]})
+    immutable={"project_id":q["project_id"],"capability_id":q["capability_id"],"input":q["input"],"parameters":q["parameters"],"consent":q["consent"]}
+    cap=validate_quote(conn,workspace,immutable)
+    if q.get('research_model_pins') and q['research_model_pins']!=cap.get('research_model_pins'):fail(409,'release_withdrawn','The accepted research pipeline changed. Request a fresh quote before starting it.')
+    if cap['route']!='editor-export':
+        from .safety import check_input
+        decision=check_input(conn,workspace['id'],immutable,cap)
+        if decision.status!='allow':raise SafetyInputDenied(decision)
     active=conn.execute("SELECT count(*) AS n FROM jobs WHERE workspace_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(workspace["id"],)).fetchone()["n"]
     if active>=config.PLANS[workspace["plan"]]["active_jobs"]: fail(429,"concurrency_limit","Your workspace has reached its active-job limit. Wait or cancel an active job.")
     spent=conn.execute("SELECT COALESCE(sum(max_credits-released_credits),0) AS n FROM jobs WHERE workspace_id=%s AND created_at>=date_trunc('day',now())",(workspace["id"],)).fetchone()["n"]
@@ -134,7 +193,7 @@ def admit(conn,workspace,user,quote_id,key):
     ident=uid("job")
     conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
     billing.reserve(conn,workspace["id"],ident,q["max_credits"],q["route"].startswith("fixture-provider"))
-    queue="encoding" if q['mode']=='export' else "research" if "research" in q["mode"] else "interactive" if q["mode"]=="text" else "provider" if q["route"].startswith("fixture-provider") else "media"
+    queue='encoding' if q['mode']=='export' else 'research' if 'research' in q['mode'] else 'interactive' if q['mode']=='text' else 'provider' if q['route'].startswith('fixture-provider') else 'image' if q['mode']=='image' else 'long-media' if q['mode'] in {'song','video'} else 'short-media'
     conn.execute("INSERT INTO outbox(job_id,task_queue) VALUES(%s,%s)",(ident,queue))
     # Weighted finish tags serialize with admission, so a busy workspace cannot
     # place its entire backlog ahead of another workspace on the same lane.
@@ -150,13 +209,17 @@ def admit(conn,workspace,user,quote_id,key):
 
 def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
     conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace,))
-    job=get_job(conn,workspace,ident,True)
-    if job["state"] in config.TERMINAL: return public_job(job)
+    job=internal_job(conn,workspace,ident,True)
+    if job["state"] in config.TERMINAL: return public_job(job,conn=conn)
+    from .operations import assert_writer
+    assert_writer(conn)
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
     billing.settle(conn,job,charged)
     conn.execute("UPDATE jobs SET state=%s,result=%s,error=%s,reconciling=false,updated_at=now() WHERE id=%s",(state,jsonb(result) if result is not None else None,jsonb(error) if error else None,ident))
     conn.execute("UPDATE outbox SET done=true,lease_until=NULL,lease_token=NULL WHERE job_id=%s",(ident,))
     conn.execute('UPDATE inference_attempts SET state=%s,updated_at=now() WHERE job_id=%s',(state,ident))
-    current=public_job(get_job(conn,workspace,ident))
+    from .runtime_cleanup import enqueue
+    enqueue(conn,job)
+    current=public_job(internal_job(conn,workspace,ident),conn=conn)
     emit(conn,ident,"terminal",{"state":state,"charge_state":current["charge_state"],"charged_credits":current["charged_credits"],"released_credits":current["released_credits"]})
-    return public_job(get_job(conn,workspace,ident))
+    return public_job(internal_job(conn,workspace,ident),conn=conn)

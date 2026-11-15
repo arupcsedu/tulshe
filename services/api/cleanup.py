@@ -6,11 +6,18 @@ from . import assets,object_store,config
 from .db import transaction,audit,now
 
 def cleanup():
+    from .runtime_cleanup import cleanup as purge_runtime_payloads,backfill
+    backfill()
+    purge_runtime_payloads()
+    from . import safety
+    from .worker import resolve_quarantined
+    safety.set_resolution_handler(resolve_quarantined)
+    with transaction() as conn:safety.expire_cases(conn)
     with transaction() as conn:
-        rows=conn.execute("SELECT * FROM assets WHERE (status IN ('deleted','expired') OR expires_at<=now()) AND COALESCE(metadata->>'cleaned','false')<>'true' FOR UPDATE SKIP LOCKED LIMIT 100").fetchall()
+        rows=conn.execute("SELECT * FROM assets WHERE (status IN ('deleted','expired','rejected') OR expires_at<=now()) AND COALESCE(metadata->>'cleaned','false')<>'true' FOR UPDATE SKIP LOCKED LIMIT 100").fetchall()
         for row in rows:
             if row["metadata"].get("cleaned"):continue
-            conn.execute("UPDATE assets SET status=CASE WHEN status='deleted' THEN 'deleted' ELSE 'expired' END WHERE id=%s",(row["id"],))
+            conn.execute("UPDATE assets SET status=CASE WHEN status IN ('deleted','rejected') THEN status ELSE 'expired' END WHERE id=%s",(row["id"],))
             assets.path_for(row).unlink(missing_ok=True)
             if row['metadata'].get('storage_backend')=='s3' or object_store.enabled():object_store.S3Store().delete(row["object_key"])
             shutil.rmtree(config.DATA_ROOT/'upload-parts'/row['workspace_id']/row['id'],ignore_errors=True)

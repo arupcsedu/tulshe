@@ -5,11 +5,11 @@ from urllib.parse import urlsplit
 
 LABELS={
  'mode':{'text','image','speech','song','effects','video','research_brief','deep_research','export','training','unknown'},
- 'engine':{'fixture-vllm','fixture-sglang','native-vllm-text','native-sglang-text','native-pretrained-text','native-pretrained-lora','native-diffusers-image','native-qwen3-tts','native-acestep-music','native-kandinsky6-video','native-codec-fixture','wikipedia-readonly','editor-export','fixture-provider-video','fixture-provider-audio','unknown'},
- 'profile':{'cpu-dev','gpu-staging','live-read-only','cpu-training','cpu-pretrained-lora','unknown'},
+ 'engine':{'fixture-vllm','fixture-sglang','native-vllm-text','native-sglang-text','native-pretrained-text','native-pretrained-lora','trained-smollm-cpu','native-diffusers-image','native-qwen3-tts','native-acestep-music','native-kandinsky6-video','native-moss-effects','native-codec-fixture','wikipedia-readonly','wikipedia-qwen38-research','editor-export','fixture-provider-video','fixture-provider-audio','unknown'},
+ 'profile':{'cpu-dev','gpu-staging','live-read-only','research-staging','cpu-training','cpu-pretrained-lora','cpu-pretrained-staging','unknown'},
  'stage':{'api','admission','queue','inference','encoding','validation','safety','storage','settlement','deletion','research','provider','unknown'},
  'status':{'queued','processing','validating','completed','partial','failed','cancelled','allow','review','block','ok','error','unknown'},
- 'queue':{'interactive','research','media','provider','encoding','training','unknown'},
+ 'queue':{'interactive','research','image','short-media','long-media','media','provider','encoding','training','unknown'},
  'method':{'GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS','unknown'},
  'status_class':{'1xx','2xx','3xx','4xx','5xx','unknown'},
  'reason':{'signature','cross_tenant','egress','safety_failure','unknown'},

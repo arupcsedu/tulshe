@@ -6,7 +6,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PROFILE = os.getenv("TULSHE_PROFILE", "cpu-dev")
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://tulshe:tulshe_dev_only@127.0.0.1:55432/tulshe")
 DATA_ROOT = Path(os.getenv("TULSHE_DATA_ROOT", str(ROOT / ".data"))).resolve()
-SECRET = os.getenv("TULSHE_SIGNING_KEY", "cpu-dev-signing-key-do-not-use-outside-loopback")
+_SIGNING_FILE=os.getenv('TULSHE_SIGNING_KEY_FILE')
+SECRET = Path(_SIGNING_FILE).read_text().strip() if _SIGNING_FILE else os.getenv("TULSHE_SIGNING_KEY", "cpu-dev-signing-key-do-not-use-outside-loopback")
 WEB_ORIGIN = os.getenv("TULSHE_WEB_ORIGIN", "http://localhost:5173")
 PRICE_VERSION = "price_2026_11_v2"
 TERMINAL = {"completed", "partial", "failed", "cancelled"}
@@ -21,3 +22,4 @@ PLANS = {
 def assert_profile():
     if PROFILE != "cpu-dev" and SECRET.startswith("cpu-dev"):
         raise RuntimeError("Non-development profiles require TULSHE_SIGNING_KEY")
+    if len(SECRET)<32:raise RuntimeError('Signing credentials must contain at least32characters')

@@ -18,6 +18,9 @@ SERVICES={
     "api-s3":([str(PY),"-m","uvicorn","services.api.main:app","--host","127.0.0.1","--port","8001","--no-access-log"],ROOT,{"TULSHE_STORAGE_BACKEND":"s3"}),
     "worker":([str(PY),"-m","services.api.worker","--queue","interactive"],ROOT,{}),
     "worker-media":([str(PY),"-m","services.api.worker","--queue","media"],ROOT,{}),
+    "worker-image":([str(PY),"-m","services.api.worker","--queue","image"],ROOT,{}),
+    "worker-short-media":([str(PY),"-m","services.api.worker","--queue","short-media"],ROOT,{}),
+    "worker-long-media":([str(PY),"-m","services.api.worker","--queue","long-media"],ROOT,{}),
     "worker-research":([str(PY),"-m","services.api.worker","--queue","research"],ROOT,{}),
     "worker-provider":([str(PY),"-m","services.api.worker","--queue","provider"],ROOT,{}),
     "worker-encoding":([str(PY),"-m","services.api.worker","--queue","encoding"],ROOT,{}),
@@ -66,7 +69,7 @@ def stop(name):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("action",choices=["start","stop","restart","status"]);p.add_argument("services",nargs="*",choices=list(SERVICES)+["all"])
-    args=p.parse_args();names=args.services or ["api","worker","worker-media","worker-research","worker-provider","worker-encoding","cleanup","web"]
+    args=p.parse_args();names=args.services or ["api","worker","worker-media","worker-image","worker-short-media","worker-long-media","worker-research","worker-provider","worker-encoding","cleanup","web"]
     if "all" in names:names=list(SERVICES)
     for name in names:
         if args.action in {"stop","restart"}:stop(name)

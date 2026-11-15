@@ -1,0 +1,16 @@
+{
+  "profile": "cpu-pretrained-staging",
+  "job_id": "job_9f031a90f8054c05943734d5d4ec8225",
+  "old_quote_release": "pretrained-release-d44466060324ffc4",
+  "promoted_release": "pretrained-release-adea6d8641d35c8c",
+  "completed_release": "pretrained-release-d44466060324ffc4",
+  "rollback_quote_release": "pretrained-release-d44466060324ffc4",
+  "actual_usage": {
+    "input_tokens": 7,
+    "total_tokens": 23,
+    "output_tokens": 16
+  },
+  "charged_credits": 20,
+  "pinned_after_promotion": true,
+  "quality_qualified": false
+}

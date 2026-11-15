@@ -33,7 +33,8 @@ class S3Store:
 
     def materialize(self,row,path):
         response=self.client.get_object(Bucket=self.bucket,Key=row["object_key"])
-        if response["ContentLength"]!=row["size_bytes"] or response.get("ContentType","").split(";")[0]!=row["mime_type"]:
+        encryption=row.get('metadata',{}).get('encryption');expected_size=encryption['ciphertext_size'] if encryption else row['size_bytes'];expected_mime='application/x-tulshe-envelope' if encryption else row['mime_type']
+        if response["ContentLength"]!=expected_size or response.get("ContentType","").split(";")[0]!=expected_mime:
             response["Body"].close();raise ValueError("Object metadata differs from reservation")
         path.parent.mkdir(parents=True,exist_ok=True)
         temporary=path.with_suffix(".fetching")
@@ -42,9 +43,12 @@ class S3Store:
             with temporary.open("wb") as output:
                 for chunk in response["Body"].iter_chunks(65536):
                     count+=len(chunk)
-                    if count>row["size_bytes"]:raise ValueError("Object exceeded the reservation")
+                    if count>expected_size:raise ValueError("Object exceeded the reservation")
                     output.write(chunk)
-            if count!=row["size_bytes"]:raise ValueError("Object truncated")
+            if count!=expected_size:raise ValueError("Object truncated")
+            if encryption:
+                import hashlib
+                if hashlib.sha256(temporary.read_bytes()).hexdigest()!=encryption['ciphertext_sha256']:raise ValueError('Ciphertext integrity failed')
             temporary.replace(path)
         finally:
             response["Body"].close();temporary.unlink(missing_ok=True)

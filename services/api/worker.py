@@ -3,6 +3,8 @@ import argparse
 import shutil
 import time
 import threading
+import os
+import json
 from datetime import timedelta
 from . import config,jobs,assets,object_store
 from .db import transaction,now,uid,jsonb
@@ -24,6 +26,8 @@ def _owns(conn,job):
 
 def claim(queue=None,job_id=None):
     with transaction() as conn:
+        from .operations import assert_writer
+        assert_writer(conn)
         candidates=conn.execute("SELECT o.job_id,j.workspace_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND (o.workflow_id IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.task_queue=%s) AND (o.lease_until IS NULL OR o.lease_until<now()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.virtual_finish,o.attempts,o.created_at LIMIT 50",(job_id,job_id,job_id,queue,queue)).fetchall()
         for item in candidates:
             # Match admission/cancel/settlement order. Locking outbox before job
@@ -47,44 +51,71 @@ def _token(ident,piece,job=None):
         row=conn.execute("SELECT state FROM jobs WHERE id=%s FOR UPDATE",(ident,)).fetchone()
         if row["state"] in config.TERMINAL:return False
         if job and not _owns(conn,job):raise LeaseLost('A newer worker owns this attempt')
+        if job and job.get('_hold_text'):
+            job.setdefault('_held_chunks',[]).append(piece)
+            return True
         conn.execute("UPDATE jobs SET output_text=output_text||%s WHERE id=%s",(piece,ident))
         jobs.emit(conn,ident,"token",{"text":piece})
+        if job and job.get('_telemetry'):
+            from observability.telemetry import token_observed
+            token_observed(job['_telemetry'])
         return True
 
 def execute(job):
     """Renew a fenced lease while slow engine or codec calls are in flight."""
     stop=threading.Event();lost=threading.Event()
+    from observability.telemetry import job_started,job_finished
+    job['_telemetry']=job_started(job)
+    job['_hold_text']=os.getenv('TULSHE_SAFETY_MODE','development' if config.PROFILE=='cpu-dev' else 'required')!='development'
     def renew():
         while not stop.wait(10):
             try:
                 with transaction() as conn:
+                    from .operations import assert_writer
+                    assert_writer(conn)
                     updated=conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds' WHERE job_id=%s AND lease_token=%s AND lease_until>now() AND done=false RETURNING job_id",(job['id'],job.get('_lease_token'))).fetchone()
                 if not updated:lost.set();return
             except Exception:lost.set();return
     heartbeat=threading.Thread(target=renew,daemon=True)
     if job.get('_lease_token'):heartbeat.start()
     try:return _execute(job,lost)
-    finally:stop.set();heartbeat.join(timeout=1) if heartbeat.is_alive() else None
+    finally:
+        stop.set();heartbeat.join(timeout=1) if heartbeat.is_alive() else None
+        try:
+            with transaction() as conn:current=jobs.internal_job(conn,job['workspace_id'],job['id'])
+            job_finished(job['_telemetry'],current['state'],charged_credits=current['charged_credits'],usage=(current['result'] or {}).get('usage'))
+        except Exception:pass # Observability never becomes an alternate financial authority.
 
 def _execute(job,lost):
     ident=job["id"];workspace=job["workspace_id"];q=job["payload"]
     def interrupted():return lost.is_set() or cancelled(ident)
     if interrupted():return
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
-    native_text=q['mode']=='text' and q['route']=='native-vllm-text' and q['environment_profile']=='gpu-staging'
+    trained_text=q['mode']=='text' and q['route']=='trained-smollm-cpu' and q['environment_profile']=='cpu-pretrained-staging'
+    native_text=(q['mode']=='text' and q['route']=='native-vllm-text' and q['environment_profile']=='gpu-staging') or trained_text
+    native_speech=q['mode']=='speech' and q['route']=='native-qwen3-tts' and q['environment_profile']=='gpu-staging'
+    native_media=q['environment_profile']=='gpu-staging' and (q['mode'],q['route']) in {('song','native-acestep-music'),('video','native-kandinsky6-video'),('effects','native-moss-effects')}
     live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or live_research),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    model_research='research' in q['mode'] and q['route']=='wikipedia-qwen38-research' and q['environment_profile']=='research-staging'
+    native_export=q['mode']=='export' and q['route']=='editor-export'
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or live_research or model_research),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
-        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or live_research):raise ValueError('No qualified adapter for the pinned execution profile')
+        from .operations import assert_route
+        with transaction() as conn:assert_route(conn,q,accepted=True)
+        if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
+        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or live_research or model_research or native_export):raise ValueError('No qualified adapter for the pinned execution profile')
         if native_text:
             from services.workers.text_client import generate_text
             with transaction() as conn:
                 conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
-                jobs.get_job(conn,workspace,ident,True)
+                jobs.internal_job(conn,workspace,ident,True)
                 if not _owns(conn,job):raise LeaseLost('Text dispatch lease was superseded')
                 inserted=conn.execute("INSERT INTO inference_attempts(job_id,workspace_id,route,request_hash,lease_token) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING job_id",(ident,workspace,q['route'],q['input_digest'],job.get('_lease_token'))).fetchone()
                 if not inserted:raise ValueError('A durable inference intent already exists; never dispatch a second inference after lease failover')
-            result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])}))
+            if trained_text:
+                from ml.pretrained_client import generate
+                result.update(generate(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,release_id=q['release_id'],checkpoint_digest=q['checkpoint_digest'],on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted))
+            else:result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),tokenizer_digest=q.get('tokenizer_digest'),template_digest=q.get('template_digest'),upstream_revision=q.get('upstream_revision'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])}))
         elif native_image:
             from services.workers.image.client import generate_image
             folder=attempt_folder(job)
@@ -92,6 +123,21 @@ def _execute(job,lost):
             metadata=generate_image(q['input']['prompt'],q['parameters'],path,capability_id=q['capability_id'],request_id=ident,job_id=ident,workspace_id=workspace,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),cancelled=interrupted)
             result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision') if key in metadata})
             _publish(job,result,path,'image/png',metadata)
+            return
+        elif native_speech:
+            from services.workers.media.native.client import generate_speech
+            path=attempt_folder(job)/'speech.wav'
+            metadata=generate_speech(q['input']['prompt'],q['parameters'],path,job_id=ident,workspace_id=workspace,request_id=ident,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),cancelled=interrupted)
+            result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision') if key in metadata})
+            _publish(job,result,path,'audio/wav',metadata)
+            return
+        elif native_media:
+            from services.workers.media.native import client_media
+            generator={'song':client_media.generate_song,'video':client_media.generate_video,'effects':client_media.generate_effects}[q['mode']]
+            mime='video/mp4' if q['mode']=='video' else 'audio/wav';path=attempt_folder(job)/('video.mp4' if q['mode']=='video' else 'audio.wav')
+            metadata=generator(q['input']['prompt'],q['parameters'],path,job_id=ident,workspace_id=workspace,request_id=ident,lyrics=q['input'].get('lyrics',''),style=q['input'].get('style',''),model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),cancelled=interrupted)
+            result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision') if key in metadata})
+            _publish(job,result,path,mime,metadata)
             return
         elif q['mode']=='export' and q['route']=='editor-export':
             from services.workers.media.editor import export
@@ -111,10 +157,26 @@ def _execute(job,lost):
                 time.sleep(.025)
             result["text"]=text
         elif "research" in q["mode"]:
-            if live_research:from services.research.live import run_live_research as run_research
-            else:from services.research.engine import run_research
             limits={**q["limits"],**q["parameters"]}
-            result["report"]=run_research(q["input"]["prompt"],q["mode"],limits,cancelled=interrupted)
+            if model_research:
+                from services.research.model import run_model_research,component_pins
+                from .research_checkpoint import callbacks,tool_budget,budget_snapshot
+                if component_pins()!=q.get('research_model_pins'):raise ValueError('Accepted research components differ from this executing pipeline')
+                intent,complete=callbacks(job)
+                report=run_model_research(q['input']['prompt'],q['mode'],limits,job_id=ident,workspace_id=workspace,cancelled=interrupted,model_intent=intent,model_result=complete,tool_reserve=tool_budget(job))
+                durable=budget_snapshot(ident);report['budget']['durable_attempts']=durable
+                for kind,field in [('search','searches_used'),('page','pages_used'),('evidence_unit','tokens_used')]:
+                    if kind in durable:report['budget'][field]=durable[kind]['used']
+                result['report']=report
+                model_stages=report.get('model_stages',[])
+                stages=[stage['usage'] for stage in model_stages if stage.get('usage')]
+                unknown=[stage.get('stage',stage.get('id','unknown')) for stage in model_stages if not stage.get('usage')]
+                result['usage']={key:sum(stage[key] for stage in stages) for key in ('input_tokens','output_tokens','total_tokens')}
+                result['usage'].update(authoritative=not unknown,scope='completed_model_stages' if unknown else 'all_model_stages',unknown_stages=unknown)
+            else:
+                if live_research:from services.research.live import run_live_research as run_research
+                else:from services.research.engine import run_research
+                result["report"]=run_research(q["input"]["prompt"],q["mode"],limits,cancelled=interrupted)
         else:
             if q["route"].startswith("fixture-provider"):
                 from .provider_bridge import run_provider
@@ -134,13 +196,13 @@ def _execute(job,lost):
     except InterruptedError:
         with transaction() as conn:
             conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
-            jobs.get_job(conn,workspace,ident,True)
+            jobs.internal_job(conn,workspace,ident,True)
             if _owns(conn,job):jobs.terminal(conn,workspace,ident,"cancelled")
     except LeaseLost:pass
     except Exception as exc:
         with transaction() as conn:
             conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
-            current=jobs.get_job(conn,workspace,ident,True)
+            current=jobs.internal_job(conn,workspace,ident,True)
             if _owns(conn,job):
                 error={"code":"worker_failed","message":"The worker could not validate a complete result. Your hold was released.","details":{"class":type(exc).__name__}}
                 if native_text and current['output_text']:jobs.terminal(conn,workspace,ident,'partial',0,{'text':current['output_text'],'provenance':result['provenance'],'notice':'Saved partial text; no automatic inference replay or charge without final usage.'},error)
@@ -149,43 +211,110 @@ def _execute(job,lost):
 def _publish(job,result,path,mime,metadata):
     """Commit verified bytes and result together, after cancellation arbitration."""
     q=job['payload'];ident=job['id'];workspace=job['workspace_id'];asset_id=uid('asset')
-    manifest={**metadata,**result['provenance'],'schema_version':'1.0.0','asset_id':asset_id,'workspace_id':workspace,'project_id':q['project_id'],'job_id':ident,'created_at':now().isoformat(),'expires_at':(now()+timedelta(days=q['retention_days'])).isoformat()}
-    object_key=f'{workspace}/{asset_id}';target=config.DATA_ROOT/'objects'/object_key
-    target.parent.mkdir(parents=True,exist_ok=True)
-    shutil.move(str(path),str(target));published=False
+    manifest={**metadata,**result['provenance'],'schema_version':'1.0.0','asset_id':asset_id,'workspace_id':workspace,'project_id':q['project_id'],'job_id':ident,'capability_id':q['capability_id'],'created_at':now().isoformat(),'expires_at':(now()+timedelta(days=q['retention_days'])).isoformat()}
+    object_key=f'{workspace}/{asset_id}';target=None;published=False
     try:
-        if object_store.enabled():object_store.S3Store().put_file(object_key,target,mime)
+        from . import safety
         with transaction() as conn:
             conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
-            current=jobs.get_job(conn,workspace,ident,True)
+            current=jobs.internal_job(conn,workspace,ident,True)
+            if not _owns(conn,job):raise LeaseLost('Artifact scan lease was superseded')
+            if current['state'] in config.TERMINAL:return
+            decision=safety.check_output(conn,job,artifact_path=path,metadata=manifest)
+            if decision.status=='block':
+                jobs.terminal(conn,workspace,ident,'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()});return
+        row={'id':asset_id,'workspace_id':workspace,'object_key':object_key,'mime_type':mime,'size_bytes':manifest['size_bytes'],'checksum':manifest['sha256'],'metadata':{'manifest':manifest,'storage_backend':'s3' if object_store.enabled() else 'local'}}
+        target,object_key,stored_metadata=assets.persist_validated(row,path)
+        with transaction() as conn:
+            conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+            current=jobs.internal_job(conn,workspace,ident,True)
             if not _owns(conn,job):raise LeaseLost('The export lease was superseded')
             if current['state'] in config.TERMINAL:return
             if current['cancel_requested']:
                 jobs.terminal(conn,workspace,ident,'cancelled');return
-            conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) VALUES(%s,%s,%s,'ready',%s,%s,%s,%s,%s,%s,%s)",(asset_id,workspace,q['project_id'],f"{q['mode']}-{ident}{path.suffix}",mime,manifest['size_bytes'],manifest['sha256'],object_key,jsonb({'manifest':manifest,'storage_backend':'s3' if object_store.enabled() else 'local'}),manifest['expires_at']))
+            from .operations import assert_route
+            assert_route(conn,q,accepted=True)
+            if q['route']=='editor-export':
+                from .editing import validate_export
+                validate_export(conn,{'id':workspace},q)
+            conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",(asset_id,workspace,q['project_id'],'ready' if decision.status=='allow' else 'scanning',f"{q['mode']}-{ident}{path.suffix}",mime,manifest['size_bytes'],manifest['sha256'],object_key,jsonb(stored_metadata),manifest['expires_at']))
             result['assets']=[manifest]
-            _finish(conn,job,result)
+            safety.bind_artifact(conn,decision,asset_id)
+            if decision.status!='allow':_hold_result(conn,job,result,decision,asset_id)
+            else:_finish(conn,job,result,safety_decision=decision)
         published=True
     finally:
         if not published:
-            target.unlink(missing_ok=True)
-            if object_store.enabled():object_store.S3Store().delete(object_key)
+            if target:target.unlink(missing_ok=True)
+            if target and object_store.enabled():object_store.S3Store().delete(object_key)
         shutil.rmtree(attempt_folder(job),ignore_errors=True)
 
-def _finish(conn,job,result):
+def _hold_result(conn,job,result,decision,asset_id=None):
+    from . import crypto
+    from .operations import assert_writer
+    assert_writer(conn)
+    sealed=crypto.seal_json(result,context='quarantined-job:'+job['workspace_id']+':'+job['id'])
+    conn.execute('INSERT INTO quarantined_results(job_id,asset_id,result_ciphertext) VALUES(%s,%s,%s) ON CONFLICT(job_id) DO NOTHING',(job['id'],asset_id,jsonb(sealed)))
+    conn.execute("UPDATE jobs SET state='validating',result=NULL,output_text='',error=%s,updated_at=now() WHERE id=%s",(jsonb({'code':'safety_review_required','message':'The result is held for a safety decision.','details':decision.public()}),job['id']))
+    conn.execute('UPDATE outbox SET done=true,lease_until=NULL,lease_token=NULL WHERE job_id=%s',(job['id'],))
+    from .runtime_cleanup import enqueue
+    enqueue(conn,job)
+    jobs.emit(conn,job['id'],'state',{'state':'validating','step':'Safety decision pending','case_id':decision.case_id})
+
+def _finish(conn,job,result,*,safety_decision=None):
     conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(job["workspace_id"],))
-    current=jobs.get_job(conn,job["workspace_id"],job["id"],True)
+    current=jobs.internal_job(conn,job["workspace_id"],job["id"],True)
     if not _owns(conn,job):raise LeaseLost('The terminal lease was superseded')
     if current["state"] in config.TERMINAL:return
     if current['cancel_requested']:
         jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled');return
+    from .operations import assert_route
+    assert_route(conn,current['payload'],accepted=True)
+    from . import safety
+    decision=safety_decision or safety.check_output(conn,job,text=result.get('text') if 'text' in result else json.dumps(result.get('report',{}),sort_keys=True,ensure_ascii=False))
+    if decision.status=='block':
+        jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()});return
+    if decision.status!='allow':_hold_result(conn,job,result,decision);return
+    result.setdefault('provenance',{})['safety']=decision.public()
+    if job.get('_hold_text') and result.get('text'):
+        conn.execute('UPDATE jobs SET output_text=%s WHERE id=%s',(result['text'],job['id']))
+        jobs.emit(conn,job['id'],'token',{'text':result['text']})
     conn.execute("UPDATE jobs SET state='validating' WHERE id=%s",(job["id"],))
     jobs.emit(conn,job["id"],"state",{"state":"validating","step":"Checking result integrity"})
     state="partial" if result.get("report",{}).get("coverage") in {"partial","none"} else "completed"
     charged=0 if result.get("report",{}).get("coverage")=="none" else current["max_credits"]
+    if current['payload']['mode']=='text' and not result.get('text','').strip():state,charged='failed',0
     jobs.emit(conn,job["id"],"result",result)
     if result.get('usage'):conn.execute('UPDATE inference_attempts SET usage=%s,updated_at=now() WHERE job_id=%s',(jsonb(result['usage']),job['id']))
     jobs.terminal(conn,job["workspace_id"],job["id"],state,charged,result)
+
+def resolve_quarantined(conn,case,decision):
+    """Private staff resolution publishes the original bytes, never another inference."""
+    from . import crypto,safety,operations
+    asset=None
+    if case.get('asset_id'):asset=conn.execute('SELECT * FROM assets WHERE id=%s AND workspace_id=%s FOR UPDATE',(case['asset_id'],case['workspace_id'])).fetchone()
+    job=jobs.internal_job(conn,case['workspace_id'],case['job_id'],True) if case.get('job_id') else None
+    usable=decision['status']=='allow' and (not job or (job['state'] not in config.TERMINAL and not job['cancel_requested'])) and (not asset or (asset['status']=='scanning' and asset['expires_at']>now()))
+    if not usable:
+        if asset:conn.execute("UPDATE assets SET status='deleted',metadata=metadata||jsonb_build_object('deleted_at',now()::text) WHERE id=%s",(asset['id'],))
+        if job:
+            if job['state'] not in config.TERMINAL:jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_not_released','message':'The held result was not released. Your credits were refunded.'})
+            conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
+        return
+    if asset:
+        if case['subject_digest']!=asset['checksum']:raise ValueError('Quarantined artifact digest differs from the safety case')
+        with assets.plaintext(asset) as path:
+            if path.stat().st_size!=asset['size_bytes']:raise ValueError('Quarantined artifact size changed')
+        conn.execute("UPDATE assets SET status='ready' WHERE id=%s",(asset['id'],))
+    if job:
+        operations.assert_route(conn,job['payload'],accepted=True)
+        held=conn.execute('SELECT * FROM quarantined_results WHERE job_id=%s FOR UPDATE',(job['id'],)).fetchone()
+        if not held:raise ValueError('The quarantined result is unavailable')
+        result=crypto.open_json(held['result_ciphertext'],context='quarantined-job:'+job['workspace_id']+':'+job['id'])
+        job['_hold_text']=True
+        approved=safety.Decision('allow',decision.get('reason_code','review_approved'),decision.get('policy_version',case['policy_version']),case.get('scanner_release'),True,case['id'])
+        _finish(conn,job,result,safety_decision=approved)
+        conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
 
 def run_once(queue=None):
     job=claim(queue)
@@ -196,9 +325,13 @@ def run_once(queue=None):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--once",action="store_true");parser.add_argument("--drain",action="store_true")
-    parser.add_argument('--queue',choices=['interactive','research','media','provider','encoding','training'])
+    parser.add_argument('--queue',choices=['interactive','research','image','short-media','long-media','media','provider','encoding','training'])
     args=parser.parse_args()
-    if config.PROFILE!="cpu-dev":raise SystemExit("Use the qualified engine-specific runtime for non-fixture execution")
+    config.assert_profile()
+    if config.PROFILE!='cpu-dev':
+        if os.getenv('TULSHE_ORCHESTRATOR_ENABLED')!='1':raise SystemExit('Non-development orchestration requires its explicit execution flag')
+        from .operations import readiness
+        if not readiness()['ready']:raise SystemExit('Non-development orchestration requires all readiness gates')
     while True:
         worked=run_once(args.queue)
         if args.once or (args.drain and not worked):return

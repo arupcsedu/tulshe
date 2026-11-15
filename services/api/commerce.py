@@ -141,11 +141,24 @@ def portal(body:PortalCreate,request:Request):
         except (PaymentError,OSError,KeyError):fail(409,'channel_unqualified','The Stripe sandbox portal is unavailable.')
         return {'url':result['url'],'channel':'stripe','environment':'sandbox'}
 
-def checkout(conn,workspace,user,product):
+def checkout(conn,workspace,user,product,key=None):
+    workspace=purchases.billing_scope(conn,workspace,user)
+    spec=purchases.PRODUCTS.get(product)
+    if not spec:fail(422,'invalid_product','Choose a registered plan or credit pack.')
+    if spec['source']=='paid' and workspace['plan']=='free':fail(403,'entitlement_required','Credit packs require an eligible paid plan.')
+    if not key or len(key)>128:fail(422,'idempotency_key_required','Keep one stable checkout key until its result is confirmed.')
+    conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace['id'],))
+    fingerprint=digest({'user_id':user['user_id'],'channel':'stripe','product_id':product})
+    conn.execute('INSERT INTO channel_checkout_attempts(workspace_id,idempotency_key,request_hash) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING',(workspace['id'],key,fingerprint))
+    attempt=conn.execute('SELECT * FROM channel_checkout_attempts WHERE workspace_id=%s AND idempotency_key=%s FOR UPDATE',(workspace['id'],key)).fetchone()
+    if attempt['request_hash']!=fingerprint:fail(409,'idempotency_conflict','This checkout key belongs to another product or account.')
+    if attempt['response']:return attempt['response']
     try:
-        service=adapter('stripe');result=service.checkout(product,owner_token(user['user_id'],workspace['id']),config.WEB_ORIGIN+'/#/account',uid('checkout'))
+        service=adapter('stripe');result=service.checkout(product,owner_token(user['user_id'],workspace['id']),config.WEB_ORIGIN+'/#/account','checkout:'+workspace['id']+':'+hashlib.sha256(key.encode()).hexdigest())
         bind(conn,'stripe',result['id'],workspace,user,product,result.get('customer'))
-        return {'transaction_id':result['id'],'product_id':product,'channel':'stripe','status':'pending','url':result['url'],'requires_server_confirmation':True,'environment_profile':'payment-sandbox'}
+        response={'transaction_id':result['id'],'product_id':product,'channel':'stripe','status':'pending','url':result['url'],'requires_server_confirmation':True,'environment_profile':'payment-sandbox'}
+        conn.execute('UPDATE channel_checkout_attempts SET response=%s WHERE workspace_id=%s AND idempotency_key=%s',(jsonb(response),workspace['id'],key))
+        return response
     except (PaymentError,OSError,KeyError):fail(409,'channel_unqualified','Stripe Checkout is awaiting its sandbox configuration and qualification.')
 
 @router.post('/v1/webhooks/{channel}')

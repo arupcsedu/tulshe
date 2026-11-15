@@ -19,6 +19,7 @@ from .errors import fail
 from .catalog import capabilities
 from . import purchases,object_store,oidc
 from .editing import router as editing_router
+from observability.telemetry import TelemetryMiddleware
 
 class StrictModel(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -94,6 +95,7 @@ async def lifespan(app):
 
 app=FastAPI(title="Tulshe",version="0.1.0",lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=[config.WEB_ORIGIN,"http://127.0.0.1:5173"],allow_credentials=True,allow_methods=["GET","POST","PUT","PATCH","DELETE"],allow_headers=["Authorization","Content-Type","X-Workspace-ID","X-CSRF-Token","Idempotency-Key","Last-Event-ID"])
+app.add_middleware(TelemetryMiddleware)
 
 @app.middleware("http")
 async def privacy_headers(request,call_next):
@@ -260,7 +262,8 @@ def refresh(request:Request,response:Response):
 def catalog(request:Request):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
-        return capabilities(workspace["plan"])
+        from .operations import filter_capabilities
+        return filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))
 
 @app.get("/v1/projects")
 def projects_list(request:Request,cursor:str|None=None,limit:int=Query(30,ge=1,le=100),include_archived:bool=False):
@@ -306,8 +309,9 @@ def project_history(ident:str,request:Request):
 def project_delete(ident:str,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request,write=True)
+        conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace['id'],))
         jobs.project(conn,workspace["id"],ident)
-        conn.execute("UPDATE assets SET status='deleted' WHERE project_id=%s AND workspace_id=%s",(ident,workspace["id"]))
+        conn.execute("UPDATE assets SET status='deleted',metadata=metadata||jsonb_build_object('deleted_at',now()::text) WHERE project_id=%s AND workspace_id=%s",(ident,workspace["id"]))
         for job in conn.execute("SELECT id FROM jobs WHERE project_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(ident,)).fetchall():
             jobs.terminal(conn,workspace["id"],job["id"],"cancelled")
         conn.execute("UPDATE projects SET archived=true,updated_at=now() WHERE id=%s",(ident,))
@@ -318,26 +322,28 @@ def project_delete(ident:str,request:Request):
 def create_quote(body:QuoteCreate,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request,write=True)
-        return jobs.quote(conn,workspace,user,body.model_dump(exclude_none=True))
+        try:return jobs.quote(conn,workspace,user,body.model_dump(exclude_none=True))
+        except jobs.SafetyInputDenied as error:return error.response()
 
 @app.post("/v1/jobs",status_code=202)
 def create_job(body:JobCreate,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request,write=True)
-        return jobs.admit(conn,workspace,user,body.quote_id,request.headers.get("idempotency-key"))
+        try:return jobs.admit(conn,workspace,user,body.quote_id,request.headers.get("idempotency-key"))
+        except jobs.SafetyInputDenied as error:return error.response()
 
 @app.get("/v1/jobs")
 def list_jobs(request:Request,project_id:str|None=None,cursor:str|None=None,limit:int=Query(30,ge=1,le=100)):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
         rows=conn.execute("SELECT j.* FROM jobs j JOIN projects p ON p.id=j.project_id AND p.workspace_id=j.workspace_id WHERE j.workspace_id=%s AND p.archived=false AND (%s::text IS NULL OR j.project_id=%s) AND (%s::text IS NULL OR j.id>%s) ORDER BY j.id LIMIT %s",(workspace["id"],project_id,project_id,cursor,cursor,limit+1)).fetchall()
-        return {"items":[jobs.public_job(j) for j in rows[:limit]],"next_cursor":rows[limit-1]["id"] if len(rows)>limit else None}
+        return {"items":[jobs.public_job(j,conn=conn) for j in rows[:limit]],"next_cursor":rows[limit-1]["id"] if len(rows)>limit else None}
 
 @app.get("/v1/jobs/{ident}")
 def job_get(ident:str,request:Request):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
-        return jobs.public_job(jobs.get_job(conn,workspace["id"],ident))
+        return jobs.public_job(jobs.get_job(conn,workspace["id"],ident),conn=conn)
 
 @app.post("/v1/jobs/{ident}/cancel")
 def job_cancel(ident:str,request:Request):
@@ -345,11 +351,11 @@ def job_cancel(ident:str,request:Request):
         _,workspace=identity.scoped(conn,request,write=True)
         conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],))
         job=jobs.get_job(conn,workspace["id"],ident,True)
-        if job["state"] in config.TERMINAL:return jobs.public_job(job)
+        if job["state"] in config.TERMINAL:return jobs.public_job(job,conn=conn)
         conn.execute("UPDATE jobs SET cancel_requested=true WHERE id=%s",(ident,))
         if job["reconciling"]:
             jobs.emit(conn,ident,"state",{"cancel_requested":True,"reconciling":True})
-            return jobs.public_job(jobs.get_job(conn,workspace["id"],ident))
+            return jobs.public_job(jobs.get_job(conn,workspace["id"],ident),conn=conn)
         return jobs.terminal(conn,workspace["id"],ident,"cancelled")
 
 @app.post("/v1/jobs/{ident}/stop")
@@ -359,8 +365,8 @@ def job_stop(ident:str,request:Request):
         conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],))
         job=jobs.get_job(conn,workspace["id"],ident,True)
         if job["payload"]["mode"]!="text": fail(422,"unsupported_action","Stop is only available for text streams.")
-        if job["state"] in config.TERMINAL:return jobs.public_job(job)
-        native=job['payload']['route']=='native-vllm-text'
+        if job["state"] in config.TERMINAL:return jobs.public_job(job,conn=conn)
+        native=job['payload']['route'] in {'native-vllm-text','trained-smollm-cpu'}
         charged=max(1,min(job["max_credits"],len(job["output_text"])*job["max_credits"]//400)) if job["output_text"] and not native else 0
         return jobs.terminal(conn,workspace["id"],ident,"partial" if job["output_text"] else "cancelled",charged,{"text":job["output_text"],"provenance":{"synthetic":not native,'environment_profile':job['payload']['environment_profile'],'model_id':job['payload']['model_id'],'release_id':job['payload']['release_id']}})
 
@@ -369,6 +375,8 @@ def events(ident:str,request:Request,follow:bool=True):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
         job=jobs.get_job(conn,workspace["id"],ident)
+        from .operations import assert_route
+        assert_route(conn,job['payload'],accepted=True)
         cursor=request.headers.get("last-event-id",f"{ident}:0")
         try:
             prefix,seq=cursor.rsplit(":",1)
@@ -384,6 +392,8 @@ def events(ident:str,request:Request,follow:bool=True):
             with transaction() as conn:
                 _,current_ws=identity.scoped(conn,request)
                 current=jobs.get_job(conn,current_ws["id"],ident)
+                from .operations import control
+                if control(conn,current['payload'],accepted=True):return
                 rows=conn.execute("SELECT * FROM job_events WHERE job_id=%s AND sequence>%s ORDER BY sequence LIMIT 1000",(ident,after)).fetchall()
             for row in rows:
                 after=row["sequence"]
@@ -445,29 +455,32 @@ async def upload_content(ident:str,request:Request,expires:int,token:str):
 def upload_complete(ident:str,request:Request,completion:UploadComplete|None=Body(default=None)):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request,write=True)
+        conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace['id'],))
         conn.execute("SELECT id FROM assets WHERE id=%s AND workspace_id=%s FOR UPDATE",(ident,workspace["id"]))
         row=assets.get_asset(conn,workspace["id"],ident)
         if completion and completion.sha256 and completion.sha256!=row['checksum']:fail(422,'checksum_conflict','Completion checksum differs from the reserved object.')
         if row["status"] in {"ready","rejected"}:return assets.public_asset(row)
+        if row['status']=='scanning' and row['metadata'].get('safety_case_id'):return assets.public_asset(row)
         from .multipart import complete as complete_parts
         complete_parts(conn,row,[part.model_dump() for part in completion.parts] if completion and completion.parts is not None else None)
         conn.execute("UPDATE assets SET status='scanning' WHERE id=%s",(ident,))
+        metadata={}
         try:
             if object_store.enabled():object_store.S3Store().materialize(row,assets.path_for(row))
             metadata=assets.validate_content(row,assets.path_for(row))
-            if object_store.enabled():
-                # A still-valid upload URL can write only the quarantine key; the
-                # immutable ready object receives a separate, checksum-bound key.
-                original=assets.path_for(row)
-                sealed=object_store.S3Store().seal(row["object_key"],row["checksum"],original,row["mime_type"])
-                row["object_key"]=sealed
-                target=assets.path_for(row);target.parent.mkdir(parents=True,exist_ok=True)
-                original.replace(target)
-                conn.execute("UPDATE assets SET object_key=%s WHERE id=%s",(sealed,ident))
-            state="ready"
+            from . import safety
+            decision=safety.scan(row['checksum'],workspace_id=workspace['id'],phase='upload',artifact_path=assets.path_for(row),metadata={'sha256':row['checksum'],'size_bytes':row['size_bytes'],'mime_type':row['mime_type'],**metadata})
+            decision=safety.record(conn,decision,workspace_id=workspace['id'],phase='upload',subject_digest=row['checksum'],asset_id=ident)
+            metadata.update(safety=decision.public(),safety_case_id=decision.case_id)
+            if decision.status=='block':raise ValueError('Upload safety validation failed')
+            row['metadata']={**row['metadata'],**metadata}
+            _,sealed,metadata=assets.persist_validated(row,assets.path_for(row))
+            row['object_key']=sealed
+            conn.execute('UPDATE assets SET object_key=%s WHERE id=%s',(sealed,ident))
+            state='ready' if decision.status=='allow' else 'scanning'
         except (ValueError,UnicodeError,FileNotFoundError,RuntimeError,Exception) as exc:
             # Diagnostic bodies and decoder stderr never leave the quarantine boundary.
-            metadata={"rejection_reason":"The file failed integrity or format validation."}
+            metadata={**metadata,"rejection_reason":"The file failed integrity, format or safety validation.",'rejected_at':now().isoformat()}
             state="rejected"
         conn.execute("UPDATE assets SET status=%s,metadata=%s WHERE id=%s",(state,jsonb({**row['metadata'],**metadata}),ident))
         return assets.public_asset(assets.get_asset(conn,workspace["id"],ident))
@@ -486,29 +499,46 @@ def asset_get(ident:str,request:Request):
 @app.get("/v1/assets/{ident}/download")
 def asset_download(ident:str,request:Request):
     with transaction() as conn:
+        user,workspace=identity.scoped(conn,request)
+        return assets.download(conn,workspace["id"],ident,str(request.base_url).rstrip("/"),user=user)
+
+@app.get('/v1/artifact-signing-key')
+def artifact_signing_key():
+    from .artifact_signing import public_key
+    return {'keys':[public_key()]}
+
+@app.get('/v1/assets/{ident}/manifest')
+def artifact_manifest(ident:str,request:Request):
+    from .artifact_signing import manifest
+    with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
-        return assets.download(conn,workspace["id"],ident,str(request.base_url).rstrip("/"))
+        row=assets.get_asset(conn,workspace['id'],ident)
+        if row['status']!='ready':fail(409,'asset_not_ready','A manifest is available after artifact validation.')
+        return manifest(row)
 
 @app.get("/v1/assets/{ident}/download-content")
-def download_content(ident:str,expires:int,token:str):
-    assets.check_signature(ident,"download",expires,token)
+def download_content(ident:str,expires:int,token:str,sid:str=Query(min_length=64,max_length=64,pattern=r'^[0-9a-f]{64}$')):
+    assets.check_signature(ident,'download:'+sid,expires,token)
     with transaction() as conn:
         row=conn.execute("SELECT * FROM assets WHERE id=%s AND status='ready' AND expires_at>now()",(ident,)).fetchone()
         if not row:fail(404,"not_found","Asset is unavailable.")
-        path=assets.path_for(row)
-    if not path.exists() and object_store.enabled():
-        object_store.S3Store().materialize(row,path)
-        assets.validate_content(row,path)
-    if not path.exists(): fail(404,"not_found","Asset content is unavailable.")
-    return FileResponse(path,media_type=row["mime_type"],filename=row["filename"])
+        if not conn.execute('SELECT 1 FROM sessions s JOIN memberships m ON m.user_id=s.user_id WHERE s.token_hash=%s AND s.revoked_at IS NULL AND s.expires_at>now() AND m.workspace_id=%s',(sid,row['workspace_id'])).fetchone():fail(403,'asset_link_revoked','This download permission was revoked. Request a fresh authorized link.')
+        assets.assert_safe(conn,row)
+    from starlette.background import BackgroundTask
+    context=assets.plaintext(row)
+    try:path=context.__enter__()
+    except (ValueError,OSError):fail(404,'not_found','Asset content is unavailable or failed integrity verification.')
+    try:return FileResponse(path,media_type=row['mime_type'],filename=row['filename'],background=BackgroundTask(context.__exit__,None,None,None))
+    except BaseException:context.__exit__(None,None,None);raise
 
 @app.delete("/v1/assets/{ident}")
 def asset_delete(ident:str,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request,write=True)
+        conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace['id'],))
         row=assets.get_asset(conn,workspace["id"],ident)
-        conn.execute("UPDATE assets SET status='deleted' WHERE id=%s",(ident,))
-        audit(conn,workspace["id"],user["user_id"],"asset.deleted",ident)
+        removed=assets.tombstone(conn,workspace['id'],ident)
+        audit(conn,workspace["id"],user["user_id"],"asset.deleted",ident,{'assets_revoked':len(removed)})
     assets.path_for(row).unlink(missing_ok=True)
     if object_store.enabled():object_store.S3Store().delete(row["object_key"])
     return {"deleted":True}
@@ -519,7 +549,7 @@ def checkout(body:CheckoutCreate,request:Request):
         user,workspace=identity.scoped(conn,request,billing=True)
         if body.channel=='stripe':
             from .commerce import checkout as stripe_checkout
-            return stripe_checkout(conn,workspace,user,body.product_id)
+            return stripe_checkout(conn,workspace,user,body.product_id,request.headers.get('idempotency-key'))
         return purchases.checkout(conn,workspace,user,body.product_id)
 
 @app.post("/v1/purchases/verify")
@@ -577,7 +607,7 @@ def account_delete(request:Request):
                 if counts['owners']>1:continue
                 if counts['members']>1:fail(409,'ownership_transfer_required','Assign another workspace owner or remove its other members before deleting your account.')
                 for job in conn.execute("SELECT id FROM jobs WHERE workspace_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(workspace["id"],)).fetchall():jobs.terminal(conn,workspace["id"],job["id"],"cancelled")
-                conn.execute("UPDATE assets SET status='deleted' WHERE workspace_id=%s",(workspace["id"],))
+                conn.execute("UPDATE assets SET status='deleted',metadata=metadata||jsonb_build_object('deleted_at',now()::text) WHERE workspace_id=%s",(workspace["id"],))
                 conn.execute("UPDATE projects SET archived=true WHERE workspace_id=%s",(workspace["id"],))
         conn.execute("UPDATE users SET deleted_at=now(),email=%s,name='Deleted account' WHERE id=%s",(f"deleted-{uid('subject')}@example.invalid",user["user_id"]))
         conn.execute("UPDATE sessions SET revoked_at=now() WHERE user_id=%s",(user["user_id"],))
@@ -593,3 +623,11 @@ app.include_router(multipart_router)
 app.include_router(editing_router)
 from .commerce import router as commerce_router
 app.include_router(commerce_router)
+from .operations import router as operations_router
+app.include_router(operations_router)
+from . import safety
+from .worker import resolve_quarantined
+safety.set_resolution_handler(resolve_quarantined)
+app.include_router(safety.router)
+from observability.error_boundary import SafeErrorBoundary
+app.add_middleware(SafeErrorBoundary)

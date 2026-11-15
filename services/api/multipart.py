@@ -168,7 +168,7 @@ def abort(ident:str,request:Request):
         if upload['state']=='completed' and row['status']=='ready':fail(409,'upload_completed','Delete the completed asset instead of aborting it.')
         if upload['state']=='uploading' and upload['storage_backend']=='s3':object_store.S3Store().multipart_abort(row['object_key'],upload['upload_id'])
         conn.execute("UPDATE upload_sessions SET state='aborted' WHERE asset_id=%s",(ident,))
-        conn.execute("UPDATE assets SET status='deleted' WHERE id=%s",(ident,))
+        conn.execute("UPDATE assets SET status='deleted',metadata=metadata||jsonb_build_object('deleted_at',now()::text) WHERE id=%s",(ident,))
         audit(conn,workspace['id'],user['user_id'],'upload.aborted',ident)
     shutil.rmtree(part_path(row,1).parent,ignore_errors=True)
     return {'aborted':True}

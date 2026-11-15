@@ -11,6 +11,8 @@ def premium_floor(delivered_cost, fixed_fee="0", value_per_credit="0.01", channe
     return int(((cost + fixed) / (value * (1-fee) * (1-target))).to_integral_value(rounding=ROUND_CEILING))
 
 def journal(conn, workspace, operation, kind, entries, job_id=None, metadata=None):
+    from .operations import assert_writer
+    assert_writer(conn)
     if sum(e[2] for e in entries) != 0 or len(entries) < 2:
         raise ValueError("Journal must balance")
     existing = conn.execute("SELECT id FROM journals WHERE operation_id=%s", (operation,)).fetchone()

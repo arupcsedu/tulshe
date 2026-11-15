@@ -32,9 +32,14 @@ def scoped(conn,request,write=False,billing=False):
     workspace=request.headers.get("x-workspace-id")
     if not workspace:
         fail(400,"workspace_required","Choose a workspace.")
+    if write or billing:
+        # Re-read identity and membership after a possibly blocked mutation lock.
+        # A role/session snapshot taken before waiting must not authorize writes.
+        conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,)).fetchone()
+        session=authenticate(conn,request)
     row=conn.execute("SELECT w.*,m.role FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=%s AND m.user_id=%s",(workspace,session["user_id"])).fetchone()
     if not row:
-        fail(404,"not_found","Workspace is unavailable.")
+        fail(404,"workspace_access_removed","Workspace access is unavailable. Choose another workspace.")
     from .purchases import refresh_plan
     row=refresh_plan(conn,row)
     if write and row["role"] not in {"owner","admin","editor"}:

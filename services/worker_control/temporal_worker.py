@@ -56,7 +56,7 @@ async def relay_once(client,job_id=None):
 async def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("action",choices=["worker","relay"])
-    parser.add_argument("--queue",default="interactive",choices=["interactive","research","media","provider","encoding","training"])
+    parser.add_argument("--queue",default="interactive",choices=["interactive","research","image","short-media","long-media","media","provider","encoding","training"])
     parser.add_argument("--once",action="store_true")
     parser.add_argument("--job-id",default=None)
     args=parser.parse_args()

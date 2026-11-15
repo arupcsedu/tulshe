@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import time
+from contextlib import ExitStack
 from pathlib import Path
 from services.api import assets,config,object_store
 from services.api.db import transaction
@@ -22,12 +23,10 @@ def run(args,cancelled,deadline=180):
     _,error=process.communicate()
     if process.returncode:raise ValueError('Export codec rejected the composition')
 
-def materialize(workspace,project_id,ident):
+def materialize(workspace,project_id,ident,stack):
     from services.api.editing import source
     with transaction() as conn:row=source(conn,workspace,project_id,ident)
-    path=assets.path_for(row)
-    if not path.exists() and object_store.enabled():object_store.S3Store().materialize(row,path)
-    if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest()!=row['checksum']:raise ValueError('Export source integrity mismatch')
+    path=stack.enter_context(assets.plaintext(row))
     return path,row
 
 def _stamp(ms):
@@ -35,6 +34,9 @@ def _stamp(ms):
     return f'{hours:02}:{minutes:02}:{seconds:02},{millis:03}'
 
 def export(job,cancelled=lambda:False):
+    with ExitStack() as stack:return _export(job,cancelled,stack)
+
+def _export(job,cancelled,stack):
     q=job['payload'];workspace=job['workspace_id'];project_id=q['project_id'];fmt=q['capability_id'].removeprefix('export-')
     from services.api.worker import attempt_folder
     folder=attempt_folder(job);folder.mkdir(parents=True,exist_ok=True)
@@ -58,7 +60,7 @@ def export(job,cancelled=lambda:False):
     segments=[]
     for index,clip in enumerate(timeline['clips']):
         if cancelled():raise InterruptedError('Export cancelled')
-        original,row=materialize(workspace,project_id,clip['asset_id'])
+        original,row=materialize(workspace,project_id,clip['asset_id'],stack)
         lineage.append({'asset_id':row['id'],'sha256':row['checksum'],'offset_ms':clip['offset_ms'],'duration_ms':clip['duration_ms'],'order':index})
         seconds=clip['duration_ms']/1000;offset=clip['offset_ms']/1000
         suffix='mp4' if fmt=='mp4' else 'wav';segment=folder/f'clip-{index:02}.{suffix}'
@@ -86,7 +88,7 @@ def export(job,cancelled=lambda:False):
         run(args,cancelled);segments.append(segment)
     master=None
     if timeline['master_asset_id']:
-        master,master_row=materialize(workspace,project_id,timeline['master_asset_id'])
+        master,master_row=materialize(workspace,project_id,timeline['master_asset_id'],stack)
         master_pin={'asset_id':master_row['id'],'sha256':master_row['checksum'],'offset_ms':timeline['master_offset_ms'],'duration_ms':round(duration*1000)}
     else:master_pin=None
     joined=folder/('joined.mp4' if fmt=='mp4' else 'joined.wav')

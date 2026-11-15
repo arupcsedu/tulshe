@@ -55,7 +55,7 @@ def exercise(output,timeout=60):
         if not recover:raise RuntimeError('No controlled in-flight worker checkpoint observed')
         os.killpg(killed.pid,signal.SIGTERM);killed.wait(timeout=5)
         with transaction() as conn:conn.execute("UPDATE outbox SET lease_until=now()-interval '1 second' WHERE job_id=%s",(recover['id'],))
-        for queue,label in [('interactive','interactive-a'),('interactive','interactive-b'),('research','research'),('media','media')]:start(queue,label)
+        for queue,label in [('interactive','interactive-a'),('interactive','interactive-b'),('research','research'),('image','image'),('short-media','short-media'),('long-media','long-media'),('media','media')]:start(queue,label)
         deadline=time.monotonic()+timeout
         while time.monotonic()<deadline:
             with transaction() as conn:pending=conn.execute("SELECT count(*) n FROM jobs WHERE state NOT IN ('completed','partial','failed','cancelled')").fetchone()['n']

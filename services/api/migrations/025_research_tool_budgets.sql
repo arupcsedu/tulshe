@@ -1,0 +1,1 @@
+CREATE TABLE research_tool_budgets(job_id text NOT NULL REFERENCES jobs(id),workspace_id text NOT NULL REFERENCES workspaces(id),kind text NOT NULL CHECK(kind IN ('search','page','evidence_unit','embedding_input','rerank_pair')),used integer NOT NULL DEFAULT 0 CHECK(used>=0),ceiling integer NOT NULL CHECK(ceiling>=0),PRIMARY KEY(job_id,kind),CHECK(used<=ceiling));

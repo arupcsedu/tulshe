@@ -15,6 +15,13 @@ from .errors import fail
 
 PRODUCTS={**{f"plan_{p}":{"credits":v["credits"],"amount_minor":v["price_minor"],"plan":p,"source":"allowance"} for p,v in config.PLANS.items() if p not in {"free","enterprise"}},"pack_1000":{"credits":1000,"amount_minor":1000,"source":"paid"},"pack_3000":{"credits":3000,"amount_minor":3000,"source":"paid"}}
 
+def billing_scope(conn,workspace,user):
+    row=conn.execute('SELECT * FROM workspaces WHERE id=%s FOR UPDATE',(workspace['id'],)).fetchone()
+    member=conn.execute('SELECT role FROM memberships WHERE workspace_id=%s AND user_id=%s',(workspace['id'],user['user_id'])).fetchone()
+    if not member or member['role'] not in {'owner','admin','billing_manager'}:fail(403,'permission_denied','Billing access changed before this request completed.')
+    if user.get('token_hash') and not conn.execute('SELECT 1 FROM sessions WHERE token_hash=%s AND revoked_at IS NULL AND expires_at>now()',(user['token_hash'],)).fetchone():fail(401,'unauthenticated','Sign in again before changing billing.')
+    return refresh_plan(conn,row)
+
 def refresh_plan(conn,workspace):
     history=conn.execute('SELECT 1 FROM purchases WHERE workspace_id=%s AND effective_plan IS NOT NULL AND credits>0 LIMIT 1',(workspace['id'],)).fetchone()
     if not history:return workspace
@@ -31,6 +38,7 @@ def public_purchase(row):
     return {"id":row["transaction_id"],"transaction_id":row["transaction_id"],"channel":row["channel"],"product_id":row["sku"],"status":row["status"],"credits_granted":row["credits"],"workspace_id":row["workspace_id"],'period_end':row.get('period_end'),'cancel_at_period_end':row.get('cancel_at_period_end',False),'fiat_verified':row.get('fiat_verified',True)}
 
 def checkout(conn,workspace,user,product_id):
+    workspace=billing_scope(conn,workspace,user)
     if config.PROFILE!="cpu-dev":fail(409,"checkout_disabled","Configure and qualify a payment channel first.")
     product=PRODUCTS.get(product_id)
     if not product:fail(422,"invalid_product","Choose a configured plan or credit pack.")
@@ -42,6 +50,7 @@ def checkout(conn,workspace,user,product_id):
     return {"transaction_id":ident,"product_id":product_id,"channel":"fixture","status":"pending","receipt":receipt,"currency":"USD","amount_minor":product["amount_minor"],"requires_server_confirmation":True,"environment_profile":"cpu-dev"}
 
 def verify(conn,workspace,user,body):
+    workspace=billing_scope(conn,workspace,user)
     if body["channel"]!="fixture":
         from .commerce import verify as verify_channel
         return verify_channel(conn,workspace,user,body)
@@ -71,6 +80,8 @@ def authenticate_webhook(raw,header):
     except ValueError:fail(422,"invalid_event","Webhook payload is invalid.")
 
 def reduce_event(conn,event):
+    from .operations import assert_writer
+    assert_writer(conn)
     for field in ("event_id","transaction_id","version","state"):
         if field not in event:fail(422,"invalid_event","Webhook event is missing a required field.")
     if isinstance(event["version"],bool) or not isinstance(event["version"],int) or event["version"]<1:fail(422,"invalid_event","Invalid event version.")

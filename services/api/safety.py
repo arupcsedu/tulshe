@@ -94,7 +94,7 @@ def _event(conn,case_id,actor,action,reason):
 def record(conn,decision,*,workspace_id,phase,subject_digest,job_id=None,asset_id=None):
     if decision.status=='allow' and decision.policy_version=='development-bypass-v1':return decision
     conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace_id,))
-    existing=conn.execute('SELECT * FROM safety_cases WHERE workspace_id=%s AND job_id IS NOT DISTINCT FROM %s AND phase=%s AND subject_digest=%s AND policy_version=%s AND scanner_release IS NOT DISTINCT FROM %s AND expires_at>now() ORDER BY created_at DESC LIMIT 1',(workspace_id,job_id,phase,subject_digest,decision.policy_version,decision.scanner_release)).fetchone()
+    existing=conn.execute('SELECT * FROM safety_cases WHERE workspace_id=%s AND job_id IS NOT DISTINCT FROM %s AND asset_id IS NOT DISTINCT FROM %s AND phase=%s AND subject_digest=%s AND policy_version=%s AND scanner_release IS NOT DISTINCT FROM %s AND expires_at>now() ORDER BY created_at DESC LIMIT 1',(workspace_id,job_id,asset_id,phase,subject_digest,decision.policy_version,decision.scanner_release)).fetchone()
     if existing and not (existing['status']=='allow' and decision.status!='allow'):
         status='allow' if existing['status']=='released' else existing['status']
         return Decision(status,existing['reason_code'],existing['policy_version'],existing['scanner_release'],existing['qualified'],existing['id'])

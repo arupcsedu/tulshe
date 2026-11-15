@@ -1,0 +1,1 @@
+CREATE TABLE runtime_purges(job_id text PRIMARY KEY REFERENCES jobs(id),workspace_id text NOT NULL REFERENCES workspaces(id),route text NOT NULL,state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','done')),attempts integer NOT NULL DEFAULT 0,last_error_class text,updated_at timestamptz NOT NULL DEFAULT now());

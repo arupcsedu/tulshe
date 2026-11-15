@@ -126,7 +126,7 @@ def controls(request:Request):
 
 def database_metrics(conn):
     rows=conn.execute("SELECT o.task_queue,count(*) pending,COALESCE(max(extract(epoch FROM now()-o.created_at)),0) oldest_seconds,count(*) FILTER(WHERE o.lease_until<now()) expired_leases FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE NOT o.done AND j.state NOT IN ('completed','partial','failed','cancelled') GROUP BY o.task_queue").fetchall()
-    allowed={'interactive','research','media','provider','encoding','training'}
+    allowed={'interactive','research','image','short-media','long-media','media','provider','encoding','training'}
     result={
       'queues':[{'queue':row['task_queue'] if row['task_queue'] in allowed else 'unknown','pending':row['pending'],'oldest_seconds':float(row['oldest_seconds']),'expired_leases':row['expired_leases']} for row in rows],
       'unbalanced_journals':conn.execute('SELECT count(*) n FROM (SELECT j.id FROM journals j LEFT JOIN postings p ON p.journal_id=j.id GROUP BY j.id HAVING COALESCE(sum(p.credits),0)<>0 OR count(p.id)<2) x').fetchone()['n'],
