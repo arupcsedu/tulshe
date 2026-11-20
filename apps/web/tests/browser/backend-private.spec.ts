@@ -13,7 +13,7 @@ test('staff qualifies an isolated private CPU adapter, explicit creation charges
  const before=await(await page.request.get(api+'/v1/admin/overview')).json();const source=before.training.routing.current;
  expect(before.training.private_registry.enabled).toBe(true);
  await page.getByLabel('Private deployment source release').selectOption(source);
- await page.getByLabel('Private deployment workspace').selectOption(owner.workspace);
+ await page.getByLabel('Private deployment workspace').fill(owner.workspace);
  const posts:{key:string|undefined;body:string|null}[]=[];let lose=true;
  page.on('request',request=>{if(new URL(request.url()).pathname==='/v1/admin/actions'&&request.method()==='POST')posts.push({key:request.headers()['idempotency-key'],body:request.postData()});});
  await page.route('**/v1/admin/actions',async route=>{if(lose&&route.request().method()==='POST'){lose=false;expect((await route.fetch()).ok()).toBe(true);await route.abort('failed');}else await route.continue();});
