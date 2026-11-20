@@ -40,6 +40,11 @@ def private_world(environment, monkeypatch):
     with db.transaction() as conn:
         conn.execute("INSERT INTO projects(id,workspace_id,name) VALUES('private-project','workspaceA','Private test')")
         billing.grant(conn,'workspaceA','allowance',100,'private-test')
+        from .identity import token_hash
+        conn.execute("INSERT INTO admin_actions(id,operator_id,session_hash,idempotency_key,request_hash,kind,parameters,state,result) VALUES('admin_private_seed','operator',%s,'private-seed',%s,'private.verify_fixture',%s,'completed',%s)",
+                     (token_hash(environment['sessions']['operator']['token']),'a'*64,
+                      db.jsonb({'workspace_id':'workspaceA','source_release_id':'pretrained-release-'+'a'*16}),
+                      db.jsonb({'workspace_namespace':'workspaceA','release_id':cap['release_id'],'checkpoint_digest':cap['checkpoint_digest'],'actual_cpu_output':True})))
     def quote(**changes):
         body={'project_id':'private-project','capability_id':cap['id'],'mode_group':'text','task_type':'text','selection':'explicit',
               'input':{'prompt':'hello tulshe'},'parameters':{'max_output_tokens':12}}

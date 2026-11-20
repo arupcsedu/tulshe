@@ -142,6 +142,16 @@ def campaign():
    deps=private.lineage.dependencies(item['release_id'])
    for account in deps.get('account_ids',[]):private.lineage.withdraw_account(account,event_id='browser-campaign-final:'+stamp+':'+account)
   private.reconcile()
+  # A fixture process interrupted between Docker run and its warm-state commit
+  # can leave an unrecorded cell. Stop only exact immutable, namespace-owned IDs.
+  from ml.launch_private import inspect,docker,LABEL
+  for item in private.snapshot()['releases']:
+   manifest=private.read(item['release_id'],item['workspace_namespace'],allow_retired=True);private.refresh_policy(item['release_id'],item['workspace_namespace'])
+   cell=inspect('tulshe-'+item['release_id'])
+   if cell:
+    labels=cell['Config'].get('Labels',{})
+    if cell['Image']!=manifest['runtime_image_digest'] or labels.get(LABEL)!=item['release_id'] or labels.get('com.tulshe.private-namespace')!=hashlib.sha256(item['workspace_namespace'].encode()).hexdigest():raise RuntimeError('Owned fixture cell identity changed; refusing unrelated control')
+    if cell['State']['Running']:docker(['stop','-t','3',cell['Id']],timeout=10)
   with psycopg.connect(dsn,autocommit=True) as conn:conn.execute(sql.SQL('DROP SCHEMA {} CASCADE').format(sql.Identifier(schema)))
  result={'scope':'Actual Chromium/Firefox/WebKit staff UI, canonical PostgreSQL/API and real isolated CPU LoRA output from original public CC0 fixture; no private corpus training, GPU, supplier call, public activation or quality/production qualification.',
   'passed':passed,'reports':reports,'canonical':canonical,'source_sha256':executed,'source_unchanged_during_run':all(hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==sha for name,sha in executed.items()),'fixture_processes_stopped':True,'disposable_schema_removed':True,'owned_private_cells_stopped':True}

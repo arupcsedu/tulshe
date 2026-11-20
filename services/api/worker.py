@@ -468,6 +468,11 @@ def resolve_quarantined(conn,case,decision):
             if path.stat().st_size!=asset['size_bytes']:raise ValueError('Quarantined artifact size changed')
         conn.execute("UPDATE assets SET status='ready' WHERE id=%s",(asset['id'],))
     if job:
+        if job['payload'].get('route')=='trained-private-smollm-cpu':
+            from .private_adapter import publishable
+            if not publishable(conn,job):
+                conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
+                return
         operations.assert_route(conn,job['payload'],accepted=True)
         held=conn.execute('SELECT * FROM quarantined_results WHERE job_id=%s FOR UPDATE',(job['id'],)).fetchone()
         if not held:raise ValueError('The quarantined result is unavailable')

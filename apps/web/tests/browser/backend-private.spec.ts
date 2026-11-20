@@ -6,14 +6,14 @@ async function login(page:Page,user:string){expect((await page.request.post(api+
 async function headers(page:Page){const session=await(await page.request.get(api+'/v1/me')).json();return {'X-CSRF-Token':session.csrf_token};}
 test('staff qualifies an isolated private CPU adapter, explicit creation charges once and pending withdrawal fences admission',async({page,browser},info)=>{
  test.skip(process.env.TULSHE_PRIVATE_BROWSER!=='1','Explicit isolated original-CC0 CPU fixture required; no generic imports or private training.');
- test.setTimeout(180000);const fixture=actors(),owner=fixture[info.project.name];
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const fixture=actors(),owner=fixture[info.project.name];
  await login(page,fixture.staff.user);await page.getByRole('button',{name:'Staff',exact:true}).click();
  await page.getByRole('button',{name:'Verify local staff identity',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Private adapter deployment',exact:true})).toBeVisible();
  const before=await(await page.request.get(api+'/v1/admin/overview')).json();const source=before.training.routing.current;
  expect(before.training.private_registry.enabled).toBe(true);
- await page.getByLabel('Private deployment source release',{exact:true}).selectOption(source);
- await page.getByLabel('Private deployment workspace',{exact:true}).selectOption(owner.workspace);
+ await page.getByLabel('Private deployment source release').selectOption(source);
+ await page.getByLabel('Private deployment workspace').selectOption(owner.workspace);
  const posts:{key:string|undefined;body:string|null}[]=[];let lose=true;
  page.on('request',request=>{if(new URL(request.url()).pathname==='/v1/admin/actions'&&request.method()==='POST')posts.push({key:request.headers()['idempotency-key'],body:request.postData()});});
  await page.route('**/v1/admin/actions',async route=>{if(lose&&route.request().method()==='POST'){lose=false;expect((await route.fetch()).ok()).toBe(true);await route.abort('failed');}else await route.continue();});

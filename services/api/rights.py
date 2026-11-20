@@ -29,6 +29,8 @@ def withdrawn(conn,cap):
             registry=configured();registry.assert_allowed(release,namespace,cap.get('checkpoint_digest'))
             dependencies=registry.dependencies(release,namespace)
         except (OSError,ValueError):return True
+        from .private_adapter import approved_release
+        if not approved_release(conn,cap):return True
     else:dependencies=lineage.dependencies(release)
     if lineage.is_withdrawn(release):return True
     sources=dependencies.get('source_ids',[]);accounts=dependencies.get('account_ids',[])

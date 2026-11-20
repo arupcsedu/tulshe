@@ -187,7 +187,7 @@ def verify_private_fixture(row,lost):
             manifest=registry.create_fixture(row['parameters']['workspace_id'],row['parameters']['source_release_id'],actor_id=row['operator_id'],account_id=owner,event_id=row['id'])
             receipt=registry.qualify_fixture(manifest['release_id'],row['parameters']['workspace_id'],event_id=row['id'])
             private_action_authority(conn,row,lost)
-        return receipt
+        return {**receipt,'checkpoint_digest':manifest['checkpoint_digest']}
     except BaseException:
         if manifest:retire_private_fixture(registry,manifest,row['id'])
         raise

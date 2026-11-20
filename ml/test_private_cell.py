@@ -49,3 +49,19 @@ def test_container_absence_is_distinct_from_daemon_or_authorization_failure(monk
  monkeypatch.setattr(subprocess,'run',lambda *a,**kw:SimpleNamespace(returncode=1,stderr='permission denied contacting daemon'))
  with pytest.raises(TrainingError) as exc:launch_private.inspect('owned')
  assert exc.value.code=='PRIVATE_CELL_INSPECTION_FAILED'
+
+def test_source_image_is_readable_by_nonroot_even_under_private_host_umask(tmp_path,monkeypatch):
+ from pathlib import Path
+ from .private_registry import CODE,code_digest
+ source=Path(__file__).parent;expected=code_digest(source);image='sha256:'+'c'*64
+ def docker(args,timeout=30):
+  if args[0]=='build':
+   context=Path(args[-1]);directory=context/'ml'
+   assert directory.stat().st_mode&0o777==0o755
+   assert all((directory/name).stat().st_mode&0o777==0o644 for name in CODE)
+   Path(args[args.index('--iidfile')+1]).write_text(image);return ''
+  return json.dumps([{'Config':{'Labels':{'com.tulshe.private-code':expected}}}])
+ monkeypatch.setattr(launch_private,'docker',docker)
+ previous=os.umask(0o077)
+ try:assert launch_private.build_image(source,expected)==image
+ finally:os.umask(previous)

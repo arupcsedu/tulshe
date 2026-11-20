@@ -8,7 +8,7 @@ from . import admin,db
 @pytest.fixture
 def private(browser,monkeypatch):
  monkeypatch.setenv('TULSHE_PRIVATE_ADAPTER_FIXTURE_ENABLED','1')
- registry=Mock();registry.create_fixture.return_value={'release_id':'private-release-'+'c'*24,'workspace_namespace':'workspaceA'}
+ registry=Mock();registry.create_fixture.return_value={'release_id':'private-release-'+'c'*24,'workspace_namespace':'workspaceA','checkpoint_digest':'d'*64}
  registry.read.return_value=registry.create_fixture.return_value
  registry.lineage.dependencies.return_value={'workspace_namespace':'workspaceA','source_ids':['private-source-one']}
  registry.qualify_fixture.return_value={'release_id':'private-release-'+'c'*24,'workspace_namespace':'workspaceA','actual_cpu_output':True,'private_training_performed':False,'quality_qualified':False,'production_eligible':False}

@@ -20,8 +20,9 @@ def build_image(code,expected_digest):
  require(code_digest(code)==expected_digest,'SERVING_CODE_CHANGED')
  docker(['image','inspect',BASE_IMAGE],timeout=10)
  with tempfile.TemporaryDirectory(prefix='private-source-build-') as name:
-  context=Path(name);target=context/'ml';target.mkdir()
-  for file in CODE:shutil.copyfile(Path(code)/file,target/file)
+  context=Path(name);target=context/'ml';target.mkdir();target.chmod(0o755)
+  for file in CODE:
+   destination=target/file;shutil.copyfile(Path(code)/file,destination);destination.chmod(0o644)
   (context/'Dockerfile').write_text('FROM '+BASE_IMAGE+'\nCOPY ml /opt/private/ml\nENV PYTHONPATH=/opt/private PYTHONDONTWRITEBYTECODE=1\nLABEL com.tulshe.private-code="'+expected_digest+'"\n')
   receipt=context/'image.id'
   docker(['build','--network','none','--pull=false','--iidfile',str(receipt),str(context)],timeout=90)
