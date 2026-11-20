@@ -3,7 +3,7 @@ import {APIError,definiteAdmissionRejection} from '../src/api';
 
 describe('authoritative admission rejection and uncertain delivery',()=>{
  it('clears known pre-admission unavailability while preserving the editable draft',()=>{
-  for(const code of ['route_unavailable','capacity_unavailable','tokenizer_unavailable'])
+  for(const code of ['route_unavailable','capacity_unavailable','tokenizer_unavailable','release_retired'])
    expect(definiteAdmissionRejection(new APIError(503,code,'Unavailable before admission'))).toBe(true);
   for(const status of [402,409,422,429])
    expect(definiteAdmissionRejection(new APIError(status,'typed_rejection','No accepted job'))).toBe(true);
