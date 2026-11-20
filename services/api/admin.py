@@ -21,7 +21,7 @@ router=APIRouter(prefix='/v1/admin',dependencies=[Depends(authorize)])
 
 class ActionCreate(BaseModel):
     model_config=ConfigDict(extra='forbid')
-    kind:Literal['training.verify','training.music_verify','training.register','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate','operations.backup_verify','operations.registry_backup_verify','operations.key_inventory']
+    kind:Literal['training.verify','training.music_verify','training.register','private.verify_fixture','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate','operations.backup_verify','operations.registry_backup_verify','operations.key_inventory']
     parameters:dict=Field(default_factory=dict)
 
 def public_action(row):
@@ -37,7 +37,9 @@ def training_snapshot():
             releases.append({key:m.get(key) for key in ['release_id','model_id','checkpoint_digest','adapter_sha256','dataset_id','dataset_digest','evaluation','quality_qualified','production_eligible']})
         except (TrainingError,OSError,ValueError):continue
     profiles=json.loads((config.ROOT/'ml/modality-profiles.json').read_text())['profiles']
-    return {'available':config.PROFILE=='cpu-dev','local_only':True,'production_eligible':False,'profiles':profiles,'routing':{**state,'warm':list(state['warm'])},'warm_cells':[{'release_id':ident,'port':port} for ident,port in state['warm'].items()],'releases':releases}
+    from ml.private_registry import configured as private_registry,enabled as private_enabled
+    private=private_registry().snapshot()
+    return {'available':config.PROFILE=='cpu-dev','local_only':True,'production_eligible':False,'profiles':profiles,'routing':{**state,'warm':list(state['warm'])},'warm_cells':[{'release_id':ident,'port':port} for ident,port in state['warm'].items()],'releases':releases,'private_registry':{**private,'enabled':private_enabled()}}
 
 def cache_snapshot():
     try:
@@ -122,9 +124,14 @@ def writer_promote(body:operations.WriterPromotion,request:Request):
 
 def validate_action(body):
     p=body.parameters;kind=body.kind
-    allowed={'training.verify':set(),'training.music_verify':set(),'training.register':{'source_action_id'},'registry.warm':{'release_id','port'},'registry.pause':set(),'registry.resume':set(),'registry.promote':{'release_id','percentage'},'registry.rollback':set(),'cache.invalidate':{'workspace_id','release_id','reason'},'operations.backup_verify':set(),'operations.registry_backup_verify':set(),'operations.key_inventory':set()}
+    allowed={'training.verify':set(),'training.music_verify':set(),'training.register':{'source_action_id'},'private.verify_fixture':{'workspace_id','source_release_id'},'registry.warm':{'release_id','port'},'registry.pause':set(),'registry.resume':set(),'registry.promote':{'release_id','percentage'},'registry.rollback':set(),'cache.invalidate':{'workspace_id','release_id','reason'},'operations.backup_verify':set(),'operations.registry_backup_verify':set(),'operations.key_inventory':set()}
     if set(p)-allowed[kind]:fail(422,'invalid_action','This action contains unsupported parameters.')
     if kind=='training.register' and (not isinstance(p.get('source_action_id'),str) or not re.fullmatch(r'admin_[a-f0-9]{32}',p['source_action_id'])):fail(422,'invalid_action','Choose a completed training action.')
+    if kind=='private.verify_fixture':
+        from ml.private_registry import enabled
+        if not enabled():fail(503,'private_fixture_disabled','The local private adapter deployment fixture is disabled.')
+        if not isinstance(p.get('workspace_id'),str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}',p['workspace_id']):fail(422,'invalid_workspace','Choose an existing eligible workspace.')
+        if not isinstance(p.get('source_release_id'),str) or not re.fullmatch(r'pretrained-release-[a-f0-9]{16}',p['source_release_id']):fail(422,'invalid_release','Choose a registered original CC0 fixture release.')
     if kind in {'registry.warm','registry.promote'} and (not isinstance(p.get('release_id'),str) or not re.fullmatch(r'pretrained-release-[a-f0-9]{16}',p['release_id'])):fail(422,'invalid_release','Choose a registered release.')
     if kind=='registry.warm':
         if type(p.get('port')) is not int or not 18200<=p['port']<=18209:fail(422,'invalid_port','Choose a reserved local CPU cell port.')
@@ -140,6 +147,51 @@ def validate_action(body):
         if len(p.get('reason',''))>64:fail(422,'invalid_scope','Cache reasons are limited to64characters.')
     return p
 
+def private_workspace_owner(conn,workspace_id):
+    """A server-derived grant principal, never an arbitrary caller account ID."""
+    workspace=conn.execute('SELECT * FROM workspaces WHERE id=%s FOR UPDATE',(workspace_id,)).fetchone()
+    if not workspace or workspace['plan'] not in config.PLANS or (workspace.get('retention_days') is not None and workspace['retention_days']<1):fail(422,'private_workspace_ineligible','Choose an existing workspace with valid local retention.')
+    owners=conn.execute("SELECT u.id FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=%s AND m.role='owner' AND u.deleted_at IS NULL ORDER BY u.id FOR SHARE OF u",(workspace_id,)).fetchall()
+    if len(owners)!=1:fail(409,'private_workspace_owner_ambiguous','The local fixture requires exactly one active workspace owner.')
+    owner=owners[0]['id']
+    if conn.execute("SELECT 1 FROM rights_withdrawals WHERE kind='account' AND subject_id=%s LIMIT 1",(owner,)).fetchone():fail(409,'private_owner_withdrawn','The selected workspace owner has withdrawn deployment rights.')
+    return owner
+
+def private_action_authority(conn,row,lost,*,hold=False):
+    if lost.is_set():fail(409,'private_action_authorization_changed','The recorded staff action lost its execution authority.')
+    query="""SELECT 1 FROM admin_actions a JOIN users u ON u.id=a.operator_id
+      JOIN sessions s ON s.token_hash=a.session_hash AND s.user_id=u.id
+      JOIN session_stepups p ON p.token_hash=s.token_hash
+      WHERE a.id=%s AND a.state='running' AND a.lease_token=%s AND a.lease_until>clock_timestamp()
+      AND a.cancel_requested=false AND u.is_staff=true AND u.deleted_at IS NULL
+      AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp() AND p.expires_at>clock_timestamp()"""
+    if hold:query+=' FOR SHARE OF u,s,p'
+    if not conn.execute(query,(row['id'],row['lease_token'])).fetchone():fail(409,'private_action_authorization_changed','The recorded staff action lost its execution authority.')
+
+def retire_private_fixture(registry,manifest,event_id):
+    # Retire only this deployment grant. Never withdraw the staff account,
+    # original public source, or another workspace's grants.
+    dependencies=registry.lineage.dependencies(manifest['release_id'])
+    if dependencies.get('workspace_namespace')!=manifest['workspace_namespace']:raise ValueError('Private deployment dependency namespace changed')
+    for source in dependencies['source_ids']:
+        registry.lineage.withdraw_source(source_id=source,event_id='failed-staff-fixture:'+event_id+':'+source)
+    registry.reconcile()
+
+def verify_private_fixture(row,lost):
+    from ml.private_registry import configured
+    registry=configured();manifest=None
+    try:
+        with transaction() as conn:
+            private_action_authority(conn,row,lost)
+            owner=private_workspace_owner(conn,row['parameters']['workspace_id'])
+            manifest=registry.create_fixture(row['parameters']['workspace_id'],row['parameters']['source_release_id'],actor_id=row['operator_id'],account_id=owner,event_id=row['id'])
+            receipt=registry.qualify_fixture(manifest['release_id'],row['parameters']['workspace_id'],event_id=row['id'])
+            private_action_authority(conn,row,lost)
+        return receipt
+    except BaseException:
+        if manifest:retire_private_fixture(registry,manifest,row['id'])
+        raise
+
 @router.post('/actions',status_code=202)
 def action_create(body:ActionCreate,request:Request):
     if config.PROFILE!='cpu-dev':fail(503,'local_actions_disabled','Local training and release actions are disabled in this deployment.')
@@ -154,6 +206,7 @@ def action_create(body:ActionCreate,request:Request):
         if old:
             if old['request_hash']!=fingerprint:fail(409,'idempotency_conflict','This action key belongs to different inputs.')
             return public_action(old)
+        if body.kind=='private.verify_fixture':private_workspace_owner(conn,p['workspace_id'])
         conn.execute('SELECT pg_advisory_xact_lock(7092124)')
         if conn.execute("SELECT count(*) n FROM admin_actions WHERE state IN ('queued','running')").fetchone()['n']>=4:fail(429,'admin_overloaded','The local staff action queue is full.')
         ident=uid('admin')
@@ -229,6 +282,8 @@ def run_once():
             value=verify(row['id'])
             result={'checks_passed':value['checks_passed'],'before':value['full']['before'],'after':value['full']['after'],'adapter_sha256':value['full']['adapter_sha256'],'quality_qualified':False,'production_eligible':False}
         elif kind=='training.music_verify':result=verify_music(row['id'])
+        elif kind=='private.verify_fixture':
+            result=verify_private_fixture(row,lost)
         elif kind=='training.register':
             with transaction() as conn:source=conn.execute("SELECT * FROM admin_actions WHERE id=%s AND kind='training.verify' AND state='completed'",(p['source_action_id'],)).fetchone()
             if not source:raise ValueError('Training source is incomplete')
@@ -245,11 +300,21 @@ def run_once():
             process_pending();result={'invalidated':True}
         elif kind.startswith('operations.'):result=verify_operations(kind,row['id'])
         else:raise ValueError('Unsupported staff action')
-    except Exception as exc:error=type(exc).__name__
+    except Exception as exc:
+        error=type(exc).__name__
+        if row['kind']=='private.verify_fixture':
+            detail=getattr(exc,'detail',None);code=getattr(exc,'code',None) or (detail.get('code') if isinstance(detail,dict) else None)
+            if isinstance(code,str) and re.fullmatch(r'[A-Za-z0-9_]{1,80}',code):error=code
     finally:
         stop.set();thread.join(timeout=1)
     with transaction() as conn:
         current=conn.execute('SELECT * FROM admin_actions WHERE id=%s FOR UPDATE',(row['id'],)).fetchone()
+        if row['kind']=='private.verify_fixture' and result:
+            try:private_action_authority(conn,row,lost,hold=True)
+            except Exception:
+                from ml.private_registry import configured as private_registry
+                registry=private_registry();manifest=registry.read(result['release_id'],row['parameters']['workspace_id'],allow_retired=True)
+                retire_private_fixture(registry,manifest,row['id']);error='private_action_authorization_changed'
         if current['state']=='running' and current['lease_token']==row['lease_token'] and not lost.is_set():
             state='cancelled' if current['cancel_requested'] else 'failed' if error else 'completed'
             conn.execute('UPDATE admin_actions SET state=%s,result=%s,error_code=%s,lease_until=NULL,updated_at=now() WHERE id=%s',(state,jsonb(result) if state=='completed' else None,error,row['id']))

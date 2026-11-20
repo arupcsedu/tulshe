@@ -419,7 +419,10 @@ def job_stop(ident:str,request:Request):
         job=jobs.get_job(conn,workspace["id"],ident,True)
         if job["payload"]["mode"]!="text": fail(422,"unsupported_action","Stop is only available for text streams.")
         if job["state"] in config.TERMINAL:return jobs.public_job(job,conn=conn)
-        native=job['payload']['route'] in {'native-vllm-text','trained-smollm-cpu'}
+        if job['payload']['route']=='trained-private-smollm-cpu':
+            from .private_adapter import publishable
+            if not publishable(conn,job):return jobs.public_job(jobs.internal_job(conn,workspace['id'],ident),conn=conn)
+        native=job['payload']['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'}
         charged=max(1,min(job["max_credits"],len(job["output_text"])*job["max_credits"]//400)) if job["output_text"] and not native else 0
         return jobs.terminal(conn,workspace["id"],ident,"partial" if job["output_text"] else "cancelled",charged,{"text":job["output_text"],"provenance":{"synthetic":not native,'environment_profile':job['payload']['environment_profile'],'model_id':job['payload']['model_id'],'release_id':job['payload']['release_id']}})
 

@@ -20,7 +20,7 @@
   "model_id": "fixture-text",
   "parameters": {},
   "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-  "price_version": "price_2026_11_v3",
+  "price_version": "price_2026_11_v4",
   "project_id": "project_fixture",
   "release_id": "fixture-text-v1",
   "route": "fixture-vllm",

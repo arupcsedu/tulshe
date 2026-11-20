@@ -316,6 +316,8 @@ public struct Capability: Codable, Sendable {
     public let `upstream_revision`: String?
     public let `provider_profile_id`: String?
     public let `provider_profile_digest`: String?
+    public let `workspace_namespace`: String?
+    public let `adapter_digest`: String?
     public let `research_web_pins`: ResearchWebPins?
     public let `cache_profile_id`: String?
     public let `cache_profile_digest`: String?
@@ -371,6 +373,8 @@ extension Capability {
         case `upstream_revision`
         case `provider_profile_id`
         case `provider_profile_digest`
+        case `workspace_namespace`
+        case `adapter_digest`
         case `research_web_pins`
         case `cache_profile_id`
         case `cache_profile_digest`
@@ -426,6 +430,8 @@ extension Capability {
         self.`upstream_revision` = try c.decodeIfPresent(String.self, forKey: .`upstream_revision`)
         self.`provider_profile_id` = try c.decodeIfPresent(String.self, forKey: .`provider_profile_id`)
         self.`provider_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`provider_profile_digest`)
+        self.`workspace_namespace` = try c.decodeIfPresent(String.self, forKey: .`workspace_namespace`)
+        self.`adapter_digest` = try c.decodeIfPresent(String.self, forKey: .`adapter_digest`)
         self.`research_web_pins` = try c.decodeIfPresent(ResearchWebPins.self, forKey: .`research_web_pins`)
         self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
         self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
@@ -481,6 +487,8 @@ extension Capability {
         try c.encodeIfPresent(self.`upstream_revision`, forKey: .`upstream_revision`)
         try c.encodeIfPresent(self.`provider_profile_id`, forKey: .`provider_profile_id`)
         try c.encodeIfPresent(self.`provider_profile_digest`, forKey: .`provider_profile_digest`)
+        try c.encodeIfPresent(self.`workspace_namespace`, forKey: .`workspace_namespace`)
+        try c.encodeIfPresent(self.`adapter_digest`, forKey: .`adapter_digest`)
         try c.encodeIfPresent(self.`research_web_pins`, forKey: .`research_web_pins`)
         try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
         try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)
@@ -995,6 +1003,8 @@ public struct Quote: Codable, Sendable {
     public let `parent_job_id`: String?
     public let `provider_profile_id`: String?
     public let `provider_profile_digest`: String?
+    public let `workspace_namespace`: String?
+    public let `adapter_digest`: String?
     public let `provider_details`: [String: JSONValue]?
     public let `research_web_pins`: ResearchWebPins?
     public let `cache_profile_id`: String?
@@ -1036,6 +1046,8 @@ extension Quote {
         case `parent_job_id`
         case `provider_profile_id`
         case `provider_profile_digest`
+        case `workspace_namespace`
+        case `adapter_digest`
         case `provider_details`
         case `research_web_pins`
         case `cache_profile_id`
@@ -1077,6 +1089,8 @@ extension Quote {
         self.`parent_job_id` = try c.decodeIfPresent(String.self, forKey: .`parent_job_id`)
         self.`provider_profile_id` = try c.decodeIfPresent(String.self, forKey: .`provider_profile_id`)
         self.`provider_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`provider_profile_digest`)
+        self.`workspace_namespace` = try c.decodeIfPresent(String.self, forKey: .`workspace_namespace`)
+        self.`adapter_digest` = try c.decodeIfPresent(String.self, forKey: .`adapter_digest`)
         self.`provider_details` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`provider_details`)
         self.`research_web_pins` = try c.decodeIfPresent(ResearchWebPins.self, forKey: .`research_web_pins`)
         self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
@@ -1118,6 +1132,8 @@ extension Quote {
         try c.encodeIfPresent(self.`parent_job_id`, forKey: .`parent_job_id`)
         try c.encodeIfPresent(self.`provider_profile_id`, forKey: .`provider_profile_id`)
         try c.encodeIfPresent(self.`provider_profile_digest`, forKey: .`provider_profile_digest`)
+        try c.encodeIfPresent(self.`workspace_namespace`, forKey: .`workspace_namespace`)
+        try c.encodeIfPresent(self.`adapter_digest`, forKey: .`adapter_digest`)
         try c.encodeIfPresent(self.`provider_details`, forKey: .`provider_details`)
         try c.encodeIfPresent(self.`research_web_pins`, forKey: .`research_web_pins`)
         try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
@@ -1579,6 +1595,7 @@ public struct ArtifactManifest: Codable, Sendable {
     public let `expires_at`: String?
     public let `lineage`: [String]?
     public let `captions`: [[String: JSONValue]]?
+    public let `adapter_digest`: String?
 }
 extension ArtifactManifest {
     private enum CodingKeys: String, CodingKey {
@@ -1638,6 +1655,7 @@ extension ArtifactManifest {
         case `expires_at`
         case `lineage`
         case `captions`
+        case `adapter_digest`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1697,6 +1715,7 @@ extension ArtifactManifest {
         self.`expires_at` = try c.decodeIfPresent(String.self, forKey: .`expires_at`)
         self.`lineage` = try c.decodeIfPresent([String].self, forKey: .`lineage`)
         self.`captions` = try c.decodeIfPresent([[String: JSONValue]].self, forKey: .`captions`)
+        self.`adapter_digest` = try c.decodeIfPresent(String.self, forKey: .`adapter_digest`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1756,6 +1775,7 @@ extension ArtifactManifest {
         try c.encodeIfPresent(self.`expires_at`, forKey: .`expires_at`)
         try c.encodeIfPresent(self.`lineage`, forKey: .`lineage`)
         try c.encodeIfPresent(self.`captions`, forKey: .`captions`)
+        try c.encodeIfPresent(self.`adapter_digest`, forKey: .`adapter_digest`)
     }
 }
 public struct JobResult: Codable, Sendable {

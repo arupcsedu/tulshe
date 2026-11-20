@@ -19,8 +19,17 @@ def enqueue_account(conn,user):
     conn.execute("INSERT INTO rights_withdrawals(id,event_key,kind,subject_id) VALUES(%s,%s,'account',%s) ON CONFLICT(event_key) DO NOTHING",(uid('rights'),'account:'+user,user))
 
 def withdrawn(conn,cap):
-    if cap.get('route')!='trained-smollm-cpu':return False
-    lineage=store();release=cap['release_id'];dependencies=lineage.dependencies(release)
+    if cap.get('route') not in {'trained-smollm-cpu','trained-private-smollm-cpu'}:return False
+    lineage=store();release=cap['release_id']
+    if cap.get('route')=='trained-private-smollm-cpu':
+        from ml.private_registry import configured
+        namespace=cap.get('workspace_namespace')
+        if not namespace or cap.get('workspace_id',namespace)!=namespace:return True
+        try:
+            registry=configured();registry.assert_allowed(release,namespace,cap.get('checkpoint_digest'))
+            dependencies=registry.dependencies(release,namespace)
+        except (OSError,ValueError):return True
+    else:dependencies=lineage.dependencies(release)
     if lineage.is_withdrawn(release):return True
     sources=dependencies.get('source_ids',[]);accounts=dependencies.get('account_ids',[])
     if not sources and not accounts:return False

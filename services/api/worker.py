@@ -158,15 +158,17 @@ def _execute(job,lost):
     def interrupted():return lost.is_set() or cancelled(ident)
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
     trained_text=q['mode']=='text' and q['route']=='trained-smollm-cpu' and q['environment_profile']=='cpu-pretrained-staging'
-    native_text=(q['mode']=='text' and (q['route'],q['environment_profile']) in {('native-vllm-text','gpu-staging'),('native-dedicated-text','gpu-dedicated-cache')}) or trained_text
+    private_text=q['mode']=='text' and q['route']=='trained-private-smollm-cpu' and q['environment_profile']=='cpu-private-pretrained-staging'
+    native_text=(q['mode']=='text' and (q['route'],q['environment_profile']) in {('native-vllm-text','gpu-staging'),('native-dedicated-text','gpu-dedicated-cache')}) or trained_text or private_text
     native_speech=q['mode']=='speech' and q['route']=='native-qwen3-tts' and q['environment_profile']=='gpu-staging'
     native_media=q['environment_profile']=='gpu-staging' and (q['mode'],q['route']) in {('song','native-acestep-music'),('video','native-kandinsky6-video'),('effects','native-moss-effects')}
+    native_music120=q['environment_profile']=='gpu-staging' and q['route']=='native-acestep-music-120' and q['mode']=='song'
     native_conditioned=q['environment_profile']=='gpu-staging' and q['route']=='native-conditioned-video' and q['mode']=='video'
     live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
     model_research='research' in q['mode'] and q['route']=='wikipedia-qwen38-research' and q['environment_profile']=='research-staging'
     web_research='research' in q['mode'] and q['route']=='approved-web-readonly' and q['environment_profile']=='approved-web-read-only'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research or web_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_music120 or native_conditioned or live_research or model_research or web_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
         if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
         if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
@@ -174,7 +176,7 @@ def _execute(job,lost):
         if not live_provider:
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
-        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research or web_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_music120 or native_conditioned or live_research or model_research or web_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
         if live_provider:
             from .provider_bridge import run_live_provider,ProviderPending,defer
             def provider_cancelled():
@@ -198,8 +200,9 @@ def _execute(job,lost):
                 if not _owns(conn,job):raise LeaseLost('Text dispatch lease was superseded')
                 inserted=conn.execute("INSERT INTO inference_attempts(job_id,workspace_id,route,request_hash,lease_token) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING job_id",(ident,workspace,q['route'],q['input_digest'],job.get('_lease_token'))).fetchone()
                 if not inserted:raise ValueError('A durable inference intent already exists; never dispatch a second inference after lease failover')
-            if trained_text:
-                from ml.pretrained_client import generate
+            if trained_text or private_text:
+                if private_text:from ml.private_client import generate
+                else:from ml.pretrained_client import generate
                 result.update(generate(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,release_id=q['release_id'],checkpoint_digest=q['checkpoint_digest'],on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted))
             else:
                 cache_args={key:q[key] for key in ('cache_profile_id','cache_profile_digest','deployment_cell_id') if q.get(key)}
@@ -234,6 +237,13 @@ def _execute(job,lost):
             path=attempt_folder(job)/'speech.wav'
             metadata=generate_speech(q['input']['prompt'],q['parameters'],path,job_id=ident,workspace_id=workspace,request_id=ident,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),cancelled=interrupted)
             result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision') if key in metadata})
+            _publish(job,result,path,'audio/wav',metadata)
+            return
+        elif native_music120:
+            from .music120 import generate
+            path=attempt_folder(job)/'audio.wav'
+            metadata=generate(job,path,cancelled=interrupted)
+            result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision','adapter_digest') if key in metadata})
             _publish(job,result,path,'audio/wav',metadata)
             return
         elif native_media:
@@ -401,6 +411,9 @@ def _finish(conn,job,result,*,safety_decision=None):
         from services.workers.text_registry import dedicated_configuration
         accepted=current['payload']
         dedicated_configuration(job['workspace_id'],accepted['cache_profile_id'],cache_profile_digest=accepted['cache_profile_digest'],deployment_cell_id=accepted['deployment_cell_id'])
+    if current['payload'].get('route')=='trained-private-smollm-cpu':
+        from .private_adapter import publishable
+        if not publishable(conn,current):return
     from .operations import assert_route
     assert_route(conn,current['payload'],accepted=True)
     if current['payload'].get('route')=='approved-web-readonly':
@@ -422,6 +435,7 @@ def _finish(conn,job,result,*,safety_decision=None):
         except ResearchError as exc:
             jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'research_source_unavailable','message':'The accepted research source policy is unavailable. Your hold was released.','details':{'reason_code':exc.code}})
             return
+    if current['payload'].get('route')=='trained-private-smollm-cpu' and not publishable(conn,current):return
     result.setdefault('provenance',{})['safety']=decision.public()
     if job.get('_hold_text') and result.get('text'):
         conn.execute('UPDATE jobs SET output_text=%s WHERE id=%s',(result['text'],job['id']))

@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 VERSION = "1.0.0"
-FIXTURE_PRICE_VERSION = "price_2026_11_v3"
+FIXTURE_PRICE_VERSION = "price_2026_11_v4"
 NOW = "2026-11-14T20:00:00Z"
 MODES = ["image", "text", "speech", "song", "effects", "video", "research_brief", "deep_research"]
 JOB_MODES = [*MODES, "export"]
@@ -119,6 +119,9 @@ for name in ["QuoteRequest","Quote","Job","ExportedJob"]:
 schemas["JobDraft"]=obj({"schema_version":enum(["1.0.0"]),"parent_job_id":S,"project_id":S,"capability_id":S,"mode":enum(["text","research_brief","deep_research"]),"model_id":S,"release_id":S,"input":ref("JobInput"),"parameters":ANY,"selection":enum(["explicit"]),"difficulty":enum(["simple","standard","advanced"]),"mode_group":enum(["text","research"]),"task_type":enum(["text","research"])},["schema_version","parent_job_id","project_id","capability_id","mode","model_id","release_id","input","parameters","selection","difficulty","mode_group","task_type"],additionalProperties=False)
 for name in ["Capability","Quote"]:
     schemas[name]["properties"].update(provider_profile_id=S,provider_profile_digest={"type":"string","pattern":"^[0-9a-f]{64}$"})
+    schemas[name]["properties"]["workspace_namespace"]={"type":"string","minLength":1,"maxLength":160}
+for name in ["Capability","Quote","ArtifactManifest"]:
+    schemas[name]["properties"]["adapter_digest"]={"type":"string","pattern":"^[0-9a-f]{64}$"}
 schemas["Quote"]["properties"]["provider_details"]=ANY
 schemas["ResearchWebPins"] = obj({
     "pipeline_release_id": enum(["approved-web-extractive-v1"]),
@@ -379,6 +382,8 @@ def fixtures():
     caps.extend(image_capabilities("creator",30,status={}))
     from services.workers.media.native.registry import capabilities as native_media_capabilities
     caps.extend(native_media_capabilities(30,health={}))
+    from services.workers.media.native.music120 import capabilities as music120_capabilities
+    caps.extend(music120_capabilities('creator',30,health={},include_disabled=True))
     from services.workers.media.native.conditioned_registry import capabilities as conditioned_capabilities
     caps.extend(conditioned_capabilities("creator",30,health={}))
     from services.research.registry import capabilities as research_capabilities

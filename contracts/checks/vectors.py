@@ -42,6 +42,20 @@ def build_vectors(fixtures):
         progress={"phase":"denoising","completed_units":16,"total_units":80}))
     add("job-input-lineage", "Job", dict(job,parent_job_id="job_parent_fixture"))
     add("quote-input-lineage", "Quote", dict(quote,parent_job_id="job_parent_fixture"))
+    add("quote-private-workspace", "Quote", dict(quote,workspace_id="workspace_creator",
+        workspace_namespace="workspace_creator",capability_id="text-private-smollm",
+        model_id="HuggingFaceTB/SmolLM2-135M-Instruct",route="trained-private-smollm-cpu",
+        release_id="private-release-"+"a"*24,retention_days=1,
+        environment_profile="cpu-private-pretrained-staging",checkpoint_digest="a"*64,
+        runtime_image_digest="sha256:"+"b"*64))
+    add("quote-native-two-minute-music", "Quote", dict(quote,capability_id="song-acestep15-120",
+        mode="song",model_id="ACE-Step/Ace-Step1.5",route="native-acestep-music-120",
+        release_id="acestep15-turbo-19671f40-native-120-v1",max_credits=100,
+        funding_source="allowance",environment_profile="gpu-staging",adapter_digest="c"*64,
+        parameters={"duration_seconds":120,"inference_steps":8,"seed":42,"bpm":120,"language":"en"},
+        limits={"max_duration_seconds":120,"max_execution_seconds":600,"max_output_bytes":23040044},
+        checkpoint_digest="70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+        runtime_image_digest="sha256:"+"d"*64))
     web_pins = {"pipeline_release_id":"approved-web-extractive-v1", "pipeline_digest":"a"*64,
         "profile_id":"synthetic-codec-profile", "profile_sha256":"b"*64,
         "verifier":"exact-source-substring-sha256-v1", "source_relation_policy":"explicit-source-facts-v1"}

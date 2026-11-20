@@ -128,6 +128,8 @@ data class Capability(
     val `upstream_revision`: String? = null,
     val `provider_profile_id`: String? = null,
     val `provider_profile_digest`: String? = null,
+    val `workspace_namespace`: String? = null,
+    val `adapter_digest`: String? = null,
     val `research_web_pins`: ResearchWebPins? = null,
     val `cache_profile_id`: String? = null,
     val `cache_profile_digest`: String? = null,
@@ -288,6 +290,8 @@ data class Quote(
     val `parent_job_id`: String? = null,
     val `provider_profile_id`: String? = null,
     val `provider_profile_digest`: String? = null,
+    val `workspace_namespace`: String? = null,
+    val `adapter_digest`: String? = null,
     val `provider_details`: Map<String, JsonElement>? = null,
     val `research_web_pins`: ResearchWebPins? = null,
     val `cache_profile_id`: String? = null,
@@ -452,6 +456,7 @@ data class ArtifactManifest(
     val `expires_at`: String? = null,
     val `lineage`: List<String>? = null,
     val `captions`: List<Map<String, JsonElement>>? = null,
+    val `adapter_digest`: String? = null,
 )
 @Serializable
 data class JobResult(

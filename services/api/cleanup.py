@@ -10,6 +10,8 @@ def cleanup():
     retire_private_caches()
     from .rights import cleanup as retire_withdrawn_sources
     retire_withdrawn_sources()
+    from ml.private_registry import configured as private_registry
+    private_registry().reconcile()
     from .notifications import service as notification_service
     with transaction() as conn:notification_service().store.expire(conn,now())
     from .data_export import cleanup_stale

@@ -115,6 +115,18 @@ async def prepare(jobs,config,tokenize,*,clock=None,max_seconds=30):
   prepared[key]=record
  return prepared,{'tokenizer_calls':calls,'seconds_remaining':max(0,deadline-clock.now())}
 
+async def _complete_task(task):
+ """Keep already-started bounded observer work owned through cancellation."""
+ interrupted=False
+ while True:
+  try:return await asyncio.shield(task),interrupted
+  except asyncio.CancelledError:
+   if task.cancelled():raise
+   interrupted=True
+  except BaseException:
+   if interrupted:raise asyncio.CancelledError() from None
+   raise
+
 async def run_load(config,plan,jobs,prepared,adapter,*,clock=None,preparation_seconds=0,run_id=None,observation_factory=None):
  """Schedule one immutable adapter attempt per case. Reports store no text."""
  require(isinstance(jobs,list) and 1<=len(jobs)<=plan.max_requests and sum(row['output_tokens'] for row in jobs)<=plan.max_output_tokens_total and [row['number'] for row in jobs]==list(range(len(jobs))),'CAMPAIGN_BUDGET')
@@ -148,7 +160,10 @@ async def run_load(config,plan,jobs,prepared,adapter,*,clock=None,preparation_se
    if observation_factory is not None:
     observed_start=clock.now()
     try:
-     observer=observation_factory(ident,config);await asyncio.to_thread(observer.__enter__);observer_entered=True
+     observer=observation_factory(ident,config)
+     _,interrupted=await _complete_task(asyncio.create_task(asyncio.to_thread(observer.__enter__)))
+     observer_entered=True
+     if interrupted:raise asyncio.CancelledError()
     except Exception as error:
      row['gpu_observation_error']=error.args[0] if isinstance(error,AttributionError) else type(error).__name__;raise
     finally:row['gpu_observer_setup_seconds']=max(0,clock.now()-observed_start)
@@ -171,28 +186,36 @@ async def run_load(config,plan,jobs,prepared,adapter,*,clock=None,preparation_se
     text=''.join(parts);row['quality_pass']=text.strip()=='12' if PUBLIC_FIXTURES[job['fixture']][1]=='exact_12' else bool(text.strip())
    elif cancel.is_set() or terminal and terminal.get('state')=='cancelled':row.update(outcome='partial' if parts else 'cancelled',terminal_cause='cancelled')
    else:row.update(outcome='partial' if parts else 'failed',terminal_cause='failed',error_code='INCOMPLETE_STREAM')
+  except asyncio.CancelledError:
+   row.update(outcome='partial' if parts else 'cancelled',terminal_cause='cancelled');raise
   except Exception as error:
    code=error.code if isinstance(error,(TextAdapterError,LoadError)) else error.args[0] if isinstance(error,AttributionError) else 'CLIENT_TIMEOUT' if isinstance(error,asyncio.TimeoutError) else type(error).__name__
    cause='backpressure' if code in {'BACKPRESSURE','RUNTIME_BACKPRESSURE'} else 'timeout' if code in {'CLIENT_TIMEOUT','RUNTIME_TIMEOUT','DEADLINE_EXCEEDED','STREAM_STALLED'} else 'cancelled' if code=='CANCELLED' else 'failed'
    row.update(outcome='partial' if parts else cause,terminal_cause=cause,error_code=code)
   finally:
-   if watcher:watcher.cancel();await asyncio.gather(watcher,return_exceptions=True)
-   ended=clock.now();row['end_to_end_seconds']=max(0,ended-offered);row['scheduled_end_to_end_seconds']=max(0,ended-start-due)
-   if started is not None:
-    row['service_seconds']=max(0,ended-started);row['client_window_gpu_seconds_proxy']=row['service_seconds']*plan.gpu_count
-   if chunk_times:
-    row.update(service_ttft_seconds=max(0,chunk_times[0]-started),arrival_ttft_seconds=max(0,chunk_times[0]-offered),decode_seconds=max(0,ended-chunk_times[0]),inter_chunk_seconds=[max(0,b-a) for a,b in zip(chunk_times,chunk_times[1:])],output_sha256=sha(''.join(parts).encode()))
-   if usage is not None:row['observed_usage']=usage
-   row.update(prompt_sha256=prompt['prompt_sha256'],token_ids_sha256=prompt['token_ids_sha256'])
-   if observer_entered:
-    observed_end=clock.now();observer.outcome=row['outcome'] if row['outcome'] in {'success','failed','cancelled','partial'} else 'failed'
+   async def finalize():
+    nonlocal active
     try:
-     await asyncio.to_thread(observer.__exit__,None,None,None)
-     require(isinstance(observer.result,dict) and observer.result.get('attempt_id')==row['request_id'] and observer.result.get('kernel_gpu_seconds') is None,'GPU_OBSERVER_SCOPE')
-     row['gpu_observation']=observer.result
-    except Exception as error:row['gpu_observation_error']=error.code if isinstance(error,LoadError) else type(error).__name__
-    finally:row['gpu_observer_finalize_seconds']=max(0,clock.now()-observed_end)
-   if acquired:active-=1;slots.release()
+     if watcher:watcher.cancel();await asyncio.gather(watcher,return_exceptions=True)
+     ended=clock.now();row['end_to_end_seconds']=max(0,ended-offered);row['scheduled_end_to_end_seconds']=max(0,ended-start-due)
+     if started is not None:
+      row['service_seconds']=max(0,ended-started);row['client_window_gpu_seconds_proxy']=row['service_seconds']*plan.gpu_count
+     if chunk_times:
+      row.update(service_ttft_seconds=max(0,chunk_times[0]-started),arrival_ttft_seconds=max(0,chunk_times[0]-offered),decode_seconds=max(0,ended-chunk_times[0]),inter_chunk_seconds=[max(0,b-a) for a,b in zip(chunk_times,chunk_times[1:])],output_sha256=sha(''.join(parts).encode()))
+     if usage is not None:row['observed_usage']=usage
+     row.update(prompt_sha256=prompt['prompt_sha256'],token_ids_sha256=prompt['token_ids_sha256'])
+     if observer_entered:
+      observed_end=clock.now();observer.outcome=row['outcome'] if row['outcome'] in {'success','failed','cancelled','partial'} else 'failed'
+      try:
+       await asyncio.to_thread(observer.__exit__,None,None,None)
+       require(isinstance(observer.result,dict) and observer.result.get('attempt_id')==row['request_id'] and observer.result.get('kernel_gpu_seconds') is None,'GPU_OBSERVER_SCOPE')
+       row['gpu_observation']=observer.result
+      except Exception as error:row['gpu_observation_error']=error.code if isinstance(error,LoadError) else type(error).__name__
+      finally:row['gpu_observer_finalize_seconds']=max(0,clock.now()-observed_end)
+    finally:
+     if acquired:active-=1;slots.release()
+   _,interrupted=await _complete_task(asyncio.create_task(finalize()))
+   if interrupted:raise asyncio.CancelledError()
  try:await asyncio.gather(*(case(job,due) for job,due in zip(jobs,arrival_offsets(len(jobs),plan))))
  finally:
   adapter.http.event_hooks['request'].remove(dispatched);adapter.http.event_hooks['response'].remove(responded)

@@ -100,6 +100,8 @@ export interface Capability {
   upstream_revision?: string | null;
   provider_profile_id?: string;
   provider_profile_digest?: string;
+  workspace_namespace?: string;
+  adapter_digest?: string;
   research_web_pins?: ResearchWebPins;
   cache_profile_id?: string;
   cache_profile_digest?: string;
@@ -246,6 +248,8 @@ export interface Quote {
   parent_job_id?: string;
   provider_profile_id?: string;
   provider_profile_digest?: string;
+  workspace_namespace?: string;
+  adapter_digest?: string;
   provider_details?: Record<string, unknown>;
   research_web_pins?: ResearchWebPins;
   cache_profile_id?: string;
@@ -397,6 +401,7 @@ export interface ArtifactManifest {
   expires_at?: string;
   lineage?: Array<string>;
   captions?: Array<Record<string, unknown>>;
+  adapter_digest?: string;
 }
 export interface JobResult {
   text?: string;

@@ -823,6 +823,107 @@
       "unavailable_reason": "The pinned native effects worker is not ready."
     },
     {
+      "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
+      "auto_eligible": false,
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+      "checkpoint_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "song-acestep15-120",
+      "inputs": [
+        "text",
+        "lyrics",
+        "style"
+      ],
+      "label": "ACE-Step1.5 Turbo · two-minute engineering song",
+      "languages": [
+        "en"
+      ],
+      "license": "MIT; bundled component licenses retained in the immutable snapshot.",
+      "limitation": "Fixed120-second ASCII English engineering profile. Lyrics are supplied to the native model; ordering,intelligibility,Bengali,quality and latency/yield require independent qualification. Separate from the unchanged60-second route.",
+      "limits": {
+        "channels": 2,
+        "max_duration_seconds": 120,
+        "max_execution_seconds": 600,
+        "max_input_characters": 500,
+        "max_lyrics_characters": 4096,
+        "max_output_bytes": 23040044,
+        "sample_rate": 48000
+      },
+      "mode": "song",
+      "model_id": "ACE-Step/Ace-Step1.5",
+      "name": "ACE-Step1.5 Turbo · two-minute engineering song",
+      "output_mime_types": [
+        "audio/wav"
+      ],
+      "outputs": [
+        "audio"
+      ],
+      "paid_only": false,
+      "parameters": {
+        "bpm": {
+          "default": 120,
+          "maximum": 300,
+          "minimum": 30,
+          "title": "Tempo(BPM)",
+          "type": "integer"
+        },
+        "duration_seconds": {
+          "default": 120,
+          "enum": [
+            120
+          ],
+          "maximum": 120,
+          "minimum": 120,
+          "title": "Song duration(seconds)",
+          "type": "integer"
+        },
+        "inference_steps": {
+          "default": 8,
+          "enum": [
+            8
+          ],
+          "maximum": 8,
+          "minimum": 8,
+          "title": "Native diffusion steps",
+          "type": "integer"
+        },
+        "language": {
+          "default": "en",
+          "enum": [
+            "en"
+          ],
+          "title": "Lyrics language",
+          "type": "string"
+        },
+        "seed": {
+          "default": 42,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 100,
+      "price_scope": "Provisional local engineering credits; production pricing and quality unqualified.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "acestep15-turbo-19671f40-native-120-v1",
+      "retention_days": 30,
+      "route": "native-acestep-music-120",
+      "runtime_image_digest": null,
+      "runtime_version": "Exact isolated ACE8-step fixed120s native engineering profile",
+      "supports_reference_audio": false,
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The exact isolated two-minute native worker is not enabled or healthy."
+    },
+    {
       "auto_eligible": false,
       "available": false,
       "cancel_terms": "Queued cancellation releases all credits. Running cancellation requests a stop at the native boundary; no unchecked or incomplete clip is published and unusable output releases the hold.",
@@ -1501,7 +1602,7 @@
     }
   ],
   "catalog_version": "catalog_2026_11_v1",
-  "price_version": "price_2026_11_v3",
+  "price_version": "price_2026_11_v4",
   "routing": {
     "auto_routes": [
       {

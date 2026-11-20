@@ -1,0 +1,51 @@
+"""Namespace policy and encrypted-response tests without any model inference."""
+import json,os,subprocess
+from datetime import datetime,timedelta,timezone
+from types import SimpleNamespace
+from unittest.mock import Mock
+import pytest
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from .private_registry import signed
+from .pipeline import packed,TrainingError
+from .serve_private import Cell
+from . import launch_private
+
+@pytest.fixture
+def cell(tmp_path):
+ c=Cell.__new__(Cell);c.namespace='one';c.release_id='private-release-'+'b'*24;c.checkpoint='a'*64
+ c.response_key=os.urandom(32);c.policy_dir=tmp_path;key=Ed25519PrivateKey.generate();c.public=key.public_key()
+ value={'release_id':c.release_id,'workspace_namespace':'one','checkpoint_digest':c.checkpoint,'allowed':True,'expires_at':(datetime.now(timezone.utc)+timedelta(seconds=30)).isoformat()}
+ (tmp_path/'policy.json').write_bytes(packed(signed(key,value)))
+ return c,key,value
+
+def test_encrypted_receipt_cannot_cross_namespace_release_or_request(cell):
+ c,_,_=cell;cipher=c.seal({'text':'original CC0 fixture response'},'job_one')
+ assert 'fixture' not in cipher and c.opened(cipher,'job_one')['text'].startswith('original')
+ with pytest.raises(InvalidTag):c.opened(cipher,'job_two')
+ c.namespace='two'
+ with pytest.raises(InvalidTag):c.opened(cipher,'job_one')
+ c.namespace='one';c.release_id='private-release-'+'c'*24
+ with pytest.raises(InvalidTag):c.opened(cipher,'job_one')
+
+@pytest.mark.parametrize('change',[{'allowed':False},{'workspace_namespace':'two'},{'release_id':'other'},{'checkpoint_digest':'wrong'},{'expires_at':'2000-01-01T00:00:00+00:00'},{'expires_at':'2099-01-01T00:00:00'}])
+def test_signed_policy_still_requires_current_exact_namespace_pins_and_expiry(cell,change):
+ c,key,value=cell;assert c.policy_check()['allowed'] is True
+ (c.policy_dir/'policy.json').write_bytes(packed(signed(key,{**value,**change})))
+ with pytest.raises(ValueError):c.policy_check()
+
+def test_policy_signature_tampering_fails_closed(cell):
+ c,_,_=cell;path=c.policy_dir/'policy.json';value=json.loads(path.read_text());value['manifest']['workspace_namespace']='two';path.write_text(json.dumps(value))
+ with pytest.raises(Exception):c.policy_check()
+
+def test_foreign_purge_never_reaches_shared_attempt_store(cell,monkeypatch):
+ c,_,_=cell;purge=Mock();monkeypatch.setattr('ml.serve_pretrained.Cell.purge',purge)
+ with pytest.raises(ValueError):c.purge('job','two')
+ purge.assert_not_called()
+
+def test_container_absence_is_distinct_from_daemon_or_authorization_failure(monkeypatch):
+ monkeypatch.setattr(subprocess,'run',lambda *a,**kw:SimpleNamespace(returncode=1,stderr='error: no such container: owned'))
+ assert launch_private.inspect('owned') is None
+ monkeypatch.setattr(subprocess,'run',lambda *a,**kw:SimpleNamespace(returncode=1,stderr='permission denied contacting daemon'))
+ with pytest.raises(TrainingError) as exc:launch_private.inspect('owned')
+ assert exc.value.code=='PRIVATE_CELL_INSPECTION_FAILED'

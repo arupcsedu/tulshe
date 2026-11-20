@@ -543,6 +543,10 @@
       "ArtifactManifest": {
         "additionalProperties": true,
         "properties": {
+          "adapter_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
           "asset_id": {
             "type": "string"
           },
@@ -1103,6 +1107,10 @@
       "Capability": {
         "additionalProperties": true,
         "properties": {
+          "adapter_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
           "auto_eligible": {
             "type": "boolean"
           },
@@ -1352,6 +1360,11 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "workspace_namespace": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [
@@ -3463,6 +3476,10 @@
       "Quote": {
         "additionalProperties": true,
         "properties": {
+          "adapter_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
           "cache_profile_digest": {
             "type": "string"
           },
@@ -3629,6 +3646,11 @@
             ]
           },
           "workspace_id": {
+            "type": "string"
+          },
+          "workspace_namespace": {
+            "maxLength": 160,
+            "minLength": 1,
             "type": "string"
           }
         },

@@ -1,5 +1,5 @@
 """Offline scheduler, actual shared-adapter/MockTransport and receipt tests."""
-import asyncio,copy,io,json,os,tempfile,time,unittest
+import asyncio,copy,io,json,os,tempfile,threading,time,unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 from dataclasses import asdict
@@ -113,6 +113,40 @@ class LoadTests(unittest.IsolatedAsyncioTestCase):
    item=FakeObservation(ident,clock=clock);items.append(item);return item
   report=await self.run_case(clock=clock,observation_factory=factory)
   self.assertFalse(self.calls);self.assertEqual(report['denominators']['outcomes']['timeout'],1);self.assertTrue(items[0].closed);self.assertGreaterEqual(report['records'][0]['gpu_observer_setup_seconds'],100)
+ async def test_external_cancellation_during_observer_entry_awaits_ownership_and_closes_it(self):
+  entered=threading.Event();release=threading.Event();items=[]
+  class BlockingEntry(FakeObservation):
+   def __enter__(self):
+    entered.set();release.wait(3);return super().__enter__()
+  def factory(ident,cfg):
+   item=BlockingEntry(ident);items.append(item);return item
+  task=asyncio.create_task(self.run_case(observation_factory=factory))
+  try:
+   self.assertTrue(await asyncio.to_thread(entered.wait,1));task.cancel();await asyncio.sleep(.01)
+   self.assertFalse(task.done());release.set()
+   with self.assertRaises(asyncio.CancelledError):await task
+   self.assertTrue(items[0].entered and items[0].closed);self.assertEqual(items[0].outcome,'cancelled');self.assertFalse(self.calls)
+  finally:
+   release.set()
+   if not task.done():
+    task.cancel();await asyncio.gather(task,return_exceptions=True)
+ async def test_repeated_external_cancellation_during_observer_exit_still_finishes_cleanup(self):
+  closing=threading.Event();release=threading.Event();items=[]
+  class BlockingExit(FakeObservation):
+   def __exit__(self,*args):
+    closing.set();release.wait(3);return super().__exit__(*args)
+  def factory(ident,cfg):
+   item=BlockingExit(ident);items.append(item);return item
+  task=asyncio.create_task(self.run_case(observation_factory=factory))
+  try:
+   self.assertTrue(await asyncio.to_thread(closing.wait,1));task.cancel();await asyncio.sleep(.01);task.cancel();await asyncio.sleep(.01)
+   self.assertFalse(task.done());release.set()
+   with self.assertRaises(asyncio.CancelledError):await task
+   self.assertTrue(items[0].closed);self.assertEqual(len(self.calls),1)
+  finally:
+   release.set()
+   if not task.done():
+    task.cancel();await asyncio.gather(task,return_exceptions=True)
 
 class PolicyAndCliTests(unittest.TestCase):
  def test_arrivals_budgets_types_cost_and_warmth_labels(self):

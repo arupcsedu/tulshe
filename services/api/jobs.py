@@ -76,6 +76,10 @@ def draft_parent(conn,workspace,ident,project_id=None):
     from .rights import withdrawn
     try:
         unavailable=bool(withdrawn(conn,accepted) or control(conn,accepted,accepted=True))
+        if accepted.get('route')=='trained-private-smollm-cpu':
+            from ml.private_registry import configured
+            if accepted.get('workspace_namespace')!=workspace:raise ValueError('Private namespace changed')
+            configured().assert_allowed(accepted['release_id'],workspace,accepted.get('checkpoint_digest'))
         if accepted.get('route')=='trained-smollm-cpu':
             from ml.pretrained_registry import configured
             configured().read(accepted['release_id'])
@@ -112,10 +116,19 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if is_live(cap):
         cap={**cap,**validate_provider_quote(conn,workspace,body,cap)}
         return (cap,resolution) if with_routing else cap
+    if cap['route']=='trained-private-smollm-cpu':
+        from ml.private_registry import configured
+        if cap.get('workspace_namespace')!=workspace['id']:fail(403,'private_namespace_denied','This model belongs to another workspace.')
+        try:configured().assert_allowed(cap['release_id'],workspace['id'],cap['checkpoint_digest'])
+        except (OSError,ValueError):fail(503,'release_retired','The private model is unavailable. No credits were reserved.')
     inputs=body["input"]
     if cap['route']=='native-conditioned-video':
         from .conditioning import validate_quote as validate_conditioning
         validate_conditioning(conn,workspace['id'],body,cap)
+        return (cap,resolution) if with_routing else cap
+    if cap['route']=='native-acestep-music-120':
+        from .music120 import validate_inputs
+        validate_inputs(inputs,body.get('parameters',{}))
         return (cap,resolution) if with_routing else cap
     if inputs.get('reference_asset_id') or inputs.get('performer_consent'):
         fail(422,'unsupported_conditioning','This model does not accept a reference image or performer consent.')
@@ -130,7 +143,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         if not asset: fail(422,"asset_not_ready","An attached asset is unavailable or is still being checked.")
     if cap['mode']=='image' and inputs.get('asset_ids') and not cap.get('supports_reference_images',False):
         fail(422,'unsupported_conditioning','This image model currently accepts text prompts only.')
-    if cap['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
+    if cap['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
     research_routes={'wikipedia-readonly','wikipedia-qwen38-research','approved-web-readonly'}
     if cap['route'] in research_routes:
         if len(prompt)>512:fail(422,'input_limit_exceeded','The selected research service accepts a question of up to 512 characters.')
@@ -160,7 +173,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         try:settings(prompt,params)
         except MediaError as error:fail(422,error.code.lower(),str(error))
         return (cap,resolution) if with_routing else cap
-    if cap['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu'}:
+    if cap['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'}:
         if set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the options declared for this text model.')
         if any(inputs.get(key) for key in ('lyrics','style','master_offset_ms')):fail(422,'unsupported_conditioning','This text model accepts a plain text prompt only.')
     if cap['route'] in research_routes and set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the declared bounded research budgets.')
@@ -210,7 +223,7 @@ def quote(conn,workspace,user,body):
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'],cap.get('retention_days') or payload['retention_days'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
-    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details'):
+    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest'):
         if cap.get(key) is not None:payload[key]=cap[key]
     if is_live(cap):payload['region']=cap['provider_details']['region']
     if cap['route']=='native-conditioned-video':
@@ -246,6 +259,11 @@ def admit(conn,workspace,user,quote_id,key):
     if q.get('parent_job_id'):draft_parent(conn,workspace['id'],q['parent_job_id'],q['project_id'])
     from .operations import assert_route
     assert_route(conn,q)
+    if q['route']=='trained-private-smollm-cpu':
+        from ml.private_registry import configured
+        if q.get('workspace_namespace')!=workspace['id']:fail(409,'release_withdrawn','The accepted private namespace changed. Request a fresh quote.')
+        try:configured().assert_allowed(q['release_id'],workspace['id'],q['checkpoint_digest'])
+        except (OSError,ValueError):fail(409,'release_withdrawn','The accepted private model was withdrawn. Request a fresh quote.')
     if q['route']=='trained-smollm-cpu':
         from ml.pretrained_registry import configured
         from ml.pipeline import TrainingError
@@ -258,7 +276,7 @@ def admit(conn,workspace,user,quote_id,key):
         if q.get(field):immutable[field]=q[field]
     cap=validate_quote(conn,workspace,immutable)
     if q['route']!='trained-smollm-cpu':
-        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest'):
+        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','workspace_namespace','adapter_digest'):
             if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
     from .provider_runtime import is_live,is_external,validate_accepted as validate_provider_accepted
     if is_live(q):validate_provider_accepted(conn,workspace,q,cap)

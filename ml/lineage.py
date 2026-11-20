@@ -236,4 +236,38 @@ class LineageStore:
    _atomic(folder/'release.json',packed(self._signed(release)));state['releases'][ident]={'dataset_digest':record['dataset_digest'],'workspace_namespace':namespace,'manifest_digest':digest(release),'registry_kind':'private-quarantined','retired':False};self._save(state)
   return release
 
+ def read_private_import(self,import_id,namespace):
+  """Host-only custody export for an independently qualified serving profile.
+
+  Reading does not promote a generic import or enable serving. Callers still
+  need their own exact runtime/evaluation policy; no key is exported.
+  """
+  _require(_id(namespace) and namespace!='public-synthetic' and re.fullmatch(r'private-import-[a-f0-9]{24}',str(import_id)),'PRIVATE_NAMESPACE_REQUIRED')
+  folder=self.root/'private'/hashlib.sha256(namespace.encode()).hexdigest()/import_id
+  with self.locked():
+   _require(folder.is_dir(),'TENANT_DENIED');record=self._verify(json.loads((folder/'manifest.json').read_text()))
+   _require(record['workspace_namespace']==namespace,'TENANT_DENIED')
+   self.dataset_status(record['dataset_digest'],namespace)
+   data=self._adapter_bytes(folder,namespace,import_id)
+   _require(scan_safetensors(data,rank=record['scan']['rank'],targets=record['scan']['targets'])==record['scan'],'ADAPTER_INTEGRITY')
+   return record,data
+
+ def dataset_status(self,dataset_digest,namespace):
+  state=self._state();dataset=state['datasets'].get(dataset_digest)
+  _require(dataset and dataset['workspace_namespace']==namespace,'TENANT_DENIED')
+  _require(not dataset['retired'] and all(_date(o['retain_until'])>_now() and o['source_id'] not in state['source_tombstones'] and o['account_id'] not in state['account_tombstones'] for o in dataset['objects']),'DATASET_UNAVAILABLE')
+  return {'dataset_digest':dataset_digest,'workspace_namespace':namespace,'retain_until':min(o['retain_until'] for o in dataset['objects']),
+    'source_ids':sorted({o['source_id'] for o in dataset['objects']}),'account_ids':sorted({o['account_id'] for o in dataset['objects'] if o['account_id'] is not None})}
+
+ def index_private_serving(self,manifest):
+  """Index a host-signed serving grant without promoting its source import."""
+  ident=manifest.get('release_id');namespace=manifest.get('workspace_namespace');dataset_digest=manifest.get('deployment_rights_dataset_digest')
+  _require(re.fullmatch(r'private-release-[a-f0-9]{24}',str(ident)) and _id(namespace) and namespace!='public-synthetic','PRIVATE_NAMESPACE_REQUIRED')
+  with self.locked():
+   self.dataset_status(dataset_digest,namespace)
+   state=self._state();record={'dataset_digest':dataset_digest,'workspace_namespace':namespace,'manifest_digest':digest(manifest),'registry_kind':'private-serving-signed','retired':False}
+   _require(ident not in state['releases'] or state['releases'][ident]==record,'IMMUTABLE_RELEASE')
+   state['releases'][ident]=record;self._save(state)
+  return self.dependencies(ident)
+
 def configured():return LineageStore(os.getenv('TULSHE_LINEAGE_ROOT',str(Path(__file__).resolve().parents[1]/'.data/lineage')))

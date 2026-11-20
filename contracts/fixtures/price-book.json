@@ -228,6 +228,20 @@
       "mode": "effects"
     },
     {
+      "capability_id": "song-acestep15-120",
+      "credits": 100,
+      "limits": {
+        "channels": 2,
+        "max_duration_seconds": 120,
+        "max_execution_seconds": 600,
+        "max_input_characters": 500,
+        "max_lyrics_characters": 4096,
+        "max_output_bytes": 23040044,
+        "sample_rate": 48000
+      },
+      "mode": "song"
+    },
+    {
       "capability_id": "video-kandinsky6-image",
       "credits": 180,
       "limits": {
@@ -444,5 +458,5 @@
       "retention_days": null
     }
   ],
-  "version": "price_2026_11_v3"
+  "version": "price_2026_11_v4"
 }

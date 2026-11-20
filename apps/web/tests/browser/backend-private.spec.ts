@@ -1,0 +1,60 @@
+import {test,expect,type Page} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+const api='http://localhost:8026',origin='http://localhost:5176';
+const actors=()=>JSON.parse(readFileSync(process.env.TULSHE_PRIVATE_BROWSER_ACTORS!,'utf8'));
+async function login(page:Page,user:string){expect((await page.request.post(api+'/v1/auth/dev-session',{data:{user_id:user}})).ok()).toBe(true);await page.goto(origin);await expect(page.getByLabel('Model',{exact:true})).toBeEnabled();}
+async function headers(page:Page){const session=await(await page.request.get(api+'/v1/me')).json();return {'X-CSRF-Token':session.csrf_token};}
+test('staff qualifies an isolated private CPU adapter, explicit creation charges once and pending withdrawal fences admission',async({page,browser},info)=>{
+ test.skip(process.env.TULSHE_PRIVATE_BROWSER!=='1','Explicit isolated original-CC0 CPU fixture required; no generic imports or private training.');
+ test.setTimeout(180000);const fixture=actors(),owner=fixture[info.project.name];
+ await login(page,fixture.staff.user);await page.getByRole('button',{name:'Staff',exact:true}).click();
+ await page.getByRole('button',{name:'Verify local staff identity',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Private adapter deployment',exact:true})).toBeVisible();
+ const before=await(await page.request.get(api+'/v1/admin/overview')).json();const source=before.training.routing.current;
+ expect(before.training.private_registry.enabled).toBe(true);
+ await page.getByLabel('Private deployment source release',{exact:true}).selectOption(source);
+ await page.getByLabel('Private deployment workspace',{exact:true}).selectOption(owner.workspace);
+ const posts:{key:string|undefined;body:string|null}[]=[];let lose=true;
+ page.on('request',request=>{if(new URL(request.url()).pathname==='/v1/admin/actions'&&request.method()==='POST')posts.push({key:request.headers()['idempotency-key'],body:request.postData()});});
+ await page.route('**/v1/admin/actions',async route=>{if(lose&&route.request().method()==='POST'){lose=false;expect((await route.fetch()).ok()).toBe(true);await route.abort('failed');}else await route.continue();});
+ await page.getByRole('button',{name:'Verify private text model',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Recover same staff action',exact:true})).toBeVisible();await page.reload();
+ const recovered=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/admin/actions'&&response.request().method()==='POST');
+ await page.getByRole('button',{name:'Recover same staff action',exact:true}).click();const recorded=await(await recovered).json();
+ expect(posts).toHaveLength(2);expect(posts[1]).toEqual(posts[0]);
+ let action:any;await expect.poll(async()=>{action=await(await page.request.get(api+'/v1/admin/actions/'+recorded.id)).json();return action.state;},{timeout:90000}).toBe('completed');
+ expect(action.result.actual_cpu_output).toBe(true);expect(action.result.foreign_namespace_denied).toBe(true);expect(action.result.purge_acknowledged).toBe(true);expect(action.result.private_training_performed).toBe(false);
+ expect(action.result.workspace_namespace).toBe(owner.workspace);expect(action.result.production_eligible).toBe(false);
+ const ownerContext=await browser.newContext(),foreignContext=await browser.newContext();
+ try{
+  const owned=await ownerContext.newPage();await login(owned,owner.user);
+  const feed=await(await owned.request.get(api+'/v1/capabilities',{headers:{'X-Workspace-ID':owner.workspace}})).json();
+  const capability=feed.capabilities.find((item:any)=>item.id==='text-private-smollm');expect(capability.available).toBe(true);expect(capability.workspace_namespace).toBe(owner.workspace);expect(capability.qualified).toBe(false);expect(capability.release_id).toBe(action.result.release_id);
+  const foreign=await foreignContext.newPage();await login(foreign,fixture.foreign.user);
+  const foreignFeed=await(await foreign.request.get(api+'/v1/capabilities',{headers:{'X-Workspace-ID':fixture.foreign.workspace}})).json();
+  expect(foreignFeed.capabilities.some((item:any)=>item.id==='text-private-smollm')).toBe(false);
+  await expect(foreign.getByLabel('Model',{exact:true}).locator('option[value="text-private-smollm"]')).toHaveCount(0);
+  await owned.getByLabel('Model',{exact:true}).selectOption('text-private-smollm');await owned.getByLabel('Prompt',{exact:true}).fill('hello tulshe');
+  await owned.getByText('Options and details',{exact:true}).click();await owned.getByLabel('Maximum output tokens',{exact:true}).fill('6');
+  let submitted=0;owned.on('request',request=>{if(new URL(request.url()).pathname==='/v1/jobs'&&request.method()==='POST')submitted++;});
+  const quoteResponse=owned.waitForResponse(response=>new URL(response.url()).pathname==='/v1/quotes'&&response.request().method()==='POST');
+  const jobResponse=owned.waitForResponse(response=>new URL(response.url()).pathname==='/v1/jobs'&&response.request().method()==='POST');
+  await owned.getByRole('region',{name:'Creation studio'}).getByRole('button',{name:'Create',exact:true}).click();
+  const quote=await(await quoteResponse).json(),created=await(await jobResponse).json();expect(quote.workspace_namespace).toBe(owner.workspace);expect(quote.release_id).toBe(action.result.release_id);expect(quote.route).toBe('trained-private-smollm-cpu');
+  let canonical:any;await expect.poll(async()=>{canonical=await(await owned.request.get(api+'/v1/jobs/'+created.id,{headers:{'X-Workspace-ID':owner.workspace}})).json();return canonical.state;},{timeout:45000}).toBe('completed');
+  expect(canonical.result.text.trim().length).toBeGreaterThan(0);expect(canonical.result.usage.output_tokens).toBe(6);expect(canonical.result.provenance.engine).toBe('transformers-cpu-private-lora');expect(canonical.result.provenance.workspace_namespace).toBe(owner.workspace);expect(canonical.result.provenance.private_training_performed).toBe(false);expect(canonical.charged_credits).toBe(20);expect(submitted).toBe(1);
+  await expect(owned.getByRole('region',{name:'Job result'})).toContainText(canonical.result.text.trim());await expect(owned.getByRole('button',{name:'Review',exact:true})).toHaveCount(0);
+  const leaked=JSON.stringify({capability,quote,action});for(const secret of ['BEGIN PRIVATE KEY','service.token','model.key','state.key','base_url','/raid/'])expect(leaked).not.toContain(secret);
+  await owned.goto(origin);await expect(owned.getByLabel('Model',{exact:true})).toBeEnabled();await owned.getByLabel('Model',{exact:true}).selectOption('text-private-smollm');await owned.getByLabel('Prompt',{exact:true}).fill('hello tulshe');
+  let withdrew=false;
+  await owned.route('**/v1/jobs',async route=>{if(route.request().method()==='POST'&&!withdrew){withdrew=true;const response=await page.request.post(api+'/_fixture/withdraw',{headers:await headers(page),data:{workspace_id:owner.workspace}});expect(response.ok()).toBe(true);}await route.continue();});
+  const rejected=owned.waitForResponse(response=>new URL(response.url()).pathname==='/v1/jobs'&&response.request().method()==='POST');
+  await owned.getByRole('region',{name:'Creation studio'}).getByRole('button',{name:'Create',exact:true}).click();expect((await rejected).status()).toBeGreaterThanOrEqual(400);expect(withdrew).toBe(true);
+  await expect(owned.getByRole('alert')).toContainText(/withdrawn|retired/i);await expect(owned.getByRole('button',{name:'Retry creation',exact:true})).toHaveCount(0);
+  const wallet=await(await owned.request.get(api+'/v1/billing/credits',{headers:{'X-Workspace-ID':owner.workspace}})).json();expect(wallet.held_credits).toBe(0);expect(wallet.available_credits).toBe(980);
+  expect((await page.request.post(api+'/_fixture/cleanup',{headers:await headers(page),data:{workspace_id:owner.workspace}})).ok()).toBe(true);
+  const after=await(await owned.request.get(api+'/v1/capabilities',{headers:{'X-Workspace-ID':owner.workspace}})).json();expect(after.capabilities.some((item:any)=>item.id==='text-private-smollm'&&item.available)).toBe(false);
+  const evidence=await(await page.request.get(api+'/_fixture/evidence')).json(),jobs=evidence.jobs.filter((item:any)=>item.workspace_id===owner.workspace);
+  expect(jobs).toHaveLength(1);expect(jobs[0].state).toBe('completed');expect(jobs[0].purge_state).toBe('done');expect(jobs[0].private_receipt_state).toBe('purged');expect(jobs[0].private_receipt_payload_present).toBe(false);expect(evidence.held_credits).toBe(0);expect(evidence.journals_unbalanced).toBe(0);
+ }finally{await ownerContext.close();await foreignContext.close();}
+});

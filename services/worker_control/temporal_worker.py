@@ -52,7 +52,7 @@ def execution_options(payload):
     if route=='native-conditioned-video':
         from services.api.conditioning import accepted_execution_seconds
         return accepted_execution_seconds(payload),True
-    return 600,route.startswith('native-') or route=='trained-smollm-cpu'
+    return 600,route.startswith('native-') or route in {'trained-smollm-cpu','trained-private-smollm-cpu'}
 
 @activity.defn(name='fail_native_job')
 async def fail_native_job(job_id:str,reason_code:str='native_activity_lost')->str:
