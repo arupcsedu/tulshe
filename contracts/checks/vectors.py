@@ -42,6 +42,13 @@ def build_vectors(fixtures):
         progress={"phase":"denoising","completed_units":16,"total_units":80}))
     add("job-input-lineage", "Job", dict(job,parent_job_id="job_parent_fixture"))
     add("quote-input-lineage", "Quote", dict(quote,parent_job_id="job_parent_fixture"))
+    web_pins = {"pipeline_release_id":"approved-web-extractive-v1", "pipeline_digest":"a"*64,
+        "profile_id":"synthetic-codec-profile", "profile_sha256":"b"*64,
+        "verifier":"exact-source-substring-sha256-v1", "source_relation_policy":"explicit-source-facts-v1"}
+    add("quote-approved-web-source-pins", "Quote", dict(quote,capability_id="research-web-brief",
+        mode="research_brief",model_id="approved-web-extractive",route="approved-web-readonly",
+        release_id="synthetic-web-contract-v1",research_web_pins=web_pins,
+        data_handling_terms="Synthetic contract codec fixture only; no network requests or source-policy approval."))
     add("quote-provider-policy-pins", "Quote", dict(quote,provider_profile_id="synthetic-contract-profile",provider_profile_digest="b"*64,provider_details={"id":"fixture-provider","region":"us","policy_version":"fixture-consent-v1","retention_policy":"No external transfer; contract codec fixture only.","currency":"USD","max_spend_minor":65}))
     for state in ["uploading", "scanning", "ready", "rejected", "deleted", "expired"]:
         add("asset-" + state, "Asset", dict(asset, state=state))

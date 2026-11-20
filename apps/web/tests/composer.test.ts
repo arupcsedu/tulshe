@@ -41,6 +41,17 @@ describe('task-based creation',()=>{
   const attempt={quote:quoteFixture,key:'same-submission-key',phase:'submitting'};
   expect(restoreCreation(JSON.stringify(attempt),'workspace_alpha')).toMatchObject({key:'same-submission-key',phase:'uncertain',quote:{id:quoteFixture.id}});
  });
+ it('requires the displayed research source policy and verifier to match the quote',()=>{
+  const base=catalog.capabilities.find(item=>item.id==='text-standard')!;
+  const pins={pipeline_release_id:'approved-web-extractive-v1',pipeline_digest:'a'.repeat(64),profile_id:'synthetic-source-policy',profile_sha256:'b'.repeat(64),verifier:'exact-source-substring-sha256-v1',source_relation_policy:'explicit-source-facts-v1'} as const;
+  const cap={...base,research_web_pins:pins};
+  const quote={...quoteFixture,model_id:cap.model_id,cancel_terms:cap.cancel_terms,partial_terms:cap.partial_terms,research_web_pins:{...pins}} as Quote;
+  expect(sameDisplayedTerms(quote,cap,quote.price_version)).toBe(true);
+  expect(sameDisplayedTerms({...quote,research_web_pins:{...pins,profile_sha256:'c'.repeat(64)}},cap)).toBe(false);
+  expect(sameDisplayedTerms({...quote,research_web_pins:{...pins,pipeline_digest:'c'.repeat(64)}},cap)).toBe(false);
+  expect(sameDisplayedTerms({...quote,research_web_pins:undefined},cap)).toBe(false);
+  expect(sameDisplayedTerms(quote,{...cap,research_web_pins:undefined})).toBe(false);
+ });
  it('ignores foreign or malformed pending submissions',()=>{
   expect(restoreCreation(JSON.stringify({quote:quoteFixture,key:'k',phase:'ready'}),'workspace_beta')).toBeNull();
   expect(restoreCreation('{bad','workspace_alpha')).toBeNull();

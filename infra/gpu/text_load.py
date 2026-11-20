@@ -13,6 +13,7 @@ import httpx
 from services.workers.text_adapter import RuntimeConfig,TextAdapterError
 from services.workers.vllm import VLLMAdapter
 from services.workers.sglang import SGLangAdapter
+from infra.gpu.attribution import AttributionError
 
 PUBLIC_FIXTURES={
  'arithmetic-v1':('What is 7 plus 5? Reply with the number only.','exact_12'),
@@ -114,7 +115,7 @@ async def prepare(jobs,config,tokenize,*,clock=None,max_seconds=30):
   prepared[key]=record
  return prepared,{'tokenizer_calls':calls,'seconds_remaining':max(0,deadline-clock.now())}
 
-async def run_load(config,plan,jobs,prepared,adapter,*,clock=None,preparation_seconds=0,run_id=None):
+async def run_load(config,plan,jobs,prepared,adapter,*,clock=None,preparation_seconds=0,run_id=None,observation_factory=None):
  """Schedule one immutable adapter attempt per case. Reports store no text."""
  require(isinstance(jobs,list) and 1<=len(jobs)<=plan.max_requests and sum(row['output_tokens'] for row in jobs)<=plan.max_output_tokens_total and [row['number'] for row in jobs]==list(range(len(jobs))),'CAMPAIGN_BUDGET')
  require(finite(preparation_seconds,0,plan.max_seconds),'PREPARATION_BUDGET')
@@ -138,12 +139,20 @@ async def run_load(config,plan,jobs,prepared,adapter,*,clock=None,preparation_se
   if due>=deadline-start:row['terminal_cause']='campaign_deadline';return
   await clock.sleep(max(0,start+due-clock.now()))
   if clock.now()>=deadline:row['terminal_cause']='campaign_deadline';return
-  row['offered']=True;offered=clock.now();row['offered_seconds']=offered-start;row['scheduler_lateness_seconds']=max(0,offered-start-due);acquired=False;started=None;cancel=asyncio.Event();watcher=None;parts=[];chunk_times=[];terminal=None;usage=None
+  row['offered']=True;offered=clock.now();row['offered_seconds']=offered-start;row['scheduler_lateness_seconds']=max(0,offered-start-due);acquired=False;started=None;cancel=asyncio.Event();watcher=None;parts=[];chunk_times=[];terminal=None;usage=None;observer=None;observer_entered=False
   request_deadline=min(deadline,offered+plan.request_timeout_seconds)
   try:
    await asyncio.wait_for(slots.acquire(),max(.001,request_deadline-clock.now()));acquired=True;started=clock.now();row.update(started=True,queue_seconds=max(0,started-offered));active+=1;maximum_active=max(maximum_active,active)
    if started>=request_deadline:raise asyncio.TimeoutError()
    ident=f'load_{run_id}_{job["number"]}';by_request[ident]=row;row['request_id']=ident
+   if observation_factory is not None:
+    observed_start=clock.now()
+    try:
+     observer=observation_factory(ident,config);await asyncio.to_thread(observer.__enter__);observer_entered=True
+    except Exception as error:
+     row['gpu_observation_error']=error.args[0] if isinstance(error,AttributionError) else type(error).__name__;raise
+    finally:row['gpu_observer_setup_seconds']=max(0,clock.now()-observed_start)
+    if clock.now()>=request_deadline:raise asyncio.TimeoutError()
    envelope={'schema_version':'1.0.0','request_id':ident,'attempt_id':ident+'_attempt','job_id':ident+'_job','workspace_id':'public-synthetic-load','tenant_cache_namespace':'public-synthetic-load','lease_id':ident+'_lease','model_id':config.model_id,'release_id':config.release_id,'checkpoint_digest':config.checkpoint_digest,'input':{'prompt':prompt['prompt']},'parameters':{'temperature':0.,'top_p':1.,'max_output_tokens':job['output_tokens']},'limits':{'input_tokens':job['input_tokens'],'output_tokens':job['output_tokens']},'deadline':datetime.fromtimestamp(clock.wall()+max(.001,request_deadline-clock.now()),timezone.utc).isoformat()}
    if job.get('cancel_after_seconds') is not None:
     async def cancellation():await clock.sleep(job['cancel_after_seconds']);cancel.set()
@@ -163,7 +172,7 @@ async def run_load(config,plan,jobs,prepared,adapter,*,clock=None,preparation_se
    elif cancel.is_set() or terminal and terminal.get('state')=='cancelled':row.update(outcome='partial' if parts else 'cancelled',terminal_cause='cancelled')
    else:row.update(outcome='partial' if parts else 'failed',terminal_cause='failed',error_code='INCOMPLETE_STREAM')
   except Exception as error:
-   code=error.code if isinstance(error,(TextAdapterError,LoadError)) else 'CLIENT_TIMEOUT' if isinstance(error,asyncio.TimeoutError) else type(error).__name__
+   code=error.code if isinstance(error,(TextAdapterError,LoadError)) else error.args[0] if isinstance(error,AttributionError) else 'CLIENT_TIMEOUT' if isinstance(error,asyncio.TimeoutError) else type(error).__name__
    cause='backpressure' if code in {'BACKPRESSURE','RUNTIME_BACKPRESSURE'} else 'timeout' if code in {'CLIENT_TIMEOUT','RUNTIME_TIMEOUT','DEADLINE_EXCEEDED','STREAM_STALLED'} else 'cancelled' if code=='CANCELLED' else 'failed'
    row.update(outcome='partial' if parts else cause,terminal_cause=cause,error_code=code)
   finally:
@@ -175,6 +184,14 @@ async def run_load(config,plan,jobs,prepared,adapter,*,clock=None,preparation_se
     row.update(service_ttft_seconds=max(0,chunk_times[0]-started),arrival_ttft_seconds=max(0,chunk_times[0]-offered),decode_seconds=max(0,ended-chunk_times[0]),inter_chunk_seconds=[max(0,b-a) for a,b in zip(chunk_times,chunk_times[1:])],output_sha256=sha(''.join(parts).encode()))
    if usage is not None:row['observed_usage']=usage
    row.update(prompt_sha256=prompt['prompt_sha256'],token_ids_sha256=prompt['token_ids_sha256'])
+   if observer_entered:
+    observed_end=clock.now();observer.outcome=row['outcome'] if row['outcome'] in {'success','failed','cancelled','partial'} else 'failed'
+    try:
+     await asyncio.to_thread(observer.__exit__,None,None,None)
+     require(isinstance(observer.result,dict) and observer.result.get('attempt_id')==row['request_id'] and observer.result.get('kernel_gpu_seconds') is None,'GPU_OBSERVER_SCOPE')
+     row['gpu_observation']=observer.result
+    except Exception as error:row['gpu_observation_error']=error.code if isinstance(error,LoadError) else type(error).__name__
+    finally:row['gpu_observer_finalize_seconds']=max(0,clock.now()-observed_end)
    if acquired:active-=1;slots.release()
  try:await asyncio.gather(*(case(job,due) for job,due in zip(jobs,arrival_offsets(len(jobs),plan))))
  finally:
@@ -189,9 +206,12 @@ async def run_load(config,plan,jobs,prepared,adapter,*,clock=None,preparation_se
  result['runtime_pin_scope']='Immutable declared RuntimeConfig/launch-manifest pins; readiness checks model alias only, with no independent remote checkpoint/image attestation.'
  result['runtime_configuration_sha256']=configuration_sha256
  result['parser_scope']='Plain SSE/text/usage contract only; no structured-schema parser-success qualification.'
+ if observation_factory is not None:
+  result['telemetry']={'mode':'identity_verified_host_process_window_sampling','observed_requests':sum('gpu_observation' in row for row in records),'observer_errors':sum('gpu_observation_error' in row or row.get('started') and 'gpu_observation' not in row for row in records),'kv_headroom':None,'vram_peak_bytes':None,'kernel_gpu_seconds':None,'scope':'Per-case process-window samples can overlap and include other batched requests; process-reported memory is not exclusive request memory. Client TTFT/end-to-end includes observer setup overhead; observer finalization occurs after the terminal client timer and before releasing its harness slot. No remote kernel or exact peak/headroom qualification.'}
+  result['gpu_cost']['scope']='Declared allocation observation window only; optional process sampling does not measure remote kernels or post-cancel server release.'
  return result
 
-async def live(config,raw_config,plan,jobs,secret,*,run_id=None):
+async def live(config,raw_config,plan,jobs,secret,*,run_id=None,observation_factory=None):
  from services.workers.text_registry import private_origin
  origin=private_origin(raw_config.get('tokenizer_base_url',config.base_url));headers={'Authorization':'Bearer '+secret};started=time.monotonic()
  async with httpx.AsyncClient(base_url=origin,headers=headers,trust_env=False,follow_redirects=False,timeout=10) as tokenizer_http:
@@ -206,7 +226,7 @@ async def live(config,raw_config,plan,jobs,secret,*,run_id=None):
  adapter=(VLLMAdapter if config.engine=='vllm' else SGLangAdapter)(config,lambda messages:lookup[packed(messages)],service_token=secret)
  try:
   remaining=plan.max_seconds-(time.monotonic()-started);require(remaining>0,'PREPARATION_TIMEOUT');require((await asyncio.wait_for(adapter.readiness(),remaining))['ready'],'RUNTIME_NOT_READY')
-  result=await run_load(config,plan,jobs,prepared,adapter,preparation_seconds=time.monotonic()-started,run_id=run_id);result['preparation']=preparation;result['execution']='live_private_runtime';return result
+  result=await run_load(config,plan,jobs,prepared,adapter,preparation_seconds=time.monotonic()-started,run_id=run_id,observation_factory=observation_factory);result['preparation']=preparation;result['execution']='live_private_runtime';return result
  finally:await adapter.close()
 def _secret(path):
  require(path is not None and not path.is_symlink() and not path.stat().st_mode&0o077 and path.stat().st_size<=4096,'PRIVATE_AUTH');value=path.read_text().strip();require(32<=len(value)<=4096,'PRIVATE_AUTH');return value

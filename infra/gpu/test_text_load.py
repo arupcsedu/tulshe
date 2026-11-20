@@ -23,8 +23,21 @@ class FakeClock:
  def wall(self):return self.base+self.value-100
  async def sleep(self,seconds):self.sleeps.append(seconds);self.value+=max(0,seconds);await asyncio.sleep(0)
 
+class FakeObservation:
+ def __init__(self,ident,*,kernel=None,fail_enter=False,fail_exit=False,clock=None):
+  self.ident=ident;self.kernel=kernel;self.fail_enter=fail_enter;self.fail_exit=fail_exit;self.clock=clock;self.entered=False;self.closed=False;self.outcome=None;self.result=None
+ def __enter__(self):
+  if self.fail_enter:raise load.AttributionError('PROCESS_IDENTITY_CHANGED')
+  self.entered=True
+  if self.clock:self.clock.value+=100
+  return self
+ def __exit__(self,*args):
+  self.closed=True
+  if self.fail_exit:raise RuntimeError('synthetic observer finalization failure')
+  self.result={'attempt_id':self.ident,'kernel_gpu_seconds':self.kernel,'outcome':self.outcome,'sample_count':1,'sample_scope':'synthetic host process window'}
+
 class LoadTests(unittest.IsolatedAsyncioTestCase):
- async def run_case(self,engine='vllm',*,count=1,plan=None,modes=None,cancel=None,cfg_concurrency=1,clock=None,prepared_error=False):
+ async def run_case(self,engine='vllm',*,count=1,plan=None,modes=None,cancel=None,cfg_concurrency=1,clock=None,prepared_error=False,observation_factory=None):
   cfg=config(engine,concurrency=cfg_concurrency);plan=plan or load.Plan(max_seconds=2,request_timeout_seconds=.5);jobs=load.matrix_rows(matrix(count,cancel=cancel),cfg,plan);self.calls=[]
   prepared={('arithmetic-v1',16):{'prompt':'Original public synthetic fixture','ids':list(range(16)),'prompt_sha256':'a'*64,'token_ids_sha256':'b'*64}} if not prepared_error else {('arithmetic-v1',16):{'error_code':'TOKENIZER_TARGET_UNREACHABLE'}}
   class Delayed(httpx.AsyncByteStream):
@@ -43,7 +56,7 @@ class LoadTests(unittest.IsolatedAsyncioTestCase):
    if clock:clock.value+=.1
    return httpx.Response(200,text=response(complete=mode!='partial'),headers={'content-type':'text/event-stream'})
   http=httpx.AsyncClient(base_url=cfg.base_url,transport=httpx.MockTransport(handle),follow_redirects=False);adapter=(VLLMAdapter if engine=='vllm' else SGLangAdapter)(cfg,lambda messages:list(range(16)),service_token='synthetic-auth-token',http_client=http,clock=clock.wall if clock else time.time)
-  try:return await load.run_load(cfg,plan,jobs,prepared,adapter,clock=clock)
+  try:return await load.run_load(cfg,plan,jobs,prepared,adapter,clock=clock,observation_factory=observation_factory)
   finally:await http.aclose()
  async def test_both_engines_meter_actual_early_stop_and_keep_no_raw_text(self):
   for engine in ['vllm','sglang']:
@@ -72,6 +85,34 @@ class LoadTests(unittest.IsolatedAsyncioTestCase):
   prepared,metadata=await load.prepare(jobs,cfg,tokenize,clock=clock);self.assertEqual(len(prepared[('arithmetic-v1',16)]['ids']),16);self.assertEqual(len(calls),2);self.assertEqual(metadata['tokenizer_calls'],2)
   async def impossible(messages):return list(range(1000))
   prepared,metadata=await load.prepare(jobs,cfg,impossible,clock=clock);self.assertIn('error_code',prepared[('arithmetic-v1',16)]);self.assertLessEqual(metadata['tokenizer_calls'],12)
+
+ async def test_optional_observer_runs_once_per_actual_attempt_without_remote_kernel_claim(self):
+  observations=[]
+  def factory(ident,cfg):
+   item=FakeObservation(ident);observations.append(item);return item
+  report=await self.run_case(count=2,modes=['success','failure'],observation_factory=factory)
+  self.assertEqual(len(observations),2);self.assertTrue(all(item.entered and item.closed for item in observations));self.assertEqual([item.outcome for item in observations],['success','failed'])
+  self.assertEqual(report['telemetry']['observed_requests'],2);self.assertEqual(report['telemetry']['observer_errors'],0);self.assertIsNone(report['telemetry']['kernel_gpu_seconds']);self.assertIsNone(report['gpu_cost']['kernel_gpu_seconds'])
+  self.assertTrue(all('gpu_observer_setup_seconds' in row and 'gpu_observer_finalize_seconds' in row for row in report['records']));self.assertEqual(report['denominators']['transport_attempts'],2)
+ async def test_failed_preparation_never_starts_hardware_observation(self):
+  def unexpected(*args):raise AssertionError('no hardware observation before valid preparation')
+  report=await self.run_case(prepared_error=True,observation_factory=unexpected)
+  self.assertFalse(self.calls);self.assertEqual(report['telemetry']['observed_requests'],0)
+ async def test_observer_identity_failure_blocks_dispatch_without_retry(self):
+  report=await self.run_case(observation_factory=lambda ident,cfg:FakeObservation(ident,fail_enter=True))
+  self.assertFalse(self.calls);self.assertEqual(report['denominators']['outcomes']['failed'],1);self.assertEqual(report['records'][0]['gpu_observation_error'],'PROCESS_IDENTITY_CHANGED');self.assertEqual(report['records'][0]['transport_attempts'],0)
+ async def test_observer_cannot_publish_fabricated_remote_kernel_time(self):
+  report=await self.run_case(observation_factory=lambda ident,cfg:FakeObservation(ident,kernel=123))
+  self.assertEqual(report['denominators']['outcomes']['success'],1);self.assertEqual(report['records'][0]['gpu_observation_error'],'GPU_OBSERVER_SCOPE');self.assertNotIn('gpu_observation',report['records'][0]);self.assertIsNone(report['gpu_cost']['kernel_gpu_seconds'])
+ async def test_observer_cleanup_error_keeps_original_attempt_result_and_exclusive_denominator(self):
+  report=await self.run_case(modes=['failure'],observation_factory=lambda ident,cfg:FakeObservation(ident,fail_exit=True))
+  self.assertEqual(report['denominators']['outcomes']['failed'],1);self.assertEqual(report['denominators']['transport_attempts'],1);self.assertIn('gpu_observation_error',report['records'][0]);self.assertNotEqual(report['records'][0]['error_code'],'RuntimeError')
+ async def test_observer_setup_cannot_start_generation_after_request_deadline(self):
+  clock=FakeClock();items=[]
+  def factory(ident,cfg):
+   item=FakeObservation(ident,clock=clock);items.append(item);return item
+  report=await self.run_case(clock=clock,observation_factory=factory)
+  self.assertFalse(self.calls);self.assertEqual(report['denominators']['outcomes']['timeout'],1);self.assertTrue(items[0].closed);self.assertGreaterEqual(report['records'][0]['gpu_observer_setup_seconds'],100)
 
 class PolicyAndCliTests(unittest.TestCase):
  def test_arrivals_budgets_types_cost_and_warmth_labels(self):

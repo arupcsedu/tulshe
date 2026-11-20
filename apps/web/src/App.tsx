@@ -12,7 +12,7 @@ import AccountCenter,{type AuthConfig} from './account/AccountCenter';
 import ProjectDetail from './project/ProjectDetail';
 import StaffWorkspace from './admin/StaffWorkspace';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {api,request,apiURL,APIError,setSession as configureSession,setWorkspace as configureWorkspace,streamJob} from './api';
+import {api,request,apiURL,APIError,definiteAdmissionRejection,setSession as configureSession,setWorkspace as configureWorkspace,streamJob} from './api';
 import {uploadFile,pendingUploads,synchronizePendingUploads,abortUpload,pauseUpload,activeUploadIDs,type PendingLocalUpload} from './uploads';
 import {applyEvent,quoteExpired,safeSourceURL,stateCopy,terminal} from './state';
 import {Icon} from './icons';
@@ -171,8 +171,11 @@ export default function App(){
    api.credits().then(value=>{if(generation===scope.current)setWallet(value);}).catch(error=>{if(generation===scope.current)report(error);});
   }catch(error){
    if(prepared?.phase==='submitting'){
-    const definite=error instanceof APIError&&error.status>=400&&error.status<500&&![401,403,408].includes(error.status);
-    if(definite)clear();
+    const definite=definiteAdmissionRejection(error);
+    if(definite){
+     clear();
+     if(error instanceof APIError&&error.status===503)api.capabilities().then(value=>{if(isCurrent())setCatalog(value);}).catch(()=>{});
+    }
     else{
      const uncertain:PreparedCreation={...prepared,phase:'uncertain'};storeAccountValue(session.user.id,storageKey,JSON.stringify(uncertain),{workspaceID:uncertain.quote.workspace_id,projectID:uncertain.quote.project_id});
      if(isCurrent()){preparedRef.current=uncertain;setQuote(uncertain.quote);setSubmissionPhase('uncertain');}

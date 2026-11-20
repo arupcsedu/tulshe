@@ -120,6 +120,16 @@ schemas["JobDraft"]=obj({"schema_version":enum(["1.0.0"]),"parent_job_id":S,"pro
 for name in ["Capability","Quote"]:
     schemas[name]["properties"].update(provider_profile_id=S,provider_profile_digest={"type":"string","pattern":"^[0-9a-f]{64}$"})
 schemas["Quote"]["properties"]["provider_details"]=ANY
+schemas["ResearchWebPins"] = obj({
+    "pipeline_release_id": enum(["approved-web-extractive-v1"]),
+    "pipeline_digest": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "profile_id": {"type":"string","minLength":1,"maxLength":64},
+    "profile_sha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "verifier": enum(["exact-source-substring-sha256-v1"]),
+    "source_relation_policy": enum(["explicit-source-facts-v1"]),
+}, ["pipeline_release_id","pipeline_digest","profile_id","profile_sha256","verifier","source_relation_policy"], additionalProperties=False)
+for _research_schema in ("Capability", "Quote"):
+    schemas[_research_schema]["properties"]["research_web_pins"] = ref("ResearchWebPins")
 # Additive staff metadata must not precede the original Kotlin positional
 # constructor fields. JSON object order has no wire meaning.
 for name in ["Session","SessionSnapshot"]:

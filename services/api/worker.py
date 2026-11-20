@@ -164,8 +164,9 @@ def _execute(job,lost):
     native_conditioned=q['environment_profile']=='gpu-staging' and q['route']=='native-conditioned-video' and q['mode']=='video'
     live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
     model_research='research' in q['mode'] and q['route']=='wikipedia-qwen38-research' and q['environment_profile']=='research-staging'
+    web_research='research' in q['mode'] and q['route']=='approved-web-readonly' and q['environment_profile']=='approved-web-read-only'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research or web_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
         if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
         if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
@@ -173,7 +174,7 @@ def _execute(job,lost):
         if not live_provider:
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
-        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_conditioned or live_research or model_research or web_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
         if live_provider:
             from .provider_bridge import run_live_provider,ProviderPending,defer
             def provider_cancelled():
@@ -262,7 +263,16 @@ def _execute(job,lost):
             result["text"]=text
         elif "research" in q["mode"]:
             limits={**q["limits"],**q["parameters"]}
-            if model_research:
+            if web_research:
+                from services.research.web import run_web_research
+                from .research_checkpoint import tool_budget,budget_snapshot
+                if not isinstance(q.get('research_web_pins'),dict):raise ValueError('An accepted immutable research source policy is required')
+                report=run_web_research(q['input']['prompt'],q['mode'],limits,expected_pins=q['research_web_pins'],cancelled=interrupted,tool_reserve=tool_budget(job))
+                durable=budget_snapshot(ident);report['budget']['durable_attempts']=durable
+                for kind,field in [('search','searches_used'),('page','pages_used'),('evidence_unit','evidence_units_used')]:
+                    if kind in durable:report['budget'][field]=durable[kind]['used']
+                result['report']=report
+            elif model_research:
                 from services.research.model import run_model_research,component_pins
                 from .research_checkpoint import callbacks,tool_budget,budget_snapshot
                 if component_pins()!=q.get('research_model_pins'):raise ValueError('Accepted research components differ from this executing pipeline')
@@ -393,11 +403,25 @@ def _finish(conn,job,result,*,safety_decision=None):
         dedicated_configuration(job['workspace_id'],accepted['cache_profile_id'],cache_profile_digest=accepted['cache_profile_digest'],deployment_cell_id=accepted['deployment_cell_id'])
     from .operations import assert_route
     assert_route(conn,current['payload'],accepted=True)
+    if current['payload'].get('route')=='approved-web-readonly':
+        from .research_web import validate_publication
+        from services.research.engine import ResearchError
+        try:validate_publication(current['payload'],result)
+        except ResearchError as exc:
+            jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'research_source_unavailable','message':'The accepted research source policy is unavailable. Your hold was released.','details':{'reason_code':exc.code}})
+            return
     from . import safety
     decision=safety_decision or safety.check_output(conn,job,text=result.get('text') if 'text' in result else json.dumps(result.get('report',{}),sort_keys=True,ensure_ascii=False))
     if decision.status=='block':
         jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()});return
     if decision.status!='allow':_hold_result(conn,job,result,decision);return
+    if current['payload'].get('route')=='approved-web-readonly':
+        # A source policy can be withdrawn while an output safety decision is
+        # pending. The final check also runs for later staff release of a hold.
+        try:validate_publication(current['payload'],result)
+        except ResearchError as exc:
+            jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'research_source_unavailable','message':'The accepted research source policy is unavailable. Your hold was released.','details':{'reason_code':exc.code}})
+            return
     result.setdefault('provenance',{})['safety']=decision.public()
     if job.get('_hold_text') and result.get('text'):
         conn.execute('UPDATE jobs SET output_text=%s WHERE id=%s',(result['text'],job['id']))

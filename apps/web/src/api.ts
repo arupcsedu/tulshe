@@ -2,6 +2,13 @@ import {parseSSE} from './state';
 import type {Asset,Capabilities,CreditWallet,Job,JobEvent,Project,Quote,QuoteRequest,Session} from './types';
 const API=import.meta.env.VITE_API_URL??'';
 export class APIError extends Error {constructor(public status:number, public code:string,message:string,public details?:Record<string,unknown>){super(message);}}
+export function definiteAdmissionRejection(error:unknown):boolean {
+  if(!(error instanceof APIError))return false;
+  if(error.status>=400&&error.status<500&&![401,403,408].includes(error.status))return true;
+  // These typed errors occur before the admission transaction creates a job.
+  // An untyped server/gateway failure still requires same-key recovery.
+  return error.status===503&&['route_unavailable','capacity_unavailable','tokenizer_unavailable'].includes(error.code);
+}
 let csrfToken='';let workspaceID='';let userID='';let contextEpoch=0;
 const archiveRequests=new Set<AbortController>();
 function changeContext(){contextEpoch++;if(typeof window!=='undefined')window.dispatchEvent(new Event('tulshe:context'));for(const controller of archiveRequests)controller.abort(new APIError(409,'scope_changed','The account or workspace changed during export.'));}

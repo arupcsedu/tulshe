@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "license": "Original synthetic text and lyrics authored for this verification; CC0-1.0 dedication. No personal or third-party media.",
+  "qualification": "Technical envelope tests only; no human lyric intelligibility,full-prompt spoken completion,Bengali or latency/yield release qualification.",
+  "profiles": [
+    {
+      "name": "instrumental-60",
+      "id": "song-acestep15",
+      "prompt": "An original warm instrumental with gentle piano,soft strings,and a clear steady rhythm. No voices.",
+      "lyrics": "",
+      "style": "Original melodic acoustic instrumental",
+      "parameters": {
+        "duration_seconds": 60,
+        "inference_steps": 8,
+        "bpm": 110,
+        "language": "en",
+        "seed": 42
+      },
+      "minimum_output_ms": 59900
+    },
+    {
+      "name": "lyrics-60",
+      "id": "song-acestep15",
+      "prompt": "An original gentle song about neighbors creating a welcoming community garden.",
+      "style": "Warm acoustic pop with clear English singing",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "parameters": {
+        "duration_seconds": 60,
+        "inference_steps": 8,
+        "bpm": 110,
+        "language": "en",
+        "seed": 42
+      },
+      "minimum_output_ms": 59900
+    },
+    {
+      "name": "speech-1000char-60max",
+      "id": "speech-qwen3-06b",
+      "prompt": "Welcome to this creative workshop. Today we are practicing collaboration, observation, and communication. Each person brings a distinct perspective, and every contribution deserves attention. We begin with a brief question, consider the available evidence, and describe our assumptions clearly. When something unexpected happens, we record the result and learn from it. A useful experiment can be small, repeatable, and honest about its limitations. Our imaginary team is designing a friendly public library with comfortable reading spaces, accessible entrances, quiet meeting rooms, and a colorful community garden. We compare several possibilities before choosing materials, and we explain each decision in familiar language. Throughout the afternoon, volunteers arrange books, prepare refreshments, and welcome their neighbors. Everyone can pause, ask a question, or suggest an improvement. At the end, we celebrate steady progress and the shared satisfaction of making something helpful together.",
+      "parameters": {
+        "voice": "Ryan",
+        "language": "en",
+        "duration_seconds": 60,
+        "seed": 42
+      },
+      "minimum_output_ms": 100
+    }
+  ]
+}

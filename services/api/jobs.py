@@ -131,7 +131,11 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if cap['mode']=='image' and inputs.get('asset_ids') and not cap.get('supports_reference_images',False):
         fail(422,'unsupported_conditioning','This image model currently accepts text prompts only.')
     if cap['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
-    if cap['route'] in {'wikipedia-readonly','wikipedia-qwen38-research'} and (inputs.get('asset_ids') or any(inputs.get(key) for key in ('lyrics','style','master_asset_id','master_offset_ms'))):fail(422,'unsupported_conditioning','Wikipedia research accepts a question only; workspace files are never forwarded.')
+    research_routes={'wikipedia-readonly','wikipedia-qwen38-research','approved-web-readonly'}
+    if cap['route'] in research_routes:
+        if len(prompt)>512:fail(422,'input_limit_exceeded','The selected research service accepts a question of up to 512 characters.')
+        if inputs.get('asset_ids') or any(inputs.get(key) for key in ('lyrics','style','master_asset_id','master_offset_ms')):
+            fail(422,'unsupported_conditioning','This research service accepts a question only; workspace files are never forwarded.')
     # Model conditioning is gated separately from plain codec fixture generation.
     if inputs.get("master_asset_id"):
         fail(422,"unsupported_conditioning","Master-driven model generation has not been qualified; use the export editor for composition.")
@@ -159,7 +163,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if cap['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu'}:
         if set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the options declared for this text model.')
         if any(inputs.get(key) for key in ('lyrics','style','master_offset_ms')):fail(422,'unsupported_conditioning','This text model accepts a plain text prompt only.')
-    if cap['route'] in {'wikipedia-readonly','wikipedia-qwen38-research'} and set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the declared bounded research budgets.')
+    if cap['route'] in research_routes and set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the declared bounded research budgets.')
     if cap['mode']=='image':
         if any(inputs.get(key) for key in ('lyrics','style','master_offset_ms')):fail(422,'unsupported_conditioning','This image model accepts a plain text prompt only.')
         from services.workers.image.registry import MODELS
@@ -204,7 +208,7 @@ def quote(conn,workspace,user,body):
     payload['environment_profile']=cap.get('environment_profile','cpu-dev')
     payload['partial_terms']=cap.get('partial_terms',routing.PARTIAL_TERMS)
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
-    payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'])
+    payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'],cap.get('retention_days') or payload['retention_days'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
     for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details'):
         if cap.get(key) is not None:payload[key]=cap[key]
@@ -214,6 +218,7 @@ def quote(conn,workspace,user,body):
         payload['conditioning_refs']=validate_conditioning(conn,workspace['id'],body,cap)
     if cap.get('data_handling_terms'):payload['data_handling_terms']=cap['data_handling_terms']
     if cap.get('research_model_pins'):payload['research_model_pins']=cap['research_model_pins']
+    if cap.get('research_web_pins'):payload['research_web_pins']=cap['research_web_pins']
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
     return payload
 
@@ -263,6 +268,8 @@ def admit(conn,workspace,user,quote_id,key):
             fail(409,'release_withdrawn','The accepted execution budget changed. Request a fresh quote.')
         validate_accepted(conn,q)
     if q.get('research_model_pins') and q['research_model_pins']!=cap.get('research_model_pins'):fail(409,'release_withdrawn','The accepted research pipeline changed. Request a fresh quote before starting it.')
+    if q.get('research_web_pins')!=cap.get('research_web_pins'):
+        fail(409,'release_withdrawn','The accepted research source policy changed. Request a fresh quote before starting it.')
     if cap['route']!='editor-export':
         from .safety import check_input
         decision=check_input(conn,workspace['id'],immutable,cap)

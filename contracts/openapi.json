@@ -1232,6 +1232,9 @@
             "additionalProperties": true,
             "type": "object"
           },
+          "research_web_pins": {
+            "$ref": "#/components/schemas/ResearchWebPins"
+          },
           "resource_pool_id": {
             "type": "string"
           },
@@ -3543,6 +3546,9 @@
             "additionalProperties": true,
             "type": "object"
           },
+          "research_web_pins": {
+            "$ref": "#/components/schemas/ResearchWebPins"
+          },
           "resource_pool_id": {
             "type": "string"
           },
@@ -3772,6 +3778,51 @@
           "coverage",
           "completion_reason",
           "unresolved_questions"
+        ],
+        "type": "object"
+      },
+      "ResearchWebPins": {
+        "additionalProperties": false,
+        "properties": {
+          "pipeline_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "pipeline_release_id": {
+            "enum": [
+              "approved-web-extractive-v1"
+            ],
+            "type": "string"
+          },
+          "profile_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "profile_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "source_relation_policy": {
+            "enum": [
+              "explicit-source-facts-v1"
+            ],
+            "type": "string"
+          },
+          "verifier": {
+            "enum": [
+              "exact-source-substring-sha256-v1"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "pipeline_release_id",
+          "pipeline_digest",
+          "profile_id",
+          "profile_sha256",
+          "verifier",
+          "source_relation_policy"
         ],
         "type": "object"
       },

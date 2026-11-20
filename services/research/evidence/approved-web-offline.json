@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "started_at": "2026-11-20T11:22:06.120558+00:00",
+  "completed_at": "2026-11-20T11:22:06.803539+00:00",
+  "elapsed_seconds": 0.683,
+  "candidate_base_commit": "a5b2fb082b33243b9e7ee7a562c0b668a281e863",
+  "dirty_source": true,
+  "scope": "Approved-web service implementation and existing research regression with synthetic search/page transport only. Actual SearXNG/source deployment is not supplied or activated; no real general-web search or model qualification is inferred.",
+  "command": ".venv/bin/python -m pytest -q services/research tests/verification/general_web",
+  "exit_code": 0,
+  "passed": 85,
+  "actual_search_calls": 0,
+  "model_calls": 0,
+  "paid_calls": 0,
+  "live_profile_enabled": false,
+  "source_manifest": [
+    {
+      "path": "services/research/web.py",
+      "sha256": "ef2f10aead745aa15b49e7068f53d848d00f8816286c5df2e8a7aa5cafe44723"
+    },
+    {
+      "path": "services/research/WEB_PROFILES.md",
+      "sha256": "ab11f64aaa59b2d017a570aa99d426ab667455f9b7b8824f4f8a10a881d9bd46"
+    },
+    {
+      "path": "services/research/README.md",
+      "sha256": "d088ee36241829b3d5de1f3b580e10b014e6d4b037cc65646c99ea1c8ae05db3"
+    },
+    {
+      "path": "tests/verification/general_web/test_web_research.py",
+      "sha256": "96851c67df6d842da3e9a5e38a42e324d062ff866a203f877abe1ba016821bcc"
+    }
+  ],
+  "log": ".data/research-web/owner-pytest.log",
+  "log_sha256": "04e81c5a9731b390da933fcf81c7f02209869af5b46a47ffa138a8ed51fadb78",
+  "remaining": [
+    "Approved actual SearXNG deployment and upstream query/source terms, expiry and no-paid-upstream policy.",
+    "Actual multi-host search/capture qualification, representative budget/reliability/load measurements.",
+    "Human claim support/material coverage, independent corroboration and full-report synthesis."
+  ]
+}

@@ -19,12 +19,14 @@ export function composerModel(feed: Capabilities | null, type: CreationType, dif
 }
 
 export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVersion?: string,routingVersion?:string): boolean {
+  const sourcePins = ['pipeline_release_id','pipeline_digest','profile_id','profile_sha256','verifier','source_relation_policy'] as const;
+  const sameSourcePolicy = sourcePins.every(key => quote.research_web_pins?.[key] === capability.research_web_pins?.[key]);
   return quote.capability_id === capability.id && quote.model_id === capability.model_id &&
     quote.route === capability.route && quote.release_id === capability.release_id &&
     (quote.limits.max_execution_seconds??null)===(capability.limits?.max_execution_seconds??null) &&
     (quote.conditioning_adapter_digest??'')===(capability.conditioning_adapter_digest??capability.conditioning?.adapter_digest??'') &&
     ['cache_profile_id','cache_profile_digest','deployment_cell_id'].every(key=>(quote[key as keyof Quote]??'')===(capability[key as keyof Capability]??'')) &&
-    quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
+    sameSourcePolicy && quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
     (!capability.cancel_terms || quote.cancel_terms === capability.cancel_terms) &&
     (!capability.partial_terms || quote.partial_terms === capability.partial_terms) && (quote.data_handling_terms??'')===(capability.data_handling_terms??'') && (!routingVersion || quote.routing?.version === routingVersion);
 }

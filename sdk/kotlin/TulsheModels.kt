@@ -128,6 +128,7 @@ data class Capability(
     val `upstream_revision`: String? = null,
     val `provider_profile_id`: String? = null,
     val `provider_profile_digest`: String? = null,
+    val `research_web_pins`: ResearchWebPins? = null,
     val `cache_profile_id`: String? = null,
     val `cache_profile_digest`: String? = null,
     val `deployment_cell_id`: String? = null,
@@ -288,6 +289,7 @@ data class Quote(
     val `provider_profile_id`: String? = null,
     val `provider_profile_digest`: String? = null,
     val `provider_details`: Map<String, JsonElement>? = null,
+    val `research_web_pins`: ResearchWebPins? = null,
     val `cache_profile_id`: String? = null,
     val `cache_profile_digest`: String? = null,
     val `deployment_cell_id`: String? = null,
@@ -853,6 +855,15 @@ data class JobDraft(
     val `difficulty`: String,
     val `mode_group`: String,
     val `task_type`: String,
+)
+@Serializable
+data class ResearchWebPins(
+    val `pipeline_release_id`: String,
+    val `pipeline_digest`: String,
+    val `profile_id`: String,
+    val `profile_sha256`: String,
+    val `verifier`: String,
+    val `source_relation_policy`: String,
 )
 @Serializable
 data class ProjectList(

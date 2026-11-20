@@ -39,7 +39,7 @@ def requirements(q):
     else:pool='cpu-media'
     if mode=='text':
         tokens=limits.get('max_input_tokens',8000)+params.get('max_output_tokens',limits.get('max_output_tokens',2000))
-    elif 'research' in mode:
+    elif 'research' in mode and route!='approved-web-readonly':
         tokens=limits.get('max_model_input_tokens',16000)+limits.get('max_model_output_tokens',limits.get('max_output_tokens',6000))
     if pool=='gpu-text':gpu=180000
     elif pool=='gpu-research':gpu=600000 # two bounded model stages plus retrieval
@@ -54,6 +54,10 @@ def requirements(q):
     if q.get('environment_profile')=='gpu-staging' and not pool.startswith('gpu-'):
         fail(503,'capacity_unavailable','This model has no deployed GPU capacity policy.')
     units=gpu if gpu else tokens if tokens else max(1,params.get('duration_seconds',1))*1000
+    if route=='approved-web-readonly':
+        # This extractive route performs bounded network/capture work, not LLM
+        # inference. It must not reserve fictitious model-context tokens.
+        units=(params.get('max_searches',limits['max_searches'])+params.get('max_pages',limits['max_pages']))*1000
     if route.startswith('live-provider-'):units=limits['max_provider_units_ms']
     return {'pool_id':pool,'task_queue':queue_for(q),'capability_id':q['capability_id'],'context_tokens':tokens,'estimated_gpu_millis':gpu,'work_units':units}
 

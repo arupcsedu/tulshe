@@ -1,5 +1,11 @@
 # Research execution profiles
 
+The separate [approved web profile](WEB_PROFILES.md) adds operator-reviewed
+SearXNG search and guarded licensed page capture beyond Wikipedia. It stays
+disabled without its private source/search policy, never replaces Auto, and has
+separate immutable pins and explicit transfer terms. Its offline integration
+evidence does not qualify an actual search deployment or full-report quality.
+
 `engine.run_research` remains the offline frozen synthetic corpus. It verifies directly captured claim passages, budgets, deduplication, contradictions and cancellation. It makes no live search or model claim.
 
 `live.run_live_research(prompt, mode='research_brief', limits=None, *, cancelled=lambda:False)` is the separate English Wikipedia read-only profile. Enable with `TULSHE_RESEARCH_ENABLED=1 TULSHE_RESEARCH_PROFILE=wikipedia`. Exact capabilities are `research-live-brief` and `research-live-deep`; Auto retains the offline corpus until all clients visibly declare the selected source disclosure. A live quote must reject attachments, copy catalog `data_handling_terms`, and retain its exact route. The question, bounded to512characters, is sent to Wikipedia. No workspace files or service credentials leave the private API.

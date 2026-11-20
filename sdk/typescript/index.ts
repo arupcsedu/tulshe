@@ -100,6 +100,7 @@ export interface Capability {
   upstream_revision?: string | null;
   provider_profile_id?: string;
   provider_profile_digest?: string;
+  research_web_pins?: ResearchWebPins;
   cache_profile_id?: string;
   cache_profile_digest?: string;
   deployment_cell_id?: string;
@@ -246,6 +247,7 @@ export interface Quote {
   provider_profile_id?: string;
   provider_profile_digest?: string;
   provider_details?: Record<string, unknown>;
+  research_web_pins?: ResearchWebPins;
   cache_profile_id?: string;
   cache_profile_digest?: string;
   deployment_cell_id?: string;
@@ -757,6 +759,14 @@ export interface JobDraft {
   difficulty: "simple" | "standard" | "advanced";
   mode_group: "text" | "research";
   task_type: "text" | "research";
+}
+export interface ResearchWebPins {
+  pipeline_release_id: "approved-web-extractive-v1";
+  pipeline_digest: string;
+  profile_id: string;
+  profile_sha256: string;
+  verifier: "exact-source-substring-sha256-v1";
+  source_relation_policy: "explicit-source-facts-v1";
 }
 export interface ProjectList {
   items: Array<Project>;
