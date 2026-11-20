@@ -64,6 +64,7 @@ def test_cpu_result_scope_failure_never_passes_and_owned_candidate_is_removed(tm
     monkeypatch.setattr(host, 'ROOT', root)
     monkeypatch.setattr(host.secrets, 'token_hex', lambda count: RUN)
     monkeypatch.setattr(host, 'verify_snapshot', lambda *args: {'all_file_hashes_verified': True})
+    monkeypatch.setattr(host, 'source_lineage', lambda _output: {'independent_fake_lineage': True})
     state = {'row': None, 'runs': 0, 'removed': 0}
     def inspect(ident):
         return deepcopy(state['row']) if state['row'] and ident in {CID, 'tulshe-video-sr-cpu-' + RUN} else None
@@ -73,7 +74,8 @@ def test_cpu_result_scope_failure_never_passes_and_owned_candidate_is_removed(tm
             state['runs'] += 1; state['row'] = row_for(folder)
             scope = json.loads((folder / 'request.json').read_text())
             result = {'state': 'cpu_compatible', 'worker_sha256': scope['worker_sha256'],
-                      'request_scope': deepcopy(scope), 'generation_chains': 0, 'cuda_initialized': False}
+                      'request_scope': deepcopy(scope), 'generation_chains': 0, 'cuda_initialized': False,
+                      'allocator_configuration': {'environment': 'expandable_segments:True', 'backend': 'native', 'cuda_graphs': False}}
             if mutation == 'worker-source': result['worker_sha256'] = '0' * 64
             elif mutation == 'request-scope': result['request_scope']['maximum_seconds'] = 901
             elif mutation == 'result-state': result['state'] = 'failed_or_unsupported'

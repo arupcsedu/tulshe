@@ -55,10 +55,12 @@ def fake_gpu(tmp_path, monkeypatch):
     lock = tmp_path / 'locks/gpu4.lock'; lock.parent.mkdir()
     monkeypatch.setattr(host, 'ROOT', root); monkeypatch.setattr(host, 'SOURCE', source); monkeypatch.setattr(host, 'DEVICE_LOCK', lock)
     monkeypatch.setattr(host, 'verify_snapshot', lambda *_args: {'all_file_hashes_verified': True})
+    monkeypatch.setattr(host, 'source_lineage', lambda _output: {'independent_fake_lineage': True})
     request = {**worker.FIXED, 'run_id': RUN, 'gpu_uuid': UUID, 'worker_sha256': worker.sha(source)}
     cpu = {'passed': True, 'request_scope': request, 'worker_sha256': request['worker_sha256'],
            'controller_sha256': worker.sha(Path(host.__file__)), 'worker_result': {
-               'state': 'cpu_compatible', 'request_scope': request, 'worker_sha256': request['worker_sha256']}}
+               'state': 'cpu_compatible', 'request_scope': request, 'worker_sha256': request['worker_sha256'],
+               'allocator_configuration': {'environment': 'expandable_segments:True', 'backend': 'native', 'cuda_graphs': False}}}
     cpu_file = tmp_path / 'cpu.json'; cpu_file.write_text(json.dumps(cpu))
     folder = root / '.data/video-sr' / RUN / 'gpu'; output = tmp_path / 'gpu-result'
     state = {'mode': None, 'row': None, 'runs': 0, 'removed': 0, 'paused': 0, 'restored': 0,
@@ -117,7 +119,9 @@ def fake_gpu(tmp_path, monkeypatch):
             state['row']['State']['Running'] = running
             if mode == 'wrong-image': state['row']['Image'] = 'sha256:' + '0' * 64
             result = {'state': 'processing' if running else 'completed', 'request_scope': deepcopy(request),
-                      'worker_sha256': request['worker_sha256'], 'cuda_synchronized_before_release': not running}
+                      'worker_sha256': request['worker_sha256'], 'cuda_synchronized_before_release': not running,
+                      'allocator_configuration': {'environment': 'expandable_segments:True', 'backend': 'native', 'cuda_graphs': False,
+                                                  'effective_settings': {'expandable_segments': True}}}
             if mode == 'result-source': result['worker_sha256'] = '0' * 64
             if mode == 'result-scope': result['request_scope']['maximum_seconds'] = 901
             (folder / 'runtime/result.json').write_text(json.dumps(result))

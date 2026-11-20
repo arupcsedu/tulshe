@@ -128,6 +128,7 @@ def test_gpu_admission_failure_releases_serial_scope_without_inference(monkeypat
         try: yield
         finally: calls['serial_exit'] += 1
     monkeypatch.setattr(gpu_device, 'serial', serial)
+    monkeypatch.setattr(worker, 'require_effective_allocator', lambda _torch=None: {'independent_fake_allocator': True})
     torch = ModuleType('torch'); torch.bfloat16 = object()
     props = SimpleNamespace(uuid='GPU-' + '0' * 36 if failure == 'uuid' else UUID,
                             name='Other device' if failure == 'device-type' else 'NVIDIA A100-SXM4-80GB', total_memory=80 * 1024 ** 3)
@@ -170,17 +171,18 @@ def test_uncompiled_sr_attention_aborts_before_dense_fallback(previous_suppressi
     old_warning.assert_not_called()
 
 
-@pytest.mark.parametrize('failure', ['visible-device', 'initialized-before-load', 'initialized-by-load'])
+@pytest.mark.parametrize('failure', ['visible-device', 'initialized-before-load', 'initialized-by-load', 'initialized-by-configuration'])
 def test_cpu_compatibility_never_accepts_visible_or_initialized_cuda(monkeypatch, failure):
-    states = iter([failure == 'initialized-before-load', failure == 'initialized-by-load'])
+    states = iter([failure == 'initialized-before-load', failure == 'initialized-by-load', failure == 'initialized-by-configuration'])
     torch = ModuleType('torch'); torch.cuda = SimpleNamespace(is_initialized=lambda: next(states))
     monkeypatch.setitem(sys.modules, 'torch', torch)
     real_path = Path
     monkeypatch.setattr(worker, 'Path', lambda value: SimpleNamespace(exists=lambda: failure == 'visible-device') if value == '/dev/nvidia0' else real_path(value))
     loader = Mock(return_value=(object(), {})); monkeypatch.setattr(worker, 'load_sr', loader)
+    monkeypatch.setattr(worker, 'allocator_configuration', lambda: {'independent_fake_configuration': True})
     with pytest.raises(RuntimeError, match='CPU_GATE_'):
         worker.cpu_gate(request())
-    assert loader.call_count == (1 if failure == 'initialized-by-load' else 0)
+    assert loader.call_count == (1 if failure in {'initialized-by-load', 'initialized-by-configuration'} else 0)
 
 
 @pytest.mark.parametrize('channels', [1, 2])

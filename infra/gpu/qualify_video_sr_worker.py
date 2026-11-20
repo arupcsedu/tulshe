@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import time
 import traceback
 
@@ -20,6 +21,8 @@ CUDA_DRAINED = False
 GPU_PROGRESS = {'generation_chains_started': 0, 'base_evaluations': 0, 'sr_evaluations': 0}
 PROMPT = 'An original blue paper sailboat drifting on calm clear water, soft ripples and gentle water sounds. No people, speech, logos or text.'
 FIXED = {'schema_version': '1.0.0', 'base_model_id': BASE_MODEL, 'base_revision': BASE_REVISION,
+         'experiment_profile': 'base-sr-upscaled720-native-expandable-v1',
+         'allocator_conf': 'expandable_segments:True', 'cuda_graphs': False,
          'base_checkpoint_digest': BASE_CHECKPOINT, 'sr_model_id': SR_MODEL, 'sr_revision': SR_REVISION,
          'sr_checkpoint_digest': SR_CHECKPOINT, 'runtime_image_digest': IMAGE, 'prompt': PROMPT,
          'prompt_license': 'CC0-1.0 original qualification fixture', 'seed': 42,
@@ -119,6 +122,57 @@ def install_compile_guard(torch_module=None, module=None):
     module._warn_uncompiled_flex_attention = forbidden
 
 
+def allocator_configuration(torch_module=None):
+    """Bind the separately authorized allocator experiment before CUDA work."""
+    require(os.environ.get('PYTORCH_ALLOC_CONF') == FIXED['allocator_conf'], 'ALLOCATOR_ENV_CHANGED')
+    require(not os.environ.get('PYTORCH_CUDA_ALLOC_CONF'), 'AMBIGUOUS_ALLOCATOR_ENV')
+    if torch_module is None:
+        import torch as torch_module
+        import torch._inductor.config
+    require(torch_module.cuda.memory.get_allocator_backend() == 'native', 'NATIVE_ALLOCATOR_REQUIRED')
+    # FX fullgraph compilation remains enabled; CUDA graph capture is a separate
+    # setting and must stay off, as in the original executed image defaults.
+    torch_module._inductor.config.triton.cudagraphs = False
+    require(torch_module._inductor.config.triton.cudagraphs is False, 'CUDA_GRAPHS_FORBIDDEN')
+    return {'environment': os.environ['PYTORCH_ALLOC_CONF'], 'backend': 'native', 'cuda_graphs': False}
+
+
+def allocator_diagnostics(torch_module=None):
+    """No device initialization, tensor operations, addresses or prompt data."""
+    torch_module = torch_module or sys.modules.get('torch')
+    result = {'environment': os.environ.get('PYTORCH_ALLOC_CONF'), 'cuda_initialized': False}
+    if torch_module is None or not torch_module.cuda.is_initialized():
+        return result
+    result['cuda_initialized'] = True
+    try:
+        result['backend'] = torch_module.cuda.memory.get_allocator_backend()
+        result['cuda_graphs'] = torch_module._inductor.config.triton.cudagraphs
+        statistics = torch_module.cuda.memory_stats()
+        fields = [name + '.' + suffix for name in ('allocated_bytes.all', 'reserved_bytes.all',
+                  'inactive_split_bytes.all', 'active_bytes.all', 'requested_bytes.all')
+                  for suffix in ('current', 'peak')] + ['num_alloc_retries', 'num_ooms']
+        result['statistics'] = {key: int(statistics[key]) for key in fields if key in statistics}
+        snapshot = torch_module.cuda.memory._snapshot()
+        settings = snapshot.get('allocator_settings', {})
+        result['allocator_settings'] = {key: settings[key] for key in
+            ('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments', 'max_split_size', 'garbage_collection_threshold')
+            if key in settings}
+        result['segment_count'] = len(snapshot.get('segments', []))
+        result['expandable_segment_count'] = sum(s.get('is_expandable') is True for s in snapshot.get('segments', []))
+    except Exception as error:
+        result['diagnostic_error_class'] = type(error).__name__
+    return result
+
+
+def require_effective_allocator(torch_module=None):
+    configuration = allocator_configuration(torch_module)
+    diagnostics = allocator_diagnostics(torch_module)
+    require(diagnostics.get('backend') == 'native' and diagnostics.get('cuda_graphs') is False and
+            diagnostics.get('allocator_settings', {}).get('expandable_segments') is True,
+            'EXPANDABLE_ALLOCATOR_NOT_EFFECTIVE')
+    return {**configuration, 'effective_settings': diagnostics['allocator_settings']}
+
+
 def frame_signature(array):
     import numpy as np
     value = np.ascontiguousarray(array)
@@ -142,8 +196,10 @@ def cpu_gate(request):
     require(not torch.cuda.is_initialized() and not Path('/dev/nvidia0').exists(), 'CPU_GATE_GPU_VISIBLE')
     started = time.monotonic(); pipe, info = load_sr('/models/sr')
     require(not torch.cuda.is_initialized(), 'CPU_GATE_INITIALIZED_CUDA')
+    configuration = allocator_configuration()
+    require(not torch.cuda.is_initialized(), 'CPU_GATE_INITIALIZED_CUDA')
     return {'state': 'cpu_compatible', 'component_loading': info, 'wall_seconds': time.monotonic() - started,
-            'cuda_initialized': False, 'generation_chains': 0}
+            'cuda_initialized': False, 'generation_chains': 0, 'allocator_configuration': configuration}
 
 
 def generate(request):
@@ -189,6 +245,8 @@ def generate(request):
         require(physical_uuid(props).lower() == request['gpu_uuid'].lower() and 'A100' in props.name, 'PHYSICAL_GPU_CHANGED')
         torch.cuda.set_per_process_memory_fraction(request['maximum_torch_bytes'] / props.total_memory, device=0)
         torch.cuda.reset_peak_memory_stats()
+        allocation = require_effective_allocator()
+        GPU_PROGRESS['allocator_configuration'] = allocation
         guard('before_model_load')
         base = Kandinsky6TI2VAPipeline.from_pretrained('/models/base', torch_dtype=torch.bfloat16, local_files_only=True)
         base.enable_model_cpu_offload(gpu_id=0)
@@ -263,6 +321,7 @@ def generate(request):
                   'component_loading': loading, 'observations': telemetry,
                   'torch_peak_allocated_bytes': torch.cuda.max_memory_allocated(),
                   'torch_peak_reserved_bytes': torch.cuda.max_memory_reserved(),
+                  'allocator_configuration': allocation,
                   'kernel_gpu_seconds': None, 'wall_seconds': time.monotonic() - started}
     result['cuda_synchronized_before_release'] = True
     return result
@@ -290,6 +349,7 @@ def main():
     if args.phase == 'gpu':
         result['cuda_synchronized_before_release'] = CUDA_DRAINED
         result['attempt_progress'] = GPU_PROGRESS
+        result['allocator_diagnostics'] = allocator_diagnostics()
     path = Path('/runtime/result.json'); path.write_text(json.dumps(result, indent=2, default=str) + '\n'); path.chmod(0o600)
     print(json.dumps({key: result.get(key) for key in ('state', 'error_class', 'error_code', 'generation_chains')}), flush=True)
     require(result['state'] in {'cpu_compatible', 'completed'}, 'QUALIFICATION_NOT_VERIFIED')

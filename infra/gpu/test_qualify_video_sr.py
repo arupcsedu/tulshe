@@ -30,6 +30,9 @@ def test_torch_uuid_prefix_variants_preserve_exact_physical_identity(value):
     {'frames': 145},
     {'seed': True},
     {'worker_sha256': '0' * 64},
+    {'experiment_profile': 'original-or-unapproved'},
+    {'allocator_conf': 'backend:cudaMallocAsync'},
+    {'cuda_graphs': True},
     {'unreviewed_parameter': True},
 ])
 def test_fixed_qualification_rejects_relaxed_limits_or_changed_source(change):
@@ -47,6 +50,7 @@ def test_cpu_launch_exposes_no_gpu_network_project_or_keys(tmp_path):
     assert len(mounts) == 5 and sum('readonly' in item for item in mounts) == 4
     assert not any('/workspace' in item or 'token' in item or 'keys' in item or 'docker.sock' in item for item in mounts)
     assert args[-2:] == ['--phase', 'cpu']
+    assert 'PYTORCH_ALLOC_CONF=expandable_segments:True' in args
 
 
 def test_snapshot_rejects_escape_or_symlink_before_component_load(tmp_path):
@@ -90,3 +94,57 @@ def test_host_hashes_tensor_bytes_even_when_manifest_size_is_unchanged(tmp_path)
     data.write_bytes(b'BBBB')
     with pytest.raises(RuntimeError, match='CHECKPOINT_BYTES_CHANGED'):
         host.verify_snapshot(tmp_path, 'synthetic', 'synthetic', digest)
+
+
+def test_effective_allocator_gate_rejects_silent_unsupported_setting(monkeypatch):
+    monkeypatch.setattr(worker, 'allocator_configuration', lambda *_args: {'backend': 'native'})
+    for settings in ({}, {'expandable_segments': False}, {'expandable_segments': 'True'}):
+        monkeypatch.setattr(worker, 'allocator_diagnostics', lambda *_args: {
+            'backend': 'native', 'cuda_graphs': False, 'allocator_settings': settings})
+        with pytest.raises(RuntimeError, match='EXPANDABLE_ALLOCATOR_NOT_EFFECTIVE'):
+            worker.require_effective_allocator(object())
+
+
+def test_failure_allocator_diagnostics_capture_stats_without_addresses_or_tensor_work(monkeypatch):
+    cuda = SimpleNamespace(is_initialized=lambda: True,
+        memory_stats=lambda: {'allocated_bytes.all.current': 17, 'reserved_bytes.all.current': 27,
+                             'inactive_split_bytes.all.current': 10, 'num_ooms': 1,
+                             'private_or_unrelated_key': 123},
+        memory=SimpleNamespace(get_allocator_backend=lambda: 'native', _snapshot=lambda: {
+            'allocator_settings': {'expandable_segments': True, 'PYTORCH_CUDA_ALLOC_CONF': 'expandable_segments:True'},
+            'segments': [{'address': 'never export', 'is_expandable': True}]}))
+    torch = SimpleNamespace(cuda=cuda, _inductor=SimpleNamespace(config=SimpleNamespace(triton=SimpleNamespace(cudagraphs=False))))
+    value = worker.allocator_diagnostics(torch)
+    assert value['statistics'] == {'allocated_bytes.all.current': 17, 'reserved_bytes.all.current': 27,
+                                   'inactive_split_bytes.all.current': 10, 'num_ooms': 1}
+    assert value['expandable_segment_count'] == value['segment_count'] == 1
+    assert value['allocator_settings']['expandable_segments'] is True
+    assert 'address' not in json.dumps(value) and 'private_or_unrelated_key' not in json.dumps(value)
+
+
+def test_allocator_diagnostics_never_initialize_cuda_on_cpu_or_mask_primary_failure():
+    cuda = SimpleNamespace(is_initialized=lambda: False)
+    assert worker.allocator_diagnostics(SimpleNamespace(cuda=cuda))['cuda_initialized'] is False
+    cuda.is_initialized = lambda: True
+    value = worker.allocator_diagnostics(SimpleNamespace(cuda=cuda))
+    assert value['diagnostic_error_class'] == 'AttributeError'
+
+
+def test_followup_lineage_refuses_changed_original_receipt(tmp_path, monkeypatch):
+    monkeypatch.setattr(host, 'ORIGINAL_DIRECTORY', tmp_path)
+    for name in host.ORIGINAL_HASHES:
+        (tmp_path / name).write_text('synthetic changed original')
+    with pytest.raises(RuntimeError, match='ORIGINAL_EXPERIMENT_CHANGED'):
+        host.source_lineage(tmp_path)
+
+
+@pytest.mark.parametrize('change', [
+    {'backend': 'cudaMallocAsync'}, {'environment': ''}, {'cuda_graphs': 0},
+    {'cuda_graphs': True}, {'effective_settings': {}},
+    {'effective_settings': {'expandable_segments': 'True'}},
+])
+def test_host_never_promotes_missing_or_wrong_effective_allocator_evidence(change):
+    value = {'environment': 'expandable_segments:True', 'backend': 'native', 'cuda_graphs': False,
+             'effective_settings': {'expandable_segments': True}}
+    value.update(change)
+    assert not host.allocator_receipt_valid({'allocator_configuration': value}, effective=True)

@@ -33,6 +33,10 @@ NATIVE_CELLS = ['tulshe-text-gpu0', 'tulshe-research-gpu2', 'tulshe-image-gpu1',
                 'tulshe-video-gpu4', 'tulshe-effects-gpu4', 'tulshe-conditioned-image-gpu4']
 GPU4_MODELS = ['Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice', 'ACE-Step/Ace-Step1.5',
                worker.BASE_MODEL, 'OpenMOSS-Team/MOSS-SoundEffect']
+ORIGINAL_DIRECTORY = Path(__file__).resolve().parents[2] / 'artifacts/verification/video-sr/actual-20261120'
+ORIGINAL_HASHES = {'result.json': 'd3d5d56baa3bbba0686968e562cb165ec8a95575df4250d00229fed909749e17',
+                   'executed-controller.py': '5eeff05bbacb2d40709e2b1d7d0dabd253802bd90ca72437e90ad02cb0d678e2',
+                   'executed-worker.py': 'd499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903'}
 
 
 def packed(value):
@@ -76,6 +80,31 @@ def new_request(run_id, gpu_uuid):
     return {**worker.FIXED, 'run_id': run_id, 'gpu_uuid': gpu_uuid, 'worker_sha256': worker.sha(SOURCE)}
 
 
+def allocator_receipt_valid(result, *, effective=False):
+    value = result.get('allocator_configuration', {})
+    return (isinstance(value, dict) and value.get('environment') == worker.FIXED['allocator_conf'] and
+            value.get('backend') == 'native' and value.get('cuda_graphs') is False and
+            (not effective or value.get('effective_settings', {}).get('expandable_segments') is True))
+
+
+def source_lineage(output):
+    """Keep the original failed trial immutable and capture reused host helpers."""
+    for name, digest in ORIGINAL_HASHES.items():
+        require(worker.sha(ORIGINAL_DIRECTORY / name) == digest, 'ORIGINAL_EXPERIMENT_CHANGED')
+    shared = {}
+    directory = Path(__file__).resolve().parents[2]
+    for relative in ('services/workers/gpu_device.py', 'infra/gpu/resident_hardening.py'):
+        path = directory / relative
+        target = output / ('shared-' + path.name)
+        shutil.copyfile(path, target)
+        shared[relative] = worker.sha(target)
+    return {'experiment_profile': worker.FIXED['experiment_profile'],
+            'original_experiment': {'path': 'artifacts/verification/video-sr/actual-20261120', 'sha256': ORIGINAL_HASHES},
+            'shared_host_source_sha256': shared, 'changed_source': 'executed-controller.py and executed-worker.py',
+            'allocator_environment': {'PYTORCH_ALLOC_CONF': worker.FIXED['allocator_conf']},
+            'unchanged_math': 'BF16; base10; SR2 per tile;6tiles;121frames; source audio; CPU Lanczos1280x720'}
+
+
 def cpu_launch(folder, name):
     require(name.startswith('tulshe-video-sr-cpu-') and len(name) == len('tulshe-video-sr-cpu-') + 16, 'CPU_NAME')
     args = ['docker', 'run', '-d', '--name', name, '--label', LABEL + '=' + name.removeprefix('tulshe-video-sr-cpu-'),
@@ -88,6 +117,7 @@ def cpu_launch(folder, name):
                    'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1', 'HF_HUB_DISABLE_TELEMETRY': '1',
                    'DO_NOT_TRACK': '1', 'HOME': '/runtime/home', 'HF_HOME': '/runtime/hf',
                    'USER': 'tulshe-qualification', 'LOGNAME': 'tulshe-qualification',
+                   'PYTORCH_ALLOC_CONF': worker.FIXED['allocator_conf'],
                    'OMP_NUM_THREADS': '4', 'MKL_NUM_THREADS': '4', 'OPENBLAS_NUM_THREADS': '1', 'MAX_JOBS': '2'}
     for key, value in environment.items():
         args += ['-e', key + '=' + value]
@@ -140,6 +170,7 @@ def cpu_proof(output):
               'run_id': run_id, 'request_scope': request, 'private_state': str(folder.relative_to(ROOT)),
               'image': worker.IMAGE, 'worker_sha256': worker.sha(SOURCE),
               'controller_sha256': worker.sha(Path(__file__)), 'gpu_generation_chains': 0,
+              'source_lineage': source_lineage(output),
               'snapshots': [verify_snapshot(BASE, worker.BASE_MODEL, worker.BASE_REVISION, worker.BASE_CHECKPOINT),
                             verify_snapshot(SR, worker.SR_MODEL, worker.SR_REVISION, worker.SR_CHECKPOINT)]}
     name = 'tulshe-video-sr-cpu-' + run_id; ident = None; started = time.monotonic()
@@ -176,7 +207,7 @@ def cpu_proof(output):
         record['passed'] = (not record.get('error_code') and not record.get('log_error_code') and
                             record.get('container_exit_code') == 0 and result.get('state') == 'cpu_compatible' and
                             result.get('worker_sha256') == record['worker_sha256'] == worker.sha(SOURCE) and
-                            result.get('request_scope') == request)
+                            result.get('request_scope') == request and allocator_receipt_valid(result))
         write(output / 'result.json', record)
     print(json.dumps({'phase': 'cpu', 'passed': record['passed'], 'state': record.get('worker_result', {}).get('state'),
                       'error_code': record.get('worker_result', {}).get('error_code'), 'wall_seconds': record['wall_seconds']}), flush=True)
@@ -304,7 +335,8 @@ def gpu_proof(cpu_file, output):
     cpu = json.loads(cpu_file.read_text()); request = worker.validate_request(cpu['request_scope'])
     require(cpu['passed'] is True and cpu['worker_sha256'] == worker.sha(SOURCE) and
             cpu['worker_result']['state'] == 'cpu_compatible' and
-            cpu['worker_result']['request_scope'] == request and cpu['worker_result']['worker_sha256'] == worker.sha(SOURCE), 'CPU_GATE_STALE')
+            cpu['worker_result']['request_scope'] == request and cpu['worker_result']['worker_sha256'] == worker.sha(SOURCE) and
+            allocator_receipt_valid(cpu['worker_result']), 'CPU_GATE_STALE')
     output.mkdir(parents=True, exist_ok=False); run_id = request['run_id']
     folder = ROOT / '.data/video-sr' / run_id / 'gpu'
     require(not folder.exists(), 'GPU_ATTEMPT_ALREADY_RECORDED')
@@ -315,6 +347,7 @@ def gpu_proof(cpu_file, output):
               'request_scope': request, 'worker_sha256': worker.sha(SOURCE), 'controller_sha256': worker.sha(Path(__file__)),
               'cpu_receipt_sha256': worker.sha(cpu_file), 'cpu_controller_sha256': cpu['controller_sha256'],
               'image': worker.IMAGE, 'private_state': str(folder.relative_to(ROOT)), 'automatic_retries': 0,
+              'source_lineage': source_lineage(output),
               'public_activation': False, 'quality_qualified': False, 'explicit_generation_chains_requested': 0,
               'controls_restored': False, 'resident_cells_preserved': False, 'device_samples': [],
               'snapshots': [verify_snapshot(BASE, worker.BASE_MODEL, worker.BASE_REVISION, worker.BASE_CHECKPOINT),
@@ -361,7 +394,8 @@ def gpu_proof(cpu_file, output):
         result = json.loads(result_file.read_text()) if result_file.exists() else {'state': 'crashed_before_result'}
         record['worker_result'] = result
         require(result.get('request_scope') == request and result.get('worker_sha256') == worker.sha(SOURCE), 'GPU_RESULT_SCOPE_OR_SOURCE_CHANGED')
-        require(row['State']['ExitCode'] == 0 and result.get('state') == 'completed' and result.get('cuda_synchronized_before_release') is True, 'GPU_CHAIN_NOT_VERIFIED')
+        require(row['State']['ExitCode'] == 0 and result.get('state') == 'completed' and result.get('cuda_synchronized_before_release') is True and
+                allocator_receipt_valid(result, effective=True), 'GPU_CHAIN_NOT_VERIFIED')
         record['full_decode'] = decode_result(folder / 'runtime/output.mp4', result)
     except BaseException as error:
         record['error_code'] = str(error) if isinstance(error, (RuntimeError, TimeoutError)) else type(error).__name__
