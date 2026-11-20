@@ -147,7 +147,7 @@ schemas["Capability"]["properties"].update({"cache_qualified":B,"auto_eligible":
 for item in ["Project", "Workspace", "Job", "Asset", "CreditTransaction", "Purchase"]:
     schemas[f"{item}List"] = listof(item)
 
-ADMIN_KINDS=["training.verify","training.music_verify","training.register","registry.warm","registry.pause","registry.resume","registry.promote","registry.rollback","cache.invalidate","operations.backup_verify","operations.registry_backup_verify","operations.key_inventory"]
+ADMIN_KINDS=["training.verify","training.music_verify","training.register","private.verify_fixture","registry.warm","registry.pause","registry.resume","registry.promote","registry.rollback","cache.invalidate","operations.backup_verify","operations.registry_backup_verify","operations.key_inventory"]
 schemas["AdminActionCreate"]=obj({"kind":enum(ADMIN_KINDS),"parameters":ANY},["kind"],additionalProperties=False)
 schemas["AdminActionDTO"]=obj({"id":S,"kind":enum(ADMIN_KINDS),"parameters":ANY,"state":enum(["queued","running","completed","failed","cancelled"]),"cancellable":B,"cancel_requested":B,"result":nullable(ANY),"error_code":nullable(S),"created_at":DT,"updated_at":DT},["id","kind","parameters","state","cancellable","cancel_requested","result","error_code","created_at","updated_at"])
 schemas["AdminOverview"]=obj({"schema_version":S,"readiness":ANY,"metrics":ANY,"controls":arr(ANY),"safety_cases":arr(ANY),"workspaces":arr(ANY),"actions":arr(ref("AdminActionDTO")),"training":ANY,"cache":ANY,"provider_reconciliation_configured":B},["schema_version","readiness","metrics","controls","safety_cases","workspaces","actions","training","cache","provider_reconciliation_configured"])

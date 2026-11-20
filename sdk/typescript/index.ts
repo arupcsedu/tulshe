@@ -798,12 +798,12 @@ export interface PurchaseList {
   next_cursor: string | null;
 }
 export interface AdminActionCreate {
-  kind: "training.verify" | "training.music_verify" | "training.register" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory";
+  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory";
   parameters?: Record<string, unknown>;
 }
 export interface AdminActionDTO {
   id: string;
-  kind: "training.verify" | "training.music_verify" | "training.register" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory";
+  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory";
   parameters: Record<string, unknown>;
   state: "queued" | "running" | "completed" | "failed" | "cancelled";
   cancellable: boolean;

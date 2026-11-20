@@ -2816,7 +2816,7 @@
         },
         "max_credits": 20,
         "mode": "text",
-        "model_id": "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "model_id": "HuggingFaceTB/SmolLM2-135M",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
         "price_version": "price_2026_11_v4",
@@ -2837,6 +2837,42 @@
         "runtime_image_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "workspace_id": "workspace_creator",
         "workspace_namespace": "workspace_creator"
+      }
+    },
+    {
+      "id": "private-staff-create",
+      "schema": "AdminActionCreate",
+      "value": {
+        "kind": "private.verify_fixture",
+        "parameters": {
+          "source_release_id": "pretrained-release-bbbbbbbbbbbbbbbb",
+          "workspace_id": "workspace_creator"
+        }
+      }
+    },
+    {
+      "id": "private-staff-completed",
+      "schema": "AdminActionDTO",
+      "value": {
+        "cancel_requested": false,
+        "cancellable": false,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error_code": null,
+        "id": "admin_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "private.verify_fixture",
+        "parameters": {
+          "source_release_id": "pretrained-release-bbbbbbbbbbbbbbbb",
+          "workspace_id": "workspace_creator"
+        },
+        "result": {
+          "actual_cpu_output": true,
+          "checkpoint_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "private_training_performed": false,
+          "release_id": "private-release-aaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspace_namespace": "workspace_creator"
+        },
+        "state": "completed",
+        "updated_at": "2026-11-14T20:00:00Z"
       }
     },
     {

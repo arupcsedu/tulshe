@@ -216,27 +216,104 @@ class PrivateRegistry:
     items.append({key:m[key] for key in ['release_id','workspace_namespace','source_release_id','training_dataset_digest','deployment_rights_dataset_digest','checkpoint_digest','private_training_performed','quality_qualified','production_eligible']}|{'warm':m['release_id'] in state['warm'],'verified':m['release_id'] in state['verified'],'retired':m['release_id'] in state['retired'] or self.lineage.is_withdrawn(m['release_id'])})
    except Exception:continue
   return {'available':enabled(),'local_only':True,'profile':PROFILE,'releases':items}
- def reconcile(self):
-  retired=[];disabled=[];state=self.state()
-  for release,cell in state['warm'].items():
-   namespace=cell['workspace_namespace']
-   if self.refresh_policy(release,namespace):continue
-   manifest=self.read(release,namespace,allow_retired=True)
-   try:
-    require(not self.lineage.is_withdrawn(release),'RELEASE_RETIRED')
-    require(not self.lineage.is_withdrawn(manifest['source_release_id']),'SOURCE_RELEASE_RETIRED')
-    self.lineage.dataset_status(manifest['deployment_rights_dataset_digest'],namespace)
-    self.source_registry.read(manifest['source_release_id']);rights_valid=True
-   except Exception:rights_valid=False
-   with self.locked():
+ def _rights_valid(self,manifest):
+  try:
+   require(manifest['release_id'] not in self.state()['retired'] and not self.lineage.is_withdrawn(manifest['release_id']),'RELEASE_RETIRED')
+   require(not self.lineage.is_withdrawn(manifest['source_release_id']),'SOURCE_RELEASE_RETIRED')
+   self.lineage.dataset_status(manifest['deployment_rights_dataset_digest'],manifest['workspace_namespace'])
+   source=self.source_registry.read(manifest['source_release_id'])
+   require(source['adapter_sha256']==manifest['adapter_sha256'] and source['dataset_digest']==manifest['training_dataset_digest'],'SOURCE_RELEASE_CHANGED')
+   return True
+  except (OSError,ValueError):return False
+ def _completed_warm(self,state,manifest,row,approved_release_ids=None):
+  release=manifest['release_id'];namespace=manifest['workspace_namespace'];warm=state['warm'].get(release,{});receipt=state['verified'].get(release,{})
+  return bool((approved_release_ids is None or release in approved_release_ids) and warm.get('container_id')==row['Id'] and warm.get('workspace_namespace')==namespace
+   and receipt.get('release_id')==release and receipt.get('workspace_namespace')==namespace
+   and all(receipt.get(key) is True for key in ['actual_cpu_output','foreign_namespace_denied','purge_acknowledged']) and self._rights_valid(manifest))
+ def _reclaim_orphan(self,manifest,container_id):
+  from .launch_private import inspect,attest_owned,remove_owned,orphan_record_matches,network_name
+  release=manifest['release_id'];namespace=manifest['workspace_namespace'];state=self.state();old=state.get('orphaned_cells',{}).get(release)
+  if old:
+   require(orphan_record_matches(self,manifest,old) and old['container_id']==container_id,'PRIVATE_ORPHAN_IDENTITY_CHANGED')
+  else:
+   row=inspect(container_id);require(row and attest_owned(self,manifest,row),'PRIVATE_CELL_IDENTITY_CHANGED')
+   # Use only the deployment grant's dependencies, never the union with the
+   # original training source or another grant belonging to the same account.
+   dependencies=self.lineage.dependencies(release)
+   require(dependencies.get('indexed') is True and dependencies.get('workspace_namespace')==namespace and dependencies.get('dataset_digest')==manifest['deployment_rights_dataset_digest'],'PRIVATE_ORPHAN_DEPENDENCY_CHANGED')
+   for source in dependencies['source_ids']:
+    self.lineage.withdraw_source(source_id=source,event_id='private-orphan:'+release+':'+source)
+   state=self.state();events={key:value for key,value in state.get('qualifications',{}).items() if value.get('release_id')==release and value.get('workspace_namespace')==namespace}
+   old={'release_id':release,'workspace_namespace':namespace,'checkpoint_digest':manifest['checkpoint_digest'],'runtime_image_digest':manifest['runtime_image_digest'],
+    'custody_root_sha256':hashlib.sha256(str(self.root.resolve()).encode()).hexdigest(),'container_id':container_id,
+    'network_id':row['NetworkSettings']['Networks'][network_name(release)]['NetworkID'],'fenced':True,'removed':False,'payloads_purged':False,'network_removed':False,
+    'qualification_events':{key:{'previous_state':value.get('state'),'request_hash':value.get('request_hash')} for key,value in events.items()}}
+   state.setdefault('orphaned_cells',{})[release]=old
+   state['retired']=sorted(set(state['retired']+[release]));state['current']={key:value for key,value in state['current'].items() if value!=release}
+   for value in events.values():
+    if value.get('state')=='dispatching':value.update(state='uncertain',error_code='PRIVATE_QUALIFICATION_ORPHANED')
+   self.save(state)
+  self.refresh_policy(release,namespace)
+  # Recovery from a crash after removal is bound to the original signed ID.
+  row=inspect(container_id);named=inspect('tulshe-'+release)
+  require(row is not None or named is None,'PRIVATE_ORPHAN_IDENTITY_CHANGED')
+  if row is not None and old.get('network_id') is None:
+   require(attest_owned(self,manifest,row),'PRIVATE_CELL_IDENTITY_CHANGED')
+   old['network_id']=row['NetworkSettings']['Networks'][network_name(release)]['NetworkID']
+   state=self.state();state['orphaned_cells'][release]=old;self.save(state)
+  network_removed=remove_owned(self,manifest,container_id,expected_network_id=old.get('network_id'))
+  state=self.state();state['orphaned_cells'][release].update(removed=True,network_removed=network_removed);self.save(state)
+  from .private_client import purge_store
+  purge_store(self,release,namespace,allow_missing=True)
+  for event in old['qualification_events'].values():
+   request=event.get('request_hash')
+   if isinstance(request,str) and re.fullmatch(r'[a-f0-9]{64}',request):purge_store(self,release,namespace,'private-verify-'+request[:32],allow_missing=True)
+  state=self.state();state['orphaned_cells'][release]['payloads_purged']=True;self.save(state)
+  return release
+ def reconcile(self,*,active_release_ids=None,approved_release_ids=None):
+  """An explicit active set/callback authorizes orphan scans under this lock.
+
+  The API binds current leases and durable completed receipts to fresh signed
+  state under its admin admission lock. None active never scans orphans; None
+  approved preserves standalone verified-warm behavior for existing callers.
+  """
+  retired=[];disabled=[];orphans=[];active_disabled=[]
+  with self.locked():
+   state=self.state();active=active_release_ids(json.loads(packed(state))) if callable(active_release_ids) else active_release_ids
+   require(active is None or isinstance(active,(set,frozenset)) and all(identifier(value) for value in active),'PRIVATE_ACTIVE_RELEASES_REQUIRED')
+   approved=approved_release_ids(json.loads(packed(state))) if callable(approved_release_ids) else approved_release_ids
+   require(approved is None or isinstance(approved,(set,frozenset)) and all(identifier(value) for value in approved),'PRIVATE_APPROVED_RELEASES_REQUIRED')
+   for release,cell in state['warm'].items():
+    namespace=cell['workspace_namespace']
+    if self.refresh_policy(release,namespace):continue
+    manifest=self.read(release,namespace,allow_retired=True);rights_valid=self._rights_valid(manifest)
     current=self.state()
     if not rights_valid:
      current['retired']=sorted(set(current['retired']+[release]));current['current']={key:value for key,value in current['current'].items() if value!=release};retired.append(release)
     else:disabled.append(release)
     self.save(current)
-   from .launch_private import stop_owned
-   stop_owned(self,release)
-  return {'retired_releases':retired,'disabled_cells':disabled}
+    from .launch_private import stop_owned
+    stop_owned(self,release)
+   if active is not None:
+    from .launch_private import owned_candidates,docker,inspect,orphan_record_matches
+    candidates={manifest['release_id']:(manifest,row) for manifest,row in owned_candidates(self)}
+    for release,(manifest,row) in candidates.items():
+     rights_valid=self._rights_valid(manifest)
+     if release in active and rights_valid:
+      if not enabled():
+       self.refresh_policy(release,manifest['workspace_namespace'])
+       if row['State']['Running']:docker(['stop','-t','3',row['Id']],timeout=10)
+       active_disabled.append(release)
+      continue
+     if self._completed_warm(self.state(),manifest,row,approved):continue
+     orphans.append(self._reclaim_orphan(manifest,row['Id']))
+    # Finish fenced records after crashes during Docker removal or SQLite purge.
+    for release,record in self.state().get('orphaned_cells',{}).items():
+     if release in candidates or record.get('removed') is True and record.get('payloads_purged') is True and record.get('network_removed') is True:continue
+     manifest=self.read(release,record.get('workspace_namespace'),allow_retired=True)
+     require(orphan_record_matches(self,manifest,record),'PRIVATE_ORPHAN_IDENTITY_CHANGED')
+     orphans.append(self._reclaim_orphan(manifest,record['container_id']))
+  return {'retired_releases':retired,'disabled_cells':disabled,'orphaned_releases':sorted(set(orphans)),'active_disabled_cells':active_disabled}
 
 def configured():return PrivateRegistry(os.getenv('TULSHE_PRIVATE_REGISTRY_ROOT',str(ROOT/'.data/private-registry')))
 

@@ -14,7 +14,7 @@ from ml import private_client, private_registry
 def private_world(environment, monkeypatch):
     state={'allowed':True, 'namespace':'workspaceA', 'calls':0, 'purges':[]}
     cap={'id':'text-private-smollm','mode':'text','name':'Private fixture','label':'Private fixture',
-         'model_id':'HuggingFaceTB/SmolLM2-135M-Instruct','release_id':'private-release-'+'a'*24,
+         'model_id':'HuggingFaceTB/SmolLM2-135M','release_id':'private-release-'+'a'*24,
          'route':'trained-private-smollm-cpu','workspace_namespace':'workspaceA',
          'environment_profile':'cpu-private-pretrained-staging','price_credits':20,
          'checkpoint_digest':'a'*64,'runtime_image_digest':'sha256:'+'b'*64,

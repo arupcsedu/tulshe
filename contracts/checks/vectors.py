@@ -44,10 +44,17 @@ def build_vectors(fixtures):
     add("quote-input-lineage", "Quote", dict(quote,parent_job_id="job_parent_fixture"))
     add("quote-private-workspace", "Quote", dict(quote,workspace_id="workspace_creator",
         workspace_namespace="workspace_creator",capability_id="text-private-smollm",
-        model_id="HuggingFaceTB/SmolLM2-135M-Instruct",route="trained-private-smollm-cpu",
+        model_id="HuggingFaceTB/SmolLM2-135M",route="trained-private-smollm-cpu",
         release_id="private-release-"+"a"*24,retention_days=1,
         environment_profile="cpu-private-pretrained-staging",checkpoint_digest="a"*64,
         runtime_image_digest="sha256:"+"b"*64))
+    private_parameters={"workspace_id":"workspace_creator","source_release_id":"pretrained-release-"+"b"*16}
+    add("private-staff-create", "AdminActionCreate", {"kind":"private.verify_fixture","parameters":private_parameters})
+    add("private-staff-completed", "AdminActionDTO", {"id":"admin_"+"a"*32,"kind":"private.verify_fixture",
+        "parameters":private_parameters,"state":"completed","cancellable":False,"cancel_requested":False,
+        "result":{"release_id":"private-release-"+"a"*24,"workspace_namespace":"workspace_creator",
+                  "checkpoint_digest":"a"*64,"actual_cpu_output":True,"private_training_performed":False},
+        "error_code":None,"created_at":"2026-11-14T20:00:00Z","updated_at":"2026-11-14T20:00:00Z"})
     add("quote-native-two-minute-music", "Quote", dict(quote,capability_id="song-acestep15-120",
         mode="song",model_id="ACE-Step/Ace-Step1.5",route="native-acestep-music-120",
         release_id="acestep15-turbo-19671f40-native-120-v1",max_credits=100,

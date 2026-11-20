@@ -7,7 +7,8 @@ export function definiteAdmissionRejection(error:unknown):boolean {
   if(error.status>=400&&error.status<500&&![401,403,408].includes(error.status))return true;
   // These typed errors occur before the admission transaction creates a job.
   // An untyped server/gateway failure still requires same-key recovery.
-  return error.status===503&&['route_unavailable','capacity_unavailable','tokenizer_unavailable','release_retired'].includes(error.code);
+  if(error.status===403&&['release_retired','route_suspended','private_namespace_denied'].includes(error.code))return true;
+  return error.status===503&&['route_unavailable','capacity_unavailable','tokenizer_unavailable','release_retired','route_suspended'].includes(error.code);
 }
 let csrfToken='';let workspaceID='';let userID='';let contextEpoch=0;
 const archiveRequests=new Set<AbortController>();

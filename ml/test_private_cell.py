@@ -65,3 +65,10 @@ def test_source_image_is_readable_by_nonroot_even_under_private_host_umask(tmp_p
  previous=os.umask(0o077)
  try:assert launch_private.build_image(source,expected)==image
  finally:os.umask(previous)
+
+@pytest.mark.parametrize('message',['Error response from daemon: network absent not found\n','Error: No such network: absent\n'])
+def test_network_absence_does_not_mask_daemon_or_authorization_failure(monkeypatch,message):
+ monkeypatch.setattr(subprocess,'run',lambda *a,**kw:SimpleNamespace(returncode=1,stderr=message))
+ assert launch_private.inspect_network('absent') is None
+ monkeypatch.setattr(subprocess,'run',lambda *a,**kw:SimpleNamespace(returncode=1,stderr='permission denied contacting daemon'))
+ with pytest.raises(TrainingError):launch_private.inspect_network('absent')

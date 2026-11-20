@@ -16,6 +16,8 @@ struct ContractVectors {
         // each case invokes a real statically typed SDK codec, not JSONValue.
         func typed(_ schema: String, _ value: Any) throws -> Any {
             switch schema {
+            case "AdminActionCreate": return try roundtrip(AdminActionCreate.self, value)
+            case "AdminActionDTO": return try roundtrip(AdminActionDTO.self, value)
             case "ArtifactManifest": return try roundtrip(ArtifactManifest.self, value)
             case "Asset": return try roundtrip(Asset.self, value)
             case "Capabilities": return try roundtrip(Capabilities.self, value)

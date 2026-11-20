@@ -15,6 +15,8 @@ class ContractVectorsTest {
     private fun resource(name: String) = javaClass.classLoader!!.getResource(name)!!.readText()
     private inline fun <reified T> cycle(value: JsonElement): JsonElement = json.encodeToJsonElement(json.decodeFromJsonElement<T>(value))
     private fun typed(schema: String, value: JsonElement): JsonElement = when (schema) {
+        "AdminActionCreate" -> cycle<AdminActionCreate>(value)
+        "AdminActionDTO" -> cycle<AdminActionDTO>(value)
         "ArtifactManifest" -> cycle<ArtifactManifest>(value)
         "Asset" -> cycle<Asset>(value)
         "Capabilities" -> cycle<Capabilities>(value)

@@ -1,5 +1,5 @@
 """Canonical bridge to one signed namespace-private deployment."""
-import re,sqlite3
+import os,re,sqlite3
 import httpx
 from .private_registry import configured,require
 
@@ -24,9 +24,14 @@ def generate(prompt,parameters,*,job_id,workspace_id,release_id,checkpoint_diges
  return {key:value for key,value in result.items() if key not in {'request_id','state'}}
 
 def purge(request_id,workspace_id,release_id):
- registry=configured();registry.read(release_id,workspace_id,allow_retired=True)
+ registry=configured();manifest=registry.read(release_id,workspace_id,allow_retired=True)
  require(isinstance(request_id,str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}',request_id),'PRIVATE_ATTEMPT_ID')
- cell=registry.state()['warm'].get(release_id);require(cell and cell['workspace_namespace']==workspace_id,'COLD_CANDIDATE')
+ state=registry.state();orphan=state.get('orphaned_cells',{}).get(release_id)
+ if orphan is not None:
+  from .launch_private import orphan_stopped
+  require(orphan_stopped(registry,manifest,orphan),'PRIVATE_PURGE_UNCONFIRMED')
+  return purge_store(registry,release_id,workspace_id,request_id,allow_missing=True)
+ cell=state['warm'].get(release_id);require(cell and cell['workspace_namespace']==workspace_id,'COLD_CANDIDATE')
  secret=(registry.path(release_id)/'service.token').read_text().strip()
  try:
   with httpx.Client(timeout=5,trust_env=False,follow_redirects=False) as client:response=client.delete(cell['base_url']+'/v1/attempts/'+request_id,headers={'Authorization':'Bearer '+secret,'X-Workspace-ID':workspace_id})
@@ -34,13 +39,24 @@ def purge(request_id,workspace_id,release_id):
  except httpx.HTTPError:
   # The namespace-owned controller also owns the stopped cell's encrypted receipt
   # store. A durable tombstone prevents any future cell from replaying the ID.
-  path=registry.root/'cells'/release_id/'attempts.sqlite';require(path.is_file(),'PRIVATE_PURGE_UNCONFIRMED')
-  with sqlite3.connect(path) as db:
-   db.execute('PRAGMA secure_delete=ON');row=db.execute('SELECT workspace_id FROM attempts WHERE request_id=?',(request_id,)).fetchone()
-   require(row is None or row[0]==workspace_id,'TENANT_DENIED')
+  return purge_store(registry,release_id,workspace_id,request_id)
+
+def purge_store(registry,release_id,workspace_id,request_id=None,*,allow_missing=False):
+ """Erase only this namespace's own stopped/encrypted receipt store."""
+ registry.read(release_id,workspace_id,allow_retired=True)
+ if request_id is not None:require(isinstance(request_id,str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}',request_id),'PRIVATE_ATTEMPT_ID')
+ folder=registry.root/'cells'/release_id;path=folder/'attempts.sqlite'
+ require(folder.is_dir() and not folder.is_symlink() and not folder.parent.is_symlink() and folder.resolve().is_relative_to(registry.root.resolve())
+         and not path.is_symlink() and (path.is_file() or allow_missing and not path.exists()),'PRIVATE_PURGE_UNCONFIRMED')
+ with sqlite3.connect(path,timeout=5) as db:
+  db.execute('PRAGMA secure_delete=ON')
+  db.execute('CREATE TABLE IF NOT EXISTS attempts(request_id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,body_hash TEXT NOT NULL,state TEXT NOT NULL,response TEXT,created_at REAL NOT NULL)')
+  if request_id is None:db.execute("UPDATE attempts SET state='purged',response=NULL WHERE workspace_id=?",(workspace_id,))
+  else:
+   row=db.execute('SELECT workspace_id FROM attempts WHERE request_id=?',(request_id,)).fetchone();require(row is None or row[0]==workspace_id,'TENANT_DENIED')
    if row:db.execute("UPDATE attempts SET state='purged',response=NULL WHERE request_id=?",(request_id,))
    else:db.execute("INSERT INTO attempts VALUES(?,?,?,'purged',NULL,0)",(request_id,workspace_id,'purged-before-dispatch'))
-  return True
+ os.chmod(path,0o600);return True
 
 def verify_fixture(registry,manifest,*,request_id):
  """One original public question, one output, foreign denial and payload purge."""
