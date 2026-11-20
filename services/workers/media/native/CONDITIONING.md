@@ -1,5 +1,29 @@
 # Conditioned video source adapters
 
+## Current evidence and availability as of November20
+
+The initial checkpoint below predates later native audio and Wan integration.
+Actual public-web image conditioning, native Kandinsky audio conditioning and
+Wan performer generation all have accepted November15 output evidence. The Wan
+proof retains40 steps/80 native forwards,80frames/16fps,1024×704 and both tracks
+5s with0ms packaging drift, plus one225-credit settlement and acknowledged purge.
+See [the canonical output](evidence/conditioned-wan/fixed-mux-canonical-output.json)
+and [the refreshed native audio proof](../../../../artifacts/verification/web-backend/native-audio-budget-real.json).
+The original failed admissions remain separate and refunded. Human lip-sync,
+quality and fast-video performance are unqualified; the successful Wan run took
+approximately45 minutes.
+
+All three conditioned model containers are among the ten GPU cells deliberately
+stopped on November16. Their preserved historical output passes do not imply
+current route readiness. Resume the exact approved cells and check authenticated
+health/pins before new use. LTX remains separately unavailable pending its gated
+license, exact approved components/runtime and actual output qualification. None
+of these engineering profiles is enabled for Auto or qualified for production.
+The [current requirement matrix](../../../../artifacts/verification/requirements/current-requirements.md)
+keeps these dimensions separate.
+
+## Historical initial source and image checkpoint
+
 `conditioned.py` implements four distinct native call boundaries. The separately configured Kandinsky image route is now available in GPU staging after the public-web single-sample proof below. Audio-driven and performer targets remain blocked; none is added to Auto. The default profile refuses inference before importing a model. CPU tests use synthetic assets, injected model boundaries and actual FFmpeg encode/decode; they are not model or human quality qualification.
 
 | Target | Exact source binding | Present blocker |

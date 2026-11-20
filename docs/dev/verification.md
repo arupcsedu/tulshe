@@ -2,6 +2,21 @@
 
 ## Current backend/web pass
 
+The application results in this section were executed on November 15. The
+[November 20 requirement reconciliation](../../artifacts/verification/requirements/current-requirements.md)
+reviews those preserved results and the complete brief without rerunning them.
+Run `make requirements-check` to verify the reconciliation tool, original-file
+preservation and current evidence references; that command is not a new backend,
+browser, GPU or release acceptance campaign.
+
+The November 20 audit task passes 51 focused integrity/rejection tests. All 193 IDs
+are reviewed; 99 concrete evidence files are hashed, and the original audit inputs
+remain unchanged. The current classification is 145 implemented / 47 partial / one
+superseded, with 32 partial base requirements and 15 dependent scenario rollups.
+Six stale gaps close and eight earlier overstatements are corrected. Exact
+command, log hash and source/output manifests are in
+[the audit check record](../../artifacts/verification/requirements/current-audit-check.json).
+
 The active scope is independent of iOS/Android client execution. The later browser
 inventory matches110 OpenAPI operations with no unmapped route;88 map to verified
 web families,2 are unconfigured external checkout/portal surfaces, and20 are

@@ -3,6 +3,7 @@
 This records observed source/evidence, not desired behavior as a passing result.
 Update individual rows after independently testing newly integrated packets.
 """
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -281,8 +282,12 @@ for line in (ROOT / "docs/tulshe-dev.md").read_text().splitlines():
         external=["Run required scenario evidence levels: " + required.strip()], owner="verification", priority=3)
     rows[-1]["dependencies"] = dependencies
 
-def build():
-    OUT.mkdir(parents=True, exist_ok=True)
+def build(output_dir):
+    """Reconstruct the old classification only in a separate scratch directory."""
+    output_dir = Path(output_dir).resolve()
+    if output_dir == OUT.resolve():
+        raise ValueError("The historical audit is preserved; use a separate scratch output directory")
+    output_dir.mkdir(parents=True, exist_ok=True)
     brief = ROOT / "docs/tulshe-dev.md"
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     changes = subprocess.check_output(["git", "status", "--porcelain", "--", ".", ":!artifacts/verification"], cwd=ROOT, text=True).splitlines()
@@ -295,7 +300,7 @@ def build():
         "scope": "Independent source/evidence audit. Historical evidence references are not fresh qualification passes.",
         "user_overrides": ["Separate Review step replaced by direct Create and inline binding terms", "Images added as the first current implementation priority"],
         "summary": counts, "requirements": rows}
-    (OUT / "remaining-requirements.json").write_text(json.dumps(report, indent=2) + "\n")
+    (output_dir / "remaining-requirements.json").write_text(json.dumps(report, indent=2) + "\n")
     lines = ["# Independent remaining-requirements audit", "", f"Audit generated at source: `{sha}`. Baseline: `29e76f2`.", "",
       "Implementation and qualification are separate. Existing evidence is historical and scoped; no row grants production readiness. Missing credentials or a Mac block only dependent qualification. Missing adapter/API/control code remains an implementation task.", "",
       "| State | Count |", "|---|---:|"]
@@ -305,9 +310,11 @@ def build():
         if item["implementation"] in {"missing", "partial"}:
             detail = "; ".join(blocker["detail"] for blocker in item["blockers"])
             lines.append(f"| {item['id']} | {item['implementation']} | {detail} |")
-    (OUT / "remaining-requirements.md").write_text("\n".join(lines) + "\n")
-    print(json.dumps({"requirements": len(rows), "summary": counts, "artifact": str(OUT / "remaining-requirements.json")}, indent=2))
+    (output_dir / "remaining-requirements.md").write_text("\n".join(lines) + "\n")
+    print(json.dumps({"requirements": len(rows), "summary": counts, "artifact": str(output_dir / "remaining-requirements.json")}, indent=2))
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description="Historical builder. Use current_matrix.py for the current reconciliation.")
+    parser.add_argument("--output-dir", required=True, help="Separate scratch directory; the preserved artifact directory is refused")
+    build(parser.parse_args().output_dir)

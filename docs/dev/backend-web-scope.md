@@ -11,6 +11,12 @@ The original 193-row audit remains a historical, whole-product assessment. Its
 and vendor credentials as well as source gaps. A browser pass cannot turn those
 different evidence requirements into a whole-product production pass.
 
+The [current reconciliation](../../artifacts/verification/requirements/current-requirements.md)
+updates all193 IDs without changing that historical record. It retains wider
+capability gaps, independent qualification and native-client exclusions, even
+when the source for a bounded local profile is implemented. Its dated runtime
+observation also distinguishes the stopped GPU cells from preserved output proof.
+
 The later scoped execution and exact results are in
 [implementation status](implementation-status.md),
 [verification](verification.md) and

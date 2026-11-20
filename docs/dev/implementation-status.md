@@ -6,6 +6,26 @@ below the current table preserve the earlier whole-product checkpoint; the
 193-row audit and its45 partial rows remain historical evidence rather than a
 current backend-only completion count.
 
+The [current 193-row reconciliation](../../artifacts/verification/requirements/current-requirements.md)
+and [machine-readable matrix](../../artifacts/verification/requirements/current-requirements.json)
+now account for later evidence and correct earlier overstatements. Implementation,
+bounded verification, remaining prerequisites and native-client exclusions are
+separate dimensions; no row grants production qualification.
+
+The November 20 full-brief reconciliation records 145 implemented, 47 partial and
+one superseded requirement. The partial rows comprise 32 base requirements and 15
+dependent scenario rollups, including excluded native and release qualification
+work; they are not 47 missing backend features. Six historical gaps close and
+eight overstatements are corrected. The separate audit tool passes 51 focused
+checks; application acceptance results below remain the November 15 executions.
+
+Runtime observation on November 20: web/APIs, workers and core infrastructure
+remain running, while the ten GPU model containers deliberately stopped on
+November 16 remain stopped. Their images, networks and mount paths are present.
+The results below describe the accepted November 15 baseline, not current native
+readiness or tests rerun on November 20. See the
+[prioritized execution queue](execution-queue.md).
+
 | Current backend/web packet | Owner/source | Executed evidence |
 | --- | --- | --- |
 | Staff BFF and durable actions | Root; `2d97ed2`, `613a51a`, `f17507c` | Current staff/session/step-up checks, bounded training/registration/warm/canary/rollback, controls, local purchase events, reconciliation, support grants, writer epochs, encrypted restore and key inventory through web; no service keys in browser |

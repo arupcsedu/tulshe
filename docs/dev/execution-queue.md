@@ -1,6 +1,40 @@
 # Remaining implementation execution queue
 
-## Current backend/web execution
+## Current next actions as of November 20
+
+The [current requirement matrix](../../artifacts/verification/requirements/current-requirements.md)
+reconciles all 193 original IDs against later evidence. Its JSON separates source
+implementation, bounded historical verification, overlapping remaining-work
+categories and excluded native acceptance. The original 45 partial count remains
+historical. Regeneration does not execute application tests or qualify models.
+
+The bounded audit-refresh task is complete when `make requirements-check` passes:
+all 193 IDs accounted for, current evidence references resolved and hashed, original
+audit files preserved, and the dependency queue derived from reviewed rows.
+The completed November 20 reconciliation records 145 implemented, 47 partial and
+one superseded row; 32 partial base requirements and 15 dependent scenario rollups
+remain distinct. Its 51 tool checks are separate from application qualification.
+
+
+| Priority / packet | Remaining work | Dependency | Verification required |
+| --- | --- | --- | --- |
+| 0 / runtime recovery | Resume the ten stopped canonical GPU model cells using their existing pins; preserve rollback cells | GPUs0/1/2/4 available for Tulshe, healthy broker, no poisoned shared-device fence or active work | Authenticated model health/pins, catalog availability, bounded output/download/settlement checks; follow the [recovery constraints](runbooks/resident-hardening.md) |
+| 1 / I1–I2 and execution measurements | Resolve FP8 readiness and qualify parser/context profiles; measure representative engine workloads and per-output GPU-seconds/cost | Restored exact runtimes and frozen matched workloads | Explicit standard/extended profile denominators, latency/goodput/quality/headroom; keep failed or unqualified modes unavailable |
+| 1 / I4 | Complete and qualify a general-web research profile beyond bounded Wikipedia | Approved read-only source/search profile and terms, bounded budgets and provenance | Adversarial/withdrawn/duplicate source cases, actual general-web report evidence, independent claim support and coverage audit |
+| 1 / I3 | Extend and qualify declared media envelopes and faster/higher-resolution video | Exact supported model/runtime presets, GPU time and licensed inputs | Full-duration decode/sync/output/settlement plus representative latency and human quality; the45-minute Wan proof is not the fast720p SLO |
+| 1 / P3 | Bind broader proration/spent-credit/dispute exceptions to approved policy | Finance/channel policy owner and versioned decisions | Canonical signed-event permutations, replay, spent-credit and journal invariants |
+| 2 / P3 and I5 | Qualify actual checkout/portal, purchase/provider lifecycle and invoice reconciliation | Registered accounts/products, credentials, approved terms/region/rates and bounded execution settings | Authentic events, cancel/refund/reconcile and cost evidence; mocked protocol passes remain separate |
+| 2 / I3 LTX | Resolve permissioned exact weights/license/runtime, then prove native conditioning | Permissioned access and compatible pinned components | Actual conditioned output, source rights, strict validation, settlement and purge |
+| 2 / P5 | Apply workload identity, secret/KMS/egress and encrypted database deployment | Compatible staging platform and managed identities/key custody | Rotation/revocation, restricted egress, encrypted storage, key recovery and deployment evidence |
+| 2–3 / release gates | Complete independent locale/content/accessibility/promotion, SLO/cost and fleet recovery campaigns | Reviewer identities, actual release sets, representative hardware/fleet and contracted overflow | Exact quantitative brief targets; synthetic fixtures and narrow smokes do not qualify a release |
+| Excluded / C1–C2 | Native SDK/device/store presentation and push acceptance remain visible | Separate native-client scope and platform dependencies | No iOS/Android-dependent execution is scheduled by this backend/web task |
+
+Remaining categories overlap; the same row can need engineering and independent
+qualification. A completed source row can also retain external acceptance work.
+Use the exact per-row next action in the JSON rather than treating a single
+implementation count as a release-readiness score.
+
+## Accepted backend/web baseline from November 15
 
 The current user instruction excludes iOS/Android-dependent work and requires
 backend journeys through web. The earlier table below is historical. Current
@@ -11,11 +45,11 @@ recovery and conditioned routes were not yet executed.
 | --- | --- |
 | Web/identity/assets/editor/billing/staff | Implemented;93 scoped desktop cases and separate main-server CPU branch, real issuer/training/operations/cache/native proofs recorded |
 | Backend durable correctness | Final-scope real-service Q0141/141; final web CI869Python/293explicit skips,290web/build,94schemas/83snapshots, five migrations; independent69 CPU long-job cases and3 actual Temporal cases retain separate denominators |
-| Runtime isolation | All eight allocated resident replacements are healthy;176 independent live checks and576 saved-source comparisons; model outputs repeated on new image pins |
+| Runtime isolation | Eight resident replacements passed176 independent live checks and576 saved-source comparisons at the November15 handoff; model outputs repeated on new image pins. GPU cells are now stopped pending recovery |
 | Draft/research version lineage | Implemented and verified through scoped original-input API, fresh parent-bound quotes and three-browser UI; no automatic submission or old consent/quote reuse |
 | Provider canonical integration | Implemented and mock-verified through public paid quote/admission, typed MCP, strict ingest/publication, original-attempt cancellation/reconciliation and purge; real activation stays disabled pending external prerequisites |
 | Conditioned media | Image-conditioned, refreshed native audio-conditioned and fixed Wan8117/1c4b web outputs pass. Wan retains40steps/80frames/16fps; strict independent decode measures both streams5s/0ms drift. Full browser playback/SHA/lineage and one225-credit settlement pass. Four earlier failed admissions/900released remain retained |
-| Final handoff | Local backend/web implementation and verification complete. Final financial drift/journal/terminal/purge backlog checks are zero; all holds cleared and workers restored. External/mobile/human/fleet qualification remains explicitly separate |
+| Final handoff | Enabled local backend/web profiles completed implementation and bounded verification. At that handoff, financial drift/journal/terminal/purge backlog checks were zero, holds cleared and workers restored. Wider profile gaps and external/mobile/human/fleet qualification remain separate |
 
 External acceptance remains explicit: registered payment/provider accounts,
 permissioned LTX weights/license, qualified moderation, managed KMS/database and
@@ -50,8 +84,9 @@ iOS SDK/simulator execution requires macOS/Xcode; portable Swift evidence is sep
 Store, OIDC, push and supplier services require registered accounts and credentials;
 local injected tests cannot satisfy those external qualification gates.
 
-The independent193-row audit under artifacts/verification/requirements is the
-requirement-by-requirement authority. Partial rows contain explicit remaining
-qualification or supported-profile limitations; this queue is not a claim that
-every prompt has passed. See resource-admission.md for the conservative local resource
-policy and model-compatibility.md for the actual64K/FP8 outcomes.
+The original193-row audit under artifacts/verification/requirements remains a
+preserved historical record. The current reconciliation linked above is the
+requirement-by-requirement index for later evidence and remaining work; neither
+matrix claims that every prompt has passed. See resource-admission.md for the
+conservative local resource policy and model-compatibility.md for the actual
+64K/FP8 outcomes.

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-11-20",
+  "audited_commit": "0567c6777a6077201bd68d0ad61ea1e60166b615",
+  "source": "docs/tulshe-dev.md",
+  "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
+  "preserved_inputs": {
+    "artifacts/verification/requirements/remaining-requirements.json": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae",
+    "artifacts/verification/requirements/remaining-requirements.md": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba",
+    "artifacts/verification/requirements/checkpoint-risks.md": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b",
+    "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
+  },
+  "runtime_observation": {
+    "observed_at": "2026-11-20T10:26:00Z",
+    "authority": "Read-only host, Docker, HTTP and database inspection during the status audit; this is not a fresh model qualification run.",
+    "web_and_api_http": 200,
+    "managed_processes_running": 15,
+    "gpu_model_containers_stopped": 10,
+    "nonterminal_jobs": 0,
+    "active_execution_leases": 0,
+    "gpu_indices": [0, 1, 2, 4],
+    "display_gpu_excluded": 3,
+    "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
+    "stop_record_role": "External host inventory and restore names; not portable qualification evidence and not a generator dependency.",
+    "qualification_effect": "Container shutdown changes current availability, not the historical test outcomes. Model readiness and bounded smoke checks are required after restoration."
+  }
+}
