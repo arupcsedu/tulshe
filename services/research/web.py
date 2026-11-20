@@ -24,6 +24,7 @@ from .fetch import GuardedFetcher, SourcePolicy, pinned_get
 from .relations import VERSION as RELATION_VERSION, annotate
 
 RELEASE = "approved-web-extractive-v1"
+PARTIAL_TERMS = "Captured verified excerpts may be delivered and charged within the quoted maximum when source or attempt budgets end. No usable verified excerpts means zero charge."
 MAX_CONFIG_BYTES = 65536
 MAX_SEARCH_BYTES = 524288
 PROFILE_KEYS = {"schema_version", "id", "label", "version", "search_origin", "search_recipients",
@@ -240,7 +241,7 @@ def capabilities(plan, retention_days, *, profile=None, enabled=None):
             "retention_days": min(retention_days, profile.minimum_retention_days) if enabled else retention_days,
             "provider": None, "provider_details": {}, "source_scope": "Operator-approved web hosts and paths",
             "data_handling_terms": data_handling_terms(profile) if enabled else "No question is transferred while this profile is disabled.",
-            "partial_terms": "Captured verified excerpts may be delivered and charged within the quoted maximum when source or attempt budgets end. No usable verified excerpts means zero charge.",
+            "partial_terms": PARTIAL_TERMS,
             "price_scope": "Provisional local engineering price; reviewed deployment declares no paid upstream search calls.",
             "license": "Per-source approved excerpt licenses and attribution retained in the report."})
     return result
