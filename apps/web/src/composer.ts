@@ -18,12 +18,18 @@ export function composerModel(feed: Capabilities | null, type: CreationType, dif
   return {capability, route: choice === 'auto' ? route : undefined};
 }
 
+function canonicalValue(value:unknown):unknown {
+  if (Array.isArray(value)) return value.map(canonicalValue);
+  if (value && typeof value==='object') return Object.fromEntries(Object.entries(value).sort(([left],[right])=>left.localeCompare(right)).map(([key,item])=>[key,canonicalValue(item)]));
+  return value;
+}
+
 export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVersion?: string,routingVersion?:string): boolean {
   const sourcePins = ['pipeline_release_id','pipeline_digest','profile_id','profile_sha256','verifier','source_relation_policy'] as const;
   const sameSourcePolicy = sourcePins.every(key => quote.research_web_pins?.[key] === capability.research_web_pins?.[key]);
   return quote.capability_id === capability.id && quote.model_id === capability.model_id &&
     quote.route === capability.route && quote.release_id === capability.release_id &&
-    (quote.limits.max_execution_seconds??null)===(capability.limits?.max_execution_seconds??null) &&
+    JSON.stringify(canonicalValue(quote.limits??{}))===JSON.stringify(canonicalValue(capability.limits??{})) &&
     (quote.conditioning_adapter_digest??'')===(capability.conditioning_adapter_digest??capability.conditioning?.adapter_digest??'') &&
     ['cache_profile_id','cache_profile_digest','deployment_cell_id'].every(key=>(quote[key as keyof Quote]??'')===(capability[key as keyof Capability]??'')) &&
     sameSourcePolicy && quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
@@ -49,6 +55,12 @@ export function restoreCreation(value: string | null, workspace: string): Prepar
 
 export function supportsImageReferences(capability?: Capability): boolean {
   return capability?.supports_reference_images === true && capability.inputs?.includes('image') === true;
+}
+export function supportsPromptFiles(capability?:Capability):boolean {
+  return !(capability?.mode==='video' && !capability.conditioning && capability.inputs?.length===1 && capability.inputs[0]==='text');
+}
+export function promptFileError(capability:Capability|undefined,assets:unknown[]):string|null {
+  return assets.length&&!supportsPromptFiles(capability)?'This video model accepts text prompts only. Remove attached files before creating.':null;
 }
 export function validateCreationParameters(capability: Capability | undefined, parameters: Record<string,unknown>): string | null {
   if (!capability) return 'Choose an available model.';

@@ -9,7 +9,7 @@ DATA_ROOT = Path(os.getenv("TULSHE_DATA_ROOT", str(ROOT / ".data"))).resolve()
 _SIGNING_FILE=os.getenv('TULSHE_SIGNING_KEY_FILE')
 SECRET = Path(_SIGNING_FILE).read_text().strip() if _SIGNING_FILE else os.getenv("TULSHE_SIGNING_KEY", "cpu-dev-signing-key-do-not-use-outside-loopback")
 WEB_ORIGIN = os.getenv("TULSHE_WEB_ORIGIN", "http://localhost:5173")
-PRICE_VERSION = "price_2026_11_v4"
+PRICE_VERSION = "price_2026_11_v5"
 TERMINAL = {"completed", "partial", "failed", "cancelled"}
 PLANS = {
     "free": {"credits": 100, "price_minor": 0, "active_jobs": 1, "retention_days": 7},

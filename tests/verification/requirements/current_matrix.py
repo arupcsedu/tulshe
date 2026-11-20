@@ -134,7 +134,7 @@ def input_names(baseline: dict) -> list[str]:
     return sorted({BASELINE, HISTORICAL, baseline["source"], *baseline["preserved_inputs"], *REVIEWS, f"{DIRECTORY}/current_matrix.py"})
 
 
-def queue_for(rows: list[dict]) -> list[dict]:
+def queue_for(rows: list[dict], runtime: dict | None = None) -> list[dict]:
     """Categories overlap; row counts are never added as distinct requirements."""
     specifications = [
         ("restore-models", 0, "Restore the ten stopped model cells", None,
@@ -178,6 +178,8 @@ def queue_for(rows: list[dict]) -> list[dict]:
          "Keep iOS/Android-dependent acceptance excluded from this backend/web pass; do not replace it with portable SDK or desktop evidence.",
          "docs/dev/backend-web-scope.md"),
     ]
+    if runtime is not None and runtime.get("gpu_model_containers_stopped") == 0:
+        specifications = [item for item in specifications if item[0] != "restore-models"]
     return [{
         "id": ident, "priority": priority, "title": title,
         "kind": kind or "operations", "dependency": dependency,
@@ -233,7 +235,7 @@ def build_report(root: Path = ROOT) -> dict:
         "runtime_observation": baseline["runtime_observation"], "historical_reference_issues": historical_issues,
         "inputs": [{"path": name, "sha256": digest(evidence_file(root, name))} for name in inputs],
         "evidence_inventory": [{"path": name, "sha256": digest(evidence_file(root, name)), "size_bytes": (root / name).stat().st_size} for name in evidence_names],
-        "summary": counts(rows), "requirements": rows, "next_actions": queue_for(rows),
+        "summary": counts(rows), "requirements": rows, "next_actions": queue_for(rows, baseline["runtime_observation"]),
     }
     validate_report(root, report)
     return report
@@ -278,7 +280,7 @@ def validate_report(root: Path, report: dict) -> None:
         path = evidence_file(root, item["path"])
         if digest(path) != item["sha256"] or ("size_bytes" in item and path.stat().st_size != item["size_bytes"]):
             raise ValueError(f"Stale input or evidence digest: {item['path']}")
-    expected_queue = queue_for(rows)
+    expected_queue = queue_for(rows, baseline["runtime_observation"])
     if report["next_actions"] != expected_queue:
         raise ValueError("Queue does not match remaining requirement dimensions")
     for item in expected_queue:
@@ -302,7 +304,7 @@ def render_markdown(report: dict) -> str:
               "| Remaining category | Rows |", "| --- | ---: |"]
     lines += [f"| {kind} | {number} |" for kind, number in summary["remaining_kinds"].items()]
     runtime = report["runtime_observation"]
-    lines += ["", "## Dated runtime observation", "", f"At {runtime['observed_at']}, web/APIs and {runtime['managed_processes_running']} managed processes were running; {runtime['gpu_model_containers_stopped']} GPU model containers remained stopped after November 16. Existing images/networks/mount paths were present. No jobs or execution leases were active. GPU 3 is excluded. This availability snapshot does not replace historical output evidence or promise present readiness.", "",
+    lines += ["", "## Dated runtime observation", "", f"At {runtime['observed_at']}, web/APIs and {runtime['managed_processes_running']} managed processes were running; {runtime['gpu_model_containers_stopped']} canonical GPU model containers were stopped. {runtime['qualification_effect']} GPU 3 is excluded. This dated availability snapshot does not promise future readiness.", "",
               "## Next actions", "", "Each category below links the exact affected requirement IDs in the JSON. Actions overlap and have explicit prerequisites; no estimate promises completion of an unqualified model or production campaign.", "",
               "| Priority / task | Prerequisite | Next action |", "| --- | --- | --- |"]
     lines += [f"| {q['priority']} / {q['title']} | {q['dependency']} | {q['next_action']} |" for q in report["next_actions"]]

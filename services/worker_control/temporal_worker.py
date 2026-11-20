@@ -19,7 +19,7 @@ NATIVE_QUEUE_POLL_SECONDS=5
 class TulsheJob:
     @workflow.run
     async def run(self,job_id:str,max_execution_seconds:int=600,native_no_retry:bool=False)->str:
-        if type(max_execution_seconds)is not int or max_execution_seconds not in {600,3000} or type(native_no_retry)is not bool:raise ValueError('Invalid server execution policy')
+        if type(max_execution_seconds)is not int or max_execution_seconds not in {600,900,3000} or type(native_no_retry)is not bool:raise ValueError('Invalid server execution policy')
         try:return await self._run(job_id,max_execution_seconds,native_no_retry)
         except asyncio.CancelledError:
             if native_no_retry:
@@ -49,6 +49,7 @@ class TulsheJob:
 
 def execution_options(payload):
     route=payload.get('route','')
+    if route=='native-kandinsky-video-720':return 900,True
     if route=='native-conditioned-video':
         from services.api.conditioning import accepted_execution_seconds
         return accepted_execution_seconds(payload),True

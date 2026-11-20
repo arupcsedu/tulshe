@@ -228,6 +228,46 @@
       "mode": "effects"
     },
     {
+      "capability_id": "video-kandinsky720",
+      "credits": 225,
+      "limits": {
+        "base_geometry": [
+          768,
+          432
+        ],
+        "component_pins": {
+          "base": {
+            "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+            "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+            "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81"
+          },
+          "sr": {
+            "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+            "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+            "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4"
+          }
+        },
+        "frame_count": 121,
+        "frame_rate": 24,
+        "height": 720,
+        "max_duration_seconds": 5,
+        "max_execution_seconds": 900,
+        "max_input_bytes": 384,
+        "max_input_characters": 384,
+        "max_output_bytes": 20971520,
+        "max_torch_bytes": 30064771072,
+        "native_720_generation": false,
+        "raw_sr_geometry": [
+          1536,
+          864
+        ],
+        "sr_steps_per_tile": 2,
+        "sr_tiles": 6,
+        "width": 1280
+      },
+      "mode": "video"
+    },
+    {
       "capability_id": "song-acestep15-120",
       "credits": 100,
       "limits": {
@@ -458,5 +498,5 @@
       "retention_days": null
     }
   ],
-  "version": "price_2026_11_v4"
+  "version": "price_2026_11_v5"
 }

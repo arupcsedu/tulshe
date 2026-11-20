@@ -187,7 +187,7 @@
         ],
         "paid_credits": 1000,
         "plan": "creator",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "transactions": [],
         "workspace_id": "workspace_alpha"
       }
@@ -328,7 +328,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -417,7 +417,7 @@
         ],
         "paid_credits": 1000,
         "plan": "creator",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "transactions": [],
         "workspace_id": "workspace_alpha"
       }
@@ -1333,6 +1333,144 @@
             "unavailable_reason": "The pinned native effects worker is not ready."
           },
           {
+            "adapter_digest": "da5ce31e001554d829c6522b9a8a40f3f901aa2c3f98d983ca3e238f5871e71d",
+            "auto_eligible": false,
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": "df361605f4b647d7da14852c7e9e6e82f19aac9444d2d12846a16456c7795c91",
+            "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "video-kandinsky720",
+            "inputs": [
+              "text"
+            ],
+            "label": "Kandinsky6 · upscaled 720p engineering video",
+            "languages": [
+              "en"
+            ],
+            "license": "MIT; base and SR component licenses retained in immutable snapshots.",
+            "limitation": "Explicit engineering profile. Generates 768×432 with audio, applies 2× SR, then CPU downsampling to 1280×720. Native 720p generation, visual quality, production reliability and latency are unqualified. User prompts are excluded from training.",
+            "limits": {
+              "base_geometry": [
+                768,
+                432
+              ],
+              "component_pins": {
+                "base": {
+                  "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+                  "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+                  "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81"
+                },
+                "sr": {
+                  "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+                  "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+                  "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4"
+                }
+              },
+              "frame_count": 121,
+              "frame_rate": 24,
+              "height": 720,
+              "max_duration_seconds": 5,
+              "max_execution_seconds": 900,
+              "max_input_bytes": 384,
+              "max_input_characters": 384,
+              "max_output_bytes": 20971520,
+              "max_torch_bytes": 30064771072,
+              "native_720_generation": false,
+              "raw_sr_geometry": [
+                1536,
+                864
+              ],
+              "sr_steps_per_tile": 2,
+              "sr_tiles": 6,
+              "width": 1280
+            },
+            "mode": "video",
+            "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+            "name": "Kandinsky6 · upscaled 720p engineering video",
+            "output_mime_types": [
+              "video/mp4"
+            ],
+            "outputs": [
+              "video",
+              "audio"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "duration_seconds": {
+                "default": 5,
+                "enum": [
+                  5
+                ],
+                "maximum": 5,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "height": {
+                "default": 720,
+                "enum": [
+                  720
+                ],
+                "maximum": 720,
+                "minimum": 720,
+                "type": "integer"
+              },
+              "num_inference_steps": {
+                "default": 10,
+                "enum": [
+                  10
+                ],
+                "maximum": 10,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "seed": {
+                "default": 42,
+                "enum": [
+                  42
+                ],
+                "maximum": 42,
+                "minimum": 42,
+                "type": "integer"
+              },
+              "sr_steps": {
+                "default": 2,
+                "enum": [
+                  2
+                ],
+                "maximum": 2,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "width": {
+                "default": 1280,
+                "enum": [
+                  1280
+                ],
+                "maximum": 1280,
+                "minimum": 1280,
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 225,
+            "price_scope": "Provisional local engineering credits; production pricing and quality unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "kandinsky6-lite-sr-4c487e8b-3d667292-upscaled720-v1",
+            "retention_days": 30,
+            "route": "native-kandinsky-video-720",
+            "runtime_image_digest": null,
+            "runtime_version": "BF16 base10 → compiled Flex SR2×6 tiles → CPU Lanczos720; native expandable allocator",
+            "supports_reference_audio": false,
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The exact isolated upscaled720 worker is not enabled or healthy."
+          },
+          {
             "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
             "auto_eligible": false,
             "available": false,
@@ -2112,7 +2250,7 @@
           }
         ],
         "catalog_version": "catalog_2026_11_v1",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "routing": {
           "auto_routes": [
             {
@@ -2775,7 +2913,7 @@
         "parameters": {},
         "parent_job_id": "job_parent_fixture",
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -2819,7 +2957,7 @@
         "model_id": "HuggingFaceTB/SmolLM2-135M",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "private-release-aaaaaaaaaaaaaaaaaaaaaaaa",
         "retention_days": 1,
@@ -2910,10 +3048,94 @@
           "seed": 42
         },
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "acestep15-turbo-19671f40-native-120-v1",
         "route": "native-acestep-music-120",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "runtime_image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-native-upscaled720-video",
+      "schema": "Quote",
+      "value": {
+        "adapter_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "video-kandinsky720",
+        "checkpoint_digest": "df361605f4b647d7da14852c7e9e6e82f19aac9444d2d12846a16456c7795c91",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "environment_profile": "gpu-staging",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "base_geometry": [
+            768,
+            432
+          ],
+          "component_pins": {
+            "base": {
+              "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+              "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+              "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81"
+            },
+            "sr": {
+              "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+              "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+              "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4"
+            }
+          },
+          "frame_count": 121,
+          "frame_rate": 24,
+          "height": 720,
+          "max_duration_seconds": 5,
+          "max_execution_seconds": 900,
+          "max_input_bytes": 384,
+          "max_input_characters": 384,
+          "max_output_bytes": 20971520,
+          "max_torch_bytes": 30064771072,
+          "native_720_generation": false,
+          "raw_sr_geometry": [
+            1536,
+            864
+          ],
+          "sr_steps_per_tile": 2,
+          "sr_tiles": 6,
+          "width": 1280
+        },
+        "max_credits": 225,
+        "mode": "video",
+        "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+        "parameters": {
+          "duration_seconds": 5,
+          "height": 720,
+          "num_inference_steps": 10,
+          "seed": 42,
+          "sr_steps": 2,
+          "width": 1280
+        },
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "kandinsky6-lite-sr-4c487e8b-3d667292-upscaled720-v1",
+        "route": "native-kandinsky-video-720",
         "routing": {
           "capability_id": "text-standard",
           "difficulty": "standard",
@@ -2954,7 +3176,7 @@
         "model_id": "approved-web-extractive",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "synthetic-web-contract-v1",
         "research_web_pins": {
@@ -3004,7 +3226,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "provider_details": {
           "currency": "USD",
@@ -3237,7 +3459,7 @@
         "lots": [],
         "paid_credits": 1000,
         "plan": "creator",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "transactions": [
           {
             "created_at": "2026-11-14T20:00:00Z",
@@ -3288,7 +3510,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -3330,7 +3552,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -3372,7 +3594,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -3910,7 +4132,7 @@
         "model_id": "fixture-text",
         "parameters": {},
         "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
@@ -4020,7 +4242,7 @@
         ],
         "paid_credits": 1000,
         "plan": "creator",
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "transactions": [],
         "workspace_id": "workspace_alpha"
       }
@@ -4908,6 +5130,144 @@
             "unavailable_reason": "The pinned native effects worker is not ready."
           },
           {
+            "adapter_digest": "da5ce31e001554d829c6522b9a8a40f3f901aa2c3f98d983ca3e238f5871e71d",
+            "auto_eligible": false,
+            "available": false,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "checkpoint_digest": "df361605f4b647d7da14852c7e9e6e82f19aac9444d2d12846a16456c7795c91",
+            "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+            "environment_profile": "gpu-staging",
+            "external": false,
+            "id": "video-kandinsky720",
+            "inputs": [
+              "text"
+            ],
+            "label": "Kandinsky6 · upscaled 720p engineering video",
+            "languages": [
+              "en"
+            ],
+            "license": "MIT; base and SR component licenses retained in immutable snapshots.",
+            "limitation": "Explicit engineering profile. Generates 768×432 with audio, applies 2× SR, then CPU downsampling to 1280×720. Native 720p generation, visual quality, production reliability and latency are unqualified. User prompts are excluded from training.",
+            "limits": {
+              "base_geometry": [
+                768,
+                432
+              ],
+              "component_pins": {
+                "base": {
+                  "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+                  "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+                  "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81"
+                },
+                "sr": {
+                  "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+                  "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+                  "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4"
+                }
+              },
+              "frame_count": 121,
+              "frame_rate": 24,
+              "height": 720,
+              "max_duration_seconds": 5,
+              "max_execution_seconds": 900,
+              "max_input_bytes": 384,
+              "max_input_characters": 384,
+              "max_output_bytes": 20971520,
+              "max_torch_bytes": 30064771072,
+              "native_720_generation": false,
+              "raw_sr_geometry": [
+                1536,
+                864
+              ],
+              "sr_steps_per_tile": 2,
+              "sr_tiles": 6,
+              "width": 1280
+            },
+            "mode": "video",
+            "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+            "name": "Kandinsky6 · upscaled 720p engineering video",
+            "output_mime_types": [
+              "video/mp4"
+            ],
+            "outputs": [
+              "video",
+              "audio"
+            ],
+            "paid_only": false,
+            "parameters": {
+              "duration_seconds": {
+                "default": 5,
+                "enum": [
+                  5
+                ],
+                "maximum": 5,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "height": {
+                "default": 720,
+                "enum": [
+                  720
+                ],
+                "maximum": 720,
+                "minimum": 720,
+                "type": "integer"
+              },
+              "num_inference_steps": {
+                "default": 10,
+                "enum": [
+                  10
+                ],
+                "maximum": 10,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "seed": {
+                "default": 42,
+                "enum": [
+                  42
+                ],
+                "maximum": 42,
+                "minimum": 42,
+                "type": "integer"
+              },
+              "sr_steps": {
+                "default": 2,
+                "enum": [
+                  2
+                ],
+                "maximum": 2,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "width": {
+                "default": 1280,
+                "enum": [
+                  1280
+                ],
+                "maximum": 1280,
+                "minimum": 1280,
+                "type": "integer"
+              }
+            },
+            "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+            "price_credits": 225,
+            "price_scope": "Provisional local engineering credits; production pricing and quality unqualified.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "blocked",
+            "release_id": "kandinsky6-lite-sr-4c487e8b-3d667292-upscaled720-v1",
+            "retention_days": 30,
+            "route": "native-kandinsky-video-720",
+            "runtime_image_digest": null,
+            "runtime_version": "BF16 base10 → compiled Flex SR2×6 tiles → CPU Lanczos720; native expandable allocator",
+            "supports_reference_audio": false,
+            "supports_reference_images": false,
+            "unavailable_code": "route_unavailable",
+            "unavailable_reason": "The exact isolated upscaled720 worker is not enabled or healthy."
+          },
+          {
             "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
             "auto_eligible": false,
             "available": false,
@@ -5696,7 +6056,7 @@
           ],
           "version": 2
         },
-        "price_version": "price_2026_11_v4",
+        "price_version": "price_2026_11_v5",
         "routing": {
           "auto_routes": [
             {

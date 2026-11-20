@@ -59,6 +59,11 @@ def capabilities(plan,workspace_id=None):
         cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
         cap.setdefault('partial_terms',routing.PARTIAL_TERMS)
         result.append(cap)
+    from services.workers.media.native.video720 import capabilities as video720_capabilities
+    for cap in video720_capabilities(plan,config.PLANS[plan]['retention_days']):
+        cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
+        cap.setdefault('partial_terms',routing.PARTIAL_TERMS)
+        result.append(cap)
     from ml.pretrained_registry import capabilities as trained_capabilities
     from services.workers.media.native.conditioned_registry import capabilities as conditioned_capabilities
     for cap in conditioned_capabilities(plan,config.PLANS[plan]['retention_days']):

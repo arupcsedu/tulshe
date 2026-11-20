@@ -63,6 +63,13 @@ def build_vectors(fixtures):
         limits={"max_duration_seconds":120,"max_execution_seconds":600,"max_output_bytes":23040044},
         checkpoint_digest="70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
         runtime_image_digest="sha256:"+"d"*64))
+    from services.workers.media.native import video720
+    video_limits=video720.capabilities('creator',30,health={},include_disabled=True)[0]['limits']
+    add("quote-native-upscaled720-video", "Quote", dict(quote,capability_id=video720.CAPABILITY,
+        mode="video",model_id=video720.MODEL,route=video720.ROUTE,release_id=video720.RELEASE,
+        max_credits=225,funding_source="allowance",environment_profile="gpu-staging",
+        adapter_digest="c"*64,parameters=video720.settings('Synthetic contract fixture'),
+        limits=video_limits,checkpoint_digest=video720.CHECKPOINT,runtime_image_digest="sha256:"+"d"*64))
     web_pins = {"pipeline_release_id":"approved-web-extractive-v1", "pipeline_digest":"a"*64,
         "profile_id":"synthetic-codec-profile", "profile_sha256":"b"*64,
         "verifier":"exact-source-substring-sha256-v1", "source_relation_policy":"explicit-source-facts-v1"}

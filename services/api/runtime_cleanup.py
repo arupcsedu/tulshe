@@ -1,7 +1,7 @@
 """Durable deletion of private inference payload caches after canonical custody."""
 from .db import transaction
 
-ROUTES={'native-diffusers-image','native-qwen3-tts','native-acestep-music','native-acestep-music-120','native-kandinsky6-video','native-conditioned-video','native-moss-effects','trained-smollm-cpu','trained-private-smollm-cpu'}
+ROUTES={'native-diffusers-image','native-qwen3-tts','native-acestep-music','native-acestep-music-120','native-kandinsky-video-720','native-kandinsky6-video','native-conditioned-video','native-moss-effects','trained-smollm-cpu','trained-private-smollm-cpu'}
 def enqueue(conn,job):
     route=job['payload']['route']
     if route in ROUTES or route.startswith('live-provider-'):conn.execute('INSERT INTO runtime_purges(job_id,workspace_id,route) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING',(job['id'],job['workspace_id'],route))
@@ -24,6 +24,9 @@ def cleanup(limit=20):
                 elif row['route']=='trained-smollm-cpu':
                     from ml.pretrained_client import purge
                     acknowledged=purge(row['job_id'],row['workspace_id'],row['payload']['release_id'])
+                elif row['route']=='native-kandinsky-video-720':
+                    from .video720 import purge
+                    acknowledged=purge(row['job_id'],row['workspace_id'])
                 elif row['route']=='native-acestep-music-120':
                     from .music120 import purge
                     acknowledged=purge(row['job_id'],row['workspace_id'])

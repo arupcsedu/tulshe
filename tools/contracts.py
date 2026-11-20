@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 VERSION = "1.0.0"
-FIXTURE_PRICE_VERSION = "price_2026_11_v4"
+FIXTURE_PRICE_VERSION = "price_2026_11_v5"
 NOW = "2026-11-14T20:00:00Z"
 MODES = ["image", "text", "speech", "song", "effects", "video", "research_brief", "deep_research"]
 JOB_MODES = [*MODES, "export"]
@@ -382,6 +382,8 @@ def fixtures():
     caps.extend(image_capabilities("creator",30,status={}))
     from services.workers.media.native.registry import capabilities as native_media_capabilities
     caps.extend(native_media_capabilities(30,health={}))
+    from services.workers.media.native.video720 import capabilities as video720_capabilities
+    caps.extend(video720_capabilities('creator',30,health={},include_disabled=True))
     from services.workers.media.native.music120 import capabilities as music120_capabilities
     caps.extend(music120_capabilities('creator',30,health={},include_disabled=True))
     from services.workers.media.native.conditioned_registry import capabilities as conditioned_capabilities

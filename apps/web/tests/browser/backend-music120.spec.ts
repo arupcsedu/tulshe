@@ -24,7 +24,7 @@ for(const profile of profiles)test(`scheduled fixed120 engineering ${profile.nam
  const admitted=page.waitForResponse(r=>new URL(r.url()).pathname==='/v1/jobs'&&r.request().method()==='POST');
  save(profile.name,{started_at:new Date().toISOString(),parameters:profile.parameters,prompt_sha256:createHash('sha256').update(profile.prompt).digest('hex'),capability:cap,stage:'before-admission'});
  await page.getByRole('region',{name:'Creation studio'}).getByRole('button',{name:'Create',exact:true}).click();
- const response=await admitted;expect(response.ok()).toBe(true);const job=await response.json();expect(job.max_credits).toBe(100);expect(job.price_version).toBe('price_2026_11_v4');
+ const response=await admitted;expect(response.ok()).toBe(true);const job=await response.json();expect(job.max_credits).toBe(100);expect(job.price_version).toBe('price_2026_11_v5');
  save(profile.name,{job_id:job.id,user_id:actor.user,workspace_id:actor.workspace,admitted_at:new Date().toISOString(),price_version:job.price_version,stage:'admitted'});console.log('MUSIC120_JOB '+profile.name+' '+job.id);
  let terminal:any;await expect.poll(async()=>{terminal=await(await page.request.get(api+`/v1/jobs/${job.id}`,{headers:{'X-Workspace-ID':actor.workspace}})).json();return ['completed','partial','failed','cancelled'].includes(terminal.state);},{timeout:660000}).toBe(true);
  save(profile.name,{terminal_at:new Date().toISOString(),state:terminal.state,error:terminal.error??null,generation_requests:posts,accounting:{charge_state:terminal.charge_state,max_credits:terminal.max_credits,charged_credits:terminal.charged_credits,released_credits:terminal.released_credits},stage:'terminal'});

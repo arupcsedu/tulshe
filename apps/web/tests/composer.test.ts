@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {composerModel,restoreCreation,sameDisplayedTerms,imageInputError,supportsImageReferences,validateCreationParameters} from '../src/composer';
+import {composerModel,restoreCreation,sameDisplayedTerms,imageInputError,supportsImageReferences,validateCreationParameters,supportsPromptFiles,promptFileError} from '../src/composer';
 import type {Capabilities,Quote} from '../src/types';
 import feed from '../../../contracts/fixtures/capabilities.json';
 import quoteFixture from '../../../contracts/fixtures/quote.json';
@@ -36,6 +36,32 @@ describe('task-based creation',()=>{
   const quote={...quoteFixture,model_id:cap.model_id,cancel_terms:cap.cancel_terms,partial_terms:cap.partial_terms,cache_profile_id:cap.cache_profile_id,cache_profile_digest:cap.cache_profile_digest,deployment_cell_id:cap.deployment_cell_id} as Quote;
   expect(sameDisplayedTerms(quote,cap,quote.price_version)).toBe(true);
   for(const key of ['cache_profile_id','cache_profile_digest','deployment_cell_id'])expect(sameDisplayedTerms({...quote,[key]:'changed'},cap,quote.price_version)).toBe(false);
+ });
+ it('requires the displayed composite video components and output envelope to match the quote',()=>{
+  const base=catalog.capabilities.find(item=>item.id==='text-standard')!;
+  const pins={base_checkpoint_digest:'a'.repeat(64),sr_checkpoint_digest:'b'.repeat(64),output_geometry:[1280,720]};
+  const limits={max_execution_seconds:900,width:1280,height:720,component_pins:pins};
+  const cap={...base,limits};
+  const quote={...quoteFixture,model_id:cap.model_id,cancel_terms:cap.cancel_terms,partial_terms:cap.partial_terms,limits:{component_pins:{output_geometry:[1280,720],sr_checkpoint_digest:pins.sr_checkpoint_digest,base_checkpoint_digest:pins.base_checkpoint_digest},height:720,width:1280,max_execution_seconds:900}} as Quote;
+  expect(sameDisplayedTerms(quote,cap)).toBe(true);
+  for(const changed of [
+   {...limits,component_pins:{...pins,sr_checkpoint_digest:'c'.repeat(64)}},
+   {...limits,component_pins:{...pins,extra_component:'d'.repeat(64)}},
+   {...limits,component_pins:{base_checkpoint_digest:pins.base_checkpoint_digest}},
+   {...limits,component_pins:undefined},
+   {...limits,width:1920},
+   {...limits,max_execution_seconds:901},
+  ])expect(sameDisplayedTerms({...quote,limits:changed},cap)).toBe(false);
+ });
+ it('blocks prompt files for a declared text-only video while preserving conditioned references and other tasks',()=>{
+  const base=catalog.capabilities.find(item=>item.id==='video-draft')!;
+  const textOnly={...base,mode:'video' as const,inputs:['text'],conditioning:undefined};
+  expect(supportsPromptFiles(textOnly)).toBe(false);
+  expect(promptFileError(textOnly,[])).toBeNull();
+  expect(promptFileError(textOnly,[{id:'retained-file'}])).toContain('Remove attached files');
+  expect(supportsPromptFiles({...textOnly,inputs:['text','image']})).toBe(true);
+  expect(supportsPromptFiles({...textOnly,conditioning:{profile_id:'conditioned',reference_image:'required',master_audio:'optional',performer_consent_required:true,model_conditions_on_audio:false}} as typeof base)).toBe(true);
+  expect(supportsPromptFiles(catalog.capabilities.find(item=>item.id==='text-standard'))).toBe(true);
  });
  it('recovers an interrupted dispatched request with its original key',()=>{
   const attempt={quote:quoteFixture,key:'same-submission-key',phase:'submitting'};

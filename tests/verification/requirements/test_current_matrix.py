@@ -72,6 +72,11 @@ def test_valid_complete_review_set_is_accepted(audit, inputs):
     audit.validate_reviews(historical, reviews, root)
 
 
+def test_completed_runtime_recovery_is_removed_from_active_queue(audit):
+    assert 'restore-models' in {item['id'] for item in audit.queue_for([], {'gpu_model_containers_stopped':10})}
+    assert 'restore-models' not in {item['id'] for item in audit.queue_for([], {'gpu_model_containers_stopped':0})}
+
+
 def test_duplicate_requirement_is_rejected(audit, inputs):
     historical, reviews, root = inputs
     reviews.append(deepcopy(reviews[0]))

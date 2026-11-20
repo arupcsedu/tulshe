@@ -126,6 +126,10 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         from .conditioning import validate_quote as validate_conditioning
         validate_conditioning(conn,workspace['id'],body,cap)
         return (cap,resolution) if with_routing else cap
+    if cap['route']=='native-kandinsky-video-720':
+        from .video720 import validate_inputs
+        validate_inputs(inputs,body.get('parameters',{}))
+        return (cap,resolution) if with_routing else cap
     if cap['route']=='native-acestep-music-120':
         from .music120 import validate_inputs
         validate_inputs(inputs,body.get('parameters',{}))
@@ -286,6 +290,8 @@ def admit(conn,workspace,user,quote_id,key):
             fail(409,'release_withdrawn','The accepted execution budget changed. Request a fresh quote.')
         validate_accepted(conn,q)
     if q.get('research_model_pins') and q['research_model_pins']!=cap.get('research_model_pins'):fail(409,'release_withdrawn','The accepted research pipeline changed. Request a fresh quote before starting it.')
+    if q['route']=='native-kandinsky-video-720' and q.get('limits')!=cap.get('limits'):
+        fail(409,'release_withdrawn','The accepted video component pins or execution limits changed. Request a fresh quote.')
     if q.get('research_web_pins')!=cap.get('research_web_pins'):
         fail(409,'release_withdrawn','The accepted research source policy changed. Request a fresh quote before starting it.')
     if cap['route']!='editor-export':

@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0.0",
+  "license": "CC0-1.0",
+  "scope": "Original bounded engineering canary prompt; this license applies only to this fixture, never to arbitrary user prompts.",
+  "prompt": "An original blue paper sailboat drifting on calm clear water, soft ripples and gentle water sounds. No people, speech, logos or text.",
+  "parameters": {"width":1280,"height":720,"duration_seconds":5,"num_inference_steps":10,"sr_steps":2,"seed":42}
+}

@@ -91,7 +91,7 @@ def test_profile_defaults_off_and_fixed_quote_uses_allowance(music_world, monkey
     monkeypatch.setenv('TULSHE_MUSIC_120_ENABLED', '1')
     q = music_world['quote']()
     assert q['max_credits'] == 100 and q['funding_source'] == 'allowance'
-    assert q['price_version'] == config.PRICE_VERSION == 'price_2026_11_v4'
+    assert q['price_version'] == config.PRICE_VERSION == 'price_2026_11_v5'
     assert q['adapter_digest'] == native.source_digest() and q['retention_days'] == 30
     requirement = capacity.requirements(q)
     assert requirement['pool_id'] == 'gpu-media' and requirement['estimated_gpu_millis'] == 600000
