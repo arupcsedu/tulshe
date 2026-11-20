@@ -1,0 +1,530 @@
+{
+  "schema_version": "1.0.0",
+  "collected_at": "2026-11-20T11:27:03.683110+00:00",
+  "scope": "Two actual60-second English ACE music outputs and one1000-character stock-TTS/60-second-maximum public web job,unchanged exact model/runtime/steps. Chromium only; technical point acceptance.",
+  "browser_cases_passed": 3,
+  "profiles": {
+    "instrumental-60": {
+      "started_at": "2026-11-20T11:21:02.222Z",
+      "prompt_characters": 98,
+      "prompt_sha256": "1aa02d78888ab61264616f23a56996597bb143642f5249e38ad68d5a86a52187",
+      "parameters": {
+        "duration_seconds": 60,
+        "inference_steps": 8,
+        "bpm": 110,
+        "language": "en",
+        "seed": 42
+      },
+      "capability_id": "song-acestep15",
+      "quoted_runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "quoted_checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+      "case_stage": "passed",
+      "admitted_at": "2026-11-20T11:21:02.772Z",
+      "job_id": "job_55fb52750dc44e5fbdc13a2f692f7635",
+      "user_id": "web_user_56540df04aac46aaaba6974b9f2c9a7e",
+      "workspace_id": "web_workspace_56540df04aac46aaaba6974b9f2c9a7e",
+      "terminal_at": "2026-11-20T11:21:06.875Z",
+      "state": "completed",
+      "error": null,
+      "accounting": {
+        "charge_state": "settled",
+        "max_credits": 50,
+        "charged_credits": 50,
+        "released_credits": 0
+      },
+      "generation_requests": 1,
+      "manifest": {
+        "seed": 42,
+        "codec": "pcm_s16le",
+        "engine": "native-acestep-music",
+        "job_id": "job_55fb52750dc44e5fbdc13a2f692f7635",
+        "sha256": "98ad70a37a5866782e324cc236c0b8327d69d47dc74eb50799e5a332b743bdfa",
+        "license": "ACE-Step MIT; bundled Qwen3-Embedding Apache-2.0",
+        "asset_id": "asset_5c3978ea59a742228a68c4ef55dff547",
+        "channels": 2,
+        "language": "en",
+        "model_id": "ACE-Step/Ace-Step1.5",
+        "mime_type": "audio/wav",
+        "qualified": false,
+        "synthetic": false,
+        "created_at": "2026-11-20T11:21:06.027049+00:00",
+        "expires_at": "2027-05-19T11:21:06.027060+00:00",
+        "lm_enabled": false,
+        "project_id": "project_dc93d80287c14498b6011a5aa82222e7",
+        "release_id": "acestep15-turbo-19671f40-native-v1",
+        "size_bytes": 11520044,
+        "duration_ms": 60000,
+        "sample_rate": 48000,
+        "instrumental": true,
+        "workspace_id": "web_workspace_56540df04aac46aaaba6974b9f2c9a7e",
+        "capability_id": "song-acestep15",
+        "schema_version": "1.0.0",
+        "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+        "runtime_versions": {
+          "torch": "2.10.0+cu130",
+          "diffusers": "0.37.0",
+          "soundfile": "0.13.1",
+          "transformers": "4.57.3"
+        },
+        "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+        "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+        "completion_seconds": 2.1636241520754993,
+        "environment_profile": "gpu-staging",
+        "num_inference_steps": 8,
+        "peak_allocated_bytes": 7904877056,
+        "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+        "duration_limit_seconds": 60
+      },
+      "completed_at": "2026-11-20T11:22:07.885Z",
+      "full_playback": true,
+      "browser_duration_seconds": 60,
+      "download_sha256_verified": true,
+      "download_size_bytes": 11520044,
+      "wallet_held_credits": 0,
+      "qualification": "One scheduled unchanged-profile engineering output. No human lyric/locale/intelligibility/full-spoken-prompt,statistical yield,latency/cost or production qualification."
+    },
+    "lyrics-60": {
+      "started_at": "2026-11-20T11:22:09.944Z",
+      "prompt_characters": 78,
+      "prompt_sha256": "376997d9232fb2114e87c294d096054bf1864658a186da6b1f240da62ad4c1cb",
+      "parameters": {
+        "duration_seconds": 60,
+        "inference_steps": 8,
+        "bpm": 110,
+        "language": "en",
+        "seed": 42
+      },
+      "capability_id": "song-acestep15",
+      "quoted_runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "quoted_checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+      "case_stage": "passed",
+      "admitted_at": "2026-11-20T11:22:10.501Z",
+      "job_id": "job_df97a58fde924dd49d44e3bd65a31755",
+      "user_id": "web_user_7bb44664d5104920b782932584e26edb",
+      "workspace_id": "web_workspace_7bb44664d5104920b782932584e26edb",
+      "terminal_at": "2026-11-20T11:22:14.570Z",
+      "state": "completed",
+      "error": null,
+      "accounting": {
+        "charge_state": "settled",
+        "max_credits": 50,
+        "charged_credits": 50,
+        "released_credits": 0
+      },
+      "generation_requests": 1,
+      "manifest": {
+        "seed": 42,
+        "codec": "pcm_s16le",
+        "engine": "native-acestep-music",
+        "job_id": "job_df97a58fde924dd49d44e3bd65a31755",
+        "sha256": "a6574c299599692bbbbaf1f18001e90b5deee455cdabd860f35933c2b23c4341",
+        "license": "ACE-Step MIT; bundled Qwen3-Embedding Apache-2.0",
+        "asset_id": "asset_f5af817bc5704925b778047fbff92b9d",
+        "channels": 2,
+        "language": "en",
+        "model_id": "ACE-Step/Ace-Step1.5",
+        "mime_type": "audio/wav",
+        "qualified": false,
+        "synthetic": false,
+        "created_at": "2026-11-20T11:22:14.009358+00:00",
+        "expires_at": "2027-05-19T11:22:14.009373+00:00",
+        "lm_enabled": false,
+        "project_id": "project_b4faec5e724c45c096d2927c1f1a36c2",
+        "release_id": "acestep15-turbo-19671f40-native-v1",
+        "size_bytes": 11520044,
+        "duration_ms": 60000,
+        "sample_rate": 48000,
+        "instrumental": false,
+        "workspace_id": "web_workspace_7bb44664d5104920b782932584e26edb",
+        "capability_id": "song-acestep15",
+        "schema_version": "1.0.0",
+        "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+        "runtime_versions": {
+          "torch": "2.10.0+cu130",
+          "diffusers": "0.37.0",
+          "soundfile": "0.13.1",
+          "transformers": "4.57.3"
+        },
+        "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+        "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+        "completion_seconds": 2.2432184629142284,
+        "environment_profile": "gpu-staging",
+        "num_inference_steps": 8,
+        "peak_allocated_bytes": 7905013248,
+        "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+        "duration_limit_seconds": 60
+      },
+      "completed_at": "2026-11-20T11:23:15.576Z",
+      "full_playback": true,
+      "browser_duration_seconds": 60,
+      "download_sha256_verified": true,
+      "download_size_bytes": 11520044,
+      "wallet_held_credits": 0,
+      "qualification": "One scheduled unchanged-profile engineering output. No human lyric/locale/intelligibility/full-spoken-prompt,statistical yield,latency/cost or production qualification."
+    },
+    "speech-1000char-60max": {
+      "started_at": "2026-11-20T11:23:17.580Z",
+      "prompt_characters": 1000,
+      "prompt_sha256": "925cf7d810bc820d8dd5bf2e2916de5843d367005e4f586d5ed4319af83930cf",
+      "parameters": {
+        "voice": "Ryan",
+        "language": "en",
+        "duration_seconds": 60,
+        "seed": 42
+      },
+      "capability_id": "speech-qwen3-06b",
+      "quoted_runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "quoted_checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+      "case_stage": "passed",
+      "admitted_at": "2026-11-20T11:23:18.132Z",
+      "job_id": "job_0d8dccfc93b143e7932060ee142aa63e",
+      "user_id": "web_user_949cb125307f46c686f9494a4ccfa6ab",
+      "workspace_id": "web_workspace_949cb125307f46c686f9494a4ccfa6ab",
+      "terminal_at": "2026-11-20T11:24:52.737Z",
+      "state": "completed",
+      "error": null,
+      "accounting": {
+        "charge_state": "settled",
+        "max_credits": 60,
+        "charged_credits": 60,
+        "released_credits": 0
+      },
+      "generation_requests": 1,
+      "manifest": {
+        "seed": 42,
+        "codec": "pcm_s16le",
+        "voice": "Ryan",
+        "engine": "native-qwen3-tts",
+        "job_id": "job_0d8dccfc93b143e7932060ee142aa63e",
+        "sha256": "cba8e9af7dd14e6b926d546fe0e3b7282c088b3ec32df064b909fdd2e6872925",
+        "license": "Apache-2.0",
+        "asset_id": "asset_1f9aeb299dcd4239b9ab835a137679da",
+        "channels": 1,
+        "language": "en",
+        "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+        "mime_type": "audio/wav",
+        "qualified": false,
+        "synthetic": false,
+        "created_at": "2026-11-20T11:24:52.378794+00:00",
+        "expires_at": "2027-05-19T11:24:52.378815+00:00",
+        "project_id": "project_33af73f8a3b64d5087d03c3da2b87bb2",
+        "release_id": "qwen3tts-06b-85e237c1-011-v1",
+        "size_bytes": 2761004,
+        "duration_ms": 57520,
+        "sample_rate": 24000,
+        "workspace_id": "web_workspace_949cb125307f46c686f9494a4ccfa6ab",
+        "capability_id": "speech-qwen3-06b",
+        "schema_version": "1.0.0",
+        "runtime_versions": {
+          "torch": "2.10.0+cu130",
+          "qwen-tts": "0.1.1",
+          "soundfile": "0.13.1",
+          "accelerate": "1.12.0",
+          "transformers": "4.57.3"
+        },
+        "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+        "upstream_revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+        "completion_seconds": 93.64052755897865,
+        "environment_profile": "gpu-staging",
+        "peak_allocated_bytes": 2970809344,
+        "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+        "duration_limit_seconds": 60
+      },
+      "completed_at": "2026-11-20T11:25:51.501Z",
+      "full_playback": true,
+      "browser_duration_seconds": 57.52,
+      "download_sha256_verified": true,
+      "download_size_bytes": 2761004,
+      "wallet_held_credits": 0,
+      "qualification": "One scheduled unchanged-profile engineering output. No human lyric/locale/intelligibility/full-spoken-prompt,statistical yield,latency/cost or production qualification."
+    }
+  },
+  "independent_decode": {
+    "instrumental-60": {
+      "sha256": "98ad70a37a5866782e324cc236c0b8327d69d47dc74eb50799e5a332b743bdfa",
+      "size_bytes": 11520044,
+      "frames": 2880000,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "duration_seconds": 60.0,
+      "full_pcm_bytes_read": 11520000,
+      "signal_peak_pcm16": 29204,
+      "signal_rms_pcm16": 4574.092053055922,
+      "isolated_probe": {
+        "format": {
+          "format_name": "wav",
+          "duration": "60.000000",
+          "size": "11520044",
+          "bit_rate": "1536005"
+        },
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "pcm_s16le",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "duration": "60.000000"
+          }
+        ],
+        "full_decode": true,
+        "_sandbox": {
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "policy": "decode-cell-v1",
+          "network": "none",
+          "full_decode": true,
+          "wall_seconds": 0.3508765469305217
+        }
+      }
+    },
+    "lyrics-60": {
+      "sha256": "a6574c299599692bbbbaf1f18001e90b5deee455cdabd860f35933c2b23c4341",
+      "size_bytes": 11520044,
+      "frames": 2880000,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "duration_seconds": 60.0,
+      "full_pcm_bytes_read": 11520000,
+      "signal_peak_pcm16": 29205,
+      "signal_rms_pcm16": 4033.923183501146,
+      "isolated_probe": {
+        "format": {
+          "format_name": "wav",
+          "duration": "60.000000",
+          "size": "11520044",
+          "bit_rate": "1536005"
+        },
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "pcm_s16le",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "duration": "60.000000"
+          }
+        ],
+        "full_decode": true,
+        "_sandbox": {
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "policy": "decode-cell-v1",
+          "network": "none",
+          "full_decode": true,
+          "wall_seconds": 0.3499451167881489
+        }
+      }
+    },
+    "speech-1000char-60max": {
+      "sha256": "cba8e9af7dd14e6b926d546fe0e3b7282c088b3ec32df064b909fdd2e6872925",
+      "size_bytes": 2761004,
+      "frames": 1380480,
+      "sample_rate": 24000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "duration_seconds": 57.52,
+      "full_pcm_bytes_read": 2760960,
+      "signal_peak_pcm16": 18175,
+      "signal_rms_pcm16": 1647.0701029701618,
+      "isolated_probe": {
+        "format": {
+          "format_name": "wav",
+          "duration": "57.520000",
+          "size": "2761004",
+          "bit_rate": "384006"
+        },
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "pcm_s16le",
+            "codec_type": "audio",
+            "sample_rate": "24000",
+            "channels": 1,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/24000",
+            "duration": "57.520000"
+          }
+        ],
+        "full_decode": true,
+        "_sandbox": {
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "policy": "decode-cell-v1",
+          "network": "none",
+          "full_decode": true,
+          "wall_seconds": 0.2841814127750695
+        }
+      }
+    }
+  },
+  "ledger": {
+    "instrumental-60": {
+      "job": {
+        "id": "job_55fb52750dc44e5fbdc13a2f692f7635",
+        "state": "completed",
+        "charge_state": "settled",
+        "max_credits": 50,
+        "charged_credits": 50,
+        "released_credits": 0,
+        "admission_to_terminal_seconds": 3.577763
+      },
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "outbox_done": true,
+      "execution_lease_cleared": true,
+      "held_credits": 0,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      },
+      "accepted_parameters": {
+        "bpm": 110,
+        "language": "en",
+        "inference_steps": 8,
+        "duration_seconds": 60
+      },
+      "pinned_profile_defaults": {
+        "seed": 42
+      },
+      "effective_parameters": {
+        "bpm": 110,
+        "language": "en",
+        "inference_steps": 8,
+        "duration_seconds": 60,
+        "seed": 42
+      }
+    },
+    "lyrics-60": {
+      "job": {
+        "id": "job_df97a58fde924dd49d44e3bd65a31755",
+        "state": "completed",
+        "charge_state": "settled",
+        "max_credits": 50,
+        "charged_credits": 50,
+        "released_credits": 0,
+        "admission_to_terminal_seconds": 3.835449
+      },
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "outbox_done": true,
+      "execution_lease_cleared": true,
+      "held_credits": 0,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      },
+      "accepted_parameters": {
+        "bpm": 110,
+        "language": "en",
+        "inference_steps": 8,
+        "duration_seconds": 60
+      },
+      "pinned_profile_defaults": {
+        "seed": 42
+      },
+      "effective_parameters": {
+        "bpm": 110,
+        "language": "en",
+        "inference_steps": 8,
+        "duration_seconds": 60,
+        "seed": 42
+      }
+    },
+    "speech-1000char-60max": {
+      "job": {
+        "id": "job_0d8dccfc93b143e7932060ee142aa63e",
+        "state": "completed",
+        "charge_state": "settled",
+        "max_credits": 60,
+        "charged_credits": 60,
+        "released_credits": 0,
+        "admission_to_terminal_seconds": 94.538399
+      },
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "outbox_done": true,
+      "execution_lease_cleared": true,
+      "held_credits": 0,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      },
+      "accepted_parameters": {
+        "seed": 42,
+        "voice": "Ryan",
+        "language": "en",
+        "duration_seconds": 60
+      },
+      "pinned_profile_defaults": {},
+      "effective_parameters": {
+        "seed": 42,
+        "voice": "Ryan",
+        "language": "en",
+        "duration_seconds": 60
+      }
+    }
+  },
+  "global_invariants": {
+    "unbalanced_journals": 0,
+    "wallet_projection_drift": 0,
+    "terminal_unsettled": 0,
+    "runtime_purge_pending": 0,
+    "deletion_backlog": 0
+  },
+  "telemetry": {
+    "kind": "Shared GPU4 device totals sampled every approximately0.5seconds; not per-process or kernel attribution.",
+    "samples": 554,
+    "successful_samples": 554,
+    "gpu_uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+    "device_peak_used_mib": 37281.0,
+    "device_min_free_mib": 43872.0,
+    "private_path": ".data/media-envelopes/gpu4.jsonl",
+    "sha256": "3c4864c7e6d9a3f76d3ff777746801489f7b3e44e174a3399cd87df07dea670b"
+  },
+  "kernel_gpu_seconds": null,
+  "measured_delivered_cost": null,
+  "production_qualified": false,
+  "retained_collector_history": [
+    {
+      "issue": "The first independent collector assumed flattened quote input rather than the canonical nested input envelope.",
+      "exit_code": 1,
+      "new_jobs": 0,
+      "resolution": "Read the accepted nested input and distinguish the pinned music seed42 default from explicit quote parameters."
+    }
+  ],
+  "qualification_limits": [
+    "Two music outputs and one TTS case do not establishP95 latency,98%technical yield or statistical production acceptance.",
+    "Lyrics ordering,intelligibility,full spoken text completion,native-speaker Bengali and human model quality were not assessed.",
+    "TTSduration is a maximum;1000inputcharacters do not promise60seconds of speech or complete delivery of every word.",
+    "Native torch peak allocations and generation wall time remain distinct from sampled shared-device totals; kernel GPU-seconds and actual landed costs remain unknown."
+  ],
+  "inputs": {
+    "fixture": "tests/verification/media_envelopes/inputs.json",
+    "fixture_sha256": "456d7c3aeae60a5a8eef864ca0e6778867c9d9e4cae3ff46d761a0e752ae2ff6",
+    "license": "Original synthetic text and lyrics authored for this verification; CC0-1.0 dedication. No personal or third-party media."
+  },
+  "browser_report": {
+    "path": ".data/media-envelopes/chromium-results.json",
+    "sha256": "367adfe9603f63afb6b0a6537c409424a93afcc18d79a7ec6643091bface8961",
+    "stats": {
+      "startTime": "2026-11-20T11:20:59.603Z",
+      "duration": 292002.666,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "source_sha256": {
+    "tests/verification/media_envelopes/collect.py": "e1d9a0b28ac92a0d43b383c307ec814973bb690309141281bfaef1a72af0f5b9",
+    "tests/verification/media_envelopes/sample.py": "699585a382a1b1722a850f84d250c279ddac3b7ac4361a32426d84a6193c6c2e",
+    "apps/web/tests/browser/backend-media-envelopes.spec.ts": "7554822e8980ba572d37d60fc966fb91732b52e603a6a9479d0ae55bd060a134"
+  }
+}

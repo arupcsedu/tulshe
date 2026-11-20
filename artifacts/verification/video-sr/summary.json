@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "experiment": "native-default-allocator-baseline",
+  "core_source_commit": "37f394b",
+  "scope": "One private engineering chain; no public API/capability activation",
+  "actual_receipt_sha256": "d3d5d56baa3bbba0686968e562cb165ec8a95575df4250d00229fed909749e17",
+  "explicit_generation_chains": 1,
+  "automatic_retries": 0,
+  "state": "failed_resource_cap",
+  "base_transformer_evaluations": 10,
+  "sr_transformer_evaluations": 2,
+  "last_phase": "sr_decode",
+  "error_class": "OutOfMemoryError",
+  "error_frames": [
+    {
+      "file": "module.py",
+      "line": 1830,
+      "function": "inner"
+    },
+    {
+      "file": "autoencoder_kandinsky6_sr.py",
+      "line": 506,
+      "function": "forward"
+    },
+    {
+      "file": "module.py",
+      "line": 1776,
+      "function": "_wrapped_call_impl"
+    },
+    {
+      "file": "module.py",
+      "line": 1787,
+      "function": "_call_impl"
+    },
+    {
+      "file": "autoencoder_kandinsky6_sr.py",
+      "line": 256,
+      "function": "forward"
+    },
+    {
+      "file": "module.py",
+      "line": 1776,
+      "function": "_wrapped_call_impl"
+    },
+    {
+      "file": "module.py",
+      "line": 1787,
+      "function": "_call_impl"
+    },
+    {
+      "file": "autoencoder_kandinsky6_sr.py",
+      "line": 217,
+      "function": "forward"
+    },
+    {
+      "file": "module.py",
+      "line": 1776,
+      "function": "_wrapped_call_impl"
+    },
+    {
+      "file": "module.py",
+      "line": 1787,
+      "function": "_call_impl"
+    },
+    {
+      "file": "autoencoder_kandinsky6_sr.py",
+      "line": 167,
+      "function": "forward"
+    },
+    {
+      "file": "functional.py",
+      "line": 5696,
+      "function": "normalize"
+    }
+  ],
+  "error_message": "CUDA out of memory. Tried to allocate 6.00 GiB. GPU 0 has a total capacity of 79.25 GiB of which 7.46 GiB is free. Including non-PyTorch memory, this process has 27.90 GiB memory in use. 28.00 GiB allowed; Of the allocated memory 17.37 GiB is allocated by PyTorch, and 10.02 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/s",
+  "requested_allocation_gib_reported": 6.0,
+  "allocated_gib_reported": 17.37,
+  "reserved_unused_gib_reported": 10.02,
+  "allocator_cap_gib": 28,
+  "failure_device_free_gib_reported": 7.46,
+  "memory_reporting_precision": "Rounded values from the exact PyTorch OOM exception, not byte-level allocator snapshot statistics",
+  "full_720_output": false,
+  "source_audio_or_partial_frames_retained": false,
+  "kernel_gpu_seconds": null,
+  "window_seconds": 178.91860269196332,
+  "max_total_window_seconds": 900,
+  "min_sampled_device_free_mib": 7055,
+  "max_sampled_device_used_mib": 74097,
+  "device_samples": 298,
+  "all_11_resident_cells_preserved": true,
+  "controls_restored": true,
+  "cuda_synchronized": true,
+  "device_fenced": false,
+  "forced_termination": false,
+  "candidate_removed": true,
+  "strict_cpu_passed": true,
+  "strict_cpu_seconds": 15.063008707016706,
+  "strict_cpu_cuda_initialized": false,
+  "worker_sha256": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903",
+  "controller_sha256": "5eeff05bbacb2d40709e2b1d7d0dabd253802bd90ca72437e90ad02cb0d678e2",
+  "qualification_limit": "The first compiled SR tile completed2 denoiser evaluations, but decoder completion, all6 tiles and final AV output remain unverified. This failure does not establish physical A100 inability or an unsupported Flex backend.",
+  "model_snapshot_staging": "staging/receipt.json",
+  "independent_review": "independent-review.json",
+  "public_activation": false,
+  "quality_qualified": false
+}

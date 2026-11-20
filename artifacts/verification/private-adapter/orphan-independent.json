@@ -1,0 +1,500 @@
+{
+  "schema_version": "1.0.0",
+  "started_at": "2026-11-20T13:35:47.536780+00:00",
+  "completed_at": "2026-11-20T13:36:13.140425+00:00",
+  "scope": "Independent fake-Docker ownership/control adversaries plus disposable real PostgreSQL lease and completed-receipt gate checks. No actual Docker mutation, model call, GPU use or main service reload by this verifier. Owner actual isolated CPU proof is separate.",
+  "passed": true,
+  "exit_code": 0,
+  "tests": [
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[None]",
+      "seconds": 0.667,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE admin_actions SET state='queued']",
+      "seconds": 0.686,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE admin_actions SET state='failed']",
+      "seconds": 0.698,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE admin_actions SET cancel_requested=true]",
+      "seconds": 0.689,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE admin_actions SET lease_token=NULL]",
+      "seconds": 0.698,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE admin_actions SET lease_token='']",
+      "seconds": 0.677,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE admin_actions SET lease_until=clock_timestamp()-interval '1 second']",
+      "seconds": 0.68,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE users SET is_staff=false WHERE id='operator']",
+      "seconds": 0.686,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE users SET deleted_at=clock_timestamp() WHERE id='operator']",
+      "seconds": 0.679,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE sessions SET revoked_at=clock_timestamp() WHERE user_id='operator']",
+      "seconds": 0.679,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE sessions SET expires_at=clock_timestamp()-interval '1 second' WHERE user_id='operator']",
+      "seconds": 0.685,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE session_stepups SET expires_at=clock_timestamp()-interval '1 second']",
+      "seconds": 0.683,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE admin_actions SET parameters=jsonb_set(parameters,'{workspace_id}','\"workspaceB\"')]",
+      "seconds": 0.67,
+      "passed": true
+    },
+    {
+      "name": "test_hook_preserves_only_current_bound_authorized_staff_lease[UPDATE admin_actions SET parameters=jsonb_set(parameters,'{source_release_id}','\"pretrained-release-bbbbbbbbbbbbbbbb\"')]",
+      "seconds": 0.686,
+      "passed": true
+    },
+    {
+      "name": "test_hook_requires_latest_exact_signed_qualification_binding[missing-event]",
+      "seconds": 0.659,
+      "passed": true
+    },
+    {
+      "name": "test_hook_requires_latest_exact_signed_qualification_binding[namespace]",
+      "seconds": 0.664,
+      "passed": true
+    },
+    {
+      "name": "test_hook_requires_latest_exact_signed_qualification_binding[request-hash]",
+      "seconds": 0.681,
+      "passed": true
+    },
+    {
+      "name": "test_hook_requires_latest_exact_signed_qualification_binding[uncertain]",
+      "seconds": 0.687,
+      "passed": true
+    },
+    {
+      "name": "test_hook_requires_latest_exact_signed_qualification_binding[different-release]",
+      "seconds": 0.668,
+      "passed": true
+    },
+    {
+      "name": "test_hook_reads_signed_state_at_callback_time_instead_of_prior_snapshot",
+      "seconds": 0.663,
+      "passed": true
+    },
+    {
+      "name": "test_orphan_reclamation_does_not_create_durable_public_serving_approval[queued]",
+      "seconds": 0.716,
+      "passed": true
+    },
+    {
+      "name": "test_orphan_reclamation_does_not_create_durable_public_serving_approval[running]",
+      "seconds": 0.702,
+      "passed": true
+    },
+    {
+      "name": "test_orphan_reclamation_does_not_create_durable_public_serving_approval[failed]",
+      "seconds": 0.714,
+      "passed": true
+    },
+    {
+      "name": "test_orphan_reclamation_does_not_create_durable_public_serving_approval[cancelled]",
+      "seconds": 0.71,
+      "passed": true
+    },
+    {
+      "name": "test_cleanup_approval_callback_requires_exact_completed_postgresql_receipt[None]",
+      "seconds": 0.685,
+      "passed": true
+    },
+    {
+      "name": "test_cleanup_approval_callback_requires_exact_completed_postgresql_receipt[running]",
+      "seconds": 0.69,
+      "passed": true
+    },
+    {
+      "name": "test_cleanup_approval_callback_requires_exact_completed_postgresql_receipt[failed]",
+      "seconds": 0.693,
+      "passed": true
+    },
+    {
+      "name": "test_cleanup_approval_callback_requires_exact_completed_postgresql_receipt[cancelled]",
+      "seconds": 0.672,
+      "passed": true
+    },
+    {
+      "name": "test_cleanup_approval_callback_requires_exact_completed_postgresql_receipt[cancel-requested]",
+      "seconds": 0.674,
+      "passed": true
+    },
+    {
+      "name": "test_cleanup_approval_callback_requires_exact_completed_postgresql_receipt[namespace]",
+      "seconds": 0.683,
+      "passed": true
+    },
+    {
+      "name": "test_cleanup_approval_callback_requires_exact_completed_postgresql_receipt[release]",
+      "seconds": 0.706,
+      "passed": true
+    },
+    {
+      "name": "test_cleanup_approval_callback_requires_exact_completed_postgresql_receipt[checkpoint]",
+      "seconds": 0.714,
+      "passed": true
+    },
+    {
+      "name": "test_cleanup_approval_callback_requires_exact_completed_postgresql_receipt[not-actual]",
+      "seconds": 0.7,
+      "passed": true
+    },
+    {
+      "name": "test_cleanup_approval_callback_requires_exact_completed_postgresql_receipt[string-actual]",
+      "seconds": 0.677,
+      "passed": true
+    },
+    {
+      "name": "test_pre_warm_commit_orphan_is_reclaimed_once_without_withdrawing_account_or_public_source",
+      "seconds": 0.058,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[image]",
+      "seconds": 0.022,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[name]",
+      "seconds": 0.021,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[release-label]",
+      "seconds": 0.021,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[namespace-label]",
+      "seconds": 0.021,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[state-root]",
+      "seconds": 0.021,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[state-readonly]",
+      "seconds": 0.021,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[release-root]",
+      "seconds": 0.021,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[release-writable]",
+      "seconds": 0.021,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[policy-root]",
+      "seconds": 0.022,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[model-root]",
+      "seconds": 0.021,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[extra-mount]",
+      "seconds": 0.021,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[gpu]",
+      "seconds": 0.022,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[published-port]",
+      "seconds": 0.022,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[foreign-network]",
+      "seconds": 0.022,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[network-label]",
+      "seconds": 0.022,
+      "passed": true
+    },
+    {
+      "name": "test_unattested_or_foreign_cells_are_never_stopped[external-network]",
+      "seconds": 0.027,
+      "passed": true
+    },
+    {
+      "name": "test_positive_active_release_callback_preserves_unrecorded_candidate",
+      "seconds": 0.025,
+      "passed": true
+    },
+    {
+      "name": "test_completed_verified_exact_warm_cell_is_preserved_without_inference",
+      "seconds": 0.028,
+      "passed": true
+    },
+    {
+      "name": "test_default_rights_reconciliation_does_not_claim_orphan_authority",
+      "seconds": 0.02,
+      "passed": true
+    },
+    {
+      "name": "test_verified_warm_metadata_cannot_protect_a_different_container_identity",
+      "seconds": 0.037,
+      "passed": true
+    },
+    {
+      "name": "test_pre_warm_orphan_purge_is_offline_namespace_scoped_and_idempotent",
+      "seconds": 0.045,
+      "passed": true
+    },
+    {
+      "name": "test_recorded_warm_reference_cannot_stop_a_cell_that_fails_ownership[image]",
+      "seconds": 0.022,
+      "passed": true
+    },
+    {
+      "name": "test_recorded_warm_reference_cannot_stop_a_cell_that_fails_ownership[namespace]",
+      "seconds": 0.022,
+      "passed": true
+    },
+    {
+      "name": "test_recorded_warm_reference_cannot_stop_a_cell_that_fails_ownership[state-root]",
+      "seconds": 0.022,
+      "passed": true
+    },
+    {
+      "name": "test_recorded_warm_reference_cannot_stop_a_cell_that_fails_ownership[published-port]",
+      "seconds": 0.022,
+      "passed": true
+    },
+    {
+      "name": "test_recorded_warm_reference_cannot_stop_a_cell_that_fails_ownership[gpu]",
+      "seconds": 0.023,
+      "passed": true
+    },
+    {
+      "name": "test_interrupted_removal_is_fenced_and_retries_only_the_original_owned_cell",
+      "seconds": 0.039,
+      "passed": true
+    },
+    {
+      "name": "test_offline_orphan_purge_requires_exact_durable_and_current_removal_attestation[root-pin]",
+      "seconds": 0.036,
+      "passed": true
+    },
+    {
+      "name": "test_offline_orphan_purge_requires_exact_durable_and_current_removal_attestation[namespace]",
+      "seconds": 0.035,
+      "passed": true
+    },
+    {
+      "name": "test_offline_orphan_purge_requires_exact_durable_and_current_removal_attestation[image]",
+      "seconds": 0.036,
+      "passed": true
+    },
+    {
+      "name": "test_offline_orphan_purge_requires_exact_durable_and_current_removal_attestation[removed]",
+      "seconds": 0.036,
+      "passed": true
+    },
+    {
+      "name": "test_offline_orphan_purge_requires_exact_durable_and_current_removal_attestation[reappeared-running-cell]",
+      "seconds": 0.037,
+      "passed": true
+    },
+    {
+      "name": "test_offline_purge_refuses_receipt_store_symlink_outside_custody",
+      "seconds": 0.036,
+      "passed": true
+    },
+    {
+      "name": "test_recovery_never_removes_same_name_replacement_network",
+      "seconds": 0.037,
+      "passed": true
+    },
+    {
+      "name": "test_post_qualification_crash_requires_database_approval_or_current_active_action[legacy-standalone]",
+      "seconds": 0.029,
+      "passed": true
+    },
+    {
+      "name": "test_post_qualification_crash_requires_database_approval_or_current_active_action[unapproved]",
+      "seconds": 0.038,
+      "passed": true
+    },
+    {
+      "name": "test_post_qualification_crash_requires_database_approval_or_current_active_action[approved]",
+      "seconds": 0.028,
+      "passed": true
+    },
+    {
+      "name": "test_post_qualification_crash_requires_database_approval_or_current_active_action[approved-callback]",
+      "seconds": 0.029,
+      "passed": true
+    },
+    {
+      "name": "test_post_qualification_crash_requires_database_approval_or_current_active_action[live-action]",
+      "seconds": 0.027,
+      "passed": true
+    },
+    {
+      "name": "test_post_qualification_crash_requires_database_approval_or_current_active_action[disabled-approved]",
+      "seconds": 0.032,
+      "passed": true
+    },
+    {
+      "name": "test_post_qualification_crash_requires_database_approval_or_current_active_action[disabled-unapproved]",
+      "seconds": 0.041,
+      "passed": true
+    },
+    {
+      "name": "test_post_qualification_crash_requires_database_approval_or_current_active_action[no-active-authority]",
+      "seconds": 0.025,
+      "passed": true
+    }
+  ],
+  "counts": {
+    "tests": 77,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "source_sha256": {
+    "ml/private_registry.py": "4238533f64942ae55de63fd0bc28194da82711946888ef57d131c42eab37685d",
+    "ml/launch_private.py": "54e7cdabbec4c807489ab22ae8ed1209e5b3633f31b89c4c21f8cd7e1945d715",
+    "ml/private_client.py": "76080326e6e4fe4f78bfa189f4193a364de6bb0956edef4fc0f3596fda2b81f8",
+    "services/api/private_adapter.py": "2f51538ff99096bbe4894d2e6a768962f9e6b9de8ccc6fe42fca6f7cb44e1ae9",
+    "services/api/cleanup.py": "0e4de29db1007a1cf202e9da272d427df734a0d697f56c4c36f75aa3ba47e2e4",
+    "services/api/test_independent_private_orphans.py": "9e2ca4f01fc9b749ebb1b4f8362d9887c1fbc789ca6526cf43e212499e4028da"
+  },
+  "source_after_sha256": {
+    "ml/private_registry.py": "4238533f64942ae55de63fd0bc28194da82711946888ef57d131c42eab37685d",
+    "ml/launch_private.py": "54e7cdabbec4c807489ab22ae8ed1209e5b3633f31b89c4c21f8cd7e1945d715",
+    "ml/private_client.py": "76080326e6e4fe4f78bfa189f4193a364de6bb0956edef4fc0f3596fda2b81f8",
+    "services/api/private_adapter.py": "2f51538ff99096bbe4894d2e6a768962f9e6b9de8ccc6fe42fca6f7cb44e1ae9",
+    "services/api/cleanup.py": "0e4de29db1007a1cf202e9da272d427df734a0d697f56c4c36f75aa3ba47e2e4",
+    "services/api/test_independent_private_orphans.py": "9e2ca4f01fc9b749ebb1b4f8362d9887c1fbc789ca6526cf43e212499e4028da"
+  },
+  "source_unchanged_during_run": true,
+  "coverage": [
+    "orphan after Docker creation and before warm-state commit",
+    "advisory7092124 retained through latest signed-state callback",
+    "nonempty current authorized staff lease with exact event/source/request/namespace binding",
+    "same-CID completed verified warm preservation; staleCID cannot protect another cell",
+    "exact image/name/namespace/root/mount/internal-network/noGPU/no-public-port ownership",
+    "no mutation of foreign cells, original public source, account or second same-account deployment",
+    "default reconciliation has no orphan authority",
+    "idempotent cleanup and exact-ID recovery after interrupted removal",
+    "durable namespace-scoped offline payload purge and tombstone after removal",
+    "forged-removal/reappeared-cell/foreign namespace/store-symlink refusal",
+    "public quotes remain blocked without matching completed PostgreSQL action receipt",
+    "same-name replacement network remains untouched after crash because removal is bound to signed original network ID",
+    "ML qualified/warm file receipt without completed admin DB receipt is reclaimed; exact approved release preserved",
+    "active action protects pending DB completion; approved disabled warm retains stopped identity",
+    "approval callback rejects noncompleted/cancelled/mismatched release namespace/checkpoint/actual-output receipts"
+  ],
+  "private_receipts": {
+    "junit": ".data/private-orphan-independent/final-approved-set.xml",
+    "junit_sha256": "d51b89df64aaf30589ec13adc2f808910a3a53bd2d2b0a08aa9a7412028059d1",
+    "log": ".data/private-orphan-independent/final-approved-set.log",
+    "log_sha256": "0bc16299b4dc961e01ab9fd0bd4ade02443997e7111f54119d431518f98f52c0"
+  },
+  "harness_history": [
+    {
+      "stage": "initial hook",
+      "passed": 23,
+      "failed": 0
+    },
+    {
+      "stage": "hook plus empty-token hardening",
+      "passed": 24,
+      "failed": 0
+    },
+    {
+      "stage": "initial full adversaries",
+      "passed": 50,
+      "failed": 1,
+      "failure": "Verified-warm test fixture omitted required release/namespace/foreign-denied/purge receipt fields; production correctly reclaimed it. Fixture corrected; production unchanged for that failure."
+    },
+    {
+      "stage": "corrected full adversaries",
+      "passed": 51,
+      "failed": 0
+    },
+    {
+      "stage": "post network-absence matcher hardening",
+      "purpose": "Owner now accepts exact Docker no-such-network and network NAME not found while preserving daemon/auth failures."
+    },
+    {
+      "stage": "post exact-network-ID crash recovery hardening",
+      "purpose": "Signed network ID prevents deletion of a same-name replacement network; independent crash/replacement regression added."
+    },
+    {
+      "stage": "post ML-qualified/pre-admin-completion crash window",
+      "purpose": "Explicit approved release callback now requires exact completed PostgreSQL receipt; active actions and legacy standalone semantics preserved."
+    }
+  ],
+  "actual_owner_cpu_proof": {
+    "path": "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+    "sha256": "b4418d21a99a0ac81a09b53b8ee8590bee924ca39631adda96d5070debc03cfa",
+    "owner_reported_passed": true,
+    "independent_scope": "Separate owner actual two-listener CPU-only/default-IPAM proof; this verifier ran fake-Docker adversarial control tests."
+  },
+  "actual_gpu_calls": 0,
+  "actual_docker_mutations": 0,
+  "public_source_or_account_withdrawals": 0,
+  "quality_or_production_qualified": false,
+  "previous_verified_source_sha256": {
+    "ml/private_registry.py": "c1491c8ea1efa350dc83d5fac758829795ff65cca60bcbb82286030871cbc8e9",
+    "ml/launch_private.py": "54e7cdabbec4c807489ab22ae8ed1209e5b3633f31b89c4c21f8cd7e1945d715",
+    "ml/private_client.py": "76080326e6e4fe4f78bfa189f4193a364de6bb0956edef4fc0f3596fda2b81f8",
+    "services/api/private_adapter.py": "1d993e3b939288f79ba842c176931d1cd405d8f24b22541522b6611e477ee870",
+    "services/api/cleanup.py": "0e4de29db1007a1cf202e9da272d427df734a0d697f56c4c36f75aa3ba47e2e4",
+    "services/api/test_independent_private_orphans.py": "a30cc7b0c8b3271a1f3ae76853ff66bcb41d53519812e9c5fb79ce8657a904fb"
+  },
+  "actual_owner_browser_proof": {
+    "path": "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+    "sha256": "c0c8a4559317001d451faaa3db0a8488d717fa016d51e232295b29cbe346399f",
+    "owner_reported_passed": true,
+    "scope": "Separate real three-engine browser/API/native CPU proof exercises concurrent current-lease/approved cleanup and post-removal offline purge."
+  }
+}

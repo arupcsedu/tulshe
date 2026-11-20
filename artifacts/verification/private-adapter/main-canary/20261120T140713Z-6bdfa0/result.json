@@ -1,0 +1,4971 @@
+{
+  "scope": "Actual main5173/API8000 Chromium Staff and Alice UI, original public CC0-trained private CPU fixture; one existing-credit job, no production quality qualification.",
+  "passed": true,
+  "observed_at": "2026-11-20T14:07:48.639529+00:00",
+  "git_commit": "37f394b80310c1318d109cc945ddd5436e95424b",
+  "browser": {
+    "stamp": "20261120T140713Z-6bdfa0",
+    "source_release_id": "pretrained-release-dc57e0042fde08c4",
+    "existing_action_id": "admin_0ec6c73e1ede4f8a93a7239ff86efc48",
+    "project_name": "Engineering canary - private CPU - 20261120T140713Z-6bdfa0",
+    "qualification_reused": true,
+    "admin_action_id": "admin_0ec6c73e1ede4f8a93a7239ff86efc48",
+    "qualification_receipt": {
+      "usage": {
+        "input_tokens": 4,
+        "total_tokens": 16,
+        "output_tokens": 12
+      },
+      "release_id": "private-release-ae962c17fa3a1bc0cdab596e",
+      "request_id": "private-verify-26b711b0953227cc6c5c134322ac5fc4",
+      "output_sha256": "210c73d3907a0b0fe6d3b89cab9432c2676708801915e0b249a882718f2ecaf1",
+      "actual_cpu_output": true,
+      "checkpoint_digest": "6e5e7b7007158f1cb92858e8cb6eebd4f98017e09225215f178c1e957c5a9db2",
+      "quality_qualified": false,
+      "purge_acknowledged": true,
+      "production_eligible": false,
+      "workspace_namespace": "workspace_alpha",
+      "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+      "foreign_namespace_denied": true,
+      "private_training_performed": false,
+      "purged_attempt_replay_denied": true,
+      "deployment_rights_dataset_digest": "fbc6957bacf4a17fd89ffb7b3f1f6e4dd6af36c668629df0ee3e5ac4a8087c6a"
+    },
+    "qualification_completed": true,
+    "capability": {
+      "id": "text-private-smollm",
+      "name": "Private SmolLM2 adapter \u00b7 local proof",
+      "label": "Private SmolLM2 adapter \u00b7 local proof",
+      "mode": "text",
+      "model_id": "HuggingFaceTB/SmolLM2-135M",
+      "route": "trained-private-smollm-cpu",
+      "release_id": "private-release-ae962c17fa3a1bc0cdab596e",
+      "workspace_namespace": "workspace_alpha",
+      "environment_profile": "cpu-private-pretrained-staging",
+      "price_credits": 20,
+      "available": true,
+      "readiness": "dev_ready",
+      "qualified": false,
+      "checkpoint_digest": "6e5e7b7007158f1cb92858e8cb6eebd4f98017e09225215f178c1e957c5a9db2",
+      "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+      "languages": [
+        "en"
+      ],
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "limits": {
+        "max_input_tokens": 1024,
+        "max_input_bytes": 896,
+        "max_output_tokens": 128
+      },
+      "parameters": {
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128,
+          "default": 32,
+          "title": "Maximum output tokens"
+        }
+      },
+      "supports_reference_images": false,
+      "external": false,
+      "paid_only": false,
+      "provider": null,
+      "provider_details": {},
+      "retention_days": 1,
+      "license": "Apache-2.0; original training fixture CC0-1.0",
+      "price_scope": "Local engineering price; quality and production deployment unqualified.",
+      "data_handling_terms": "The selected workspace has an isolated private deployment of an original public CC0 training fixture. No private corpus training or external service is used.",
+      "partial_terms": "Stopped or unusable private adapter work releases the hold unless a verified usable result is published within the accepted maximum.",
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits."
+    },
+    "wallet_before": {
+      "workspace_id": "workspace_alpha",
+      "plan": "creator",
+      "price_version": "price_2026_11_v4",
+      "available_credits": 2560,
+      "held_credits": 0,
+      "allowance_credits": 1560,
+      "paid_credits": 1000,
+      "lots": [
+        {
+          "id": "lot_180212178c114e9e82b98fc5cf0b654a",
+          "workspace_id": "workspace_alpha",
+          "source": "allowance",
+          "available": 1560,
+          "held": 0,
+          "expires_at": "2026-12-15T01:47:45.295617+00:00",
+          "origin": "seed:workspace_alpha:allowance",
+          "created_at": "2026-11-15T01:47:45.290634+00:00",
+          "frozen": false,
+          "available_credits": 1560,
+          "held_credits": 0
+        },
+        {
+          "id": "lot_48a05659839e4ebca3b2225fcc9d3600",
+          "workspace_id": "workspace_alpha",
+          "source": "paid",
+          "available": 1000,
+          "held": 0,
+          "expires_at": null,
+          "origin": "seed:workspace_alpha:paid",
+          "created_at": "2026-11-15T01:47:45.290634+00:00",
+          "frozen": false,
+          "available_credits": 1000,
+          "held_credits": 0
+        }
+      ],
+      "transactions": [
+        {
+          "id": "journal_aad69083869947bca8594a8aac5bc614",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_19cfab1818514103bdac452473b433a4",
+          "kind": "release",
+          "job_id": "job_19cfab1818514103bdac452473b433a4",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:19.822051+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_19cfab1818514103bdac452473b433a4"
+        },
+        {
+          "id": "journal_8e699312ef144660a5e9689f7cc23a5c",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_19cfab1818514103bdac452473b433a4",
+          "kind": "reserve",
+          "job_id": "job_19cfab1818514103bdac452473b433a4",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:19.555031+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_19cfab1818514103bdac452473b433a4"
+        },
+        {
+          "id": "journal_f6e3601c291f4a60a26715b5be888b11",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_3b92f7806abd48c086d8947c504ff9b3",
+          "kind": "release",
+          "job_id": "job_3b92f7806abd48c086d8947c504ff9b3",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:07.592104+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_3b92f7806abd48c086d8947c504ff9b3"
+        },
+        {
+          "id": "journal_7960963e8a834a49855cb2000b36cc95",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_3b92f7806abd48c086d8947c504ff9b3",
+          "kind": "reserve",
+          "job_id": "job_3b92f7806abd48c086d8947c504ff9b3",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:07.117088+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_3b92f7806abd48c086d8947c504ff9b3"
+        },
+        {
+          "id": "journal_dbca4ed577f8420c913dce88f6a01022",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_d037adbdf9ae4751ae285182b316d08d",
+          "kind": "release",
+          "job_id": "job_d037adbdf9ae4751ae285182b316d08d",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:06.471732+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_d037adbdf9ae4751ae285182b316d08d"
+        },
+        {
+          "id": "journal_c70963f33a3c41d3a53a0cecd9bad86b",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_d037adbdf9ae4751ae285182b316d08d",
+          "kind": "reserve",
+          "job_id": "job_d037adbdf9ae4751ae285182b316d08d",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:06.141403+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_d037adbdf9ae4751ae285182b316d08d"
+        },
+        {
+          "id": "journal_92b1f12baa42404291694c9143572f67",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_0a628a034c9a4eb880c6e4eb1dd7c7c8",
+          "kind": "release",
+          "job_id": "job_0a628a034c9a4eb880c6e4eb1dd7c7c8",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:04.054623+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_0a628a034c9a4eb880c6e4eb1dd7c7c8"
+        },
+        {
+          "id": "journal_e1404a8f5e2b4985b7dba8a19c0af61b",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_0a628a034c9a4eb880c6e4eb1dd7c7c8",
+          "kind": "reserve",
+          "job_id": "job_0a628a034c9a4eb880c6e4eb1dd7c7c8",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:03.243516+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_0a628a034c9a4eb880c6e4eb1dd7c7c8"
+        },
+        {
+          "id": "journal_43e68da42d284e7490119255cc755579",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_018e08b5b7a34bbc9663c883d0fd677d",
+          "kind": "release",
+          "job_id": "job_018e08b5b7a34bbc9663c883d0fd677d",
+          "metadata": {},
+          "created_at": "2026-11-20T12:56:09.372519+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_018e08b5b7a34bbc9663c883d0fd677d"
+        },
+        {
+          "id": "journal_b3d5cbb6d7824a81beb71540940c2e7b",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_018e08b5b7a34bbc9663c883d0fd677d",
+          "kind": "reserve",
+          "job_id": "job_018e08b5b7a34bbc9663c883d0fd677d",
+          "metadata": {},
+          "created_at": "2026-11-20T12:56:09.107910+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_018e08b5b7a34bbc9663c883d0fd677d"
+        },
+        {
+          "id": "journal_ce7b90b1584f4c22927c1df637e24c2e",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_d3e18125295d4ff1a6d044ecf788b9c2",
+          "kind": "release",
+          "job_id": "job_d3e18125295d4ff1a6d044ecf788b9c2",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:57.320471+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_d3e18125295d4ff1a6d044ecf788b9c2"
+        },
+        {
+          "id": "journal_da577368f5a147bebe759241f6b24817",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_d3e18125295d4ff1a6d044ecf788b9c2",
+          "kind": "reserve",
+          "job_id": "job_d3e18125295d4ff1a6d044ecf788b9c2",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:56.849965+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_d3e18125295d4ff1a6d044ecf788b9c2"
+        },
+        {
+          "id": "journal_d06dee0f157b483187d0d37afbaa05ac",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_42f9ed5651f44315bdda3ef5725474b9",
+          "kind": "release",
+          "job_id": "job_42f9ed5651f44315bdda3ef5725474b9",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:56.223481+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_42f9ed5651f44315bdda3ef5725474b9"
+        },
+        {
+          "id": "journal_22ac5120b97a49d79aa0a63cb004ad98",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_42f9ed5651f44315bdda3ef5725474b9",
+          "kind": "reserve",
+          "job_id": "job_42f9ed5651f44315bdda3ef5725474b9",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:55.901027+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_42f9ed5651f44315bdda3ef5725474b9"
+        },
+        {
+          "id": "journal_ea15258cdcbc4ac3b3758fec7b59b105",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_705d34b0e45748f58f26362388638fa6",
+          "kind": "release",
+          "job_id": "job_705d34b0e45748f58f26362388638fa6",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:53.823572+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_705d34b0e45748f58f26362388638fa6"
+        },
+        {
+          "id": "journal_91ba943024b34fc39e49ceb66ee1b329",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_705d34b0e45748f58f26362388638fa6",
+          "kind": "reserve",
+          "job_id": "job_705d34b0e45748f58f26362388638fa6",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:53.017366+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_705d34b0e45748f58f26362388638fa6"
+        },
+        {
+          "id": "journal_7bf678b66692493fbb2fdec6c89e09f7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_45587ada9dc642679dc22e4e81e7419b",
+          "kind": "release",
+          "job_id": "job_45587ada9dc642679dc22e4e81e7419b",
+          "metadata": {},
+          "created_at": "2026-11-15T19:46:02.386381+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_45587ada9dc642679dc22e4e81e7419b"
+        },
+        {
+          "id": "journal_e3e4d7c5ff2846ac95c7d0a53d1cc82c",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_45587ada9dc642679dc22e4e81e7419b",
+          "kind": "reserve",
+          "job_id": "job_45587ada9dc642679dc22e4e81e7419b",
+          "metadata": {},
+          "created_at": "2026-11-15T19:46:02.158460+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_45587ada9dc642679dc22e4e81e7419b"
+        },
+        {
+          "id": "journal_e9b3e0f2aa894f088ec3bc4d99907b42",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_ec5f48c6e8a94c48878049717f38b4d4",
+          "kind": "release",
+          "job_id": "job_ec5f48c6e8a94c48878049717f38b4d4",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:53.754806+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_ec5f48c6e8a94c48878049717f38b4d4"
+        },
+        {
+          "id": "journal_230b1e2ec2694a378a0bbfc0838ec061",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_ec5f48c6e8a94c48878049717f38b4d4",
+          "kind": "reserve",
+          "job_id": "job_ec5f48c6e8a94c48878049717f38b4d4",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:53.302660+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_ec5f48c6e8a94c48878049717f38b4d4"
+        },
+        {
+          "id": "journal_2163c60a8eef4521a73dc6d6b93b2447",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_7cd99687c27c495087e98c6475d74ce3",
+          "kind": "release",
+          "job_id": "job_7cd99687c27c495087e98c6475d74ce3",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:52.737326+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_7cd99687c27c495087e98c6475d74ce3"
+        },
+        {
+          "id": "journal_a17a2f947e3946bbb3586c5e161b2bf2",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_7cd99687c27c495087e98c6475d74ce3",
+          "kind": "reserve",
+          "job_id": "job_7cd99687c27c495087e98c6475d74ce3",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:52.452023+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_7cd99687c27c495087e98c6475d74ce3"
+        },
+        {
+          "id": "journal_fcd0017576d0456aa8be46a6aa1f0030",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_83bacc0b826a4b2e823a2003c17e9814",
+          "kind": "release",
+          "job_id": "job_83bacc0b826a4b2e823a2003c17e9814",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:51.590069+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_83bacc0b826a4b2e823a2003c17e9814"
+        },
+        {
+          "id": "journal_61843d98faa446c6b19bc2c7ab510ad9",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_83bacc0b826a4b2e823a2003c17e9814",
+          "kind": "reserve",
+          "job_id": "job_83bacc0b826a4b2e823a2003c17e9814",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:51.156047+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_83bacc0b826a4b2e823a2003c17e9814"
+        },
+        {
+          "id": "journal_f85540fe497d43758b816512972963c6",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_39446a7b5890491daff6a24354115460",
+          "kind": "release",
+          "job_id": "job_39446a7b5890491daff6a24354115460",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:59.503684+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_39446a7b5890491daff6a24354115460"
+        },
+        {
+          "id": "journal_922474f241164d63987c57026a1308d7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_39446a7b5890491daff6a24354115460",
+          "kind": "reserve",
+          "job_id": "job_39446a7b5890491daff6a24354115460",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:59.331953+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_39446a7b5890491daff6a24354115460"
+        },
+        {
+          "id": "journal_0756ce05aea54571969c033003e71660",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_8a53007c6a56483687adf706e167efd6",
+          "kind": "release",
+          "job_id": "job_8a53007c6a56483687adf706e167efd6",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:52.039312+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_8a53007c6a56483687adf706e167efd6"
+        },
+        {
+          "id": "journal_9c8a5814d4f74d838d8fe6cbd36927c7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_8a53007c6a56483687adf706e167efd6",
+          "kind": "reserve",
+          "job_id": "job_8a53007c6a56483687adf706e167efd6",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:51.804473+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_8a53007c6a56483687adf706e167efd6"
+        },
+        {
+          "id": "journal_e67121dbe2b443ee9b5de1a2ba8933d8",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_11ce9590c27c4338a4336a738ad21ef5",
+          "kind": "release",
+          "job_id": "job_11ce9590c27c4338a4336a738ad21ef5",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:51.361300+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_11ce9590c27c4338a4336a738ad21ef5"
+        },
+        {
+          "id": "journal_0e76d25143584999905302571a8a3e3d",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_11ce9590c27c4338a4336a738ad21ef5",
+          "kind": "reserve",
+          "job_id": "job_11ce9590c27c4338a4336a738ad21ef5",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:51.129972+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_11ce9590c27c4338a4336a738ad21ef5"
+        },
+        {
+          "id": "journal_df5ad332c93d4a3e995e1c0c0e6b1454",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_ce043916da4f49959041126485c37d1d",
+          "kind": "release",
+          "job_id": "job_ce043916da4f49959041126485c37d1d",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:50.223560+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_ce043916da4f49959041126485c37d1d"
+        },
+        {
+          "id": "journal_c7e8032bce9a4d87bc62e4714a43aa46",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_ce043916da4f49959041126485c37d1d",
+          "kind": "reserve",
+          "job_id": "job_ce043916da4f49959041126485c37d1d",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:50.006959+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_ce043916da4f49959041126485c37d1d"
+        },
+        {
+          "id": "journal_567f5f45c23e44acac15f9a443b4bbf9",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_f5111315a8ec40539414035d3770df79",
+          "kind": "release",
+          "job_id": "job_f5111315a8ec40539414035d3770df79",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:44.819869+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_f5111315a8ec40539414035d3770df79"
+        },
+        {
+          "id": "journal_29caf550e457412a92473a3ded6043b2",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_f5111315a8ec40539414035d3770df79",
+          "kind": "reserve",
+          "job_id": "job_f5111315a8ec40539414035d3770df79",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:44.620707+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_f5111315a8ec40539414035d3770df79"
+        },
+        {
+          "id": "journal_7c86842e53e04bfaafa6c02f29efa14a",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_2c5aa4d17cec4d7d9a378e81e7f7c87d",
+          "kind": "release",
+          "job_id": "job_2c5aa4d17cec4d7d9a378e81e7f7c87d",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:36.675207+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_2c5aa4d17cec4d7d9a378e81e7f7c87d"
+        },
+        {
+          "id": "journal_6e66b791b27f4b849f687ee49af2f587",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_2c5aa4d17cec4d7d9a378e81e7f7c87d",
+          "kind": "reserve",
+          "job_id": "job_2c5aa4d17cec4d7d9a378e81e7f7c87d",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:36.415019+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_2c5aa4d17cec4d7d9a378e81e7f7c87d"
+        },
+        {
+          "id": "journal_bc38dc237a2e459aa5cf441c19d2611b",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_8affbda7dd3044c2b3bc13f72682350f",
+          "kind": "release",
+          "job_id": "job_8affbda7dd3044c2b3bc13f72682350f",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:35.908779+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_8affbda7dd3044c2b3bc13f72682350f"
+        },
+        {
+          "id": "journal_ba0b62d6e5e348f795f3e8b4fac4333a",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_8affbda7dd3044c2b3bc13f72682350f",
+          "kind": "reserve",
+          "job_id": "job_8affbda7dd3044c2b3bc13f72682350f",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:35.650521+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_8affbda7dd3044c2b3bc13f72682350f"
+        },
+        {
+          "id": "journal_c9799f87c2f34a06b2d05297f6d915f8",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_d667f7333a8d44c2b8ef150376c78380",
+          "kind": "release",
+          "job_id": "job_d667f7333a8d44c2b8ef150376c78380",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:34.695343+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_d667f7333a8d44c2b8ef150376c78380"
+        },
+        {
+          "id": "journal_9f2696a72de94f0e8ca3565ddef85448",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_d667f7333a8d44c2b8ef150376c78380",
+          "kind": "reserve",
+          "job_id": "job_d667f7333a8d44c2b8ef150376c78380",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:34.445792+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_d667f7333a8d44c2b8ef150376c78380"
+        },
+        {
+          "id": "journal_212bdc793c5a4f73a9c2e1dd3b7b5fcb",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_93d5913f210b462f86ea0295f1888aaf",
+          "kind": "release",
+          "job_id": "job_93d5913f210b462f86ea0295f1888aaf",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:13.297646+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_93d5913f210b462f86ea0295f1888aaf"
+        },
+        {
+          "id": "journal_096a7a345e504d5c83b7c0aa5f338ca4",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_93d5913f210b462f86ea0295f1888aaf",
+          "kind": "reserve",
+          "job_id": "job_93d5913f210b462f86ea0295f1888aaf",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:13.088683+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_93d5913f210b462f86ea0295f1888aaf"
+        },
+        {
+          "id": "journal_76a09ec72b984674b0bb241ca3e30699",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_f4a5f36c2ef54a86a1b473e3375cb264",
+          "kind": "release",
+          "job_id": "job_f4a5f36c2ef54a86a1b473e3375cb264",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:04.910804+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_f4a5f36c2ef54a86a1b473e3375cb264"
+        },
+        {
+          "id": "journal_457ef22a343c4193ab2023c018a3c0db",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_f4a5f36c2ef54a86a1b473e3375cb264",
+          "kind": "reserve",
+          "job_id": "job_f4a5f36c2ef54a86a1b473e3375cb264",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:04.647238+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_f4a5f36c2ef54a86a1b473e3375cb264"
+        },
+        {
+          "id": "journal_63c4222b4e7c4e5685c07bb27b5dac21",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_2721ef6b690f4577a9dfa014424668bf",
+          "kind": "release",
+          "job_id": "job_2721ef6b690f4577a9dfa014424668bf",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:04.151635+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_2721ef6b690f4577a9dfa014424668bf"
+        },
+        {
+          "id": "journal_e630d1a7760b4319acbade205cd547dd",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_2721ef6b690f4577a9dfa014424668bf",
+          "kind": "reserve",
+          "job_id": "job_2721ef6b690f4577a9dfa014424668bf",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:03.889312+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_2721ef6b690f4577a9dfa014424668bf"
+        },
+        {
+          "id": "journal_6d494a10db6b4850abe4a77d917b5b0e",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_6ef2be40db584cbc9ed738a7513d1453",
+          "kind": "release",
+          "job_id": "job_6ef2be40db584cbc9ed738a7513d1453",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:02.945170+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_6ef2be40db584cbc9ed738a7513d1453"
+        },
+        {
+          "id": "journal_48a5376db4c14f0390fffbb8e04a3d8d",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_6ef2be40db584cbc9ed738a7513d1453",
+          "kind": "reserve",
+          "job_id": "job_6ef2be40db584cbc9ed738a7513d1453",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:02.699579+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_6ef2be40db584cbc9ed738a7513d1453"
+        },
+        {
+          "id": "journal_55a6f460506841539d241c66fab126be",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_a7c8c9493da64c2d908531636963b2b1",
+          "kind": "settle",
+          "job_id": "job_a7c8c9493da64c2d908531636963b2b1",
+          "metadata": {},
+          "created_at": "2026-11-15T14:08:57.817186+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -225
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 225
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_a7c8c9493da64c2d908531636963b2b1"
+        },
+        {
+          "id": "journal_65c85dd6d0be402cac22b6e55ce87f09",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_a7c8c9493da64c2d908531636963b2b1",
+          "kind": "reserve",
+          "job_id": "job_a7c8c9493da64c2d908531636963b2b1",
+          "metadata": {},
+          "created_at": "2026-11-15T14:07:11.551044+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -225
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 225
+            }
+          ],
+          "credits": -225,
+          "reference": "reserve:job_a7c8c9493da64c2d908531636963b2b1"
+        },
+        {
+          "id": "journal_c8852555c796417384f79034705f12d1",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_3e3eeb31e767440e9569188608339fa0",
+          "kind": "settle",
+          "job_id": "job_3e3eeb31e767440e9569188608339fa0",
+          "metadata": {},
+          "created_at": "2026-11-15T14:05:40.554791+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_3e3eeb31e767440e9569188608339fa0"
+        },
+        {
+          "id": "journal_4a59045481ec41c69fa6cfdbdc4a2eba",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_3e3eeb31e767440e9569188608339fa0",
+          "kind": "reserve",
+          "job_id": "job_3e3eeb31e767440e9569188608339fa0",
+          "metadata": {},
+          "created_at": "2026-11-15T14:05:16.654739+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_3e3eeb31e767440e9569188608339fa0"
+        },
+        {
+          "id": "journal_a9866a46346c46efb7748b7fc635e600",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_dbc2c92603ac48eabaa9bf6307da0e2d",
+          "kind": "release",
+          "job_id": "job_dbc2c92603ac48eabaa9bf6307da0e2d",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:58.673985+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_dbc2c92603ac48eabaa9bf6307da0e2d"
+        },
+        {
+          "id": "journal_b36e4ca31aec43cc9351c98d556cd6aa",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_dbc2c92603ac48eabaa9bf6307da0e2d",
+          "kind": "reserve",
+          "job_id": "job_dbc2c92603ac48eabaa9bf6307da0e2d",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:58.530390+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_dbc2c92603ac48eabaa9bf6307da0e2d"
+        },
+        {
+          "id": "journal_6ce3ee6519794561b111a94c807078fe",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_be1053f2080141b0b79f2b03e0bdd153",
+          "kind": "release",
+          "job_id": "job_be1053f2080141b0b79f2b03e0bdd153",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:52.254543+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_be1053f2080141b0b79f2b03e0bdd153"
+        },
+        {
+          "id": "journal_09f7a1569be6446aafe2543df8aaeac3",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_be1053f2080141b0b79f2b03e0bdd153",
+          "kind": "reserve",
+          "job_id": "job_be1053f2080141b0b79f2b03e0bdd153",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:52.039055+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_be1053f2080141b0b79f2b03e0bdd153"
+        },
+        {
+          "id": "journal_9e9cfbb424d445d6b04731213bc78622",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_f6f76db0a68c4e24bbac57cb6d407f35",
+          "kind": "release",
+          "job_id": "job_f6f76db0a68c4e24bbac57cb6d407f35",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:51.647187+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_f6f76db0a68c4e24bbac57cb6d407f35"
+        },
+        {
+          "id": "journal_970447d726964ecd83e006db321c0cd6",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_f6f76db0a68c4e24bbac57cb6d407f35",
+          "kind": "reserve",
+          "job_id": "job_f6f76db0a68c4e24bbac57cb6d407f35",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:51.294088+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_f6f76db0a68c4e24bbac57cb6d407f35"
+        },
+        {
+          "id": "journal_879b2f8ce1e142fd922a6dbe4ed89a3b",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_dbc9261b34f84eafb4cd60a7dc6b80d5",
+          "kind": "release",
+          "job_id": "job_dbc9261b34f84eafb4cd60a7dc6b80d5",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:50.614696+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_dbc9261b34f84eafb4cd60a7dc6b80d5"
+        },
+        {
+          "id": "journal_ba6577c165cd4ce8b31a819382e88b28",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_dbc9261b34f84eafb4cd60a7dc6b80d5",
+          "kind": "reserve",
+          "job_id": "job_dbc9261b34f84eafb4cd60a7dc6b80d5",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:50.426791+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_dbc9261b34f84eafb4cd60a7dc6b80d5"
+        },
+        {
+          "id": "journal_57d3f285819449899f1e0071f0c6beca",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_18cdd6fe23724c0ca9fb26d27bc2b4f5",
+          "kind": "settle",
+          "job_id": "job_18cdd6fe23724c0ca9fb26d27bc2b4f5",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:39.593421+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_18cdd6fe23724c0ca9fb26d27bc2b4f5"
+        },
+        {
+          "id": "journal_abf04e0c29244400b7975c79409bfe86",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_18cdd6fe23724c0ca9fb26d27bc2b4f5",
+          "kind": "reserve",
+          "job_id": "job_18cdd6fe23724c0ca9fb26d27bc2b4f5",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:38.164767+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_18cdd6fe23724c0ca9fb26d27bc2b4f5"
+        },
+        {
+          "id": "journal_105183d6dfd94db7942aeb382d2a34bb",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_34421a988ee54fc8ab2582c2f7820bca",
+          "kind": "settle",
+          "job_id": "job_34421a988ee54fc8ab2582c2f7820bca",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:36.747724+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_34421a988ee54fc8ab2582c2f7820bca"
+        },
+        {
+          "id": "journal_d9d5407e66f14e3bbfe916d33bbdf9a6",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_34421a988ee54fc8ab2582c2f7820bca",
+          "kind": "reserve",
+          "job_id": "job_34421a988ee54fc8ab2582c2f7820bca",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:35.723874+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_34421a988ee54fc8ab2582c2f7820bca"
+        },
+        {
+          "id": "journal_db1b524f38ca4e1c800ccc388cb5f901",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4",
+          "kind": "settle",
+          "job_id": "job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:34.234777+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4"
+        },
+        {
+          "id": "journal_dbb6c7a3eb18448d8983f3dcf3d3dcff",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4",
+          "kind": "reserve",
+          "job_id": "job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:33.233116+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4"
+        },
+        {
+          "id": "journal_aa1c66ec9611422681882e5982787324",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_009d30a7ace74153a83e3614029863fa",
+          "kind": "settle",
+          "job_id": "job_009d30a7ace74153a83e3614029863fa",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:15.133465+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_009d30a7ace74153a83e3614029863fa"
+        },
+        {
+          "id": "journal_e1eb57a4fc97492999cc98a2921c096e",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_009d30a7ace74153a83e3614029863fa",
+          "kind": "reserve",
+          "job_id": "job_009d30a7ace74153a83e3614029863fa",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:13.816210+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_009d30a7ace74153a83e3614029863fa"
+        },
+        {
+          "id": "journal_45dae9a6465046fda59234f7b63fbe99",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_7d32ee71efc54c6f93c686d0c55e7e1d",
+          "kind": "settle",
+          "job_id": "job_7d32ee71efc54c6f93c686d0c55e7e1d",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:12.813589+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_7d32ee71efc54c6f93c686d0c55e7e1d"
+        },
+        {
+          "id": "journal_f6d27406b20746c1a0aa46bf25fd5a92",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_7d32ee71efc54c6f93c686d0c55e7e1d",
+          "kind": "reserve",
+          "job_id": "job_7d32ee71efc54c6f93c686d0c55e7e1d",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:11.771428+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_7d32ee71efc54c6f93c686d0c55e7e1d"
+        },
+        {
+          "id": "journal_e33ec0f15a744fcbb8cecbcd24155c7c",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_8bdac2047af44949a33697df06e1e45d",
+          "kind": "settle",
+          "job_id": "job_8bdac2047af44949a33697df06e1e45d",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:10.837201+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_8bdac2047af44949a33697df06e1e45d"
+        },
+        {
+          "id": "journal_d22c372277684439b26ca9a14289aca7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_8bdac2047af44949a33697df06e1e45d",
+          "kind": "reserve",
+          "job_id": "job_8bdac2047af44949a33697df06e1e45d",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:09.638611+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_8bdac2047af44949a33697df06e1e45d"
+        },
+        {
+          "id": "journal_73fb341fbde54562aac4be55eea319ec",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_6448f17890d349b18bf770e7b44d85ec",
+          "kind": "settle",
+          "job_id": "job_6448f17890d349b18bf770e7b44d85ec",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:54.630285+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_6448f17890d349b18bf770e7b44d85ec"
+        },
+        {
+          "id": "journal_a87f5fe10c5548b983e1e7409b70529f",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_c7caa22cd54c4089aae57425e14f05a1",
+          "kind": "settle",
+          "job_id": "job_c7caa22cd54c4089aae57425e14f05a1",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:53.658016+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_c7caa22cd54c4089aae57425e14f05a1"
+        },
+        {
+          "id": "journal_99086936b3dc4f61b1db9688c69e1c8f",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_6448f17890d349b18bf770e7b44d85ec",
+          "kind": "reserve",
+          "job_id": "job_6448f17890d349b18bf770e7b44d85ec",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:53.421592+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_6448f17890d349b18bf770e7b44d85ec"
+        },
+        {
+          "id": "journal_22862563fe1e4d559aceb0236ac9ddd0",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_c7caa22cd54c4089aae57425e14f05a1",
+          "kind": "reserve",
+          "job_id": "job_c7caa22cd54c4089aae57425e14f05a1",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:52.131396+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_c7caa22cd54c4089aae57425e14f05a1"
+        },
+        {
+          "id": "journal_31ca8ea6ee044a5ca8bc42a39a110d61",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_c071f6ce588a4de196343cb8cd8660ab",
+          "kind": "settle",
+          "job_id": "job_c071f6ce588a4de196343cb8cd8660ab",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:51.563510+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_c071f6ce588a4de196343cb8cd8660ab"
+        },
+        {
+          "id": "journal_da00216854354fcd9933bbe85fd5c280",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_c071f6ce588a4de196343cb8cd8660ab",
+          "kind": "reserve",
+          "job_id": "job_c071f6ce588a4de196343cb8cd8660ab",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:50.347928+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_c071f6ce588a4de196343cb8cd8660ab"
+        },
+        {
+          "id": "journal_709d68dc7ae14ce29dd59f62d2ae7fe8",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_735c9c0150e14f35b6e1536b287fda39",
+          "kind": "settle",
+          "job_id": "job_735c9c0150e14f35b6e1536b287fda39",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:53.404760+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_735c9c0150e14f35b6e1536b287fda39"
+        },
+        {
+          "id": "journal_d9151fceb87f471eb421458e066d7c83",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_735c9c0150e14f35b6e1536b287fda39",
+          "kind": "reserve",
+          "job_id": "job_735c9c0150e14f35b6e1536b287fda39",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:52.325032+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_735c9c0150e14f35b6e1536b287fda39"
+        },
+        {
+          "id": "journal_7f9f9bd971964149b6105ffead7e7298",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_41ecc0e9d8f149568d1f7c97823c2ab0",
+          "kind": "settle",
+          "job_id": "job_41ecc0e9d8f149568d1f7c97823c2ab0",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:51.113312+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_41ecc0e9d8f149568d1f7c97823c2ab0"
+        },
+        {
+          "id": "journal_e05cd5b3bcc549e4a16aacbc598ee415",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_41ecc0e9d8f149568d1f7c97823c2ab0",
+          "kind": "reserve",
+          "job_id": "job_41ecc0e9d8f149568d1f7c97823c2ab0",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:50.133231+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_41ecc0e9d8f149568d1f7c97823c2ab0"
+        },
+        {
+          "id": "journal_8865e830ce24413aa371c0934a84b017",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_88b634becf5b4ac48eaabdafdd8f0815",
+          "kind": "settle",
+          "job_id": "job_88b634becf5b4ac48eaabdafdd8f0815",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:49.138595+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_88b634becf5b4ac48eaabdafdd8f0815"
+        },
+        {
+          "id": "journal_24156e6c6f604f68a3d86fce1d71a982",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_88b634becf5b4ac48eaabdafdd8f0815",
+          "kind": "reserve",
+          "job_id": "job_88b634becf5b4ac48eaabdafdd8f0815",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:47.895389+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_88b634becf5b4ac48eaabdafdd8f0815"
+        },
+        {
+          "id": "journal_9087c28531fa41a78812c09246cbd4b7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_d0072b69a04b4c1ea8a766c08065e5a6",
+          "kind": "settle",
+          "job_id": "job_d0072b69a04b4c1ea8a766c08065e5a6",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:09.203298+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_d0072b69a04b4c1ea8a766c08065e5a6"
+        },
+        {
+          "id": "journal_c51baeeb38fc480bafcc4c5dacb80593",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_d0072b69a04b4c1ea8a766c08065e5a6",
+          "kind": "reserve",
+          "job_id": "job_d0072b69a04b4c1ea8a766c08065e5a6",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:07.715291+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_d0072b69a04b4c1ea8a766c08065e5a6"
+        },
+        {
+          "id": "journal_e94c77cd491244f8ad82cc21b49e85e1",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_652eadf2946d4c339b4deaaf69d399dd",
+          "kind": "settle",
+          "job_id": "job_652eadf2946d4c339b4deaaf69d399dd",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:07.431701+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_652eadf2946d4c339b4deaaf69d399dd"
+        },
+        {
+          "id": "journal_bce457022e1e484f8f5a9ef5b53971d7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_652eadf2946d4c339b4deaaf69d399dd",
+          "kind": "reserve",
+          "job_id": "job_652eadf2946d4c339b4deaaf69d399dd",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:06.267566+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_652eadf2946d4c339b4deaaf69d399dd"
+        },
+        {
+          "id": "journal_f47e784e94aa49ddba9fa5694d063cdb",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_ededc2c3643247c398dd0ee6183676a5",
+          "kind": "settle",
+          "job_id": "job_ededc2c3643247c398dd0ee6183676a5",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:05.675054+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_ededc2c3643247c398dd0ee6183676a5"
+        },
+        {
+          "id": "journal_a0bb8087622c419ca04ea333025607ac",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_ededc2c3643247c398dd0ee6183676a5",
+          "kind": "reserve",
+          "job_id": "job_ededc2c3643247c398dd0ee6183676a5",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:04.399592+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_ededc2c3643247c398dd0ee6183676a5"
+        },
+        {
+          "id": "journal_a0ea73f6db4c490e8439592a6bf2d1ce",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_ac6eab170eaf4b80b62fca9432b5daee",
+          "kind": "settle",
+          "job_id": "job_ac6eab170eaf4b80b62fca9432b5daee",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:46.749767+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_ac6eab170eaf4b80b62fca9432b5daee"
+        },
+        {
+          "id": "journal_1941b6f57db34964b83e14273b54fff6",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_9dd0fe0c274a49c3ada717f40b03f7da",
+          "kind": "settle",
+          "job_id": "job_9dd0fe0c274a49c3ada717f40b03f7da",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:45.695655+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_9dd0fe0c274a49c3ada717f40b03f7da"
+        },
+        {
+          "id": "journal_563dac43fb794c439dae42c6c973082d",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_ac6eab170eaf4b80b62fca9432b5daee",
+          "kind": "reserve",
+          "job_id": "job_ac6eab170eaf4b80b62fca9432b5daee",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:45.673705+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_ac6eab170eaf4b80b62fca9432b5daee"
+        },
+        {
+          "id": "journal_b6eebee12bae411d9cfa2891ced5d3e9",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_9dd0fe0c274a49c3ada717f40b03f7da",
+          "kind": "reserve",
+          "job_id": "job_9dd0fe0c274a49c3ada717f40b03f7da",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:44.415154+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_9dd0fe0c274a49c3ada717f40b03f7da"
+        },
+        {
+          "id": "journal_2797b6c481d74819b1cd959ec6f142b7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_7dd58567ca904c399601eae7a06c6d69",
+          "kind": "settle",
+          "job_id": "job_7dd58567ca904c399601eae7a06c6d69",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:43.234269+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_7dd58567ca904c399601eae7a06c6d69"
+        },
+        {
+          "id": "journal_980c4fab0ec545bd884baddc71a1fb1d",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_7dd58567ca904c399601eae7a06c6d69",
+          "kind": "reserve",
+          "job_id": "job_7dd58567ca904c399601eae7a06c6d69",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:42.156842+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_7dd58567ca904c399601eae7a06c6d69"
+        },
+        {
+          "id": "journal_2a72c53b6f804a37bb33c5ae4d4350d0",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_2a3460bd83294c02801da53cbac50b42",
+          "kind": "release",
+          "job_id": "job_2a3460bd83294c02801da53cbac50b42",
+          "metadata": {},
+          "created_at": "2026-11-15T08:08:41.550825+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_2a3460bd83294c02801da53cbac50b42"
+        },
+        {
+          "id": "journal_8eb3296de8d741d797936cc369272624",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_2a3460bd83294c02801da53cbac50b42",
+          "kind": "reserve",
+          "job_id": "job_2a3460bd83294c02801da53cbac50b42",
+          "metadata": {},
+          "created_at": "2026-11-15T08:08:41.413197+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_2a3460bd83294c02801da53cbac50b42"
+        },
+        {
+          "id": "journal_fb40299e5d764f7e991843630154d1df",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_9f4899468ba24ad991a4077d0f3aa2f4",
+          "kind": "release",
+          "job_id": "job_9f4899468ba24ad991a4077d0f3aa2f4",
+          "metadata": {},
+          "created_at": "2026-11-15T08:08:35.218408+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_9f4899468ba24ad991a4077d0f3aa2f4"
+        },
+        {
+          "id": "journal_b854a1b4229144d59a2cf0acd02b64a4",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_9f4899468ba24ad991a4077d0f3aa2f4",
+          "kind": "reserve",
+          "job_id": "job_9f4899468ba24ad991a4077d0f3aa2f4",
+          "metadata": {},
+          "created_at": "2026-11-15T08:08:35.021386+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_9f4899468ba24ad991a4077d0f3aa2f4"
+        }
+      ]
+    },
+    "project_intent": true,
+    "project_id": "project_07a379d1815349c1aacd5d3996a8fdc1",
+    "job_intent": true,
+    "job_id": "job_7a15493c8a874880a90dc2ec2f06e29c",
+    "quote": {
+      "id": "quote_d8cce146f6d74e5aaf69912bd1580b35",
+      "workspace_id": "workspace_alpha",
+      "project_id": "project_07a379d1815349c1aacd5d3996a8fdc1",
+      "capability_id": "text-private-smollm",
+      "mode": "text",
+      "model_id": "HuggingFaceTB/SmolLM2-135M",
+      "route": "trained-private-smollm-cpu",
+      "release_id": "private-release-ae962c17fa3a1bc0cdab596e",
+      "price_version": "price_2026_11_v4",
+      "max_credits": 20,
+      "funding_source": "allowance",
+      "expires_at": "2026-11-20T14:12:28.674139+00:00",
+      "created_at": "2026-11-20T14:07:28.674154+00:00",
+      "input": {
+        "prompt": "hello tulshe",
+        "asset_ids": []
+      },
+      "parameters": {
+        "max_output_tokens": 6
+      },
+      "consent": null,
+      "limits": {
+        "max_input_tokens": 1024,
+        "max_input_bytes": 896,
+        "max_output_tokens": 128
+      },
+      "input_digest": "3fda17278b13d5aea2459fa0b5fde01caea86b5d400440840e2963cedb00747b",
+      "region": "us",
+      "retention_days": 1,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "partial_terms": "Stopped or unusable private adapter work releases the hold unless a verified usable result is published within the accepted maximum.",
+      "routing": {
+        "version": "routing_2026_11_v2",
+        "selection": "explicit",
+        "mode_group": "text",
+        "task_type": "text",
+        "difficulty": "standard",
+        "capability_id": "text-private-smollm",
+        "reason": "Using your explicitly selected model.",
+        "limitation": "Difficulty does not replace an explicitly selected model."
+      },
+      "environment_profile": "cpu-private-pretrained-staging",
+      "checkpoint_digest": "6e5e7b7007158f1cb92858e8cb6eebd4f98017e09225215f178c1e957c5a9db2",
+      "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+      "license": "Apache-2.0; original training fixture CC0-1.0",
+      "provider_details": {},
+      "workspace_namespace": "workspace_alpha",
+      "data_handling_terms": "The selected workspace has an isolated private deployment of an original public CC0 training fixture. No private corpus training or external service is used."
+    },
+    "browser_passed": true,
+    "job_post_count": 1,
+    "no_review_button": true,
+    "job": {
+      "id": "job_7a15493c8a874880a90dc2ec2f06e29c",
+      "state": "completed",
+      "charged_credits": 20,
+      "released_credits": 0,
+      "usage": {
+        "input_tokens": 4,
+        "total_tokens": 10,
+        "output_tokens": 6
+      },
+      "provenance": {
+        "engine": "transformers-cpu-private-lora",
+        "safety": {
+          "status": "allow",
+          "case_id": null,
+          "qualified": false,
+          "reason_code": "allowed",
+          "policy_version": "development-bypass-v1",
+          "scanner_release": null
+        },
+        "model_id": "HuggingFaceTB/SmolLM2-135M",
+        "qualified": false,
+        "synthetic": false,
+        "release_id": "private-release-ae962c17fa3a1bc0cdab596e",
+        "adapter_sha256": "825b013cd09e131175fa4d06e1e8c8b7ee78f94e92f582ff417a411cc1eb6eef",
+        "checkpoint_digest": "6e5e7b7007158f1cb92858e8cb6eebd4f98017e09225215f178c1e957c5a9db2",
+        "environment_profile": "cpu-private-pretrained-staging",
+        "runtime_code_digest": "54cfac68275c98aa46f87f6d0aaff083ae315efee0266b0d71743a90609c6227",
+        "workspace_namespace": "workspace_alpha",
+        "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+        "base_checkpoint_digest": "41ba402c79f59abd6ae1b20f376fdc654bb6974d4eee3f435e83990aef258f81",
+        "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+        "private_training_performed": false,
+        "private_runtime_code_digest": "adbfbc6d7f248ecf3e7f3a4d2112680ae8983bbc3c3e75afc47eaaa8e78e2e31",
+        "deployment_rights_dataset_digest": "fbc6957bacf4a17fd89ffb7b3f1f6e4dd6af36c668629df0ee3e5ac4a8087c6a"
+      },
+      "output_sha256": "3ffa2b3426ca8ed4c1632dcc85a18830945afaa30e743e4e8baf8eb6dfe10af4"
+    },
+    "wallet_after": {
+      "workspace_id": "workspace_alpha",
+      "plan": "creator",
+      "price_version": "price_2026_11_v4",
+      "available_credits": 2540,
+      "held_credits": 0,
+      "allowance_credits": 1540,
+      "paid_credits": 1000,
+      "lots": [
+        {
+          "id": "lot_180212178c114e9e82b98fc5cf0b654a",
+          "workspace_id": "workspace_alpha",
+          "source": "allowance",
+          "available": 1540,
+          "held": 0,
+          "expires_at": "2026-12-15T01:47:45.295617+00:00",
+          "origin": "seed:workspace_alpha:allowance",
+          "created_at": "2026-11-15T01:47:45.290634+00:00",
+          "frozen": false,
+          "available_credits": 1540,
+          "held_credits": 0
+        },
+        {
+          "id": "lot_48a05659839e4ebca3b2225fcc9d3600",
+          "workspace_id": "workspace_alpha",
+          "source": "paid",
+          "available": 1000,
+          "held": 0,
+          "expires_at": null,
+          "origin": "seed:workspace_alpha:paid",
+          "created_at": "2026-11-15T01:47:45.290634+00:00",
+          "frozen": false,
+          "available_credits": 1000,
+          "held_credits": 0
+        }
+      ],
+      "transactions": [
+        {
+          "id": "journal_f267fc26e41b4d40bc5a4461e7e5d125",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_7a15493c8a874880a90dc2ec2f06e29c",
+          "kind": "settle",
+          "job_id": "job_7a15493c8a874880a90dc2ec2f06e29c",
+          "metadata": {},
+          "created_at": "2026-11-20T14:07:29.952656+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_7a15493c8a874880a90dc2ec2f06e29c"
+        },
+        {
+          "id": "journal_f265ed9a3291409fab305f33c29d2987",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_7a15493c8a874880a90dc2ec2f06e29c",
+          "kind": "reserve",
+          "job_id": "job_7a15493c8a874880a90dc2ec2f06e29c",
+          "metadata": {},
+          "created_at": "2026-11-20T14:07:28.693401+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_7a15493c8a874880a90dc2ec2f06e29c"
+        },
+        {
+          "id": "journal_aad69083869947bca8594a8aac5bc614",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_19cfab1818514103bdac452473b433a4",
+          "kind": "release",
+          "job_id": "job_19cfab1818514103bdac452473b433a4",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:19.822051+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_19cfab1818514103bdac452473b433a4"
+        },
+        {
+          "id": "journal_8e699312ef144660a5e9689f7cc23a5c",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_19cfab1818514103bdac452473b433a4",
+          "kind": "reserve",
+          "job_id": "job_19cfab1818514103bdac452473b433a4",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:19.555031+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_19cfab1818514103bdac452473b433a4"
+        },
+        {
+          "id": "journal_f6e3601c291f4a60a26715b5be888b11",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_3b92f7806abd48c086d8947c504ff9b3",
+          "kind": "release",
+          "job_id": "job_3b92f7806abd48c086d8947c504ff9b3",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:07.592104+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_3b92f7806abd48c086d8947c504ff9b3"
+        },
+        {
+          "id": "journal_7960963e8a834a49855cb2000b36cc95",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_3b92f7806abd48c086d8947c504ff9b3",
+          "kind": "reserve",
+          "job_id": "job_3b92f7806abd48c086d8947c504ff9b3",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:07.117088+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_3b92f7806abd48c086d8947c504ff9b3"
+        },
+        {
+          "id": "journal_dbca4ed577f8420c913dce88f6a01022",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_d037adbdf9ae4751ae285182b316d08d",
+          "kind": "release",
+          "job_id": "job_d037adbdf9ae4751ae285182b316d08d",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:06.471732+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_d037adbdf9ae4751ae285182b316d08d"
+        },
+        {
+          "id": "journal_c70963f33a3c41d3a53a0cecd9bad86b",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_d037adbdf9ae4751ae285182b316d08d",
+          "kind": "reserve",
+          "job_id": "job_d037adbdf9ae4751ae285182b316d08d",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:06.141403+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_d037adbdf9ae4751ae285182b316d08d"
+        },
+        {
+          "id": "journal_92b1f12baa42404291694c9143572f67",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_0a628a034c9a4eb880c6e4eb1dd7c7c8",
+          "kind": "release",
+          "job_id": "job_0a628a034c9a4eb880c6e4eb1dd7c7c8",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:04.054623+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_0a628a034c9a4eb880c6e4eb1dd7c7c8"
+        },
+        {
+          "id": "journal_e1404a8f5e2b4985b7dba8a19c0af61b",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_0a628a034c9a4eb880c6e4eb1dd7c7c8",
+          "kind": "reserve",
+          "job_id": "job_0a628a034c9a4eb880c6e4eb1dd7c7c8",
+          "metadata": {},
+          "created_at": "2026-11-20T13:43:03.243516+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_0a628a034c9a4eb880c6e4eb1dd7c7c8"
+        },
+        {
+          "id": "journal_43e68da42d284e7490119255cc755579",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_018e08b5b7a34bbc9663c883d0fd677d",
+          "kind": "release",
+          "job_id": "job_018e08b5b7a34bbc9663c883d0fd677d",
+          "metadata": {},
+          "created_at": "2026-11-20T12:56:09.372519+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_018e08b5b7a34bbc9663c883d0fd677d"
+        },
+        {
+          "id": "journal_b3d5cbb6d7824a81beb71540940c2e7b",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_018e08b5b7a34bbc9663c883d0fd677d",
+          "kind": "reserve",
+          "job_id": "job_018e08b5b7a34bbc9663c883d0fd677d",
+          "metadata": {},
+          "created_at": "2026-11-20T12:56:09.107910+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_018e08b5b7a34bbc9663c883d0fd677d"
+        },
+        {
+          "id": "journal_ce7b90b1584f4c22927c1df637e24c2e",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_d3e18125295d4ff1a6d044ecf788b9c2",
+          "kind": "release",
+          "job_id": "job_d3e18125295d4ff1a6d044ecf788b9c2",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:57.320471+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_d3e18125295d4ff1a6d044ecf788b9c2"
+        },
+        {
+          "id": "journal_da577368f5a147bebe759241f6b24817",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_d3e18125295d4ff1a6d044ecf788b9c2",
+          "kind": "reserve",
+          "job_id": "job_d3e18125295d4ff1a6d044ecf788b9c2",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:56.849965+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_d3e18125295d4ff1a6d044ecf788b9c2"
+        },
+        {
+          "id": "journal_d06dee0f157b483187d0d37afbaa05ac",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_42f9ed5651f44315bdda3ef5725474b9",
+          "kind": "release",
+          "job_id": "job_42f9ed5651f44315bdda3ef5725474b9",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:56.223481+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_42f9ed5651f44315bdda3ef5725474b9"
+        },
+        {
+          "id": "journal_22ac5120b97a49d79aa0a63cb004ad98",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_42f9ed5651f44315bdda3ef5725474b9",
+          "kind": "reserve",
+          "job_id": "job_42f9ed5651f44315bdda3ef5725474b9",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:55.901027+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_42f9ed5651f44315bdda3ef5725474b9"
+        },
+        {
+          "id": "journal_ea15258cdcbc4ac3b3758fec7b59b105",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_705d34b0e45748f58f26362388638fa6",
+          "kind": "release",
+          "job_id": "job_705d34b0e45748f58f26362388638fa6",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:53.823572+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_705d34b0e45748f58f26362388638fa6"
+        },
+        {
+          "id": "journal_91ba943024b34fc39e49ceb66ee1b329",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_705d34b0e45748f58f26362388638fa6",
+          "kind": "reserve",
+          "job_id": "job_705d34b0e45748f58f26362388638fa6",
+          "metadata": {},
+          "created_at": "2026-11-20T12:55:53.017366+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_705d34b0e45748f58f26362388638fa6"
+        },
+        {
+          "id": "journal_7bf678b66692493fbb2fdec6c89e09f7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_45587ada9dc642679dc22e4e81e7419b",
+          "kind": "release",
+          "job_id": "job_45587ada9dc642679dc22e4e81e7419b",
+          "metadata": {},
+          "created_at": "2026-11-15T19:46:02.386381+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_45587ada9dc642679dc22e4e81e7419b"
+        },
+        {
+          "id": "journal_e3e4d7c5ff2846ac95c7d0a53d1cc82c",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_45587ada9dc642679dc22e4e81e7419b",
+          "kind": "reserve",
+          "job_id": "job_45587ada9dc642679dc22e4e81e7419b",
+          "metadata": {},
+          "created_at": "2026-11-15T19:46:02.158460+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_45587ada9dc642679dc22e4e81e7419b"
+        },
+        {
+          "id": "journal_e9b3e0f2aa894f088ec3bc4d99907b42",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_ec5f48c6e8a94c48878049717f38b4d4",
+          "kind": "release",
+          "job_id": "job_ec5f48c6e8a94c48878049717f38b4d4",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:53.754806+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_ec5f48c6e8a94c48878049717f38b4d4"
+        },
+        {
+          "id": "journal_230b1e2ec2694a378a0bbfc0838ec061",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_ec5f48c6e8a94c48878049717f38b4d4",
+          "kind": "reserve",
+          "job_id": "job_ec5f48c6e8a94c48878049717f38b4d4",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:53.302660+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_ec5f48c6e8a94c48878049717f38b4d4"
+        },
+        {
+          "id": "journal_2163c60a8eef4521a73dc6d6b93b2447",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_7cd99687c27c495087e98c6475d74ce3",
+          "kind": "release",
+          "job_id": "job_7cd99687c27c495087e98c6475d74ce3",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:52.737326+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_7cd99687c27c495087e98c6475d74ce3"
+        },
+        {
+          "id": "journal_a17a2f947e3946bbb3586c5e161b2bf2",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_7cd99687c27c495087e98c6475d74ce3",
+          "kind": "reserve",
+          "job_id": "job_7cd99687c27c495087e98c6475d74ce3",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:52.452023+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_7cd99687c27c495087e98c6475d74ce3"
+        },
+        {
+          "id": "journal_fcd0017576d0456aa8be46a6aa1f0030",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_83bacc0b826a4b2e823a2003c17e9814",
+          "kind": "release",
+          "job_id": "job_83bacc0b826a4b2e823a2003c17e9814",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:51.590069+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_83bacc0b826a4b2e823a2003c17e9814"
+        },
+        {
+          "id": "journal_61843d98faa446c6b19bc2c7ab510ad9",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_83bacc0b826a4b2e823a2003c17e9814",
+          "kind": "reserve",
+          "job_id": "job_83bacc0b826a4b2e823a2003c17e9814",
+          "metadata": {},
+          "created_at": "2026-11-15T19:45:51.156047+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_83bacc0b826a4b2e823a2003c17e9814"
+        },
+        {
+          "id": "journal_f85540fe497d43758b816512972963c6",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_39446a7b5890491daff6a24354115460",
+          "kind": "release",
+          "job_id": "job_39446a7b5890491daff6a24354115460",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:59.503684+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_39446a7b5890491daff6a24354115460"
+        },
+        {
+          "id": "journal_922474f241164d63987c57026a1308d7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_39446a7b5890491daff6a24354115460",
+          "kind": "reserve",
+          "job_id": "job_39446a7b5890491daff6a24354115460",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:59.331953+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_39446a7b5890491daff6a24354115460"
+        },
+        {
+          "id": "journal_0756ce05aea54571969c033003e71660",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_8a53007c6a56483687adf706e167efd6",
+          "kind": "release",
+          "job_id": "job_8a53007c6a56483687adf706e167efd6",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:52.039312+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_8a53007c6a56483687adf706e167efd6"
+        },
+        {
+          "id": "journal_9c8a5814d4f74d838d8fe6cbd36927c7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_8a53007c6a56483687adf706e167efd6",
+          "kind": "reserve",
+          "job_id": "job_8a53007c6a56483687adf706e167efd6",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:51.804473+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_8a53007c6a56483687adf706e167efd6"
+        },
+        {
+          "id": "journal_e67121dbe2b443ee9b5de1a2ba8933d8",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_11ce9590c27c4338a4336a738ad21ef5",
+          "kind": "release",
+          "job_id": "job_11ce9590c27c4338a4336a738ad21ef5",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:51.361300+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_11ce9590c27c4338a4336a738ad21ef5"
+        },
+        {
+          "id": "journal_0e76d25143584999905302571a8a3e3d",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_11ce9590c27c4338a4336a738ad21ef5",
+          "kind": "reserve",
+          "job_id": "job_11ce9590c27c4338a4336a738ad21ef5",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:51.129972+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_11ce9590c27c4338a4336a738ad21ef5"
+        },
+        {
+          "id": "journal_df5ad332c93d4a3e995e1c0c0e6b1454",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_ce043916da4f49959041126485c37d1d",
+          "kind": "release",
+          "job_id": "job_ce043916da4f49959041126485c37d1d",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:50.223560+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_ce043916da4f49959041126485c37d1d"
+        },
+        {
+          "id": "journal_c7e8032bce9a4d87bc62e4714a43aa46",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_ce043916da4f49959041126485c37d1d",
+          "kind": "reserve",
+          "job_id": "job_ce043916da4f49959041126485c37d1d",
+          "metadata": {},
+          "created_at": "2026-11-15T18:21:50.006959+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_ce043916da4f49959041126485c37d1d"
+        },
+        {
+          "id": "journal_567f5f45c23e44acac15f9a443b4bbf9",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_f5111315a8ec40539414035d3770df79",
+          "kind": "release",
+          "job_id": "job_f5111315a8ec40539414035d3770df79",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:44.819869+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_f5111315a8ec40539414035d3770df79"
+        },
+        {
+          "id": "journal_29caf550e457412a92473a3ded6043b2",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_f5111315a8ec40539414035d3770df79",
+          "kind": "reserve",
+          "job_id": "job_f5111315a8ec40539414035d3770df79",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:44.620707+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_f5111315a8ec40539414035d3770df79"
+        },
+        {
+          "id": "journal_7c86842e53e04bfaafa6c02f29efa14a",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_2c5aa4d17cec4d7d9a378e81e7f7c87d",
+          "kind": "release",
+          "job_id": "job_2c5aa4d17cec4d7d9a378e81e7f7c87d",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:36.675207+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_2c5aa4d17cec4d7d9a378e81e7f7c87d"
+        },
+        {
+          "id": "journal_6e66b791b27f4b849f687ee49af2f587",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_2c5aa4d17cec4d7d9a378e81e7f7c87d",
+          "kind": "reserve",
+          "job_id": "job_2c5aa4d17cec4d7d9a378e81e7f7c87d",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:36.415019+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_2c5aa4d17cec4d7d9a378e81e7f7c87d"
+        },
+        {
+          "id": "journal_bc38dc237a2e459aa5cf441c19d2611b",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_8affbda7dd3044c2b3bc13f72682350f",
+          "kind": "release",
+          "job_id": "job_8affbda7dd3044c2b3bc13f72682350f",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:35.908779+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_8affbda7dd3044c2b3bc13f72682350f"
+        },
+        {
+          "id": "journal_ba0b62d6e5e348f795f3e8b4fac4333a",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_8affbda7dd3044c2b3bc13f72682350f",
+          "kind": "reserve",
+          "job_id": "job_8affbda7dd3044c2b3bc13f72682350f",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:35.650521+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_8affbda7dd3044c2b3bc13f72682350f"
+        },
+        {
+          "id": "journal_c9799f87c2f34a06b2d05297f6d915f8",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_d667f7333a8d44c2b8ef150376c78380",
+          "kind": "release",
+          "job_id": "job_d667f7333a8d44c2b8ef150376c78380",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:34.695343+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_d667f7333a8d44c2b8ef150376c78380"
+        },
+        {
+          "id": "journal_9f2696a72de94f0e8ca3565ddef85448",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_d667f7333a8d44c2b8ef150376c78380",
+          "kind": "reserve",
+          "job_id": "job_d667f7333a8d44c2b8ef150376c78380",
+          "metadata": {},
+          "created_at": "2026-11-15T16:59:34.445792+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_d667f7333a8d44c2b8ef150376c78380"
+        },
+        {
+          "id": "journal_212bdc793c5a4f73a9c2e1dd3b7b5fcb",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_93d5913f210b462f86ea0295f1888aaf",
+          "kind": "release",
+          "job_id": "job_93d5913f210b462f86ea0295f1888aaf",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:13.297646+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_93d5913f210b462f86ea0295f1888aaf"
+        },
+        {
+          "id": "journal_096a7a345e504d5c83b7c0aa5f338ca4",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_93d5913f210b462f86ea0295f1888aaf",
+          "kind": "reserve",
+          "job_id": "job_93d5913f210b462f86ea0295f1888aaf",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:13.088683+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_93d5913f210b462f86ea0295f1888aaf"
+        },
+        {
+          "id": "journal_76a09ec72b984674b0bb241ca3e30699",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_f4a5f36c2ef54a86a1b473e3375cb264",
+          "kind": "release",
+          "job_id": "job_f4a5f36c2ef54a86a1b473e3375cb264",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:04.910804+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_f4a5f36c2ef54a86a1b473e3375cb264"
+        },
+        {
+          "id": "journal_457ef22a343c4193ab2023c018a3c0db",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_f4a5f36c2ef54a86a1b473e3375cb264",
+          "kind": "reserve",
+          "job_id": "job_f4a5f36c2ef54a86a1b473e3375cb264",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:04.647238+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_f4a5f36c2ef54a86a1b473e3375cb264"
+        },
+        {
+          "id": "journal_63c4222b4e7c4e5685c07bb27b5dac21",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_2721ef6b690f4577a9dfa014424668bf",
+          "kind": "release",
+          "job_id": "job_2721ef6b690f4577a9dfa014424668bf",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:04.151635+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_2721ef6b690f4577a9dfa014424668bf"
+        },
+        {
+          "id": "journal_e630d1a7760b4319acbade205cd547dd",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_2721ef6b690f4577a9dfa014424668bf",
+          "kind": "reserve",
+          "job_id": "job_2721ef6b690f4577a9dfa014424668bf",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:03.889312+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_2721ef6b690f4577a9dfa014424668bf"
+        },
+        {
+          "id": "journal_6d494a10db6b4850abe4a77d917b5b0e",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_6ef2be40db584cbc9ed738a7513d1453",
+          "kind": "release",
+          "job_id": "job_6ef2be40db584cbc9ed738a7513d1453",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:02.945170+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_6ef2be40db584cbc9ed738a7513d1453"
+        },
+        {
+          "id": "journal_48a5376db4c14f0390fffbb8e04a3d8d",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_6ef2be40db584cbc9ed738a7513d1453",
+          "kind": "reserve",
+          "job_id": "job_6ef2be40db584cbc9ed738a7513d1453",
+          "metadata": {},
+          "created_at": "2026-11-15T16:57:02.699579+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_6ef2be40db584cbc9ed738a7513d1453"
+        },
+        {
+          "id": "journal_55a6f460506841539d241c66fab126be",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_a7c8c9493da64c2d908531636963b2b1",
+          "kind": "settle",
+          "job_id": "job_a7c8c9493da64c2d908531636963b2b1",
+          "metadata": {},
+          "created_at": "2026-11-15T14:08:57.817186+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -225
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 225
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_a7c8c9493da64c2d908531636963b2b1"
+        },
+        {
+          "id": "journal_65c85dd6d0be402cac22b6e55ce87f09",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_a7c8c9493da64c2d908531636963b2b1",
+          "kind": "reserve",
+          "job_id": "job_a7c8c9493da64c2d908531636963b2b1",
+          "metadata": {},
+          "created_at": "2026-11-15T14:07:11.551044+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -225
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 225
+            }
+          ],
+          "credits": -225,
+          "reference": "reserve:job_a7c8c9493da64c2d908531636963b2b1"
+        },
+        {
+          "id": "journal_c8852555c796417384f79034705f12d1",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_3e3eeb31e767440e9569188608339fa0",
+          "kind": "settle",
+          "job_id": "job_3e3eeb31e767440e9569188608339fa0",
+          "metadata": {},
+          "created_at": "2026-11-15T14:05:40.554791+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_3e3eeb31e767440e9569188608339fa0"
+        },
+        {
+          "id": "journal_4a59045481ec41c69fa6cfdbdc4a2eba",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_3e3eeb31e767440e9569188608339fa0",
+          "kind": "reserve",
+          "job_id": "job_3e3eeb31e767440e9569188608339fa0",
+          "metadata": {},
+          "created_at": "2026-11-15T14:05:16.654739+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_3e3eeb31e767440e9569188608339fa0"
+        },
+        {
+          "id": "journal_a9866a46346c46efb7748b7fc635e600",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_dbc2c92603ac48eabaa9bf6307da0e2d",
+          "kind": "release",
+          "job_id": "job_dbc2c92603ac48eabaa9bf6307da0e2d",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:58.673985+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_dbc2c92603ac48eabaa9bf6307da0e2d"
+        },
+        {
+          "id": "journal_b36e4ca31aec43cc9351c98d556cd6aa",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_dbc2c92603ac48eabaa9bf6307da0e2d",
+          "kind": "reserve",
+          "job_id": "job_dbc2c92603ac48eabaa9bf6307da0e2d",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:58.530390+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_dbc2c92603ac48eabaa9bf6307da0e2d"
+        },
+        {
+          "id": "journal_6ce3ee6519794561b111a94c807078fe",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_be1053f2080141b0b79f2b03e0bdd153",
+          "kind": "release",
+          "job_id": "job_be1053f2080141b0b79f2b03e0bdd153",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:52.254543+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_be1053f2080141b0b79f2b03e0bdd153"
+        },
+        {
+          "id": "journal_09f7a1569be6446aafe2543df8aaeac3",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_be1053f2080141b0b79f2b03e0bdd153",
+          "kind": "reserve",
+          "job_id": "job_be1053f2080141b0b79f2b03e0bdd153",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:52.039055+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_be1053f2080141b0b79f2b03e0bdd153"
+        },
+        {
+          "id": "journal_9e9cfbb424d445d6b04731213bc78622",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_f6f76db0a68c4e24bbac57cb6d407f35",
+          "kind": "release",
+          "job_id": "job_f6f76db0a68c4e24bbac57cb6d407f35",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:51.647187+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_f6f76db0a68c4e24bbac57cb6d407f35"
+        },
+        {
+          "id": "journal_970447d726964ecd83e006db321c0cd6",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_f6f76db0a68c4e24bbac57cb6d407f35",
+          "kind": "reserve",
+          "job_id": "job_f6f76db0a68c4e24bbac57cb6d407f35",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:51.294088+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_f6f76db0a68c4e24bbac57cb6d407f35"
+        },
+        {
+          "id": "journal_879b2f8ce1e142fd922a6dbe4ed89a3b",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_dbc9261b34f84eafb4cd60a7dc6b80d5",
+          "kind": "release",
+          "job_id": "job_dbc9261b34f84eafb4cd60a7dc6b80d5",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:50.614696+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_dbc9261b34f84eafb4cd60a7dc6b80d5"
+        },
+        {
+          "id": "journal_ba6577c165cd4ce8b31a819382e88b28",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_dbc9261b34f84eafb4cd60a7dc6b80d5",
+          "kind": "reserve",
+          "job_id": "job_dbc9261b34f84eafb4cd60a7dc6b80d5",
+          "metadata": {},
+          "created_at": "2026-11-15T10:01:50.426791+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_dbc9261b34f84eafb4cd60a7dc6b80d5"
+        },
+        {
+          "id": "journal_57d3f285819449899f1e0071f0c6beca",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_18cdd6fe23724c0ca9fb26d27bc2b4f5",
+          "kind": "settle",
+          "job_id": "job_18cdd6fe23724c0ca9fb26d27bc2b4f5",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:39.593421+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_18cdd6fe23724c0ca9fb26d27bc2b4f5"
+        },
+        {
+          "id": "journal_abf04e0c29244400b7975c79409bfe86",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_18cdd6fe23724c0ca9fb26d27bc2b4f5",
+          "kind": "reserve",
+          "job_id": "job_18cdd6fe23724c0ca9fb26d27bc2b4f5",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:38.164767+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_18cdd6fe23724c0ca9fb26d27bc2b4f5"
+        },
+        {
+          "id": "journal_105183d6dfd94db7942aeb382d2a34bb",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_34421a988ee54fc8ab2582c2f7820bca",
+          "kind": "settle",
+          "job_id": "job_34421a988ee54fc8ab2582c2f7820bca",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:36.747724+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_34421a988ee54fc8ab2582c2f7820bca"
+        },
+        {
+          "id": "journal_d9d5407e66f14e3bbfe916d33bbdf9a6",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_34421a988ee54fc8ab2582c2f7820bca",
+          "kind": "reserve",
+          "job_id": "job_34421a988ee54fc8ab2582c2f7820bca",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:35.723874+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_34421a988ee54fc8ab2582c2f7820bca"
+        },
+        {
+          "id": "journal_db1b524f38ca4e1c800ccc388cb5f901",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4",
+          "kind": "settle",
+          "job_id": "job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:34.234777+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4"
+        },
+        {
+          "id": "journal_dbb6c7a3eb18448d8983f3dcf3d3dcff",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4",
+          "kind": "reserve",
+          "job_id": "job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:33.233116+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_ea1bd2ac5eef4a1b82c2f3d2baab4fc4"
+        },
+        {
+          "id": "journal_aa1c66ec9611422681882e5982787324",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_009d30a7ace74153a83e3614029863fa",
+          "kind": "settle",
+          "job_id": "job_009d30a7ace74153a83e3614029863fa",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:15.133465+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_009d30a7ace74153a83e3614029863fa"
+        },
+        {
+          "id": "journal_e1eb57a4fc97492999cc98a2921c096e",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_009d30a7ace74153a83e3614029863fa",
+          "kind": "reserve",
+          "job_id": "job_009d30a7ace74153a83e3614029863fa",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:13.816210+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_009d30a7ace74153a83e3614029863fa"
+        },
+        {
+          "id": "journal_45dae9a6465046fda59234f7b63fbe99",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_7d32ee71efc54c6f93c686d0c55e7e1d",
+          "kind": "settle",
+          "job_id": "job_7d32ee71efc54c6f93c686d0c55e7e1d",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:12.813589+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_7d32ee71efc54c6f93c686d0c55e7e1d"
+        },
+        {
+          "id": "journal_f6d27406b20746c1a0aa46bf25fd5a92",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_7d32ee71efc54c6f93c686d0c55e7e1d",
+          "kind": "reserve",
+          "job_id": "job_7d32ee71efc54c6f93c686d0c55e7e1d",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:11.771428+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_7d32ee71efc54c6f93c686d0c55e7e1d"
+        },
+        {
+          "id": "journal_e33ec0f15a744fcbb8cecbcd24155c7c",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_8bdac2047af44949a33697df06e1e45d",
+          "kind": "settle",
+          "job_id": "job_8bdac2047af44949a33697df06e1e45d",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:10.837201+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_8bdac2047af44949a33697df06e1e45d"
+        },
+        {
+          "id": "journal_d22c372277684439b26ca9a14289aca7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_8bdac2047af44949a33697df06e1e45d",
+          "kind": "reserve",
+          "job_id": "job_8bdac2047af44949a33697df06e1e45d",
+          "metadata": {},
+          "created_at": "2026-11-15T09:14:09.638611+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_8bdac2047af44949a33697df06e1e45d"
+        },
+        {
+          "id": "journal_73fb341fbde54562aac4be55eea319ec",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_6448f17890d349b18bf770e7b44d85ec",
+          "kind": "settle",
+          "job_id": "job_6448f17890d349b18bf770e7b44d85ec",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:54.630285+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_6448f17890d349b18bf770e7b44d85ec"
+        },
+        {
+          "id": "journal_a87f5fe10c5548b983e1e7409b70529f",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_c7caa22cd54c4089aae57425e14f05a1",
+          "kind": "settle",
+          "job_id": "job_c7caa22cd54c4089aae57425e14f05a1",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:53.658016+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_c7caa22cd54c4089aae57425e14f05a1"
+        },
+        {
+          "id": "journal_99086936b3dc4f61b1db9688c69e1c8f",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_6448f17890d349b18bf770e7b44d85ec",
+          "kind": "reserve",
+          "job_id": "job_6448f17890d349b18bf770e7b44d85ec",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:53.421592+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_6448f17890d349b18bf770e7b44d85ec"
+        },
+        {
+          "id": "journal_22862563fe1e4d559aceb0236ac9ddd0",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_c7caa22cd54c4089aae57425e14f05a1",
+          "kind": "reserve",
+          "job_id": "job_c7caa22cd54c4089aae57425e14f05a1",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:52.131396+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_c7caa22cd54c4089aae57425e14f05a1"
+        },
+        {
+          "id": "journal_31ca8ea6ee044a5ca8bc42a39a110d61",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_c071f6ce588a4de196343cb8cd8660ab",
+          "kind": "settle",
+          "job_id": "job_c071f6ce588a4de196343cb8cd8660ab",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:51.563510+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_c071f6ce588a4de196343cb8cd8660ab"
+        },
+        {
+          "id": "journal_da00216854354fcd9933bbe85fd5c280",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_c071f6ce588a4de196343cb8cd8660ab",
+          "kind": "reserve",
+          "job_id": "job_c071f6ce588a4de196343cb8cd8660ab",
+          "metadata": {},
+          "created_at": "2026-11-15T09:13:50.347928+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_c071f6ce588a4de196343cb8cd8660ab"
+        },
+        {
+          "id": "journal_709d68dc7ae14ce29dd59f62d2ae7fe8",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_735c9c0150e14f35b6e1536b287fda39",
+          "kind": "settle",
+          "job_id": "job_735c9c0150e14f35b6e1536b287fda39",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:53.404760+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_735c9c0150e14f35b6e1536b287fda39"
+        },
+        {
+          "id": "journal_d9151fceb87f471eb421458e066d7c83",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_735c9c0150e14f35b6e1536b287fda39",
+          "kind": "reserve",
+          "job_id": "job_735c9c0150e14f35b6e1536b287fda39",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:52.325032+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_735c9c0150e14f35b6e1536b287fda39"
+        },
+        {
+          "id": "journal_7f9f9bd971964149b6105ffead7e7298",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_41ecc0e9d8f149568d1f7c97823c2ab0",
+          "kind": "settle",
+          "job_id": "job_41ecc0e9d8f149568d1f7c97823c2ab0",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:51.113312+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_41ecc0e9d8f149568d1f7c97823c2ab0"
+        },
+        {
+          "id": "journal_e05cd5b3bcc549e4a16aacbc598ee415",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_41ecc0e9d8f149568d1f7c97823c2ab0",
+          "kind": "reserve",
+          "job_id": "job_41ecc0e9d8f149568d1f7c97823c2ab0",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:50.133231+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_41ecc0e9d8f149568d1f7c97823c2ab0"
+        },
+        {
+          "id": "journal_8865e830ce24413aa371c0934a84b017",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_88b634becf5b4ac48eaabdafdd8f0815",
+          "kind": "settle",
+          "job_id": "job_88b634becf5b4ac48eaabdafdd8f0815",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:49.138595+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_88b634becf5b4ac48eaabdafdd8f0815"
+        },
+        {
+          "id": "journal_24156e6c6f604f68a3d86fce1d71a982",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_88b634becf5b4ac48eaabdafdd8f0815",
+          "kind": "reserve",
+          "job_id": "job_88b634becf5b4ac48eaabdafdd8f0815",
+          "metadata": {},
+          "created_at": "2026-11-15T08:59:47.895389+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_88b634becf5b4ac48eaabdafdd8f0815"
+        },
+        {
+          "id": "journal_9087c28531fa41a78812c09246cbd4b7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_d0072b69a04b4c1ea8a766c08065e5a6",
+          "kind": "settle",
+          "job_id": "job_d0072b69a04b4c1ea8a766c08065e5a6",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:09.203298+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_d0072b69a04b4c1ea8a766c08065e5a6"
+        },
+        {
+          "id": "journal_c51baeeb38fc480bafcc4c5dacb80593",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_d0072b69a04b4c1ea8a766c08065e5a6",
+          "kind": "reserve",
+          "job_id": "job_d0072b69a04b4c1ea8a766c08065e5a6",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:07.715291+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_d0072b69a04b4c1ea8a766c08065e5a6"
+        },
+        {
+          "id": "journal_e94c77cd491244f8ad82cc21b49e85e1",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_652eadf2946d4c339b4deaaf69d399dd",
+          "kind": "settle",
+          "job_id": "job_652eadf2946d4c339b4deaaf69d399dd",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:07.431701+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_652eadf2946d4c339b4deaaf69d399dd"
+        },
+        {
+          "id": "journal_bce457022e1e484f8f5a9ef5b53971d7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_652eadf2946d4c339b4deaaf69d399dd",
+          "kind": "reserve",
+          "job_id": "job_652eadf2946d4c339b4deaaf69d399dd",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:06.267566+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_652eadf2946d4c339b4deaaf69d399dd"
+        },
+        {
+          "id": "journal_f47e784e94aa49ddba9fa5694d063cdb",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_ededc2c3643247c398dd0ee6183676a5",
+          "kind": "settle",
+          "job_id": "job_ededc2c3643247c398dd0ee6183676a5",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:05.675054+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_ededc2c3643247c398dd0ee6183676a5"
+        },
+        {
+          "id": "journal_a0bb8087622c419ca04ea333025607ac",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_ededc2c3643247c398dd0ee6183676a5",
+          "kind": "reserve",
+          "job_id": "job_ededc2c3643247c398dd0ee6183676a5",
+          "metadata": {},
+          "created_at": "2026-11-15T08:58:04.399592+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_ededc2c3643247c398dd0ee6183676a5"
+        },
+        {
+          "id": "journal_a0ea73f6db4c490e8439592a6bf2d1ce",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_ac6eab170eaf4b80b62fca9432b5daee",
+          "kind": "settle",
+          "job_id": "job_ac6eab170eaf4b80b62fca9432b5daee",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:46.749767+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_ac6eab170eaf4b80b62fca9432b5daee"
+        },
+        {
+          "id": "journal_1941b6f57db34964b83e14273b54fff6",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_9dd0fe0c274a49c3ada717f40b03f7da",
+          "kind": "settle",
+          "job_id": "job_9dd0fe0c274a49c3ada717f40b03f7da",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:45.695655+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_9dd0fe0c274a49c3ada717f40b03f7da"
+        },
+        {
+          "id": "journal_563dac43fb794c439dae42c6c973082d",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_ac6eab170eaf4b80b62fca9432b5daee",
+          "kind": "reserve",
+          "job_id": "job_ac6eab170eaf4b80b62fca9432b5daee",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:45.673705+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_ac6eab170eaf4b80b62fca9432b5daee"
+        },
+        {
+          "id": "journal_b6eebee12bae411d9cfa2891ced5d3e9",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_9dd0fe0c274a49c3ada717f40b03f7da",
+          "kind": "reserve",
+          "job_id": "job_9dd0fe0c274a49c3ada717f40b03f7da",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:44.415154+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_9dd0fe0c274a49c3ada717f40b03f7da"
+        },
+        {
+          "id": "journal_2797b6c481d74819b1cd959ec6f142b7",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_7dd58567ca904c399601eae7a06c6d69",
+          "kind": "settle",
+          "job_id": "job_7dd58567ca904c399601eae7a06c6d69",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:43.234269+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "spent",
+              "credits": 20
+            }
+          ],
+          "credits": 0,
+          "reference": "settle:job_7dd58567ca904c399601eae7a06c6d69"
+        },
+        {
+          "id": "journal_980c4fab0ec545bd884baddc71a1fb1d",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_7dd58567ca904c399601eae7a06c6d69",
+          "kind": "reserve",
+          "job_id": "job_7dd58567ca904c399601eae7a06c6d69",
+          "metadata": {},
+          "created_at": "2026-11-15T08:23:42.156842+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_7dd58567ca904c399601eae7a06c6d69"
+        },
+        {
+          "id": "journal_2a72c53b6f804a37bb33c5ae4d4350d0",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "settle:job_2a3460bd83294c02801da53cbac50b42",
+          "kind": "release",
+          "job_id": "job_2a3460bd83294c02801da53cbac50b42",
+          "metadata": {},
+          "created_at": "2026-11-15T08:08:41.550825+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": 20
+            }
+          ],
+          "credits": 20,
+          "reference": "settle:job_2a3460bd83294c02801da53cbac50b42"
+        },
+        {
+          "id": "journal_8eb3296de8d741d797936cc369272624",
+          "workspace_id": "workspace_alpha",
+          "operation_id": "reserve:job_2a3460bd83294c02801da53cbac50b42",
+          "kind": "reserve",
+          "job_id": "job_2a3460bd83294c02801da53cbac50b42",
+          "metadata": {},
+          "created_at": "2026-11-15T08:08:41.413197+00:00",
+          "postings": [
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "available",
+              "credits": -20
+            },
+            {
+              "lot_id": "lot_180212178c114e9e82b98fc5cf0b654a",
+              "account": "held",
+              "credits": 20
+            }
+          ],
+          "credits": -20,
+          "reference": "reserve:job_2a3460bd83294c02801da53cbac50b42"
+        }
+      ]
+    },
+    "private_model_retained": true
+  },
+  "canonical": {
+    "release_id": "private-release-ae962c17fa3a1bc0cdab596e",
+    "workspace_namespace": "workspace_alpha",
+    "checkpoint_digest": "6e5e7b7007158f1cb92858e8cb6eebd4f98017e09225215f178c1e957c5a9db2",
+    "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+    "runtime_code_digest": "adbfbc6d7f248ecf3e7f3a4d2112680ae8983bbc3c3e75afc47eaaa8e78e2e31",
+    "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+    "deployment_rights_dataset_digest": "fbc6957bacf4a17fd89ffb7b3f1f6e4dd6af36c668629df0ee3e5ac4a8087c6a",
+    "retain_until": "2026-11-21T14:06:30.313872+00:00",
+    "deployment_account_ids": [
+      "user_alice"
+    ],
+    "container_id": "9fd985d1854273680b8896f3c85f48b35a9740b5fc6300961747e972c5c60c19",
+    "network_id": "79da9bb06d26c5a172f2a3c40e3137957f51af8bb5105f0680646c82da9f0a75",
+    "checks": {
+      "exact_signed_owned_cell": true,
+      "running": true,
+      "cpu_two": true,
+      "memory_3g": true,
+      "pids128": true,
+      "source_release_unchanged": true,
+      "no_private_training": true,
+      "current_release_retained": true,
+      "not_retired": true,
+      "public_route_unchanged": true,
+      "owner_grant_exact": true,
+      "grant_retained": true,
+      "completed_durable_admin_gate": true,
+      "no_funding_mutation": true,
+      "held_zero": true,
+      "journals_balanced": true,
+      "exact_owner_project_job": true,
+      "namespace_and_release_frozen": true,
+      "completed_charge20": true,
+      "one_native_intent": true,
+      "one_outbox": true,
+      "one_settlement": true,
+      "canonical_purge_done": true,
+      "exact_wallet_delta": true,
+      "native_payload_erased": true
+    },
+    "job": {
+      "id": "job_7a15493c8a874880a90dc2ec2f06e29c",
+      "state": "completed",
+      "usage": {
+        "input_tokens": 4,
+        "total_tokens": 10,
+        "output_tokens": 6
+      },
+      "output_sha256": "3ffa2b3426ca8ed4c1632dcc85a18830945afaa30e743e4e8baf8eb6dfe10af4",
+      "native_intents": [
+        {
+          "route": "trained-private-smollm-cpu",
+          "state": "completed",
+          "usage": {
+            "input_tokens": 4,
+            "total_tokens": 10,
+            "output_tokens": 6
+          }
+        }
+      ],
+      "outbox": [
+        {
+          "done": true,
+          "attempts": 1
+        }
+      ],
+      "journals": [
+        {
+          "kind": "reserve",
+          "n": 1
+        },
+        {
+          "kind": "settle",
+          "n": 1
+        }
+      ],
+      "purge": {
+        "state": "done",
+        "attempts": 1
+      },
+      "native_receipt_state": "purged"
+    }
+  },
+  "canonical_failure_class": null,
+  "source_sha256": {
+    "tests/verification/private_adapter/main_canary.py": "4ffcb3626c5edfcc46f19ace833e24b5933a14239192ce8c1f6eb547f364c931",
+    "tests/verification/private_adapter/main_canary.spec.ts": "2fedddb0a98e714b5760b6a8f41d77790d78b1dd7ed5f9b6b9f9f2dfeada3fac",
+    "services/api/admin.py": "1edbc37000281056f983c5480fe9c62404adf48ec939e377e337d685ee2deaa0",
+    "services/api/private_adapter.py": "2f51538ff99096bbe4894d2e6a768962f9e6b9de8ccc6fe42fca6f7cb44e1ae9",
+    "services/api/catalog.py": "afd844cf8521949ea97e881de48156e5bec1ccaa41dc5dfdcd36722f7fad7073",
+    "services/api/jobs.py": "4665a2c1c8160d891103d4834606e12b0c807efea06dc660007eca91afbc5df4",
+    "services/api/worker.py": "7a727b2c9ea1cd9634f8ba420753f0a386105d9489cdd942042abcce2b880074",
+    "services/api/rights.py": "93f1481e9eddea1e875063317937e36f01a526a66fb1c3f5bec6b529c0f3e365",
+    "services/api/runtime_cleanup.py": "6efb0f3f60d37f7de3958d388f219b9f29d7ab0b7011e324ee4942e6cfb17c50",
+    "services/api/cleanup.py": "0e4de29db1007a1cf202e9da272d427df734a0d697f56c4c36f75aa3ba47e2e4",
+    "ml/private_registry.py": "4238533f64942ae55de63fd0bc28194da82711946888ef57d131c42eab37685d",
+    "ml/launch_private.py": "54e7cdabbec4c807489ab22ae8ed1209e5b3633f31b89c4c21f8cd7e1945d715",
+    "ml/private_client.py": "76080326e6e4fe4f78bfa189f4193a364de6bb0956edef4fc0f3596fda2b81f8",
+    "ml/serve_private.py": "77456992262112419dce85226b20c7e07c0c94f38e3179105402538adfb4a55b",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "apps/web/src/App.tsx": "4f7977c61eca2bf4b8dcefe5d35668583231592141b3fc6843d079b0fb0ae18e",
+    "apps/web/src/admin/StaffWorkspace.tsx": "cb5e7729967b119996567a2c952fb8b2eda94cc15fd8185b5aecf8689c529d3c"
+  },
+  "source_unchanged_during_run": true,
+  "private_model_left_available": true,
+  "no_fixture_endpoints": true,
+  "no_service_restarts": true,
+  "no_funding_or_rights_mutations": true,
+  "private_diagnostics": ".data/private-main-canary/20261120T140713Z-6bdfa0"
+}

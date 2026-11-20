@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Offline editor-evidence reconciliation only; no generated reports,UI/API or model calls.",
+  "reviewed_rows": 193,
+  "states": {
+    "implemented": 145,
+    "partial": 47,
+    "superseded": 1
+  },
+  "platform_sha256": "7544b89b92419779eec5ff3fea1550545eb906ff793b689bc75d9a8c8a607f69",
+  "all_four_historical_files_unchanged": true,
+  "historical_sha256": {
+    "artifacts/verification/requirements/remaining-requirements.json": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae",
+    "artifacts/verification/requirements/remaining-requirements.md": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba",
+    "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e",
+    "artifacts/verification/requirements/checkpoint-risks.md": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b"
+  },
+  "original_generation_receipt_immutable": true,
+  "original_generation_receipt_sha256": "d45461688d38a6e39bf49ff9949cfd3587563f6e151e7d84b9be13e9dc66ff43"
+}

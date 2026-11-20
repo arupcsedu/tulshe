@@ -1,0 +1,15 @@
+{
+  "source": "Exact immutable image ENV plus frozen executed controller arguments; selected nonsecret variables only",
+  "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+  "variables": {
+    "CUBLAS_WORKSPACE_CONFIG": null,
+    "CUDA_LAUNCH_BLOCKING": null,
+    "PYTORCH_ALLOC_CONF": null,
+    "PYTORCH_CUDA_ALLOC_CONF": null,
+    "TORCHINDUCTOR_AUTOTUNE_IN_SUBPROC": "0",
+    "TORCHINDUCTOR_COMPILE_THREADS": "2",
+    "TORCHINDUCTOR_CUDAGRAPHS": null,
+    "TORCH_COMPILE_DEFAULT_MODE": null
+  },
+  "model_calls": 0
+}

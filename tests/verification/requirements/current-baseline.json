@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-11-20",
-  "audited_commit": "0567c6777a6077201bd68d0ad61ea1e60166b615",
+  "audited_commit": "6349709e4c7f43e09db2945979a5458a8f668f30",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -11,17 +11,43 @@
     "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
   },
   "runtime_observation": {
-    "observed_at": "2026-11-20T10:26:00Z",
-    "authority": "Read-only host, Docker, HTTP and database inspection during the status audit; this is not a fresh model qualification run.",
+    "observed_at": "2026-11-20T14:56:24.259095+00:00",
+    "authority": "Authenticated dated Docker/configuration, HTTP and PostgreSQL observation at the accepted product source; collector creates one local development session and performs no generation. Separate actual output campaigns retain their own source, denominators and scope.",
+    "snapshot_evidence": "artifacts/verification/recursive-20261120/runtime-20261120T145624Z.json",
+    "collector_path": "tests/verification/runtime_recovery/current_state.py",
+    "collector_sha256": "28f4eda1fbf7515ddb57d9ab56d1609404a6574bef5a422157bf13683fa26a5f",
     "web_and_api_http": 200,
     "managed_processes_running": 15,
-    "gpu_model_containers_stopped": 10,
+    "gpu_model_containers_stopped": 0,
+    "gpu_model_containers_running": 12,
+    "original_canonical_cells_restored_unchanged": 10,
+    "additional_music120_cell": true,
+    "additional_video720_cell": true,
+    "available_native_profiles": 13,
+    "known_blocked_native_profiles": [
+      "image-z-turbo",
+      "video-ltx25-audio"
+    ],
+    "private_cpu_profile_available": true,
     "nonterminal_jobs": 0,
     "active_execution_leases": 0,
-    "gpu_indices": [0, 1, 2, 4],
+    "held_credits": 0,
+    "financial": {
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "runtime_purge_pending": 0,
+      "deletion_backlog": 0
+    },
+    "gpu_indices": [
+      0,
+      1,
+      2,
+      4
+    ],
     "display_gpu_excluded": 3,
     "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
-    "stop_record_role": "External host inventory and restore names; not portable qualification evidence and not a generator dependency.",
-    "qualification_effect": "Container shutdown changes current availability, not the historical test outcomes. Model readiness and bounded smoke checks are required after restoration."
+    "stop_record_role": "Historical external host inventory; canonical cells were restored unchanged. It is not portable qualification evidence or a generator dependency.",
+    "qualification_effect": "All ten original canonical GPU cells are restored with their original IDs/images/configurations, plus separate opt-in music120 and upscaled720 engineering cells. Known blocked LTX and alternate Z-Image profiles remain unavailable. Existing output/quality/fleet limits are retained; availability does not grant production qualification."
   }
 }

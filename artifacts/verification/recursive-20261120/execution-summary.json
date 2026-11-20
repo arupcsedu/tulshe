@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "product_source": "6349709e4c7f43e09db2945979a5458a8f668f30",
+  "scope": "Recursive backend/web engineering execution, excluding iOS/Android-dependent acceptance. Full brief and production qualification are not marked complete.",
+  "completed_packets": [
+    "same-image canonical runtime recovery",
+    "guarded approved-web research with injected three-browser transport verification",
+    "full60s music and1000-character stock-speech envelopes",
+    "finite200-output warm music campaign",
+    "process/kernel-attribution tooling and bounded16-attempt text load",
+    "two-engine shallow structured compatibility",
+    "private CPU fixture deployment with namespace/receipt/lease/orphan/purge fences and actual main canary",
+    "fixed120-second music with two actual main outputs and editor reuse",
+    "bounded SR feasibility plus preserved capped-memory failure and successful allocator-only chain",
+    "separate explicit upscaled720 public adapter with actual main browser and CPU editor reuse"
+  ],
+  "enabled_local_engineering_profiles": [
+    "song-acestep15-120",
+    "video-kandinsky720",
+    "text-private-smollm"
+  ],
+  "verification": {
+    "web_ci": {
+      "python_passed": 1400,
+      "python_skipped": 293,
+      "web_passed": 305,
+      "production_web_build": true,
+      "schemas": 95,
+      "snapshots": 89,
+      "postgres_migration_prefixes": 5,
+      "workload_tests": 20,
+      "evidence": "artifacts/verification/recursive-20261120/ci-6349709-independent/result.json"
+    },
+    "actual_main_q0": {
+      "passed": 141,
+      "evidence": "artifacts/verification/recursive-20261120/q0-20261120T144025Z/run.json"
+    },
+    "portable_contracts": {
+      "roundtrips": 267,
+      "typed_snapshots_per_language": 89,
+      "previous_consumer_reads_per_language": 85,
+      "evidence": "artifacts/verification/recursive-20261120/contracts-v5.json"
+    },
+    "upscaled720_browser": {
+      "canonical_checks": 36,
+      "generation_attempts": 1,
+      "settled_credits": 225,
+      "evidence": "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json"
+    },
+    "upscaled720_editor_reuse": {
+      "checks": 29,
+      "new_inferences": 0,
+      "settled_credits": 5,
+      "evidence": "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+    }
+  },
+  "final_runtime": "artifacts/verification/recursive-20261120/runtime-20261120T145624Z.json",
+  "all_financial_and_cleanup_counters_zero": true,
+  "original_historical_audit_inputs_preserved": true,
+  "remaining_queue": "docs/dev/execution-queue.md",
+  "complete_requirement_index": "artifacts/verification/requirements/current-requirements.json",
+  "remaining_gates": [
+    "representative full-profile structured/latency/yield/cost qualification and unresolved FP8 compatibility",
+    "reviewed actual no-paid search/source service and independent report-quality audit",
+    "human/locale/lyric-order/audiovisual/accessibility observations",
+    "unsupported native720/6s/1080 or permissioned LTX combinations",
+    "generic private-corpus/media adapter training and serving qualification",
+    "registered payment/provider/store services and approved financial/channel policy",
+    "managed KMS/encrypted database/region/fleet/recovery deployment"
+  ],
+  "production_qualified": false,
+  "full_brief_complete": false
+}

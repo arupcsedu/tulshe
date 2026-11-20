@@ -1,0 +1,17 @@
+{
+  "scope": "Final first-experiment owned+independent tests, before any separately versioned allocator treatment",
+  "command": ".venv/bin/python -m pytest -q infra/gpu/test_qualify_video_sr.py infra/gpu/test_video_sr_controls.py tests/verification/video_sr --tb=short",
+  "passed": 122,
+  "seconds": 3.7,
+  "source_sha256": {
+    "infra/gpu/qualify_video_sr.py": "5eeff05bbacb2d40709e2b1d7d0dabd253802bd90ca72437e90ad02cb0d678e2",
+    "infra/gpu/qualify_video_sr_worker.py": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903",
+    "infra/gpu/test_qualify_video_sr.py": "b1c6d32ef8954f777675c8018819a344db2700ee198429985a13cffdce636645",
+    "infra/gpu/test_video_sr_controls.py": "d7e286d2b12df808e841f1c3d4211a58b80092fbe87302461371ce2e627bb576",
+    "tests/verification/video_sr/test_independent_host.py": "66e9dcaa3322dd30c6b290631a7c26abbf2c5c4288322ef0e78d816a3c7ce73c",
+    "tests/verification/video_sr/test_independent_guards.py": "e10141d9d282bc6d3566761e0bbd09f9bf5d37a2510dc06d6b844a9bcbfdf6b9"
+  },
+  "strict_cpu_receipt": "cpu-20261120-frozen/result.json",
+  "cpu_codec_receipt": "codec-20261120-bounded/result.json",
+  "model_inference_in_tests": false
+}

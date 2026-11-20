@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-20T12:54:02.025265+00:00",
+  "passed": true,
+  "scope": "One actual CPU-only 5s WAV excerpt from the existing 23MB 120s generated asset; no new model call or large source upload.",
+  "browser": {
+    "job_id": "job_5821351bbdc746dba6b98c0b8fbde266",
+    "user_id": "web_user_149c0db59bf74715886e0ff4dbe33067",
+    "workspace_id": "web_workspace_149c0db59bf74715886e0ff4dbe33067",
+    "source_asset_id": "asset_9e0550c043ee4c8f8b11469254df3423",
+    "source_sha256": "313ad78f1ae87661b3493be4245fcfa093d8ecd7db3b7eed100a344e8d8c5654",
+    "source_size_bytes": 23040044,
+    "source_project_id": "project_5dcba7d5efaf492697b1dfb50c423931",
+    "master_offset_ms": 1000,
+    "duration_ms": 5000,
+    "original_pcm_excerpt_exact": true,
+    "one_cpu_export": true,
+    "large_source_uploads": 0,
+    "new_model_calls": 0,
+    "manifest": {
+      "codec": "pcm_s16le",
+      "engine": "ffmpeg-editor-v1",
+      "job_id": "job_5821351bbdc746dba6b98c0b8fbde266",
+      "master": {
+        "sha256": "313ad78f1ae87661b3493be4245fcfa093d8ecd7db3b7eed100a344e8d8c5654",
+        "asset_id": "asset_9e0550c043ee4c8f8b11469254df3423",
+        "offset_ms": 1000,
+        "duration_ms": 5000
+      },
+      "sha256": "b8a627b5c72fb6e9af3a91fd4e520150eca25c57a0225b71a3c47efc3cd01be9",
+      "license": "Source rights and provenance retained in the export manifest",
+      "asset_id": "asset_ecf6ac4127e440659d3b078ee04be339",
+      "captions": [],
+      "channels": 2,
+      "model_id": "ffmpeg-editor-v1",
+      "mime_type": "audio/wav",
+      "synthetic": false,
+      "created_at": "2026-11-20T12:53:04.288348+00:00",
+      "expires_at": "2027-05-19T12:38:31.626655+00:00",
+      "project_id": "project_5dcba7d5efaf492697b1dfb50c423931",
+      "release_id": "editor-export-v1",
+      "size_bytes": 960078,
+      "composition": "ordered-trim-dip-fades-v1",
+      "duration_ms": 5000,
+      "sample_rate": 48000,
+      "caption_mode": null,
+      "workspace_id": "web_workspace_149c0db59bf74715886e0ff4dbe33067",
+      "audio_present": true,
+      "capability_id": "export-wav",
+      "source_assets": [
+        {
+          "order": 0,
+          "sha256": "3c3266116fe05f4b89caa2dd46530cf45b4a7534f7e833ccd946f7106e1170b6",
+          "asset_id": "asset_63744da05d514f56930b72ae190b2ca2",
+          "offset_ms": 0,
+          "duration_ms": 5000
+        }
+      ],
+      "schema_version": "1.0.0",
+      "timeline_revision": 2,
+      "environment_profile": "cpu-dev",
+      "originals_immutable": true
+    },
+    "accounting": {
+      "charge_state": "settled",
+      "charged_credits": 5,
+      "released_credits": 0,
+      "max_credits": 5
+    },
+    "wallet_held_credits": 0
+  },
+  "independent_decode": {
+    "sha256": "b8a627b5c72fb6e9af3a91fd4e520150eca25c57a0225b71a3c47efc3cd01be9",
+    "size_bytes": 960078,
+    "frames": 240000,
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_seconds": 5.0,
+    "original_pcm_excerpt_exact": true,
+    "isolated_probe": {
+      "format": {
+        "format_name": "wav",
+        "duration": "5.000000",
+        "size": "960078",
+        "bit_rate": "1536124"
+      },
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "pcm_s16le",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "duration": "5.000000"
+        }
+      ],
+      "full_decode": true,
+      "_sandbox": {
+        "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+        "policy": "decode-cell-v1",
+        "network": "none",
+        "full_decode": true,
+        "wall_seconds": 0.32382642896845937
+      }
+    }
+  },
+  "canonical": {
+    "job": {
+      "id": "job_5821351bbdc746dba6b98c0b8fbde266",
+      "state": "completed",
+      "charge_state": "settled",
+      "max_credits": 5,
+      "charged_credits": 5,
+      "released_credits": 0
+    },
+    "settlement_journals": 1,
+    "outbox": {
+      "attempts": 1,
+      "done": true,
+      "lease_until": null
+    },
+    "inference_intents": 0,
+    "runtime_purges_not_applicable": true,
+    "wallet_held_credits": 0,
+    "actor_editor_export_jobs": 1,
+    "original_source": {
+      "status": "ready",
+      "size_bytes": 23040044,
+      "checksum": "313ad78f1ae87661b3493be4245fcfa093d8ecd7db3b7eed100a344e8d8c5654"
+    }
+  },
+  "harness_history": [
+    {
+      "path": ".data/music120-proof/editor-results.json",
+      "sha256": "b7933e5ea8020149cb19bf364fa71c138e9b4e933840a81797ba1bc327e5fcb0",
+      "outcome": "Initial exact Master audio label selector timed out before export POST; no product or model failure. Existing cover was reused in corrected fixture."
+    }
+  ],
+  "browser_report": {
+    "path": ".data/music120-proof/editor-fixed-results.json",
+    "sha256": "8a52d4ed6237682161afdbdfa3b6815180d0a8c1b5f29bf7678905506f991fc8",
+    "stats": {
+      "startTime": "2026-11-20T12:52:59.920Z",
+      "duration": 5659.3,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  }
+}

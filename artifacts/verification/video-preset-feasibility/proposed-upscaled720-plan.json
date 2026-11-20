@@ -1,0 +1,44 @@
+{
+  "status": "Proposal only; no staging or execution performed",
+  "estimated_engineering_wall_budget_minutes": 150,
+  "hard_stop_if_not_ready_minutes": 150,
+  "steps": [
+    {
+      "budget_minutes": 35,
+      "action": "Stage only the9 selected files from pinned public SR revision; verify each tensor LFS SHA256 and freeze a complete composite manifest with MIT/component notices. Stop on mismatched identity or budget; do not follow a changed main revision."
+    },
+    {
+      "budget_minutes": 20,
+      "action": "In an offline non-GPU CPU cell, validate all component state-dict keys/shapes and effective configs against the exact installed source. Confirm BF16 conversion and the2-evaluation Piflow schedule; reject any unreviewed remote code or missing component."
+    },
+    {
+      "budget_minutes": 45,
+      "action": "Build a separate default-off composite native-base-plus-SR profile/client with immutable component pins, single durable attempt, bounded tile batch1/steps2/min_overlap0.2, strict final1280x720/121frames/24fps/5.1s AV checks, generated audio preservation and explicit SR+CPU-resize provenance. Preserve current SD route and its pins."
+    },
+    {
+      "budget_minutes": 30,
+      "action": "One separately coordinated private GPU4 engineering attempt after owner-tagged pause/drain and maintenance lock. Retain all11 resident native cells; use a30-minute total window including cleanup. New process CPU8/RAM96GiB/PID512, private bounded caches, Torch allocator cap28GiB before model loading, require physical free\u226535000MiB before launch and guard\u22654GiB during phases/tiles. Use compiled flex/NABLA with max_autotune; never try eager fallback. A failed/unknown attempt is not retried."
+    },
+    {
+      "budget_minutes": 20,
+      "action": "If the private attempt passes all budgets, verify one canonical web composite job, full playback/download checksum, exact geometry/AV drift, quote/component pins, one charge/cancel refund and acknowledged private purge. Keep engineering qualification explicit; do not claim fast720 latency/yield/native-resolution quality from a single proof."
+    }
+  ],
+  "component_provenance": [
+    "Base model/revision/checkpoint/source/image and768x432/121frames/24fps/10steps/guidance1/seed",
+    "SR model/revision/composite and per-component hashes; scheduler nfe2,shift3.5,scale2,6tiles,min_overlap0.2,batch1",
+    "SR raw1536x864 then CPU final1280x720 interpolation implementation and no crop",
+    "Source generated audio identity; output audio is preserved/muxed rather than new SR audio generation",
+    "Output full-decode/frame count, duration, dimensions, SHA256 and isolated decoder receipt",
+    "Allocation/wall/coverage/cancel/failed-attempt denominators; kernel_gpu_seconds stays null unless separately measured"
+  ],
+  "blocking_conditions": [
+    "SR weights absent from approved cache until staged",
+    "No exact CPU checkpoint-loading proof yet",
+    "No compiled flex/NABLA A100 proof or measured28GiB memory fit yet",
+    "No new immutable adapter image/component snapshot/API/client/publication pins yet"
+  ],
+  "external_approval_required": false,
+  "public_model_rights_note": "Hub metadata private=false and gated=false, license MIT; anonymous configs returned200 and tensor HEADs302 with matching sizes/hashes. These checks found no credential, purchase or external approval requirement. Retain publisher/component notices when staging.",
+  "within_three_hours_assessment": "Implementation plus a bounded qualification attempt is plausible inside150minutes if staging and first compilation fit their caps. A successful output cannot be guaranteed before those gates pass; stop and retain failure evidence instead of widening memory or retrying."
+}

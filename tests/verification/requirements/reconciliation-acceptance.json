@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "reviewed_at": "2026-11-20",
-  "scope": "Whole-brief row reconciliation against saved evidence through0567c67. Historical passes are not new executions; native acceptance remains excluded from active backend/web work. Scenario rollups overlap base rows.",
+  "scope": "Whole-brief row reconciliation with preserved November15 evidence and bounded November20 execution through product6349709. Actual CPU/GPU output, fixture transports, public web journeys, portable contracts and full release qualification remain separate. Native-client acceptance stays excluded; scenario rollups overlap base rows.",
   "rows": [
     {
       "id": "UX.01",
@@ -633,14 +633,17 @@
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "No representative campaign establishes99.9%availability,quote/submitP95<350ms,4k/512TTFT≤2.5s,≥99%completion or≥99.5%structured validity. Existing text load is a tiny32-output-token sample.",
-      "next_action": "Run declared representative API/text and parser/quality workloads with per-outcome denominators,tails and confidence bounds.",
+      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT≤2.5s,≥99% completion or≥99.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence.",
+      "next_action": "Run frozen representative workloads, full structured/tool/locale cases and matched quality/usage/cost campaigns; retain the recorded FP8 dispatch failures until new compatibility evidence exists.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "docs/dev/model-compatibility.md"
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/gpu-attribution/text-load-summary.json",
+        "artifacts/verification/structured-runtime/summary.json",
+        "artifacts/verification/fp8-stacks/summary.json"
       ],
-      "rationale": "Bounded load explicitly reports production_slo_qualified:false and model_comparison_paired:false; short point smokes cannot pass these release gates."
+      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity."
     },
     {
       "id": "GATE.research",
@@ -651,15 +654,17 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Bounded Wikipedia/model reports retain provenance. General-web profile and independent audits do not establish≥95%support,≥90%coverage,zero fabricated URLs or20-pageP95<7min.",
-      "next_action": "Complete approved broader-source profile and independent human claim/citation and measured full/partial-report campaigns.",
+      "remaining_detail": "Guarded general-web source/policy/budget/publication paths now pass injected transports and real API/PostgreSQL/browser custody. Reviewed actual search/source service, independent≥95% support/≥90% coverage and20-pageP95<7min remain unqualified.",
+      "next_action": "Configure the reviewed actual no-paid search/source profile and execute independent report-support, coverage, freshness and representative timing campaigns.",
       "evidence": [
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
         "artifacts/verification/final-live-v2/public-model-research.json",
-        "docs/dev/model-compatibility.md"
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/general-web/browser.json",
+        "services/research/web.py"
       ],
-      "rationale": "Narrow actual reports and frozen adversarial checks are not general-web or statistically meaningful research release qualification."
+      "rationale": "Nine three-browser Brief/Deep/withdrawal cases use explicitly injected synthetic search/pages. They verify mechanics and source custody without approving a live service or full-report semantic support."
     },
     {
       "id": "GATE.audio",
@@ -670,14 +675,18 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Short native outputs pass. Full60-second/two-minute presets,≥98%validity,≥90%lyric order,localeWER and60s-songP95<100s remain unqualified; Bengali listening evidence is absent.",
-      "next_action": "Finish intended duration/model presets and run approved technical,latency,lyric-order and per-locale listening/WER campaigns.",
+      "remaining_detail": "Full60-second native instrumental/original-lyric outputs and two fixed120-second web outputs pass packaging, playback, settlement and purge. Production≥98% validity,≥90% lyric order, localeWER and representative60s-songP95<100s remain unqualified; Bengali listening evidence is absent.",
+      "next_action": "Execute independent listening/lyric-order/Bengali/WER evaluation and representative frozen cold/warm duration, failure, latency and cost cohorts.",
       "evidence": [
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
-        "docs/dev/model-compatibility.md"
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/media-envelopes/summary.json",
+        "artifacts/verification/media-envelopes/campaign-independent.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/media-envelopes/music120/editor-reuse.json"
       ],
-      "rationale": "A few short WAVs and tiny optimizer mechanics do not establish duration,locale or quantitative audio quality gates."
+      "rationale": "The finite200/200 warm60s campaign and two120s outputs are real generations. The former reuses a frozen original CC0 lyric fixture and does not establish IID or production representativeness; its conditional interval and warm timing cannot qualify production yield or listening quality."
     },
     {
       "id": "GATE.video",
@@ -688,15 +697,19 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Short SD/conditioned outputs pass. Wan5s1024×704 took about45minutes; fast5s720pP95<5min,≥98%yield,1080p quality and annotated dialogue lip-sync tails remain unqualified.",
-      "next_action": "Implement/optimize intended720p/1080p presets and run representative latency,yield,decode and annotated/human dialogue timing campaigns.",
+      "remaining_detail": "Actual main web upscaled720 engineering video passes fixed5s/121frames, generated audio, decode/playback,225-credit settlement and purge. Native720 generation, fast5s720pP95<5min, representative≥98% yield,1080p quality and annotated human dialogue lip-sync tails remain unqualified.",
+      "next_action": "Retain the explicit upscaled profile; qualify representative latency/yield and human visual/dialogue timing with independent reviewers, and implement a separately supported1080p preset before enabling it.",
       "evidence": [
         "artifacts/verification/web-backend/native-isolated-real.json",
         "artifacts/verification/web-backend/native-audio-budget-real.json",
         "artifacts/verification/web-backend/native-wan-real.json",
-        "services/workers/media/native/evidence/conditioned-wan/fixed-mux-canonical-output.json"
+        "services/workers/media/native/evidence/conditioned-wan/fixed-mux-canonical-output.json",
+        "artifacts/verification/video-sr/allocator-20261120/result.json",
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "docs/dev/upscaled720.md"
       ],
-      "rationale": "Single-output0ms stream-duration drift is packaging evidence,not lip-sync quality or a fast-video SLO."
+      "rationale": "One new public-adapter output passes36 canonical checks with10 base+12 SR evaluations, full confined decode, normal playback, exact pins and unchanged11-cell custody. Its265.826-second chain is a single engineering measurement, not P95, production yield, native720 or human lip-sync qualification. Earlier SD/Wan and the first capped-memory SR failure remain separate."
     },
     {
       "id": "GATE.payments",
@@ -1098,14 +1111,18 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Actual short instrumental/lyrical songs,speech and effects decode/playback pass. Human intelligibility,section ordering,Bengali/locale and representative duration/yield remain open.",
-      "next_action": "Run approved native-speaker/listening,lyric-order and technical-yield campaigns.",
+      "remaining_detail": "Native60s instrumental/original-lyric songs, fixed120s song web journeys,1000-character stock speech and effects pass declared decode/playback/custody. Human intelligibility, lyric-section ordering, Bengali/locale and representative yield/cost remain open.",
+      "next_action": "Retain the exact supported envelopes and run independent listening/locale/lyric-order and representative cold/warm reliability campaigns.",
       "evidence": [
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
-        "docs/dev/model-compatibility.md"
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/media-envelopes/summary.json",
+        "artifacts/verification/media-envelopes/campaign-independent.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/media-envelopes/music120/editor-reuse.json"
       ],
-      "rationale": "The point WAV successes prove the bounded generation,decode and playback integration. Actual native-speaker intelligibility,lyric-section ordering and supported-locale observations remain incomplete,so this acceptance scenario stays partial."
+      "rationale": "Full duration and editor reuse are now actual web evidence. The finite warm200-song cohort and two120s cases have explicit denominators and fixture reuse, and cannot stand in for independent human or production qualification."
     },
     {
       "id": "SCENARIO.MEDIA-02",
@@ -1117,15 +1134,20 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Kandinsky image/audio conditioning and fixed Wan pass public web delivery/settlement. Gated LTX,higher-resolution presets and human lip-sync/quality remain open.",
-      "next_action": "Resolve LTX access/runtime and intended720p/1080p/latency presets,then qualify rights,timing,output and human quality.",
+      "remaining_detail": "Kandinsky conditioning, fixed Wan and the separate upscaled720 text-prompt profile pass declared public web delivery, playback, settlement and purge. Gated LTX, native720/1080p presets, representative performance and human lip-sync/quality remain open.",
+      "next_action": "Preserve the explicit supported upscaled720 route and qualify representative performance/human observations; resolve exact LTX access/runtime and a separately supported1080p profile.",
       "evidence": [
         "artifacts/verification/web-backend/native-isolated-real.json",
         "artifacts/verification/web-backend/native-audio-budget-real.json",
         "artifacts/verification/web-backend/native-wan-real.json",
-        "docs/dev/model-compatibility.md"
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/video-sr/allocator-20261120/result.json",
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "docs/dev/upscaled720.md",
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
       ],
-      "rationale": "Wan is now an actual completed output,but its45-minute synthetic-subject run does not meet every video target."
+      "rationale": "The new main Chromium job produces121 frames at1280×720 with generated AAC stereo via768×432 base,1536×864 SR and CPU downsampling. One completed output with one225-credit settlement does not replace broader performance, rights, human quality or permissioned-model acceptance. A separate2s CPU editor export passes29 checks and5-credit settlement with unchanged source/lineage and zero uploads or new inference intents."
     },
     {
       "id": "SCENARIO.RESEARCH-01",
@@ -1136,15 +1158,16 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Frozen conflict/adversarial cases and bounded Wikipedia/model reports retain provenance. General-web coverage,semantic corroboration and independent support/coverage audits remain absent.",
-      "next_action": "Complete approved broader-source profile and independent human claim/evidence/freshness campaigns.",
+      "remaining_detail": "Frozen conflict/adversarial cases, bounded Wikipedia/model reports and injected guarded general-web journeys retain provenance. Actual reviewed general-web coverage, semantic corroboration and independent support/coverage audits remain absent.",
+      "next_action": "Configure the reviewed broader-source service and execute independent human claim/evidence/freshness campaigns with frozen budgets.",
       "evidence": [
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
-        "artifacts/verification/final-live-v2/public-model-research.json"
+        "artifacts/verification/final-live-v2/public-model-research.json",
+        "artifacts/verification/general-web/browser.json"
       ],
-      "rationale": "Exact-quote selection and date/value flags are not full-web semantic verification."
+      "rationale": "The guarded source capture, exact excerpts, durable budgets and withdrawal behavior are implemented and pass three-browser synthetic transport evidence. No actual service approval or independent full-report semantic audit is inferred."
     },
     {
       "id": "SCENARIO.RESEARCH-02",
@@ -1157,9 +1180,10 @@
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/q21/run.json"
+        "artifacts/verification/q21/run.json",
+        "artifacts/verification/general-web/browser.json"
       ],
-      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification. New guarded web cases independently exercise bounded source instructions, fixed evidence budgets and withdrawal through injected transports; the source-service approval and report-quality gates remain separate."
     },
     {
       "id": "SCENARIO.MCP-01",

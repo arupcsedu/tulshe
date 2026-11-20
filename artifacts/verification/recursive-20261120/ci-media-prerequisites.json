@@ -1,0 +1,35 @@
+{
+  "scope": "Read-only exact retained actual smoke media files copied to isolated checkout; no generation or native runtime state copied",
+  "files": [
+    {
+      "profile": "music",
+      "index": 0,
+      "sha256": "b0947f9d89e9b1efc7c06d762b39d65b3dc6746e9c6b1e0dc13c086b7f34e21b",
+      "size_bytes": 1920044
+    },
+    {
+      "profile": "music",
+      "index": 1,
+      "sha256": "f96d0d306f6c42046816c5d0586c3e9e3366e1e33b501771ba7b447985e0d190",
+      "size_bytes": 3840044
+    },
+    {
+      "profile": "effects",
+      "index": 0,
+      "sha256": "44f5ce762e8690441d1c973ded12ac0d9e44015b62968b6e058d922a47dd8b6a",
+      "size_bytes": 188204
+    },
+    {
+      "profile": "effects",
+      "index": 1,
+      "sha256": "76103dd389b53aa981d7019455e6285833340e27f7c5059018e95e776538f26e",
+      "size_bytes": 188204
+    },
+    {
+      "profile": "video",
+      "index": 0,
+      "sha256": "ad1e09df3327f53e7c01481704305e0973d8afd037f4ee1d216d0ba6e712df22",
+      "size_bytes": 2258591
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "started_at": "2026-11-20T11:45:00.372151+00:00",
+  "completed_at": "2026-11-20T11:45:00.725560+00:00",
+  "scope": "CPU controller guard regressions plus index of two separate unsuccessful exact realFP8diagnostics; no model pass is inferred from these tests.",
+  "command": ".venv/bin/python -m pytest -q infra/gpu/test_fp8_recovery.py",
+  "exit_code": 0,
+  "passed": 13,
+  "wall_seconds": 0.35351779870688915,
+  "test_log": ".data/fp8-recovery/guard-tests.log",
+  "test_log_sha256": "49fe519117eb3a1a0dbce40d1dab9c45780991249ad6d7555781869efa04df51",
+  "source_manifest": [
+    {
+      "path": "infra/gpu/qualify_fp8_recovery.py",
+      "sha256": "8b5d62eae365caaca5fba4994e3661c265562ade7dc2ff6707441f1b3cc30283"
+    },
+    {
+      "path": "infra/gpu/test_fp8_recovery.py",
+      "sha256": "4a97318215377674f71b78293b9042f1767fd25e0165128bd4f11260ee4f25d5"
+    }
+  ],
+  "real_candidate_count": 2,
+  "real_explicit_requests": 2,
+  "verified_model_outputs": 0,
+  "automatic_retries": 0,
+  "total_maintenance_seconds": 553.8509782599285,
+  "canonical_restored_after_each": true,
+  "controls_restored_after_each": true,
+  "public_activation": false,
+  "production_qualified": false
+}

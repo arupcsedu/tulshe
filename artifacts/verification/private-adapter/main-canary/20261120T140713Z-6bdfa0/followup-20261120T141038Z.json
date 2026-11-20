@@ -1,0 +1,89 @@
+{
+  "scope": "Read-only canonical follow-up; no browser action or generation replay.",
+  "observed_at": "2026-11-20T14:10:38.478210+00:00",
+  "canonical": {
+    "release_id": "private-release-ae962c17fa3a1bc0cdab596e",
+    "workspace_namespace": "workspace_alpha",
+    "checkpoint_digest": "6e5e7b7007158f1cb92858e8cb6eebd4f98017e09225215f178c1e957c5a9db2",
+    "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+    "runtime_code_digest": "adbfbc6d7f248ecf3e7f3a4d2112680ae8983bbc3c3e75afc47eaaa8e78e2e31",
+    "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+    "deployment_rights_dataset_digest": "fbc6957bacf4a17fd89ffb7b3f1f6e4dd6af36c668629df0ee3e5ac4a8087c6a",
+    "retain_until": "2026-11-21T14:06:30.313872+00:00",
+    "deployment_account_ids": [
+      "user_alice"
+    ],
+    "container_id": "9fd985d1854273680b8896f3c85f48b35a9740b5fc6300961747e972c5c60c19",
+    "network_id": "79da9bb06d26c5a172f2a3c40e3137957f51af8bb5105f0680646c82da9f0a75",
+    "checks": {
+      "exact_signed_owned_cell": true,
+      "running": true,
+      "cpu_two": true,
+      "memory_3g": true,
+      "pids128": true,
+      "source_release_unchanged": true,
+      "no_private_training": true,
+      "current_release_retained": true,
+      "not_retired": true,
+      "public_route_unchanged": true,
+      "owner_grant_exact": true,
+      "grant_retained": true,
+      "completed_durable_admin_gate": true,
+      "no_funding_mutation": true,
+      "held_zero": true,
+      "journals_balanced": true,
+      "exact_owner_project_job": true,
+      "namespace_and_release_frozen": true,
+      "completed_charge20": true,
+      "one_native_intent": true,
+      "one_outbox": true,
+      "one_settlement": true,
+      "canonical_purge_done": true,
+      "exact_wallet_delta": true,
+      "native_payload_erased": true
+    },
+    "job": {
+      "id": "job_7a15493c8a874880a90dc2ec2f06e29c",
+      "state": "completed",
+      "usage": {
+        "input_tokens": 4,
+        "total_tokens": 10,
+        "output_tokens": 6
+      },
+      "output_sha256": "3ffa2b3426ca8ed4c1632dcc85a18830945afaa30e743e4e8baf8eb6dfe10af4",
+      "native_intents": [
+        {
+          "route": "trained-private-smollm-cpu",
+          "state": "completed",
+          "usage": {
+            "input_tokens": 4,
+            "total_tokens": 10,
+            "output_tokens": 6
+          }
+        }
+      ],
+      "outbox": [
+        {
+          "done": true,
+          "attempts": 1
+        }
+      ],
+      "journals": [
+        {
+          "kind": "reserve",
+          "n": 1
+        },
+        {
+          "kind": "settle",
+          "n": 1
+        }
+      ],
+      "purge": {
+        "state": "done",
+        "attempts": 1
+      },
+      "native_receipt_state": "purged"
+    }
+  },
+  "passed": true
+}

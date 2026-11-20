@@ -1,0 +1,157 @@
+{
+  "comparison": {
+    "comparison": "Declared-field semantic JSON equality; optional null omission allowed, required null preserved in every current SDK. Unknown additive fields ignored. Historical Swift decoder-only nullable projection is explicitly scoped.",
+    "current_schema_validated_roundtrips": 264,
+    "current_typed_snapshots_per_language": 88,
+    "event_admission_vectors_per_language": 8,
+    "exact_rational_price_vectors": 4,
+    "expiry_boundaries_per_language": 6,
+    "invalid_wire_cases": 4,
+    "previous_consumer_snapshots_per_language": 84
+  },
+  "input_sha256": {
+    "apps/android/app/build.gradle.kts": "4b11a52aa341843df3c96ec49f1eee779fcce2bb54ca4a03aabfc1848929fb33",
+    "apps/android/app/src/main/java/com/tulshe/app/Api.kt": "d757af29a92dd29678eb9d7f2dd9e0129b2f9f05c301734e82e624f41fae8b76",
+    "apps/android/app/src/test/java/com/tulshe/app/ContractVectorsTest.kt": "2b3a3ee6d2592f972b325b583418c50fdd6dbbd64c04f0c996838a3057beaa55",
+    "apps/ios/Checks/AutoRoutingSmoke.swift": "459d5031b46ccbddbdc21c1132b6bac66bba2b57832c1ed81fe87a9fe4e519f0",
+    "apps/ios/Sources/Tulshe/API.swift": "82ee8769b6c403cc3e9c3bbcb48c9fc851983c1709ec2954db53a415b0f83fa7",
+    "apps/ios/Sources/Tulshe/AccountModels.swift": "905a2c55bb759458be75b77be0f7ba33566a1a4b54dab0f32f39e676849ebde8",
+    "apps/ios/Sources/Tulshe/CreateRules.swift": "ac3f0b3d53f813a125a230f2462376fed81370cf2b4255cf70f545a94d4668e8",
+    "apps/ios/Sources/Tulshe/EditorRules.swift": "ff35a2be83f4d443463aafa0a46e5aa55c0246b739c63ac9da0e3de902e5d515",
+    "apps/web/src/state.ts": "6e6ac7094f0ffb30d129475658ae089dee4a3a877e7d5dd47ca96f8674a7f0bb",
+    "apps/web/tests/contracts.test.ts": "f11a684395e2dc9b777b3f5da887212878381da40e253717bffe0bacd0232e79",
+    "contracts/checks/README.md": "0610164e6650095a08dd9401ee4549ae55e23cd8e26b4facd6f3aad4ff1ffdff",
+    "contracts/checks/__init__.py": "234d88ce41304b31e3076423e300464bd7b9e289bae9e2913a4289af1ae2a35c",
+    "contracts/checks/legacy/kotlin/TulsheModels.kt": "96c45bd69aff8872071ae31466d6cf2ae5c3256987f88c7395856832f04d9835",
+    "contracts/checks/legacy/manifest.json": "fcad6555d56f3dfb72e8c050d9ceb7159424de3a53c1da5b2c46f5656f59d945",
+    "contracts/checks/legacy/schemas.json": "8b64f64d553084d745ea760fb8cbf0cea1fb53bff28b7c621087de51b760472b",
+    "contracts/checks/legacy/swift/ContractVectors.swift": "3df5251b27e5f31e68c42e6c9bca7a836e6aa17fe71a263d40d49170f6a71051",
+    "contracts/checks/legacy/swift/TulsheModels.swift": "4b5becc10f3fd4bdd175f123a99f0e0231d3b2891109863f9c26f12056557bdb",
+    "contracts/checks/legacy/typescript/index.ts": "91007b3436b3f84c355f4b3d200fc1f633976e3e52194efeb7a241db12af605a",
+    "contracts/checks/migrations.py": "7e5df1210618d1285aef54dc7a2b239eddba3b7aae0a370e9b63cc1a13da02d3",
+    "contracts/checks/migrations/previous-app.sql": "bf5486569f3c7dee3ff45c65860b7722ac8b4497b386f658dbfae09f32481a52",
+    "contracts/checks/node-test-types.d.ts": "d09d1e7bb1f38716b7bf011a83293f922cd77e535c6c114815b6bd2764730973",
+    "contracts/checks/run.py": "6ec775a10e98778aeffd5436ea5a42a4703deadab67c3b08f81e42546df73202",
+    "contracts/checks/swift/ContractVectors.swift": "0a6578d0c68c4b69dd1b79322f9293c3010c805f12ed477106918b812eadb5ba",
+    "contracts/checks/test_admin_actions.py": "262d97da74b5358a397a815eb4017bd15f4a6a1b03ed5142937373c3f9ec6c33",
+    "contracts/checks/test_progress.py": "a5db314df174596c68321cf5f19911b064275f478aba352e7782151d87d49118",
+    "contracts/checks/vectors.py": "2d3c496d3655e17d50070fcc87a3587572d85aa0b0721fe58390ad4cc4053d61",
+    "contracts/fixtures/contract-vectors.json": "0d740a1a841c33c66204403ba8dc9817485d3dfd621643a5d944b39917c7e305",
+    "contracts/openapi.json": "e7f4dd683b3e38cf8e32d1e3ac985440978fd3c88e3588a52910a900e6451b38",
+    "sdk/kotlin/TulsheModels.kt": "b6070834f3b3cbeefba6088f15925e5bccbebdeb53ee04f5d9b77f4bbeae1195",
+    "sdk/swift/TulsheModels.swift": "9933f888753054047a3de753b21208e715b032ae54393c30ac808a24d6ddf83e",
+    "sdk/typescript/index.ts": "a47f79a1b080e8cd9319bab7c5e02c0ad999d919c8dd70b51aac6ef5202484f2",
+    "tools/contracts.py": "33ae3a66cc89470b05345ef854d7f7eef42d124e91e041d4894fee00bf589790"
+  },
+  "lanes": {
+    "kotlin": {
+      "android_device_execution": false,
+      "codec": "kotlinx.serialization 1.8.1 Json(ignoreUnknownKeys=true)",
+      "commands": [
+        {
+          "command": [
+            "./gradlew",
+            "--offline",
+            "--no-daemon",
+            ":app:testDebugUnitTest",
+            "--tests",
+            "com.tulshe.app.ContractVectorsTest",
+            "--rerun-tasks"
+          ],
+          "cwd": "apps/android",
+          "exit_code": 0,
+          "seconds": 36.783
+        }
+      ],
+      "compiler": "Kotlin 2.1.20 serialization plugin",
+      "runtime": "openjdk version \"17.0.21\" 2026-10-20"
+    },
+    "swift": {
+      "apple_sdk_execution": false,
+      "codec": "Foundation JSONDecoder/JSONEncoder",
+      "commands": [
+        {
+          "command": [
+            "docker",
+            "run",
+            "--rm",
+            "--user",
+            "1006:1006",
+            "--network",
+            "none",
+            "--read-only",
+            "--cap-drop",
+            "ALL",
+            "--security-opt",
+            "no-new-privileges",
+            "--tmpfs",
+            "/tmp:rw,size=768m",
+            "-e",
+            "CLANG_MODULE_CACHE_PATH=/tmp/clang",
+            "-e",
+            "SWIFT_MODULECACHE_PATH=/tmp/swift",
+            "-v",
+            "/raid/arup/tulshe:/project:ro",
+            "-v",
+            "/raid/arup/tulshe/.data/contract-checks:/work:rw",
+            "-w",
+            "/project",
+            "swift@sha256:9096456b6dd5f3dcb1f64152601de3d96f40e48ac98354fefa9ffa9abf2dd6bf",
+            "sh",
+            "-ec",
+            "swift --version; swiftc sdk/swift/TulsheModels.swift .data/contract-checks/DraftIdentity.swift contracts/checks/swift/ContractVectors.swift -o /work/current && /work/current contracts/fixtures /work/swift.json && swiftc contracts/checks/legacy/swift/TulsheModels.swift contracts/checks/legacy/swift/ContractVectors.swift -o /work/previous && /work/previous contracts/fixtures /work/legacy-swift.json && swiftc sdk/swift/TulsheModels.swift apps/ios/Sources/Tulshe/CreateRules.swift apps/ios/Sources/Tulshe/EditorRules.swift apps/ios/Sources/Tulshe/AccountModels.swift apps/ios/Checks/AutoRoutingSmoke.swift -o /work/existing && /work/existing contracts/fixtures"
+          ],
+          "cwd": ".",
+          "exit_code": 0,
+          "seconds": 17.493
+        }
+      ],
+      "compiler": "Swift version 6.1.2 (swift-6.1.2-RELEASE)",
+      "existing_app_initializer_checks": 20,
+      "runtime_image": "swift@sha256:9096456b6dd5f3dcb1f64152601de3d96f40e48ac98354fefa9ffa9abf2dd6bf",
+      "unmodified_app_helper_sha256": "9787d8be74bd7c4a5cf08671c8b9d0cd4b943ec1d9272b6c13c7684efb2bdbf9"
+    },
+    "typescript": {
+      "codec": "JSON.parse/stringify; TypeScript interfaces erase at runtime. Independent schema validation below enforces required fields and primitive types.",
+      "commands": [
+        {
+          "command": [
+            "/raid/arup/tulshe/.tools/node-v22.23.5-linux-x64/bin/node",
+            "apps/web/node_modules/typescript/bin/tsc",
+            "--noEmit",
+            "--strict",
+            "--target",
+            "ES2022",
+            "--module",
+            "ESNext",
+            "--moduleResolution",
+            "Bundler",
+            "--skipLibCheck",
+            "--resolveJsonModule",
+            "contracts/checks/node-test-types.d.ts",
+            "apps/web/tests/contracts.test.ts"
+          ],
+          "cwd": ".",
+          "exit_code": 0,
+          "seconds": 0.154
+        },
+        {
+          "command": [
+            "/raid/arup/tulshe/.tools/node-v22.23.5-linux-x64/bin/npm",
+            "test",
+            "--",
+            "tests/contracts.test.ts"
+          ],
+          "cwd": "apps/web",
+          "exit_code": 0,
+          "seconds": 0.818
+        }
+      ],
+      "runtime": "v22.23.5",
+      "typescript": "7.0.2"
+    }
+  },
+  "previous_consumer_source_commit": "d7da73ab315bd26dac0f2ffd2cfeca73375abc7d",
+  "scope": "Real portable language codecs and app Foundation/JVM/TS rules; no macOS/SwiftUI/device/runtime-model qualification.",
+  "status": "passed"
+}

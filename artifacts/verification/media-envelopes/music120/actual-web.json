@@ -1,0 +1,579 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-20T12:46:14.307530+00:00",
+  "scope": "Two actual public fixed120s English native engineering outputs; full normal-speed browser playback and independent strict decode,not human/P95/yield or production qualification.",
+  "browser_cases_passed": 2,
+  "profiles": {
+    "instrumental-120": {
+      "started_at": "2026-11-20T12:38:21.143Z",
+      "parameters": {
+        "duration_seconds": 120,
+        "inference_steps": 8,
+        "bpm": 110,
+        "language": "en",
+        "seed": 42
+      },
+      "prompt_sha256": "1aa02d78888ab61264616f23a56996597bb143642f5249e38ad68d5a86a52187",
+      "capability": {
+        "id": "song-acestep15-120",
+        "name": "ACE-Step1.5 Turbo \u00b7 two-minute engineering song",
+        "label": "ACE-Step1.5 Turbo \u00b7 two-minute engineering song",
+        "mode": "song",
+        "model_id": "ACE-Step/Ace-Step1.5",
+        "route": "native-acestep-music-120",
+        "release_id": "acestep15-turbo-19671f40-native-120-v1",
+        "price_credits": 100,
+        "price_scope": "Provisional local engineering credits; production pricing and quality unqualified.",
+        "readiness": "dev_ready",
+        "available": true,
+        "qualified": false,
+        "auto_eligible": false,
+        "environment_profile": "gpu-staging",
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "inputs": [
+          "text",
+          "lyrics",
+          "style"
+        ],
+        "outputs": [
+          "audio"
+        ],
+        "output_mime_types": [
+          "audio/wav"
+        ],
+        "supports_reference_images": false,
+        "supports_reference_audio": false,
+        "languages": [
+          "en"
+        ],
+        "parameters": {
+          "duration_seconds": {
+            "type": "integer",
+            "enum": [
+              120
+            ],
+            "minimum": 120,
+            "maximum": 120,
+            "default": 120,
+            "title": "Song duration(seconds)"
+          },
+          "inference_steps": {
+            "type": "integer",
+            "enum": [
+              8
+            ],
+            "minimum": 8,
+            "maximum": 8,
+            "default": 8,
+            "title": "Native diffusion steps"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 42,
+            "title": "Seed"
+          },
+          "bpm": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 300,
+            "default": 120,
+            "title": "Tempo(BPM)"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en"
+            ],
+            "default": "en",
+            "title": "Lyrics language"
+          }
+        },
+        "limits": {
+          "max_input_characters": 500,
+          "max_lyrics_characters": 4096,
+          "max_duration_seconds": 120,
+          "max_execution_seconds": 600,
+          "max_output_bytes": 23040044,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        "external": false,
+        "provider": null,
+        "provider_details": {},
+        "paid_only": false,
+        "retention_days": 180,
+        "checkpoint_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+        "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+        "runtime_image_digest": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+        "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
+        "runtime_version": "Exact isolated ACE8-step fixed120s native engineering profile",
+        "license": "MIT; bundled component licenses retained in the immutable snapshot.",
+        "limitation": "Fixed120-second ASCII English engineering profile. Lyrics are supplied to the native model; ordering,intelligibility,Bengali,quality and latency/yield require independent qualification. Separate from the unchanged60-second route.",
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
+      },
+      "stage": "passed",
+      "job_id": "job_9213ac0cb5e144ba92e3b9e46e42cb7b",
+      "user_id": "web_user_149c0db59bf74715886e0ff4dbe33067",
+      "workspace_id": "web_workspace_149c0db59bf74715886e0ff4dbe33067",
+      "admitted_at": "2026-11-20T12:38:21.757Z",
+      "price_version": "price_2026_11_v4",
+      "terminal_at": "2026-11-20T12:38:32.000Z",
+      "state": "completed",
+      "error": null,
+      "generation_requests": 1,
+      "accounting": {
+        "charge_state": "settled",
+        "max_credits": 100,
+        "charged_credits": 100,
+        "released_credits": 0
+      },
+      "manifest": {
+        "seed": 42,
+        "codec": "pcm_s16le",
+        "engine": "native-acestep-music-120",
+        "job_id": "job_9213ac0cb5e144ba92e3b9e46e42cb7b",
+        "sha256": "313ad78f1ae87661b3493be4245fcfa093d8ecd7db3b7eed100a344e8d8c5654",
+        "license": "ACE-Step MIT; bundled Qwen3-Embedding Apache-2.0",
+        "asset_id": "asset_9e0550c043ee4c8f8b11469254df3423",
+        "channels": 2,
+        "language": "en",
+        "model_id": "ACE-Step/Ace-Step1.5",
+        "mime_type": "audio/wav",
+        "qualified": false,
+        "synthetic": false,
+        "created_at": "2026-11-20T12:38:31.626641+00:00",
+        "expires_at": "2027-05-19T12:38:31.626655+00:00",
+        "lm_enabled": false,
+        "project_id": "project_5dcba7d5efaf492697b1dfb50c423931",
+        "release_id": "acestep15-turbo-19671f40-native-120-v1",
+        "size_bytes": 23040044,
+        "duration_ms": 120000,
+        "sample_rate": 48000,
+        "instrumental": true,
+        "workspace_id": "web_workspace_149c0db59bf74715886e0ff4dbe33067",
+        "capability_id": "song-acestep15-120",
+        "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
+        "decode_sandbox": {
+          "policy": "decode-cell-v1",
+          "network": "none",
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "full_decode": true,
+          "wall_seconds": 0.4373362809419632
+        },
+        "schema_version": "1.0.0",
+        "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+        "runtime_versions": {
+          "torch": "2.10.0+cu130",
+          "diffusers": "0.37.0",
+          "soundfile": "0.13.1",
+          "transformers": "4.57.3"
+        },
+        "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+        "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+        "completion_seconds": 4.339061839040369,
+        "environment_profile": "gpu-staging",
+        "num_inference_steps": 8,
+        "peak_allocated_bytes": 7921269248,
+        "runtime_image_digest": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+        "duration_limit_seconds": 120,
+        "native_forward_calls_checked": 8,
+        "minimum_observed_free_gpu_bytes": 38194511872
+      },
+      "completed_at": "2026-11-20T12:40:33.623Z",
+      "full_playback": true,
+      "browser_duration_seconds": 120,
+      "download_sha256_verified": true,
+      "wallet_held_credits": 0,
+      "qualification": "One fixed120s native engineering output with unchanged8steps/model; no human lyrics,Bengali,P95,statistical yield,cost or production qualification."
+    },
+    "lyrics-120": {
+      "started_at": "2026-11-20T12:40:35.753Z",
+      "parameters": {
+        "duration_seconds": 120,
+        "inference_steps": 8,
+        "bpm": 110,
+        "language": "en",
+        "seed": 42
+      },
+      "prompt_sha256": "376997d9232fb2114e87c294d096054bf1864658a186da6b1f240da62ad4c1cb",
+      "capability": {
+        "id": "song-acestep15-120",
+        "name": "ACE-Step1.5 Turbo \u00b7 two-minute engineering song",
+        "label": "ACE-Step1.5 Turbo \u00b7 two-minute engineering song",
+        "mode": "song",
+        "model_id": "ACE-Step/Ace-Step1.5",
+        "route": "native-acestep-music-120",
+        "release_id": "acestep15-turbo-19671f40-native-120-v1",
+        "price_credits": 100,
+        "price_scope": "Provisional local engineering credits; production pricing and quality unqualified.",
+        "readiness": "dev_ready",
+        "available": true,
+        "qualified": false,
+        "auto_eligible": false,
+        "environment_profile": "gpu-staging",
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "inputs": [
+          "text",
+          "lyrics",
+          "style"
+        ],
+        "outputs": [
+          "audio"
+        ],
+        "output_mime_types": [
+          "audio/wav"
+        ],
+        "supports_reference_images": false,
+        "supports_reference_audio": false,
+        "languages": [
+          "en"
+        ],
+        "parameters": {
+          "duration_seconds": {
+            "type": "integer",
+            "enum": [
+              120
+            ],
+            "minimum": 120,
+            "maximum": 120,
+            "default": 120,
+            "title": "Song duration(seconds)"
+          },
+          "inference_steps": {
+            "type": "integer",
+            "enum": [
+              8
+            ],
+            "minimum": 8,
+            "maximum": 8,
+            "default": 8,
+            "title": "Native diffusion steps"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 42,
+            "title": "Seed"
+          },
+          "bpm": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 300,
+            "default": 120,
+            "title": "Tempo(BPM)"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en"
+            ],
+            "default": "en",
+            "title": "Lyrics language"
+          }
+        },
+        "limits": {
+          "max_input_characters": 500,
+          "max_lyrics_characters": 4096,
+          "max_duration_seconds": 120,
+          "max_execution_seconds": 600,
+          "max_output_bytes": 23040044,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        "external": false,
+        "provider": null,
+        "provider_details": {},
+        "paid_only": false,
+        "retention_days": 180,
+        "checkpoint_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+        "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+        "runtime_image_digest": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+        "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
+        "runtime_version": "Exact isolated ACE8-step fixed120s native engineering profile",
+        "license": "MIT; bundled component licenses retained in the immutable snapshot.",
+        "limitation": "Fixed120-second ASCII English engineering profile. Lyrics are supplied to the native model; ordering,intelligibility,Bengali,quality and latency/yield require independent qualification. Separate from the unchanged60-second route.",
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
+      },
+      "stage": "passed",
+      "job_id": "job_ee77d21ab4af4dab8840a7ea9f09c37b",
+      "user_id": "web_user_b346c81a9db74630a5f6a8af499e4995",
+      "workspace_id": "web_workspace_b346c81a9db74630a5f6a8af499e4995",
+      "admitted_at": "2026-11-20T12:40:36.366Z",
+      "price_version": "price_2026_11_v4",
+      "terminal_at": "2026-11-20T12:40:45.588Z",
+      "state": "completed",
+      "error": null,
+      "generation_requests": 1,
+      "accounting": {
+        "charge_state": "settled",
+        "max_credits": 100,
+        "charged_credits": 100,
+        "released_credits": 0
+      },
+      "manifest": {
+        "seed": 42,
+        "codec": "pcm_s16le",
+        "engine": "native-acestep-music-120",
+        "job_id": "job_ee77d21ab4af4dab8840a7ea9f09c37b",
+        "sha256": "8b1e517054ed7f6de6c4289a88ae23a1bedc50438b2a7340372c45d3c2ed9dbd",
+        "license": "ACE-Step MIT; bundled Qwen3-Embedding Apache-2.0",
+        "asset_id": "asset_d00516c71eb1402a877034c7cbcd523d",
+        "channels": 2,
+        "language": "en",
+        "model_id": "ACE-Step/Ace-Step1.5",
+        "mime_type": "audio/wav",
+        "qualified": false,
+        "synthetic": false,
+        "created_at": "2026-11-20T12:40:45.257691+00:00",
+        "expires_at": "2027-05-19T12:40:45.257710+00:00",
+        "lm_enabled": false,
+        "project_id": "project_26cf4f74fc164a62b3417818c534390b",
+        "release_id": "acestep15-turbo-19671f40-native-120-v1",
+        "size_bytes": 23040044,
+        "duration_ms": 120000,
+        "sample_rate": 48000,
+        "instrumental": false,
+        "workspace_id": "web_workspace_b346c81a9db74630a5f6a8af499e4995",
+        "capability_id": "song-acestep15-120",
+        "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
+        "decode_sandbox": {
+          "policy": "decode-cell-v1",
+          "network": "none",
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "full_decode": true,
+          "wall_seconds": 0.43203646410256624
+        },
+        "schema_version": "1.0.0",
+        "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+        "runtime_versions": {
+          "torch": "2.10.0+cu130",
+          "diffusers": "0.37.0",
+          "soundfile": "0.13.1",
+          "transformers": "4.57.3"
+        },
+        "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+        "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+        "completion_seconds": 3.4606619826518,
+        "environment_profile": "gpu-staging",
+        "num_inference_steps": 8,
+        "peak_allocated_bytes": 7921503744,
+        "runtime_image_digest": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+        "duration_limit_seconds": 120,
+        "native_forward_calls_checked": 8,
+        "minimum_observed_free_gpu_bytes": 37944885248
+      },
+      "completed_at": "2026-11-20T12:42:47.131Z",
+      "full_playback": true,
+      "browser_duration_seconds": 120,
+      "download_sha256_verified": true,
+      "wallet_held_credits": 0,
+      "qualification": "One fixed120s native engineering output with unchanged8steps/model; no human lyrics,Bengali,P95,statistical yield,cost or production qualification."
+    }
+  },
+  "independent_decode": {
+    "instrumental-120": {
+      "sha256": "313ad78f1ae87661b3493be4245fcfa093d8ecd7db3b7eed100a344e8d8c5654",
+      "size_bytes": 23040044,
+      "frames": 5760000,
+      "duration_seconds": 120.0,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "complete_pcm_bytes_read": 23040000,
+      "isolated_probe": {
+        "format": {
+          "format_name": "wav",
+          "duration": "120.000000",
+          "size": "23040044",
+          "bit_rate": "1536002"
+        },
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "pcm_s16le",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "duration": "120.000000"
+          }
+        ],
+        "full_decode": true,
+        "_sandbox": {
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "policy": "decode-cell-v1",
+          "network": "none",
+          "full_decode": true,
+          "wall_seconds": 0.4583207261748612
+        }
+      }
+    },
+    "lyrics-120": {
+      "sha256": "8b1e517054ed7f6de6c4289a88ae23a1bedc50438b2a7340372c45d3c2ed9dbd",
+      "size_bytes": 23040044,
+      "frames": 5760000,
+      "duration_seconds": 120.0,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "complete_pcm_bytes_read": 23040000,
+      "isolated_probe": {
+        "format": {
+          "format_name": "wav",
+          "duration": "120.000000",
+          "size": "23040044",
+          "bit_rate": "1536002"
+        },
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "pcm_s16le",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "duration": "120.000000"
+          }
+        ],
+        "full_decode": true,
+        "_sandbox": {
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "policy": "decode-cell-v1",
+          "network": "none",
+          "full_decode": true,
+          "wall_seconds": 0.35701135313138366
+        }
+      }
+    }
+  },
+  "ledger": {
+    "instrumental-120": {
+      "job": {
+        "id": "job_9213ac0cb5e144ba92e3b9e46e42cb7b",
+        "state": "completed",
+        "charge_state": "settled",
+        "max_credits": 100,
+        "charged_credits": 100,
+        "released_credits": 0
+      },
+      "price_version": "price_2026_11_v4",
+      "inference_intents": 1,
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "outbox_done": true,
+      "execution_lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      },
+      "wallet_held_credits": 0,
+      "accepted_parameters": {
+        "bpm": 110,
+        "language": "en",
+        "inference_steps": 8,
+        "duration_seconds": 120
+      },
+      "effective_parameters": {
+        "duration_seconds": 120,
+        "inference_steps": 8,
+        "seed": 42,
+        "bpm": 110,
+        "language": "en"
+      },
+      "pinned_profile_defaults": {
+        "seed": 42
+      }
+    },
+    "lyrics-120": {
+      "job": {
+        "id": "job_ee77d21ab4af4dab8840a7ea9f09c37b",
+        "state": "completed",
+        "charge_state": "settled",
+        "max_credits": 100,
+        "charged_credits": 100,
+        "released_credits": 0
+      },
+      "price_version": "price_2026_11_v4",
+      "inference_intents": 1,
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "outbox_done": true,
+      "execution_lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      },
+      "wallet_held_credits": 0,
+      "accepted_parameters": {
+        "bpm": 110,
+        "language": "en",
+        "inference_steps": 8,
+        "duration_seconds": 120
+      },
+      "effective_parameters": {
+        "duration_seconds": 120,
+        "inference_steps": 8,
+        "seed": 42,
+        "bpm": 110,
+        "language": "en"
+      },
+      "pinned_profile_defaults": {
+        "seed": 42
+      }
+    }
+  },
+  "global_invariants": {
+    "unbalanced_journals": 0,
+    "wallet_projection_drift": 0,
+    "terminal_unsettled": 0,
+    "runtime_purge_pending": 0
+  },
+  "old60_exact_image_configuration_unchanged": true,
+  "old60_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+  "runtime_image_digest": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+  "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
+  "device_telemetry": {
+    "kind": "SharedGPU4device-total samples during the browser proof; no per-process/kernel attribution.",
+    "samples": 592,
+    "first_sample_at": "2026-11-20T12:39:13.438123+00:00",
+    "last_sample_at": "2026-11-20T12:44:50.580061+00:00",
+    "peak_used_mib": 46161.0,
+    "minimum_free_mib": 34992.0,
+    "sha256": "eaeb2140e552fccbcdd1d804a37e9e7ba00146a03f8f081da1278b882ae29476"
+  },
+  "kernel_gpu_seconds": null,
+  "measured_delivered_cost": null,
+  "production_qualified": false,
+  "browser_report": {
+    "path": ".data/music120-proof/chromium-results.json",
+    "sha256": "025c2aba432223656fb50132bf9242d747c918b2ab2d0a0b5fec63256114b32c",
+    "stats": {
+      "startTime": "2026-11-20T12:38:18.309Z",
+      "duration": 268931.746,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "input_fixture": {
+    "path": "tests/verification/media_envelopes/inputs.json",
+    "sha256": "456d7c3aeae60a5a8eef864ca0e6778867c9d9e4cae3ff46d761a0e752ae2ff6",
+    "license": "Original synthetic text and lyrics authored for this verification; CC0-1.0 dedication. No personal or third-party media."
+  },
+  "verification_source_sha256": {
+    "tests/verification/media_envelopes/collect_music120.py": "497d0747bf077cf98bac7380ac49bd1429a6d4e50f7b75d29e92799e43aabe34",
+    "apps/web/tests/browser/backend-music120.spec.ts": "c6035ea6578f327bcc886dc1f06a61bc473561fbd23976d5d766174efd305b87"
+  }
+}

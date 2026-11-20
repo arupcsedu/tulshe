@@ -1,0 +1,39 @@
+{
+  "scope": "Actual main5173/API8000 Chromium Staff and Alice UI, original public CC0-trained private CPU fixture; one existing-credit job, no production quality qualification.",
+  "passed": false,
+  "observed_at": "2026-11-20T14:04:23.489710+00:00",
+  "git_commit": "37f394b80310c1318d109cc945ddd5436e95424b",
+  "browser": {
+    "stamp": "20261120T140356Z-594953",
+    "source_release_id": "pretrained-release-dc57e0042fde08c4",
+    "existing_action_id": null,
+    "project_name": "Engineering canary - private CPU - 20261120T140356Z-594953"
+  },
+  "canonical": null,
+  "canonical_failure_class": null,
+  "source_sha256": {
+    "tests/verification/private_adapter/main_canary.py": "c9f69bb2445cc7b03f73746a01ce30b197021f5c3adc29a0c604ca568d99af6b",
+    "tests/verification/private_adapter/main_canary.spec.ts": "4405a2ab55f518d09e40b2e712db834510ddd896aa45f64b1e329cbe4d92a385",
+    "services/api/admin.py": "1edbc37000281056f983c5480fe9c62404adf48ec939e377e337d685ee2deaa0",
+    "services/api/private_adapter.py": "2f51538ff99096bbe4894d2e6a768962f9e6b9de8ccc6fe42fca6f7cb44e1ae9",
+    "services/api/catalog.py": "afd844cf8521949ea97e881de48156e5bec1ccaa41dc5dfdcd36722f7fad7073",
+    "services/api/jobs.py": "4665a2c1c8160d891103d4834606e12b0c807efea06dc660007eca91afbc5df4",
+    "services/api/worker.py": "7a727b2c9ea1cd9634f8ba420753f0a386105d9489cdd942042abcce2b880074",
+    "services/api/rights.py": "93f1481e9eddea1e875063317937e36f01a526a66fb1c3f5bec6b529c0f3e365",
+    "services/api/runtime_cleanup.py": "6efb0f3f60d37f7de3958d388f219b9f29d7ab0b7011e324ee4942e6cfb17c50",
+    "services/api/cleanup.py": "0e4de29db1007a1cf202e9da272d427df734a0d697f56c4c36f75aa3ba47e2e4",
+    "ml/private_registry.py": "4238533f64942ae55de63fd0bc28194da82711946888ef57d131c42eab37685d",
+    "ml/launch_private.py": "54e7cdabbec4c807489ab22ae8ed1209e5b3633f31b89c4c21f8cd7e1945d715",
+    "ml/private_client.py": "76080326e6e4fe4f78bfa189f4193a364de6bb0956edef4fc0f3596fda2b81f8",
+    "ml/serve_private.py": "77456992262112419dce85226b20c7e07c0c94f38e3179105402538adfb4a55b",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "apps/web/src/App.tsx": "4f7977c61eca2bf4b8dcefe5d35668583231592141b3fc6843d079b0fb0ae18e",
+    "apps/web/src/admin/StaffWorkspace.tsx": "2c1f7278e24b5dccec1b19bfff5a09b077240e3944744e8cde9012970eec1310"
+  },
+  "source_unchanged_during_run": true,
+  "private_model_left_available": false,
+  "no_fixture_endpoints": true,
+  "no_service_restarts": true,
+  "no_funding_or_rights_mutations": true,
+  "private_diagnostics": ".data/private-main-canary/20261120T140356Z-594953"
+}

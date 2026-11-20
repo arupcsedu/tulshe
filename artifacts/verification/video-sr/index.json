@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_summary": "summary.json",
+  "baseline_receipt": "actual-20261120/result.json",
+  "allocator_followup_summary": "allocator-summary.json",
+  "allocator_followup_receipt": "allocator-20261120/result.json",
+  "engineering_result": "one completed documented upscaled720 chain under unchanged28GiB process cap, after one preserved default-allocator failure",
+  "public_activation": false,
+  "quality_qualified": false
+}

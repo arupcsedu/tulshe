@@ -1,0 +1,20 @@
+{
+  "scope": "CPU/PostgreSQL canonical custody for upscaled720 and unchanged120s music, plus Temporal scheduling. No model or GPU calls. Two additional negatives reject missing/contradictory output component provenance. Exact whole-product frozen-source verification is independently recorded by make web-ci.",
+  "command": "pytest -q services/api/test_video720_api.py services/api/test_music120_api.py tests/verification/backend_web_longjobs/test_temporal.py",
+  "passed": true,
+  "tests": 53,
+  "wall_seconds": 40.682,
+  "candidate_commit": "6349709e4c7f43e09db2945979a5458a8f668f30",
+  "source_hashes_collected_after_run": {
+    "services/api/video720.py": "12d2862f8d4df9106aaab4a509a3abc2fde539f29ff5f9284a394a5663c134cb",
+    "services/api/test_video720_api.py": "c5734ef0208de45af961516d3e1fd9886db8374397b94163c30ee070b64163b6",
+    "services/api/jobs.py": "199649f2628952c4a515d5eb6e8dcd23e4eeb24e7de3a26485ce9dbf72e8b575",
+    "services/api/catalog.py": "9d89490f15609c825fe97040811502cea448e5681a5d43764695176a1bfd579e",
+    "services/api/worker.py": "c73567e5760d93137f7c5aa0101f2a6d19fac937e3de2a41a5dfd25615999982",
+    "services/api/runtime_cleanup.py": "466c7de45e97bd4519f23e4e1922cf71357f9ce00eddebe20f66d3a5af03bc45",
+    "services/api/capacity.py": "93673b6175ee7d6702feea3368931f23b68982fbcbbf36db4c2bf150db4c3491",
+    "services/worker_control/temporal_worker.py": "3f7545c1d2b0d24e1f4c8a771dc0024318af32525e4d0c9666a09df6a2ceb663"
+  },
+  "junit_sha256": "a582faea01ec7fb696501150930788f83b1b6cf6f8298214844f2b0d75910e8d",
+  "log_sha256": "d46a782c6d642531eb110b437adb2217fec531cd57ab21fec824e2cff73308c2"
+}

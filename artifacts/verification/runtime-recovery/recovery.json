@@ -1,0 +1,457 @@
+{
+  "schema_version": "1.0.0",
+  "started_at": "2026-11-20T11:08:33.125175+00:00",
+  "mode": "restore",
+  "scope": "Same-image local runtime restoration and authenticated readiness; no generation, provider calls or production qualification.",
+  "preflight": {
+    "checked_at": "2026-11-20T11:08:33.549100+00:00",
+    "database": {
+      "nonterminal_jobs": 0,
+      "unfinished_outbox": 0,
+      "live_execution_leases": 0
+    },
+    "mutexes_free_and_unpoisoned": true,
+    "compute_applications_before": 0,
+    "display_gpu_excluded": 3,
+    "containers": {
+      "tulshe-text-gpu0": {
+        "container_id": "e6304f5f6c89b1d926656679b1faa85adfcc699693ee5233fa49d4f761c46941",
+        "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+        "state": "exited",
+        "started_at": "2026-11-15T17:02:32.433396818Z",
+        "finished_at": "2026-11-16T19:23:51.984043635Z",
+        "gpu_device_ids": [
+          "0"
+        ],
+        "configuration_sha256": "e759bdabdf742758b6d7353a1a0c6322a394c49b42dfc3c9624b1850f7b28f0c"
+      },
+      "tulshe-research-gpu2": {
+        "container_id": "defe5c81e44f5b8283de65bdae72ff0174ea9a19dbbf6bcf8a63b728571fbaf1",
+        "runtime_image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+        "state": "exited",
+        "started_at": "2026-11-15T17:02:35.465117334Z",
+        "finished_at": "2026-11-16T19:23:57.306962504Z",
+        "gpu_device_ids": [
+          "2"
+        ],
+        "configuration_sha256": "51083194de27c72e8464bcd47cef800692696324d6e0da2dca8a44a1c5e95bf6"
+      },
+      "tulshe-image-gpu1": {
+        "container_id": "567b9239e4a46feff9e43c00d6191f7427ba561d646a4292b719825deadbd230",
+        "runtime_image_digest": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+        "state": "exited",
+        "started_at": "2026-11-15T16:03:08.454367253Z",
+        "finished_at": "2026-11-16T19:23:51.13558526Z",
+        "gpu_device_ids": [
+          "1"
+        ],
+        "configuration_sha256": "cb056de5f24ae9044c54d0a1258d529ac9bd7e66e6fc69b47a470bcb29b7da57"
+      },
+      "tulshe-conditioned-audio-gpu1": {
+        "container_id": "cf8d20f710c065cd65d7fb910de4caad53befdd0cc5704662299d8fcbf9ddd7c",
+        "runtime_image_digest": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+        "state": "exited",
+        "started_at": "2026-11-15T18:24:04.209573786Z",
+        "finished_at": "2026-11-16T19:24:08.410870277Z",
+        "gpu_device_ids": [
+          "1"
+        ],
+        "configuration_sha256": "0f2faf6c75c189b03f98f12b3156f3bcc684b49cf4d5861be28a441300659072"
+      },
+      "tulshe-conditioned-wan-gpu1": {
+        "container_id": "8e108f1cb137fcf5edf86e3405231862cda57074e27b7f4dbed23037dc18b11c",
+        "runtime_image_digest": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+        "state": "exited",
+        "started_at": "2026-11-15T19:42:30.492483541Z",
+        "finished_at": "2026-11-16T19:23:56.945356674Z",
+        "gpu_device_ids": [
+          "1"
+        ],
+        "configuration_sha256": "285dd3300d2e95a94992c152ebdca1719ee1ee41c056955a9eace6b5af08f92e"
+      },
+      "tulshe-speech-gpu4": {
+        "container_id": "e1e98b1ff429c01ab66f87bc2da0b6373d50e7a7c10e9c1a511b11626b030032",
+        "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+        "state": "exited",
+        "started_at": "2026-11-15T17:16:53.851738275Z",
+        "finished_at": "2026-11-16T19:23:50.990372453Z",
+        "gpu_device_ids": [
+          "4"
+        ],
+        "configuration_sha256": "6fc70b5879d4a857d8df94ac4c26c124ebfeccaf582f72a7150bb4c105650fdc"
+      },
+      "tulshe-music-gpu4": {
+        "container_id": "3882d812548a90feafacff29e151b20ff0f79d7cc95c430f3a95f78b1c3cd841",
+        "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+        "state": "exited",
+        "started_at": "2026-11-15T17:17:09.120185344Z",
+        "finished_at": "2026-11-16T19:23:51.66191093Z",
+        "gpu_device_ids": [
+          "4"
+        ],
+        "configuration_sha256": "e41053c0cf8a7f5e6df8f1dce21dc9207ef566fa7b3f80836a96b0b7009a7db8"
+      },
+      "tulshe-effects-gpu4": {
+        "container_id": "4aa4f6427730111565100542e2eab11a53f73e1fa3297ce24df0c18bc00db35e",
+        "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+        "state": "exited",
+        "started_at": "2026-11-15T17:17:38.0869822Z",
+        "finished_at": "2026-11-16T19:23:51.248609013Z",
+        "gpu_device_ids": [
+          "4"
+        ],
+        "configuration_sha256": "2ca6b693013f091488bd765bd3b3b64ef3e381e2f4081daa708f8beb12eacfb4"
+      },
+      "tulshe-video-gpu4": {
+        "container_id": "f480faefb5428c323f1cb138a3d910818a0dbedcdfc658e407d798db8eba6486",
+        "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+        "state": "exited",
+        "started_at": "2026-11-15T17:18:13.926134846Z",
+        "finished_at": "2026-11-16T19:23:54.226211213Z",
+        "gpu_device_ids": [
+          "4"
+        ],
+        "configuration_sha256": "1451acb56686c35d3daa30b3f576c1d311014b5f5d7b2f1793d0bea3a6b66da0"
+      },
+      "tulshe-conditioned-image-gpu4": {
+        "container_id": "df20a61a0e4e57f3eecbfc14336697a63c84150c6672019b291e7b717c2d96e7",
+        "runtime_image_digest": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+        "state": "exited",
+        "started_at": "2026-11-15T17:18:53.010625144Z",
+        "finished_at": "2026-11-16T19:23:53.943853747Z",
+        "gpu_device_ids": [
+          "4"
+        ],
+        "configuration_sha256": "47aac9c1e51883b8bf0bc590219e6e611fb20217eebacced852b5281f214c2c2"
+      }
+    }
+  },
+  "restored": [
+    {
+      "name": "tulshe-text-gpu0",
+      "gpu": 0,
+      "startup_seconds": 71.391,
+      "health": {
+        "ready": true,
+        "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1"
+      },
+      "after": {
+        "container_id": "e6304f5f6c89b1d926656679b1faa85adfcc699693ee5233fa49d4f761c46941",
+        "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+        "state": "running",
+        "started_at": "2026-11-20T11:08:33.611489683Z",
+        "finished_at": "2026-11-16T19:23:51.984043635Z",
+        "gpu_device_ids": [
+          "0"
+        ],
+        "configuration_sha256": "e759bdabdf742758b6d7353a1a0c6322a394c49b42dfc3c9624b1850f7b28f0c"
+      }
+    },
+    {
+      "name": "tulshe-research-gpu2",
+      "gpu": 2,
+      "startup_seconds": 95.883,
+      "health": {
+        "ready": true,
+        "runtime_image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d"
+      },
+      "after": {
+        "container_id": "defe5c81e44f5b8283de65bdae72ff0174ea9a19dbbf6bcf8a63b728571fbaf1",
+        "runtime_image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+        "state": "running",
+        "started_at": "2026-11-20T11:08:33.612893769Z",
+        "finished_at": "2026-11-16T19:23:57.306962504Z",
+        "gpu_device_ids": [
+          "2"
+        ],
+        "configuration_sha256": "51083194de27c72e8464bcd47cef800692696324d6e0da2dca8a44a1c5e95bf6"
+      }
+    },
+    {
+      "name": "tulshe-speech-gpu4",
+      "gpu": 4,
+      "startup_seconds": 14.369,
+      "health": {
+        "ready": true,
+        "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7"
+      },
+      "after": {
+        "container_id": "e1e98b1ff429c01ab66f87bc2da0b6373d50e7a7c10e9c1a511b11626b030032",
+        "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+        "state": "running",
+        "started_at": "2026-11-20T11:08:33.611664141Z",
+        "finished_at": "2026-11-16T19:23:50.990372453Z",
+        "gpu_device_ids": [
+          "4"
+        ],
+        "configuration_sha256": "6fc70b5879d4a857d8df94ac4c26c124ebfeccaf582f72a7150bb4c105650fdc"
+      }
+    },
+    {
+      "name": "tulshe-music-gpu4",
+      "gpu": 4,
+      "startup_seconds": 28.011,
+      "health": {
+        "ready": true,
+        "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b"
+      },
+      "after": {
+        "container_id": "3882d812548a90feafacff29e151b20ff0f79d7cc95c430f3a95f78b1c3cd841",
+        "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+        "state": "running",
+        "started_at": "2026-11-20T11:08:47.975206145Z",
+        "finished_at": "2026-11-16T19:23:51.66191093Z",
+        "gpu_device_ids": [
+          "4"
+        ],
+        "configuration_sha256": "e41053c0cf8a7f5e6df8f1dce21dc9207ef566fa7b3f80836a96b0b7009a7db8"
+      }
+    },
+    {
+      "name": "tulshe-effects-gpu4",
+      "gpu": 4,
+      "startup_seconds": 35.383,
+      "health": {
+        "ready": true,
+        "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649"
+      },
+      "after": {
+        "container_id": "4aa4f6427730111565100542e2eab11a53f73e1fa3297ce24df0c18bc00db35e",
+        "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+        "state": "running",
+        "started_at": "2026-11-20T11:09:15.988445702Z",
+        "finished_at": "2026-11-16T19:23:51.248609013Z",
+        "gpu_device_ids": [
+          "4"
+        ],
+        "configuration_sha256": "2ca6b693013f091488bd765bd3b3b64ef3e381e2f4081daa708f8beb12eacfb4"
+      }
+    },
+    {
+      "name": "tulshe-video-gpu4",
+      "gpu": 4,
+      "startup_seconds": 35.936,
+      "health": {
+        "ready": true,
+        "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649"
+      },
+      "after": {
+        "container_id": "f480faefb5428c323f1cb138a3d910818a0dbedcdfc658e407d798db8eba6486",
+        "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+        "state": "running",
+        "started_at": "2026-11-20T11:09:51.367856466Z",
+        "finished_at": "2026-11-16T19:23:54.226211213Z",
+        "gpu_device_ids": [
+          "4"
+        ],
+        "configuration_sha256": "1451acb56686c35d3daa30b3f576c1d311014b5f5d7b2f1793d0bea3a6b66da0"
+      }
+    },
+    {
+      "name": "tulshe-conditioned-image-gpu4",
+      "gpu": 4,
+      "startup_seconds": 54.516,
+      "health": {
+        "ready": true,
+        "runtime_image_digest": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12"
+      },
+      "after": {
+        "container_id": "df20a61a0e4e57f3eecbfc14336697a63c84150c6672019b291e7b717c2d96e7",
+        "runtime_image_digest": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+        "state": "running",
+        "started_at": "2026-11-20T11:10:27.306940848Z",
+        "finished_at": "2026-11-16T19:23:53.943853747Z",
+        "gpu_device_ids": [
+          "4"
+        ],
+        "configuration_sha256": "47aac9c1e51883b8bf0bc590219e6e611fb20217eebacced852b5281f214c2c2"
+      }
+    },
+    {
+      "name": "tulshe-image-gpu1",
+      "gpu": 1,
+      "startup_seconds": 23.95,
+      "health": {
+        "ready": true,
+        "runtime_image_digest": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3"
+      },
+      "after": {
+        "container_id": "567b9239e4a46feff9e43c00d6191f7427ba561d646a4292b719825deadbd230",
+        "runtime_image_digest": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+        "state": "running",
+        "started_at": "2026-11-20T11:08:33.612227078Z",
+        "finished_at": "2026-11-16T19:23:51.13558526Z",
+        "gpu_device_ids": [
+          "1"
+        ],
+        "configuration_sha256": "cb056de5f24ae9044c54d0a1258d529ac9bd7e66e6fc69b47a470bcb29b7da57"
+      }
+    },
+    {
+      "name": "tulshe-conditioned-audio-gpu1",
+      "gpu": 1,
+      "startup_seconds": 88.735,
+      "health": {
+        "ready": true,
+        "target": "kandinsky6-master-audio",
+        "runtime_image_digest": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+        "adapter_digest": "7d192188e867c365e269a2238c2a646ae647d0155cd229cea6c8a2ecd564791f",
+        "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+        "resource_pool_id": "gpu-image",
+        "max_execution_seconds": 600
+      },
+      "after": {
+        "container_id": "cf8d20f710c065cd65d7fb910de4caad53befdd0cc5704662299d8fcbf9ddd7c",
+        "runtime_image_digest": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+        "state": "running",
+        "started_at": "2026-11-20T11:08:57.562227132Z",
+        "finished_at": "2026-11-16T19:24:08.410870277Z",
+        "gpu_device_ids": [
+          "1"
+        ],
+        "configuration_sha256": "0f2faf6c75c189b03f98f12b3156f3bcc684b49cf4d5861be28a441300659072"
+      }
+    },
+    {
+      "name": "tulshe-conditioned-wan-gpu1",
+      "gpu": 1,
+      "startup_seconds": 152.397,
+      "health": {
+        "ready": true,
+        "target": "wan22-performer",
+        "runtime_image_digest": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+        "adapter_digest": "1c4b785ce545fa8d502ac44e286a27a4595306a19c246e08f66322b226c500d6",
+        "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
+        "resource_pool_id": "gpu-image",
+        "max_execution_seconds": 3000
+      },
+      "after": {
+        "container_id": "8e108f1cb137fcf5edf86e3405231862cda57074e27b7f4dbed23037dc18b11c",
+        "runtime_image_digest": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+        "state": "running",
+        "started_at": "2026-11-20T11:10:26.290918674Z",
+        "finished_at": "2026-11-16T19:23:56.945356674Z",
+        "gpu_device_ids": [
+          "1"
+        ],
+        "configuration_sha256": "285dd3300d2e95a94992c152ebdca1719ee1ee41c056955a9eace6b5af08f92e"
+      }
+    }
+  ],
+  "errors": [],
+  "model_generation_calls": 0,
+  "completed_at": "2026-11-20T11:12:58.638367+00:00",
+  "observed_after": {
+    "tulshe-text-gpu0": {
+      "container_id": "e6304f5f6c89b1d926656679b1faa85adfcc699693ee5233fa49d4f761c46941",
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "state": "running",
+      "started_at": "2026-11-20T11:08:33.611489683Z",
+      "finished_at": "2026-11-16T19:23:51.984043635Z",
+      "gpu_device_ids": [
+        "0"
+      ],
+      "configuration_sha256": "e759bdabdf742758b6d7353a1a0c6322a394c49b42dfc3c9624b1850f7b28f0c"
+    },
+    "tulshe-research-gpu2": {
+      "container_id": "defe5c81e44f5b8283de65bdae72ff0174ea9a19dbbf6bcf8a63b728571fbaf1",
+      "runtime_image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "state": "running",
+      "started_at": "2026-11-20T11:08:33.612893769Z",
+      "finished_at": "2026-11-16T19:23:57.306962504Z",
+      "gpu_device_ids": [
+        "2"
+      ],
+      "configuration_sha256": "51083194de27c72e8464bcd47cef800692696324d6e0da2dca8a44a1c5e95bf6"
+    },
+    "tulshe-image-gpu1": {
+      "container_id": "567b9239e4a46feff9e43c00d6191f7427ba561d646a4292b719825deadbd230",
+      "runtime_image_digest": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+      "state": "running",
+      "started_at": "2026-11-20T11:08:33.612227078Z",
+      "finished_at": "2026-11-16T19:23:51.13558526Z",
+      "gpu_device_ids": [
+        "1"
+      ],
+      "configuration_sha256": "cb056de5f24ae9044c54d0a1258d529ac9bd7e66e6fc69b47a470bcb29b7da57"
+    },
+    "tulshe-conditioned-audio-gpu1": {
+      "container_id": "cf8d20f710c065cd65d7fb910de4caad53befdd0cc5704662299d8fcbf9ddd7c",
+      "runtime_image_digest": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+      "state": "running",
+      "started_at": "2026-11-20T11:08:57.562227132Z",
+      "finished_at": "2026-11-16T19:24:08.410870277Z",
+      "gpu_device_ids": [
+        "1"
+      ],
+      "configuration_sha256": "0f2faf6c75c189b03f98f12b3156f3bcc684b49cf4d5861be28a441300659072"
+    },
+    "tulshe-conditioned-wan-gpu1": {
+      "container_id": "8e108f1cb137fcf5edf86e3405231862cda57074e27b7f4dbed23037dc18b11c",
+      "runtime_image_digest": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+      "state": "running",
+      "started_at": "2026-11-20T11:10:26.290918674Z",
+      "finished_at": "2026-11-16T19:23:56.945356674Z",
+      "gpu_device_ids": [
+        "1"
+      ],
+      "configuration_sha256": "285dd3300d2e95a94992c152ebdca1719ee1ee41c056955a9eace6b5af08f92e"
+    },
+    "tulshe-speech-gpu4": {
+      "container_id": "e1e98b1ff429c01ab66f87bc2da0b6373d50e7a7c10e9c1a511b11626b030032",
+      "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "state": "running",
+      "started_at": "2026-11-20T11:08:33.611664141Z",
+      "finished_at": "2026-11-16T19:23:50.990372453Z",
+      "gpu_device_ids": [
+        "4"
+      ],
+      "configuration_sha256": "6fc70b5879d4a857d8df94ac4c26c124ebfeccaf582f72a7150bb4c105650fdc"
+    },
+    "tulshe-music-gpu4": {
+      "container_id": "3882d812548a90feafacff29e151b20ff0f79d7cc95c430f3a95f78b1c3cd841",
+      "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "state": "running",
+      "started_at": "2026-11-20T11:08:47.975206145Z",
+      "finished_at": "2026-11-16T19:23:51.66191093Z",
+      "gpu_device_ids": [
+        "4"
+      ],
+      "configuration_sha256": "e41053c0cf8a7f5e6df8f1dce21dc9207ef566fa7b3f80836a96b0b7009a7db8"
+    },
+    "tulshe-effects-gpu4": {
+      "container_id": "4aa4f6427730111565100542e2eab11a53f73e1fa3297ce24df0c18bc00db35e",
+      "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "state": "running",
+      "started_at": "2026-11-20T11:09:15.988445702Z",
+      "finished_at": "2026-11-16T19:23:51.248609013Z",
+      "gpu_device_ids": [
+        "4"
+      ],
+      "configuration_sha256": "2ca6b693013f091488bd765bd3b3b64ef3e381e2f4081daa708f8beb12eacfb4"
+    },
+    "tulshe-video-gpu4": {
+      "container_id": "f480faefb5428c323f1cb138a3d910818a0dbedcdfc658e407d798db8eba6486",
+      "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "state": "running",
+      "started_at": "2026-11-20T11:09:51.367856466Z",
+      "finished_at": "2026-11-16T19:23:54.226211213Z",
+      "gpu_device_ids": [
+        "4"
+      ],
+      "configuration_sha256": "1451acb56686c35d3daa30b3f576c1d311014b5f5d7b2f1793d0bea3a6b66da0"
+    },
+    "tulshe-conditioned-image-gpu4": {
+      "container_id": "df20a61a0e4e57f3eecbfc14336697a63c84150c6672019b291e7b717c2d96e7",
+      "runtime_image_digest": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "state": "running",
+      "started_at": "2026-11-20T11:10:27.306940848Z",
+      "finished_at": "2026-11-16T19:23:53.943853747Z",
+      "gpu_device_ids": [
+        "4"
+      ],
+      "configuration_sha256": "47aac9c1e51883b8bf0bc590219e6e611fb20217eebacced852b5281f214c2c2"
+    }
+  },
+  "success": true
+}

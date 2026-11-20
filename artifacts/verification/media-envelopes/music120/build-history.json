@@ -1,0 +1,11 @@
+[
+  {
+    "phase": "CPU-only import probe",
+    "image_digest": "sha256:c3e79fd37e1d2249fd48c7869d88360b04193866711c1159ad4f0e3e2a6bf83c",
+    "outcome": "failed_before_any_model_load",
+    "cause": "Overlay was copied to /app while the exact base imports /opt/tulshe.",
+    "resolution": "Copy the source layer to the existing exact /opt/tulshe package path; keep the old60s image/config unchanged.",
+    "gpu_calls": 0,
+    "model_calls": 0
+  }
+]

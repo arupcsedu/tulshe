@@ -1,0 +1,37 @@
+{
+  "scope": "Copied prerequisite fixture artifacts and decoder pin into the isolated CI checkout; no shared .data symlink or public-cell service credential. Local signing material remains owner-only and is not logged.",
+  "public_artifacts": [
+    {
+      "path": ".data/decode-runtime.json",
+      "sha256": "1254f0736e3d84ff17de7eafe1e2f720aaae03833ba89e66a8c27689d37f3d72"
+    },
+    {
+      "path": ".data/pretrained-smoke/verified/full/metrics.json",
+      "sha256": "ddbb09395e024bdc24966c863377ef1c6da4e1c504490a185e89ed30e8e6afab"
+    },
+    {
+      "path": ".data/pretrained-registry/routing.json",
+      "sha256": "41cd8fd386037f41c6f332c1a7687ec25f6839c44af1fffc892a7195ed6b4e3c"
+    },
+    {
+      "path": ".data/pretrained-registry/releases/pretrained-release-80a6eca6435361e3/manifest.json",
+      "sha256": "0d646ce25431370e0e3fb340ee4e095d6207bf9a27277b42df0aedabe3ba56e6"
+    },
+    {
+      "path": ".data/pretrained-registry/releases/pretrained-release-adea6d8641d35c8c/manifest.json",
+      "sha256": "f8ab45abad79eda4fc0a221d41cace7071c417dc9bd7b895733f09b1e2b00e1a"
+    },
+    {
+      "path": ".data/pretrained-registry/releases/pretrained-release-bf7571961e4d3fe0/manifest.json",
+      "sha256": "bd49c3b6a2861e24a76d45fe9d179ed419eaf587a4feb8e153bed9e6b62b2152"
+    },
+    {
+      "path": ".data/pretrained-registry/releases/pretrained-release-d44466060324ffc4/manifest.json",
+      "sha256": "27f5e2c5e979c66bce74467d09646c4132c06ca48da0ffd1d9c1f793618ad467"
+    },
+    {
+      "path": ".data/pretrained-registry/releases/pretrained-release-dc57e0042fde08c4/manifest.json",
+      "sha256": "df58ef14ade86c97e0c9b0a9bcf9183b3e4e7b486c382acc85b3e6198b03c6bc"
+    }
+  ]
+}

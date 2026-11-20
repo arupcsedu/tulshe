@@ -26,6 +26,31 @@ identity**, then **Refresh staff status**. Training, registry, cache, route
 controls, local purchase simulation, support access and recovery drills use
 server-authorized staff actions; service credentials stay on the server.
 
+The November 20 local engineering profiles can be tested in the same browser.
+Choose **Music**, the song task, then explicitly select **ACE-Step1.5 Turbo ·
+two-minute engineering song**. Its duration is fixed at 120 seconds and its maximum
+is 100 provisional credits; the existing 60-second profile remains 50 credits.
+Quality and production qualification remain open.
+
+Choose **Videos**, then explicitly select **Kandinsky6 · upscaled 720p engineering
+video** for the new five-second1280×720 option. It uses225 provisional credits,
+accepts a short ASCII English prompt, has fixed settings and allows up to15 minutes
+for native execution. The output uses base generation plus super-resolution and
+CPU downsampling. Its project asset can also be trimmed and exported through the
+existing editor; a separate two-second MP4 reuse proof passes for5 credits. Its main web playback/download/billing/purge canary passes;
+production quality and latency qualification remain separate. See the
+[upscaled720 runbook](upscaled720.md).
+
+For the private CPU fixture, use **Create → Texts** in Alice’s Alpha workspace
+and explicitly select **Private SmolLM2 adapter · local proof** while its one-day
+deployment remains available (current grant expires November21 at14:06UTC).
+For a missing or expired deployment, open **Staff → Training and releases → Private
+adapter deployment**, select the existing original CC0 source release and choose
+or enter the existing workspace ID, then **Verify private text model**. Wait for
+the action to complete before selecting that workspace’s private model. This privately deploys the already public fixture; it
+performs no private-corpus training. Its signed deployment grant expires after
+one day. See [the private deployment runbook](private-adapter.md).
+
 The additional forwards support the local TLS identity provider on18443 and
 recovery mailbox on18025. Use `localhost` consistently for cookie/callback
 origins. The certificate, recovery and real OTP procedure is in

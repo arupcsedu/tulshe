@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-20T12:21:29.741935+00:00",
+  "command": ".venv/bin/python -m pytest -q infra/gpu/test_qualify_structured.py infra/gpu/test_text_load.py infra/gpu/test_attribution.py",
+  "exit_code": 0,
+  "passed": 81,
+  "scope": "24structured protocol/guard tests plus57attribution/load/cancellation tests; mocked transports and synthetic CPU fixtures only, separate from actualengine outcomes.",
+  "source_sha256": {
+    "infra/gpu/qualify_structured.py": "f2b608b11a7c10af8e97c0b075ccffcc40ba3373c2dbbcf6921a84067ee50201",
+    "infra/gpu/test_qualify_structured.py": "110724bf9487feb0dca599ca530481e90db72d71fbca6c109e1f1a7634db7561",
+    "infra/gpu/text_load.py": "cf1106588d2b16e5da70bd44806428fe4a3bd546555e4654023334090e2e8f4b",
+    "infra/gpu/test_text_load.py": "488a7c1ba1323aeac6bc006cfc49a70371b1ac1979ab1f6b0595df0655279721",
+    "infra/gpu/attribution.py": "c00f41c35fa79874c9896fe32e8d4d820c3d8ab8d34bdc61b5e5eef0d5ebfb6a",
+    "infra/gpu/test_attribution.py": "dd0d3d6cd56d5dfbf39a2dee8a2e832ffdc2f5024dfa5c5c87d05203a030f0ae"
+  }
+}

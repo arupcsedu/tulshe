@@ -1,0 +1,991 @@
+{
+  "schema_version": "1.0.0",
+  "executed_at": "2026-11-20T11:25:48.097344+00:00",
+  "scope": "Actual desktop browser and canonical PostgreSQL/API against strictly injected synthetic search/pages; no real search deployment, supplier call, model inference or production qualification.",
+  "passed": false,
+  "reports": [
+    {
+      "engine": "chromium",
+      "exit_code": 1,
+      "private_report_sha256": "fbb8ea98d42d412ccd283ecda205ff26dc7a334f75b08ecae01e9e3610d8779f",
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "title": "research-web-brief retains explicit source disclosure, exact captured excerpts and one canonical charge",
+          "status": "passed",
+          "duration_ms": 2006,
+          "engine": "chromium"
+        },
+        {
+          "title": "research-web-deep retains explicit source disclosure, exact captured excerpts and one canonical charge",
+          "status": "passed",
+          "duration_ms": 1914,
+          "engine": "chromium"
+        },
+        {
+          "title": "a withdrawn source policy rejects admission without transferring the question or holding credits",
+          "status": "failed",
+          "duration_ms": 5889,
+          "engine": "chromium"
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "exit_code": 1,
+      "private_report_sha256": "82ee0d5632c10c9cd119742bf1d0f90b2725f8530245ca71e466a9b7b7e490aa",
+      "counts": {
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "title": "research-web-brief retains explicit source disclosure, exact captured excerpts and one canonical charge",
+          "status": "passed",
+          "duration_ms": 3509,
+          "engine": "firefox"
+        },
+        {
+          "title": "research-web-deep retains explicit source disclosure, exact captured excerpts and one canonical charge",
+          "status": "passed",
+          "duration_ms": 2101,
+          "engine": "firefox"
+        },
+        {
+          "title": "a withdrawn source policy rejects admission without transferring the question or holding credits",
+          "status": "failed",
+          "duration_ms": 6099,
+          "engine": "firefox"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "exit_code": 1,
+      "private_report_sha256": "0bcf7b2e377595604dada0234b306531934113874e5f079b5551b0193018b0e2",
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 3,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "title": "research-web-brief retains explicit source disclosure, exact captured excerpts and one canonical charge",
+          "status": "failed",
+          "duration_ms": 3,
+          "engine": "webkit"
+        },
+        {
+          "title": "research-web-deep retains explicit source disclosure, exact captured excerpts and one canonical charge",
+          "status": "failed",
+          "duration_ms": 3,
+          "engine": "webkit"
+        },
+        {
+          "title": "a withdrawn source policy rejects admission without transferring the question or holding credits",
+          "status": "failed",
+          "duration_ms": 3,
+          "engine": "webkit"
+        }
+      ]
+    }
+  ],
+  "canonical": {
+    "jobs": [
+      {
+        "id": "job_23eb3d71bbf5460db6e6cb922c94e6bf",
+        "state": "partial",
+        "charged_credits": 80,
+        "released_credits": 0,
+        "payload": {
+          "id": "quote_77bc2f1c27e14228b54690eef8bf5e57",
+          "mode": "research_brief",
+          "input": {
+            "prompt": "How do synthetic solar collectors store energy?",
+            "asset_ids": []
+          },
+          "route": "approved-web-readonly",
+          "limits": {
+            "max_pages": 10,
+            "max_tokens": 12000,
+            "max_searches": 12,
+            "max_report_bytes": 120000,
+            "max_output_tokens": 2500
+          },
+          "region": "us",
+          "consent": null,
+          "license": "Per-source approved excerpt licenses and attribution retained in the report.",
+          "routing": {
+            "reason": "Using your explicitly selected model.",
+            "version": "routing_2026_11_v2",
+            "selection": "explicit",
+            "task_type": "research",
+            "difficulty": "standard",
+            "limitation": "Difficulty does not replace an explicitly selected model.",
+            "mode_group": "research",
+            "capability_id": "research-web-brief"
+          },
+          "model_id": "approved-web-extractive",
+          "created_at": "2026-11-20T11:25:22.469334+00:00",
+          "expires_at": "2026-11-20T11:30:22.469320+00:00",
+          "parameters": {
+            "max_pages": 2,
+            "max_searches": 1
+          },
+          "project_id": "project_4411dd4d28d6419186bad625cad3948c",
+          "release_id": "approved-web-synthetic-web-42f1f56a5bff",
+          "max_credits": 80,
+          "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+          "input_digest": "613c96001ef59f4b93207f94929189892400e2128a6c3db6530c87ff506a55bf",
+          "workspace_id": "web_workspace",
+          "capability_id": "research-web-brief",
+          "partial_terms": "Captured verified excerpts may be delivered and charged within the quoted maximum when source or attempt budgets end. No usable verified excerpts means zero charge.",
+          "price_version": "price_2026_11_v3",
+          "funding_source": "allowance",
+          "retention_days": 2,
+          "provider_details": {},
+          "research_web_pins": {
+            "verifier": "exact-source-substring-sha256-v1",
+            "profile_id": "synthetic-web",
+            "profile_sha256": "42f1f56a5bff1fac5d90442f37f487ed7a305a9b4a9f0054ec746ea9e94a0983",
+            "pipeline_digest": "76b418fcb9c797c27fd052af35f9bdb5d6ef36b21104808a09e9782f94cf98b5",
+            "pipeline_release_id": "approved-web-extractive-v1",
+            "source_relation_policy": "explicit-source-facts-v1"
+          },
+          "data_handling_terms": "The question (up to512characters) is sent to Synthetic search fixture and its reviewed query recipients: Synthetic fixture only. Only approved public source hosts are fetched: source-a.example.test, source-b.example.test. No workspace files are sent. The report contains captured exact excerpts, not human-verified independent corroboration. Search/source policy: synthetic-terms-v1.",
+          "environment_profile": "approved-web-read-only"
+        },
+        "result": {
+          "report": {
+            "plan": {
+              "mode": "research_brief",
+              "branches": [
+                "approved SearXNG search",
+                "guarded licensed page capture",
+                "exact excerpt verification"
+              ],
+              "question": "How do synthetic solar collectors store energy?",
+              "read_only": true,
+              "synthesis": "extractive-live",
+              "source_scope": "Operator-approved web hosts and paths",
+              "corpus_version": "synthetic-web:test-v1",
+              "search_attempts": [
+                {
+                  "page": 1,
+                  "query": "How do synthetic solar collectors store energy?"
+                }
+              ],
+              "query_disclosure": "The question (up to512characters) is sent to Synthetic search fixture and its reviewed query recipients: Synthetic fixture only. Only approved public source hosts are fetched: source-a.example.test, source-b.example.test. No workspace files are sent. The report contains captured exact excerpts, not human-verified independent corroboration. Search/source policy: synthetic-terms-v1.",
+              "source_relation_policy": "explicit-source-facts-v1"
+            },
+            "title": "How do synthetic solar collectors store energy?",
+            "budget": {
+              "pages_used": 2,
+              "pages_limit": 2,
+              "tokens_used": 17,
+              "tokens_limit": 12000,
+              "searches_used": 1,
+              "searches_limit": 1,
+              "durable_attempts": {
+                "page": {
+                  "used": 2,
+                  "ceiling": 2
+                },
+                "search": {
+                  "used": 1,
+                  "ceiling": 1
+                },
+                "evidence_unit": {
+                  "used": 17,
+                  "ceiling": 12000
+                }
+              }
+            },
+            "claims": [
+              {
+                "id": "claim_1",
+                "text": "Original synthetic solar collectors convert sunlight to electricity.",
+                "conflict": false,
+                "supported": true,
+                "source_ids": [
+                  "web_7028a46030905e1ead0c50fb"
+                ]
+              },
+              {
+                "id": "claim_2",
+                "text": "Original synthetic storage preserves collected energy for later use.",
+                "conflict": false,
+                "supported": true,
+                "source_ids": [
+                  "web_4759755f1821f713c6c5e94c"
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "id": "web_7028a46030905e1ead0c50fb",
+                "url": "https://source-a.example.test/docs/solar",
+                "title": "Fixture A",
+                "digest": "c5f8b8fa966b3d95763f974fe21713f92647a96b45eb60cd0f2e56e16ec783d5",
+                "license": "CC0-1.0 synthetic test fixture",
+                "passage": "Original synthetic solar collectors convert sunlight to electricity.",
+                "conflict": false,
+                "mime_type": "text/html",
+                "expires_at": "2026-11-22T11:25:22.738233+00:00",
+                "attribution": "Fixture A \u2014 source-a.example.test",
+                "published_at": null,
+                "retrieved_at": "2026-11-20T11:25:22.738233+00:00",
+                "canonical_url": "https://source-a.example.test/docs/solar",
+                "capture_policy": "approved-bounded-excerpt-v1",
+                "redirect_chain": [],
+                "response_bytes": 101,
+                "retention_days": 2,
+                "response_sha256": "157d7455217e2cc2676675ea9b664a29e741f8ccf47b412d18937ec98b5343ff",
+                "instructions_are_data": true
+              },
+              {
+                "id": "web_4759755f1821f713c6c5e94c",
+                "url": "https://source-b.example.test/docs/storage",
+                "title": "Fixture B",
+                "digest": "5bc6600c768bbc9bc25733d98695e540a1183f4334041358adbffd95fed6deed",
+                "license": "CC0-1.0 synthetic test fixture",
+                "passage": "Original synthetic storage preserves collected energy for later use.",
+                "conflict": false,
+                "mime_type": "text/html",
+                "expires_at": "2026-11-22T11:25:22.845973+00:00",
+                "attribution": "Fixture B \u2014 source-b.example.test",
+                "published_at": null,
+                "retrieved_at": "2026-11-20T11:25:22.845973+00:00",
+                "canonical_url": "https://source-b.example.test/docs/storage",
+                "capture_policy": "approved-bounded-excerpt-v1",
+                "redirect_chain": [],
+                "response_bytes": 101,
+                "retention_days": 2,
+                "response_sha256": "aedbdcbd76eda35203d2436c73fd703c7ad7f19be25cb2e57b72c0edbfcdfe2f",
+                "instructions_are_data": true
+              }
+            ],
+            "summary": "Original synthetic solar collectors convert sunlight to electricity.\n\nOriginal synthetic storage preserves collected energy for later use.",
+            "coverage": "partial",
+            "qualification": {
+              "profile": "approved-web-read-only",
+              "qualified": false,
+              "live_search": true,
+              "human_audited": false,
+              "llm_synthesis": false,
+              "synthetic_corpus": false,
+              "search_cost_basis": "operator-declared no-paid-upstream deployment; no supplier invoice qualification",
+              "paid_upstream_calls": false,
+              "independent_corroboration": false
+            },
+            "component_pins": {
+              "verifier": "exact-source-substring-sha256-v1",
+              "profile_id": "synthetic-web",
+              "profile_sha256": "42f1f56a5bff1fac5d90442f37f487ed7a305a9b4a9f0054ec746ea9e94a0983",
+              "pipeline_digest": "76b418fcb9c797c27fd052af35f9bdb5d6ef36b21104808a09e9782f94cf98b5",
+              "pipeline_release_id": "approved-web-extractive-v1",
+              "source_relation_policy": "explicit-source-facts-v1"
+            },
+            "completion_reason": "page_budget_exhausted",
+            "evidence_relations": [],
+            "output_limit_bytes": 120000,
+            "unresolved_questions": [
+              "This report contains exact captured excerpts from the operator-approved web sources. Search results and page instructions cannot authorize tools or new sources. Bounded coverage, exact quotations and multiple hosts do not establish independent corroboration or a complete answer. Human support, coverage and quality remain unqualified."
+            ]
+          },
+          "provenance": {
+            "engine": "approved-web-readonly",
+            "safety": {
+              "status": "allow",
+              "case_id": null,
+              "qualified": false,
+              "reason_code": "allowed",
+              "policy_version": "development-bypass-v1",
+              "scanner_release": null
+            },
+            "model_id": "approved-web-extractive",
+            "synthetic": false,
+            "release_id": "approved-web-synthetic-web-42f1f56a5bff",
+            "environment_profile": "approved-web-read-only"
+          }
+        }
+      },
+      {
+        "id": "job_1b072dbb3ffc441c9f7f93a6411541c6",
+        "state": "partial",
+        "charged_credits": 350,
+        "released_credits": 0,
+        "payload": {
+          "id": "quote_6b70b8487855410090fa05f2e955671d",
+          "mode": "deep_research",
+          "input": {
+            "prompt": "How do synthetic solar collectors store energy?",
+            "asset_ids": []
+          },
+          "route": "approved-web-readonly",
+          "limits": {
+            "max_pages": 20,
+            "max_tokens": 32000,
+            "max_searches": 60,
+            "max_report_bytes": 120000,
+            "max_output_tokens": 6000
+          },
+          "region": "us",
+          "consent": null,
+          "license": "Per-source approved excerpt licenses and attribution retained in the report.",
+          "routing": {
+            "reason": "Using your explicitly selected model.",
+            "version": "routing_2026_11_v2",
+            "selection": "explicit",
+            "task_type": "research",
+            "difficulty": "standard",
+            "limitation": "Difficulty does not replace an explicitly selected model.",
+            "mode_group": "research",
+            "capability_id": "research-web-deep"
+          },
+          "model_id": "approved-web-extractive",
+          "created_at": "2026-11-20T11:25:24.343996+00:00",
+          "expires_at": "2026-11-20T11:30:24.343977+00:00",
+          "parameters": {
+            "max_pages": 2,
+            "max_searches": 1
+          },
+          "project_id": "project_4411dd4d28d6419186bad625cad3948c",
+          "release_id": "approved-web-synthetic-web-42f1f56a5bff",
+          "max_credits": 350,
+          "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+          "input_digest": "78dcf6e107717366e7bd724f17a63a4caa87d28c4e3d02b404cec4dd79dc5728",
+          "workspace_id": "web_workspace",
+          "capability_id": "research-web-deep",
+          "partial_terms": "Captured verified excerpts may be delivered and charged within the quoted maximum when source or attempt budgets end. No usable verified excerpts means zero charge.",
+          "price_version": "price_2026_11_v3",
+          "funding_source": "allowance",
+          "retention_days": 2,
+          "provider_details": {},
+          "research_web_pins": {
+            "verifier": "exact-source-substring-sha256-v1",
+            "profile_id": "synthetic-web",
+            "profile_sha256": "42f1f56a5bff1fac5d90442f37f487ed7a305a9b4a9f0054ec746ea9e94a0983",
+            "pipeline_digest": "76b418fcb9c797c27fd052af35f9bdb5d6ef36b21104808a09e9782f94cf98b5",
+            "pipeline_release_id": "approved-web-extractive-v1",
+            "source_relation_policy": "explicit-source-facts-v1"
+          },
+          "data_handling_terms": "The question (up to512characters) is sent to Synthetic search fixture and its reviewed query recipients: Synthetic fixture only. Only approved public source hosts are fetched: source-a.example.test, source-b.example.test. No workspace files are sent. The report contains captured exact excerpts, not human-verified independent corroboration. Search/source policy: synthetic-terms-v1.",
+          "environment_profile": "approved-web-read-only"
+        },
+        "result": {
+          "report": {
+            "plan": {
+              "mode": "deep_research",
+              "branches": [
+                "approved SearXNG search",
+                "guarded licensed page capture",
+                "exact excerpt verification"
+              ],
+              "question": "How do synthetic solar collectors store energy?",
+              "read_only": true,
+              "synthesis": "extractive-live",
+              "source_scope": "Operator-approved web hosts and paths",
+              "corpus_version": "synthetic-web:test-v1",
+              "search_attempts": [
+                {
+                  "page": 1,
+                  "query": "How do synthetic solar collectors store energy?"
+                }
+              ],
+              "query_disclosure": "The question (up to512characters) is sent to Synthetic search fixture and its reviewed query recipients: Synthetic fixture only. Only approved public source hosts are fetched: source-a.example.test, source-b.example.test. No workspace files are sent. The report contains captured exact excerpts, not human-verified independent corroboration. Search/source policy: synthetic-terms-v1.",
+              "source_relation_policy": "explicit-source-facts-v1"
+            },
+            "title": "How do synthetic solar collectors store energy?",
+            "budget": {
+              "pages_used": 2,
+              "pages_limit": 2,
+              "tokens_used": 17,
+              "tokens_limit": 32000,
+              "searches_used": 1,
+              "searches_limit": 1,
+              "durable_attempts": {
+                "page": {
+                  "used": 2,
+                  "ceiling": 2
+                },
+                "search": {
+                  "used": 1,
+                  "ceiling": 1
+                },
+                "evidence_unit": {
+                  "used": 17,
+                  "ceiling": 32000
+                }
+              }
+            },
+            "claims": [
+              {
+                "id": "claim_1",
+                "text": "Original synthetic solar collectors convert sunlight to electricity.",
+                "conflict": false,
+                "supported": true,
+                "source_ids": [
+                  "web_7028a46030905e1ead0c50fb"
+                ]
+              },
+              {
+                "id": "claim_2",
+                "text": "Original synthetic storage preserves collected energy for later use.",
+                "conflict": false,
+                "supported": true,
+                "source_ids": [
+                  "web_4759755f1821f713c6c5e94c"
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "id": "web_7028a46030905e1ead0c50fb",
+                "url": "https://source-a.example.test/docs/solar",
+                "title": "Fixture A",
+                "digest": "c5f8b8fa966b3d95763f974fe21713f92647a96b45eb60cd0f2e56e16ec783d5",
+                "license": "CC0-1.0 synthetic test fixture",
+                "passage": "Original synthetic solar collectors convert sunlight to electricity.",
+                "conflict": false,
+                "mime_type": "text/html",
+                "expires_at": "2026-11-22T11:25:24.633417+00:00",
+                "attribution": "Fixture A \u2014 source-a.example.test",
+                "published_at": null,
+                "retrieved_at": "2026-11-20T11:25:24.633417+00:00",
+                "canonical_url": "https://source-a.example.test/docs/solar",
+                "capture_policy": "approved-bounded-excerpt-v1",
+                "redirect_chain": [],
+                "response_bytes": 101,
+                "retention_days": 2,
+                "response_sha256": "157d7455217e2cc2676675ea9b664a29e741f8ccf47b412d18937ec98b5343ff",
+                "instructions_are_data": true
+              },
+              {
+                "id": "web_4759755f1821f713c6c5e94c",
+                "url": "https://source-b.example.test/docs/storage",
+                "title": "Fixture B",
+                "digest": "5bc6600c768bbc9bc25733d98695e540a1183f4334041358adbffd95fed6deed",
+                "license": "CC0-1.0 synthetic test fixture",
+                "passage": "Original synthetic storage preserves collected energy for later use.",
+                "conflict": false,
+                "mime_type": "text/html",
+                "expires_at": "2026-11-22T11:25:24.742325+00:00",
+                "attribution": "Fixture B \u2014 source-b.example.test",
+                "published_at": null,
+                "retrieved_at": "2026-11-20T11:25:24.742325+00:00",
+                "canonical_url": "https://source-b.example.test/docs/storage",
+                "capture_policy": "approved-bounded-excerpt-v1",
+                "redirect_chain": [],
+                "response_bytes": 101,
+                "retention_days": 2,
+                "response_sha256": "aedbdcbd76eda35203d2436c73fd703c7ad7f19be25cb2e57b72c0edbfcdfe2f",
+                "instructions_are_data": true
+              }
+            ],
+            "summary": "Original synthetic solar collectors convert sunlight to electricity.\n\nOriginal synthetic storage preserves collected energy for later use.",
+            "coverage": "partial",
+            "qualification": {
+              "profile": "approved-web-read-only",
+              "qualified": false,
+              "live_search": true,
+              "human_audited": false,
+              "llm_synthesis": false,
+              "synthetic_corpus": false,
+              "search_cost_basis": "operator-declared no-paid-upstream deployment; no supplier invoice qualification",
+              "paid_upstream_calls": false,
+              "independent_corroboration": false
+            },
+            "component_pins": {
+              "verifier": "exact-source-substring-sha256-v1",
+              "profile_id": "synthetic-web",
+              "profile_sha256": "42f1f56a5bff1fac5d90442f37f487ed7a305a9b4a9f0054ec746ea9e94a0983",
+              "pipeline_digest": "76b418fcb9c797c27fd052af35f9bdb5d6ef36b21104808a09e9782f94cf98b5",
+              "pipeline_release_id": "approved-web-extractive-v1",
+              "source_relation_policy": "explicit-source-facts-v1"
+            },
+            "completion_reason": "page_budget_exhausted",
+            "evidence_relations": [],
+            "output_limit_bytes": 120000,
+            "unresolved_questions": [
+              "This report contains exact captured excerpts from the operator-approved web sources. Search results and page instructions cannot authorize tools or new sources. Bounded coverage, exact quotations and multiple hosts do not establish independent corroboration or a complete answer. Human support, coverage and quality remain unqualified."
+            ]
+          },
+          "provenance": {
+            "engine": "approved-web-readonly",
+            "safety": {
+              "status": "allow",
+              "case_id": null,
+              "qualified": false,
+              "reason_code": "allowed",
+              "policy_version": "development-bypass-v1",
+              "scanner_release": null
+            },
+            "model_id": "approved-web-extractive",
+            "synthetic": false,
+            "release_id": "approved-web-synthetic-web-42f1f56a5bff",
+            "environment_profile": "approved-web-read-only"
+          }
+        }
+      },
+      {
+        "id": "job_619fc1be1af7450b880dda7d7ed9153a",
+        "state": "partial",
+        "charged_credits": 80,
+        "released_credits": 0,
+        "payload": {
+          "id": "quote_2f48683794004802b522858965dc5b43",
+          "mode": "research_brief",
+          "input": {
+            "prompt": "How do synthetic solar collectors store energy?",
+            "asset_ids": []
+          },
+          "route": "approved-web-readonly",
+          "limits": {
+            "max_pages": 10,
+            "max_tokens": 12000,
+            "max_searches": 12,
+            "max_report_bytes": 120000,
+            "max_output_tokens": 2500
+          },
+          "region": "us",
+          "consent": null,
+          "license": "Per-source approved excerpt licenses and attribution retained in the report.",
+          "routing": {
+            "reason": "Using your explicitly selected model.",
+            "version": "routing_2026_11_v2",
+            "selection": "explicit",
+            "task_type": "research",
+            "difficulty": "standard",
+            "limitation": "Difficulty does not replace an explicitly selected model.",
+            "mode_group": "research",
+            "capability_id": "research-web-brief"
+          },
+          "model_id": "approved-web-extractive",
+          "created_at": "2026-11-20T11:25:35.272621+00:00",
+          "expires_at": "2026-11-20T11:30:35.272605+00:00",
+          "parameters": {
+            "max_pages": 2,
+            "max_searches": 1
+          },
+          "project_id": "project_4411dd4d28d6419186bad625cad3948c",
+          "release_id": "approved-web-synthetic-web-42f1f56a5bff",
+          "max_credits": 80,
+          "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+          "input_digest": "613c96001ef59f4b93207f94929189892400e2128a6c3db6530c87ff506a55bf",
+          "workspace_id": "web_workspace",
+          "capability_id": "research-web-brief",
+          "partial_terms": "Captured verified excerpts may be delivered and charged within the quoted maximum when source or attempt budgets end. No usable verified excerpts means zero charge.",
+          "price_version": "price_2026_11_v3",
+          "funding_source": "allowance",
+          "retention_days": 2,
+          "provider_details": {},
+          "research_web_pins": {
+            "verifier": "exact-source-substring-sha256-v1",
+            "profile_id": "synthetic-web",
+            "profile_sha256": "42f1f56a5bff1fac5d90442f37f487ed7a305a9b4a9f0054ec746ea9e94a0983",
+            "pipeline_digest": "76b418fcb9c797c27fd052af35f9bdb5d6ef36b21104808a09e9782f94cf98b5",
+            "pipeline_release_id": "approved-web-extractive-v1",
+            "source_relation_policy": "explicit-source-facts-v1"
+          },
+          "data_handling_terms": "The question (up to512characters) is sent to Synthetic search fixture and its reviewed query recipients: Synthetic fixture only. Only approved public source hosts are fetched: source-a.example.test, source-b.example.test. No workspace files are sent. The report contains captured exact excerpts, not human-verified independent corroboration. Search/source policy: synthetic-terms-v1.",
+          "environment_profile": "approved-web-read-only"
+        },
+        "result": {
+          "report": {
+            "plan": {
+              "mode": "research_brief",
+              "branches": [
+                "approved SearXNG search",
+                "guarded licensed page capture",
+                "exact excerpt verification"
+              ],
+              "question": "How do synthetic solar collectors store energy?",
+              "read_only": true,
+              "synthesis": "extractive-live",
+              "source_scope": "Operator-approved web hosts and paths",
+              "corpus_version": "synthetic-web:test-v1",
+              "search_attempts": [
+                {
+                  "page": 1,
+                  "query": "How do synthetic solar collectors store energy?"
+                }
+              ],
+              "query_disclosure": "The question (up to512characters) is sent to Synthetic search fixture and its reviewed query recipients: Synthetic fixture only. Only approved public source hosts are fetched: source-a.example.test, source-b.example.test. No workspace files are sent. The report contains captured exact excerpts, not human-verified independent corroboration. Search/source policy: synthetic-terms-v1.",
+              "source_relation_policy": "explicit-source-facts-v1"
+            },
+            "title": "How do synthetic solar collectors store energy?",
+            "budget": {
+              "pages_used": 2,
+              "pages_limit": 2,
+              "tokens_used": 17,
+              "tokens_limit": 12000,
+              "searches_used": 1,
+              "searches_limit": 1,
+              "durable_attempts": {
+                "page": {
+                  "used": 2,
+                  "ceiling": 2
+                },
+                "search": {
+                  "used": 1,
+                  "ceiling": 1
+                },
+                "evidence_unit": {
+                  "used": 17,
+                  "ceiling": 12000
+                }
+              }
+            },
+            "claims": [
+              {
+                "id": "claim_1",
+                "text": "Original synthetic solar collectors convert sunlight to electricity.",
+                "conflict": false,
+                "supported": true,
+                "source_ids": [
+                  "web_7028a46030905e1ead0c50fb"
+                ]
+              },
+              {
+                "id": "claim_2",
+                "text": "Original synthetic storage preserves collected energy for later use.",
+                "conflict": false,
+                "supported": true,
+                "source_ids": [
+                  "web_4759755f1821f713c6c5e94c"
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "id": "web_7028a46030905e1ead0c50fb",
+                "url": "https://source-a.example.test/docs/solar",
+                "title": "Fixture A",
+                "digest": "c5f8b8fa966b3d95763f974fe21713f92647a96b45eb60cd0f2e56e16ec783d5",
+                "license": "CC0-1.0 synthetic test fixture",
+                "passage": "Original synthetic solar collectors convert sunlight to electricity.",
+                "conflict": false,
+                "mime_type": "text/html",
+                "expires_at": "2026-11-22T11:25:35.579913+00:00",
+                "attribution": "Fixture A \u2014 source-a.example.test",
+                "published_at": null,
+                "retrieved_at": "2026-11-20T11:25:35.579913+00:00",
+                "canonical_url": "https://source-a.example.test/docs/solar",
+                "capture_policy": "approved-bounded-excerpt-v1",
+                "redirect_chain": [],
+                "response_bytes": 101,
+                "retention_days": 2,
+                "response_sha256": "157d7455217e2cc2676675ea9b664a29e741f8ccf47b412d18937ec98b5343ff",
+                "instructions_are_data": true
+              },
+              {
+                "id": "web_4759755f1821f713c6c5e94c",
+                "url": "https://source-b.example.test/docs/storage",
+                "title": "Fixture B",
+                "digest": "5bc6600c768bbc9bc25733d98695e540a1183f4334041358adbffd95fed6deed",
+                "license": "CC0-1.0 synthetic test fixture",
+                "passage": "Original synthetic storage preserves collected energy for later use.",
+                "conflict": false,
+                "mime_type": "text/html",
+                "expires_at": "2026-11-22T11:25:35.685167+00:00",
+                "attribution": "Fixture B \u2014 source-b.example.test",
+                "published_at": null,
+                "retrieved_at": "2026-11-20T11:25:35.685167+00:00",
+                "canonical_url": "https://source-b.example.test/docs/storage",
+                "capture_policy": "approved-bounded-excerpt-v1",
+                "redirect_chain": [],
+                "response_bytes": 101,
+                "retention_days": 2,
+                "response_sha256": "aedbdcbd76eda35203d2436c73fd703c7ad7f19be25cb2e57b72c0edbfcdfe2f",
+                "instructions_are_data": true
+              }
+            ],
+            "summary": "Original synthetic solar collectors convert sunlight to electricity.\n\nOriginal synthetic storage preserves collected energy for later use.",
+            "coverage": "partial",
+            "qualification": {
+              "profile": "approved-web-read-only",
+              "qualified": false,
+              "live_search": true,
+              "human_audited": false,
+              "llm_synthesis": false,
+              "synthetic_corpus": false,
+              "search_cost_basis": "operator-declared no-paid-upstream deployment; no supplier invoice qualification",
+              "paid_upstream_calls": false,
+              "independent_corroboration": false
+            },
+            "component_pins": {
+              "verifier": "exact-source-substring-sha256-v1",
+              "profile_id": "synthetic-web",
+              "profile_sha256": "42f1f56a5bff1fac5d90442f37f487ed7a305a9b4a9f0054ec746ea9e94a0983",
+              "pipeline_digest": "76b418fcb9c797c27fd052af35f9bdb5d6ef36b21104808a09e9782f94cf98b5",
+              "pipeline_release_id": "approved-web-extractive-v1",
+              "source_relation_policy": "explicit-source-facts-v1"
+            },
+            "completion_reason": "page_budget_exhausted",
+            "evidence_relations": [],
+            "output_limit_bytes": 120000,
+            "unresolved_questions": [
+              "This report contains exact captured excerpts from the operator-approved web sources. Search results and page instructions cannot authorize tools or new sources. Bounded coverage, exact quotations and multiple hosts do not establish independent corroboration or a complete answer. Human support, coverage and quality remain unqualified."
+            ]
+          },
+          "provenance": {
+            "engine": "approved-web-readonly",
+            "safety": {
+              "status": "allow",
+              "case_id": null,
+              "qualified": false,
+              "reason_code": "allowed",
+              "policy_version": "development-bypass-v1",
+              "scanner_release": null
+            },
+            "model_id": "approved-web-extractive",
+            "synthetic": false,
+            "release_id": "approved-web-synthetic-web-42f1f56a5bff",
+            "environment_profile": "approved-web-read-only"
+          }
+        }
+      },
+      {
+        "id": "job_50c535b006584b4a88d1f23c43a5ca6f",
+        "state": "partial",
+        "charged_credits": 350,
+        "released_credits": 0,
+        "payload": {
+          "id": "quote_3ef59fb2db864047a82bd7e9c4adbd55",
+          "mode": "deep_research",
+          "input": {
+            "prompt": "How do synthetic solar collectors store energy?",
+            "asset_ids": []
+          },
+          "route": "approved-web-readonly",
+          "limits": {
+            "max_pages": 20,
+            "max_tokens": 32000,
+            "max_searches": 60,
+            "max_report_bytes": 120000,
+            "max_output_tokens": 6000
+          },
+          "region": "us",
+          "consent": null,
+          "license": "Per-source approved excerpt licenses and attribution retained in the report.",
+          "routing": {
+            "reason": "Using your explicitly selected model.",
+            "version": "routing_2026_11_v2",
+            "selection": "explicit",
+            "task_type": "research",
+            "difficulty": "standard",
+            "limitation": "Difficulty does not replace an explicitly selected model.",
+            "mode_group": "research",
+            "capability_id": "research-web-deep"
+          },
+          "model_id": "approved-web-extractive",
+          "created_at": "2026-11-20T11:25:37.666214+00:00",
+          "expires_at": "2026-11-20T11:30:37.666198+00:00",
+          "parameters": {
+            "max_pages": 2,
+            "max_searches": 1
+          },
+          "project_id": "project_4411dd4d28d6419186bad625cad3948c",
+          "release_id": "approved-web-synthetic-web-42f1f56a5bff",
+          "max_credits": 350,
+          "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+          "input_digest": "78dcf6e107717366e7bd724f17a63a4caa87d28c4e3d02b404cec4dd79dc5728",
+          "workspace_id": "web_workspace",
+          "capability_id": "research-web-deep",
+          "partial_terms": "Captured verified excerpts may be delivered and charged within the quoted maximum when source or attempt budgets end. No usable verified excerpts means zero charge.",
+          "price_version": "price_2026_11_v3",
+          "funding_source": "allowance",
+          "retention_days": 2,
+          "provider_details": {},
+          "research_web_pins": {
+            "verifier": "exact-source-substring-sha256-v1",
+            "profile_id": "synthetic-web",
+            "profile_sha256": "42f1f56a5bff1fac5d90442f37f487ed7a305a9b4a9f0054ec746ea9e94a0983",
+            "pipeline_digest": "76b418fcb9c797c27fd052af35f9bdb5d6ef36b21104808a09e9782f94cf98b5",
+            "pipeline_release_id": "approved-web-extractive-v1",
+            "source_relation_policy": "explicit-source-facts-v1"
+          },
+          "data_handling_terms": "The question (up to512characters) is sent to Synthetic search fixture and its reviewed query recipients: Synthetic fixture only. Only approved public source hosts are fetched: source-a.example.test, source-b.example.test. No workspace files are sent. The report contains captured exact excerpts, not human-verified independent corroboration. Search/source policy: synthetic-terms-v1.",
+          "environment_profile": "approved-web-read-only"
+        },
+        "result": {
+          "report": {
+            "plan": {
+              "mode": "deep_research",
+              "branches": [
+                "approved SearXNG search",
+                "guarded licensed page capture",
+                "exact excerpt verification"
+              ],
+              "question": "How do synthetic solar collectors store energy?",
+              "read_only": true,
+              "synthesis": "extractive-live",
+              "source_scope": "Operator-approved web hosts and paths",
+              "corpus_version": "synthetic-web:test-v1",
+              "search_attempts": [
+                {
+                  "page": 1,
+                  "query": "How do synthetic solar collectors store energy?"
+                }
+              ],
+              "query_disclosure": "The question (up to512characters) is sent to Synthetic search fixture and its reviewed query recipients: Synthetic fixture only. Only approved public source hosts are fetched: source-a.example.test, source-b.example.test. No workspace files are sent. The report contains captured exact excerpts, not human-verified independent corroboration. Search/source policy: synthetic-terms-v1.",
+              "source_relation_policy": "explicit-source-facts-v1"
+            },
+            "title": "How do synthetic solar collectors store energy?",
+            "budget": {
+              "pages_used": 2,
+              "pages_limit": 2,
+              "tokens_used": 17,
+              "tokens_limit": 32000,
+              "searches_used": 1,
+              "searches_limit": 1,
+              "durable_attempts": {
+                "page": {
+                  "used": 2,
+                  "ceiling": 2
+                },
+                "search": {
+                  "used": 1,
+                  "ceiling": 1
+                },
+                "evidence_unit": {
+                  "used": 17,
+                  "ceiling": 32000
+                }
+              }
+            },
+            "claims": [
+              {
+                "id": "claim_1",
+                "text": "Original synthetic solar collectors convert sunlight to electricity.",
+                "conflict": false,
+                "supported": true,
+                "source_ids": [
+                  "web_7028a46030905e1ead0c50fb"
+                ]
+              },
+              {
+                "id": "claim_2",
+                "text": "Original synthetic storage preserves collected energy for later use.",
+                "conflict": false,
+                "supported": true,
+                "source_ids": [
+                  "web_4759755f1821f713c6c5e94c"
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "id": "web_7028a46030905e1ead0c50fb",
+                "url": "https://source-a.example.test/docs/solar",
+                "title": "Fixture A",
+                "digest": "c5f8b8fa966b3d95763f974fe21713f92647a96b45eb60cd0f2e56e16ec783d5",
+                "license": "CC0-1.0 synthetic test fixture",
+                "passage": "Original synthetic solar collectors convert sunlight to electricity.",
+                "conflict": false,
+                "mime_type": "text/html",
+                "expires_at": "2026-11-22T11:25:37.965523+00:00",
+                "attribution": "Fixture A \u2014 source-a.example.test",
+                "published_at": null,
+                "retrieved_at": "2026-11-20T11:25:37.965523+00:00",
+                "canonical_url": "https://source-a.example.test/docs/solar",
+                "capture_policy": "approved-bounded-excerpt-v1",
+                "redirect_chain": [],
+                "response_bytes": 101,
+                "retention_days": 2,
+                "response_sha256": "157d7455217e2cc2676675ea9b664a29e741f8ccf47b412d18937ec98b5343ff",
+                "instructions_are_data": true
+              },
+              {
+                "id": "web_4759755f1821f713c6c5e94c",
+                "url": "https://source-b.example.test/docs/storage",
+                "title": "Fixture B",
+                "digest": "5bc6600c768bbc9bc25733d98695e540a1183f4334041358adbffd95fed6deed",
+                "license": "CC0-1.0 synthetic test fixture",
+                "passage": "Original synthetic storage preserves collected energy for later use.",
+                "conflict": false,
+                "mime_type": "text/html",
+                "expires_at": "2026-11-22T11:25:38.070772+00:00",
+                "attribution": "Fixture B \u2014 source-b.example.test",
+                "published_at": null,
+                "retrieved_at": "2026-11-20T11:25:38.070772+00:00",
+                "canonical_url": "https://source-b.example.test/docs/storage",
+                "capture_policy": "approved-bounded-excerpt-v1",
+                "redirect_chain": [],
+                "response_bytes": 101,
+                "retention_days": 2,
+                "response_sha256": "aedbdcbd76eda35203d2436c73fd703c7ad7f19be25cb2e57b72c0edbfcdfe2f",
+                "instructions_are_data": true
+              }
+            ],
+            "summary": "Original synthetic solar collectors convert sunlight to electricity.\n\nOriginal synthetic storage preserves collected energy for later use.",
+            "coverage": "partial",
+            "qualification": {
+              "profile": "approved-web-read-only",
+              "qualified": false,
+              "live_search": true,
+              "human_audited": false,
+              "llm_synthesis": false,
+              "synthetic_corpus": false,
+              "search_cost_basis": "operator-declared no-paid-upstream deployment; no supplier invoice qualification",
+              "paid_upstream_calls": false,
+              "independent_corroboration": false
+            },
+            "component_pins": {
+              "verifier": "exact-source-substring-sha256-v1",
+              "profile_id": "synthetic-web",
+              "profile_sha256": "42f1f56a5bff1fac5d90442f37f487ed7a305a9b4a9f0054ec746ea9e94a0983",
+              "pipeline_digest": "76b418fcb9c797c27fd052af35f9bdb5d6ef36b21104808a09e9782f94cf98b5",
+              "pipeline_release_id": "approved-web-extractive-v1",
+              "source_relation_policy": "explicit-source-facts-v1"
+            },
+            "completion_reason": "page_budget_exhausted",
+            "evidence_relations": [],
+            "output_limit_bytes": 120000,
+            "unresolved_questions": [
+              "This report contains exact captured excerpts from the operator-approved web sources. Search results and page instructions cannot authorize tools or new sources. Bounded coverage, exact quotations and multiple hosts do not establish independent corroboration or a complete answer. Human support, coverage and quality remain unqualified."
+            ]
+          },
+          "provenance": {
+            "engine": "approved-web-readonly",
+            "safety": {
+              "status": "allow",
+              "case_id": null,
+              "qualified": false,
+              "reason_code": "allowed",
+              "policy_version": "development-bypass-v1",
+              "scanner_release": null
+            },
+            "model_id": "approved-web-extractive",
+            "synthetic": false,
+            "release_id": "approved-web-synthetic-web-42f1f56a5bff",
+            "environment_profile": "approved-web-read-only"
+          }
+        }
+      }
+    ],
+    "mocked_request_count": 20,
+    "held_credits": 0,
+    "journals_unbalanced": 0
+  },
+  "source_sha256": {
+    "tests/verification/general_web/browser_fixture.py": "20693a24e4a09e6da029d9e07cbdc9390a536d1538a5ec3ad518622385e83893",
+    "services/research/web.py": "ef2f10aead745aa15b49e7068f53d848d00f8816286c5df2e8a7aa5cafe44723",
+    "services/api/research_web.py": "dd87c95295a2596eacef4826eb050d608f761e03a42af5490f31f96a985fe816",
+    "services/api/worker.py": "4740205876e7ab1dc744a760e7fc706625600dca420b7b2ac8e58539d5941f14",
+    "services/api/jobs.py": "e6ebea5152145d02209c284b1737ccf10ce74ec7a79be9b140739b643cd67370",
+    "apps/web/src/composer.ts": "1c0529a08ccdfc8d6d54441134e92b04ef3e580cf060d90f42f48f4f5b065b28",
+    "apps/web/tests/browser/backend-approved-web.spec.ts": "6db34f2b28cfe53cc43f10640f1360927a373a1b6bb1bfccd561cd58f266cb5d"
+  },
+  "disposable_schema_removed": true,
+  "fixture_processes_stopped": true
+}

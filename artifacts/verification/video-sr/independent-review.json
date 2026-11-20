@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0.0",
+  "started_at": "2026-11-20T13:39:02.654012+00:00",
+  "completed_at": "2026-11-20T13:39:03.277643+00:00",
+  "scope": "Independent CPU-only fake-model/fake-Docker profile, component loading, scope/isolation, compile trap, GPU admission, deadline, cleanup and control-preservation adversaries. No actual model or Docker/GPU call by this verifier.",
+  "cpu_guard_review_passed": true,
+  "counts": {
+    "tests": 100,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "source_sha256": {
+    "infra/gpu/qualify_video_sr.py": "5eeff05bbacb2d40709e2b1d7d0dabd253802bd90ca72437e90ad02cb0d678e2",
+    "infra/gpu/qualify_video_sr_worker.py": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903",
+    "services/workers/gpu_device.py": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+    "tests/verification/video_sr/test_independent_guards.py": "e10141d9d282bc6d3566761e0bbd09f9bf5d37a2510dc06d6b844a9bcbfdf6b9",
+    "tests/verification/video_sr/test_independent_host.py": "66e9dcaa3322dd30c6b290631a7c26abbf2c5c4288322ef0e78d816a3c7ce73c",
+    "tests/verification/video_sr/test_independent_gpu_host.py": "d704f4475755dee0c5b586f464602a4efb3242e73b447e893336943456b72f80"
+  },
+  "source_after_sha256": {
+    "infra/gpu/qualify_video_sr.py": "5eeff05bbacb2d40709e2b1d7d0dabd253802bd90ca72437e90ad02cb0d678e2",
+    "infra/gpu/qualify_video_sr_worker.py": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903",
+    "services/workers/gpu_device.py": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+    "tests/verification/video_sr/test_independent_guards.py": "e10141d9d282bc6d3566761e0bbd09f9bf5d37a2510dc06d6b844a9bcbfdf6b9",
+    "tests/verification/video_sr/test_independent_host.py": "66e9dcaa3322dd30c6b290631a7c26abbf2c5c4288322ef0e78d816a3c7ce73c",
+    "tests/verification/video_sr/test_independent_gpu_host.py": "d704f4475755dee0c5b586f464602a4efb3242e73b447e893336943456b72f80"
+  },
+  "source_unchanged_during_run": true,
+  "gpu_execution_released": true,
+  "gpu_model_calls": 0,
+  "real_docker_mutations_by_verifier": 0,
+  "pending_before_gpu_execution": [],
+  "checkpoint_staging_receipt": {
+    "path": "artifacts/verification/video-sr/staging/receipt.json",
+    "sha256": "6f85187d6a662dd0728db464ce476848a8a687e8e8912380bd04f65cf4b246c8",
+    "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4"
+  },
+  "vendor_attention_review": {
+    "source_receipt": "artifacts/verification/video-preset-feasibility/installed-source.json",
+    "source_sha256": "6791756698de5f876231aa630bd567b919606966501134d302596deec2ad1199",
+    "module": "models/transformers/transformer_kandinsky6_sr.py",
+    "module_sha256": "d8fb5449220d2a6a5722aa741290aae6950a6701c6d7db17190aebff934a5143",
+    "observation": "Installed processor always dispatches FLEX but warns and can run dense eager if not compiling. New worker explicitly forbids this warning path with SR_DENSE_EAGER_FORBIDDEN, disables Dynamo suppression and requires32 compiled repeated blocks."
+  },
+  "coverage": [
+    "fixed exact request field/type/model/checkpoint/profile limits before ML import",
+    "worker snapshot identity/path/symlink/size recheck and host full file hash verification",
+    "all3 SR components refuse missing/unexpected/mismatched/error state-dict information",
+    "two-evaluation scheduler and fixedshift",
+    "one visibleA100/exactUUID,liveheadroom andTorch cap fail before model load",
+    "serial scope exits on every tested failed admission/load",
+    "compiled SR eager-fallback trap always raises; no warning-only fallback",
+    "CPU runtime has runc/noGPU/no network/nonroot/read-only root/scoped5bindmounts/runtimeRW",
+    "worker result source/request mismatch cannot become passed after catch",
+    "lostDocker-runack performs one attempt and removes exactownedcandidate",
+    "base/rawSR/finalCPU720frame and baseaudio provenance hashes now present; actualgeneratedmedia not yet verified",
+    "GPU4-only device request, runtime and common shared-mutex scope; GPU3/allGPU/foreign mounts rejected",
+    "exact11 resident fingerprints and model-control restoration retained through tested outcomes",
+    "34GiB initial and2GiB live headroom,28GiB worker Torch allocation cap; no uncapped autotune subprocess",
+    "one durable per-proof intent; ambiguous run acknowledgment cannot infer again",
+    "immediate exact-owned candidate kill before log I/O, rm fallback even if kill acknowledgment fails",
+    "persistent device poison when forced context drain cannot be confirmed",
+    "825s cooperative cancellation and850s forced cutoff; total maintenance including cleanup must remain at most900s",
+    "NumPy model audio is converted to required Torch float32 encoder input with mono channel normalization",
+    "pinned base output explicitly requests NumPy; final decoded AAC rate/stereo and AV geometry/drift required"
+  ],
+  "history": [
+    {
+      "stage": "first independent worker guards",
+      "passed": 45,
+      "failed": 6,
+      "reason": "Six fake-admission fixtures initially lacked numpy stub in CPU-only hostvenv; no product failure. Fixture corrected without adding ML dependency."
+    },
+    {
+      "stage": "first independent host adversaries",
+      "passed": 7,
+      "failed": 7,
+      "reason": "Actual controller weaknesses reproduced: caught source/scope mismatch could still pass; duplicate/nonbind/runtimeRO/device/publicport isolation not rejected. Owner fixed; all regressions nowpass."
+    },
+    {
+      "stage": "first GPU adversaries",
+      "passed": 24,
+      "failed": 1,
+      "reason": "Test expected only persistent-attempt rejection on replay; mutated worker source correctly triggered earlier CPU_GATE_STALE. Test now accepts either fail-closed rejection; no production change for this fixture failure."
+    }
+  ],
+  "private_receipts": {
+    "junit": ".data/video-sr-independent/final-host-worker-guards.xml",
+    "junit_sha256": "a0d285385fdca05780dabc3079678cb461356e801e8cd0e838723f5f2f51620c",
+    "log_sha256": "c76c8dadeef4d46b3a101e123f10cb7df3961ed2ea2bdd53ef57bbf8708b99db"
+  },
+  "production_qualified": false,
+  "actual_cpu_compatibility": {
+    "path": "artifacts/verification/video-sr/cpu-20261120-frozen/result.json",
+    "sha256": "4c703b5d1da1de2330e00a86c1737d0c384f0be75871f41265fa217e6066f5bb",
+    "passed": true,
+    "strict_components": [
+      "transformer",
+      "vae",
+      "latent_upscaler"
+    ],
+    "scheduler": {
+      "class": "PiflowScheduler",
+      "evaluations": 2,
+      "shift": 3.5
+    },
+    "cuda_initialized": false,
+    "generation_chains": 0,
+    "model_loading_wall_seconds": 11.42845709901303,
+    "controller_wall_seconds": 15.063008707016706,
+    "worker_sha256": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903",
+    "matches_current_worker": true,
+    "all_pinned_snapshot_hashes_verified": true,
+    "all_cpu_isolation_checks_passed": true
+  },
+  "gpu_host_review_passed": true,
+  "current_worker_cpu_proof_pending": false,
+  "actual_cpu_codec_proof": {
+    "path": "artifacts/verification/video-sr/codec-20261120-bounded/result.json",
+    "sha256": "9dfe1a49297dd3035454da46c9f65fff4e06ea94b739d098b96de818792adcb0",
+    "owner_reported_passed": true,
+    "executed_worker_sha256": "9f7f3306da05e7436112410fe7566bac9a429d180e5dd67fdf1b79af7f9e24a5",
+    "gpu_exposed": false,
+    "model_calls": 0,
+    "scope": "Separate real CPU codec packaging probe; its executed worker source predates final metadata/UUID bookkeeping. Final current worker strict CPU compatibility remains a separate required receipt."
+  },
+  "previous_actual_cpu_compatibility": {
+    "path": "artifacts/verification/video-sr/cpu-20261120-final/result.json",
+    "sha256": "572bbf4ddac529769acdbaa045ac787604d99d7827d032b9070ae0da11051341",
+    "passed": true,
+    "strict_components": [
+      "transformer",
+      "vae",
+      "latent_upscaler"
+    ],
+    "scheduler": {
+      "class": "PiflowScheduler",
+      "evaluations": 2,
+      "shift": 3.5
+    },
+    "cuda_initialized": false,
+    "generation_chains": 0,
+    "model_loading_wall_seconds": 11.355576117988676,
+    "controller_wall_seconds": 14.642844689078629,
+    "worker_sha256": "f7debe894e224b48b6e68da8b8ac48d14cf3841e23cdb5a50657e1938c00ff71",
+    "matches_current_worker": false,
+    "historical_scope": "Earlier strict component gate passed; final worker added reviewed audio/cancellation/drain bookkeeping, requiring fresh CPU gate before GPU use."
+  },
+  "release_observed_at": "2026-11-20T13:40:56.727184+00:00",
+  "gpu_execution_release_scope": "Independent source/guard review and current strictCPU compatibility passed. Root authorized exactly one coordinated GPU4 chain, subject to controller live drain/headroom/fence checks; no GPU call made by verifier and actual runtime outcome remains pending.",
+  "actual_gpu_runtime_outcome_pending": false,
+  "actual_gpu_runtime_outcome": {
+    "observed_at": "2026-11-20T13:46:03.362956+00:00",
+    "path": "artifacts/verification/video-sr/actual-20261120/result.json",
+    "sha256": "d3d5d56baa3bbba0686968e562cb165ec8a95575df4250d00229fed909749e17",
+    "outcome": "failed_resource_cap",
+    "qualified": false,
+    "final_output_available": false,
+    "window_seconds": 178.91860269196332,
+    "model_generation_chains_started": 1,
+    "base_transformer_evaluations": 10,
+    "sr_transformer_evaluations": 2,
+    "last_phase": "sr_decode",
+    "failure_class": "OutOfMemoryError",
+    "failure_scope": "The fixed28GiB process allocation cap was reached during first SR-tile decoding after real compiledCUDA SR evaluations. This is not evidence of an unsupportedCUDA backend. No final720p output exists and no retry/limit relaxation occurred.",
+    "checks": {
+      "attempt_failed": true,
+      "one_chain_no_retry": true,
+      "within_total900": true,
+      "resource_cap_failure": true,
+      "not_unsupported_cuda_backend": true,
+      "no_completed720_artifact": true,
+      "clean_cuda_drain": true,
+      "all11_recorded_configs_preserved": true,
+      "candidate_currently_absent": true,
+      "no_current_poison_fence": true,
+      "controls_restored_receipt": true,
+      "cleanup_confirmed_receipt": true
+    },
+    "live_verification_scope": "Read-only Docker inspection of candidate absence and all11 current canonical image/config fingerprints plus local fence-file absence; no model/GPU call, service restart or model-control mutation."
+  }
+}

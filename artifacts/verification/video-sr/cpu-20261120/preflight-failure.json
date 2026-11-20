@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "state": "container_not_started",
+  "container_id": "52257f46a741593a459d1e92fec8d4b7d1ffafe9e2cbd6a4e7d176c07b640cc5",
+  "run_id": "4f54ecae7fea0341",
+  "error": "failed to create task for container: failed to initialize logging driver: compression cannot be enabled when max file count is 1",
+  "started_at": "0001-01-01T00:00:00Z",
+  "exit_code": 128,
+  "model_loads": 0,
+  "gpu_calls": 0,
+  "reason": "Docker local log driver default compression requires max-file greater than1. No task/process was started.",
+  "controller_sha256": "8ad7534bb9c5d8707516fe86e4a9e6407cf67865d30c1ab7764155d2387ecd9e",
+  "worker_sha256": "a3bbaa121b3c3fc0931ad847e29cb8efb2c9d75e420ad12442b5619dd3e17271",
+  "owned_container_removed": true
+}

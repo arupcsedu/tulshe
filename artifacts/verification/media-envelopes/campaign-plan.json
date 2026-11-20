@@ -1,0 +1,3802 @@
+[
+  {
+    "index": 0,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using gentle piano and soft strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1200
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 1,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using gentle piano and soft strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1201
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 2,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using gentle piano and soft strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1202
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 3,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using gentle piano and soft strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1203
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 4,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using gentle piano and soft strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1204
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 5,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using gentle piano and soft strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1205
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 6,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using gentle piano and soft strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1206
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 7,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using gentle piano and soft strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1207
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 8,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using gentle piano and soft strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1208
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 9,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using gentle piano and soft strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1209
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 10,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1210
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 11,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1211
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 12,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1212
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 13,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1213
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 14,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1214
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 15,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1215
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 16,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1216
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 17,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1217
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 18,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1218
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 19,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1219
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 20,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using clear marimba and a quiet bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1220
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 21,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using clear marimba and a quiet bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1221
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 22,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using clear marimba and a quiet bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1222
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 23,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using clear marimba and a quiet bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1223
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 24,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using clear marimba and a quiet bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1224
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 25,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using clear marimba and a quiet bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1225
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 26,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using clear marimba and a quiet bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1226
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 27,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using clear marimba and a quiet bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1227
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 28,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using clear marimba and a quiet bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1228
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 29,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using clear marimba and a quiet bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1229
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 30,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using mellow electric piano and brushed drums.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1230
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 31,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using mellow electric piano and brushed drums.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1231
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 32,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using mellow electric piano and brushed drums.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1232
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 33,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using mellow electric piano and brushed drums.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1233
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 34,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using mellow electric piano and brushed drums.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1234
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 35,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using mellow electric piano and brushed drums.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1235
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 36,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using mellow electric piano and brushed drums.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1236
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 37,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using mellow electric piano and brushed drums.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1237
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 38,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using mellow electric piano and brushed drums.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1238
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 39,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using mellow electric piano and brushed drums.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1239
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 40,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using soft flute and plucked strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1240
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 41,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using soft flute and plucked strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1241
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 42,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using soft flute and plucked strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1242
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 43,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using soft flute and plucked strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1243
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 44,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using soft flute and plucked strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1244
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 45,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using soft flute and plucked strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1245
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 46,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using soft flute and plucked strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1246
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 47,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using soft flute and plucked strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1247
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 48,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using soft flute and plucked strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1248
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 49,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using soft flute and plucked strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1249
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 50,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1250
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 51,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1251
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 52,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1252
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 53,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1253
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 54,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1254
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 55,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1255
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 56,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1256
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 57,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1257
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 58,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1258
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 59,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1259
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 60,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using gentle harp and a sustained pad.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1260
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 61,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using gentle harp and a sustained pad.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1261
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 62,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using gentle harp and a sustained pad.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1262
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 63,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using gentle harp and a sustained pad.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1263
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 64,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using gentle harp and a sustained pad.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1264
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 65,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using gentle harp and a sustained pad.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1265
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 66,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using gentle harp and a sustained pad.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1266
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 67,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using gentle harp and a sustained pad.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1267
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 68,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using gentle harp and a sustained pad.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1268
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 69,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using gentle harp and a sustained pad.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1269
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 70,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using warm cello and a quiet piano.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1270
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 71,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using warm cello and a quiet piano.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1271
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 72,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using warm cello and a quiet piano.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1272
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 73,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using warm cello and a quiet piano.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1273
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 74,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using warm cello and a quiet piano.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1274
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 75,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using warm cello and a quiet piano.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1275
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 76,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using warm cello and a quiet piano.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1276
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 77,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using warm cello and a quiet piano.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1277
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 78,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using warm cello and a quiet piano.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1278
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 79,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using warm cello and a quiet piano.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1279
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 80,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using soft bells and a simple acoustic guitar.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1280
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 81,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using soft bells and a simple acoustic guitar.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1281
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 82,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using soft bells and a simple acoustic guitar.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1282
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 83,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using soft bells and a simple acoustic guitar.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1283
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 84,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using soft bells and a simple acoustic guitar.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1284
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 85,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using soft bells and a simple acoustic guitar.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1285
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 86,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using soft bells and a simple acoustic guitar.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1286
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 87,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using soft bells and a simple acoustic guitar.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1287
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 88,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using soft bells and a simple acoustic guitar.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1288
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 89,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using soft bells and a simple acoustic guitar.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1289
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 90,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1290
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 91,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1291
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 92,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1292
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 93,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1293
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 94,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1294
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 95,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1295
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 96,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1296
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 97,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1297
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 98,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1298
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 99,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1299
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 100,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using gentle piano and soft strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1300
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 101,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using gentle piano and soft strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1301
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 102,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using gentle piano and soft strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1302
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 103,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using gentle piano and soft strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1303
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 104,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using gentle piano and soft strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1304
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 105,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using gentle piano and soft strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1305
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 106,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using gentle piano and soft strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1306
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 107,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using gentle piano and soft strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1307
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 108,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using gentle piano and soft strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1308
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 109,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using gentle piano and soft strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1309
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 110,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1310
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 111,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1311
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 112,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1312
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 113,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1313
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 114,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1314
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 115,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1315
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 116,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1316
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 117,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1317
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 118,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1318
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 119,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using warm acoustic guitar and light hand percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1319
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 120,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using clear marimba and a quiet bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1320
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 121,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using clear marimba and a quiet bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1321
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 122,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using clear marimba and a quiet bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1322
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 123,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using clear marimba and a quiet bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1323
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 124,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using clear marimba and a quiet bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1324
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 125,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using clear marimba and a quiet bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1325
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 126,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using clear marimba and a quiet bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1326
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 127,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using clear marimba and a quiet bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1327
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 128,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using clear marimba and a quiet bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1328
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 129,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using clear marimba and a quiet bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1329
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 130,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using mellow electric piano and brushed drums.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1330
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 131,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using mellow electric piano and brushed drums.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1331
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 132,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using mellow electric piano and brushed drums.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1332
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 133,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using mellow electric piano and brushed drums.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1333
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 134,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using mellow electric piano and brushed drums.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1334
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 135,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using mellow electric piano and brushed drums.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1335
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 136,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using mellow electric piano and brushed drums.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1336
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 137,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using mellow electric piano and brushed drums.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1337
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 138,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using mellow electric piano and brushed drums.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1338
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 139,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using mellow electric piano and brushed drums.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1339
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 140,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using soft flute and plucked strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1340
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 141,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using soft flute and plucked strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1341
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 142,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using soft flute and plucked strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1342
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 143,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using soft flute and plucked strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1343
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 144,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using soft flute and plucked strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1344
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 145,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using soft flute and plucked strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1345
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 146,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using soft flute and plucked strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1346
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 147,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using soft flute and plucked strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1347
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 148,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using soft flute and plucked strings.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1348
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 149,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using soft flute and plucked strings.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1349
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 150,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1350
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 151,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1351
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 152,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1352
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 153,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1353
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 154,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1354
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 155,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1355
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 156,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1356
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 157,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1357
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 158,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1358
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 159,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using bright acoustic ukulele and a simple bass.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1359
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 160,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using gentle harp and a sustained pad.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1360
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 161,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using gentle harp and a sustained pad.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1361
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 162,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using gentle harp and a sustained pad.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1362
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 163,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using gentle harp and a sustained pad.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1363
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 164,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using gentle harp and a sustained pad.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1364
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 165,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using gentle harp and a sustained pad.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1365
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 166,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using gentle harp and a sustained pad.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1366
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 167,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using gentle harp and a sustained pad.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1367
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 168,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using gentle harp and a sustained pad.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1368
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 169,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using gentle harp and a sustained pad.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1369
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 170,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using warm cello and a quiet piano.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1370
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 171,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using warm cello and a quiet piano.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1371
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 172,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using warm cello and a quiet piano.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1372
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 173,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using warm cello and a quiet piano.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1373
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 174,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using warm cello and a quiet piano.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1374
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 175,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using warm cello and a quiet piano.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1375
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 176,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using warm cello and a quiet piano.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1376
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 177,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using warm cello and a quiet piano.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1377
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 178,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using warm cello and a quiet piano.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1378
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 179,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using warm cello and a quiet piano.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1379
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 180,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using soft bells and a simple acoustic guitar.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1380
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 181,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using soft bells and a simple acoustic guitar.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1381
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 182,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using soft bells and a simple acoustic guitar.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1382
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 183,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using soft bells and a simple acoustic guitar.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1383
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 184,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using soft bells and a simple acoustic guitar.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1384
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 185,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using soft bells and a simple acoustic guitar.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1385
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 186,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using soft bells and a simple acoustic guitar.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1386
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 187,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using soft bells and a simple acoustic guitar.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1387
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 188,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using soft bells and a simple acoustic guitar.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1388
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 189,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using soft bells and a simple acoustic guitar.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1389
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 190,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1390
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 191,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a peaceful community garden,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 90,
+      "language": "en",
+      "seed": 1391
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 192,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1392
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 193,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a bright fictional morning,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 100,
+      "language": "en",
+      "seed": 1393
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 194,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1394
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 195,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about neighbors sharing a friendly workshop,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 110,
+      "language": "en",
+      "seed": 1395
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 196,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1396
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 197,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about a quiet imaginary riverside walk,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 120,
+      "language": "en",
+      "seed": 1397
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 198,
+    "kind": "instrumental",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "",
+      "style": "Original instrumental music without voices",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1398
+    },
+    "maximum_credits": 50
+  },
+  {
+    "index": 199,
+    "kind": "lyrics",
+    "capability_id": "song-acestep15",
+    "input": {
+      "prompt": "An original gentle composition about an original geometric world of colors,using clear woodwinds and light rhythmic percussion.",
+      "lyrics": "[Verse]\nWe bring a seed and find a place\nWhere morning sunlight warms each face\nA quiet path,a patient hand\nA little garden on this land\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour\n\n[Verse]\nThe neighbors gather,young and old\nWith simple stories gently told\nWe make some room,we lend some time\nAnd hear a friendly little rhyme\n\n[Chorus]\nGrow together,day by day\nShare the light along the way\nEvery leaf and every flower\nMarks a kind and hopeful hour",
+      "style": "Warm original acoustic music with English singing",
+      "asset_ids": []
+    },
+    "parameters": {
+      "duration_seconds": 60,
+      "inference_steps": 8,
+      "bpm": 130,
+      "language": "en",
+      "seed": 1399
+    },
+    "maximum_credits": 50
+  }
+]

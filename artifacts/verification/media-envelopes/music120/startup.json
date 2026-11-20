@@ -1,0 +1,39 @@
+{
+  "startup_seconds": 24.952560966834426,
+  "container_id": "b24e7d9f3710d24129163bf2633f8ddb1ea3480a11d97507a2a39ec1e34500ac",
+  "health": {
+    "ready": true,
+    "capability_id": "song-acestep15-120",
+    "model_id": "ACE-Step/Ace-Step1.5",
+    "release_id": "acestep15-turbo-19671f40-native-120-v1",
+    "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+    "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+    "runtime_image_digest": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+    "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+    "load_seconds": 5.034117290750146,
+    "runtime_versions": {
+      "torch": "2.10.0+cu130",
+      "transformers": "4.57.3",
+      "diffusers": "0.37.0",
+      "soundfile": "0.13.1"
+    },
+    "lm_enabled": false,
+    "conditioning": [
+      "text",
+      "lyrics",
+      "style"
+    ],
+    "qualified": false,
+    "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
+    "resource_pool_id": "gpu-media",
+    "max_duration_seconds": 120,
+    "max_execution_seconds": 600,
+    "device_fenced": false
+  },
+  "old60_configuration_unchanged": true,
+  "old60_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+  "source_only": true,
+  "model_generation_calls": 0,
+  "public_enabled": false,
+  "production_qualified": false
+}

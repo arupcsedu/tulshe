@@ -1,0 +1,94 @@
+{
+  "torch": "2.10.0+cu130",
+  "cuda_initialized_before": false,
+  "allocator_backend": "native",
+  "max_autotune": true,
+  "triton_cudagraphs": false,
+  "triton_cudagraph_trees": true,
+  "autotune_in_subproc": false,
+  "compile_threads": 2,
+  "dynamo_suppress_errors": false,
+  "cuda_initialized_after": false,
+  "installed_files": {
+    "torch/_inductor/config.py": {
+      "sha256": "35742623dd7b4b523940a68f0eccd2f68286cc624fe355286ce3783d878aee9c"
+    },
+    "torch/nn/functional.py": {
+      "sha256": "f6335e443ce93ddf21ecf9d94bbb4d4a4d92e128c5bfb59826f35495c9c28703",
+      "normalize_allocation_lines": [
+        {
+          "line": 5687,
+          "text": "        out (Tensor, optional): the output tensor. If :attr:`out` is used, this"
+        },
+        {
+          "line": 5688,
+          "text": "                                operation won't be differentiable."
+        },
+        {
+          "line": 5689,
+          "text": "    \"\"\""
+        },
+        {
+          "line": 5690,
+          "text": "    if has_torch_function_variadic(input, out):"
+        },
+        {
+          "line": 5691,
+          "text": "        return handle_torch_function("
+        },
+        {
+          "line": 5692,
+          "text": "            normalize, (input, out), input, p=p, dim=dim, eps=eps, out=out"
+        },
+        {
+          "line": 5693,
+          "text": "        )"
+        },
+        {
+          "line": 5694,
+          "text": "    if out is None:"
+        },
+        {
+          "line": 5695,
+          "text": "        denom = input.norm(p, dim, keepdim=True).clamp_min(eps).expand_as(input)"
+        },
+        {
+          "line": 5696,
+          "text": "        return input / denom"
+        },
+        {
+          "line": 5697,
+          "text": "    else:"
+        },
+        {
+          "line": 5698,
+          "text": "        denom = input.norm(p, dim, keepdim=True).clamp_min_(eps).expand_as(input)"
+        },
+        {
+          "line": 5699,
+          "text": "        return torch.div(input, denom, out=out)"
+        },
+        {
+          "line": 5700,
+          "text": ""
+        }
+      ]
+    },
+    "torch/version.py": {
+      "sha256": "fbd6ecefcebde9cfb435c195a1a58a26a904fdbb62c3bbc9ed84d606215b3d75",
+      "git_version": "git_version = '449b1768410104d3ed79d3bcfe4ba1d65c7f22c0'"
+    },
+    "diffusers/models/modeling_utils.py": {
+      "sha256": "a56449bef1fd1c838d5f70b693c35b1e29201cb062b8a7f42346be7bd748f1cf",
+      "compile_repeated_blocks": {
+        "line": 1646,
+        "end_line": 1677,
+        "source": "def compile_repeated_blocks(self, *args, **kwargs):\n        \"\"\"\n        Compiles *only* the frequently repeated sub-modules of a model (e.g. the Transformer layers) instead of\n        compiling the entire model. This technique\u2014often called **regional compilation** (see the PyTorch recipe\n        https://docs.pytorch.org/tutorials/recipes/regional_compilation.html) can reduce end-to-end compile time\n        substantially, while preserving the runtime speed-ups you would expect from a full `torch.compile`.\n\n        The set of sub-modules to compile is discovered by the presence of **`_repeated_blocks`** attribute in the\n        model definition. Define this attribute on your model subclass as a list/tuple of class names (strings). Every\n        module whose class name matches will be compiled.\n\n        Once discovered, each matching sub-module is compiled by calling `submodule.compile(*args, **kwargs)`. Any\n        positional or keyword arguments you supply to `compile_repeated_blocks` are forwarded verbatim to\n        `torch.compile`.\n        \"\"\"\n        repeated_blocks = getattr(self, \"_repeated_blocks\", None)\n\n        if not repeated_blocks:\n            raise ValueError(\n                \"`_repeated_blocks` attribute is empty. \"\n                f\"Set `_repeated_blocks` for the class `{self.__class__.__name__}` to benefit from faster compilation. \"\n            )\n        has_compiled_region = False\n        for submod in self.modules():\n            if submod.__class__.__name__ in repeated_blocks:\n                submod.compile(*args, **kwargs)\n                has_compiled_region = True\n\n        if not has_compiled_region:\n            raise ValueError(\n                f\"Regional compilation failed because {repeated_blocks} classes are not found in the model. \"\n            )"
+      }
+    }
+  },
+  "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+  "model_calls": 0,
+  "gpu_visible": false,
+  "executed_script_sha256": "e3a54bdb84d279956113705f1c6c22a38206bb46d464626d64fb2f5a04a94948"
+}

@@ -1,0 +1,111 @@
+{
+  "observed_at": "2026-11-20T13:17:27.582008+00:00",
+  "scope": "Remove only empty internal private-adapter networks created during this task and linked to retained synthetic proof release IDs. No container, main/native network or foreign resource removal. Docker itself refuses removal if endpoints appear.",
+  "removed": [
+    {
+      "id": "c4fd5befce97e34d0d78551602366251d3af5a383899d20efa8094f8fab5921a",
+      "name": "tulshe-private-2ae068bf0143448448698712",
+      "release_id": "private-release-2ae068bf0143448448698712",
+      "created_at": "2026-11-20T07:42:09.839710266-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "eba95f521b7eed72251d5a2680a885b31a3798ebe7b8b5b8b56fe2be49c63e68",
+      "name": "tulshe-private-51d75c572398c00d1b99a2c4",
+      "release_id": "private-release-51d75c572398c00d1b99a2c4",
+      "created_at": "2026-11-20T07:42:35.49847982-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "1d895c91fec099fabb5f2b1b17e2838432a12b103b1e26a97afdae5f0486ca8c",
+      "name": "tulshe-private-166c99cd1c91d13f8ad3f17f",
+      "release_id": "private-release-166c99cd1c91d13f8ad3f17f",
+      "created_at": "2026-11-20T07:44:52.773711111-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "6b5fce4a01f183fac984ec522385bfe1f9c0d6e7527de446ac03a65307471293",
+      "name": "tulshe-private-5929b03ffe8c530e9b03bbd3",
+      "release_id": "private-release-5929b03ffe8c530e9b03bbd3",
+      "created_at": "2026-11-20T07:39:54.108423431-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "cd01efa8ad2f50f896ecd459c99f31d15bdc86f93e6b27a494ac9b08c69670fa",
+      "name": "tulshe-private-06802d265feef986e542bb7a",
+      "release_id": "private-release-06802d265feef986e542bb7a",
+      "created_at": "2026-11-20T07:40:34.962340431-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "7d681b5277773e916c0e32e287b7e84c865bcaf723ed300b953988ebddc87407",
+      "name": "tulshe-private-302224a1fcb3c7d2295de57c",
+      "release_id": "private-release-302224a1fcb3c7d2295de57c",
+      "created_at": "2026-11-20T07:18:48.697285173-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "7bb7f5d9f0125518a76463a4f5ff15c5766803869ef297700cb39edcc3adb66f",
+      "name": "tulshe-private-3347648a45d57344628ddfa4",
+      "release_id": "private-release-3347648a45d57344628ddfa4",
+      "created_at": "2026-11-20T07:45:40.894587196-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "baf4f3018160dcdfb702d5c769e85691b85e7dd8cb4f8ef2e7555976bd84fd6e",
+      "name": "tulshe-private-0470418382d487d980d203de",
+      "release_id": "private-release-0470418382d487d980d203de",
+      "created_at": "2026-11-20T07:35:58.282194957-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "b85d994df4096977490f1e547b0b77f1a495f2a03cf788b7c4eaee029dc3c762",
+      "name": "tulshe-private-b97556a30530d8f54b8b34b3",
+      "release_id": "private-release-b97556a30530d8f54b8b34b3",
+      "created_at": "2026-11-20T07:20:56.781870645-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "057793530ea7c31a998761ee32127fda5d97dbc2da26459f5071075101a93bce",
+      "name": "tulshe-private-ca4b4793a372046aeb1f6c18",
+      "release_id": "private-release-ca4b4793a372046aeb1f6c18",
+      "created_at": "2026-11-20T07:40:14.526166276-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "0e01b90e51ee0000e9d761ff7aa485e754c0748f2644579fc29827a391b83e30",
+      "name": "tulshe-private-d6c326a78957341b94e8e087",
+      "release_id": "private-release-d6c326a78957341b94e8e087",
+      "created_at": "2026-11-20T07:41:45.148845534-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "04b88cb37051a8994594b76fb8ff0be3f6f61c923619849543dd26c75e28f64d",
+      "name": "tulshe-private-ec1f5ce11cc8bfc8064f899a",
+      "release_id": "private-release-ec1f5ce11cc8bfc8064f899a",
+      "created_at": "2026-11-20T07:37:33.239647948-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    },
+    {
+      "id": "078b27b11032ecd63557473a9c2246268172ebdfe500e30d0e6e6ed118f8c9b2",
+      "name": "tulshe-private-f9c2985e5d5787fceeef1eed",
+      "release_id": "private-release-f9c2985e5d5787fceeef1eed",
+      "created_at": "2026-11-20T07:45:16.977973148-05:00",
+      "empty_at_inspection": true,
+      "exit_code": 0
+    }
+  ],
+  "skipped": []
+}

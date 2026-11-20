@@ -1,0 +1,223 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_profile": "base-sr-upscaled720-native-expandable-v1",
+  "started_at": "2026-11-20T14:04:22.253675+00:00",
+  "completed_at": "2026-11-20T14:04:22.920213+00:00",
+  "scope": "Independent CPU-only source/mode/allocator/diagnostic and fake-Docker safety review for one separately authorized allocator experiment; no GPU/model/Docker call. Original failed qualification is preserved separately.",
+  "passed": true,
+  "counts": {
+    "tests": 126,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "source_sha256": {
+    "infra/gpu/qualify_video_sr.py": "a4430b72b7ee6c434c951fd7b4d4bbb4cf6661ce48192080ebc7a308e61f39d2",
+    "infra/gpu/qualify_video_sr_worker.py": "6e3da39564c080cbc5c806c12d80efa89f51b69ae54ccdf263fc2b01f037d670",
+    "services/workers/gpu_device.py": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+    "tests/verification/video_sr/test_independent_guards.py": "ea436976a7f49fc175e9a3aed197f586b1f9a952e7e3659c1d20a35a3dddfb8c",
+    "tests/verification/video_sr/test_independent_host.py": "6f4fe807df9f75fd2d63a0488c0c9a34a0c442f4900169117485062ec847f40c",
+    "tests/verification/video_sr/test_independent_gpu_host.py": "444b9da4da628f779181fa08cd20f0a9bc683715f381947eba21e6c05ae17ff0",
+    "tests/verification/video_sr/test_independent_allocator.py": "74f2328e1ce7ebc8844539afa5156acad6980c92c7cb6c57ae65b635303971f4"
+  },
+  "source_after_sha256": {
+    "infra/gpu/qualify_video_sr.py": "a4430b72b7ee6c434c951fd7b4d4bbb4cf6661ce48192080ebc7a308e61f39d2",
+    "infra/gpu/qualify_video_sr_worker.py": "6e3da39564c080cbc5c806c12d80efa89f51b69ae54ccdf263fc2b01f037d670",
+    "services/workers/gpu_device.py": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+    "tests/verification/video_sr/test_independent_guards.py": "ea436976a7f49fc175e9a3aed197f586b1f9a952e7e3659c1d20a35a3dddfb8c",
+    "tests/verification/video_sr/test_independent_host.py": "6f4fe807df9f75fd2d63a0488c0c9a34a0c442f4900169117485062ec847f40c",
+    "tests/verification/video_sr/test_independent_gpu_host.py": "444b9da4da628f779181fa08cd20f0a9bc683715f381947eba21e6c05ae17ff0",
+    "tests/verification/video_sr/test_independent_allocator.py": "74f2328e1ce7ebc8844539afa5156acad6980c92c7cb6c57ae65b635303971f4"
+  },
+  "source_unchanged_during_run": true,
+  "original_and_math_comparison": {
+    "prior_artifact_sha256_unchanged": true,
+    "prior_artifact_hashes": {
+      "result.json": "d3d5d56baa3bbba0686968e562cb165ec8a95575df4250d00229fed909749e17",
+      "executed-controller.py": "5eeff05bbacb2d40709e2b1d7d0dabd253802bd90ca72437e90ad02cb0d678e2",
+      "executed-worker.py": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903"
+    },
+    "common_fixed_parameters_unchanged": {
+      "schema_version": "1.0.0",
+      "base_model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "base_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "base_checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "sr_model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+      "sr_revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+      "sr_checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+      "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "prompt": "An original blue paper sailboat drifting on calm clear water, soft ripples and gentle water sounds. No people, speech, logos or text.",
+      "prompt_license": "CC0-1.0 original qualification fixture",
+      "seed": 42,
+      "base_width": 768,
+      "base_height": 432,
+      "frames": 121,
+      "fps": 24,
+      "base_steps": 10,
+      "guidance_scale": 1.0,
+      "sr_scale": 2,
+      "sr_steps": 2,
+      "tile_batch_size": 1,
+      "min_overlap": 0.2,
+      "output_width": 1280,
+      "output_height": 720,
+      "maximum_seconds": 900,
+      "maximum_torch_bytes": 30064771072,
+      "minimum_live_free_bytes": 2147483648
+    },
+    "only_added_request_fields": [
+      "allocator_conf",
+      "cuda_graphs",
+      "experiment_profile"
+    ],
+    "only_launch_environment_difference": {
+      "PYTORCH_ALLOC_CONF": {
+        "before": null,
+        "after": "expandable_segments:True"
+      }
+    },
+    "all_other_gpu_launch_arguments_identical": true,
+    "canonical_cell_names_identical": true,
+    "model_pause_ids_identical": true,
+    "model_invocation_ast_count": 13,
+    "model_invocation_asts_identical": true,
+    "model_invocation_composite_sha256": "a9099943d7eee4832f709be837601234cc224763339a5a86b4b0f6a8e26b7290",
+    "strict_cpu_loader_ast_identical": true,
+    "audio_encoder_ast_identical": true,
+    "baseline_gpu_result_sha256": "d3d5d56baa3bbba0686968e562cb165ec8a95575df4250d00229fed909749e17",
+    "new_worker_sha256": "6e3da39564c080cbc5c806c12d80efa89f51b69ae54ccdf263fc2b01f037d670",
+    "new_controller_sha256": "a4430b72b7ee6c434c951fd7b4d4bbb4cf6661ce48192080ebc7a308e61f39d2"
+  },
+  "review_findings": {
+    "exact_request_and_environment_bound": true,
+    "native_allocator_required": true,
+    "cuda_graphs_off_compilation_retained": true,
+    "actual_parsed_expandable_boolean_required_before_model_load": true,
+    "failure_memory_statistics_bounded": true,
+    "diagnostics_omit_raw_addresses_or_prompt_payloads": true,
+    "diagnostics_do_not_initialize_cuda": true,
+    "diagnostic_counter_errors_do_not_mask_original_model_failure": true,
+    "same_resource_time_model_controls": true,
+    "same_11_cell_preservation_and_cleanup_guards": true
+  },
+  "resource_limits": {
+    "torch_process_gib": 28,
+    "initial_free_gib": 34,
+    "live_free_gib": 2,
+    "cooperative_cancel_seconds": 825,
+    "forced_cutoff_seconds": 850,
+    "total_maintenance_seconds": 900,
+    "maximum_generation_chains": 1,
+    "automatic_retries": 0
+  },
+  "gpu_execution_released": true,
+  "pending_before_gpu_execution": [],
+  "actual_runtime_outcome_pending": false,
+  "private_receipts": {
+    "junit": ".data/video-sr-independent/allocator-final-guards.xml",
+    "junit_sha256": "2b31f8ed8a2fece8c313a8a863beab05eb2d171b82a859cd6b8b3d151646d5ed",
+    "log": ".data/video-sr-independent/allocator-final-guards.log",
+    "log_sha256": "af58b5932610c539d9a4ae4bb1bb5178cc021647ef9091182ebba8467829ac34"
+  },
+  "fixture_history": [
+    {
+      "outcome": "Initial allocator integration run95passed/20fixture failures: fake CPU/GPU receipts lacked newly required allocator metadata. Fixtures updated; model admission tests separately mock effective allocator so headroom/cap branches remain exercised. No production change for these fixture failures."
+    }
+  ],
+  "production_qualified": false,
+  "actual_gpu_calls_by_verifier": 0,
+  "fresh_strict_cpu_proof": {
+    "path": "artifacts/verification/video-sr/cpu-allocator-20261120/result.json",
+    "sha256": "c600173ba415d3e983960edcd16bf77856b41c4800fb80d227af76e2949e65cf",
+    "passed": true,
+    "worker_sha256": "6e3da39564c080cbc5c806c12d80efa89f51b69ae54ccdf263fc2b01f037d670",
+    "controller_sha256": "a4430b72b7ee6c434c951fd7b4d4bbb4cf6661ce48192080ebc7a308e61f39d2",
+    "all_snapshots_components_isolation_passed": true,
+    "cuda_initialized": false,
+    "generation_chains": 0,
+    "allocator_configuration": {
+      "environment": "expandable_segments:True",
+      "backend": "native",
+      "cuda_graphs": false
+    },
+    "controller_wall_seconds": 15.081200844608247
+  },
+  "review_release_at": "2026-11-20T14:05:07.445317+00:00",
+  "release_scope": "Source/guard review and fresh strict CPU gate passed for exactly one root-authorized coordinated GPU4 allocator experiment, subject to live native/effective allocator, device/drain/headroom/fence checks. No GPU call by verifier.",
+  "actual_runtime_outcome": {
+    "observed_at": "2026-11-20T14:15:30.470500+00:00",
+    "path": "artifacts/verification/video-sr/allocator-20261120/result.json",
+    "sha256": "a25579e9879f87c394025f7c1704d58d0c3f9c38c5e97d8626116c6a6324731d",
+    "outcome": "bounded_engineering_pass",
+    "checks": {
+      "completed_once": true,
+      "source_and_cpu_bound": true,
+      "prior_failed_source_preserved": true,
+      "download_hash_bytes": true,
+      "all11_current_configs_unchanged": true,
+      "candidate_absent": true,
+      "no_poison": true,
+      "restored_clean": true,
+      "budget": true,
+      "actual_counts": true,
+      "allocator": true,
+      "geometry_provenance": true,
+      "audio_provenance": true,
+      "no_oom_no_generation_retry": true,
+      "independent_full_decode": true
+    },
+    "window_seconds": 289.95479552680627,
+    "model_worker_wall_seconds": 272.2158694360405,
+    "output_sha256": "1452e50051d9407ab17a0f92b3725a3e4c39b57b7a278fc81449a6a4b5e133a4",
+    "output_bytes": 1814767,
+    "independent_full_decode": {
+      "format": {
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration": "5.061995",
+        "size": "1814767",
+        "bit_rate": "2868066"
+      },
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "24/1",
+          "avg_frame_rate": "24/1",
+          "time_base": "1/12288",
+          "duration": "5.041667",
+          "nb_frames": "121",
+          "nb_read_frames": "121"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "44100",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/44100",
+          "duration": "5.061995",
+          "nb_frames": "219",
+          "nb_read_frames": "218"
+        }
+      ],
+      "full_decode": true,
+      "_sandbox": {
+        "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+        "policy": "decode-cell-v1",
+        "network": "none",
+        "full_decode": true,
+        "wall_seconds": 1.389439133927226
+      }
+    },
+    "allocator_retries": 88,
+    "allocator_retry_scope": "88 internal allocator retries; zero generation resubmissions.",
+    "source_provenance_limit": "Intermediate base/SR/final-frame and pre-AAC audio hashes are pinned-worker receipts. Final encoded bytes/full decode and current runtime restoration were checked independently; raw intermediate arrays were not retained for independent rehash.",
+    "quality_and_production_qualified": false
+  }
+}

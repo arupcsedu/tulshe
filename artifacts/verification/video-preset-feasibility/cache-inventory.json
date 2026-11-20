@@ -1,0 +1,11 @@
+{
+  "approved_model_root": "/raid/arup/.cache/tulshe-models",
+  "kandinsky_snapshots": [
+    {
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "path": "/raid/arup/.cache/tulshe-models/Kandinsky-6.0-Lite-distill-5s-Diffusers/4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81/snapshot-manifest.json"
+    }
+  ],
+  "sr_snapshot_present": false
+}

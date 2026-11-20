@@ -1,0 +1,16 @@
+{
+  "scope": "Final CPU guard target; no Docker/model calls except isolated CPU subprocess signal qualification",
+  "command": ".venv/bin/python -m pytest -q infra/gpu/test_qualify_fp8_stacks.py --tb=short",
+  "passed": 10,
+  "seconds": 0.16,
+  "source_sha256": {
+    "infra/gpu/qualify_fp8_stacks.py": "a69543c0f021f7551867c6e68474c917e34ccadf0fbfff2a3ba17f52a2ec2ebe",
+    "infra/gpu/test_qualify_fp8_stacks.py": "1970f31e6e609d7e831ca0836a8a913432619747952d5ff21644b247d28db66e",
+    "infra/gpu/fp8_diagnostics/sitecustomize.py": "2f4b34704db25d8433beef03c200a2425573932512d08deace5ebe034cfee47e",
+    "infra/gpu/qualify_fp8_recovery.py": "8b5d62eae365caaca5fba4994e3661c265562ade7dc2ff6707441f1b3cc30283"
+  },
+  "separate_prior_combined_check": {
+    "passed": 34,
+    "scope": "10stack guards+13prior FP8 guards+11private boundary regressions; before final dispatch-budget and signal-helper test tightening; final stack target rerun above"
+  }
+}

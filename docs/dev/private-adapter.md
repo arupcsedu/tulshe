@@ -54,6 +54,15 @@ or ambiguous action fails `PRIVATE_QUALIFICATION_UNCERTAIN` and does not infer a
 Launch by itself never exposes the capability. The explicit model is excluded from
 Auto selection and remains an engineering fixture.
 
+The public API also requires the matching **completed durable staff action**:
+workspace namespace, release ID, checkpoint digest and actual CPU output receipt
+must agree. File-registry qualification that survives a process crash before the
+PostgreSQL action commits cannot authorize catalog availability, quote admission,
+dispatch or publication. The staff controller checks its current lease, role,
+session and fresh step-up before and after qualification and at final action
+publication. Lost authority retires only that deployment's source grant and stops
+its own cell; it never withdraws another workspace or the original public source.
+
 ## Isolation, dispatch and withdrawal
 
 Each release has a separate source-only immutable image, service token, adapter
@@ -81,6 +90,16 @@ completion. Responses are encrypted with namespace/release/request AAD; attempt
 IDs cannot be reused with another body or after purge. Incomplete requests are
 never silently repeated.
 
+Source or receipt withdrawal also blocks release of a held safety result. The
+canonical coordinator erases held output, marks the job failed and releases its
+hold before a retired-route assertion can interrupt settlement. The actual
+PostgreSQL negative/recovery checks are in
+`services/api/test_private_adapter.py` and
+`services/api/test_independent_private_boundary.py`; scanner and model fixtures in
+those tests are explicitly synthetic. A definite `release_retired` admission
+rejection clears the web client's stale accepted request. Network, authentication
+and unknown service outcomes retain their original request identity.
+
 `registry.reconcile()` refreshes policies and stops only identity-verified owned
 cells after source/account withdrawal or expiry. It still checks rights and source
 retirement when the fixture flag is off. Disabling stops cells without inventing a
@@ -90,13 +109,66 @@ encrypted receipt store with a durable tombstone. Metadata and immutable origina
 training provenance remain for audit. `snapshot()` returns safe staff metadata and
 never returns private paths, origins, service credentials or keys.
 
+The controller admits at most twenty exactly owned **running** CPU cells per
+registry root, including candidates that have not committed warm state. Admission
+and orphan cleanup share the registry lock. Stopped or retired metadata does not
+consume active capacity. Each cell has its own internal IP and no published port,
+so the internal listener can reuse18210 across cells. The controller never probes
+host or foreign namespace ports. Docker must still have free configured address
+space; it fails closed rather than selecting an arbitrary production subnet.
+
+## Interrupted launch recovery
+
+The API cleanup hook calls `services.api.private_adapter.reconcile()`. It holds the
+admin admission advisory lock and passes callbacks to
+`registry.reconcile(active_release_ids=callback, approved_release_ids=completed_callback)`.
+They read the fresh
+signed state under the registry file lock and binds exact qualification event,
+namespace, release, source and request hashes to currently running staff actions
+with a positive lease, current staff role/session and fresh step-up. New claims
+cannot appear during that snapshot. A different action in the same workspace
+cannot protect an orphan. Calling `reconcile()` without this explicit authority
+retains the existing rights/disable lifecycle and performs no orphan scan.
+The completed callback binds the exact namespace/release/checkpoint to a durable
+completed server action. A qualified warm file receipt without that approval is
+reclaimed once its live action is gone, closing the process-crash window before
+PostgreSQL completion. Omitting the approved callback preserves standalone caller
+behavior; the API always supplies it.
+
+Cleanup requires a signed local manifest plus the exact immutable image, container
+name, namespace label, private network and four scoped mounts. The writable state
+mount must belong to this registry root. Foreign/mismatched resources and valid
+completed warm cells are preserved. Current live qualification leases are
+protected; feature disablement or actual rights withdrawal still fences and stops
+the cell. An expired or interrupted qualification is never retried automatically.
+
+For an orphan, only its deployment-specific source grant is withdrawn. Another
+deployment owned by the same account and the original public training source stay
+eligible. A signed cleanup record retains the previous qualification outcome,
+container ID, exact attested network ID and purge acknowledgements. Dispatching
+becomes uncertain; an existing uncertain outcome is preserved. Cleanup removes
+only that attested container and its empty original network. A same-name network
+replacement is never removed, and ambiguous legacy network-only resources require
+operator review. There is no global prune.
+
+Encrypted response payloads are erased while attempt identities and tombstones
+remain. Purge also works after a pre-warm orphan is removed and the feature is
+disabled: it requires the exact signed cleanup record and rechecks stopped/removed
+ownership, then updates only that namespace's own SQLite store. Foreign rows,
+arbitrary paths and reappeared running containers are rejected. No model restart,
+inference or invented warm-health record is used for acknowledgement.
+
 ## Verification
 
 Run the bounded owner checks:
 
 ```sh
 .venv/bin/python -m pytest -q ml/test_private_registry.py ml/test_private_cell.py ml/test_lineage.py
+.venv/bin/python -m pytest -q ml/test_private_launch.py services/api/test_independent_private_orphans.py
+.venv/bin/python -m pytest -q services/api/test_private_admin.py services/api/test_admin.py
 .venv/bin/python artifacts/verification/private-adapter/prove.py
+.venv/bin/python tests/verification/private_adapter/browser_fixture.py run
+.venv/bin/python artifacts/verification/private-adapter/orphan-cleanup/prove.py
 ```
 
 The proof creates isolated `.data/private-adapter-proof/` custody and lineage stores,
@@ -104,5 +176,41 @@ uses the real cached CPU model and evaluated original adapter, then withdraws an
 stops its own cell. It saves safe evidence under
 `artifacts/verification/private-adapter/`; it does not activate a public model or
 change existing public CPU cells. Browser/API integration evidence is recorded
-separately by the integration owner. No private training, GPU, generic adapter
+under the same evidence directory with exact source hashes. The isolated browser
+campaign uses real Chromium, Firefox and WebKit, the ordinary staff and composer
+surfaces, real CPU generation, canonical PostgreSQL charges, pending withdrawal
+and response purge. It uses a read-only view of the existing signed public source
+so its private-only cleanup cannot mutate canonical public routing. No private training, GPU, generic adapter
 acceptance, production quality or external deployment is qualified by this proof.
+
+The orphan-control proof uses two inert stdlib HTTP listeners in the same immutable
+CPU image. Both bind18210 on separate internal networks; neither imports Torch or
+loads/executes the model. Its ordinary Docker allocation, exact source hashes,
+active/stale lease handling, scoped purge and full resource cleanup are recorded
+in `artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json`.
+The independent adversarial receipt is
+`artifacts/verification/private-adapter/orphan-independent.json`.
+The later actual three-engine serving proof is
+`artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json`.
+It runs the real reconciliation hook concurrently with live model qualification,
+captures actual live isolation before removal, then records dated historical
+snapshots and signed removed-cell attestations. Canonical runtime purge is
+acknowledged after removal without a native HTTP DELETE.
+
+The actual main-app Alice canary is documented in
+`artifacts/verification/private-adapter/main-canary/README.md`, with passing receipt
+`20261120T140713Z-6bdfa0/result.json` under that directory. Staff used a fresh local
+step-up and entered the existing `workspace_alpha` ID; suggestions are bounded and
+the backend derives the current owner. Alice explicitly selected the private model
+in a new engineering-canary project. One six-token job settled 20 existing credits,
+with a single native intent/outbox/settlement and completed response purge. The
+namespace-owned model remains available until its separate one-day grant expires
+on 2026-11-21 at 14:06:30 UTC. No source rights, account, funding or routing was changed.
+
+The main canary is separately opt-in:
+`tests/verification/private_adapter/main_canary.py --run`. It can spend 20 existing
+credits and create a project, so it is not part of routine automated verification.
+A failed or unknown accepted job must be audited, never retried automatically;
+`--collect-only .data/private-main-canary/<run>` checks its canonical records
+without another action or inference. Main canary evidence contains hashes and
+metadata, with browser traces, page snapshots and raw generated text disabled.

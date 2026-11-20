@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-20T14:45:36.803321+00:00",
+  "scope": "Exact independent CI log relocation before removal of authorized temporary worktrees; original results/manifests unchanged.",
+  "independent_logs": [
+    {
+      "candidate": "37f394b80310c1318d109cc945ddd5436e95424b",
+      "original_log_path": "/raid/arup/tulshe-ci-37f394b/.data/independent-web-ci/make-web-ci.log",
+      "relocated_log_path": ".data/recursive-20261120/owned-ci-logs/make-web-ci-37f394b-independent.log",
+      "size_bytes": 4300,
+      "sha256": "5cd81baed768bfadf608e288d0ff2dfb0a7bb7bf9cbb8a460f20ff9e3b0a0214",
+      "original_result_path": "artifacts/verification/recursive-20261120/ci-37f394b-independent/result.json",
+      "original_result_sha256": "c89c1a528f77613325d473b06e4867493a7f3edbba38fca430da4899c366a9cf",
+      "source_before_sha256": "e3b02d6e55740a482bdbcb9141ab6b2aa1fbbc17173be2be56bd71be7eac7633",
+      "source_after_sha256": "e3b02d6e55740a482bdbcb9141ab6b2aa1fbbc17173be2be56bd71be7eac7633"
+    },
+    {
+      "candidate": "6349709e4c7f43e09db2945979a5458a8f668f30",
+      "original_log_path": "/raid/arup/tulshe-ci-6349709/.data/independent-web-ci/make-web-ci.log",
+      "relocated_log_path": ".data/recursive-20261120/owned-ci-logs/make-web-ci-6349709-independent.log",
+      "size_bytes": 4380,
+      "sha256": "de4d935646f8bd4c2823bcf115bccfec67886eed0906177a7883e4c3135ae39e",
+      "original_result_path": "artifacts/verification/recursive-20261120/ci-6349709-independent/result.json",
+      "original_result_sha256": "a7c8246e112904ecc64a9705c89a730d0b4224d293b8f8b714e2ae175a8321d7",
+      "source_before_sha256": "8dd26d361465895b3aaa8533a4e896ff818b14b113b6e6a24b83dee0109fc8e2",
+      "source_after_sha256": "8dd26d361465895b3aaa8533a4e896ff818b14b113b6e6a24b83dee0109fc8e2"
+    }
+  ],
+  "earlier_root_logs_already_secured": [
+    {
+      "receipt": "artifacts/verification/recursive-20261120/ci-da198116bd6f/run.json",
+      "retained_log": ".data/recursive-20261120/web-ci-da198116bd6f.log",
+      "sha256": "25a988b9dd0667805a8d40816de569f0c390ce8fc7a42c6870cb0298c355f9e5"
+    },
+    {
+      "receipt": "artifacts/verification/recursive-20261120/ci-da198116bd6f-20261120T121102Z/run.json",
+      "retained_log": ".data/recursive-20261120/web-ci-da198116bd6f-20261120T121102Z.log",
+      "sha256": "f8f5140077f664bace438675ce7a7f3a73b5395cc1255e99361a5c6aeeda278c"
+    },
+    {
+      "receipt": "artifacts/verification/recursive-20261120/ci-42f25aac14eb-20261120T123422Z/run.json",
+      "retained_log": ".data/recursive-20261120/web-ci-42f25aac14eb-20261120T123422Z.log",
+      "sha256": "76a34e3012e54baf84c06506cd843b4309ae84ebdaa4cd59a2af90001f9fcdfc"
+    },
+    {
+      "receipt": "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/run.json",
+      "retained_log": ".data/recursive-20261120/web-ci-8e9f04ba83c8-20261120T124045Z.log",
+      "sha256": "e85c8527d5bae561561331f139c2d77c70c4f8c4693d64da553d3369833ccf4a"
+    }
+  ],
+  "private_log_directory_git_ignored": true
+}

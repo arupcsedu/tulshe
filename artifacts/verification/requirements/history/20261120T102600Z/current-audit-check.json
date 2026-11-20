@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "started_at": "2026-11-20T10:44:47.792194+00:00",
+  "completed_at": "2026-11-20T10:44:50.521791+00:00",
+  "elapsed_seconds": 2.73,
+  "product_baseline_commit": "0567c6777a6077201bd68d0ad61ea1e60166b615",
+  "scope": "Offline193-row audit-tool validation and evidence reconciliation. This is not fresh backend/browser/model/provider or production qualification.",
+  "command": "make requirements-check",
+  "exit_code": 0,
+  "focused_tests_passed": 51,
+  "regeneration_and_check_passed": true,
+  "historical_inputs_preserved": true,
+  "evidence_file_hashes_verified": 99,
+  "input_hashes_verified": 9,
+  "requirements_summary": {
+    "requirements": 193,
+    "implementation": {
+      "implemented": 145,
+      "partial": 47,
+      "superseded": 1
+    },
+    "verification": {
+      "blocked": 14,
+      "bounded_pass": 119,
+      "local_pass": 58,
+      "not_run": 2
+    },
+    "scope": {
+      "backend_web_or_shared": 142,
+      "mixed_platform": 33,
+      "native_client_excluded": 18
+    },
+    "rows_with_remaining_work": 135,
+    "remaining_kinds": {
+      "engineering": 20,
+      "external_service": 40,
+      "fleet_capacity": 10,
+      "human_review": 35,
+      "native_client": 50,
+      "permissioned_model": 3,
+      "platform_deployment": 14,
+      "policy_decision": 23,
+      "qualification": 128
+    },
+    "partial_base_requirements": 32,
+    "partial_scenario_rollups": 15,
+    "changed_implementation_rows": 14,
+    "launch_qualified": 0
+  },
+  "product_code_changes_since_baseline": [],
+  "product_document_changes_since_baseline": [
+    "services/workers/media/native/CONDITIONING.md"
+  ],
+  "services_or_model_calls": 0,
+  "log": ".data/requirement-refresh/check.log",
+  "log_sha256": "33085774c344aef00cff7ab1f091817190adcd2baabd894fd9dc88d26d4bf774",
+  "source_and_output_manifest": [
+    {
+      "path": "Makefile",
+      "sha256": "d6d2dbd524a7f796fd648729fdb145cebbb7d5839f80032f8eb7e6c4f2801ad3"
+    },
+    {
+      "path": "docs/dev/backend-web-scope.md",
+      "sha256": "29a1683928935b7d24c529d3f4e7ba2022391272dfdd2b4d994a59344f79d2d3"
+    },
+    {
+      "path": "docs/dev/execution-queue.md",
+      "sha256": "6dd950f738756a0a0a41a4c6f72bc8d24a2614b13408ad857de86f5d7b616001"
+    },
+    {
+      "path": "docs/dev/implementation-status.md",
+      "sha256": "3c69f7214da18eaa4cf6a07904cb9d5ec6d3657565506ab176bf0f300a410aec"
+    },
+    {
+      "path": "docs/dev/verification.md",
+      "sha256": "e7697c7128276bc789e8fa7326b5f743edaafa5b5d3894980ea97c904302f998"
+    },
+    {
+      "path": "services/workers/media/native/CONDITIONING.md",
+      "sha256": "4a7562dd5848b6d52d0fcd1dbe5d21091d9bf0196675634e2019c373e300b649"
+    },
+    {
+      "path": "tests/verification/requirements/build_matrix.py",
+      "sha256": "505a8c056aaa220171fc8d33118ca6abfb710604a6679f99d8cbc1ebe012e783"
+    },
+    {
+      "path": "tests/verification/requirements/current-baseline.json",
+      "sha256": "bd3cecdbac6e623ace63d21ea600572d689e127e3e6c6c0cbd3e6d35696e6707"
+    },
+    {
+      "path": "tests/verification/requirements/current_matrix.py",
+      "sha256": "53ea50898dfb25af8b5f23165f9ce863cbf82a69686399ea2cc3276932176cf1"
+    },
+    {
+      "path": "tests/verification/requirements/reconciliation-platform.json",
+      "sha256": "f9f946c1a35bd85bf0e6921447f621493f1e852af42b293d53dcbb1da880204b"
+    },
+    {
+      "path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "sha256": "b240ad8ae7e1bc8a353c7106003d1793586312c65614c68445808276b146ed64"
+    },
+    {
+      "path": "tests/verification/requirements/test_current_matrix.py",
+      "sha256": "4a281440951a15f71b44c10a99eb38956bd7505d07d7ff4a2d962c542708a7ef"
+    },
+    {
+      "path": "artifacts/verification/requirements/README.md",
+      "sha256": "b0a89307a62db6a7ce246cf66fc113fd08b539cc34d73d8b8c296a6f881db993"
+    },
+    {
+      "path": "artifacts/verification/requirements/current-requirements.json",
+      "sha256": "75ad1f4a70d22bdc8612d8e3c6cf589bff3d9e8855e82c2daadafd73622bd763"
+    },
+    {
+      "path": "artifacts/verification/requirements/current-requirements.md",
+      "sha256": "a1521da92a9e95befc9bec0213c0b63bb70999346ea0742819a19d6224b387d2"
+    }
+  ]
+}

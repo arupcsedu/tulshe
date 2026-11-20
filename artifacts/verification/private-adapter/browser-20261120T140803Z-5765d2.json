@@ -1,0 +1,570 @@
+{
+  "scope": "Actual Chromium/Firefox/WebKit staff UI, canonical PostgreSQL/API and real isolated CPU LoRA output from original public CC0 fixture; no private corpus training, GPU, supplier call, public activation or quality/production qualification.",
+  "passed": true,
+  "reports": [
+    {
+      "engine": "chromium",
+      "exit_code": 0,
+      "report_sha256": "8641b87dc5e5b95c87e6701a428628f16eca1417075034df4ccccdd203288ad4",
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "title": "staff qualifies an isolated private CPU adapter, explicit creation charges once and pending withdrawal fences admission",
+          "status": "passed",
+          "duration_ms": 19532,
+          "engine": "chromium"
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "exit_code": 0,
+      "report_sha256": "2b041f8240faffdd8f21cd810d6edc47d74b86dc17f509bcaed8b2347dc4ed85",
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "title": "staff qualifies an isolated private CPU adapter, explicit creation charges once and pending withdrawal fences admission",
+          "status": "passed",
+          "duration_ms": 24122,
+          "engine": "firefox"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "exit_code": 0,
+      "report_sha256": "d6786f9a9f073ec965e2a02a9de669c4a44eb7cfe1697d635c852174d6afcbf8",
+      "counts": {
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "title": "staff qualifies an isolated private CPU adapter, explicit creation charges once and pending withdrawal fences admission",
+          "status": "passed",
+          "duration_ms": 22003,
+          "engine": "webkit"
+        }
+      ]
+    }
+  ],
+  "canonical": {
+    "jobs": [
+      {
+        "id": "job_0b71d85d829c41d58c8cd5c7c4970183",
+        "workspace_id": "private_workspace_chromium",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0,
+        "purge_state": "done",
+        "release_id": "private-release-656d1cfc5a2eee0b57043e21",
+        "workspace_namespace": "private_workspace_chromium",
+        "usage": {
+          "input_tokens": 4,
+          "total_tokens": 10,
+          "output_tokens": 6
+        },
+        "provenance": {
+          "engine": "transformers-cpu-private-lora",
+          "safety": {
+            "status": "allow",
+            "case_id": null,
+            "qualified": false,
+            "reason_code": "allowed",
+            "policy_version": "development-bypass-v1",
+            "scanner_release": null
+          },
+          "model_id": "HuggingFaceTB/SmolLM2-135M",
+          "qualified": false,
+          "synthetic": false,
+          "release_id": "private-release-656d1cfc5a2eee0b57043e21",
+          "adapter_sha256": "825b013cd09e131175fa4d06e1e8c8b7ee78f94e92f582ff417a411cc1eb6eef",
+          "checkpoint_digest": "70d0836974e66347a0bd8e4a020a75de03e2144dbf6617ef2a07ae7cf339a5eb",
+          "environment_profile": "cpu-private-pretrained-staging",
+          "runtime_code_digest": "54cfac68275c98aa46f87f6d0aaff083ae315efee0266b0d71743a90609c6227",
+          "workspace_namespace": "private_workspace_chromium",
+          "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+          "base_checkpoint_digest": "41ba402c79f59abd6ae1b20f376fdc654bb6974d4eee3f435e83990aef258f81",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "private_training_performed": false,
+          "private_runtime_code_digest": "adbfbc6d7f248ecf3e7f3a4d2112680ae8983bbc3c3e75afc47eaaa8e78e2e31",
+          "deployment_rights_dataset_digest": "fa5ec204d798a75c87f8e9aa033dabb2ae7b568ed368692c72993eb7492b2ee7"
+        },
+        "output_sha256": "3ffa2b3426ca8ed4c1632dcc85a18830945afaa30e743e4e8baf8eb6dfe10af4",
+        "private_receipt_state": "purged",
+        "private_receipt_payload_present": false
+      },
+      {
+        "id": "job_cde044a7e4c640219f6ca4f571382622",
+        "workspace_id": "private_workspace_firefox",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0,
+        "purge_state": "done",
+        "release_id": "private-release-f353db9272dda68732c99fad",
+        "workspace_namespace": "private_workspace_firefox",
+        "usage": {
+          "input_tokens": 4,
+          "total_tokens": 10,
+          "output_tokens": 6
+        },
+        "provenance": {
+          "engine": "transformers-cpu-private-lora",
+          "safety": {
+            "status": "allow",
+            "case_id": null,
+            "qualified": false,
+            "reason_code": "allowed",
+            "policy_version": "development-bypass-v1",
+            "scanner_release": null
+          },
+          "model_id": "HuggingFaceTB/SmolLM2-135M",
+          "qualified": false,
+          "synthetic": false,
+          "release_id": "private-release-f353db9272dda68732c99fad",
+          "adapter_sha256": "825b013cd09e131175fa4d06e1e8c8b7ee78f94e92f582ff417a411cc1eb6eef",
+          "checkpoint_digest": "b0e382cf0586914952238869714d83e3f288732224ced69dd15022aa536263bc",
+          "environment_profile": "cpu-private-pretrained-staging",
+          "runtime_code_digest": "54cfac68275c98aa46f87f6d0aaff083ae315efee0266b0d71743a90609c6227",
+          "workspace_namespace": "private_workspace_firefox",
+          "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+          "base_checkpoint_digest": "41ba402c79f59abd6ae1b20f376fdc654bb6974d4eee3f435e83990aef258f81",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "private_training_performed": false,
+          "private_runtime_code_digest": "adbfbc6d7f248ecf3e7f3a4d2112680ae8983bbc3c3e75afc47eaaa8e78e2e31",
+          "deployment_rights_dataset_digest": "d3b6e7611da861232cc05d7f3c04e660bef18519fb518cf733c10a915c0e32fa"
+        },
+        "output_sha256": "3ffa2b3426ca8ed4c1632dcc85a18830945afaa30e743e4e8baf8eb6dfe10af4",
+        "private_receipt_state": "purged",
+        "private_receipt_payload_present": false
+      },
+      {
+        "id": "job_2c210f03e5f64c349f608f995cfebcca",
+        "workspace_id": "private_workspace_webkit",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0,
+        "purge_state": "done",
+        "release_id": "private-release-9d704c3ddcaf76de76fdf73d",
+        "workspace_namespace": "private_workspace_webkit",
+        "usage": {
+          "input_tokens": 4,
+          "total_tokens": 10,
+          "output_tokens": 6
+        },
+        "provenance": {
+          "engine": "transformers-cpu-private-lora",
+          "safety": {
+            "status": "allow",
+            "case_id": null,
+            "qualified": false,
+            "reason_code": "allowed",
+            "policy_version": "development-bypass-v1",
+            "scanner_release": null
+          },
+          "model_id": "HuggingFaceTB/SmolLM2-135M",
+          "qualified": false,
+          "synthetic": false,
+          "release_id": "private-release-9d704c3ddcaf76de76fdf73d",
+          "adapter_sha256": "825b013cd09e131175fa4d06e1e8c8b7ee78f94e92f582ff417a411cc1eb6eef",
+          "checkpoint_digest": "7988d1f48419f918c3dd961faaae1f77748dbd4c0a7955bb4d5cc4c3ec07bd2b",
+          "environment_profile": "cpu-private-pretrained-staging",
+          "runtime_code_digest": "54cfac68275c98aa46f87f6d0aaff083ae315efee0266b0d71743a90609c6227",
+          "workspace_namespace": "private_workspace_webkit",
+          "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+          "base_checkpoint_digest": "41ba402c79f59abd6ae1b20f376fdc654bb6974d4eee3f435e83990aef258f81",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "private_training_performed": false,
+          "private_runtime_code_digest": "adbfbc6d7f248ecf3e7f3a4d2112680ae8983bbc3c3e75afc47eaaa8e78e2e31",
+          "deployment_rights_dataset_digest": "68bdc5ac22adc3b5eb7f8e2b5eeb9ff876f5a6dd6b8cf04480337d84d1957be5"
+        },
+        "output_sha256": "3ffa2b3426ca8ed4c1632dcc85a18830945afaa30e743e4e8baf8eb6dfe10af4",
+        "private_receipt_state": "purged",
+        "private_receipt_payload_present": false
+      }
+    ],
+    "private_registry": {
+      "available": true,
+      "local_only": true,
+      "profile": "cc0-smollm-private-deployment-v1",
+      "releases": [
+        {
+          "release_id": "private-release-656d1cfc5a2eee0b57043e21",
+          "workspace_namespace": "private_workspace_chromium",
+          "source_release_id": "pretrained-release-dc57e0042fde08c4",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "deployment_rights_dataset_digest": "fa5ec204d798a75c87f8e9aa033dabb2ae7b568ed368692c72993eb7492b2ee7",
+          "checkpoint_digest": "70d0836974e66347a0bd8e4a020a75de03e2144dbf6617ef2a07ae7cf339a5eb",
+          "private_training_performed": false,
+          "quality_qualified": false,
+          "production_eligible": false,
+          "warm": true,
+          "verified": true,
+          "retired": true
+        },
+        {
+          "release_id": "private-release-9d704c3ddcaf76de76fdf73d",
+          "workspace_namespace": "private_workspace_webkit",
+          "source_release_id": "pretrained-release-dc57e0042fde08c4",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "deployment_rights_dataset_digest": "68bdc5ac22adc3b5eb7f8e2b5eeb9ff876f5a6dd6b8cf04480337d84d1957be5",
+          "checkpoint_digest": "7988d1f48419f918c3dd961faaae1f77748dbd4c0a7955bb4d5cc4c3ec07bd2b",
+          "private_training_performed": false,
+          "quality_qualified": false,
+          "production_eligible": false,
+          "warm": true,
+          "verified": true,
+          "retired": true
+        },
+        {
+          "release_id": "private-release-f353db9272dda68732c99fad",
+          "workspace_namespace": "private_workspace_firefox",
+          "source_release_id": "pretrained-release-dc57e0042fde08c4",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "deployment_rights_dataset_digest": "d3b6e7611da861232cc05d7f3c04e660bef18519fb518cf733c10a915c0e32fa",
+          "checkpoint_digest": "b0e382cf0586914952238869714d83e3f288732224ced69dd15022aa536263bc",
+          "private_training_performed": false,
+          "quality_qualified": false,
+          "production_eligible": false,
+          "warm": true,
+          "verified": true,
+          "retired": true
+        }
+      ]
+    },
+    "isolation": [
+      {
+        "release_id": "private-release-656d1cfc5a2eee0b57043e21",
+        "workspace_namespace": "private_workspace_chromium",
+        "container_id": "15ab75dc58326a9be8add9733ee46fa8d187f5d2a5ae98bec9e229321148e853",
+        "network_id": "036bc98558c94c261ad6d62f3e831ad77d1d9fad997ba9a296b9368333a95d6e",
+        "capture_kind": "historical_live_snapshot_after_removal",
+        "observed_at": "2026-11-20T14:08:22.922194+00:00",
+        "checks": {
+          "immutable_image": true,
+          "recorded_identity": true,
+          "nonroot": true,
+          "read_only_root": true,
+          "no_published_ports": true,
+          "all_caps_dropped": true,
+          "no_new_privileges": true,
+          "internal_owned_network": true,
+          "no_gpu": true,
+          "cpu_two": true,
+          "memory_3g": true,
+          "pids128": true,
+          "scoped_mounts": true,
+          "model_readonly": true,
+          "release_readonly": true,
+          "policy_readonly": true,
+          "own_state_only": true,
+          "no_global_signer_mounted": true
+        },
+        "replayed_at": "2026-11-20T14:09:15.044231+00:00",
+        "signed_cleanup_record_verified": true,
+        "resource_presence": {
+          "container_present": false,
+          "network_present": false
+        },
+        "cleanup_record": {
+          "release_id": "private-release-656d1cfc5a2eee0b57043e21",
+          "workspace_namespace": "private_workspace_chromium",
+          "checkpoint_digest": "70d0836974e66347a0bd8e4a020a75de03e2144dbf6617ef2a07ae7cf339a5eb",
+          "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+          "container_id": "15ab75dc58326a9be8add9733ee46fa8d187f5d2a5ae98bec9e229321148e853",
+          "network_id": "036bc98558c94c261ad6d62f3e831ad77d1d9fad997ba9a296b9368333a95d6e",
+          "fenced": true,
+          "removed": true,
+          "payloads_purged": true,
+          "network_removed": true
+        }
+      },
+      {
+        "release_id": "private-release-9d704c3ddcaf76de76fdf73d",
+        "workspace_namespace": "private_workspace_webkit",
+        "container_id": "b68aa88d51349977ecf569674510d118fe45095c9d2580785569f6fc81871074",
+        "network_id": "f9cb08ca13db6cc99afcfa449ab4ea648fc2c7d8178c1eaadab0211c6a2a77fe",
+        "capture_kind": "historical_live_snapshot_after_removal",
+        "observed_at": "2026-11-20T14:09:11.768714+00:00",
+        "checks": {
+          "immutable_image": true,
+          "recorded_identity": true,
+          "nonroot": true,
+          "read_only_root": true,
+          "no_published_ports": true,
+          "all_caps_dropped": true,
+          "no_new_privileges": true,
+          "internal_owned_network": true,
+          "no_gpu": true,
+          "cpu_two": true,
+          "memory_3g": true,
+          "pids128": true,
+          "scoped_mounts": true,
+          "model_readonly": true,
+          "release_readonly": true,
+          "policy_readonly": true,
+          "own_state_only": true,
+          "no_global_signer_mounted": true
+        },
+        "replayed_at": "2026-11-20T14:09:15.130006+00:00",
+        "signed_cleanup_record_verified": true,
+        "resource_presence": {
+          "container_present": false,
+          "network_present": false
+        },
+        "cleanup_record": {
+          "release_id": "private-release-9d704c3ddcaf76de76fdf73d",
+          "workspace_namespace": "private_workspace_webkit",
+          "checkpoint_digest": "7988d1f48419f918c3dd961faaae1f77748dbd4c0a7955bb4d5cc4c3ec07bd2b",
+          "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+          "container_id": "b68aa88d51349977ecf569674510d118fe45095c9d2580785569f6fc81871074",
+          "network_id": "f9cb08ca13db6cc99afcfa449ab4ea648fc2c7d8178c1eaadab0211c6a2a77fe",
+          "fenced": true,
+          "removed": true,
+          "payloads_purged": true,
+          "network_removed": true
+        }
+      },
+      {
+        "release_id": "private-release-f353db9272dda68732c99fad",
+        "workspace_namespace": "private_workspace_firefox",
+        "container_id": "56e1b21423113f976608034935f530ccb961c30f126413b5240fbe4818c62c65",
+        "network_id": "00a35d38c84f66138ea3cce86d3845054c0c1f3851fffea4c5c2b337f618b12c",
+        "capture_kind": "historical_live_snapshot_after_removal",
+        "observed_at": "2026-11-20T14:08:45.174045+00:00",
+        "checks": {
+          "immutable_image": true,
+          "recorded_identity": true,
+          "nonroot": true,
+          "read_only_root": true,
+          "no_published_ports": true,
+          "all_caps_dropped": true,
+          "no_new_privileges": true,
+          "internal_owned_network": true,
+          "no_gpu": true,
+          "cpu_two": true,
+          "memory_3g": true,
+          "pids128": true,
+          "scoped_mounts": true,
+          "model_readonly": true,
+          "release_readonly": true,
+          "policy_readonly": true,
+          "own_state_only": true,
+          "no_global_signer_mounted": true
+        },
+        "replayed_at": "2026-11-20T14:09:15.211643+00:00",
+        "signed_cleanup_record_verified": true,
+        "resource_presence": {
+          "container_present": false,
+          "network_present": false
+        },
+        "cleanup_record": {
+          "release_id": "private-release-f353db9272dda68732c99fad",
+          "workspace_namespace": "private_workspace_firefox",
+          "checkpoint_digest": "b0e382cf0586914952238869714d83e3f288732224ced69dd15022aa536263bc",
+          "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+          "container_id": "56e1b21423113f976608034935f530ccb961c30f126413b5240fbe4818c62c65",
+          "network_id": "00a35d38c84f66138ea3cce86d3845054c0c1f3851fffea4c5c2b337f618b12c",
+          "fenced": true,
+          "removed": true,
+          "payloads_purged": true,
+          "network_removed": true
+        }
+      }
+    ],
+    "controller_observations": {
+      "hook_calls": 259,
+      "native_delete_calls": 3,
+      "active_protection": {
+        "private-release-656d1cfc5a2eee0b57043e21": {
+          "passes": 39,
+          "pre_warm_alive_passes": 36,
+          "last_observed_at": "2026-11-20T14:08:18.927942+00:00"
+        },
+        "private-release-f353db9272dda68732c99fad": {
+          "passes": 33,
+          "pre_warm_alive_passes": 30,
+          "last_observed_at": "2026-11-20T14:08:41.121443+00:00"
+        },
+        "private-release-9d704c3ddcaf76de76fdf73d": {
+          "passes": 29,
+          "pre_warm_alive_passes": 27,
+          "last_observed_at": "2026-11-20T14:09:06.621499+00:00"
+        }
+      },
+      "cleanup_errors": [],
+      "cleanup_rounds": [
+        {
+          "workspace_id": "private_workspace_chromium",
+          "observed_at": "2026-11-20T14:08:24.845660+00:00",
+          "native_delete_calls_after_removal": 0,
+          "canonical_purges_acknowledged": 1,
+          "controller": {
+            "retired_releases": [
+              "private-release-656d1cfc5a2eee0b57043e21"
+            ],
+            "disabled_cells": [],
+            "orphaned_releases": [],
+            "active_disabled_cells": []
+          }
+        },
+        {
+          "workspace_id": "private_workspace_firefox",
+          "observed_at": "2026-11-20T14:08:50.294728+00:00",
+          "native_delete_calls_after_removal": 0,
+          "canonical_purges_acknowledged": 1,
+          "controller": {
+            "retired_releases": [
+              "private-release-656d1cfc5a2eee0b57043e21",
+              "private-release-f353db9272dda68732c99fad"
+            ],
+            "disabled_cells": [],
+            "orphaned_releases": [],
+            "active_disabled_cells": []
+          }
+        },
+        {
+          "workspace_id": "private_workspace_webkit",
+          "observed_at": "2026-11-20T14:09:13.822141+00:00",
+          "native_delete_calls_after_removal": 0,
+          "canonical_purges_acknowledged": 1,
+          "controller": {
+            "retired_releases": [
+              "private-release-656d1cfc5a2eee0b57043e21",
+              "private-release-9d704c3ddcaf76de76fdf73d",
+              "private-release-f353db9272dda68732c99fad"
+            ],
+            "disabled_cells": [],
+            "orphaned_releases": [],
+            "active_disabled_cells": []
+          }
+        }
+      ]
+    },
+    "public_route_unchanged": true,
+    "actions": [
+      {
+        "id": "admin_9c60289b205247e9933f5d9abd29e018",
+        "kind": "private.verify_fixture",
+        "state": "completed",
+        "error_code": null,
+        "result": {
+          "usage": {
+            "input_tokens": 4,
+            "total_tokens": 16,
+            "output_tokens": 12
+          },
+          "release_id": "private-release-656d1cfc5a2eee0b57043e21",
+          "request_id": "private-verify-522ba177ded5f79c5b0b7fec7b55cc31",
+          "output_sha256": "210c73d3907a0b0fe6d3b89cab9432c2676708801915e0b249a882718f2ecaf1",
+          "actual_cpu_output": true,
+          "checkpoint_digest": "70d0836974e66347a0bd8e4a020a75de03e2144dbf6617ef2a07ae7cf339a5eb",
+          "quality_qualified": false,
+          "purge_acknowledged": true,
+          "production_eligible": false,
+          "workspace_namespace": "private_workspace_chromium",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "foreign_namespace_denied": true,
+          "private_training_performed": false,
+          "purged_attempt_replay_denied": true,
+          "deployment_rights_dataset_digest": "fa5ec204d798a75c87f8e9aa033dabb2ae7b568ed368692c72993eb7492b2ee7"
+        }
+      },
+      {
+        "id": "admin_73cdf46d426347b093f12ea0809dea39",
+        "kind": "private.verify_fixture",
+        "state": "completed",
+        "error_code": null,
+        "result": {
+          "usage": {
+            "input_tokens": 4,
+            "total_tokens": 16,
+            "output_tokens": 12
+          },
+          "release_id": "private-release-f353db9272dda68732c99fad",
+          "request_id": "private-verify-9dc001fa25614757dfaa2962efa502c2",
+          "output_sha256": "210c73d3907a0b0fe6d3b89cab9432c2676708801915e0b249a882718f2ecaf1",
+          "actual_cpu_output": true,
+          "checkpoint_digest": "b0e382cf0586914952238869714d83e3f288732224ced69dd15022aa536263bc",
+          "quality_qualified": false,
+          "purge_acknowledged": true,
+          "production_eligible": false,
+          "workspace_namespace": "private_workspace_firefox",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "foreign_namespace_denied": true,
+          "private_training_performed": false,
+          "purged_attempt_replay_denied": true,
+          "deployment_rights_dataset_digest": "d3b6e7611da861232cc05d7f3c04e660bef18519fb518cf733c10a915c0e32fa"
+        }
+      },
+      {
+        "id": "admin_f8bd551360684aeb8f747c3164483c30",
+        "kind": "private.verify_fixture",
+        "state": "completed",
+        "error_code": null,
+        "result": {
+          "usage": {
+            "input_tokens": 4,
+            "total_tokens": 16,
+            "output_tokens": 12
+          },
+          "release_id": "private-release-9d704c3ddcaf76de76fdf73d",
+          "request_id": "private-verify-7b4525938e90ba19252966e6ad2827de",
+          "output_sha256": "210c73d3907a0b0fe6d3b89cab9432c2676708801915e0b249a882718f2ecaf1",
+          "actual_cpu_output": true,
+          "checkpoint_digest": "7988d1f48419f918c3dd961faaae1f77748dbd4c0a7955bb4d5cc4c3ec07bd2b",
+          "quality_qualified": false,
+          "purge_acknowledged": true,
+          "production_eligible": false,
+          "workspace_namespace": "private_workspace_webkit",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "foreign_namespace_denied": true,
+          "private_training_performed": false,
+          "purged_attempt_replay_denied": true,
+          "deployment_rights_dataset_digest": "68bdc5ac22adc3b5eb7f8e2b5eeb9ff876f5a6dd6b8cf04480337d84d1957be5"
+        }
+      }
+    ],
+    "held_credits": 0,
+    "journals_unbalanced": 0
+  },
+  "source_sha256": {
+    "tests/verification/private_adapter/browser_fixture.py": "0e3e9a359ce846bd5f3fafd0e014867953b510d6a0627e94d86bd4ff061e5c15",
+    "services/api/admin.py": "1edbc37000281056f983c5480fe9c62404adf48ec939e377e337d685ee2deaa0",
+    "apps/web/src/admin/StaffWorkspace.tsx": "cb5e7729967b119996567a2c952fb8b2eda94cc15fd8185b5aecf8689c529d3c",
+    "apps/web/src/api.ts": "d691869fc3ea38846636be4f21e59bd2dce60fb186dad9a5eeff48c849634b72",
+    "apps/web/src/App.tsx": "4f7977c61eca2bf4b8dcefe5d35668583231592141b3fc6843d079b0fb0ae18e",
+    "apps/web/src/composer.ts": "1c0529a08ccdfc8d6d54441134e92b04ef3e580cf060d90f42f48f4f5b065b28",
+    "apps/web/tests/browser/backend-private.spec.ts": "5729965426f6b6606408bc94b56e4ccb7138a22a54099dd5af5657e9ca850fc1",
+    "ml/private_registry.py": "4238533f64942ae55de63fd0bc28194da82711946888ef57d131c42eab37685d",
+    "ml/private_client.py": "76080326e6e4fe4f78bfa189f4193a364de6bb0956edef4fc0f3596fda2b81f8",
+    "ml/serve_private.py": "77456992262112419dce85226b20c7e07c0c94f38e3179105402538adfb4a55b",
+    "ml/launch_private.py": "54e7cdabbec4c807489ab22ae8ed1209e5b3633f31b89c4c21f8cd7e1945d715",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "services/api/catalog.py": "afd844cf8521949ea97e881de48156e5bec1ccaa41dc5dfdcd36722f7fad7073",
+    "services/api/jobs.py": "4665a2c1c8160d891103d4834606e12b0c807efea06dc660007eca91afbc5df4",
+    "services/api/worker.py": "7a727b2c9ea1cd9634f8ba420753f0a386105d9489cdd942042abcce2b880074",
+    "services/api/rights.py": "93f1481e9eddea1e875063317937e36f01a526a66fb1c3f5bec6b529c0f3e365",
+    "services/api/runtime_cleanup.py": "6efb0f3f60d37f7de3958d388f219b9f29d7ab0b7011e324ee4942e6cfb17c50",
+    "services/api/private_adapter.py": "2f51538ff99096bbe4894d2e6a768962f9e6b9de8ccc6fe42fca6f7cb44e1ae9",
+    "services/api/cleanup.py": "0e4de29db1007a1cf202e9da272d427df734a0d697f56c4c36f75aa3ba47e2e4"
+  },
+  "source_unchanged_during_run": true,
+  "fixture_processes_stopped": true,
+  "disposable_schema_removed": true,
+  "owned_private_cells_stopped": true,
+  "owned_private_cells_removed": true,
+  "instrumentation_scope": "Read-only observation of actual active callback results/container liveness and native DELETE counts; transport responses, model output, grants, controller authority and durable acknowledgement are unchanged. The fixture deliberately schedules canonical purge only after withdrawal/removal."
+}

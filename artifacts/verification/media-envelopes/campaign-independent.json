@@ -1,0 +1,2431 @@
+{
+  "schema_version": "1.0.0",
+  "verified_at": "2026-11-20T11:59:44.451528+00:00",
+  "audit_status": "passed",
+  "admitted": 200,
+  "technical_valid": 200,
+  "unadmitted": 0,
+  "mix": {
+    "instrumental": 100,
+    "lyrics": 100
+  },
+  "unique_output_sha256": 200,
+  "wilson95": {
+    "lower": 0.9811546736227335,
+    "upper": 1.0
+  },
+  "p95_admission_to_terminal_client_seconds": 4.447678401134908,
+  "wallet": {
+    "available": 0,
+    "held": 0
+  },
+  "unbalanced_journals": 0,
+  "wallet_projection_drift": 0,
+  "jobs": [
+    {
+      "index": 0,
+      "job_id": "job_49eccc5b0e7d41afa0c7b00eec5580dc",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 1,
+      "job_id": "job_5ff16c29233042f9908db3a6af84e6ee",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 2,
+      "job_id": "job_fe59e690eebf4eb6b53bdda9fecd079c",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 3,
+      "job_id": "job_766c7f84fb7c4b5faf107affbebb0a2c",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 4,
+      "job_id": "job_359963fea5604a5b842364a1616cb06d",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 5,
+      "job_id": "job_3e256f54e24f492e87b8d55cf21bff4d",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 6,
+      "job_id": "job_43cd84c4a58248c6bb789c3e8533afe7",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 7,
+      "job_id": "job_21354614862f492f90964e0c2b22d092",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 8,
+      "job_id": "job_e522c55037e44eecb5644b24262fbd08",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 9,
+      "job_id": "job_af126a88062c4320855467a5fc08fa72",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 10,
+      "job_id": "job_97e83e080574482eabc2826e25d06249",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 11,
+      "job_id": "job_d1bc7fde1333427f8662e3df496abb0b",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 12,
+      "job_id": "job_bf78b89080a04daea3f89b0d24b4d450",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 13,
+      "job_id": "job_ccd5c67b92a2477eacaf163f2723ee11",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 14,
+      "job_id": "job_f5e0b8603571452496eaae4c4425669b",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 15,
+      "job_id": "job_95060cab100d4338a5e3774267500da3",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 16,
+      "job_id": "job_7f44360c00b845c0a533df58466bf83b",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 17,
+      "job_id": "job_fefaf6bb77a34c18b9d9908791fc4517",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 18,
+      "job_id": "job_a1ef6ebe72b74252af826ecadc10573e",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 19,
+      "job_id": "job_25f7343e23514606975427c308cc50a4",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 20,
+      "job_id": "job_17a367bb00ca4377b4d2b14d653d6396",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 21,
+      "job_id": "job_c50362b6720f43fc92de4d1480b4a6bf",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 22,
+      "job_id": "job_661fe69bdad84cbcbab5496765029033",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 23,
+      "job_id": "job_e509e4e5560a45b8b0e3c08a3f546b20",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 24,
+      "job_id": "job_3e650d2fee4d4bb28f2f0cae337965ed",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 25,
+      "job_id": "job_57c9239b1dc843df8863b7282d07818c",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 26,
+      "job_id": "job_75fbfa8a13094074b44ffe00136026be",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 27,
+      "job_id": "job_79dd38d4d5cf4221b19a2be33501aa37",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 28,
+      "job_id": "job_e35e2a15fede4435801f711cfb6eae4d",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 29,
+      "job_id": "job_df06a94ce78b43c09e7d494015af6fc7",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 30,
+      "job_id": "job_e5cfd217f8cd46ccbb3af5e6d95b133b",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 31,
+      "job_id": "job_42cb645b7b85447f924bbf35dd28ce75",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 32,
+      "job_id": "job_5a1c679a5b304c11810fde0e241fc49d",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 33,
+      "job_id": "job_dc45d555a97e4a94964415bb08a19000",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 34,
+      "job_id": "job_be354f2f63a646f29fd775d3df1e0bfb",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 35,
+      "job_id": "job_12d0badb83c648c3801aa2a6d4879cd3",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 36,
+      "job_id": "job_e54019bf05424c72a7a6f32fe6a105ac",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 37,
+      "job_id": "job_7e7fdbffbbb643788cb2fd1665c0028d",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 38,
+      "job_id": "job_bb9c6c69a9e34ef498d99035a65cb6ae",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 39,
+      "job_id": "job_1bbe66a1e35d468b9a02673d430ccd3c",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 40,
+      "job_id": "job_7287f508ab9d4458b762723dda491fac",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 41,
+      "job_id": "job_2173abd3726b417c90d71c23b5aa7f38",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 42,
+      "job_id": "job_ad82504cb586450b85e0ed4d60f97cf8",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 43,
+      "job_id": "job_d4240d489371448fad48d991c03246c6",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 44,
+      "job_id": "job_fa0f9862db12406eb440856f54f29415",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 45,
+      "job_id": "job_5be8a78ddf3b457ab2372ab4a2cf51fb",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 46,
+      "job_id": "job_6af8b68186b94402b0c7d43bc17b8350",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 47,
+      "job_id": "job_bb26ced35af24dca9cea9e32164ec9b5",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 48,
+      "job_id": "job_9f3d92a3bba24e8d95546a08ba236931",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 49,
+      "job_id": "job_affdd3210d2043db8711adb8e033580e",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 50,
+      "job_id": "job_44d91f952cb3410ca0da2cdb1033bbae",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 51,
+      "job_id": "job_f4703ecd500c430c83ddf415cde9db35",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 52,
+      "job_id": "job_580b7eabe5d54490832d063d38b5896e",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 53,
+      "job_id": "job_1e0d85f077be4cce8059e505278556a6",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 54,
+      "job_id": "job_60462ed4ede54bcbb6aebf008bc67cf9",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 55,
+      "job_id": "job_67141abd59f646729b608cb0617b9e4a",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 56,
+      "job_id": "job_76ebfe82ef3c429ead918f81f7317269",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 57,
+      "job_id": "job_38f0f4e1aa1042598b7d9e616c7d4740",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 58,
+      "job_id": "job_5e7afb1b156e46029c40212853b56880",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 59,
+      "job_id": "job_fbb0af59ba96460b93257912469d8a38",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 60,
+      "job_id": "job_43b91be1021f4192b140e72637a2670a",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 61,
+      "job_id": "job_6e54815b4f824b8696cfb8cba2de6096",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 62,
+      "job_id": "job_33cca7093512453c966a9862c0513c70",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 63,
+      "job_id": "job_59cb4111f2f64f9bbaab6fdb233219c9",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 64,
+      "job_id": "job_ee0a10e227b8490a9a3fa37725d8e775",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 65,
+      "job_id": "job_290fb524ae434e8793cd006d671dbeba",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 66,
+      "job_id": "job_e3885f2646dd42d2992fa09d4532c991",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 67,
+      "job_id": "job_79d95752a47c4affa2d2b12f27acea36",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 68,
+      "job_id": "job_f1f7ec766a1143f7ab85e5321ee5f905",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 69,
+      "job_id": "job_ff219b83cbc04d868de9f42042a2dcbd",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 70,
+      "job_id": "job_8197340586314bdcac38f5fb85e86f2a",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 71,
+      "job_id": "job_b42b50d8816342e5899465239e4d3251",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 72,
+      "job_id": "job_5abe05b4536647e3aa37f9177d715710",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 73,
+      "job_id": "job_c774d64156c34ae6b934a3485d98d6a0",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 74,
+      "job_id": "job_15598aa58c334550aeb983afa9ffd7a2",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 75,
+      "job_id": "job_b282035acfc74196833e1b2e0c587c9c",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 76,
+      "job_id": "job_1acde7e2ff874a9a85ae8bc0a55bdfdf",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 77,
+      "job_id": "job_60b58276c1ba4694832d6d2560b7fc99",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 78,
+      "job_id": "job_04f4af9196ba4eb2800acd32e1a55a13",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 79,
+      "job_id": "job_3cb4b2170d3846b68af71ef85434e538",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 80,
+      "job_id": "job_e60700b7b77b4e7788a93a1d023a2953",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 81,
+      "job_id": "job_5f60452e022940c8b93d7f1df12a862f",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 82,
+      "job_id": "job_996eb729cdb24d2596f08ee9599baf4c",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 83,
+      "job_id": "job_d61eba306d5d4aec80b79167cae3fabd",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 84,
+      "job_id": "job_53fca67878fe47c7bfedf4324c9e33b7",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 85,
+      "job_id": "job_d3edf141ba4040daaca05a33a7bddf19",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 86,
+      "job_id": "job_c0c3e06f983a4d8392653acb857d0f1f",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 87,
+      "job_id": "job_2c3c95d4a1664433b3b07d5d8046c2d8",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 88,
+      "job_id": "job_292d644dd9f84e8885fb8097f283c462",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 89,
+      "job_id": "job_6f5fb4608fed4592a52e1b2361fbe6d5",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 90,
+      "job_id": "job_8cc35c96c87945949153220d3bbdd31e",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 91,
+      "job_id": "job_0b3c2fd6b1b84f72941e910f25348edb",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 92,
+      "job_id": "job_bfea29f1fccf4543b88d8a471055cdf9",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 93,
+      "job_id": "job_55888b3ca1784b88a2e18beb109ec3fb",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 94,
+      "job_id": "job_dd8b8c19099d484e93572fb67aada2bc",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 95,
+      "job_id": "job_7a07cbe7e1c040bc815adb121e98c319",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 96,
+      "job_id": "job_703260bdf47049138e877fd657d58b84",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 97,
+      "job_id": "job_1919adc805f343e897172be345570ad8",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 98,
+      "job_id": "job_30813f30f0454d268cc1bc228d12b11b",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 99,
+      "job_id": "job_9909cb7b734242378ade116a7a4fff68",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 100,
+      "job_id": "job_84bb6f7b66854b19b56e6dbef67c50df",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 101,
+      "job_id": "job_12001d95e81747bcb9248046937c908f",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 102,
+      "job_id": "job_d144b000a24e412fab8017f7a1ff3298",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 103,
+      "job_id": "job_6e839bf009474120bcb960ec0a791cde",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 104,
+      "job_id": "job_cf29169a6cd74dc59ed50f8e063bd258",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 105,
+      "job_id": "job_dbb2005943894ed6a4b8c65c9045fba0",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 106,
+      "job_id": "job_bd4abcacb9164c3c8713b1ada056b103",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 107,
+      "job_id": "job_0edb7ea2ef5c4c3ba0240b4f77a96c54",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 108,
+      "job_id": "job_4da3ac154a464c5f90643272ef48bb08",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 109,
+      "job_id": "job_6571ca7dba294ae797ea0cd71cbef7e6",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 110,
+      "job_id": "job_ccf0e9fb23dc4aa089bff55304d1259d",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 111,
+      "job_id": "job_0027323f3d2b41f3861efc0bee580e1c",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 112,
+      "job_id": "job_7467ec9f928b4c798c7caae94d703d58",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 113,
+      "job_id": "job_631331ce940749a7b5044288c1561e3d",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 114,
+      "job_id": "job_16bb1add9cf642a2b07b7201fe8285f5",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 115,
+      "job_id": "job_95b764cf20154940873c7cb077abc52b",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 116,
+      "job_id": "job_8bfa380ae7c049259581bcfd988b48f2",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 117,
+      "job_id": "job_93975170d0d54a62bc206e83d0e7efff",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 118,
+      "job_id": "job_8c02495cdd9f4a8cb1613d170b71f964",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 119,
+      "job_id": "job_8d505471d728435db4256194187855f7",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 120,
+      "job_id": "job_0c23a9672c5a41a7a4ab8903a6209e13",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 121,
+      "job_id": "job_7deaf42160c14e66b30248f3571fb1dc",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 122,
+      "job_id": "job_39f5a27a7ac64fc18143b4f141a66f7c",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 123,
+      "job_id": "job_d3e80f3a6403443da2aecb6cc772be53",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 124,
+      "job_id": "job_dbcd76616aa54d9a9d3785b9e0b3006e",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 125,
+      "job_id": "job_29ee76c5f2834976b13131244d2284ec",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 126,
+      "job_id": "job_f789539856ff4d84a6102d3e1be196a7",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 127,
+      "job_id": "job_dc41cce0430242939d3ae895455381b9",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 128,
+      "job_id": "job_ff942149d5ff4ab9a6df17f161e47f88",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 129,
+      "job_id": "job_a42c7a8c7ec44eabb1a4a8b4164b6f59",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 130,
+      "job_id": "job_86ba86f8d21443c2abf5134b220ca211",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 131,
+      "job_id": "job_789a3f981cd64e4299ecdb580b31ffb3",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 132,
+      "job_id": "job_590148b107614e129caa01bcd037b833",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 133,
+      "job_id": "job_d691632fdc904fd2900306f09ffaa04e",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 134,
+      "job_id": "job_9fe43f78017143e199a5ce36fe5d7675",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 135,
+      "job_id": "job_1ff283b600934748a8165470aaab94cb",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 136,
+      "job_id": "job_0dc90b94f8444f28bbc6ad7e93bb8508",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 137,
+      "job_id": "job_0a65c038eff44a43b90e3601feef8e7d",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 138,
+      "job_id": "job_dff68a20d87541549bf305541f20d962",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 139,
+      "job_id": "job_b2fee9a62eb14936b914b7097b2f6ec6",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 140,
+      "job_id": "job_12719d6fd6eb407d952c6281075383ae",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 141,
+      "job_id": "job_977d277ad6bc4e0a925b80218eba5ce9",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 142,
+      "job_id": "job_e4b734a67ac840479c42b8747d5a7738",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 143,
+      "job_id": "job_9473dd47bc8e43cfa40b380a2bb3c775",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 144,
+      "job_id": "job_bdf418330b544b09a8935acd84d79889",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 145,
+      "job_id": "job_a95fc70b64794264a0e4ee640fe9bfdc",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 146,
+      "job_id": "job_0b4185c35e9f4e72bb6a2bffb5744a24",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 147,
+      "job_id": "job_4f0a42b2af6d4ce1aa7847ff274f8b79",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 148,
+      "job_id": "job_21a7dc9521784b8abc19e3790e1b612b",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 149,
+      "job_id": "job_49dd800dfa494790ac9fdabcca871c46",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 150,
+      "job_id": "job_a8712c9bee6b4e3fb98802ccb9bed31f",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 151,
+      "job_id": "job_d6dc0d1b371847eb8eebe9d0b17f68d9",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 152,
+      "job_id": "job_455da72d33354848bb58588a60f0fb58",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 153,
+      "job_id": "job_672d8288a202400bb8e4692eb9e92ace",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 154,
+      "job_id": "job_288bdfe35f25483c9f21616900e85002",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 155,
+      "job_id": "job_6e660508e4f949a69ad1a3c8156fc6f0",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 156,
+      "job_id": "job_1b266d9287564c3c93521cb4e17b121e",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 157,
+      "job_id": "job_7023e7739ef64a2fb731deb39920ddca",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 158,
+      "job_id": "job_24064b61733e4cbe946ba6231794bc9c",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 159,
+      "job_id": "job_be8abdc12eca4b4a8159e18d187c8c0e",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 160,
+      "job_id": "job_7ca9359538d14f44bc853a4dc00bb602",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 161,
+      "job_id": "job_37272b41f87243f0af97d07889f62f41",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 162,
+      "job_id": "job_9526904d8be24fbc9b8c401f0b38699f",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 163,
+      "job_id": "job_826576ea1b264ca6b9a6bb927ec04848",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 164,
+      "job_id": "job_13c08c18aded4d0bafd7e165019e4ed6",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 165,
+      "job_id": "job_7de32cb449324fd38b39ac98db73446c",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 166,
+      "job_id": "job_095343b6ba2f466eb8027645f901af77",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 167,
+      "job_id": "job_9ea0d7628d9c4ee99b6ef6b54ce09072",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 168,
+      "job_id": "job_da2ce18374bf4ed9829af3d780807d30",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 169,
+      "job_id": "job_b8e9724a93c54202ba3ef448839ea2ad",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 170,
+      "job_id": "job_addd4db58bd64e48be529e525a300799",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 171,
+      "job_id": "job_dccbfe11572f42f49958c0f7ee71078b",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 172,
+      "job_id": "job_b02226870929459ba3f30a3d4311afe2",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 173,
+      "job_id": "job_fb3e36178ec444b5992723731f035fe4",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 174,
+      "job_id": "job_9da9b848ac534da39e8fe152152d27ba",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 175,
+      "job_id": "job_55efc38f7c964ff0bf64c745371e538b",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 176,
+      "job_id": "job_522d7bc720144a0cb8905d4d9ed0f237",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 177,
+      "job_id": "job_7044b82de1914fc782f6a8fc6521bdb9",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 178,
+      "job_id": "job_e9256abbba9b40a3802aefb9dc0279bb",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 179,
+      "job_id": "job_d0650a405b8b4186a4a60183d5a49de5",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 180,
+      "job_id": "job_5307bd9d591f48a99334b39f83248267",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 181,
+      "job_id": "job_b82dfcd49f0547b281a887a9cacd30ec",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 182,
+      "job_id": "job_92d380728c9e40d38d6e62f2262580a2",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 183,
+      "job_id": "job_34c275f444674a9b99ac40e31d87e9af",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 184,
+      "job_id": "job_76b69b2593ae48ae8a711785011e7383",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 185,
+      "job_id": "job_4c1dc8bebcb14a9fa8aeb823c9678d48",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 186,
+      "job_id": "job_e071f33eaf594849909d5aff8d6a81d7",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 187,
+      "job_id": "job_c923a2c0b9754ceb9dee924b5aab6b08",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 188,
+      "job_id": "job_64f6fa7f2a354cb1ad144d8ba1b95cab",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 189,
+      "job_id": "job_6e12e632622041b7a736e6a97e855569",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 190,
+      "job_id": "job_ec8495c31fb74b67aff9f944c9d3db41",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 191,
+      "job_id": "job_cd5514c870c845649d75189f169c0567",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 192,
+      "job_id": "job_61b7bb85518f469386e6c6a8a83bd9f3",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 193,
+      "job_id": "job_e574f173d9fc416ba149d9754845983f",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 194,
+      "job_id": "job_1599ac2c0a494336bcfed9af893f2793",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 195,
+      "job_id": "job_2f001b8315ec4ff5a43d6db0ebb442bf",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 196,
+      "job_id": "job_05c34ed326204db4a58075f74e053a60",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 197,
+      "job_id": "job_2d8105351e774fcfaf5d26442793ff8e",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 198,
+      "job_id": "job_0a019567618e4f9dbb7544a9449da5b5",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    },
+    {
+      "index": 199,
+      "job_id": "job_f933df67dffd46d5ab293a6352d2288f",
+      "state": "completed",
+      "settlement_journals": 1,
+      "outbox_attempts": 1,
+      "lease_cleared": true,
+      "runtime_purge": {
+        "state": "done",
+        "attempts": 1
+      }
+    }
+  ],
+  "campaign_sha256": "578254120067cf48f4f63ce8c9bf6ba332f6c4a2211382deebf11a31a63dcb3e",
+  "driver_sha256": "bc9d63444bf5532fc6c392ce529955cab0d05dfaf65d764b1d3acc364810503d",
+  "verifier_sha256": "29da128370241a343bff382ffb2281a6c1349b7f79255c01189ed517a917fd5a",
+  "qualification": "Independent audit of this bounded predeclared warm technical cohort. A Wilson interval uses a binomial observation model; deterministic benign requests,warm shared-host arrivals and correlated failures do not establish a general production population. Human lyric quality,intelligibility,Bengali,safety and landed cost remain separate.",
+  "production_qualified": false
+}

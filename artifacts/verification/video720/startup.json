@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0.0",
+  "startup_seconds": 34.21562092984095,
+  "container_id": "4434a7d9a3308f34074934f00e49bad28f7acd553f253a5925daecbb01946518",
+  "health": {
+    "ready": true,
+    "device_fenced": false,
+    "capability_id": "video-kandinsky720",
+    "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+    "release_id": "kandinsky6-lite-sr-4c487e8b-3d667292-upscaled720-v1",
+    "checkpoint_digest": "df361605f4b647d7da14852c7e9e6e82f19aac9444d2d12846a16456c7795c91",
+    "runtime_image_digest": "sha256:e4d14c77bc9d73843618037d4e6bdbc6c4e1837581afbfd48311d11049d78809",
+    "adapter_digest": "da5ce31e001554d829c6522b9a8a40f3f901aa2c3f98d983ca3e238f5871e71d",
+    "resource_pool_id": "gpu-media",
+    "max_execution_seconds": 900,
+    "max_duration_seconds": 5,
+    "qualified": false,
+    "native_720_generation": false,
+    "component_pins": {
+      "base": {
+        "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+        "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+        "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560"
+      },
+      "sr": {
+        "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+        "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+        "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4"
+      }
+    },
+    "sr_model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+    "sr_revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+    "sr_checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+    "resident_model_loads": 0,
+    "models_loaded": false,
+    "active_child": false,
+    "input_training_included": false,
+    "allocator_conf": "expandable_segments:True",
+    "cuda_graphs": false
+  },
+  "canonical_cells_before": {
+    "tulshe-text-gpu0": {
+      "id": "e6304f5f6c89b1d926656679b1faa85adfcc699693ee5233fa49d4f761c46941",
+      "image": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "configuration_sha256": "4a8606c1d3cd1732ce0f8bbe679ffb93b04b5b6d209c1688fc7e984e361b6b8b"
+    },
+    "tulshe-research-gpu2": {
+      "id": "defe5c81e44f5b8283de65bdae72ff0174ea9a19dbbf6bcf8a63b728571fbaf1",
+      "image": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "configuration_sha256": "16ec8c99640bb4393f0f203310477b84978dccca404985e78ba151d6f209b5d2"
+    },
+    "tulshe-image-gpu1": {
+      "id": "567b9239e4a46feff9e43c00d6191f7427ba561d646a4292b719825deadbd230",
+      "image": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+      "configuration_sha256": "a256e5efb3ec9ad64bedfda71d3fb5ceedd895c61b8c3b63d7d5ea1e7e398f37"
+    },
+    "tulshe-conditioned-wan-gpu1": {
+      "id": "8e108f1cb137fcf5edf86e3405231862cda57074e27b7f4dbed23037dc18b11c",
+      "image": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+      "configuration_sha256": "a4a01b0e59354cf5c2416e50b37919bdf80f8f21d45cfd21673437196589ab63"
+    },
+    "tulshe-conditioned-audio-gpu1": {
+      "id": "cf8d20f710c065cd65d7fb910de4caad53befdd0cc5704662299d8fcbf9ddd7c",
+      "image": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+      "configuration_sha256": "8bb7134c3540fb4dcb440c4d95b7fad09162deb53179a9ca1dfa400038e1b198"
+    },
+    "tulshe-speech-gpu4": {
+      "id": "e1e98b1ff429c01ab66f87bc2da0b6373d50e7a7c10e9c1a511b11626b030032",
+      "image": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "configuration_sha256": "4d9247bca41fa140559ca72d89470bbbb65cbadf6014cc04787bc936bed8e1f3"
+    },
+    "tulshe-music-gpu4": {
+      "id": "3882d812548a90feafacff29e151b20ff0f79d7cc95c430f3a95f78b1c3cd841",
+      "image": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "configuration_sha256": "68271fbbd5f2eb341248d2a1541914f21e6b33d763986da873a4eb1d756df245"
+    },
+    "tulshe-music-120-gpu4": {
+      "id": "b24e7d9f3710d24129163bf2633f8ddb1ea3480a11d97507a2a39ec1e34500ac",
+      "image": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+      "configuration_sha256": "af36898d475ac50cacfeca10e5943f80fd104f9634e8deda4d46b3715f82cb3a"
+    },
+    "tulshe-video-gpu4": {
+      "id": "f480faefb5428c323f1cb138a3d910818a0dbedcdfc658e407d798db8eba6486",
+      "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "configuration_sha256": "71363d4fd9dadeb224578168faf43eeaf165505ec4dfc9b9b0bd2d9876f19c83"
+    },
+    "tulshe-effects-gpu4": {
+      "id": "4aa4f6427730111565100542e2eab11a53f73e1fa3297ce24df0c18bc00db35e",
+      "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "configuration_sha256": "f0891360c58e9061a4c55b0201b83174c630272f014c1404043eaef9c76a446f"
+    },
+    "tulshe-conditioned-image-gpu4": {
+      "id": "df20a61a0e4e57f3eecbfc14336697a63c84150c6672019b291e7b717c2d96e7",
+      "image": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "configuration_sha256": "b72aeb84cce1800276059a85fb3a1779b8416699b1eb673bd32f6f803472f229"
+    }
+  },
+  "canonical_cells_after": {
+    "tulshe-text-gpu0": {
+      "id": "e6304f5f6c89b1d926656679b1faa85adfcc699693ee5233fa49d4f761c46941",
+      "image": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "configuration_sha256": "4a8606c1d3cd1732ce0f8bbe679ffb93b04b5b6d209c1688fc7e984e361b6b8b"
+    },
+    "tulshe-research-gpu2": {
+      "id": "defe5c81e44f5b8283de65bdae72ff0174ea9a19dbbf6bcf8a63b728571fbaf1",
+      "image": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "configuration_sha256": "16ec8c99640bb4393f0f203310477b84978dccca404985e78ba151d6f209b5d2"
+    },
+    "tulshe-image-gpu1": {
+      "id": "567b9239e4a46feff9e43c00d6191f7427ba561d646a4292b719825deadbd230",
+      "image": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+      "configuration_sha256": "a256e5efb3ec9ad64bedfda71d3fb5ceedd895c61b8c3b63d7d5ea1e7e398f37"
+    },
+    "tulshe-conditioned-wan-gpu1": {
+      "id": "8e108f1cb137fcf5edf86e3405231862cda57074e27b7f4dbed23037dc18b11c",
+      "image": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+      "configuration_sha256": "a4a01b0e59354cf5c2416e50b37919bdf80f8f21d45cfd21673437196589ab63"
+    },
+    "tulshe-conditioned-audio-gpu1": {
+      "id": "cf8d20f710c065cd65d7fb910de4caad53befdd0cc5704662299d8fcbf9ddd7c",
+      "image": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+      "configuration_sha256": "8bb7134c3540fb4dcb440c4d95b7fad09162deb53179a9ca1dfa400038e1b198"
+    },
+    "tulshe-speech-gpu4": {
+      "id": "e1e98b1ff429c01ab66f87bc2da0b6373d50e7a7c10e9c1a511b11626b030032",
+      "image": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "configuration_sha256": "4d9247bca41fa140559ca72d89470bbbb65cbadf6014cc04787bc936bed8e1f3"
+    },
+    "tulshe-music-gpu4": {
+      "id": "3882d812548a90feafacff29e151b20ff0f79d7cc95c430f3a95f78b1c3cd841",
+      "image": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "configuration_sha256": "68271fbbd5f2eb341248d2a1541914f21e6b33d763986da873a4eb1d756df245"
+    },
+    "tulshe-music-120-gpu4": {
+      "id": "b24e7d9f3710d24129163bf2633f8ddb1ea3480a11d97507a2a39ec1e34500ac",
+      "image": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+      "configuration_sha256": "af36898d475ac50cacfeca10e5943f80fd104f9634e8deda4d46b3715f82cb3a"
+    },
+    "tulshe-video-gpu4": {
+      "id": "f480faefb5428c323f1cb138a3d910818a0dbedcdfc658e407d798db8eba6486",
+      "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "configuration_sha256": "71363d4fd9dadeb224578168faf43eeaf165505ec4dfc9b9b0bd2d9876f19c83"
+    },
+    "tulshe-effects-gpu4": {
+      "id": "4aa4f6427730111565100542e2eab11a53f73e1fa3297ce24df0c18bc00db35e",
+      "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "configuration_sha256": "f0891360c58e9061a4c55b0201b83174c630272f014c1404043eaef9c76a446f"
+    },
+    "tulshe-conditioned-image-gpu4": {
+      "id": "df20a61a0e4e57f3eecbfc14336697a63c84150c6672019b291e7b717c2d96e7",
+      "image": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "configuration_sha256": "b72aeb84cce1800276059a85fb3a1779b8416699b1eb673bd32f6f803472f229"
+    }
+  },
+  "existing_eleven_unchanged": true,
+  "gpu_uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+  "resident_model_loads": 0,
+  "model_generation_calls": 0,
+  "public_enabled": false,
+  "production_qualified": false
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Actual curated shallow JSON-schema compatibility on existing pinned private vLLM9B/SGLang27B; no public parser activation.",
+  "created_at": "2026-11-20T12:15:40.197681+00:00",
+  "completed_at": "2026-11-20T12:15:52.508875+00:00",
+  "executed_harness_source": {
+    "path": "artifacts/verification/structured-runtime/captured-harness.py",
+    "sha256": "7eec48a3f73141ad62b41100d238626cfd2faf379d0f72b9a10780f59ec6b012"
+  },
+  "current_harness_source_sha256": "f2b608b11a7c10af8e97c0b075ccffcc40ba3373c2dbbcf6921a84067ee50201",
+  "source_followup": "After this12.31-second actual run, global-deadline guards were tightened to skip beforeopeningclients and afterslowtokenization. The captured execution source is preserved; finalanalysis revalidates the same original responsebytes without another model call.",
+  "request_denominators": {
+    "attempted": 16,
+    "positive_schema_cases": 10,
+    "positive_schema_valid": 10,
+    "expected_malformed_rejections": 2,
+    "cancelled_after_headers": 1,
+    "cancelled_acceptance_unknown": 1,
+    "token_limit_truncated": 2
+  },
+  "outcomes": {
+    "schema_valid": 10,
+    "request_rejected": 2,
+    "cancelled_acceptance_unknown": 1,
+    "token_limit_truncated": 2,
+    "cancelled_after_headers": 1
+  },
+  "per_engine": {
+    "sglang": {
+      "positive_schema_valid": 5,
+      "positive_cases": 5,
+      "gpu_index": 2,
+      "gpu_uuid": "GPU-339b264e-4bc7-76ab-bb53-758d0be55742",
+      "canonical_image": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "runtime_pins": {
+        "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+        "engine": "sglang",
+        "image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+        "model_id": "Qwen/Qwen3.8-27B",
+        "release_id": "qwen38-27b-37561816-sglang-0519",
+        "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+        "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3"
+      },
+      "controls_restored": true,
+      "canonical_configuration_unchanged": true
+    },
+    "vllm": {
+      "positive_schema_valid": 5,
+      "positive_cases": 5,
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f",
+      "canonical_image": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "runtime_pins": {
+        "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+        "engine": "vllm",
+        "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+        "model_id": "Qwen/Qwen3.5-9B",
+        "release_id": "qwen35-9b-c2022362-vllm-0191",
+        "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+      },
+      "controls_restored": true,
+      "canonical_configuration_unchanged": true
+    }
+  },
+  "output_token_ceiling_total": 1442,
+  "authoritative_output_tokens_including_truncations": 143,
+  "authoritative_input_tokens_including_truncations": 845,
+  "unknown_cancellation_output_ceiling": 256,
+  "independent_response_revalidations": 12,
+  "no_retries": true,
+  "no_runtime_flag_or_model_change": true,
+  "display_gpu3_excluded": true,
+  "public_parser_activation": false,
+  "statistical_schema_validity_qualified": false,
+  "human_or_locale_quality_qualified": false,
+  "tool_or_reasoning_qualified": false,
+  "production_qualified": false,
+  "actual_hardware_cost_usd": null,
+  "paid_provider_cost_usd": "0",
+  "remaining": [
+    "Five curated validcases perengine cannot establish99.5%schema reliability or arbitraryschema coverage.",
+    "Canonicalparser_profile remains empty; no customerroute or trustedprofile is enabled by these probes.",
+    "Process/cancelacceptanceunknown is retained without assuming measured serverrelease or usage.",
+    "Fullmodel/tokenizer/parser authority integration and representative safety/locale/performance qualification remain separate."
+  ]
+}

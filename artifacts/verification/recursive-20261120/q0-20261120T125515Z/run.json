@@ -1,0 +1,22 @@
+{
+  "candidate_commit": "9b99b0472f026c616091911612dac1af1bfee4fc",
+  "scope": "Fresh actual main API/PostgreSQL/Temporal/S3 CPU-dev Q0; no new GPU inference, native clients or supplier calls. Source runtime files unchanged; documentation and verification-only updates may coexist in main checkout.",
+  "command": "pytest tests/verification/q0 -q --junitxml=<this folder>/junit.xml",
+  "started_at": "20261120T125515Z",
+  "elapsed_seconds": 109.299,
+  "exit_code": 0,
+  "generic_workers_paused_for_controlled_dispatch": [
+    "worker",
+    "worker-media",
+    "worker-image",
+    "worker-short-media",
+    "worker-long-media",
+    "worker-research",
+    "worker-provider",
+    "worker-encoding"
+  ],
+  "generic_workers_restored": true,
+  "runtime_source_changed_during_run": [],
+  "log": ".data/recursive-20261120/q0-20261120T125515Z.log",
+  "log_sha256": "f1a84984a59e4328b1c50ec5d9ffaeb3ac5c9c62010fa9c9929703987ed4a70e"
+}

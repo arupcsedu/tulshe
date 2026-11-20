@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Actual tiny CUDA measurement mechanics plus read-only host-process observation; no model generation or production qualification.",
+  "capture_helper_source_sha256": "32a5ab817c5f9cda979518fd81250fc33a7401f6cf959df478125e234b775002",
+  "analysis_helper_source_sha256": "c00f41c35fa79874c9896fe32e8d4d820c3d8ab8d34bdc61b5e5eef0d5ebfb6a",
+  "capture_vs_analysis": "Actual traces were captured before a Decimal timestamp-aggregation correction; unchanged raw traces are reprocessed by the final analysis helper. Capture and analysis source digests remain separate.",
+  "hardware": {
+    "gpu_index": 0,
+    "gpu_uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f",
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "container": "tulshe-text-gpu0",
+    "torch": "2.10.0+cu130",
+    "cuda": "13.0"
+  },
+  "workload": {
+    "public_synthetic": true,
+    "matrix_shape": [
+      512,
+      512
+    ],
+    "dtype": "float32",
+    "matmul_relu_repetitions_per_attempt": 4,
+    "allocator_limit_fraction": 0.006,
+    "sampled_profiler_process_peak_mib": 540,
+    "process_exited": true,
+    "model_calls": 0,
+    "service_restarts": 0,
+    "image_rebuilds": 0
+  },
+  "denominators": {
+    "attempts": 2,
+    "successful": 1,
+    "deliberate_post_kernel_failures": 1,
+    "kernel_events": 18
+  },
+  "records": [
+    {
+      "schema_version": "1.0.0",
+      "attempt_id": "synthetic_success",
+      "outcome": "success",
+      "gpu_uuids": [
+        "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f"
+      ],
+      "clock_id": "40236f1f-4ea0-4fc4-82b9-d49cf368c359",
+      "started_monotonic": 3445255.918235178,
+      "finished_monotonic": 3445259.004092806,
+      "window_seconds": 3.085857627913356,
+      "trace_sha256": "9bebd7eba25a2c804c627ee4e3992d3aa27bf2f73a8fbfc885d1287eb34b1c3a",
+      "declared_exclusive_process": true,
+      "process_pid": 140,
+      "kernel_gpu_seconds": 0.000212224,
+      "kernel_duration_sum_seconds": 0.000212224,
+      "per_device_kernel_active_seconds": {
+        "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f": 0.000212224
+      },
+      "kernel_events": 9,
+      "method": "CUPTI/Kineto CUDA kernel interval union per physical GPU, summed across GPUs; overlapping kernels counted once per GPU. Memory copies and idle time excluded.",
+      "scope": "Process-local profiler span under declared exclusive attempt; not a hardware-wide utilization meter or per-request attribution for a batching service.",
+      "production_qualified": false
+    },
+    {
+      "schema_version": "1.0.0",
+      "attempt_id": "synthetic_failed",
+      "outcome": "failed",
+      "gpu_uuids": [
+        "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f"
+      ],
+      "clock_id": "40236f1f-4ea0-4fc4-82b9-d49cf368c359",
+      "started_monotonic": 3445259.005787678,
+      "finished_monotonic": 3445259.009856376,
+      "window_seconds": 0.004068697802722454,
+      "trace_sha256": "3f1be7b07a06dab3df957ef22dbbcdc8ef6936018662ad93622114f64514ddd0",
+      "declared_exclusive_process": true,
+      "process_pid": 140,
+      "kernel_gpu_seconds": 0.000209954,
+      "kernel_duration_sum_seconds": 0.000209954,
+      "per_device_kernel_active_seconds": {
+        "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f": 0.000209954
+      },
+      "kernel_events": 9,
+      "method": "CUPTI/Kineto CUDA kernel interval union per physical GPU, summed across GPUs; overlapping kernels counted once per GPU. Memory copies and idle time excluded.",
+      "scope": "Process-local profiler span under declared exclusive attempt; not a hardware-wide utilization meter or per-request attribution for a batching service.",
+      "production_qualified": false
+    }
+  ],
+  "private_traces": [
+    {
+      "attempt_id": "synthetic_success",
+      "path": ".data/resident-hardening/tulshe-text-gpu0/runtime/synthetic-1795173264920202476/tulshe-kernel-uxgxv831.json",
+      "sha256": "9bebd7eba25a2c804c627ee4e3992d3aa27bf2f73a8fbfc885d1287eb34b1c3a",
+      "bytes": 31798
+    },
+    {
+      "attempt_id": "synthetic_failed",
+      "path": ".data/resident-hardening/tulshe-text-gpu0/runtime/synthetic-1795173264920202476/tulshe-kernel-z6k9ldk_.json",
+      "sha256": "3f1be7b07a06dab3df957ef22dbbcdc8ef6936018662ad93622114f64514ddd0",
+      "bytes": 30531
+    }
+  ],
+  "illustrative_cost_estimate": {
+    "estimate_only": true,
+    "hourly_rate_usd": "1.00",
+    "fixed_cost_usd": "0",
+    "allocated_window_gpu_seconds": 3.089926326,
+    "overlapping_windows_deduplicated": false,
+    "estimated_total_usd": "0.00085832",
+    "successful_results": 1,
+    "outcomes": {
+      "success": 1,
+      "failed": 1
+    },
+    "estimated_delivered_cost_per_success_usd": "0.00085832",
+    "basis": "Declared local allocation rate and unioned observation windows, including failed/cancelled/partial work and specified fixed cost. Actual hardware/vendor fiat, idle deployment overhead and customer credits remain separate.",
+    "cap_scope": "Post-observation estimate guard; this does not authorize or pre-limit a GPU workload.",
+    "rate_scope": "IllustrativeUSD1/GPU-hour, not an approved actual hardware rate or invoice."
+  },
+  "idle_observer": {
+    "scope": "Read-only idle canonicalvLLM process tree; no inference was invoked.",
+    "sample_count": 3,
+    "kernel_gpu_seconds": null,
+    "root_process": {
+      "pid": 3604282,
+      "start_ticks": 344490287
+    },
+    "sampled_peak_target_process_reported_mib": {
+      "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f": 55370.0
+    },
+    "errors": {},
+    "private_evidence": ".data/gpu-attribution/idle-observation.json"
+  },
+  "actual_hardware_fiat_cost_usd": null,
+  "production_qualified": false,
+  "remaining": [
+    "Representative actual native-model attempts need this hook inside their existing isolated process boundary.",
+    "Remote/continuous-batched text engines need server-side request/kernel correlation; external observation does not provide it.",
+    "Profiler overhead,missing/unsupported traces,successful/failed yield and actual approved hardware costs need representative campaigns."
+  ],
+  "checks": {
+    "command": ".venv/bin/python -m pytest -q infra/gpu/test_attribution.py infra/gpu/test_text_load.py",
+    "exit_code": 0,
+    "passed": 55,
+    "log": ".data/gpu-attribution/checks.log",
+    "log_sha256": "27449bf8b576afa395b86e662d149160ff6a3c048a6e489b7f9f2d3478fc822f"
+  },
+  "source_sha256": {
+    "infra/gpu/attribution.py": "c00f41c35fa79874c9896fe32e8d4d820c3d8ab8d34bdc61b5e5eef0d5ebfb6a",
+    "infra/gpu/test_attribution.py": "dd0d3d6cd56d5dfbf39a2dee8a2e832ffdc2f5024dfa5c5c87d05203a030f0ae",
+    "infra/gpu/text_load.py": "c5143ec2cd238d542587ebc973bf733e13b98f47af4c0820db0d9904de007ff4",
+    "infra/gpu/test_text_load.py": "de4ae8e364f6ec7a49d388a5908334cd70d51a47ae07a441a343268082a2a27a"
+  }
+}

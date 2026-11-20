@@ -1,6 +1,16 @@
 # Verification and qualification
 
-## Current backend/web pass
+
+Latest accepted product source: `6349709`. Independent isolated `make web-ci` passes1400 Python tests/293 explicit skips,305 web tests and production build,95 schemas/89 shared snapshots, five PostgreSQL upgrade prefixes and20 workload-driver checks. Fresh main-service Q0 passes141/141 at the same product source, with generic workers restored. Separate pricev5 portable contracts pass267 roundtrips/89 snapshots per language and85 previous-consumer reads per language. Actual upscaled720 web output passes36/36 canonical checks; private CPU serving,120s music and other engineering campaigns retain their separate source/scopes. Exact receipts and preserved failures are indexed in [the November20 report](recursive-execution-20261120.md). The historical sections below retain their original denominators.
+
+## November 20 recursive execution
+
+The [dated execution report](recursive-execution-20261120.md) records the restored
+runtimes, new bounded profiles, regression candidates and actual executed evidence.
+It distinguishes fixture protocols, real CPU/GPU outputs, browser playback,
+portable codecs and the external qualification still required.
+
+## Historical November 15 backend/web pass
 
 The application results in this section were executed on November 15. The
 [November 20 requirement reconciliation](../../artifacts/verification/requirements/current-requirements.md)
@@ -9,13 +19,7 @@ Run `make requirements-check` to verify the reconciliation tool, original-file
 preservation and current evidence references; that command is not a new backend,
 browser, GPU or release acceptance campaign.
 
-The November 20 audit task passes 51 focused integrity/rejection tests. All 193 IDs
-are reviewed; 99 concrete evidence files are hashed, and the original audit inputs
-remain unchanged. The current classification is 145 implemented / 47 partial / one
-superseded, with 32 partial base requirements and 15 dependent scenario rollups.
-Six stale gaps close and eight earlier overstatements are corrected. Exact
-command, log hash and source/output manifests are in
-[the audit check record](../../artifacts/verification/requirements/current-audit-check.json).
+The earlier November20 status audit passed51 integrity/rejection tests over193 IDs and99 evidence files. Its original check record is preserved in [audit history](../../artifacts/verification/requirements/history/20261120T102600Z/current-audit-check.json). The refreshed current matrix and [current audit check](../../artifacts/verification/requirements/current-audit-check.json) account for the later execution; neither audit grants production qualification.
 
 The active scope is independent of iOS/Android client execution. The later browser
 inventory matches110 OpenAPI operations with no unmapped route;88 map to verified

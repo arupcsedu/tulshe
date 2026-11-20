@@ -1,0 +1,15 @@
+{
+  "candidate_commit": "8e9f04ba83c82d189a82477c614c373368701e62",
+  "command": "make web-ci",
+  "worktree": "/raid/arup/tulshe-ci-8e9f04ba83c8",
+  "started_at": "20261120T124045Z",
+  "elapsed_seconds": 388.13,
+  "exit_code": 0,
+  "source_changed_during_run": [],
+  "log": ".data/recursive-20261120/web-ci-8e9f04ba83c8-20261120T124045Z.log",
+  "log_sha256": "e85c8527d5bae561561331f139c2d77c70c4f8c4693d64da553d3369833ccf4a",
+  "prerequisites": [
+    "ci-prerequisites.json",
+    "ci-media-prerequisites.json"
+  ]
+}

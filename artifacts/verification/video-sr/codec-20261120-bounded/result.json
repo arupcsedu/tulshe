@@ -1,0 +1,76 @@
+{
+  "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+  "exit_code": 0,
+  "worker_sha256": "9f7f3306da05e7436112410fe7566bac9a429d180e5dd67fdf1b79af7f9e24a5",
+  "script_sha256": "b8602b99bc9d1040464843068765614e4c0a1372a7b8e60fd2b8c3b1a1f165f0",
+  "private_log_sha256": "cdeed76b91526ad828bd476228ce9c0c980ee25667a9075000fc229174a3065c",
+  "gpu_exposed": false,
+  "model_calls": 0,
+  "bounded_threads": {
+    "torch": 2,
+    "interop": 1,
+    "OMP": 2,
+    "MKL": 2,
+    "OPENBLAS": 1
+  },
+  "result": {
+    "scope": "Original CC0 synthetic CPU packaging only; no model/inference",
+    "frames": 121,
+    "width": 1280,
+    "height": 720,
+    "source_audio_channels": 1,
+    "source_audio_samples": 222338,
+    "source_audio_sha256": "5e78c5bd75396c76d551f7a52d49691eb818e51dbf7d69059f48dbfc37525f67",
+    "source_audio_dtype": "float32",
+    "output_sha256": "d7c0dc9f5a7acf09b843ea456e75ce28f5069c59ea255bed98d00dd1f1fb87e3",
+    "output_bytes": 188373,
+    "cuda_initialized": false,
+    "model_calls": 0
+  },
+  "full_offline_decode": {
+    "format": {
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "duration": "5.041667",
+      "size": "188373",
+      "bit_rate": "298905"
+    },
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "time_base": "1/12288",
+        "duration": "5.041667",
+        "nb_frames": "121",
+        "nb_read_frames": "121"
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/44100",
+        "duration": "5.040998",
+        "nb_frames": "219",
+        "nb_read_frames": "218"
+      }
+    ],
+    "full_decode": true,
+    "_sandbox": {
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "policy": "decode-cell-v1",
+      "network": "none",
+      "full_decode": true,
+      "wall_seconds": 0.5844610431231558
+    }
+  },
+  "packaging_passed": true
+}

@@ -1,0 +1,173 @@
+{
+  "scope": "Captured input validation and shape arithmetic only; no tensor allocation, weights or inference.",
+  "validator_cases_passed": 11,
+  "cases": [
+    {
+      "case": "documented-sd",
+      "width": 864,
+      "height": 480,
+      "frames": 121,
+      "accepted_by_captured_validator": true,
+      "reason": null
+    },
+    {
+      "case": "native720-shape-only",
+      "width": 1280,
+      "height": 720,
+      "frames": 121,
+      "accepted_by_captured_validator": true,
+      "reason": null
+    },
+    {
+      "case": "exact1080-rejected",
+      "width": 1920,
+      "height": 1080,
+      "frames": 121,
+      "accepted_by_captured_validator": false,
+      "reason": "`height` and `width` have to be divisible by 16 but are 1080 and 1920."
+    },
+    {
+      "case": "1088-and-six-seconds-shape-only",
+      "width": 1920,
+      "height": 1088,
+      "frames": 145,
+      "accepted_by_captured_validator": true,
+      "reason": null
+    },
+    {
+      "case": "misaligned-width-rejected",
+      "width": 1279,
+      "height": 720,
+      "frames": 121,
+      "accepted_by_captured_validator": false,
+      "reason": "`height` and `width` have to be divisible by 16 but are 720 and 1279."
+    },
+    {
+      "case": "zero-frames-rejected",
+      "width": 1280,
+      "height": 720,
+      "frames": 0,
+      "accepted_by_captured_validator": false,
+      "reason": "`num_frames` has to be positive but is 0."
+    },
+    {
+      "case": "sr121frames",
+      "accepted_by_captured_validator": true
+    },
+    {
+      "case": "sr120frames-rejected",
+      "accepted_by_captured_validator": false
+    },
+    {
+      "case": "sr-nonsupported-scale-rejected",
+      "accepted_by_captured_validator": false
+    },
+    {
+      "case": "sr-zero-steps-rejected",
+      "accepted_by_captured_validator": false
+    },
+    {
+      "case": "sr-zero-batch-rejected",
+      "accepted_by_captured_validator": false
+    }
+  ],
+  "shapes": [
+    {
+      "width": 864,
+      "height": 480,
+      "frames": 121,
+      "latent_shape": [
+        1,
+        31,
+        60,
+        108,
+        16
+      ],
+      "patched_visual_tokens": 50220
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "frames": 121,
+      "latent_shape": [
+        1,
+        31,
+        90,
+        160,
+        16
+      ],
+      "patched_visual_tokens": 111600
+    },
+    {
+      "width": 768,
+      "height": 432,
+      "frames": 121,
+      "latent_shape": [
+        1,
+        31,
+        54,
+        96,
+        16
+      ],
+      "patched_visual_tokens": 40176
+    }
+  ],
+  "documented_hd_chain": {
+    "source_width": 768,
+    "source_height": 432,
+    "frames": 121,
+    "sr_scale": 2,
+    "sr_steps_per_tile": 2,
+    "sr_tile_height": 512,
+    "sr_tile_width": 768,
+    "tile_grid": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        192
+      ],
+      [
+        0,
+        384
+      ],
+      [
+        176,
+        0
+      ],
+      [
+        176,
+        192
+      ],
+      [
+        176,
+        384
+      ]
+    ],
+    "tiles": 6,
+    "raw_sr_width": 1536,
+    "raw_sr_height": 864,
+    "final_resize_width": 1280,
+    "final_resize_height": 720,
+    "crop": false,
+    "native_720_generation": false
+  },
+  "installed_image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+  "source_sha256": {
+    "pipelines/kandinsky6/pipeline_kandinsky6_ti2va.py": "48c5a3e4ecb3872b7c08f14b52a1fb078e0d356a541609c73d971f895a5e9b44",
+    "pipelines/kandinsky6/pipeline_kandinsky6_sr.py": "8f06a45e74c75850c7b801346d07de40f516d0eb9324ebd6072e98e9618172a9",
+    "models/transformers/transformer_kandinsky6.py": "6e96ff72bb189313407bbb74f05f13c2567ebaa84f44c23f974349e1af938020",
+    "models/autoencoders/autoencoder_kl_hunyuan_video.py": "b9cd400d5eb0f1e6dd6966637ec9eb29b79b40efbf310c1d3d24bc84cda7d9fc",
+    "schedulers/scheduling_piflow.py": "838be2de835705ac1623361c8b2f721d49da295ccf5e092fb6a4a7c7640df31d",
+    "utils/export_utils.py": "22426956d38bd7cbc67200c30a347204460fdb355d7c74ba415cc19d91e17182",
+    "models/transformers/transformer_kandinsky6_sr.py": "d8fb5449220d2a6a5722aa741290aae6950a6701c6d7db17190aebff934a5143",
+    "models/latent_upscaler/latent_upscaler_kandinsky6_sr.py": "3f381bfccc6af14239e06f43b3bb26bdea0577b8e6a844bbd567211226009d8e",
+    "models/autoencoders/autoencoder_kandinsky6_sr.py": "fc210453dbba477eb3796425cd6f9491ad8d56649bd87be3f719a3dff7be9be4"
+  },
+  "script_sha256": "1f0adaa2538fd4bf6b1b8551adef707f19c14a34433dc2403fa9c1b97543a243",
+  "model_calls": 0,
+  "cuda_imports": 0,
+  "weights_downloaded": false
+}

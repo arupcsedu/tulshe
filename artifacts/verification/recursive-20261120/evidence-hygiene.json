@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "checked_at": "2026-11-20T14:47:17.043832+00:00",
+  "scope": "Independent read-only filesystem review; no GPU, model, runtime status, database or generation calls. Only this verification artifact is written.",
+  "passed": true,
+  "historical_baseline": "tests/verification/requirements/current-baseline.json",
+  "historical_inputs": [
+    {
+      "file": "artifacts/verification/requirements/remaining-requirements.json",
+      "expected_sha256": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae",
+      "actual_sha256": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae",
+      "passed": true
+    },
+    {
+      "file": "artifacts/verification/requirements/remaining-requirements.md",
+      "expected_sha256": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba",
+      "actual_sha256": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba",
+      "passed": true
+    },
+    {
+      "file": "artifacts/verification/requirements/checkpoint-risks.md",
+      "expected_sha256": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b",
+      "actual_sha256": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b",
+      "passed": true
+    },
+    {
+      "file": "tests/verification/requirements/accepted.json",
+      "expected_sha256": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e",
+      "actual_sha256": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e",
+      "passed": true
+    }
+  ],
+  "artifact_scan": {
+    "new_untracked_folders": [
+      "artifacts/verification/fp8-recovery",
+      "artifacts/verification/fp8-stacks",
+      "artifacts/verification/general-web",
+      "artifacts/verification/gpu-attribution",
+      "artifacts/verification/media-envelopes",
+      "artifacts/verification/private-adapter",
+      "artifacts/verification/recursive-20261120",
+      "artifacts/verification/requirements/history",
+      "artifacts/verification/runtime-recovery",
+      "artifacts/verification/structured-runtime",
+      "artifacts/verification/video-preset-feasibility",
+      "artifacts/verification/video-sr",
+      "artifacts/verification/video720"
+    ],
+    "regular_files": 203,
+    "utf8_text_files": 201,
+    "total_bytes": 8974082,
+    "symlinks": [],
+    "files_changed_while_reading": [],
+    "large_or_model_files": [],
+    "archives": [],
+    "credential_scan_kinds": [
+      "private PEM",
+      "vendor keys",
+      "literal Bearer",
+      "session cookies",
+      "JWT",
+      "nested credential fields",
+      "credential argv/environment",
+      "signed credential URLs"
+    ],
+    "confirmed_credential_or_private_payload_findings": [],
+    "false_positive_review": [
+      {
+        "file": "artifacts/verification/private-adapter/prove.py",
+        "line": 68,
+        "kind": "literal Bearer",
+        "classification": "Intentionally invalid fixed token used only in an unauthorized-request401 negative test; no credential value reproduced."
+      }
+    ],
+    "raw_payload_review": {
+      "objects_classified": 233,
+      "media_campaign_inputs": 200,
+      "media_campaign_matches_pure_declared_plan": true,
+      "media_campaign_lyrics_match_CC0_input_fixture": true,
+      "general_web_fixture_inputs": 16,
+      "general_web_prompts_match_declared_browser_test_source": true,
+      "general_web_attachments_empty": true,
+      "private_cpu_canary_prompt_matches_declared_fixture_source": true,
+      "live_customer_or_private_training_payload_detected": false
+    },
+    "binary_review": [
+      {
+        "file": "artifacts/verification/video-sr/allocator-20261120/sample-upscaled720.mp4",
+        "kind": "Allowed original CC0 qualification sample; model checkpoint excluded"
+      },
+      {
+        "file": "artifacts/verification/video-sr/actual-20261120/__pycache__/executed-controller.cpython-312.pyc",
+        "kind": "Ignored Python cache; corresponding executed source exists; code constants contain no credential markers; may be omitted from packaging"
+      }
+    ]
+  },
+  "frozen_native_sources": [
+    {
+      "file": "services/workers/media/native/video720.py",
+      "sha256": "bb92d0d4498cbc6284adccca0db2d67112c53cf3aa969fb027b4e4ff073846cf",
+      "frozen_match": true,
+      "build_match": true
+    },
+    {
+      "file": "services/workers/media/native/video720_engine.py",
+      "sha256": "9d2a52c1c285f3b05c5ebbcb270f8902e5f9b1a7f8ab493aefa32333c6cc03af",
+      "frozen_match": true,
+      "build_match": true
+    },
+    {
+      "file": "services/workers/media/native/video720_client.py",
+      "sha256": "dd69bd79dc147d3fb7720f4532820094d7792dab31bcfd393f4924f95ae7324a",
+      "frozen_match": true,
+      "build_match": true
+    },
+    {
+      "file": "services/workers/media/native/video720_server.py",
+      "sha256": "50aa3810f5995f757f3c6da4fd1a9813a1b9ec0ffd59be5caa9e3b4e740b1927",
+      "frozen_match": true,
+      "build_match": true
+    }
+  ],
+  "image_build_start_agreement": {
+    "image_digest": "sha256:e4d14c77bc9d73843618037d4e6bdbc6c4e1837581afbfd48311d11049d78809",
+    "same_image": true,
+    "same_adapter": true,
+    "adapter_digest": "da5ce31e001554d829c6522b9a8a40f3f901aa2c3f98d983ca3e238f5871e71d"
+  },
+  "documentation_links": {
+    "file": "docs/dev/recursive-execution-20261120.md",
+    "sha256": "2ab2c509559e24dd0946a3d71bc77c68047320af88b6254def35e840d70d6040",
+    "relative_links": 32,
+    "missing": [],
+    "snapshot_only": true
+  },
+  "limits": "This is a dated pattern/structure and declared-fixture review, not a formal guarantee for future artifacts or documentation edits. Private diagnostics under .data are excluded from the public artifact scan. No secret values are included in this receipt."
+}

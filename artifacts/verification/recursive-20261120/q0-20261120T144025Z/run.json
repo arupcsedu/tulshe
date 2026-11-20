@@ -1,0 +1,29 @@
+{
+  "candidate_commit": "6349709e4c7f43e09db2945979a5458a8f668f30",
+  "scope": "Fresh actual main API/PostgreSQL/Temporal/S3 CPU fixture Q0; no GPU model calls or native control changes.",
+  "collector_path": "tests/verification/runtime_recovery/q0_main.py",
+  "collector_sha256": "1820aa0cbff514f404b4e915328fb4f216c1a123afe2c016848f21cd5c2d355e",
+  "command": [
+    "pytest",
+    "tests/verification/q0",
+    "-q",
+    "--junitxml=<this folder>/junit.xml"
+  ],
+  "started_at": "20261120T144025Z",
+  "elapsed_seconds": 103.616,
+  "exit_code": 0,
+  "generic_workers_paused_for_controlled_dispatch": [
+    "worker",
+    "worker-media",
+    "worker-image",
+    "worker-short-media",
+    "worker-long-media",
+    "worker-research",
+    "worker-provider",
+    "worker-encoding"
+  ],
+  "generic_workers_restored": true,
+  "runtime_source_changed_during_run": [],
+  "log": ".data/recursive-20261120/q0-20261120T144025Z.log",
+  "log_sha256": "3f7f0aa1439f4582f30b0e7f970531a7bb60cf15689523ab4b7bf5111946a05d"
+}

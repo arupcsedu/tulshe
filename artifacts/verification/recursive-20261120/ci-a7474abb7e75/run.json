@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "command": "make web-ci",
+  "candidate_commit": "a7474abb7e75ef8c28dd9469e2e703374c2e898e",
+  "started_at": "2026-11-20T11:52:13.422547+00:00",
+  "completed_at": "2026-11-20T11:57:34.196377+00:00",
+  "elapsed_seconds": 320.774,
+  "exit_code": 2,
+  "source_files": 812,
+  "source_changed_during_run": [],
+  "log": ".data/recursive-20261120/web-ci.log",
+  "log_sha256": "7cd9a9904a5117bb3986b59c3f7cb00cb147f2399875ee007e75a7f48640e853",
+  "scope": "Integrated backend/web CPU regression, contracts, build/units, actual disposable migration prefixes and workload-driver checks. Explicit native/vendor/fleet opt-in skips remain separate; no main service restart or production qualification."
+}

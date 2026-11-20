@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "clarified_at": "2026-11-20T12:17:56.112028+00:00",
+  "finite_cohort_result": "200 admitted fixed warm-cohort jobs;200 technically valid observed outputs.",
+  "reported_interval": {
+    "method": "two-sided Wilson95%",
+    "lower": 0.9811546736227335,
+    "upper": 1.0
+  },
+  "statistical_condition": "The Wilson interval is conditional on an IID/binomial Bernoulli-trial model. Independence and identical distribution for a production population are not established by this frozen benign sequential cohort.",
+  "workload_limitations": [
+    "100 lyric-conditioned cases reuse the same original CC0 lyric fixture.",
+    "Captions,instruments,tempo and seeds are predeclared deterministic fixtures rather than randomly sampled production traffic.",
+    "Requests use one warm native GPU4 path with shared resident models and concurrent CPU/web CI during part of the run.",
+    "Correlated state,caching,host load and failures may violate an IID/binomial population model."
+  ],
+  "qualification_effect": "The finite observed200/200 result is valid for this cohort. Neither its numerical Wilson lower bound nor its observed latency establishes blanket production yield,SLO,human lyric quality or fleet qualification.",
+  "campaign_sha256": "578254120067cf48f4f63ce8c9bf6ba332f6c4a2211382deebf11a31a63dcb3e",
+  "independent_audit_sha256": "32fcef65bfc4a34a6662c5899750e60e0225116dfa24b74fff083cab2a33dfbe",
+  "model_calls": 0,
+  "production_qualified": false
+}

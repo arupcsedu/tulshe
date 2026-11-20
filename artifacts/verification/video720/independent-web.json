@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0.0",
+  "checked_at": "2026-11-20T14:46:30.298784+00:00",
+  "passed": true,
+  "scope": "Independent frozen web/canonical receipt and downloaded artifact review; fresh pinned CPU-only full decoder. No database, runtime status, GPU or model/generation calls.",
+  "receipt": "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+  "receipt_sha256": "d45461688d38a6e39bf49ff9949cfd3587563f6e151e7d84b9be13e9dc66ff43",
+  "canonical_check_count": 36,
+  "independent_check_count": 35,
+  "checks": {
+    "frozen_receipt_passed": true,
+    "all_36_canonical_checks_true": true,
+    "one_create_no_generation_retry": true,
+    "actual_browser_playback_and_download": true,
+    "no_review_button": true,
+    "price225_frozen_v5": true,
+    "completed_charged225_once": true,
+    "wallet_delta225_held_zero": true,
+    "one_intent_completed": true,
+    "one_outbox_dispatch": true,
+    "native_purge_acknowledged_once": true,
+    "native_payload_erased": true,
+    "captured_financial_invariants_zero": true,
+    "original_eleven_cells_preserved": true,
+    "all23_frozen_sources_current": true,
+    "build_start_manifest_image_agree": true,
+    "adapter_manifest_quote_source_agree": true,
+    "exact_model_release_checkpoint": true,
+    "composite_pins_frozen": true,
+    "fixed_parameters_match": true,
+    "actual_fixed_math_reported": true,
+    "geometry_chain_reported": true,
+    "stage_witness_shapes_hash_format": true,
+    "source_audio_witness_reported": true,
+    "effective_native_expandable_graphs_off": true,
+    "torch_peaks_within28gib": true,
+    "all_reported_forward_headroom_above2gib": true,
+    "child_reaped_clean_and_not_forced": true,
+    "honest_engineering_flags": true,
+    "no_kernel_cost_claim": true,
+    "download_regular_scoped": true,
+    "download_hash_size_manifest_agree": true,
+    "fresh_cpu_decoder_pinned_and_full": true,
+    "fresh_cpu_video_geometry_frames_fps": true,
+    "fresh_cpu_audio_and_av_drift": true
+  },
+  "artifact": {
+    "sha256": "1452e50051d9407ab17a0f92b3725a3e4c39b57b7a278fc81449a6a4b5e133a4",
+    "bytes": 1814767,
+    "video_frames": 121,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "audio_codec": "aac",
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  "fresh_cpu_decode": {
+    "format": {
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "duration": "5.061995",
+      "size": "1814767",
+      "bit_rate": "2868066"
+    },
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "time_base": "1/12288",
+        "duration": "5.041667",
+        "nb_frames": "121",
+        "nb_read_frames": "121"
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/44100",
+        "duration": "5.061995",
+        "nb_frames": "219",
+        "nb_read_frames": "218"
+      }
+    ],
+    "full_decode": true,
+    "_sandbox": {
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "policy": "decode-cell-v1",
+      "network": "none",
+      "full_decode": true,
+      "wall_seconds": 1.36931781610474
+    }
+  },
+  "accounting": {
+    "charged_credits": 225,
+    "settlement_journals": 1,
+    "native_inference_intents": 1,
+    "outbox_attempts": 1,
+    "purge_attempts": 1,
+    "runtime_purge_state": "done"
+  },
+  "source_files_rehashed": 23,
+  "original_canonical_cells": 11,
+  "generation_calls_by_reviewer": 0,
+  "kernel_gpu_seconds": null,
+  "measured_delivered_cost": null,
+  "production_qualified": false,
+  "quality_qualified": false,
+  "limitations": [
+    "The database facts are verified from the frozen canonical receipt, not a new live database query.",
+    "Base/SR/source-audio hashes are scoped runtime witnesses; the original source arrays are not retained for independent rehashing.",
+    "One successful fixed-prompt/seed public canary does not establish independent production yield, latency or human/locale quality."
+  ]
+}

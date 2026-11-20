@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-20T12:52:50.000699+00:00",
+  "scope": "CPU-only read of exact installed SGLang0.5.19 source in restored immutable BF16 image; no additional inference",
+  "image": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+  "source_capture_sha256": "6a56e1aed51009bfbab279667dd6fa99e457af34564fd947e31b15e74934e7e9",
+  "source_files": [
+    {
+      "file": "mem_cache/kv_cache_configurator.py",
+      "sha256": "40a4d40ba17dbd5065048a96077484b3158a26c00638a087c4678569597f5f04"
+    },
+    {
+      "file": "mem_cache/memory_pool.py",
+      "sha256": "7955db1470ea36b99eb43483a5bd999dbda62119ff54aee7f9e8e01f31b2a9b5"
+    },
+    {
+      "file": "mem_cache/allocator/mamba.py",
+      "sha256": "b3d4561b7f96aa55f615c491b3d5a8c8e72e156fd7e6cf639ee7f87cfd80674c"
+    },
+    {
+      "file": "mem_cache/chunk_cache.py",
+      "sha256": "1136b01435686d1e0044a775b779e22c1e91682771c1b66542eddf0db73b7919"
+    },
+    {
+      "file": "managers/schedule_policy.py",
+      "sha256": "5ceae6ad98493297bf557fdb38b6e53f654319e26238c9e4e22a00aead230e3c"
+    },
+    {
+      "file": "managers/scheduler.py",
+      "sha256": "3a12fdfb9c21571d8007ba60aedd7e84b67636583bac8243373c75d6a2ab324e"
+    },
+    {
+      "file": "mem_cache/base_prefix_cache.py",
+      "sha256": "402206114229bb4a882fe0f4f701ce01c000e31acfc61bf4387265da6031c9d0"
+    },
+    {
+      "file": "utils/common.py",
+      "sha256": "86ba460333a7f80b0adf648d29fe2e7cda4d6c3886ebc55acb9bf6b0b2fa5e87"
+    },
+    {
+      "file": "runtime_context.py",
+      "sha256": "dba849e17448a3a9c1a86e73128617e2039ff2bff396a25cf4ec3c2203396140"
+    }
+  ],
+  "observed_candidate_configuration": {
+    "disable_radix_cache": true,
+    "max_running_requests": 1,
+    "max_mamba_cache_size": 1,
+    "max_total_tokens": 8192,
+    "chunked_prefill_size": 512,
+    "context_length": 8192,
+    "linear_attention_backend": "triton",
+    "explicit_input_tokens": 26,
+    "explicit_max_output_tokens": 32,
+    "health_generation_disabled": true,
+    "page_size": 1,
+    "prefill_max_requests": null,
+    "max_prefill_tokens": 16384,
+    "mamba_radix_cache_strategy": "auto"
+  },
+  "observations": [
+    {
+      "file": "mem_cache/kv_cache_configurator.py",
+      "lines": [
+        2045,
+        2047,
+        2121,
+        2142
+      ],
+      "meaning": "Disabled radix cache selects ratio1; capacity1/ratio1 remains1, and zero-capacity startup raises rather than silently waiting."
+    },
+    {
+      "file": "runtime_context.py",
+      "lines": [
+        1672,
+        1692
+      ],
+      "meaning": "Both extra-buffer and lazy-extra-buffer predicates require disable_radix_cache is False. They are disabled for this candidate regardless of the configured radix strategy."
+    },
+    {
+      "file": "mem_cache/allocator/mamba.py",
+      "lines": [
+        48,
+        49,
+        58,
+        72,
+        74,
+        86,
+        93,
+        97
+      ],
+      "meaning": "Static Mamba free slots are indices1..size inclusive. Dummy index0 is outside this free list; size1 yields one usable state slot rather than zero. One-slot alloc succeeds in that initially free state. Group preallocation returns unused slots at alloc_group_end."
+    },
+    {
+      "file": "mem_cache/memory_pool.py",
+      "lines": [
+        289,
+        290,
+        1192,
+        1226,
+        1228,
+        1350,
+        1384,
+        1452,
+        1466
+      ],
+      "meaning": "Hybrid request pool inherits request-row available_size. One new untracked request allocates one Mamba state; ping-pong slots are allocated only when enable_mamba_extra_buffer is true."
+    },
+    {
+      "file": "mem_cache/chunk_cache.py",
+      "lines": [
+        61,
+        73
+      ],
+      "meaning": "The observed ChunkCache returns an empty prefix and no cached Mamba state; BasePrefixCache.supports_mamba defaults False.",
+      "related_source": {
+        "file": "mem_cache/base_prefix_cache.py",
+        "lines": [
+          473,
+          474
+        ]
+      }
+    },
+    {
+      "file": "managers/scheduler.py",
+      "lines": [
+        3484,
+        3502,
+        3608,
+        3625,
+        3644,
+        3646,
+        3656,
+        3673,
+        3705,
+        3746
+      ],
+      "meaning": "Request-row capacity is checked separately from Mamba group preallocation. Unused preallocated slots are returned after admission planning. With an empty running batch and one free request row, the row-capacity bound is1."
+    },
+    {
+      "file": "managers/schedule_policy.py",
+      "lines": [
+        547,
+        579,
+        1192,
+        1213
+      ],
+      "meaning": "The basic candidate token bound is input26 + output32 + page overhead1 =59, far below the declared8192 token pool. ChunkCache does not use the radix Mamba eviction branch; additional unified-pool byte budgeting depends on allocator state not sampled in this run."
+    }
+  ],
+  "assessment": "These exact predicates do not establish an inherent two-slot/scratch requirement or a statically impossible26-token request for this disabled-radix one-slot configuration. The unobserved live scheduler/admission variables and missing scheduler trace prevent proving that this request entered prefill or identifying its stall. No mamba-size change or new model attempt is justified as a proven fix.",
+  "actual_gpu_attempts_in_this_analysis": 0,
+  "root_cause_proven": false
+}

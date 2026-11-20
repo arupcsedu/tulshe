@@ -1,0 +1,645 @@
+{
+  "schema_version": "1.0.0",
+  "started_at": "2026-11-20T12:43:56.130819+00:00",
+  "profile": "fp8-marlin-skipwarmup-8k-native-stacks-v1",
+  "snapshot": {
+    "model_id": "Qwen/Qwen3.8-27B-FP8",
+    "upstream_revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+    "checkpoint_digest": "108224f1aa17a00f78d9bca688c849718ae78836c45b333e5a67db7ede362ae9",
+    "files_verified": 80,
+    "bytes_verified": 30890040135,
+    "all_file_hashes_verified": true
+  },
+  "canonical_container_id": "defe5c81e44f5b8283de65bdae72ff0174ea9a19dbbf6bcf8a63b728571fbaf1",
+  "image": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+  "canonical_fingerprint_before": "16ec8c99640bb4393f0f203310477b84978dccca404985e78ba151d6f209b5d2",
+  "canonical_config_sha256_before": "653ae913ccd82efaf6df473e02797fc4b4ede804e861ee6c08f64a592d7c6a91",
+  "candidate_flags": [
+    "--model-path",
+    "/models",
+    "--tokenizer-path",
+    "/models",
+    "--served-model-name",
+    "Qwen/Qwen3.8-27B-FP8",
+    "--dtype",
+    "bfloat16",
+    "--context-length",
+    "8192",
+    "--max-running-requests",
+    "1",
+    "--mem-fraction-static",
+    "0.80",
+    "--max-total-tokens",
+    "8192",
+    "--max-mamba-cache-size",
+    "1",
+    "--chunked-prefill-size",
+    "512",
+    "--disable-radix-cache",
+    "--disable-cuda-graph",
+    "--disable-piecewise-cuda-graph",
+    "--skip-server-warmup",
+    "--tokenizer-worker-num",
+    "1",
+    "--host",
+    "0.0.0.0",
+    "--port",
+    "8000"
+  ],
+  "prepared_input": {
+    "input_ids": [
+      248045,
+      846,
+      198,
+      15666,
+      440,
+      6681,
+      279,
+      80419,
+      220,
+      19,
+      25,
+      1092,
+      369,
+      1330,
+      5346,
+      1330,
+      30,
+      248046,
+      198,
+      248045,
+      74455,
+      198,
+      248068,
+      271,
+      248069,
+      271
+    ],
+    "input_tokens": 26,
+    "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+    "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+    "reserved_context_tokens": 2,
+    "protocol_scope": "Native generation kernel diagnostic, not OpenAI chat/application qualification"
+  },
+  "actual_explicit_requests": 1,
+  "automatic_retries": 0,
+  "max_output_tokens": 32,
+  "request_deadline_seconds": 120,
+  "maximum_maintenance_seconds": 900,
+  "canonical_restored": true,
+  "controls_restored": true,
+  "dispatch_before_seconds": 360,
+  "candidate_startup_deadline_seconds": 180,
+  "public_activation": false,
+  "quality_qualified": false,
+  "kernel_gpu_seconds": null,
+  "source_sha256": "a69543c0f021f7551867c6e68474c917e34ccadf0fbfff2a3ba17f52a2ec2ebe",
+  "base_controller_sha256": "8b5d62eae365caaca5fba4994e3661c265562ade7dc2ff6707441f1b3cc30283",
+  "instrumentation_sha256": "2f4b34704db25d8433beef03c200a2425573932512d08deace5ebe034cfee47e",
+  "candidate_container_id": "32afc0981f43720cef268e1f2c80c20a30b91bf96733ee82b2356095ca952200",
+  "isolation": {
+    "checks": {
+      "immutable_expected_image": true,
+      "read_only_root": true,
+      "capabilities_dropped": true,
+      "no_new_privileges": true,
+      "nonroot_user": true,
+      "one_gpu2": true,
+      "network_internal": true,
+      "no_published_ports": true,
+      "scoped_mounts": true,
+      "model_and_token_readonly": true,
+      "memory96g": true,
+      "cpus8": true,
+      "pids2048": true,
+      "health_generation_disabled": true,
+      "fp8_marlin_forced": true,
+      "offline_weights": true
+    },
+    "passed": 16,
+    "failed": 0,
+    "instrumentation_sha256": "2f4b34704db25d8433beef03c200a2425573932512d08deace5ebe034cfee47e",
+    "signal_scope": "Verified candidate container PID namespace only"
+  },
+  "candidate_ready": {
+    "startup_seconds": 76.1701935660094,
+    "model_ids": [
+      "Qwen/Qwen3.8-27B-FP8"
+    ],
+    "unauthenticated_model_status": 401
+  },
+  "hardware_ready": {
+    "index": 2,
+    "uuid": "GPU-339b264e-4bc7-76ab-bb53-758d0be55742",
+    "name": "NVIDIA A100-SXM4-80GB",
+    "device_memory_used_mib": 31404,
+    "device_memory_free_mib": 49749,
+    "utilization_percent": 0
+  },
+  "registered_before_request": {
+    "registered_live": 4,
+    "stale_or_invalid": 0,
+    "processes": [
+      {
+        "pid": 1,
+        "start_ticks": "345063992"
+      },
+      {
+        "pid": 67,
+        "start_ticks": "345066724"
+      },
+      {
+        "pid": 68,
+        "start_ticks": "345066724"
+      },
+      {
+        "pid": 69,
+        "start_ticks": "345066729"
+      }
+    ]
+  },
+  "stream": {
+    "requests_sent": 1,
+    "automatic_retries": 0,
+    "state": "failed_or_uncertain",
+    "protocol": "/generate",
+    "request_sha256": "c1e08324d07cb940904c1604efd8e0fc0c217fd8bc847b39f4fdfaceedc515b7",
+    "prepared_input": {
+      "input_ids": [
+        248045,
+        846,
+        198,
+        15666,
+        440,
+        6681,
+        279,
+        80419,
+        220,
+        19,
+        25,
+        1092,
+        369,
+        1330,
+        5346,
+        1330,
+        30,
+        248046,
+        198,
+        248045,
+        74455,
+        198,
+        248068,
+        271,
+        248069,
+        271
+      ],
+      "input_tokens": 26,
+      "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+      "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+      "reserved_context_tokens": 2,
+      "protocol_scope": "Native generation kernel diagnostic, not OpenAI chat/application qualification"
+    },
+    "http_status": 200,
+    "error_code": "TimeoutError",
+    "wall_seconds": 120.10169382113963
+  },
+  "capture_rounds": [
+    {
+      "offset_seconds": 30,
+      "registered_live": 4,
+      "stale_or_invalid": 0,
+      "processes": [
+        {
+          "pid": 1,
+          "start_ticks": "345063992",
+          "signal_delivered": true
+        },
+        {
+          "pid": 67,
+          "start_ticks": "345066724",
+          "signal_delivered": true
+        },
+        {
+          "pid": 68,
+          "start_ticks": "345066724",
+          "signal_delivered": true
+        },
+        {
+          "pid": 69,
+          "start_ticks": "345066729",
+          "signal_delivered": true
+        }
+      ]
+    },
+    {
+      "offset_seconds": 90,
+      "registered_live": 4,
+      "stale_or_invalid": 0,
+      "processes": [
+        {
+          "pid": 1,
+          "start_ticks": "345063992",
+          "signal_delivered": true
+        },
+        {
+          "pid": 67,
+          "start_ticks": "345066724",
+          "signal_delivered": true
+        },
+        {
+          "pid": 68,
+          "start_ticks": "345066724",
+          "signal_delivered": true
+        },
+        {
+          "pid": 69,
+          "start_ticks": "345066729",
+          "signal_delivered": true
+        }
+      ]
+    }
+  ],
+  "hardware_after_request": {
+    "index": 2,
+    "uuid": "GPU-339b264e-4bc7-76ab-bb53-758d0be55742",
+    "name": "NVIDIA A100-SXM4-80GB",
+    "device_memory_used_mib": 31430,
+    "device_memory_free_mib": 49723,
+    "utilization_percent": 0
+  },
+  "private_candidate_log": ".data/fp8-stacks/62cbf4a73641b686/candidate.log",
+  "private_candidate_log_sha256": "5c9697fbdebbc13ac0a7561d5c1835665d806810b495ddb1ed09828bf1b84310",
+  "restoration": {
+    "startup_seconds": 95.74972798023373,
+    "model_ids": [
+      "Qwen/Qwen3.8-27B"
+    ],
+    "unauthenticated_model_status": 401
+  },
+  "canonical_config_sha256_after": "653ae913ccd82efaf6df473e02797fc4b4ede804e861ee6c08f64a592d7c6a91",
+  "traces": {
+    "private_trace_root": ".data/fp8-stacks/62cbf4a73641b686/runtime/stack-traces",
+    "files": [
+      {
+        "file": "python-1-345063992.trace",
+        "sha256": "8a951f7f726801f0fa1040c81b4e79e9d5881ec63c63fda1d15823a6fd2a1020",
+        "size_bytes": 3298,
+        "frames": [
+          {
+            "file": "threading.py",
+            "line": 359,
+            "function": "wait"
+          },
+          {
+            "file": "threading.py",
+            "line": 655,
+            "function": "wait"
+          },
+          {
+            "file": "watchdog.py",
+            "line": 205,
+            "function": "_monitor_loop"
+          },
+          {
+            "file": "threading.py",
+            "line": 1010,
+            "function": "run"
+          },
+          {
+            "file": "threading.py",
+            "line": 1073,
+            "function": "_bootstrap_inner"
+          },
+          {
+            "file": "threading.py",
+            "line": 1030,
+            "function": "_bootstrap"
+          },
+          {
+            "file": "runners.py",
+            "line": 118,
+            "function": "run"
+          },
+          {
+            "file": "runners.py",
+            "line": 194,
+            "function": "run"
+          },
+          {
+            "file": "server.py",
+            "line": 77,
+            "function": "run"
+          },
+          {
+            "file": "main.py",
+            "line": 621,
+            "function": "run"
+          },
+          {
+            "file": "http_server.py",
+            "line": 2673,
+            "function": "_setup_and_run_http_server"
+          },
+          {
+            "file": "http_server.py",
+            "line": 2841,
+            "function": "launch_server"
+          },
+          {
+            "file": "launch_server.py",
+            "line": 59,
+            "function": "run_server"
+          },
+          {
+            "file": "launch_server.py",
+            "line": 76,
+            "function": "<module>"
+          },
+          {
+            "file": "<frozen runpy>",
+            "line": 88,
+            "function": "_run_code"
+          },
+          {
+            "file": "<frozen runpy>",
+            "line": 229,
+            "function": "run_module"
+          },
+          {
+            "file": "isolated_entrypoint.py",
+            "line": 94,
+            "function": "run"
+          },
+          {
+            "file": "isolated_entrypoint.py",
+            "line": 104,
+            "function": "main"
+          },
+          {
+            "file": "isolated_entrypoint.py",
+            "line": 105,
+            "function": "<module>"
+          },
+          {
+            "file": "<frozen runpy>",
+            "line": 88,
+            "function": "_run_code"
+          },
+          {
+            "file": "<frozen runpy>",
+            "line": 198,
+            "function": "_run_module_as_main"
+          },
+          {
+            "file": "threading.py",
+            "line": 359,
+            "function": "wait"
+          },
+          {
+            "file": "threading.py",
+            "line": 655,
+            "function": "wait"
+          },
+          {
+            "file": "watchdog.py",
+            "line": 205,
+            "function": "_monitor_loop"
+          },
+          {
+            "file": "threading.py",
+            "line": 1010,
+            "function": "run"
+          },
+          {
+            "file": "threading.py",
+            "line": 1073,
+            "function": "_bootstrap_inner"
+          },
+          {
+            "file": "threading.py",
+            "line": 1030,
+            "function": "_bootstrap"
+          },
+          {
+            "file": "runners.py",
+            "line": 118,
+            "function": "run"
+          },
+          {
+            "file": "runners.py",
+            "line": 194,
+            "function": "run"
+          },
+          {
+            "file": "server.py",
+            "line": 77,
+            "function": "run"
+          },
+          {
+            "file": "main.py",
+            "line": 621,
+            "function": "run"
+          },
+          {
+            "file": "http_server.py",
+            "line": 2673,
+            "function": "_setup_and_run_http_server"
+          },
+          {
+            "file": "http_server.py",
+            "line": 2841,
+            "function": "launch_server"
+          },
+          {
+            "file": "launch_server.py",
+            "line": 59,
+            "function": "run_server"
+          },
+          {
+            "file": "launch_server.py",
+            "line": 76,
+            "function": "<module>"
+          },
+          {
+            "file": "<frozen runpy>",
+            "line": 88,
+            "function": "_run_code"
+          },
+          {
+            "file": "<frozen runpy>",
+            "line": 229,
+            "function": "run_module"
+          },
+          {
+            "file": "isolated_entrypoint.py",
+            "line": 94,
+            "function": "run"
+          },
+          {
+            "file": "isolated_entrypoint.py",
+            "line": 104,
+            "function": "main"
+          },
+          {
+            "file": "isolated_entrypoint.py",
+            "line": 105,
+            "function": "<module>"
+          },
+          {
+            "file": "<frozen runpy>",
+            "line": 88,
+            "function": "_run_code"
+          },
+          {
+            "file": "<frozen runpy>",
+            "line": 198,
+            "function": "_run_module_as_main"
+          }
+        ],
+        "frame_count": 42,
+        "frames_censored": false
+      },
+      {
+        "file": "python-67-345066724.trace",
+        "sha256": "37bad8df68cd35f06df1adf0d9a5a0089fea2a5b31bcf03dea20e86ec81c4638",
+        "size_bytes": 362,
+        "frames": [
+          {
+            "file": "resource_tracker.py",
+            "line": 227,
+            "function": "main"
+          },
+          {
+            "file": "<string>",
+            "line": 1,
+            "function": "<module>"
+          },
+          {
+            "file": "resource_tracker.py",
+            "line": 227,
+            "function": "main"
+          },
+          {
+            "file": "<string>",
+            "line": 1,
+            "function": "<module>"
+          }
+        ],
+        "frame_count": 4,
+        "frames_censored": false
+      },
+      {
+        "file": "python-68-345066724.trace",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0,
+        "frames": [],
+        "frame_count": 0,
+        "frames_censored": false
+      },
+      {
+        "file": "python-69-345066729.trace",
+        "sha256": "a1704b1e0890a6a8e8ba5a5061f742ce108e74071c5c9c48975329c7d7a20211",
+        "size_bytes": 1630,
+        "frames": [
+          {
+            "file": "socket.py",
+            "line": 1033,
+            "function": "recv_pyobj"
+          },
+          {
+            "file": "io_struct.py",
+            "line": 2478,
+            "function": "sock_recv"
+          },
+          {
+            "file": "detokenizer_manager.py",
+            "line": 181,
+            "function": "event_loop"
+          },
+          {
+            "file": "detokenizer_manager.py",
+            "line": 552,
+            "function": "run_detokenizer_process"
+          },
+          {
+            "file": "process.py",
+            "line": 108,
+            "function": "run"
+          },
+          {
+            "file": "process.py",
+            "line": 314,
+            "function": "_bootstrap"
+          },
+          {
+            "file": "spawn.py",
+            "line": 135,
+            "function": "_main"
+          },
+          {
+            "file": "spawn.py",
+            "line": 122,
+            "function": "spawn_main"
+          },
+          {
+            "file": "<string>",
+            "line": 1,
+            "function": "<module>"
+          },
+          {
+            "file": "socket.py",
+            "line": 1033,
+            "function": "recv_pyobj"
+          },
+          {
+            "file": "io_struct.py",
+            "line": 2478,
+            "function": "sock_recv"
+          },
+          {
+            "file": "detokenizer_manager.py",
+            "line": 181,
+            "function": "event_loop"
+          },
+          {
+            "file": "detokenizer_manager.py",
+            "line": 552,
+            "function": "run_detokenizer_process"
+          },
+          {
+            "file": "process.py",
+            "line": 108,
+            "function": "run"
+          },
+          {
+            "file": "process.py",
+            "line": 314,
+            "function": "_bootstrap"
+          },
+          {
+            "file": "spawn.py",
+            "line": 135,
+            "function": "_main"
+          },
+          {
+            "file": "spawn.py",
+            "line": 122,
+            "function": "spawn_main"
+          },
+          {
+            "file": "<string>",
+            "line": 1,
+            "function": "<module>"
+          }
+        ],
+        "frame_count": 18,
+        "frames_censored": false
+      }
+    ],
+    "bytes": 5290,
+    "scope": "Sampled Python call stacks only; C/CUDA execution and kernel attribution remain unmeasured."
+  },
+  "window_seconds": 300.3793968614191,
+  "within_maintenance_budget": true,
+  "completed_at": "2026-11-20T12:49:05.456919+00:00"
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-20T13:08:03.397365+00:00",
+  "scope": "Read-only metadata, pinned text/config and installed-source audit. No model inference, tensor download, CUDA import, runtime/source/control mutation or GPU displacement.",
+  "native_720": {
+    "shape_validator_accepts": true,
+    "width": 1280,
+    "height": 720,
+    "frames": 121,
+    "fps": 24,
+    "steps": 10,
+    "latent_shape": [
+      1,
+      31,
+      90,
+      160,
+      16
+    ],
+    "visual_tokens": 111600,
+    "sd_visual_tokens": 50220,
+    "visual_token_ratio": 2.2222222222222223,
+    "dense_attention_arithmetic_ratio": 4.938271604938272,
+    "upstream_documented_native_preset": false,
+    "actual_generation_verified": false,
+    "assessment": "Mechanically valid shape and direct latent allocation; this is not the documented upstream HD route or proof of checkpoint quality/resource fit. Do not activate a native720 product by widening current SD validation."
+  },
+  "documented_upscaled_720": {
+    "base_geometry": [
+      768,
+      432
+    ],
+    "base_frames": 121,
+    "base_steps": 10,
+    "base_guidance": 1.0,
+    "base_visual_tokens": 40176,
+    "sr_model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+    "sr_revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+    "sr_scale": 2,
+    "sr_steps_per_tile": 2,
+    "sr_tile_batch_size": 1,
+    "sr_tiles": 6,
+    "sr_intermediate_geometry": [
+      1536,
+      864
+    ],
+    "final_geometry": [
+      1280,
+      720
+    ],
+    "final_operation": "CPU downsampling without cropping",
+    "audio": "Preserve the base-generated source audio; SR is video-only.",
+    "native_720_generation": false,
+    "staged": false,
+    "anonymous_public_access": true,
+    "gated": false,
+    "license": "MIT",
+    "model_tensor_bytes": 17451303820,
+    "selected_snapshot_bytes": 17451315913,
+    "new_dependencies_required_by_static_api": false,
+    "weights_loaded_or_compiled": false,
+    "qualification_required": [
+      "Exact CPU state-dict/config compatibility after staging",
+      "Compiled flex/NABLA on the assigned A100",
+      "Peak memory under the fixed all-resident envelope",
+      "Full AV decode/chronology/drift",
+      "Canonical web quote/admit/download/playback/accounting/cancel/purge",
+      "No speed/yield/quality SLO from one engineering output"
+    ]
+  },
+  "resources": {
+    "resident_native_cells_total": 11,
+    "gpu4_resident_cells": 6,
+    "device_total_mib": 81920,
+    "device_used_mib": 44933,
+    "device_free_mib": 36220,
+    "gpu_utilization_percent": 0,
+    "active_admissions_observed": 0,
+    "past_sd_process_peak_allocated_bytes": 24951799808,
+    "past_sd_generation_seconds": 105.69591350620613,
+    "past_sd_receipt": "artifacts/verification/q22/public-video-kandinsky6-lite.json",
+    "past_sd_runtime_image_differs_from_current": true,
+    "projected_native720_full_peak_linear_bytes": 55448444017,
+    "projection_warning": "Whole-peak linear projection is a conservative screening scenario, not a measured estimate: fixed weights, offload phases, attention backends and VAE tiling change scaling. No runtime/RAM guarantee follows.",
+    "sr_cuda_compile_required": true,
+    "eager_sr_forbidden_by_memory_evidence": true,
+    "sr_vae_spatial_split_api_present": false,
+    "sr_vae_temporal_segmentation_present": true,
+    "host_mem_available": "342551248 kB",
+    "disk_free_bytes": 6695356669952,
+    "safe_trial_cap_proposal": {
+      "max_torch_allocated_gib": 28,
+      "before_candidate_free_floor_mib": 35000,
+      "after_additional_28gib_allocator_capacity_mib": 7548,
+      "outside_allocator_reserve_warning": "CUDA context, driver/JIT allocations and other processes are outside the Torch cap; enforce a separate physical-device free-memory guard and serialize the full chain."
+    }
+  },
+  "1080p_6s": {
+    "exact_native_1920x1080_rejected_by_spatial_multiple_16": true,
+    "1920x1088_shape_possible_but_crop_or_resize_is_distinct": true,
+    "num_frames145_shape_possible": true,
+    "num_frames145_at24fps_seconds": 6.041666666666667,
+    "documented_checkpoint_horizon_seconds": 5,
+    "upscaled_1080p5s_requires_sr_and_final_resize": true,
+    "six_second_model_qualification_present": false,
+    "assessment": "Exact native1080 geometry and documented5s checkpoint duration are separate limits. A supported SR/resized1080p5s route would not implement a1080p6s promise."
+  },
+  "source_sha256": {
+    "pipelines/kandinsky6/pipeline_kandinsky6_ti2va.py": "48c5a3e4ecb3872b7c08f14b52a1fb078e0d356a541609c73d971f895a5e9b44",
+    "pipelines/kandinsky6/pipeline_kandinsky6_sr.py": "8f06a45e74c75850c7b801346d07de40f516d0eb9324ebd6072e98e9618172a9",
+    "models/transformers/transformer_kandinsky6.py": "6e96ff72bb189313407bbb74f05f13c2567ebaa84f44c23f974349e1af938020",
+    "models/autoencoders/autoencoder_kl_hunyuan_video.py": "b9cd400d5eb0f1e6dd6966637ec9eb29b79b40efbf310c1d3d24bc84cda7d9fc",
+    "schedulers/scheduling_piflow.py": "838be2de835705ac1623361c8b2f721d49da295ccf5e092fb6a4a7c7640df31d",
+    "utils/export_utils.py": "22426956d38bd7cbc67200c30a347204460fdb355d7c74ba415cc19d91e17182",
+    "models/transformers/transformer_kandinsky6_sr.py": "d8fb5449220d2a6a5722aa741290aae6950a6701c6d7db17190aebff934a5143",
+    "models/latent_upscaler/latent_upscaler_kandinsky6_sr.py": "3f381bfccc6af14239e06f43b3bb26bdea0577b8e6a844bbd567211226009d8e",
+    "models/autoencoders/autoencoder_kandinsky6_sr.py": "fc210453dbba477eb3796425cd6f9491ad8d56649bd87be3f719a3dff7be9be4"
+  },
+  "primary_sources": [
+    {
+      "url": "https://huggingface.co/docs/diffusers/v0.43.0/en/api/pipelines/kandinsky6",
+      "supports": "Pipeline geometry, distilled controls, compiled SR and offloading APIs."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.05608v1",
+      "supports": "Section5/Table6 base/SR/final-resize route definitions; benchmarks are not this exact local runtime."
+    },
+    {
+      "url": "https://huggingface.co/kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers/tree/3d6672923a4dfcd387961864654e123dd53b8ee4",
+      "supports": "Pinned public MIT SR model, components, sizes and release identity."
+    }
+  ],
+  "decision": "A documented, honestly labelled upscaled720 engineering route is feasible to investigate with existing installed code and public MIT weights. The weights are not staged and exact CPU loading/first compiled A100 execution/28GiB fit are unverified. This audit establishes no release or production pass.",
+  "model_calls": 0,
+  "weights_downloaded": false,
+  "public_activation": false
+}

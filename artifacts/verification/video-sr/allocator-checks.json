@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-20T14:05:44.645104+00:00",
+  "owned_cpu_tests": {
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0,
+    "junit_private": ".data/video-sr-allocator-owned.xml"
+  },
+  "independent_cpu_tests": {
+    "passed": 126,
+    "failed": 0,
+    "skipped": 0,
+    "receipt": "artifacts/verification/video-sr/allocator-independent-review.json"
+  },
+  "total_distinct_cpu_tests": 161,
+  "source_sha256": {
+    "infra/gpu/qualify_video_sr.py": "a4430b72b7ee6c434c951fd7b4d4bbb4cf6661ce48192080ebc7a308e61f39d2",
+    "infra/gpu/qualify_video_sr_worker.py": "6e3da39564c080cbc5c806c12d80efa89f51b69ae54ccdf263fc2b01f037d670",
+    "infra/gpu/test_qualify_video_sr.py": "8a12de5a1136f40511eddf2890de8089eecd10fa46fb06dfb02f0ffcfb780969",
+    "infra/gpu/test_video_sr_controls.py": "d7e286d2b12df808e841f1c3d4211a58b80092fbe87302461371ce2e627bb576"
+  },
+  "cpu_receipt_sha256": "c600173ba415d3e983960edcd16bf77856b41c4800fb80d227af76e2949e65cf",
+  "gpu_outcome_in_separate_receipt": true
+}

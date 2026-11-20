@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-20T11:44:05.071096+00:00",
+  "scope": "Read-only CPU inspection of exact installed SGLang source and retained candidate caches/logs after both GPU windows closed. No new model/GPU call.",
+  "image": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+  "source_files": [
+    {
+      "file": "entrypoints/http_server.py",
+      "sha256": "d8cc81f8d9866957dd4c0aa59917afa3d4d7d0e28eefaff0a9800157ed068a43"
+    },
+    {
+      "file": "mem_cache/kv_cache_configurator.py",
+      "sha256": "40a4d40ba17dbd5065048a96077484b3158a26c00638a087c4678569597f5f04"
+    },
+    {
+      "file": "managers/scheduler_components/batch_result_processor.py",
+      "sha256": "0f0a3d92603c58bc555969b4f01daf2796f5aac9f38ad5a7155455ef5ca3ed4a"
+    },
+    {
+      "file": "managers/scheduler_components/metrics_reporter.py",
+      "sha256": "9f5a94ac2da99f90b2a6e28f503fb86610a35d44b93e2c702efaafce3265edd9"
+    }
+  ],
+  "runs": [
+    {
+      "run": "20261120-skipwarmup-8k",
+      "candidate_container_id": "d218637a56ba64eee382dd254da14f9a1c3ce714a84ecad868e4be7aec0bfdc7",
+      "error_code": "ReadTimeout",
+      "stream_http_status": null,
+      "stream_wall_seconds": 60.06756221689284,
+      "runtime_files": 58,
+      "runtime_bytes": 1119914,
+      "runtime_manifest_sha256": "e9f4819a2f6edbc3fda60746f121d1f98103e03e344e097d36a2a8a28d2030a3",
+      "compiled_kernel_metadata": [
+        "_fused_slot_clear_kernel.json",
+        "compute_position_kernel.json",
+        "create_flashinfer_kv_indices_triton.json",
+        "sgl_deps.json",
+        "write_req_to_token_pool_triton.json"
+      ],
+      "cache_latest_mtime_utc": "2026-11-20T11:27:53.826706+00:00",
+      "completed_prefill_log_observed": false,
+      "explicit_oom_log_observed": false,
+      "canonical_restored": true,
+      "controls_restored": true
+    },
+    {
+      "run": "20261120-skipwarmup-8k-native",
+      "candidate_container_id": "52ed6c9f9785894880e20d488c533094785a710b5944d4aa4ab2b4ae966f188c",
+      "error_code": "TimeoutError",
+      "stream_http_status": 200,
+      "stream_wall_seconds": 120.10119796078652,
+      "runtime_files": 58,
+      "runtime_bytes": 1119914,
+      "runtime_manifest_sha256": "274f0f003015df4ac7f7d86c9a04f17e7f5f164b826c5a97bf9e2c953842dbae",
+      "compiled_kernel_metadata": [
+        "_fused_slot_clear_kernel.json",
+        "compute_position_kernel.json",
+        "create_flashinfer_kv_indices_triton.json",
+        "sgl_deps.json",
+        "write_req_to_token_pool_triton.json"
+      ],
+      "cache_latest_mtime_utc": "2026-11-20T11:36:29.105093+00:00",
+      "completed_prefill_log_observed": false,
+      "explicit_oom_log_observed": false,
+      "canonical_restored": true,
+      "controls_restored": true
+    }
+  ],
+  "source_observations": [
+    {
+      "file": "mem_cache/kv_cache_configurator.py",
+      "lines": [
+        2045,
+        2047,
+        2105,
+        2145
+      ],
+      "observation": "With disable_radix_cache, _calculate_mamba_ratio returns1. resolve_max_num_reqs caps by max_mamba_cache_size divided by that ratio and raises if resulting capacity iszero. Both candidates initialized max_running_requests1/max_mamba_cache_size1 with no capacity-zero startup failure. An extra-slot shortage is not established."
+    },
+    {
+      "file": "managers/scheduler_components/batch_result_processor.py",
+      "lines": [
+        438,
+        452
+      ],
+      "observation": "Prefill statistics are emitted while processing batch results after output streaming. Absence of a completed Prefill batch log is not proof that a request never entered model/forward preparation."
+    },
+    {
+      "file": "entrypoints/http_server.py",
+      "lines": [
+        662,
+        690,
+        2197,
+        2223,
+        2386,
+        2408
+      ],
+      "observation": "The default warmup waits for model_info then performs generation. skip_server_warmup sets Up directly, and /health can otherwise generate a token; this diagnostic explicitly disabled health generation."
+    }
+  ],
+  "cause_assessment": "Generation did not produce verified terminal text or usage within either deadline, including a native pretokenized26-token request. Health-only readiness is mechanically recoverable. No explicit OOM occurred and roughly49GiB remained free at candidate readiness. These observations do not distinguish scheduler admission, first-forward/JIT, or a quantized-kernel stall; no proven root cause is claimed.",
+  "next_diagnostic": "A separately planned, bounded scheduler/first-forward stack or profiler capture against this exact immutable FP8 candidate and retained synthetic input IDs, preserving BF16 restoration. Do not automatically repeat unknown requests or enable FP8 from health alone.",
+  "new_gpu_attempts": 0,
+  "public_activation": false
+}

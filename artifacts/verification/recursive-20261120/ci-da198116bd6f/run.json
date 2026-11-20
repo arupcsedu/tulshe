@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "command": "make web-ci",
+  "candidate_commit": "da198116bd6f3a5fe48246fbade0f9fdbbc29f71",
+  "worktree": "/raid/arup/tulshe-ci-da198116bd6f",
+  "started_at": "2026-11-20T12:03:05.613355+00:00",
+  "completed_at": "2026-11-20T12:06:32.022065+00:00",
+  "elapsed_seconds": 206.409,
+  "exit_code": 2,
+  "source_files": 812,
+  "source_changed_during_run": [],
+  "log": ".data/recursive-20261120/web-ci-da198116bd6f.log",
+  "log_sha256": "25a988b9dd0667805a8d40816de569f0c390ce8fc7a42c6870cb0298c355f9e5",
+  "scope": "Frozen isolated backend/web candidate; shared pinned toolchains, disposable test schemas/databases, no main service restart, native/vendor opt-ins remain explicit skips."
+}

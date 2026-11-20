@@ -1,0 +1,10 @@
+{
+  "scope": "Focused CPU/PostgreSQL video720 and unchanged music120 custody plus Temporal scheduling; no model or GPU calls. Native product files were still under review; final complete CI must bind the frozen product source.",
+  "command": "pytest -q services/api/test_video720_api.py services/api/test_music120_api.py tests/verification/backend_web_longjobs/test_temporal.py",
+  "passed": true,
+  "tests": 51,
+  "junit_sha256": "75cf22e7b72bc6adb51aae3549484a62a936254051317d27364024a41f291517",
+  "log_sha256": "cf74793e01828addb97884b14b2ed49f3ce9436bc1f789b8333e2d3beb305ad5",
+  "initial_failure": "initial-fixture-failure.xml",
+  "initial_failure_resolution": "Corrected synthetic FFmpeg fixture to exactly121 frames; public validation and no-charge failure were retained."
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "completed_at": "2026-11-20T14:46:04.165296+00:00",
+  "authorized_exact_suffixes": [
+    "da198116bd6f",
+    "42f25aac14eb",
+    "8e9f04ba83c8",
+    "37f394b",
+    "6349709"
+  ],
+  "removed": [
+    {
+      "path": "/raid/arup/tulshe-ci-da198116bd6f",
+      "candidate": "da198116bd6f3a5fe48246fbade0f9fdbbc29f71",
+      "tracked_status_before": "clean",
+      "removed": true
+    },
+    {
+      "path": "/raid/arup/tulshe-ci-42f25aac14eb",
+      "candidate": "42f25aac14eb399050912a1b51a57370cdd5dcea",
+      "tracked_status_before": "clean",
+      "removed": true
+    },
+    {
+      "path": "/raid/arup/tulshe-ci-8e9f04ba83c8",
+      "candidate": "8e9f04ba83c82d189a82477c614c373368701e62",
+      "tracked_status_before": "clean",
+      "removed": true
+    },
+    {
+      "path": "/raid/arup/tulshe-ci-37f394b",
+      "candidate": "37f394b80310c1318d109cc945ddd5436e95424b",
+      "tracked_status_before": "clean",
+      "removed": true
+    },
+    {
+      "path": "/raid/arup/tulshe-ci-6349709",
+      "candidate": "6349709e4c7f43e09db2945979a5458a8f668f30",
+      "tracked_status_before": "clean",
+      "removed": true
+    }
+  ],
+  "worktrees_before": "worktree /raid/arup/tulshe\nHEAD 6349709e4c7f43e09db2945979a5458a8f668f30\nbranch refs/heads/main\n\nworktree /raid/arup/tulshe-ci-37f394b\nHEAD 37f394b80310c1318d109cc945ddd5436e95424b\ndetached\n\nworktree /raid/arup/tulshe-ci-42f25aac14eb\nHEAD 42f25aac14eb399050912a1b51a57370cdd5dcea\ndetached\n\nworktree /raid/arup/tulshe-ci-6349709\nHEAD 6349709e4c7f43e09db2945979a5458a8f668f30\ndetached\n\nworktree /raid/arup/tulshe-ci-8e9f04ba83c8\nHEAD 8e9f04ba83c82d189a82477c614c373368701e62\ndetached\n\nworktree /raid/arup/tulshe-ci-da198116bd6f\nHEAD da198116bd6f3a5fe48246fbade0f9fdbbc29f71\ndetached\n\n",
+  "worktrees_after": "worktree /raid/arup/tulshe\nHEAD 6349709e4c7f43e09db2945979a5458a8f668f30\nbranch refs/heads/main\n\n",
+  "preflight_no_process_cwd_dependencies": true,
+  "preflight_no_container_mount_dependencies": true,
+  "retained_exact_ci_logs_verified": true,
+  "original_independent_results_and_manifests_unchanged": true,
+  "main_worktree_exists": true,
+  "main_venv_tools_node_modules_exist": true,
+  "main_services_runtime_model_controls_changed": false,
+  "post_cleanup_verification": {
+    "only_main_worktree_registered": true,
+    "five_exact_directories_absent": true,
+    "relocated_log_bytes_verified": true,
+    "original_results_and_source_manifests_hash_verified": true
+  },
+  "display_history": "Initial final status formatter raised TypeError after all removals and receipt write; independent recheck confirmed completed cleanup and unchanged evidence."
+}

@@ -1,0 +1,140 @@
+{
+  "scope": "Actual Chromium/Firefox/WebKit staff UI, canonical PostgreSQL/API and real isolated CPU LoRA output from original public CC0 fixture; no private corpus training, GPU, supplier call, public activation or quality/production qualification.",
+  "passed": false,
+  "reports": [
+    {
+      "engine": "chromium",
+      "exit_code": 1,
+      "report_sha256": "42f12b0ef47d85df4a3802a7b610156fe114da787811a477c718c606b23ada1d",
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "title": "staff qualifies an isolated private CPU adapter, explicit creation charges once and pending withdrawal fences admission",
+          "status": "timedOut",
+          "duration_ms": 180085,
+          "engine": "chromium"
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "exit_code": 1,
+      "report_sha256": "e86aa69b5c47c3184e46ad2ea2c73aa21bd675c0a0a7c1d33da7ce72c7c8712b",
+      "counts": {
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "title": "staff qualifies an isolated private CPU adapter, explicit creation charges once and pending withdrawal fences admission",
+          "status": "failed",
+          "duration_ms": 93336,
+          "engine": "firefox"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "exit_code": 130,
+      "report_sha256": "b13e20e4e555ef35bca915fabab609b4c23c1d4cacace65ba00a8cac4063f45c",
+      "counts": {
+        "expected": 0,
+        "skipped": 1,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "title": "staff qualifies an isolated private CPU adapter, explicit creation charges once and pending withdrawal fences admission",
+          "status": "interrupted",
+          "duration_ms": 17029,
+          "engine": "webkit"
+        }
+      ]
+    }
+  ],
+  "canonical": {
+    "jobs": [],
+    "private_registry": {
+      "available": true,
+      "local_only": true,
+      "profile": "cc0-smollm-private-deployment-v1",
+      "releases": [
+        {
+          "release_id": "private-release-0470418382d487d980d203de",
+          "workspace_namespace": "private_workspace_firefox",
+          "source_release_id": "pretrained-release-dc57e0042fde08c4",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "deployment_rights_dataset_digest": "f60ad8f33c366d35b768525629bae186fd630038ba81028d050ef679d07dbddc",
+          "checkpoint_digest": "aa0166d202294de001896a4bd0ca715a9862e7e406262b3276cbea3439d79b50",
+          "private_training_performed": false,
+          "quality_qualified": false,
+          "production_eligible": false,
+          "warm": false,
+          "verified": false,
+          "retired": true
+        },
+        {
+          "release_id": "private-release-ec1f5ce11cc8bfc8064f899a",
+          "workspace_namespace": "private_workspace_webkit",
+          "source_release_id": "pretrained-release-dc57e0042fde08c4",
+          "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+          "deployment_rights_dataset_digest": "2dda60d69354eabe544824fab65f0162b1e5867daa08c80b3077e11d4b0d8bf6",
+          "checkpoint_digest": "e997fb0df58aa9ab0ed3afc98aaf7bce04c4fa329a8f1e102e6c5fc2439bc5aa",
+          "private_training_performed": false,
+          "quality_qualified": false,
+          "production_eligible": false,
+          "warm": false,
+          "verified": false,
+          "retired": true
+        }
+      ]
+    },
+    "public_route_unchanged": true,
+    "actions": [
+      {
+        "id": "admin_a079289b6b2e49909b8a36056a0a75ea",
+        "kind": "private.verify_fixture",
+        "state": "failed",
+        "error_code": "RuntimeError",
+        "result": null
+      },
+      {
+        "id": "admin_113adede4d9944a1802960924301aa4a",
+        "kind": "private.verify_fixture",
+        "state": "failed",
+        "error_code": "RuntimeError",
+        "result": null
+      }
+    ],
+    "held_credits": 0,
+    "journals_unbalanced": 0
+  },
+  "source_sha256": {
+    "tests/verification/private_adapter/browser_fixture.py": "5fc4b25eb832d1349ea81f758d2c34cf007d0b4c82569e320abf1add4d0e4be2",
+    "services/api/admin.py": "94cb97a7146618cad2d15c2aebd622c580f9eef2bde90808af4c44d1a62e4d33",
+    "apps/web/src/admin/StaffWorkspace.tsx": "2c1f7278e24b5dccec1b19bfff5a09b077240e3944744e8cde9012970eec1310",
+    "apps/web/tests/browser/backend-private.spec.ts": "07e4bd281168fd2aa3864be6e325a44fcdacdd70ef8900abefd09873423a2652",
+    "ml/private_registry.py": "fc584416efe165984a5842fa1c100f335581e8333040c0f9fc62d8334f3138eb",
+    "ml/private_client.py": "4edb86fa6d4cc635501bd0eb5b080db5045fcf75a411f56e4ada7eb5118a38cd",
+    "ml/serve_private.py": "77456992262112419dce85226b20c7e07c0c94f38e3179105402538adfb4a55b",
+    "ml/launch_private.py": "9d2734a7f5dbe3f2301b3542b0ff3892e2097552fbbb33a32f7a59f81245b318",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "services/api/catalog.py": "afd844cf8521949ea97e881de48156e5bec1ccaa41dc5dfdcd36722f7fad7073",
+    "services/api/jobs.py": "4665a2c1c8160d891103d4834606e12b0c807efea06dc660007eca91afbc5df4",
+    "services/api/worker.py": "f3f0ffeba40bceb248cdbdbecaa7c995adcd708cff0b4953d8f11aedea2928e0",
+    "services/api/rights.py": "e33cdfc4d562215c234fee93fa0b856434f8c76493c88d408ce9348fb485ad65",
+    "services/api/runtime_cleanup.py": "6efb0f3f60d37f7de3958d388f219b9f29d7ab0b7011e324ee4942e6cfb17c50"
+  },
+  "source_unchanged_during_run": false,
+  "fixture_processes_stopped": true,
+  "disposable_schema_removed": true,
+  "owned_private_cells_stopped": true
+}

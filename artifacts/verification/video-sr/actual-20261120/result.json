@@ -1,0 +1,3715 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "gpu",
+  "started_at": "2026-11-20T13:40:41.954819+00:00",
+  "request_scope": {
+    "schema_version": "1.0.0",
+    "base_model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "base_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+    "base_checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+    "sr_model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+    "sr_revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+    "sr_checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+    "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+    "prompt": "An original blue paper sailboat drifting on calm clear water, soft ripples and gentle water sounds. No people, speech, logos or text.",
+    "prompt_license": "CC0-1.0 original qualification fixture",
+    "seed": 42,
+    "base_width": 768,
+    "base_height": 432,
+    "frames": 121,
+    "fps": 24,
+    "base_steps": 10,
+    "guidance_scale": 1.0,
+    "sr_scale": 2,
+    "sr_steps": 2,
+    "tile_batch_size": 1,
+    "min_overlap": 0.2,
+    "output_width": 1280,
+    "output_height": 720,
+    "maximum_seconds": 900,
+    "maximum_torch_bytes": 30064771072,
+    "minimum_live_free_bytes": 2147483648,
+    "run_id": "a47682f9dbed8cde",
+    "gpu_uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+    "worker_sha256": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903"
+  },
+  "worker_sha256": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903",
+  "controller_sha256": "5eeff05bbacb2d40709e2b1d7d0dabd253802bd90ca72437e90ad02cb0d678e2",
+  "cpu_receipt_sha256": "4c703b5d1da1de2330e00a86c1737d0c384f0be75871f41265fa217e6066f5bb",
+  "cpu_controller_sha256": "5eeff05bbacb2d40709e2b1d7d0dabd253802bd90ca72437e90ad02cb0d678e2",
+  "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+  "private_state": ".data/video-sr/a47682f9dbed8cde/gpu",
+  "automatic_retries": 0,
+  "public_activation": false,
+  "quality_qualified": false,
+  "explicit_generation_chains_requested": 1,
+  "controls_restored": true,
+  "resident_cells_preserved": true,
+  "device_samples": [
+    {
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 0.8383116759359837,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 1.4268465875647962,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 2.01578482799232,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 2.6135594197548926,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 3.2077713017351925,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 3.803074593655765,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 4.3922693049535155,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 4.979377628769726,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 5.567948768846691,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 6.158957676962018,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 6.751179321669042,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 7.343864246737212,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 7.932440446689725,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 8.528801986016333,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 9.12926182989031,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 9.71738036070019,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 10.308343492913991,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 10.901212853845209,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 11.4956857659854,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 12.088740505743772,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 44933,
+      "free_mib": 36220,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 12.764597127679735,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45355,
+      "free_mib": 35798,
+      "utilization_percent": 6
+    },
+    {
+      "seconds": 13.351971770636737,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45355,
+      "free_mib": 35798,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 13.945013956632465,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45355,
+      "free_mib": 35798,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 14.536125768907368,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45355,
+      "free_mib": 35798,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 15.140087498817593,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45355,
+      "free_mib": 35798,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 15.73331302870065,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 48537,
+      "free_mib": 32616,
+      "utilization_percent": 36
+    },
+    {
+      "seconds": 16.32946810964495,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 50943,
+      "free_mib": 30210,
+      "utilization_percent": 26
+    },
+    {
+      "seconds": 16.91974757798016,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 53369,
+      "free_mib": 27784,
+      "utilization_percent": 6
+    },
+    {
+      "seconds": 17.511622451711446,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56783,
+      "free_mib": 24370,
+      "utilization_percent": 29
+    },
+    {
+      "seconds": 18.11009218962863,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 59215,
+      "free_mib": 21938,
+      "utilization_percent": 33
+    },
+    {
+      "seconds": 18.710754243656993,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 61419,
+      "free_mib": 19734,
+      "utilization_percent": 27
+    },
+    {
+      "seconds": 19.302495476789773,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 3
+    },
+    {
+      "seconds": 19.891455546952784,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 7
+    },
+    {
+      "seconds": 20.480618538800627,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 7
+    },
+    {
+      "seconds": 21.076034772675484,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 7
+    },
+    {
+      "seconds": 21.68398185679689,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 22.273538056761026,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 22.873043819796294,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 23.466372903902084,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 24.05688358657062,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 24.68028499977663,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 25.270261108875275,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 25.865364123601466,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 26.455724763683975,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 8
+    },
+    {
+      "seconds": 27.051039337646216,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 27.658978555817157,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 8
+    },
+    {
+      "seconds": 28.250672310590744,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 28.84731305297464,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 8
+    },
+    {
+      "seconds": 29.437283591832966,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 7
+    },
+    {
+      "seconds": 30.034431306645274,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 30.635330305900425,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 62261,
+      "free_mib": 18892,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 31.2290277518332,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45613,
+      "free_mib": 35540,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 31.820769956801087,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 48597,
+      "free_mib": 32556,
+      "utilization_percent": 23
+    },
+    {
+      "seconds": 32.41357034863904,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 51531,
+      "free_mib": 29622,
+      "utilization_percent": 20
+    },
+    {
+      "seconds": 33.01148960273713,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54473,
+      "free_mib": 26680,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 33.60828420473263,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54473,
+      "free_mib": 26680,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 34.20065767457709,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54473,
+      "free_mib": 26680,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 34.79301405278966,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54473,
+      "free_mib": 26680,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 35.38364572171122,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54473,
+      "free_mib": 26680,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 35.974058880936354,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54473,
+      "free_mib": 26680,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 36.579844285734,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54473,
+      "free_mib": 26680,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 37.18124145967886,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54473,
+      "free_mib": 26680,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 37.77807430457324,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 38.37906205980107,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 38.97765572089702,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 39.57824735157192,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 40.1812577159144,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 40.78549450263381,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 41.37783700460568,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 41.97778837475926,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 42.57935557886958,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 43.18574612867087,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 43.777247791644186,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 44.37973482301459,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 44.97804253688082,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 45.57785065798089,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 46.17967935279012,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 97
+    },
+    {
+      "seconds": 46.78392707975581,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 47.37951160874218,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 47.97678433870897,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 48.580568295903504,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 49.17977698100731,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 49.77711223764345,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 50.36974297091365,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 96
+    },
+    {
+      "seconds": 50.96582709858194,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 51.557059607002884,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 52.15236876858398,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 52.75819921866059,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 53.350618013646454,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 53.94349455880001,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 54.53873116476461,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 55.14458245271817,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 55.73992376681417,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 56.339589008595794,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 56.93767629796639,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 57.5349027919583,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 58.12638301355764,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 58.743030103854835,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 59.33812020579353,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 59.93755793059245,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 60.53932476975024,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 61.144612489733845,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 61.73800067557022,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 62.340554230846465,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 62.93634664081037,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 63.52708460064605,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 95
+    },
+    {
+      "seconds": 64.12359326565638,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 64.73006222397089,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 65.32608833257109,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 65.92084002774209,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 66.51755343796685,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 67.12117904657498,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 67.71571825398132,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 68.30942575866356,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 68.9021875988692,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 69.49785394174978,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 70.10861234460026,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 70.71302624372765,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 71.30318971397355,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 71.89615959394723,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 72.4922599629499,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 73.09415290784091,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 73.70062652463093,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 74.30564943794161,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 74.89772098092362,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 75.49031348200515,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 76.08594788564369,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 76.7058298708871,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 77.30492266779765,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 7
+    },
+    {
+      "seconds": 77.90117609361187,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 7
+    },
+    {
+      "seconds": 78.49796656798571,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 7
+    },
+    {
+      "seconds": 79.10425509698689,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 79.6979781719856,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 80.29504602681845,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55023,
+      "free_mib": 26130,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 80.88484092475846,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45839,
+      "free_mib": 35314,
+      "utilization_percent": 8
+    },
+    {
+      "seconds": 81.48433146858588,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71433,
+      "free_mib": 9720,
+      "utilization_percent": 71
+    },
+    {
+      "seconds": 82.08803895162418,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 66631,
+      "free_mib": 14522,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 82.92314581898972,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 72489,
+      "free_mib": 8664,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 83.51954064983875,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 99
+    },
+    {
+      "seconds": 84.35599235258996,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 84.94873996591195,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 85.54136013891548,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 86.13418204057962,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 86.72692072670907,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 87.32036819402128,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 87.92280933866277,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 88.52221885090694,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 89.13122154586017,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 89.72467547468841,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 90.32305791880935,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 90.92594445962459,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 91.52178669394925,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 92.12156010884792,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 92.71774802170694,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71111,
+      "free_mib": 10042,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 93.31564514385536,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 99
+    },
+    {
+      "seconds": 93.90764025365934,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 94.50259285699576,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 2
+    },
+    {
+      "seconds": 95.10724292974919,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 95.70121867768466,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 96.29478815477341,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 96.90462244162336,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 97.49444130482152,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 98.08385091973469,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 98.6884896508418,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 99.28667793981731,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 99.88497380074114,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 100.48386933794245,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 101.08262667572126,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 101.6888954876922,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 102.28710381500423,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 102.88894767779857,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 103.48521795496345,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 104.07580280676484,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 104.68580825487152,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 105.27527535799891,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 105.86519471975043,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 106.45670034969226,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 107.05592874297872,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 107.66929803788662,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 108.26141194067895,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 108.8640469587408,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 109.46387326391414,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 110.0599480336532,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 110.66966683464125,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 111.2617788137868,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 111.85710227396339,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 112.44750570366159,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 113.04186080489308,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 71113,
+      "free_mib": 10040,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 113.63423532666638,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45919,
+      "free_mib": 35234,
+      "utilization_percent": 43
+    },
+    {
+      "seconds": 114.22855226695538,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45821,
+      "free_mib": 35332,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 114.82054731575772,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45821,
+      "free_mib": 35332,
+      "utilization_percent": 51
+    },
+    {
+      "seconds": 115.41740842256695,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45821,
+      "free_mib": 35332,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 116.01203485392034,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45821,
+      "free_mib": 35332,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 116.60458055697381,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45821,
+      "free_mib": 35332,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 117.20276418793947,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45821,
+      "free_mib": 35332,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 117.79572619264945,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45821,
+      "free_mib": 35332,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 118.38658134173602,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45821,
+      "free_mib": 35332,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 118.97560742590576,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45471,
+      "free_mib": 35682,
+      "utilization_percent": 8
+    },
+    {
+      "seconds": 119.56581291463226,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45471,
+      "free_mib": 35682,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 120.15931906178594,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 45471,
+      "free_mib": 35682,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 120.74565867288038,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 47155,
+      "free_mib": 33998,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 121.3355204067193,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54777,
+      "free_mib": 26376,
+      "utilization_percent": 31
+    },
+    {
+      "seconds": 121.92790036881343,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54777,
+      "free_mib": 26376,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 122.52603142987937,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54777,
+      "free_mib": 26376,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 123.1263906955719,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54789,
+      "free_mib": 26364,
+      "utilization_percent": 29
+    },
+    {
+      "seconds": 123.71439984068274,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56273,
+      "free_mib": 24880,
+      "utilization_percent": 25
+    },
+    {
+      "seconds": 124.3063809638843,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 57455,
+      "free_mib": 23698,
+      "utilization_percent": 41
+    },
+    {
+      "seconds": 124.92096937866881,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 59293,
+      "free_mib": 21860,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 125.51304421760142,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 59293,
+      "free_mib": 21860,
+      "utilization_percent": 57
+    },
+    {
+      "seconds": 126.10458447271958,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 59293,
+      "free_mib": 21860,
+      "utilization_percent": 7
+    },
+    {
+      "seconds": 126.7048267587088,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 59293,
+      "free_mib": 21860,
+      "utilization_percent": 7
+    },
+    {
+      "seconds": 127.29560264898464,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 59293,
+      "free_mib": 21860,
+      "utilization_percent": 7
+    },
+    {
+      "seconds": 127.88701462373137,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 59293,
+      "free_mib": 21860,
+      "utilization_percent": 10
+    },
+    {
+      "seconds": 128.47603492671624,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 59293,
+      "free_mib": 21860,
+      "utilization_percent": 10
+    },
+    {
+      "seconds": 129.07518059387803,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 59293,
+      "free_mib": 21860,
+      "utilization_percent": 10
+    },
+    {
+      "seconds": 129.67951141670346,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 53431,
+      "free_mib": 27722,
+      "utilization_percent": 66
+    },
+    {
+      "seconds": 130.26736405864358,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54319,
+      "free_mib": 26834,
+      "utilization_percent": 1
+    },
+    {
+      "seconds": 130.86403755284846,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54319,
+      "free_mib": 26834,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 131.44952001282945,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54319,
+      "free_mib": 26834,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 132.04365825699642,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54319,
+      "free_mib": 26834,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 132.63479050574824,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54319,
+      "free_mib": 26834,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 133.22555270092562,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54319,
+      "free_mib": 26834,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 133.81410750979558,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54319,
+      "free_mib": 26834,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 134.40511443465948,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54319,
+      "free_mib": 26834,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 134.99736869055778,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54319,
+      "free_mib": 26834,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 135.58999149873853,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54975,
+      "free_mib": 26178,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 136.18891254393384,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54975,
+      "free_mib": 26177,
+      "utilization_percent": 98
+    },
+    {
+      "seconds": 136.7760647186078,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54975,
+      "free_mib": 26177,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 137.36424667900428,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54975,
+      "free_mib": 26177,
+      "utilization_percent": 95
+    },
+    {
+      "seconds": 137.95333747472614,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54977,
+      "free_mib": 26175,
+      "utilization_percent": 66
+    },
+    {
+      "seconds": 138.54765414400026,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54977,
+      "free_mib": 26175,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 139.15376271493733,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54977,
+      "free_mib": 26175,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 139.74476952897385,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54977,
+      "free_mib": 26175,
+      "utilization_percent": 89
+    },
+    {
+      "seconds": 140.336618443951,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54977,
+      "free_mib": 26175,
+      "utilization_percent": 14
+    },
+    {
+      "seconds": 140.93697987264022,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54977,
+      "free_mib": 26175,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 141.5270409407094,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54977,
+      "free_mib": 26175,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 142.1150305289775,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54977,
+      "free_mib": 26175,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 142.706311206799,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54977,
+      "free_mib": 26175,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 143.29798373067752,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 54977,
+      "free_mib": 26175,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 143.88998648477718,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55629,
+      "free_mib": 25523,
+      "utilization_percent": 3
+    },
+    {
+      "seconds": 144.47907923487946,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55629,
+      "free_mib": 25523,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 145.0756359496154,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 55629,
+      "free_mib": 25523,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 145.67997867474332,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56281,
+      "free_mib": 24871,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 146.26811239356175,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 90
+    },
+    {
+      "seconds": 146.86852265475318,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 147.4618418207392,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 148.05061582196504,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 44
+    },
+    {
+      "seconds": 148.6553349136375,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 149.2467494737357,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 149.83530754875392,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 82
+    },
+    {
+      "seconds": 150.43015284091234,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 99
+    },
+    {
+      "seconds": 151.0226741186343,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 97
+    },
+    {
+      "seconds": 151.61708922171965,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 99
+    },
+    {
+      "seconds": 152.20647693565115,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 152.8040514215827,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 153.39483826281503,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 153.9842780958861,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 154.5729348398745,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 155.17507257591933,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 155.76375908777118,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 156.35696521261707,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 156.95203001471236,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 157.5476514659822,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 158.13674569083378,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 158.72899773390964,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 159.318668987602,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 159.9087091856636,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 160.50098851695657,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 161.0992090338841,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 161.70066392282024,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 162.2962504788302,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 162.89718453399837,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 163.48691594880074,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56933,
+      "free_mib": 24219,
+      "utilization_percent": 98
+    },
+    {
+      "seconds": 164.0751319839619,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56935,
+      "free_mib": 24217,
+      "utilization_percent": 98
+    },
+    {
+      "seconds": 164.67963810171932,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56935,
+      "free_mib": 24217,
+      "utilization_percent": 98
+    },
+    {
+      "seconds": 165.26897600572556,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56935,
+      "free_mib": 24217,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 165.86225204356015,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56935,
+      "free_mib": 24217,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 166.4520000149496,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56935,
+      "free_mib": 24217,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 167.04282927000895,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56935,
+      "free_mib": 24217,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 167.63788602361456,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56935,
+      "free_mib": 24217,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 168.23272222001106,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56935,
+      "free_mib": 24217,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 168.82744825584814,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56935,
+      "free_mib": 24217,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 169.41577943367884,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 56935,
+      "free_mib": 24217,
+      "utilization_percent": 11
+    },
+    {
+      "seconds": 170.00638123881072,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 53445,
+      "free_mib": 27707,
+      "utilization_percent": 9
+    },
+    {
+      "seconds": 170.60357081564143,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 69677,
+      "free_mib": 11475,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 171.20135599886999,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 68257,
+      "free_mib": 12895,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 171.95479278778657,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 74097,
+      "free_mib": 7055,
+      "utilization_percent": 95
+    },
+    {
+      "seconds": 172.54982922691852,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 74097,
+      "free_mib": 7055,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 173.14681758685037,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 73511,
+      "free_mib": 7641,
+      "utilization_percent": 99
+    },
+    {
+      "seconds": 173.7532673687674,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 73511,
+      "free_mib": 7641,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 174.34965247288346,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 73511,
+      "free_mib": 7641,
+      "utilization_percent": 100
+    },
+    {
+      "seconds": 174.94143077963963,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 73511,
+      "free_mib": 7641,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 175.53088289685547,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 73511,
+      "free_mib": 7641,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 176.1177854607813,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 73511,
+      "free_mib": 7641,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 176.71223160158843,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 73511,
+      "free_mib": 7641,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 177.30612013489008,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 73511,
+      "free_mib": 7641,
+      "utilization_percent": 0
+    },
+    {
+      "seconds": 177.89684497797862,
+      "index": 4,
+      "uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "name": "NVIDIA A100-SXM4-80GB",
+      "total_mib": 81920,
+      "used_mib": 73511,
+      "free_mib": 7641,
+      "utilization_percent": 0
+    }
+  ],
+  "snapshots": [
+    {
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "files": 35,
+      "all_file_hashes_verified": true,
+      "manifest_sha256": "577a1bf432d483200b500498258c9e7a6589b393597b9efc8ed14a4755754a62"
+    },
+    {
+      "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+      "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+      "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+      "files": 9,
+      "all_file_hashes_verified": true,
+      "manifest_sha256": "dea2dd7bf2889b39b7bb1461de48218451d97dc38c710c2c84c4031a59c1de8e"
+    }
+  ],
+  "resident_cells_before": {
+    "tulshe-text-gpu0": {
+      "id": "e6304f5f6c89b1d926656679b1faa85adfcc699693ee5233fa49d4f761c46941",
+      "image": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "configuration_sha256": "4a8606c1d3cd1732ce0f8bbe679ffb93b04b5b6d209c1688fc7e984e361b6b8b"
+    },
+    "tulshe-research-gpu2": {
+      "id": "defe5c81e44f5b8283de65bdae72ff0174ea9a19dbbf6bcf8a63b728571fbaf1",
+      "image": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "configuration_sha256": "16ec8c99640bb4393f0f203310477b84978dccca404985e78ba151d6f209b5d2"
+    },
+    "tulshe-image-gpu1": {
+      "id": "567b9239e4a46feff9e43c00d6191f7427ba561d646a4292b719825deadbd230",
+      "image": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+      "configuration_sha256": "a256e5efb3ec9ad64bedfda71d3fb5ceedd895c61b8c3b63d7d5ea1e7e398f37"
+    },
+    "tulshe-conditioned-wan-gpu1": {
+      "id": "8e108f1cb137fcf5edf86e3405231862cda57074e27b7f4dbed23037dc18b11c",
+      "image": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+      "configuration_sha256": "a4a01b0e59354cf5c2416e50b37919bdf80f8f21d45cfd21673437196589ab63"
+    },
+    "tulshe-conditioned-audio-gpu1": {
+      "id": "cf8d20f710c065cd65d7fb910de4caad53befdd0cc5704662299d8fcbf9ddd7c",
+      "image": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+      "configuration_sha256": "8bb7134c3540fb4dcb440c4d95b7fad09162deb53179a9ca1dfa400038e1b198"
+    },
+    "tulshe-speech-gpu4": {
+      "id": "e1e98b1ff429c01ab66f87bc2da0b6373d50e7a7c10e9c1a511b11626b030032",
+      "image": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "configuration_sha256": "4d9247bca41fa140559ca72d89470bbbb65cbadf6014cc04787bc936bed8e1f3"
+    },
+    "tulshe-music-gpu4": {
+      "id": "3882d812548a90feafacff29e151b20ff0f79d7cc95c430f3a95f78b1c3cd841",
+      "image": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "configuration_sha256": "68271fbbd5f2eb341248d2a1541914f21e6b33d763986da873a4eb1d756df245"
+    },
+    "tulshe-music-120-gpu4": {
+      "id": "b24e7d9f3710d24129163bf2633f8ddb1ea3480a11d97507a2a39ec1e34500ac",
+      "image": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+      "configuration_sha256": "af36898d475ac50cacfeca10e5943f80fd104f9634e8deda4d46b3715f82cb3a"
+    },
+    "tulshe-video-gpu4": {
+      "id": "f480faefb5428c323f1cb138a3d910818a0dbedcdfc658e407d798db8eba6486",
+      "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "configuration_sha256": "71363d4fd9dadeb224578168faf43eeaf165505ec4dfc9b9b0bd2d9876f19c83"
+    },
+    "tulshe-effects-gpu4": {
+      "id": "4aa4f6427730111565100542e2eab11a53f73e1fa3297ce24df0c18bc00db35e",
+      "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "configuration_sha256": "f0891360c58e9061a4c55b0201b83174c630272f014c1404043eaef9c76a446f"
+    },
+    "tulshe-conditioned-image-gpu4": {
+      "id": "df20a61a0e4e57f3eecbfc14336697a63c84150c6672019b291e7b717c2d96e7",
+      "image": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "configuration_sha256": "b72aeb84cce1800276059a85fb3a1779b8416699b1eb673bd32f6f803472f229"
+    }
+  },
+  "maintenance_started_at": "2026-11-20T13:41:14.007591+00:00",
+  "gpu_launch_started_at": "2026-11-20T13:41:14.481063+00:00",
+  "container_id": "847627f9131d1f84172c40e4eb61105c30e7934525e6baa8029fc07aaceca4db",
+  "isolation": {
+    "immutable_image": true,
+    "cpu_runc": true,
+    "network_none": true,
+    "read_only_root": true,
+    "no_privilege": true,
+    "nonroot": true,
+    "bounded_ram_cpu_pid": true,
+    "exact_mounts": true,
+    "readonly_inputs": true,
+    "one_physical_gpu4": true,
+    "common_device_mutex": true
+  },
+  "container_exit_code": 1,
+  "execution_seconds": 178.4910536808893,
+  "worker_result": {
+    "schema_version": "1.0.0",
+    "request_scope": {
+      "schema_version": "1.0.0",
+      "base_model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "base_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "base_checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "sr_model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+      "sr_revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+      "sr_checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+      "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "prompt": "An original blue paper sailboat drifting on calm clear water, soft ripples and gentle water sounds. No people, speech, logos or text.",
+      "prompt_license": "CC0-1.0 original qualification fixture",
+      "seed": 42,
+      "base_width": 768,
+      "base_height": 432,
+      "frames": 121,
+      "fps": 24,
+      "base_steps": 10,
+      "guidance_scale": 1.0,
+      "sr_scale": 2,
+      "sr_steps": 2,
+      "tile_batch_size": 1,
+      "min_overlap": 0.2,
+      "output_width": 1280,
+      "output_height": 720,
+      "maximum_seconds": 900,
+      "maximum_torch_bytes": 30064771072,
+      "minimum_live_free_bytes": 2147483648,
+      "run_id": "a47682f9dbed8cde",
+      "gpu_uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "worker_sha256": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903"
+    },
+    "worker_sha256": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903",
+    "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+    "public_activation": false,
+    "quality_qualified": false,
+    "automatic_retries": 0,
+    "base_snapshot": {
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "files": 35
+    },
+    "sr_snapshot": {
+      "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+      "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+      "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+      "files": 9
+    },
+    "state": "failed_or_unsupported",
+    "error_class": "OutOfMemoryError",
+    "error_code": "CUDA out of memory. Tried to allocate 6.00 GiB. GPU 0 has a total capacity of 79.25 GiB of which 7.46 GiB is free. Including non-PyTorch memory, this process has 27.90 GiB memory in use. 28.00 GiB allowed; Of the allocated memory 17.37 GiB ",
+    "error_message": "CUDA out of memory. Tried to allocate 6.00 GiB. GPU 0 has a total capacity of 79.25 GiB of which 7.46 GiB is free. Including non-PyTorch memory, this process has 27.90 GiB memory in use. 28.00 GiB allowed; Of the allocated memory 17.37 GiB is allocated by PyTorch, and 10.02 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/s",
+    "error_frames": [
+      {
+        "file": "module.py",
+        "line": 1830,
+        "function": "inner"
+      },
+      {
+        "file": "autoencoder_kandinsky6_sr.py",
+        "line": 506,
+        "function": "forward"
+      },
+      {
+        "file": "module.py",
+        "line": 1776,
+        "function": "_wrapped_call_impl"
+      },
+      {
+        "file": "module.py",
+        "line": 1787,
+        "function": "_call_impl"
+      },
+      {
+        "file": "autoencoder_kandinsky6_sr.py",
+        "line": 256,
+        "function": "forward"
+      },
+      {
+        "file": "module.py",
+        "line": 1776,
+        "function": "_wrapped_call_impl"
+      },
+      {
+        "file": "module.py",
+        "line": 1787,
+        "function": "_call_impl"
+      },
+      {
+        "file": "autoencoder_kandinsky6_sr.py",
+        "line": 217,
+        "function": "forward"
+      },
+      {
+        "file": "module.py",
+        "line": 1776,
+        "function": "_wrapped_call_impl"
+      },
+      {
+        "file": "module.py",
+        "line": 1787,
+        "function": "_call_impl"
+      },
+      {
+        "file": "autoencoder_kandinsky6_sr.py",
+        "line": 167,
+        "function": "forward"
+      },
+      {
+        "file": "functional.py",
+        "line": 5696,
+        "function": "normalize"
+      }
+    ],
+    "cuda_synchronized_before_release": true,
+    "attempt_progress": {
+      "generation_chains_started": 1,
+      "base_evaluations": 10,
+      "sr_evaluations": 2,
+      "phase": "sr_decode",
+      "seconds": 161.04427933786064,
+      "observations": [
+        {
+          "phase": "before_model_load",
+          "seconds": 0.4177122567780316,
+          "device_free_bytes": 37535940608,
+          "torch_allocated_bytes": 0,
+          "torch_reserved_bytes": 0
+        },
+        {
+          "phase": "base_ready",
+          "seconds": 3.0815623397938907,
+          "device_free_bytes": 37535940608,
+          "torch_allocated_bytes": 0,
+          "torch_reserved_bytes": 0
+        },
+        {
+          "phase": "base_text_encoder",
+          "seconds": 3.1004815460182726,
+          "device_free_bytes": 37533843456,
+          "torch_allocated_bytes": 29184,
+          "torch_reserved_bytes": 2097152
+        },
+        {
+          "phase": "base_text_encoder_2",
+          "seconds": 7.1609623888507485,
+          "device_free_bytes": 19808714752,
+          "torch_allocated_bytes": 17323101184,
+          "torch_reserved_bytes": 17628659712
+        },
+        {
+          "phase": "base",
+          "seconds": 18.8516148859635,
+          "device_free_bytes": 35178741760,
+          "torch_allocated_bytes": 295365120,
+          "torch_reserved_bytes": 2258632704
+        },
+        {
+          "phase": "base_step_0",
+          "seconds": 25.064097058959305,
+          "device_free_bytes": 27975024640,
+          "torch_allocated_bytes": 6478799872,
+          "torch_reserved_bytes": 9462349824
+        },
+        {
+          "phase": "base",
+          "seconds": 25.064741658978164,
+          "device_free_bytes": 27975024640,
+          "torch_allocated_bytes": 6494870528,
+          "torch_reserved_bytes": 9462349824
+        },
+        {
+          "phase": "base_step_1",
+          "seconds": 29.425788816064596,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6478019584,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base",
+          "seconds": 29.426394472829998,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6494090240,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base_step_2",
+          "seconds": 33.785408752039075,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6478019584,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base",
+          "seconds": 33.78603158099577,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6494090240,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base_step_3",
+          "seconds": 38.146854407154024,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6478420992,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base",
+          "seconds": 38.14767335401848,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6494491648,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base_step_4",
+          "seconds": 42.51035926816985,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6478019584,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base",
+          "seconds": 42.510993368923664,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6494090240,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base_step_5",
+          "seconds": 46.87045794306323,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6478420992,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base",
+          "seconds": 46.8710808721371,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6494491648,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base_step_6",
+          "seconds": 51.23146057501435,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6478019584,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base",
+          "seconds": 51.232629761099815,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6494090240,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base_step_7",
+          "seconds": 55.596000540070236,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6478420992,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base",
+          "seconds": 55.59663660405204,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6494491648,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base_step_8",
+          "seconds": 59.96041210414842,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6478019584,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base",
+          "seconds": 59.96104724705219,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6494090240,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base_step_9",
+          "seconds": 64.31684756977484,
+          "device_free_bytes": 27398307840,
+          "torch_allocated_bytes": 6478420992,
+          "torch_reserved_bytes": 10039066624
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 69.10772682074457,
+          "device_free_bytes": 36822908928,
+          "torch_allocated_bytes": 600558080,
+          "torch_reserved_bytes": 612368384
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 70.68305281782523,
+          "device_free_bytes": 15226437632,
+          "torch_allocated_bytes": 634399232,
+          "torch_reserved_bytes": 22208839680
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 71.64840715983883,
+          "device_free_bytes": 16671375360,
+          "torch_allocated_bytes": 668240384,
+          "torch_reserved_bytes": 20763901952
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 71.65619735792279,
+          "device_free_bytes": 10528817152,
+          "torch_allocated_bytes": 702081536,
+          "torch_reserved_bytes": 26906460160
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 71.66277342708781,
+          "device_free_bytes": 10528817152,
+          "torch_allocated_bytes": 735922688,
+          "torch_reserved_bytes": 26906460160
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 72.28732828609645,
+          "device_free_bytes": 10528817152,
+          "torch_allocated_bytes": 769763840,
+          "torch_reserved_bytes": 26906460160
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 73.52174936281517,
+          "device_free_bytes": 10528817152,
+          "torch_allocated_bytes": 803604992,
+          "torch_reserved_bytes": 26906460160
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 74.76056475099176,
+          "device_free_bytes": 10528817152,
+          "torch_allocated_bytes": 837446144,
+          "torch_reserved_bytes": 26906460160
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 76.00529771111906,
+          "device_free_bytes": 10528817152,
+          "torch_allocated_bytes": 871287296,
+          "torch_reserved_bytes": 26906460160
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 77.2541967141442,
+          "device_free_bytes": 10528817152,
+          "torch_allocated_bytes": 904962560,
+          "torch_reserved_bytes": 26906460160
+        },
+        {
+          "phase": "base_decode",
+          "seconds": 80.89975050883368,
+          "device_free_bytes": 10528817152,
+          "torch_allocated_bytes": 930343424,
+          "torch_reserved_bytes": 26906460160
+        },
+        {
+          "phase": "base_vocoder",
+          "seconds": 101.72571994317695,
+          "device_free_bytes": 36634165248,
+          "torch_allocated_bytes": 705624576,
+          "torch_reserved_bytes": 799014912
+        },
+        {
+          "phase": "base_offloaded",
+          "seconds": 106.56764975376427,
+          "device_free_bytes": 37414305792,
+          "torch_allocated_bytes": 9568256,
+          "torch_reserved_bytes": 18874368
+        },
+        {
+          "phase": "sr_ready",
+          "seconds": 107.84849251993,
+          "device_free_bytes": 37414305792,
+          "torch_allocated_bytes": 9568256,
+          "torch_reserved_bytes": 18874368
+        },
+        {
+          "phase": "sr_encode",
+          "seconds": 109.14176016813144,
+          "device_free_bytes": 33211613184,
+          "torch_allocated_bytes": 4215451136,
+          "torch_reserved_bytes": 4221566976
+        },
+        {
+          "phase": "sr_encode",
+          "seconds": 109.31147846998647,
+          "device_free_bytes": 27656257536,
+          "torch_allocated_bytes": 4650360320,
+          "torch_reserved_bytes": 9776922624
+        },
+        {
+          "phase": "sr_encode",
+          "seconds": 109.34465379500762,
+          "device_free_bytes": 27656257536,
+          "torch_allocated_bytes": 4651592704,
+          "torch_reserved_bytes": 9776922624
+        },
+        {
+          "phase": "sr_encode",
+          "seconds": 109.5097334170714,
+          "device_free_bytes": 27656257536,
+          "torch_allocated_bytes": 4654043136,
+          "torch_reserved_bytes": 9776922624
+        },
+        {
+          "phase": "sr_encode",
+          "seconds": 109.6668764250353,
+          "device_free_bytes": 27656257536,
+          "torch_allocated_bytes": 4654547456,
+          "torch_reserved_bytes": 9776922624
+        },
+        {
+          "phase": "sr_encode",
+          "seconds": 109.82478592172265,
+          "device_free_bytes": 27656257536,
+          "torch_allocated_bytes": 4657694720,
+          "torch_reserved_bytes": 9776922624
+        },
+        {
+          "phase": "sr_encode",
+          "seconds": 109.98277907678857,
+          "device_free_bytes": 27656257536,
+          "torch_allocated_bytes": 4659288064,
+          "torch_reserved_bytes": 9776922624
+        },
+        {
+          "phase": "sr_encode",
+          "seconds": 110.14049153402448,
+          "device_free_bytes": 27656257536,
+          "torch_allocated_bytes": 4661020672,
+          "torch_reserved_bytes": 9776922624
+        },
+        {
+          "phase": "sr_latent_upscale",
+          "seconds": 110.29109090473503,
+          "device_free_bytes": 27656257536,
+          "torch_allocated_bytes": 3979421184,
+          "torch_reserved_bytes": 9776922624
+        },
+        {
+          "phase": "sr_latent_upscale",
+          "seconds": 111.97596986684948,
+          "device_free_bytes": 24848171008,
+          "torch_allocated_bytes": 11296877568,
+          "torch_reserved_bytes": 12585009152
+        },
+        {
+          "phase": "sr_latent_upscale",
+          "seconds": 111.9831812880002,
+          "device_free_bytes": 24848171008,
+          "torch_allocated_bytes": 11302972416,
+          "torch_reserved_bytes": 12585009152
+        },
+        {
+          "phase": "sr_latent_upscale",
+          "seconds": 112.09776202403009,
+          "device_free_bytes": 24848171008,
+          "torch_allocated_bytes": 11309067264,
+          "torch_reserved_bytes": 12585009152
+        },
+        {
+          "phase": "sr_latent_upscale",
+          "seconds": 112.29917414998636,
+          "device_free_bytes": 24848171008,
+          "torch_allocated_bytes": 11315162112,
+          "torch_reserved_bytes": 12585009152
+        },
+        {
+          "phase": "sr_latent_upscale",
+          "seconds": 112.50181087385863,
+          "device_free_bytes": 24848171008,
+          "torch_allocated_bytes": 11321256960,
+          "torch_reserved_bytes": 12585009152
+        },
+        {
+          "phase": "sr",
+          "seconds": 113.15121118817478,
+          "device_free_bytes": 22920888320,
+          "torch_allocated_bytes": 13292869120,
+          "torch_reserved_bytes": 14512291840
+        },
+        {
+          "phase": "sr",
+          "seconds": 154.38404059177265,
+          "device_free_bytes": 25393364992,
+          "torch_allocated_bytes": 8878444032,
+          "torch_reserved_bytes": 12035555328
+        },
+        {
+          "phase": "sr_decode",
+          "seconds": 157.87113500386477,
+          "device_free_bytes": 29052895232,
+          "torch_allocated_bytes": 6048816128,
+          "torch_reserved_bytes": 8376025088
+        },
+        {
+          "phase": "sr_decode",
+          "seconds": 159.62265193415806,
+          "device_free_bytes": 7397703680,
+          "torch_allocated_bytes": 8122231808,
+          "torch_reserved_bytes": 30031216640
+        },
+        {
+          "phase": "sr_decode",
+          "seconds": 161.044054558035,
+          "device_free_bytes": 8012169216,
+          "torch_allocated_bytes": 8161364992,
+          "torch_reserved_bytes": 29416751104
+        }
+      ]
+    }
+  },
+  "error_code": "GPU_CHAIN_NOT_VERIFIED",
+  "private_log_sha256": "febaa692db42ce0cb4c892c0635e9c6abd6c2bdb8009a3cdbc1872f4006ff81f",
+  "device_fenced": false,
+  "resident_cells_after": {
+    "tulshe-text-gpu0": {
+      "id": "e6304f5f6c89b1d926656679b1faa85adfcc699693ee5233fa49d4f761c46941",
+      "image": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "configuration_sha256": "4a8606c1d3cd1732ce0f8bbe679ffb93b04b5b6d209c1688fc7e984e361b6b8b"
+    },
+    "tulshe-research-gpu2": {
+      "id": "defe5c81e44f5b8283de65bdae72ff0174ea9a19dbbf6bcf8a63b728571fbaf1",
+      "image": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "configuration_sha256": "16ec8c99640bb4393f0f203310477b84978dccca404985e78ba151d6f209b5d2"
+    },
+    "tulshe-image-gpu1": {
+      "id": "567b9239e4a46feff9e43c00d6191f7427ba561d646a4292b719825deadbd230",
+      "image": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+      "configuration_sha256": "a256e5efb3ec9ad64bedfda71d3fb5ceedd895c61b8c3b63d7d5ea1e7e398f37"
+    },
+    "tulshe-conditioned-wan-gpu1": {
+      "id": "8e108f1cb137fcf5edf86e3405231862cda57074e27b7f4dbed23037dc18b11c",
+      "image": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+      "configuration_sha256": "a4a01b0e59354cf5c2416e50b37919bdf80f8f21d45cfd21673437196589ab63"
+    },
+    "tulshe-conditioned-audio-gpu1": {
+      "id": "cf8d20f710c065cd65d7fb910de4caad53befdd0cc5704662299d8fcbf9ddd7c",
+      "image": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+      "configuration_sha256": "8bb7134c3540fb4dcb440c4d95b7fad09162deb53179a9ca1dfa400038e1b198"
+    },
+    "tulshe-speech-gpu4": {
+      "id": "e1e98b1ff429c01ab66f87bc2da0b6373d50e7a7c10e9c1a511b11626b030032",
+      "image": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "configuration_sha256": "4d9247bca41fa140559ca72d89470bbbb65cbadf6014cc04787bc936bed8e1f3"
+    },
+    "tulshe-music-gpu4": {
+      "id": "3882d812548a90feafacff29e151b20ff0f79d7cc95c430f3a95f78b1c3cd841",
+      "image": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "configuration_sha256": "68271fbbd5f2eb341248d2a1541914f21e6b33d763986da873a4eb1d756df245"
+    },
+    "tulshe-music-120-gpu4": {
+      "id": "b24e7d9f3710d24129163bf2633f8ddb1ea3480a11d97507a2a39ec1e34500ac",
+      "image": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+      "configuration_sha256": "af36898d475ac50cacfeca10e5943f80fd104f9634e8deda4d46b3715f82cb3a"
+    },
+    "tulshe-video-gpu4": {
+      "id": "f480faefb5428c323f1cb138a3d910818a0dbedcdfc658e407d798db8eba6486",
+      "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "configuration_sha256": "71363d4fd9dadeb224578168faf43eeaf165505ec4dfc9b9b0bd2d9876f19c83"
+    },
+    "tulshe-effects-gpu4": {
+      "id": "4aa4f6427730111565100542e2eab11a53f73e1fa3297ce24df0c18bc00db35e",
+      "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "configuration_sha256": "f0891360c58e9061a4c55b0201b83174c630272f014c1404043eaef9c76a446f"
+    },
+    "tulshe-conditioned-image-gpu4": {
+      "id": "df20a61a0e4e57f3eecbfc14336697a63c84150c6672019b291e7b717c2d96e7",
+      "image": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "configuration_sha256": "b72aeb84cce1800276059a85fb3a1779b8416699b1eb673bd32f6f803472f229"
+    }
+  },
+  "window_seconds": 178.91860269196332,
+  "forced_termination": false,
+  "completed_at": "2026-11-20T13:44:12.926189+00:00",
+  "maximum_total_window_seconds": 900,
+  "host_cooperative_cancel_seconds": 825,
+  "host_force_deadline_seconds": 850,
+  "passed": false
+}

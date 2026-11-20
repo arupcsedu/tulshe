@@ -1,0 +1,770 @@
+{
+  "vllm": {
+    "openapi_sha256": "ae636da7e9ab5991232d5ea6da3a17844b033acb0cf80897f82a69cdbd6a3b6e",
+    "private_openapi_path": ".data/structured-runtime/vllm-openapi.json",
+    "package_version": "0.19.1.dev6+g6d4a8e6d2.cu130",
+    "installed_source_files": [
+      {
+        "path": "/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/openai/completion/protocol.py",
+        "sha256": "d529d72221c54beb3b2ddd54aa431b6bb6f9c7f0553db57768d8a1bf5f8d9b20",
+        "matches": [
+          {
+            "line": 95,
+            "text": "response_format: AnyResponseFormat | None = Field("
+          },
+          {
+            "line": 99,
+            "text": "\"of output. Only {'type': 'json_object'}, {'type': 'json_schema'}\""
+          },
+          {
+            "line": 100,
+            "text": "\", {'type': 'structural_tag'}, or {'type': 'text' } is supported.\""
+          },
+          {
+            "line": 260,
+            "text": "response_format = self.response_format"
+          },
+          {
+            "line": 261,
+            "text": "if response_format is not None:"
+          },
+          {
+            "line": 265,
+            "text": "if response_format.type == \"json_object\":"
+          },
+          {
+            "line": 267,
+            "text": "elif response_format.type == \"json_schema\":"
+          },
+          {
+            "line": 268,
+            "text": "json_schema = response_format.json_schema"
+          },
+          {
+            "line": 269,
+            "text": "assert json_schema is not None"
+          },
+          {
+            "line": 270,
+            "text": "structured_outputs_kwargs[\"json\"] = json_schema.json_schema"
+          },
+          {
+            "line": 271,
+            "text": "elif response_format.type == \"structural_tag\":"
+          },
+          {
+            "line": 272,
+            "text": "structural_tag = response_format"
+          },
+          {
+            "line": 274,
+            "text": "structural_tag,"
+          },
+          {
+            "line": 280,
+            "text": "s_tag_obj = structural_tag.model_dump(by_alias=True)"
+          },
+          {
+            "line": 281,
+            "text": "structured_outputs_kwargs[\"structural_tag\"] = json.dumps(s_tag_obj)"
+          },
+          {
+            "line": 329,
+            "text": "def validate_response_format(cls, data):"
+          },
+          {
+            "line": 330,
+            "text": "response_format = data.get(\"response_format\")"
+          },
+          {
+            "line": 331,
+            "text": "if response_format is None:"
+          },
+          {
+            "line": 335,
+            "text": "response_format.get(\"type\")"
+          },
+          {
+            "line": 336,
+            "text": "if isinstance(response_format, dict)"
+          },
+          {
+            "line": 337,
+            "text": "else getattr(response_format, \"type\", None)"
+          },
+          {
+            "line": 340,
+            "text": "if rf_type == \"json_schema\":"
+          },
+          {
+            "line": 341,
+            "text": "json_schema = ("
+          },
+          {
+            "line": 342,
+            "text": "response_format.get(\"json_schema\")"
+          },
+          {
+            "line": 343,
+            "text": "if isinstance(response_format, dict)"
+          },
+          {
+            "line": 344,
+            "text": "else getattr(response_format, \"json_schema\", None)"
+          },
+          {
+            "line": 346,
+            "text": "if json_schema is None:"
+          },
+          {
+            "line": 348,
+            "text": "\"When response_format type is 'json_schema', the \""
+          },
+          {
+            "line": 349,
+            "text": "\"'json_schema' field must be provided.\","
+          },
+          {
+            "line": 350,
+            "text": "parameter=\"response_format\","
+          }
+        ]
+      },
+      {
+        "path": "/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/openai/responses/protocol.py",
+        "sha256": "9023cad09f027d13b40525ae014dc089de53db1a66c8f06129ec9258e3284075",
+        "matches": [
+          {
+            "line": 336,
+            "text": "# Also check text.format for OpenAI-style json_schema"
+          },
+          {
+            "line": 343,
+            "text": "response_format = self.text.format"
+          },
+          {
+            "line": 345,
+            "text": "response_format.type == \"json_schema\""
+          },
+          {
+            "line": 346,
+            "text": "and response_format.schema_ is not None"
+          },
+          {
+            "line": 349,
+            "text": "json=response_format.schema_  # type: ignore[call-arg]"
+          }
+        ]
+      },
+      {
+        "path": "/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/openai/chat_completion/protocol.py",
+        "sha256": "1a2492bdb99e944ca177853496408a2a00d578bb2fa51c6e49241567d6601a82",
+        "matches": [
+          {
+            "line": 167,
+            "text": "response_format: AnyResponseFormat | None = None"
+          },
+          {
+            "line": 457,
+            "text": "response_format = self.response_format"
+          },
+          {
+            "line": 458,
+            "text": "if response_format is not None:"
+          },
+          {
+            "line": 462,
+            "text": "if response_format.type == \"json_object\":"
+          },
+          {
+            "line": 464,
+            "text": "elif response_format.type == \"json_schema\":"
+          },
+          {
+            "line": 465,
+            "text": "json_schema = response_format.json_schema"
+          },
+          {
+            "line": 466,
+            "text": "assert json_schema is not None"
+          },
+          {
+            "line": 467,
+            "text": "structured_outputs_kwargs[\"json\"] = json_schema.json_schema"
+          },
+          {
+            "line": 468,
+            "text": "elif response_format.type == \"structural_tag\":"
+          },
+          {
+            "line": 469,
+            "text": "structural_tag = response_format"
+          },
+          {
+            "line": 470,
+            "text": "assert structural_tag is not None and isinstance("
+          },
+          {
+            "line": 471,
+            "text": "structural_tag,"
+          },
+          {
+            "line": 477,
+            "text": "s_tag_obj = structural_tag.model_dump(by_alias=True)"
+          },
+          {
+            "line": 478,
+            "text": "structured_outputs_kwargs[\"structural_tag\"] = json.dumps(s_tag_obj)"
+          },
+          {
+            "line": 528,
+            "text": "def validate_response_format(cls, data):"
+          },
+          {
+            "line": 529,
+            "text": "response_format = data.get(\"response_format\")"
+          },
+          {
+            "line": 530,
+            "text": "if response_format is None:"
+          },
+          {
+            "line": 534,
+            "text": "response_format.get(\"type\")"
+          },
+          {
+            "line": 535,
+            "text": "if isinstance(response_format, dict)"
+          },
+          {
+            "line": 536,
+            "text": "else getattr(response_format, \"type\", None)"
+          },
+          {
+            "line": 539,
+            "text": "if rf_type == \"json_schema\":"
+          },
+          {
+            "line": 540,
+            "text": "json_schema = ("
+          },
+          {
+            "line": 541,
+            "text": "response_format.get(\"json_schema\")"
+          },
+          {
+            "line": 542,
+            "text": "if isinstance(response_format, dict)"
+          },
+          {
+            "line": 543,
+            "text": "else getattr(response_format, \"json_schema\", None)"
+          },
+          {
+            "line": 545,
+            "text": "if json_schema is None:"
+          },
+          {
+            "line": 547,
+            "text": "\"When response_format type is 'json_schema', the \""
+          },
+          {
+            "line": 548,
+            "text": "\"'json_schema' field must be provided.\","
+          },
+          {
+            "line": 549,
+            "text": "parameter=\"response_format\","
+          },
+          {
+            "line": 820,
+            "text": "response_format: Any | None = None"
+          }
+        ]
+      }
+    ],
+    "response_format_schema": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "json_object",
+            "json_schema"
+          ],
+          "title": "Type"
+        },
+        "json_schema": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/JsonSchemaResponseFormat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true,
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "title": "ResponseFormat"
+    },
+    "json_schema_response_schema": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description"
+        },
+        "schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Schema"
+        },
+        "strict": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Strict"
+        }
+      },
+      "additionalProperties": true,
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "title": "JsonSchemaResponseFormat"
+    }
+  },
+  "sglang": {
+    "openapi_sha256": "f8b8876baa116770ba89cdbceade0f9f9cd05260f64120aa6b5c2c0511b8bab4",
+    "private_openapi_path": ".data/structured-runtime/sglang-openapi.json",
+    "package_version": "0.5.19",
+    "installed_source_files": [
+      {
+        "path": "/sgl-workspace/sglang/python/sglang/test/kits/json_constrained_kit.py",
+        "sha256": "03571e095b07fc33b6da8ca2b760a505d54e9e923d36349fa88ad0ef4f4d1c49",
+        "matches": [
+          {
+            "line": 10,
+            "text": "json_schema = json.dumps("
+          },
+          {
+            "line": 23,
+            "text": "self, json_schema, return_logprob=False, top_logprobs_num=0, n=1"
+          },
+          {
+            "line": 30,
+            "text": "+ json.dumps(json_schema)"
+          },
+          {
+            "line": 37,
+            "text": "\"json_schema\": json_schema,"
+          },
+          {
+            "line": 49,
+            "text": "if not json_schema or json_schema == \"INVALID\":"
+          },
+          {
+            "line": 62,
+            "text": "self._run_decode_json(json_schema=self.json_schema)"
+          },
+          {
+            "line": 65,
+            "text": "self._run_decode_json(json_schema=\"INVALID\")"
+          },
+          {
+            "line": 77,
+            "text": "\"The JSON Schema is: \" + json.dumps(self.json_schema),"
+          },
+          {
+            "line": 82,
+            "text": "response_format={"
+          },
+          {
+            "line": 83,
+            "text": "\"type\": \"json_schema\","
+          },
+          {
+            "line": 84,
+            "text": "\"json_schema\": {\"name\": \"foo\", \"schema\": json.loads(self.json_schema)},"
+          },
+          {
+            "line": 99,
+            "text": "json_schemas = [None, None, self.json_schema, self.json_schema] * 10"
+          },
+          {
+            "line": 101,
+            "text": "with ThreadPoolExecutor(len(json_schemas)) as executor:"
+          },
+          {
+            "line": 102,
+            "text": "list(executor.map(self._run_decode_json, json_schemas))"
+          }
+        ]
+      },
+      {
+        "path": "/sgl-workspace/sglang/python/sglang/srt/entrypoints/openai/serving_chat.py",
+        "sha256": "7b05e6ab1d09a71ce253040c9cd62ea7c55a52020b44cf9b76d91c8df9e23240",
+        "matches": [
+          {
+            "line": 87,
+            "text": "get_json_schema_constraint,"
+          },
+          {
+            "line": 88,
+            "text": "normalize_json_schema_types,"
+          },
+          {
+            "line": 583,
+            "text": "if request.response_format is not None:"
+          },
+          {
+            "line": 585,
+            "text": "\"response_format\","
+          },
+          {
+            "line": 586,
+            "text": "request.response_format.model_dump("
+          },
+          {
+            "line": 915,
+            "text": "normalize_json_schema_types(tool.function.parameters)"
+          },
+          {
+            "line": 937,
+            "text": "if request.response_format and request.response_format.type == \"json_schema\":"
+          },
+          {
+            "line": 938,
+            "text": "schema = getattr(request.response_format.json_schema, \"schema_\", None)"
+          },
+          {
+            "line": 940,
+            "text": "return \"schema_ is required for json_schema response format request.\""
+          },
+          {
+            "line": 1011,
+            "text": "renderer_handles_response_format=self.chat_encoding_spec == \"kimi_k3\","
+          },
+          {
+            "line": 1167,
+            "text": "json_schema = get_json_schema_constraint("
+          },
+          {
+            "line": 1172,
+            "text": "tool_call_constraint = (\"json_schema\", json_schema)"
+          },
+          {
+            "line": 2099,
+            "text": "# For required/named: only use parser when structural_tag was used"
+          },
+          {
+            "line": 2106,
+            "text": "parser.detector.supports_structural_tag()"
+          },
+          {
+            "line": 2158,
+            "text": "# json_schema constraint \u2192 JSON array output for required/named"
+          },
+          {
+            "line": 2531,
+            "text": "# structural_tag or no parser configured). Use FunctionCallParser"
+          },
+          {
+            "line": 2532,
+            "text": "# only when the detector supports structural_tag and will produce"
+          },
+          {
+            "line": 2543,
+            "text": "probe.detector.supports_structural_tag()"
+          }
+        ]
+      },
+      {
+        "path": "/sgl-workspace/sglang/python/sglang/srt/entrypoints/openai/protocol.py",
+        "sha256": "a7cf91c1db5d076b9ad647248351f10b0249153998b974ed4d00610306b01653",
+        "matches": [
+          {
+            "line": 48,
+            "text": "from openai.types.responses.response_format_text_json_schema_config import ("
+          },
+          {
+            "line": 51,
+            "text": "from openai.types.shared.response_format_json_object import ResponseFormatJSONObject"
+          },
+          {
+            "line": 70,
+            "text": "from sglang.utils import convert_json_schema_to_str"
+          },
+          {
+            "line": 231,
+            "text": "type: Literal[\"text\", \"json_object\", \"json_schema\"]"
+          },
+          {
+            "line": 232,
+            "text": "json_schema: Optional[JsonSchemaResponseFormat] = None"
+          },
+          {
+            "line": 243,
+            "text": "type: Literal[\"structural_tag\"]"
+          },
+          {
+            "line": 254,
+            "text": "Tuple[Literal[\"structural_tag\"], StructuralTagResponseFormat],"
+          },
+          {
+            "line": 255,
+            "text": "Tuple[Literal[\"json_schema\"], Any],  # json_schema can be dict/str/None"
+          },
+          {
+            "line": 363,
+            "text": "json_schema: Optional[str] = None"
+          },
+          {
+            "line": 375,
+            "text": "response_format: Optional[Union[ResponseFormat, StructuralTagResponseFormat]] = None"
+          },
+          {
+            "line": 847,
+            "text": "response_format: Optional[Union[ResponseFormat, StructuralTagResponseFormat]] = None"
+          },
+          {
+            "line": 1044,
+            "text": "def set_json_schema(cls, values):"
+          },
+          {
+            "line": 1045,
+            "text": "response_format = values.get(\"response_format\")"
+          },
+          {
+            "line": 1046,
+            "text": "if not response_format:"
+          },
+          {
+            "line": 1049,
+            "text": "if response_format.get(\"type\") != \"json_schema\":"
+          },
+          {
+            "line": 1052,
+            "text": "schema = response_format.pop(\"schema\", None)"
+          },
+          {
+            "line": 1053,
+            "text": "json_schema = response_format.get(\"json_schema\")"
+          },
+          {
+            "line": 1055,
+            "text": "if json_schema:"
+          },
+          {
+            "line": 1065,
+            "text": "response_format[\"json_schema\"] = {"
+          },
+          {
+            "line": 1078,
+            "text": "renderer_handles_response_format: bool = False,"
+          },
+          {
+            "line": 1125,
+            "text": "if self.response_format and self.response_format.type == \"json_schema\":"
+          },
+          {
+            "line": 1127,
+            "text": "# response_format to the model; plain chat templates never see it."
+          },
+          {
+            "line": 1129,
+            "text": "self.response_format.json_schema.strict is not False"
+          },
+          {
+            "line": 1130,
+            "text": "or not renderer_handles_response_format"
+          },
+          {
+            "line": 1132,
+            "text": "sampling_params[\"json_schema\"] = convert_json_schema_to_str("
+          },
+          {
+            "line": 1133,
+            "text": "self.response_format.json_schema.schema_"
+          },
+          {
+            "line": 1135,
+            "text": "elif self.response_format and self.response_format.type == \"json_object\":"
+          },
+          {
+            "line": 1136,
+            "text": "sampling_params[\"json_schema\"] = '{\"type\": \"object\"}'"
+          },
+          {
+            "line": 1137,
+            "text": "elif self.response_format and self.response_format.type == \"structural_tag\":"
+          },
+          {
+            "line": 1138,
+            "text": "sampling_params[\"structural_tag\"] = convert_json_schema_to_str("
+          }
+        ]
+      },
+      {
+        "path": "/sgl-workspace/sglang/python/sglang/srt/entrypoints/openai/serving_completions.py",
+        "sha256": "2a847f393310f985341d3198eb395269afae311b4400ec395959608be78ee9b2",
+        "matches": [
+          {
+            "line": 38,
+            "text": "from sglang.utils import convert_json_schema_to_str"
+          },
+          {
+            "line": 162,
+            "text": "\"json_schema\": request.json_schema,"
+          },
+          {
+            "line": 173,
+            "text": "# Handle response_format constraints"
+          },
+          {
+            "line": 174,
+            "text": "if request.response_format and request.response_format.type == \"json_schema\":"
+          },
+          {
+            "line": 175,
+            "text": "json_schema = request.response_format.json_schema"
+          },
+          {
+            "line": 176,
+            "text": "schema = getattr(json_schema, \"schema_\", None)"
+          },
+          {
+            "line": 179,
+            "text": "\"schema_ is required for json_schema response format request.\""
+          },
+          {
+            "line": 181,
+            "text": "sampling_params[\"json_schema\"] = convert_json_schema_to_str(schema)"
+          },
+          {
+            "line": 182,
+            "text": "elif request.response_format and request.response_format.type == \"json_object\":"
+          },
+          {
+            "line": 183,
+            "text": "sampling_params[\"json_schema\"] = '{\"type\": \"object\"}'"
+          },
+          {
+            "line": 185,
+            "text": "request.response_format and request.response_format.type == \"structural_tag\""
+          },
+          {
+            "line": 187,
+            "text": "sampling_params[\"structural_tag\"] = convert_json_schema_to_str("
+          },
+          {
+            "line": 188,
+            "text": "request.response_format.model_dump(by_alias=True)"
+          }
+        ]
+      }
+    ],
+    "response_format_schema": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "json_object",
+            "json_schema"
+          ],
+          "title": "Type"
+        },
+        "json_schema": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/JsonSchemaResponseFormat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "title": "ResponseFormat"
+    },
+    "json_schema_response_schema": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description"
+        },
+        "schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Schema"
+        },
+        "strict": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Strict"
+        }
+      },
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "title": "JsonSchemaResponseFormat"
+    }
+  }
+}

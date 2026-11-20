@@ -12,19 +12,25 @@ now account for later evidence and correct earlier overstatements. Implementatio
 bounded verification, remaining prerequisites and native-client exclusions are
 separate dimensions; no row grants production qualification.
 
-The November 20 full-brief reconciliation records 145 implemented, 47 partial and
-one superseded requirement. The partial rows comprise 32 base requirements and 15
-dependent scenario rollups, including excluded native and release qualification
-work; they are not 47 missing backend features. Six historical gaps close and
-eight overstatements are corrected. The separate audit tool passes 51 focused
-checks; application acceptance results below remain the November 15 executions.
+The November 20 recursive execution restored all ten canonical GPU cells and
+extended the backend/web source beyond the November 15 baseline. Current work and
+its separate CPU, browser, actual GPU and service evidence are indexed in
+[the execution report](recursive-execution-20261120.md). The tables below retain
+historical evidence and do not replace that dated report.
 
-Runtime observation on November 20: web/APIs, workers and core infrastructure
-remain running, while the ten GPU model containers deliberately stopped on
-November 16 remain stopped. Their images, networks and mount paths are present.
-The results below describe the accepted November 15 baseline, not current native
-readiness or tests rerun on November 20. See the
-[prioritized execution queue](execution-queue.md).
+Accepted product source `6349709` passes1400 Python tests/293 explicit skips,
+305 web tests and production build, plus fresh main-service Q0141/141. Current
+portable contracts pass267 roundtrips. The new upscaled720 main video journey
+passes36 canonical checks; private CPU,120-second music and editor reuse have
+separate actual browser receipts in the dated report.
+
+The 193-row reconciliation distinguishes implementation from complete
+qualification. Bounded engineering advances do not automatically promote the
+145 implemented /47 partial /one superseded classification. The audit tool now
+passes52 rejection/integrity checks. Native-client acceptance remains excluded.
+
+The following table preserves the November15 packet inventory. Use the dated
+November20 execution report above for the current source and additional proofs.
 
 | Current backend/web packet | Owner/source | Executed evidence |
 | --- | --- | --- |

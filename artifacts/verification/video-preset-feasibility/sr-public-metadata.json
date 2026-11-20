@@ -1,0 +1,224 @@
+[
+  {
+    "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+    "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+    "private": false,
+    "gated": false,
+    "license": "mit",
+    "files": [
+      {
+        "path": ".gitattributes",
+        "size": 1573,
+        "blob_id": "df9d48ea234c66674105d993ca2a90a0f0b05fdc",
+        "lfs": null
+      },
+      {
+        "path": "README.md",
+        "size": 7462,
+        "blob_id": "16efc19b4f217931704bac92bd2325190b297662",
+        "lfs": null
+      },
+      {
+        "path": "assets/Kandinsky_LOGO_6_Horizontal_black.png",
+        "size": 58685,
+        "blob_id": "591270fbafc17cc91aab8ad68348ab8a796f76f0",
+        "lfs": null
+      },
+      {
+        "path": "assets/Kandinsky_LOGO_6_Horizontal_white.png",
+        "size": 54209,
+        "blob_id": "d115412e46fd23bc8012c88236c2110b0b75f6cf",
+        "lfs": null
+      },
+      {
+        "path": "assets/promo.webp",
+        "size": 11737244,
+        "blob_id": "07fb31a6e1f655e9dbb2a3f6d84dde0859b7d30e",
+        "lfs": {
+          "sha256": "18349b777a7215d45136f93b5e4b42a2794d70545fde90313fa1d8ceeefe8917",
+          "size": 11737244,
+          "pointerSize": 133
+        }
+      },
+      {
+        "path": "latent_upscaler/config.json",
+        "size": 2258,
+        "blob_id": "e3ba22f0d8f1c31253a3a924e016aa3c60287cb1",
+        "lfs": null
+      },
+      {
+        "path": "latent_upscaler/diffusion_pytorch_model.safetensors",
+        "size": 7308101968,
+        "blob_id": "efac8d96fa16f3f422836ff57d95d898bd446c6d",
+        "lfs": {
+          "sha256": "ee43faf02cda418cf368a9c391e27f90045b440d16088ad0c3d1a04b763dcd91",
+          "size": 7308101968,
+          "pointerSize": 135
+        }
+      },
+      {
+        "path": "model_index.json",
+        "size": 359,
+        "blob_id": "488ef1391778c7d0da317fbfb10aa968078ea9e9",
+        "lfs": null
+      },
+      {
+        "path": "scheduler/scheduler_config.json",
+        "size": 231,
+        "blob_id": "eac03a8d816e4d112cb09dd6655112e30f502656",
+        "lfs": null
+      },
+      {
+        "path": "transformer/config.json",
+        "size": 1214,
+        "blob_id": "8a44b148e5a23febd2e77ee1ac69a1ff32ce858e",
+        "lfs": null
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model.safetensors",
+        "size": 3187645192,
+        "blob_id": "15d04173cc060810e59d939923350e5dd0337750",
+        "lfs": {
+          "sha256": "02462583bbc99ae8be8a4bb2aab1b62babfdda1302806f938fca94ed3fabf1fe",
+          "size": 3187645192,
+          "pointerSize": 135
+        }
+      },
+      {
+        "path": "vae/config.json",
+        "size": 569,
+        "blob_id": "06cae6ca21405a9932f066addb5790bb7ef98e00",
+        "lfs": null
+      },
+      {
+        "path": "vae/diffusion_pytorch_model.safetensors",
+        "size": 6955556660,
+        "blob_id": "697943e1a551209c365ead944f8261b8078cf6f4",
+        "lfs": {
+          "sha256": "079413ec24542e5c20bd98e6a49a82c0a1f3e64add1c2fc12eff3fdfe6498bf8",
+          "size": 6955556660,
+          "pointerSize": 135
+        }
+      }
+    ],
+    "total_file_bytes": 17463167624,
+    "tensor_bytes": 17451303820,
+    "source_url": "https://huggingface.co/api/models/kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers?blobs=true",
+    "observed_at": "2026-11-20T13:01:05.392451+00:00",
+    "weights_downloaded": false
+  },
+  {
+    "model_id": "kandinskylab/Kandinsky-6.0-VSR-5s-Diffusers",
+    "revision": "f690411e314948cd5a58b97eaad32849ba02e311",
+    "private": false,
+    "gated": false,
+    "license": "mit",
+    "files": [
+      {
+        "path": ".gitattributes",
+        "size": 1573,
+        "blob_id": "df9d48ea234c66674105d993ca2a90a0f0b05fdc",
+        "lfs": null
+      },
+      {
+        "path": "README.md",
+        "size": 7305,
+        "blob_id": "891f6675515276bb195b66db2c39e9214235a1b7",
+        "lfs": null
+      },
+      {
+        "path": "assets/Kandinsky_LOGO_6_Horizontal_black.png",
+        "size": 58685,
+        "blob_id": "591270fbafc17cc91aab8ad68348ab8a796f76f0",
+        "lfs": null
+      },
+      {
+        "path": "assets/Kandinsky_LOGO_6_Horizontal_white.png",
+        "size": 54209,
+        "blob_id": "d115412e46fd23bc8012c88236c2110b0b75f6cf",
+        "lfs": null
+      },
+      {
+        "path": "assets/promo.webp",
+        "size": 11737244,
+        "blob_id": "07fb31a6e1f655e9dbb2a3f6d84dde0859b7d30e",
+        "lfs": {
+          "sha256": "18349b777a7215d45136f93b5e4b42a2794d70545fde90313fa1d8ceeefe8917",
+          "size": 11737244,
+          "pointerSize": 133
+        }
+      },
+      {
+        "path": "latent_upscaler/config.json",
+        "size": 2258,
+        "blob_id": "e3ba22f0d8f1c31253a3a924e016aa3c60287cb1",
+        "lfs": null
+      },
+      {
+        "path": "latent_upscaler/diffusion_pytorch_model.safetensors",
+        "size": 7308101968,
+        "blob_id": "efac8d96fa16f3f422836ff57d95d898bd446c6d",
+        "lfs": {
+          "sha256": "ee43faf02cda418cf368a9c391e27f90045b440d16088ad0c3d1a04b763dcd91",
+          "size": 7308101968,
+          "pointerSize": 135
+        }
+      },
+      {
+        "path": "model_index.json",
+        "size": 631,
+        "blob_id": "c388ad8e99d5fae698f6df7fc54a462fe9e59621",
+        "lfs": null
+      },
+      {
+        "path": "scheduler/scheduler_config.json",
+        "size": 482,
+        "blob_id": "9ed65245c662232f0cbe7192c2cbd8b33ee427c0",
+        "lfs": null
+      },
+      {
+        "path": "sr_config.json",
+        "size": 147,
+        "blob_id": "9fb632d3bef29d4c7005fa61d3d9e9426b44e627",
+        "lfs": null
+      },
+      {
+        "path": "transformer/config.json",
+        "size": 1215,
+        "blob_id": "f48a1f3170613defaca8e2716705f553f6023768",
+        "lfs": null
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model.safetensors",
+        "size": 3185579656,
+        "blob_id": "4e12d3b4b4e92cae4854b995e1b73a18c369e4e7",
+        "lfs": {
+          "sha256": "95521d295a673596b479ac9f66decc3ab987a15d99675dcaac0c31c085b1ee7b",
+          "size": 3185579656,
+          "pointerSize": 135
+        }
+      },
+      {
+        "path": "vae/config.json",
+        "size": 569,
+        "blob_id": "06cae6ca21405a9932f066addb5790bb7ef98e00",
+        "lfs": null
+      },
+      {
+        "path": "vae/diffusion_pytorch_model.safetensors",
+        "size": 6955556660,
+        "blob_id": "697943e1a551209c365ead944f8261b8078cf6f4",
+        "lfs": {
+          "sha256": "079413ec24542e5c20bd98e6a49a82c0a1f3e64add1c2fc12eff3fdfe6498bf8",
+          "size": 6955556660,
+          "pointerSize": 135
+        }
+      }
+    ],
+    "total_file_bytes": 17461102602,
+    "tensor_bytes": 17449238284,
+    "source_url": "https://huggingface.co/api/models/kandinskylab/Kandinsky-6.0-VSR-5s-Diffusers?blobs=true",
+    "observed_at": "2026-11-20T13:01:05.438488+00:00",
+    "weights_downloaded": false
+  }
+]

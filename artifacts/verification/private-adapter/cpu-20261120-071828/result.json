@@ -1,0 +1,26 @@
+{
+  "manifest": {
+    "adapter_sha256": "825b013cd09e131175fa4d06e1e8c8b7ee78f94e92f582ff417a411cc1eb6eef",
+    "checkpoint_digest": "82216b82d0cee8da4c93330e06a5caa3c6a814e0bbe95cbd7b3d76ada47d2cc8",
+    "deployment_rights_dataset_digest": "d066c4db8305ec5f54f54ea2cbdbfde5b34b7c5030a33b644acd8556d0195873",
+    "private_runtime_code_digest": "adbfbc6d7f248ecf3e7f3a4d2112680ae8983bbc3c3e75afc47eaaa8e78e2e31",
+    "release_id": "private-release-9e0ac044b72cf0183933ac7c",
+    "runtime_image_digest": "sha256:48835de29a44401faf0822ba66e1486f7cd6e1dfe14c62386a648653b97bca64",
+    "source_release_id": "pretrained-release-dc57e0042fde08c4",
+    "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+    "workspace_namespace": "private-proof-cpu-20261120-071828"
+  },
+  "private_training_performed": false,
+  "production_eligible": false,
+  "public_route_unchanged": true,
+  "quality_qualified": false,
+  "run_id": "cpu-20261120-071828",
+  "scope": "real isolated CPU; original public CC0 fixture privately deployed; no private corpus training",
+  "source_hashes": {
+    "ml/launch_private.py": "fc995473dbd15558caf174de73dbd684da9000569329279280f3b012869de2a1",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "ml/private_client.py": "ff5a0cc7b9c8bb565be67225ba2310b1c763a84b163ac7ffc64b877bd9c93795",
+    "ml/private_registry.py": "284c866da35f7b97e2fd8332c8ed0f936bd15b4257054e2c15d0c47f70230fdc",
+    "ml/serve_private.py": "77456992262112419dce85226b20c7e07c0c94f38e3179105402538adfb4a55b"
+  }
+}

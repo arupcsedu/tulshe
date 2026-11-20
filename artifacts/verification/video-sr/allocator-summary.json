@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "experiment": "base-sr-upscaled720-native-expandable-v1",
+  "scope": "One private engineering allocator-only chain; documented upscaled720 route, no public activation or quality approval",
+  "state": "engineering_compatibility_demonstrated_once",
+  "passed": true,
+  "actual_receipt": "allocator-20261120/result.json",
+  "actual_receipt_sha256": "a25579e9879f87c394025f7c1704d58d0c3f9c38c5e97d8626116c6a6324731d",
+  "baseline_receipt": "actual-20261120/result.json",
+  "baseline_state": "failed_resource_cap_unchanged",
+  "explicit_generation_chains": 1,
+  "automatic_generation_retries": 0,
+  "allocator_internal_allocation_retries": 88,
+  "allocator_ooms": 0,
+  "allocator_configuration": {
+    "environment": "expandable_segments:True",
+    "backend": "native",
+    "cuda_graphs": false,
+    "effective_settings": {
+      "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+      "expandable_segments": true,
+      "max_split_size": -1,
+      "garbage_collection_threshold": 0.0
+    }
+  },
+  "worker_sha256": "6e3da39564c080cbc5c806c12d80efa89f51b69ae54ccdf263fc2b01f037d670",
+  "controller_sha256": "a4430b72b7ee6c434c951fd7b4d4bbb4cf6661ce48192080ebc7a308e61f39d2",
+  "base_transformer_evaluations": 10,
+  "sr_transformer_evaluations": 12,
+  "sr_tiles": 6,
+  "window_seconds": 289.95479552680627,
+  "worker_wall_seconds": 272.2158694360405,
+  "maximum_total_window_seconds": 900,
+  "maximum_torch_bytes": 30064771072,
+  "torch_peak_allocated_bytes": 26941067264,
+  "torch_peak_reserved_bytes": 29802627072,
+  "min_sampled_device_free_mib": 7533,
+  "max_sampled_device_used_mib": 73619,
+  "physical_device_samples": 482,
+  "all_11_resident_cells_preserved": true,
+  "controls_restored": true,
+  "cuda_synchronized": true,
+  "device_fenced": false,
+  "forced_termination": false,
+  "full_offline_decode": true,
+  "native_720_generation": false,
+  "geometry_chain": {
+    "base": {
+      "shape": [
+        121,
+        432,
+        768,
+        3
+      ],
+      "dtype": "float32",
+      "sha256": "d295d731c71722546682437c22a827d7032106cf82ab03afe9a4e0e9ca9c7311"
+    },
+    "raw_sr": {
+      "shape": [
+        121,
+        864,
+        1536,
+        3
+      ],
+      "dtype": "float32",
+      "sha256": "4a9e67911249433299efc2205496e060df9883551ad441fa1f5d120baeff8bd2"
+    },
+    "final": {
+      "shape": [
+        121,
+        720,
+        1280,
+        3
+      ],
+      "dtype": "uint8",
+      "sha256": "1010ed97e120911df4d63369f79f4254f60b9177eae6440dd360ff24e008a46b"
+    }
+  },
+  "source_audio": {
+    "source_audio_sha256": "7bf37ec8525bec9fed85ab35d1bfa7339efd70eb03514a0556238167eef8fa72",
+    "source_audio_dtype": "float32",
+    "source_audio_samples": 223232,
+    "source_audio_samples_per_channel": 223232,
+    "source_audio_channels": 1,
+    "sample_rate": 44100,
+    "encoder_input_dtype": "torch.float32",
+    "encoder_channel_policy": "Pinned encoder duplicates mono to stereo; AAC encodes two channels"
+  },
+  "output": {
+    "path": "allocator-20261120/sample-upscaled720.mp4",
+    "sha256": "1452e50051d9407ab17a0f92b3725a3e4c39b57b7a278fc81449a6a4b5e133a4",
+    "bytes": 1814767,
+    "frames": 121,
+    "fps": 24,
+    "video_duration_seconds": 5.041667,
+    "audio_duration_seconds": 5.061995,
+    "audio_codec": "aac",
+    "audio_sample_rate": 44100,
+    "audio_channels": 2
+  },
+  "strict_cpu_receipt": "cpu-allocator-20261120/result.json",
+  "strict_cpu_seconds": 15.081200844608247,
+  "strict_cpu_cuda_initialized": false,
+  "independent_review": "allocator-independent-review.json",
+  "cpu_tests": 161,
+  "kernel_gpu_seconds": null,
+  "measured_actual_vendor_cost": null,
+  "public_activation": false,
+  "production_qualified": false,
+  "quality_qualified": false,
+  "statistical_success_or_latency_claim": false,
+  "additional_gpu_calls_planned": 0,
+  "remaining_limits": [
+    "One prompt and one successful allocator-profile sample only; no visual/audio quality acceptance",
+    "No public API/capability integration, quote/SKU/profile admission or production cancellation/pressure qualification for the SR route",
+    "Native720 generation and1080/6s remain separate unsupported/unqualified presets",
+    "No kernel-time attribution or actual vendor-cost claim"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "analysis_kind": "CPU-only analysis of the original failed SR run; no second GPU execution in this analysis",
+  "original_receipt": "artifacts/verification/video-sr/actual-20261120/result.json",
+  "original_receipt_sha256": "d3d5d56baa3bbba0686968e562cb165ec8a95575df4250d00229fed909749e17",
+  "observed_failure": {
+    "stage": "SR VAE first tile decoder RMSNorm F.normalize float32 division",
+    "requested_gib": 6.0,
+    "allocated_gib_reported": 17.37,
+    "reserved_unused_gib_reported": 10.02,
+    "allowed_gib": 28,
+    "physical_free_gib_reported": 7.46,
+    "failed_process_memory_snapshot_captured": false,
+    "exact_fragmentation_map_proven": false,
+    "root_cause_proven": false
+  },
+  "installed_configuration": {
+    "torch": "2.10.0+cu130",
+    "torch_git": "449b1768410104d3ed79d3bcfe4ba1d65c7f22c0",
+    "backend": "native",
+    "original_allocator_env": null,
+    "original_cuda_graphs": false,
+    "fullgraph_compilation_distinct_from_cuda_graph_capture": true,
+    "source_evidence": "cpu-config.json and executed-cpu-query.py"
+  },
+  "reason_for_one_changed_experiment": "Native allocation cap includes reserved memory. Reported live bytes plus requested bytes fit below the cap, but reserved-unused space can remain unavailable across allocation sizes. Expandable segments is a documented native allocator option for this class of allocation layout problem. This supports an experiment, not a proven diagnosis or success claim.",
+  "temporal_decoder": {
+    "module_constant_segment_frames": 16,
+    "decoded_latent_segments": [5,4,4,4,4,4,4,2],
+    "public_decode_parameters": ["z", "return_dict"],
+    "supported_temporal_chunk_parameter": false,
+    "change_authorized": false
+  },
+  "followup": {
+    "experiment_profile": "base-sr-upscaled720-native-expandable-v1",
+    "environment": {"PYTORCH_ALLOC_CONF": "expandable_segments:True"},
+    "native_backend_required": true,
+    "cuda_graphs": false,
+    "parsed_expandable_segments_required_before_generation": true,
+    "maximum_additional_generation_chains": 1,
+    "additional_downloads": 0,
+    "changed_precision_steps_geometry_chunking": false,
+    "same_limits": {"torch_gib":28,"initial_free_gib":34,"live_free_gib":2,"cooperative_seconds":825,"force_seconds":850,"total_window_seconds":900},
+    "no_further_same_preset_retry_if_failed": true
+  },
+  "primary_sources": [
+    "https://docs.pytorch.org/docs/2.10/notes/cuda.html",
+    "https://raw.githubusercontent.com/pytorch/pytorch/449b1768410104d3ed79d3bcfe4ba1d65c7f22c0/c10/cuda/CUDACachingAllocator.cpp",
+    "https://raw.githubusercontent.com/pytorch/pytorch/449b1768410104d3ed79d3bcfe4ba1d65c7f22c0/torch/csrc/cuda/Module.cpp"
+  ]
+}

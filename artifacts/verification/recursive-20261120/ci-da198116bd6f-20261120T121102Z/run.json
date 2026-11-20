@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "command": "make web-ci",
+  "candidate_commit": "da198116bd6f3a5fe48246fbade0f9fdbbc29f71",
+  "worktree": "/raid/arup/tulshe-ci-da198116bd6f",
+  "started_at": "2026-11-20T12:11:02.091466+00:00",
+  "completed_at": "2026-11-20T12:16:21.202374+00:00",
+  "elapsed_seconds": 319.111,
+  "exit_code": 2,
+  "source_files": 812,
+  "source_changed_during_run": [],
+  "log": ".data/recursive-20261120/web-ci-da198116bd6f-20261120T121102Z.log",
+  "log_sha256": "f8f5140077f664bace438675ce7a7f3a73b5395cc1255e99361a5c6aeeda278c",
+  "prerequisites": "ci-prerequisites.json: scoped copy of exact decoder pin and public CC0 training/historical release fixtures; no shared data directory or public-cell service token.",
+  "scope": "Frozen isolated backend/web candidate, pinned existing toolchains and qualified local decoder; native/vendor opt-ins remain explicit skips. Main service processes and code checkout are independent."
+}

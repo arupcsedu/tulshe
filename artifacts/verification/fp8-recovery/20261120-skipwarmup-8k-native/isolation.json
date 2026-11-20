@@ -1,0 +1,26 @@
+{
+  "container_id": "52ed6c9f9785894880e20d488c533094785a710b5944d4aa4ab2b4ae966f188c",
+  "image": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+  "checks": {
+    "immutable_expected_image": true,
+    "read_only_root": true,
+    "capabilities_dropped": true,
+    "no_new_privileges": true,
+    "nonroot_user": true,
+    "one_gpu2": true,
+    "network_internal": true,
+    "no_published_ports": true,
+    "scoped_mounts": true,
+    "model_and_token_readonly": true,
+    "memory96g": true,
+    "cpus8": true,
+    "pids2048": true,
+    "health_generation_disabled": true,
+    "fp8_marlin_forced": true,
+    "offline_weights": true
+  },
+  "passed": 16,
+  "failed": 0,
+  "source_sha256": "8b5d62eae365caaca5fba4994e3661c265562ade7dc2ff6707441f1b3cc30283",
+  "no_inference_calls": true
+}

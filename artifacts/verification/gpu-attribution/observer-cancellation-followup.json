@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "checked_at": "2026-11-20T12:05:11.823729+00:00",
+  "scope": "Post-core-CI CPU regression of externally cancelled observer entry/exit; no GPU or model call.",
+  "finding": "A cancelled task could abandon a still-running observer enter thread; its polling context would never receive exit.",
+  "fix": "Retain/shield started observer entry and the complete per-case finalizer through repeated cancellation; close observer, release client slot and then propagate cancellation.",
+  "command": ".venv/bin/python -m pytest -q infra/gpu/test_attribution.py infra/gpu/test_text_load.py",
+  "exit_code": 0,
+  "passed": 57,
+  "additional_regressions": [
+    "cancel during blocked enter yields zero network calls and closes the late-entered observer",
+    "repeated cancellation during blocked exit waits for cleanup before returning cancellation"
+  ],
+  "source_sha256": {
+    "infra/gpu/text_load.py": "cf1106588d2b16e5da70bd44806428fe4a3bd546555e4654023334090e2e8f4b",
+    "infra/gpu/test_text_load.py": "488a7c1ba1323aeac6bc006cfc49a70371b1ac1979ab1f6b0595df0655279721"
+  },
+  "historical_evidence": "The prior55-check and real CUDA/text-campaign source digests remain unchanged historical records; this follow-up is not retroactively attached to their source.",
+  "production_qualified": false
+}

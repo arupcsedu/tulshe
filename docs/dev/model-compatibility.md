@@ -1,5 +1,8 @@
 # Model and runtime compatibility
 
+
+The [November20 recursive execution report](recursive-execution-20261120.md) records later same-image recovery, explicit fixed120-second music, private CPU serving, structured compatibility and FP8 diagnostics. All remain bounded engineering evidence. A separate supported video chain now passes768×432 base generation →2× super-resolution →1280×720 CPU downsampling with generated audio; its [full decode and restoration proof](../../artifacts/verification/video-sr/README.md) does not qualify native720 generation or production quality/latency. The first capped-memory failure is preserved beside the successful allocator-only run.
+
 Evidence spans 2026-11-14–15. An implemented adapter, real-engine smoke, workload qualification and production eligibility are separate statuses. A fresh CPU-dev configuration uses fixtures; the current explicitly configured local server enables the healthy native staging routes described later in this document. No evidence automatically activates a customer route.
 
 ## Historical foundation measurements

@@ -1,0 +1,444 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "cpu",
+  "started_at": "2026-11-20T13:38:43.560393+00:00",
+  "run_id": "a47682f9dbed8cde",
+  "request_scope": {
+    "schema_version": "1.0.0",
+    "base_model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+    "base_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+    "base_checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+    "sr_model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+    "sr_revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+    "sr_checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+    "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+    "prompt": "An original blue paper sailboat drifting on calm clear water, soft ripples and gentle water sounds. No people, speech, logos or text.",
+    "prompt_license": "CC0-1.0 original qualification fixture",
+    "seed": 42,
+    "base_width": 768,
+    "base_height": 432,
+    "frames": 121,
+    "fps": 24,
+    "base_steps": 10,
+    "guidance_scale": 1.0,
+    "sr_scale": 2,
+    "sr_steps": 2,
+    "tile_batch_size": 1,
+    "min_overlap": 0.2,
+    "output_width": 1280,
+    "output_height": 720,
+    "maximum_seconds": 900,
+    "maximum_torch_bytes": 30064771072,
+    "minimum_live_free_bytes": 2147483648,
+    "run_id": "a47682f9dbed8cde",
+    "gpu_uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+    "worker_sha256": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903"
+  },
+  "private_state": ".data/video-sr/a47682f9dbed8cde",
+  "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+  "worker_sha256": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903",
+  "controller_sha256": "5eeff05bbacb2d40709e2b1d7d0dabd253802bd90ca72437e90ad02cb0d678e2",
+  "gpu_generation_chains": 0,
+  "snapshots": [
+    {
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "files": 35,
+      "all_file_hashes_verified": true,
+      "manifest_sha256": "577a1bf432d483200b500498258c9e7a6589b393597b9efc8ed14a4755754a62"
+    },
+    {
+      "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+      "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+      "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+      "files": 9,
+      "all_file_hashes_verified": true,
+      "manifest_sha256": "dea2dd7bf2889b39b7bb1461de48218451d97dc38c710c2c84c4031a59c1de8e"
+    }
+  ],
+  "container_id": "9281afe875229286a8ff2dc8385aa4e550d5c84f54ee8c17f12e12fa14f0bc59",
+  "isolation": {
+    "immutable_image": true,
+    "cpu_runc": true,
+    "network_none": true,
+    "read_only_root": true,
+    "no_privilege": true,
+    "nonroot": true,
+    "bounded_ram_cpu_pid": true,
+    "exact_mounts": true,
+    "readonly_inputs": true
+  },
+  "container_exit_code": 0,
+  "worker_result": {
+    "schema_version": "1.0.0",
+    "request_scope": {
+      "schema_version": "1.0.0",
+      "base_model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "base_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "base_checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "sr_model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+      "sr_revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+      "sr_checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+      "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "prompt": "An original blue paper sailboat drifting on calm clear water, soft ripples and gentle water sounds. No people, speech, logos or text.",
+      "prompt_license": "CC0-1.0 original qualification fixture",
+      "seed": 42,
+      "base_width": 768,
+      "base_height": 432,
+      "frames": 121,
+      "fps": 24,
+      "base_steps": 10,
+      "guidance_scale": 1.0,
+      "sr_scale": 2,
+      "sr_steps": 2,
+      "tile_batch_size": 1,
+      "min_overlap": 0.2,
+      "output_width": 1280,
+      "output_height": 720,
+      "maximum_seconds": 900,
+      "maximum_torch_bytes": 30064771072,
+      "minimum_live_free_bytes": 2147483648,
+      "run_id": "a47682f9dbed8cde",
+      "gpu_uuid": "GPU-65be4c86-ba09-d1e9-808c-982249492645",
+      "worker_sha256": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903"
+    },
+    "worker_sha256": "d499655cff2e1e2382c682a364b274339e429c97cbbd02f58a0994002e41e903",
+    "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+    "public_activation": false,
+    "quality_qualified": false,
+    "automatic_retries": 0,
+    "base_snapshot": {
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "files": 35
+    },
+    "sr_snapshot": {
+      "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+      "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+      "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+      "files": 9
+    },
+    "state": "cpu_compatible",
+    "component_loading": {
+      "transformer": {
+        "class": "Kandinsky6SRTransformer3DModel",
+        "loading_info": {
+          "missing_keys": [],
+          "unexpected_keys": [],
+          "mismatched_keys": [],
+          "error_msgs": []
+        },
+        "parameters": 1414263936,
+        "parameter_bytes": 2834567424,
+        "effective_config": {
+          "in_visual_dim": 64,
+          "out_visual_dim": 640,
+          "time_dim": 512,
+          "patch_size": [
+            1,
+            1,
+            1
+          ],
+          "model_dim": 1792,
+          "ff_dim": 7168,
+          "num_visual_blocks": 32,
+          "axes_dims": [
+            16,
+            24,
+            24
+          ],
+          "scale_factor": [
+            1.0,
+            2.0,
+            2.0
+          ],
+          "nabla_threshold": 0.8,
+          "nabla_window": [
+            11,
+            7,
+            7
+          ],
+          "tile_sizes": [
+            [
+              512,
+              512
+            ],
+            [
+              512,
+              768
+            ],
+            [
+              768,
+              512
+            ]
+          ],
+          "_use_default_values": [
+            "scale_factor",
+            "nabla_window",
+            "tile_sizes",
+            "nabla_threshold"
+          ],
+          "attention_params": {
+            "1024": {
+              "causal": false,
+              "chunk": false,
+              "glob": false,
+              "local": false,
+              "type": "flash",
+              "window": 3
+            },
+            "512": {
+              "P": 0.8,
+              "P_warmup_start": 0.95,
+              "P_warmup_steps": 0,
+              "add_sta": true,
+              "causal": false,
+              "chunk": false,
+              "glob": false,
+              "local": false,
+              "method": "topcdf",
+              "type": "nabla",
+              "wH": 7,
+              "wT": 11,
+              "wW": 7,
+              "window": 3
+            }
+          },
+          "attribute_overrides": {},
+          "in_text_dim": 3584,
+          "in_text_dim2": 768,
+          "instruct_type": "hybrid_anchor",
+          "num_text_blocks": 2,
+          "sr_params": {
+            "cap_noise_timestep": false,
+            "fps": 24,
+            "lq_channel_noise_scale": 0.0,
+            "lq_noise_scale": 0.7,
+            "lq_noise_type": "ddpm",
+            "scale_factor": {
+              "512": [
+                1.0,
+                2.0,
+                2.0
+              ]
+            },
+            "scheduler_scale": 3.5,
+            "visual_size": [
+              512
+            ]
+          },
+          "use_text": false,
+          "visual_cond": true,
+          "_name_or_path": "/models/sr/transformer"
+        }
+      },
+      "vae": {
+        "class": "Kandinsky6SRVAE",
+        "loading_info": {
+          "missing_keys": [],
+          "unexpected_keys": [],
+          "mismatched_keys": [],
+          "error_msgs": []
+        },
+        "parameters": 1738878243,
+        "parameter_bytes": 3477756486,
+        "effective_config": {
+          "in_channels": 3,
+          "out_channels": 3,
+          "latent_channels": 64,
+          "encoder_block_out_channels": [
+            16,
+            128,
+            256,
+            512,
+            1024
+          ],
+          "decoder_block_out_channels": [
+            16,
+            256,
+            512,
+            1024,
+            2048
+          ],
+          "layers_per_block": 2,
+          "temporal_compression_ratio": 4,
+          "temporal_compression_start_level": 1,
+          "scaling_factor": 0.910344004631042,
+          "_use_default_values": [
+            "temporal_compression_ratio",
+            "temporal_compression_start_level",
+            "layers_per_block",
+            "decoder_block_out_channels",
+            "latent_channels",
+            "encoder_block_out_channels"
+          ],
+          "spatial_factor": 16,
+          "temporal_factor": 4,
+          "vae_type": "video-kvae",
+          "z_channels": 64,
+          "ch": 128,
+          "ch_mult": [
+            0.125,
+            1,
+            2,
+            4,
+            8
+          ],
+          "decoder_ch": 256,
+          "decoder_ch_mult": [
+            0.0625,
+            1,
+            2,
+            4,
+            8
+          ],
+          "num_res_blocks": 2,
+          "resolution": 0,
+          "padding_mode": "zeros",
+          "temporal_compress_times": 4,
+          "temporal_compress_start_level": 1,
+          "norm_type": "rms_norm",
+          "double_z": true,
+          "downsample_version": 2,
+          "fix_pxs": true,
+          "_name_or_path": "/models/sr/vae"
+        }
+      },
+      "latent_upscaler": {
+        "class": "Kandinsky6SRLatentUpscalerBank",
+        "loading_info": {
+          "missing_keys": [],
+          "unexpected_keys": [],
+          "mismatched_keys": [],
+          "error_msgs": []
+        },
+        "parameters": 3654021952,
+        "parameter_bytes": 7308043904,
+        "effective_config": {
+          "in_channels": 64,
+          "stage_channels": [
+            2048,
+            1024,
+            512
+          ],
+          "num_pre_blocks": 5,
+          "num_mid_blocks": 3,
+          "num_post_blocks": 3,
+          "num_x2_adapter_blocks": 2,
+          "scales": [
+            2,
+            4
+          ],
+          "scaling_factor": 0.910344004631042,
+          "_use_default_values": [
+            "stage_channels",
+            "num_pre_blocks",
+            "num_x2_adapter_blocks",
+            "in_channels",
+            "num_mid_blocks",
+            "scales",
+            "num_post_blocks"
+          ],
+          "models": [
+            {
+              "model": {
+                "architecture": "multi_scale",
+                "bare_stem": true,
+                "bottleneck_channels": null,
+                "depthwise": false,
+                "dims": 3,
+                "enable_x2_entry": false,
+                "expand_ratio": 1,
+                "gradient_checkpointing": false,
+                "grn": false,
+                "hidden_channels": 2048,
+                "in_channels": 64,
+                "input_skip": false,
+                "kernel_size": 3,
+                "layer_scale_init": null,
+                "loss_weight_2x": 0.0,
+                "loss_weight_4x": 1.0,
+                "modulated_norm": true,
+                "modulated_output_proj": true,
+                "num_mid_blocks": 3,
+                "num_post_blocks": 3,
+                "num_pre_blocks": 5,
+                "stage_channels": [
+                  2048,
+                  1024,
+                  512
+                ],
+                "stochastic_depth_rate": 0.0,
+                "temporal_mix": false,
+                "temporal_padding": "replicate",
+                "upsample_mode": "pxs_v2",
+                "upsample_padding_mode": "zeros",
+                "upscale_factor": 4
+              },
+              "target_scale": "4x"
+            },
+            {
+              "model": {
+                "architecture": "multi_scale",
+                "bare_stem": true,
+                "bottleneck_channels": null,
+                "depthwise": false,
+                "dims": 3,
+                "enable_x2_entry": true,
+                "expand_ratio": 1,
+                "gradient_checkpointing": false,
+                "grn": false,
+                "hidden_channels": 2048,
+                "in_channels": 64,
+                "input_skip": false,
+                "kernel_size": 3,
+                "layer_scale_init": null,
+                "loss_weight_2x": 0.0,
+                "loss_weight_4x": 1.0,
+                "modulated_norm": true,
+                "modulated_output_proj": true,
+                "num_mid_blocks": 3,
+                "num_post_blocks": 3,
+                "num_pre_blocks": 5,
+                "stage_channels": [
+                  2048,
+                  1024,
+                  512
+                ],
+                "stochastic_depth_rate": 0.0,
+                "temporal_mix": false,
+                "temporal_padding": "replicate",
+                "upsample_mode": "pxs_v2",
+                "upsample_padding_mode": "zeros",
+                "upscale_factor": 4,
+                "x2_adapter_blocks": 2,
+                "x2_adapter_sources": [
+                  0,
+                  4
+                ],
+                "x2_finisher": "pxs_residual",
+                "x2_tail_mode": "private_full"
+              },
+              "target_scale": "2x"
+            }
+          ],
+          "_name_or_path": "/models/sr/latent_upscaler"
+        }
+      },
+      "scheduler": {
+        "class": "PiflowScheduler",
+        "evaluations": 2,
+        "shift": 3.5
+      }
+    },
+    "wall_seconds": 11.42845709901303,
+    "cuda_initialized": false,
+    "generation_chains": 0
+  },
+  "private_log_sha256": "5de89fa1c01d867c7b6e13c377dd104f07ffbbdf6441a7228c6671849d10fc1e",
+  "wall_seconds": 15.063008707016706,
+  "completed_at": "2026-11-20T13:39:30.215256+00:00",
+  "passed": true
+}

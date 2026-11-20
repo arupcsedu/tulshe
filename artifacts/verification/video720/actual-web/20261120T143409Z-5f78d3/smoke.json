@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-20T14:34:13.842293+00:00",
+  "scope": "One actual main Chromium upscaled720 engineering job: base768x432\u2192SR1536x864\u2192CPU1280x720, source generated audio; no native720,6s,1080,quality,latency/yield,cost or production qualification.",
+  "passed": true,
+  "browser_exit_code": 0,
+  "canonical_failure_class": null,
+  "browser": {
+    "stamp": "20261120T143409Z-5f78d3",
+    "expected_image": "sha256:e4d14c77bc9d73843618037d4e6bdbc6c4e1837581afbfd48311d11049d78809",
+    "expected_release": "kandinsky6-lite-sr-4c487e8b-3d667292-upscaled720-v1",
+    "expected_checkpoint": "df361605f4b647d7da14852c7e9e6e82f19aac9444d2d12846a16456c7795c91",
+    "project_name": "Engineering canary - upscaled 720p - 20261120T143409Z-5f78d3",
+    "capability": {
+      "id": "video-kandinsky720",
+      "name": "Kandinsky6 \u00b7 upscaled 720p engineering video",
+      "label": "Kandinsky6 \u00b7 upscaled 720p engineering video",
+      "mode": "video",
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "route": "native-kandinsky-video-720",
+      "release_id": "kandinsky6-lite-sr-4c487e8b-3d667292-upscaled720-v1",
+      "price_credits": 225,
+      "price_scope": "Provisional local engineering credits; production pricing and quality unqualified.",
+      "readiness": "dev_ready",
+      "available": true,
+      "qualified": false,
+      "auto_eligible": false,
+      "environment_profile": "gpu-staging",
+      "unavailable_code": null,
+      "unavailable_reason": null,
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "video",
+        "audio"
+      ],
+      "output_mime_types": [
+        "video/mp4"
+      ],
+      "supports_reference_images": false,
+      "supports_reference_audio": false,
+      "languages": [
+        "en"
+      ],
+      "parameters": {
+        "width": {
+          "type": "integer",
+          "enum": [
+            1280
+          ],
+          "minimum": 1280,
+          "maximum": 1280,
+          "default": 1280
+        },
+        "height": {
+          "type": "integer",
+          "enum": [
+            720
+          ],
+          "minimum": 720,
+          "maximum": 720,
+          "default": 720
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "enum": [
+            5
+          ],
+          "minimum": 5,
+          "maximum": 5,
+          "default": 5
+        },
+        "num_inference_steps": {
+          "type": "integer",
+          "enum": [
+            10
+          ],
+          "minimum": 10,
+          "maximum": 10,
+          "default": 10
+        },
+        "sr_steps": {
+          "type": "integer",
+          "enum": [
+            2
+          ],
+          "minimum": 2,
+          "maximum": 2,
+          "default": 2
+        },
+        "seed": {
+          "type": "integer",
+          "enum": [
+            42
+          ],
+          "minimum": 42,
+          "maximum": 42,
+          "default": 42
+        }
+      },
+      "limits": {
+        "max_input_characters": 384,
+        "max_input_bytes": 384,
+        "max_duration_seconds": 5,
+        "max_execution_seconds": 900,
+        "max_output_bytes": 20971520,
+        "width": 1280,
+        "height": 720,
+        "frame_count": 121,
+        "frame_rate": 24,
+        "native_720_generation": false,
+        "base_geometry": [
+          768,
+          432
+        ],
+        "raw_sr_geometry": [
+          1536,
+          864
+        ],
+        "sr_steps_per_tile": 2,
+        "sr_tiles": 6,
+        "component_pins": {
+          "base": {
+            "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+            "revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+            "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560"
+          },
+          "sr": {
+            "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+            "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+            "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4"
+          }
+        },
+        "max_torch_bytes": 30064771072
+      },
+      "external": false,
+      "provider": null,
+      "provider_details": {},
+      "paid_only": false,
+      "retention_days": 30,
+      "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "checkpoint_digest": "df361605f4b647d7da14852c7e9e6e82f19aac9444d2d12846a16456c7795c91",
+      "runtime_image_digest": "sha256:e4d14c77bc9d73843618037d4e6bdbc6c4e1837581afbfd48311d11049d78809",
+      "adapter_digest": "da5ce31e001554d829c6522b9a8a40f3f901aa2c3f98d983ca3e238f5871e71d",
+      "runtime_version": "BF16 base10 \u2192 compiled Flex SR2\u00d76 tiles \u2192 CPU Lanczos720; native expandable allocator",
+      "license": "MIT; base and SR component licenses retained in immutable snapshots.",
+      "limitation": "Explicit engineering profile. Generates 768\u00d7432 with audio, applies 2\u00d7 SR, then CPU downsampling to 1280\u00d7720. Native 720p generation, visual quality, production reliability and latency are unqualified. User prompts are excluded from training.",
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
+    },
+    "catalog_price_version": "price_2026_11_v5",
+    "browser_h264_aac_support": "probably",
+    "read_only_smoke_passed": true,
+    "job_post_count": 0,
+    "control_values_acknowledged": true,
+    "no_auto_selection": true,
+    "no_attachment_button": true
+  },
+  "canonical": null,
+  "source_sha256": {
+    "tests/verification/video720/main_canary.py": "042fd1286db76b82abee1474e88d3c84dd0809323da64f22dc11c23a10987b8d",
+    "tests/verification/video720/main_canary.spec.ts": "51338be0c2b89ac50f2b4d35d88caa716eb9b41ef76341a65c69e384a52890c0",
+    "tests/verification/video720/input.json": "e4e524a4937c4e10a61b93d32b571903632c3b29fb89b41d7514a9e1405d6cef",
+    "apps/web/src/App.tsx": "11fe67b4c0c6570dea307eeb9ca31e88359854c2cf59404479b2f93070a16404",
+    "apps/web/src/composer.ts": "24b18690997580446e710b172cb908c68aa8b0f0365b454793808fa7d266e31f",
+    "apps/web/src/AssetViewer.tsx": "dd0a1fd4431da45f0532cb583ea50e3b05a6935ee4ee8e3696173ba2ed5970dd",
+    "services/api/catalog.py": "9d89490f15609c825fe97040811502cea448e5681a5d43764695176a1bfd579e",
+    "services/api/jobs.py": "199649f2628952c4a515d5eb6e8dcd23e4eeb24e7de3a26485ce9dbf72e8b575",
+    "services/api/worker.py": "c73567e5760d93137f7c5aa0101f2a6d19fac937e3de2a41a5dfd25615999982",
+    "services/api/capacity.py": "93673b6175ee7d6702feea3368931f23b68982fbcbbf36db4c2bf150db4c3491",
+    "services/api/runtime_cleanup.py": "466c7de45e97bd4519f23e4e1922cf71357f9ce00eddebe20f66d3a5af03bc45",
+    "services/api/cleanup.py": "0e4de29db1007a1cf202e9da272d427df734a0d697f56c4c36f75aa3ba47e2e4",
+    "services/asset_processing/client.py": "c2b222b328db55daa68c2c5fab44c81940c742146ba2238a2d3fde40fc6adee2",
+    "services/asset_processing/worker.py": "84e453fdfee5beb7d66c50fff828a1c882d40a7071d77b976f3566b77b518ca6",
+    "infra/gpu/video720_runtime.py": "6a807dd0c5da3e69d83cfd41c6caa5aa6c388af322d6cb323537664c61ac4bf8",
+    "services/workers/media/native/video720.py": "bb92d0d4498cbc6284adccca0db2d67112c53cf3aa969fb027b4e4ff073846cf",
+    "services/workers/media/native/video720_engine.py": "9d2a52c1c285f3b05c5ebbcb270f8902e5f9b1a7f8ab493aefa32333c6cc03af",
+    "services/workers/media/native/video720_client.py": "dd69bd79dc147d3fb7720f4532820094d7792dab31bcfd393f4924f95ae7324a",
+    "services/workers/media/native/video720_server.py": "50aa3810f5995f757f3c6da4fd1a9813a1b9ec0ffd59be5caa9e3b4e740b1927",
+    "services/workers/media/native/pins.py": "ce01222ee8fb8f28d9120ba755910ace647822aa48e3e131a3d9e7423ec56e69",
+    "services/workers/media/native/validation.py": "921bebd4753de3714a83d70f4becb4085f395deaabb4223176ecc1dd2b7f5cc8",
+    "services/workers/gpu_device.py": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+    "services/workers/isolated_entrypoint.py": "457f8a5d267bae41f8e391cdf0bb9a5203f9e9c2495a5f1155d041ce67f2d04b"
+  },
+  "source_unchanged_during_run": true,
+  "git_commit": "6349709e4c7f43e09db2945979a5458a8f668f30",
+  "generation_retries": 0,
+  "no_funding_mutations": true,
+  "no_fixture_endpoints": true,
+  "private_diagnostics": ".data/video720-main-canary/20261120T143409Z-5f78d3",
+  "observation_only": false,
+  "collection_only": false,
+  "read_only_smoke": true,
+  "kernel_gpu_seconds": null,
+  "measured_delivered_cost": null,
+  "production_qualified": false
+}

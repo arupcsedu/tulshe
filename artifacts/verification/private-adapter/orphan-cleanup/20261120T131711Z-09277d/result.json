@@ -1,0 +1,51 @@
+{
+  "all_own_containers_removed": true,
+  "all_own_networks_removed": true,
+  "automatic_qualification_retry_denied": true,
+  "callback_under_actual_lock": true,
+  "feature_disable_overrides_active_lease": true,
+  "first_cleanup": {
+    "active_disabled_cells": [],
+    "disabled_cells": [],
+    "orphaned_releases": [
+      "private-release-6c6199a6a916d0e7bef57adb"
+    ],
+    "retired_releases": []
+  },
+  "foreign_receipt_purge_denied": true,
+  "foreign_synthetic_payload_preserved": true,
+  "idempotent_cleanup": true,
+  "independent_internal_networks": true,
+  "model_generation_calls": 0,
+  "model_inference_calls": 0,
+  "original_public_source_retained": true,
+  "passed": true,
+  "pre_warm_commit_crash_simulated": true,
+  "private_training_performed": false,
+  "production_qualified": false,
+  "proof_only_nonoverlapping_subnets": [
+    "10.253.240.0/29",
+    "10.253.240.8/29"
+  ],
+  "public_route_unchanged": true,
+  "removed_disabled_no_warm_purge_acknowledged": true,
+  "runtime_code_and_images_unchanged": true,
+  "runtime_code_digest": "adbfbc6d7f248ecf3e7f3a4d2112680ae8983bbc3c3e75afc47eaaa8e78e2e31",
+  "same_workspace_account_active_deployment_preserved": true,
+  "scope": "Actual isolated CPU Docker control, internal listener-port reuse and encrypted receipt erasure. Idle stdlib HTTP listeners in the unchanged immutable private image; no Torch/model loading or inference, no GPU, no external source/service calls.",
+  "simultaneous_same_port": 18210,
+  "source_sha256": {
+    "ml/__init__.py": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4",
+    "ml/launch_private.py": "164770c08646e2f643040a4af2783673df2beaa4d804ad7ef9ecaacc174f4f2d",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "ml/pipeline.py": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809",
+    "ml/pretrained.py": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227",
+    "ml/private_client.py": "76080326e6e4fe4f78bfa189f4193a364de6bb0956edef4fc0f3596fda2b81f8",
+    "ml/private_registry.py": "8f4ee5c98ed7e89857f5cec1ba209df78c34539140c43b81cd3448fdee4fe9e3",
+    "ml/serve_pretrained.py": "b1c920db4dc67bc5f2b3778e0cf9f2cf70d806183e204a05bc97a68a9d631872",
+    "ml/serve_private.py": "77456992262112419dce85226b20c7e07c0c94f38e3179105402538adfb4a55b"
+  },
+  "source_unchanged_during_run": true,
+  "stale_lease_reclaimed": true,
+  "uncertain_intent_and_prior_state_preserved": true
+}

@@ -1,0 +1,77 @@
+{
+  "scope": "Read-only device-total snapshots; not per-process allocation or kernel GPU-seconds",
+  "samples": [
+    {
+      "observed_at": "2026-11-20T12:56:48.565663+00:00",
+      "raw": "4, GPU-65be4c86-ba09-d1e9-808c-982249492645, NVIDIA A100-SXM4-80GB, 81920, 44933, 36220, 0"
+    },
+    {
+      "observed_at": "2026-11-20T12:56:49.130393+00:00",
+      "raw": "4, GPU-65be4c86-ba09-d1e9-808c-982249492645, NVIDIA A100-SXM4-80GB, 81920, 44933, 36220, 0"
+    },
+    {
+      "observed_at": "2026-11-20T12:56:49.692319+00:00",
+      "raw": "4, GPU-65be4c86-ba09-d1e9-808c-982249492645, NVIDIA A100-SXM4-80GB, 81920, 44933, 36220, 0"
+    }
+  ],
+  "compute_process_rows": [
+    "3604264, /usr/bin/python3, 4246",
+    "3611680, /usr/bin/python3, 7660",
+    "3623314, /usr/bin/python3, 23954",
+    "3635697, /usr/bin/python3, 966",
+    "3645287, /usr/bin/python3, 416",
+    "4083105, /usr/bin/python3, 7648"
+  ],
+  "gpu4_cells": [
+    {
+      "name": "tulshe-video-gpu4",
+      "id": "f480faefb5428c323f1cb138a3d910818a0dbedcdfc658e407d798db8eba6486",
+      "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "host_pid": 3635697,
+      "running": true,
+      "memory_limit": 68719476736
+    },
+    {
+      "name": "tulshe-effects-gpu4",
+      "id": "4aa4f6427730111565100542e2eab11a53f73e1fa3297ce24df0c18bc00db35e",
+      "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "host_pid": 3623314,
+      "running": true,
+      "memory_limit": 68719476736
+    },
+    {
+      "name": "tulshe-music-gpu4",
+      "id": "3882d812548a90feafacff29e151b20ff0f79d7cc95c430f3a95f78b1c3cd841",
+      "image": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "host_pid": 3611680,
+      "running": true,
+      "memory_limit": 68719476736
+    },
+    {
+      "name": "tulshe-music-120-gpu4",
+      "id": "b24e7d9f3710d24129163bf2633f8ddb1ea3480a11d97507a2a39ec1e34500ac",
+      "image": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+      "host_pid": 4083105,
+      "running": true,
+      "memory_limit": 68719476736
+    },
+    {
+      "name": "tulshe-speech-gpu4",
+      "id": "e1e98b1ff429c01ab66f87bc2da0b6373d50e7a7c10e9c1a511b11626b030032",
+      "image": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "host_pid": 3604264,
+      "running": true,
+      "memory_limit": 68719476736
+    },
+    {
+      "name": "tulshe-conditioned-image-gpu4",
+      "id": "df20a61a0e4e57f3eecbfc14336697a63c84150c6672019b291e7b717c2d96e7",
+      "image": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "host_pid": 3645287,
+      "running": true,
+      "memory_limit": 68719476736
+    }
+  ],
+  "active_admissions_by_pool": [],
+  "other_gpu_calls": 0
+}

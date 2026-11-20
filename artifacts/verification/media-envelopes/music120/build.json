@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "image_digest": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+  "base_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+  "source_sha256": {
+    "services/workers/media/native/music.py": "1c68ddb9c6fe26217eb2fde14904f316f3c9fe9fafdc3da9e53fb8c45c58f57b",
+    "services/workers/media/native/music120.py": "8f8798bf35fe40335ad6ecf29af4af6f3593675f6946ec748f6b9cbc949785f7",
+    "services/workers/media/native/music120_server.py": "bb8fc0e4a06ae22e0cb4c4f9516ea3a7936e2fe035169f5298ce6123646c8b02",
+    "services/workers/media/native/server.py": "7365e7c5ba01f1ca293c2712a1f16bfec436c457977848273631a79a2ef624be",
+    "services/workers/media/native/pins.py": "ce01222ee8fb8f28d9120ba755910ace647822aa48e3e131a3d9e7423ec56e69",
+    "services/workers/media/native/validation.py": "921bebd4753de3714a83d70f4becb4085f395deaabb4223176ecc1dd2b7f5cc8",
+    "services/workers/gpu_device.py": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+    "services/workers/isolated_entrypoint.py": "457f8a5d267bae41f8e391cdf0bb9a5203f9e9c2495a5f1155d041ce67f2d04b"
+  },
+  "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
+  "full_checkpoint_gate_passed": true,
+  "cpu_import": {
+    "cpu_import_ready": true,
+    "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",
+    "gpu_calls": 0
+  },
+  "old60_container_id": "3882d812548a90feafacff29e151b20ff0f79d7cc95c430f3a95f78b1c3cd841",
+  "old60_configuration_sha256": "68271fbbd5f2eb341248d2a1541914f21e6b33d763986da873a4eb1d756df245",
+  "controller_sha256": "59b6395c5d0c5242cbf9c53e9e2fc5f603b90767eef594855fae3729eacacb03",
+  "source_only": true,
+  "model_generation_calls": 0,
+  "public_enabled": false
+}

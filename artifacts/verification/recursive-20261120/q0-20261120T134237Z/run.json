@@ -1,0 +1,12 @@
+{
+  "candidate_commit": "37f394b80310c1318d109cc945ddd5436e95424b",
+  "scope": "Fresh actual main API/PostgreSQL/Temporal/S3 CPU-dev Q0 after private orphan deployment; no GPU inference or GPU model-control changes. Generic fixture dispatch only.",
+  "command": "pytest tests/verification/q0 -q --junitxml=<this folder>/junit.xml",
+  "started_at": "20261120T134237Z",
+  "elapsed_seconds": 96.68,
+  "exit_code": 0,
+  "generic_workers_restored": true,
+  "runtime_source_changed_during_run": [],
+  "log": ".data/recursive-20261120/q0-20261120T134237Z.log",
+  "log_sha256": "473994ed04d9ad4d8b0b94b7216be734b7261d43908c05ecbca9160f1494953c"
+}

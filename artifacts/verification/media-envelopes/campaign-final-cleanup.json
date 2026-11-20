@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-20T12:01:17.198561+00:00",
+  "initial_driver_end_snapshot_preserved": true,
+  "initial_pending_campaign_indices": [
+    197,
+    198,
+    199
+  ],
+  "initial_global_purge_pending": 3,
+  "current_global_purge_pending": 0,
+  "current_nonterminal_jobs": 0,
+  "current_last_purges": [
+    {
+      "job_id": "job_2d8105351e774fcfaf5d26442793ff8e",
+      "state": "done",
+      "attempts": 1,
+      "updated_at": "2026-11-20T11:51:21.578093+00:00",
+      "completion_after_terminal_seconds": 26.110561
+    },
+    {
+      "job_id": "job_0a019567618e4f9dbb7544a9449da5b5",
+      "state": "done",
+      "attempts": 1,
+      "updated_at": "2026-11-20T11:51:21.578093+00:00",
+      "completion_after_terminal_seconds": 21.422392
+    },
+    {
+      "job_id": "job_f933df67dffd46d5ab293a6352d2288f",
+      "state": "done",
+      "attempts": 1,
+      "updated_at": "2026-11-20T11:51:21.578093+00:00",
+      "completion_after_terminal_seconds": 16.697036
+    }
+  ],
+  "all_200_campaign_purges_independently_confirmed_done": true,
+  "campaign_sha256": "578254120067cf48f4f63ce8c9bf6ba332f6c4a2211382deebf11a31a63dcb3e",
+  "independent_audit_sha256": "32fcef65bfc4a34a6662c5899750e60e0225116dfa24b74fff083cab2a33dfbe",
+  "interpretation": "The last three durable purge acknowledgments were pending at the initial driver-end read and completed normally before the later independent audit. No model attempt was replayed and no historical outcome was overwritten.",
+  "model_calls": 0,
+  "production_qualified": false
+}

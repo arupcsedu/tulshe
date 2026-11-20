@@ -1,0 +1,14 @@
+{
+  "candidate_commit": "da198116bd6f3a5fe48246fbade0f9fdbbc29f71",
+  "command": "make web-ci",
+  "started_at": "20261120T122243Z",
+  "elapsed_seconds": 330.598,
+  "exit_code": 0,
+  "source_changed_during_run": [],
+  "log": ".data/recursive-20261120/web-ci-da198116bd6f-20261120T122243Z.log",
+  "log_sha256": "6b1bfb789d3ffd2bf4b38127d2d34c3f41aa161064bad94faa63c1b52af9d9d4",
+  "prerequisites": [
+    "ci-prerequisites.json",
+    "ci-media-prerequisites.json"
+  ]
+}

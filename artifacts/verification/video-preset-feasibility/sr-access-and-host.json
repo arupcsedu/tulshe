@@ -1,0 +1,40 @@
+{
+  "anonymous_weight_head_checks": [
+    {
+      "file": "latent_upscaler/diffusion_pytorch_model.safetensors",
+      "anonymous_head_status": 302,
+      "linked_size": "7308101968",
+      "linked_sha256": "\"ee43faf02cda418cf368a9c391e27f90045b440d16088ad0c3d1a04b763dcd91\"",
+      "matches_api_lfs_sha256": true,
+      "tensor_body_read": false
+    },
+    {
+      "file": "transformer/diffusion_pytorch_model.safetensors",
+      "anonymous_head_status": 302,
+      "linked_size": "3187645192",
+      "linked_sha256": "\"02462583bbc99ae8be8a4bb2aab1b62babfdda1302806f938fca94ed3fabf1fe\"",
+      "matches_api_lfs_sha256": true,
+      "tensor_body_read": false
+    },
+    {
+      "file": "vae/diffusion_pytorch_model.safetensors",
+      "anonymous_head_status": 302,
+      "linked_size": "6955556660",
+      "linked_sha256": "\"079413ec24542e5c20bd98e6a49a82c0a1f3e64add1c2fc12eff3fdfe6498bf8\"",
+      "matches_api_lfs_sha256": true,
+      "tensor_body_read": false
+    }
+  ],
+  "installed_versions": {
+    "torch": "2.10.0+cu130",
+    "diffusers": "0.43.0",
+    "accelerate": "1.13.0",
+    "triton": "3.6.0",
+    "torch_flex_source_present": true
+  },
+  "cache_filesystem_free_bytes": 6695356669952,
+  "host_mem_available": "342551248 kB",
+  "weights_downloaded": false,
+  "cuda_imports": 0,
+  "gpu_model_calls": 0
+}

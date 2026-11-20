@@ -1,0 +1,9 @@
+{
+  "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+  "exit_code": 1,
+  "worker_sha256": "1268b19b7a527dda70fa8b993b1f5c98367493e2ae2082a0d4632164716ced7a",
+  "script_sha256": "ef98b2716f70921466545bda585a4172279873c1e833f7edbade6650b76267b4",
+  "private_log_sha256": "23e1a17a904f3b206bdc0463e0fe4995d3120f446e86e834512da4313edc7f54",
+  "gpu_exposed": false,
+  "model_calls": 0
+}

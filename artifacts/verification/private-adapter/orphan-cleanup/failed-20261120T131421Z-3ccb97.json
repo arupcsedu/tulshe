@@ -1,0 +1,38 @@
+{
+  "scope": "Failed initial actual idle CPU control attempt; no Torch/model inference or GPU. First idle listener succeeded, second network creation failed before second container creation. Exact first owned candidate/network were reclaimed; missing-network error spelling prevented the original final report write.",
+  "passed": false,
+  "model_inference_calls": 0,
+  "failure": "Docker default network address-pool capacity; absent network matcher portability",
+  "evidence_log_sha256": "d672edb76fc442f73e380d8b11e58a46b47d8607dfee0730ab31044bd082e98c",
+  "source_sha256": {
+    "ml/private_registry.py": "8f4ee5c98ed7e89857f5cec1ba209df78c34539140c43b81cd3448fdee4fe9e3",
+    "ml/launch_private.py": "75d561c7644665cb95f9334fc64f84785d930f53849b71d528085aa9598592c3",
+    "ml/private_client.py": "76080326e6e4fe4f78bfa189f4193a364de6bb0956edef4fc0f3596fda2b81f8",
+    "ml/serve_private.py": "77456992262112419dce85226b20c7e07c0c94f38e3179105402538adfb4a55b",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "ml/serve_pretrained.py": "b1c920db4dc67bc5f2b3778e0cf9f2cf70d806183e204a05bc97a68a9d631872",
+    "ml/pretrained.py": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227",
+    "ml/pipeline.py": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809",
+    "ml/__init__.py": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4",
+    "artifacts/verification/private-adapter/orphan-cleanup/prove.py": "979f9faa46c9af744b0f3dd84023c341e03e8686b2427798cc039aece57c9b15"
+  },
+  "signed_cleanup_records": [
+    {
+      "checkpoint_digest": "925ed149419c93a2d6402e453be9aa2021ad6ea14cb95ed25507958f9238b5ac",
+      "container_id": "66944295e26d696db1ebb8bee66aacdb534dbe3ed78d49e3ba7eaa58861a9b4b",
+      "fenced": true,
+      "network_removed": true,
+      "payloads_purged": true,
+      "qualification_events": {
+        "f2e796ba6f581ee1267416703ca2534d319020e5b438caf41896a6404bb82108": {
+          "previous_state": "dispatching",
+          "request_hash": "f54d067f17ad943d9518ef4d514616a047b2fecfe3c439040630a9609a137256"
+        }
+      },
+      "release_id": "private-release-75b8f4b1ec05584e0358e580",
+      "removed": true,
+      "runtime_image_digest": "sha256:b52951fed9ac4796ce82d4d77b45b6ff6921533432f5d58a77403281d9c57253",
+      "workspace_namespace": "orphan-proof-20261120T131421Z-3ccb97"
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+  "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+  "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+  "selected_files": [
+    {
+      "file": "README.md",
+      "sha256": "8e0726475128f23a9bd58d1e711b5380837a8937aa9c6f656993fb96cd64586d",
+      "size_bytes": 11884,
+      "matches_pinned_manifest": true,
+      "json": null
+    },
+    {
+      "file": "model_index.json",
+      "sha256": "143c22aba7263a1d4e2717b9b63283283d4f06dc5513817300e38d9893f6d1e7",
+      "size_bytes": 995,
+      "matches_pinned_manifest": true,
+      "json": {
+        "_class_name": "Kandinsky6TI2VAPipeline",
+        "_diffusers_version": "0.40.0.dev0",
+        "transformer": [
+          "diffusers",
+          "Kandinsky6Transformer3DModel"
+        ],
+        "vae": [
+          "diffusers",
+          "AutoencoderKLHunyuanVideo"
+        ],
+        "scheduler": [
+          "diffusers",
+          "PiflowScheduler"
+        ],
+        "text_encoder": [
+          "transformers",
+          "Qwen2_5_VLForConditionalGeneration"
+        ],
+        "tokenizer": [
+          "transformers",
+          "Qwen2_5_VLProcessor"
+        ],
+        "text_encoder_2": [
+          "transformers",
+          "CLIPTextModel"
+        ],
+        "tokenizer_2": [
+          "transformers",
+          "CLIPTokenizer"
+        ],
+        "_kandinsky6": {
+          "format_version": 1,
+          "source_checkpoint": "merged_bf16.safetensors",
+          "video_vae_implementation": "diffusers",
+          "uses_patched_diffusers": true,
+          "processor": "tokenizer",
+          "text_encoder_assets": {
+            "qwen": "text_encoder",
+            "clip": "text_encoder_2"
+          }
+        },
+        "audio_vae": [
+          "diffusers",
+          "MMAudioVAE"
+        ],
+        "vocoder": [
+          "diffusers",
+          "MMAudioVocoder"
+        ]
+      }
+    },
+    {
+      "file": "transformer/config.json",
+      "sha256": "4de144f71528df712a020dabc79001aa4d353fd807a6456930397b115567992c",
+      "size_bytes": 720,
+      "matches_pinned_manifest": true,
+      "json": {
+        "audio_freqs_scaling": 0.144,
+        "axes_dims": [
+          16,
+          24,
+          24
+        ],
+        "axes_dims_a": [
+          16,
+          24,
+          24
+        ],
+        "ca_rope": true,
+        "cross_gates": true,
+        "ff_dim": 7168,
+        "ff_dim_a": 3584,
+        "fix_modulation": true,
+        "in_audio_dim": 40,
+        "in_text_dim": 3584,
+        "in_text_dim2": 768,
+        "in_visual_dim": 16,
+        "is_multimodal": true,
+        "model_dim": 1792,
+        "model_dim_a": 896,
+        "num_text_blocks": 2,
+        "num_visual_blocks": 32,
+        "out_audio_dim": 400,
+        "out_visual_dim": 160,
+        "patch_size": [
+          1,
+          2,
+          2
+        ],
+        "scale_factor": [
+          1.0,
+          2.0,
+          2.0
+        ],
+        "text_token_padding": true,
+        "time_dim": 512,
+        "time_dim_a": 512,
+        "visual_cond": true,
+        "visual_token_type_num_embeddings": 2
+      }
+    },
+    {
+      "file": "vae/config.json",
+      "sha256": "8dd1ef5ce49d2a56cdb5ea4c6553244320cd7185918463578c4c08a31f55e50a",
+      "size_bytes": 718,
+      "matches_pinned_manifest": true,
+      "json": {
+        "_class_name": "AutoencoderKLHunyuanVideo",
+        "_diffusers_version": "0.32.0.dev0",
+        "act_fn": "silu",
+        "block_out_channels": [
+          128,
+          256,
+          512,
+          512
+        ],
+        "down_block_types": [
+          "HunyuanVideoDownBlock3D",
+          "HunyuanVideoDownBlock3D",
+          "HunyuanVideoDownBlock3D",
+          "HunyuanVideoDownBlock3D"
+        ],
+        "in_channels": 3,
+        "latent_channels": 16,
+        "layers_per_block": 2,
+        "mid_block_add_attention": true,
+        "norm_num_groups": 32,
+        "out_channels": 3,
+        "scaling_factor": 0.476986,
+        "spatial_compression_ratio": 8,
+        "temporal_compression_ratio": 4,
+        "up_block_types": [
+          "HunyuanVideoUpBlock3D",
+          "HunyuanVideoUpBlock3D",
+          "HunyuanVideoUpBlock3D",
+          "HunyuanVideoUpBlock3D"
+        ]
+      }
+    },
+    {
+      "file": "scheduler/scheduler_config.json",
+      "sha256": "058abd9834b1d780a1bcb3626709cdb84d19d0764153e104fe0cff03f70efa88",
+      "size_bytes": 580,
+      "matches_pinned_manifest": true,
+      "json": {
+        "_class_name": "PiflowScheduler",
+        "_diffusers_version": "0.40.0.dev0",
+        "base_image_seq_len": 256,
+        "base_shift": 0.5,
+        "eps": 1e-06,
+        "final_step_size_scale": 0.5,
+        "invert_sigmas": false,
+        "max_image_seq_len": 4096,
+        "max_shift": 1.15,
+        "n_grid": 10,
+        "nfe": null,
+        "num_policy_substeps": 128,
+        "num_train_timesteps": 1000,
+        "shift": 5.0,
+        "shift_terminal": null,
+        "stochastic_sampling": false,
+        "time_shift_type": "exponential",
+        "use_beta_sigmas": false,
+        "use_dynamic_shifting": false,
+        "use_exponential_sigmas": false,
+        "use_karras_sigmas": false
+      }
+    }
+  ],
+  "full_tensor_files_rehashed_this_audit": false,
+  "installed_image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+  "api_sources": {
+    "services/workers/media/native/video.py": "06c1374100690ddad7dcf3410227f17cc964724d184150c17e008e0bbbc4278c",
+    "services/workers/media/native/client_media.py": "07fce83bdfb8e278f104b1c21a5cfaa1690acfb05a6e88b772f4d46d4dd8a6c9",
+    "services/workers/media/native/registry.py": "a160cdcca0d03bc620ab68eb41271b986329603bb5907664587366bfe8185812",
+    "services/asset_processing/worker.py": "84e453fdfee5beb7d66c50fff828a1c882d40a7071d77b976f3566b77b518ca6",
+    "services/asset_processing/broker.py": "7a66c7220fd87ab8dc9ae11dd24647901dba314ec25f86e30f2b68906f838bf1"
+  }
+}

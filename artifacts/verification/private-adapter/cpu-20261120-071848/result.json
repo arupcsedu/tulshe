@@ -1,0 +1,103 @@
+{
+  "canonical_bridge": {
+    "output_sha256": "3ffa2b3426ca8ed4c1632dcc85a18830945afaa30e743e4e8baf8eb6dfe10af4",
+    "provenance": {
+      "adapter_sha256": "825b013cd09e131175fa4d06e1e8c8b7ee78f94e92f582ff417a411cc1eb6eef",
+      "base_checkpoint_digest": "41ba402c79f59abd6ae1b20f376fdc654bb6974d4eee3f435e83990aef258f81",
+      "checkpoint_digest": "8d69f5d2a9d1c741e9e241bfad75792e377d4bbcf3e5dc458ed805148052047d",
+      "deployment_rights_dataset_digest": "403b80a599a47d09bc872117ebb344ffb703fbab0a769d62c22383bd4ff57e3a",
+      "engine": "transformers-cpu-private-lora",
+      "environment_profile": "cpu-private-pretrained-staging",
+      "model_id": "HuggingFaceTB/SmolLM2-135M",
+      "private_runtime_code_digest": "adbfbc6d7f248ecf3e7f3a4d2112680ae8983bbc3c3e75afc47eaaa8e78e2e31",
+      "private_training_performed": false,
+      "qualified": false,
+      "release_id": "private-release-302224a1fcb3c7d2295de57c",
+      "runtime_code_digest": "54cfac68275c98aa46f87f6d0aaff083ae315efee0266b0d71743a90609c6227",
+      "runtime_image_digest": "sha256:48835de29a44401faf0822ba66e1486f7cd6e1dfe14c62386a648653b97bca64",
+      "synthetic": false,
+      "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+      "workspace_namespace": "private-proof-cpu-20261120-071848"
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6,
+      "total_tokens": 10
+    }
+  },
+  "disabled_stopped_cell_purge": true,
+  "foreign_service_key_denied": true,
+  "host_foreign_namespace_denied": true,
+  "idempotent_qualification_replay": true,
+  "isolation": {
+    "all_capabilities_dropped": true,
+    "cpu_two": true,
+    "immutable_image": true,
+    "internal_owned_network": true,
+    "memory_3g": true,
+    "model_readonly": true,
+    "no_global_signer_mounted": true,
+    "no_gpu": true,
+    "no_new_privileges": true,
+    "no_published_ports": true,
+    "non_root_user": true,
+    "own_state_only": true,
+    "pids128": true,
+    "policy_readonly": true,
+    "read_only_root": true,
+    "release_readonly": true,
+    "scoped_mounts": true
+  },
+  "manifest": {
+    "adapter_sha256": "825b013cd09e131175fa4d06e1e8c8b7ee78f94e92f582ff417a411cc1eb6eef",
+    "checkpoint_digest": "8d69f5d2a9d1c741e9e241bfad75792e377d4bbcf3e5dc458ed805148052047d",
+    "deployment_rights_dataset_digest": "403b80a599a47d09bc872117ebb344ffb703fbab0a769d62c22383bd4ff57e3a",
+    "private_runtime_code_digest": "adbfbc6d7f248ecf3e7f3a4d2112680ae8983bbc3c3e75afc47eaaa8e78e2e31",
+    "release_id": "private-release-302224a1fcb3c7d2295de57c",
+    "runtime_image_digest": "sha256:48835de29a44401faf0822ba66e1486f7cd6e1dfe14c62386a648653b97bca64",
+    "source_release_id": "pretrained-release-dc57e0042fde08c4",
+    "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+    "workspace_namespace": "private-proof-cpu-20261120-071848"
+  },
+  "private_training_performed": false,
+  "production_eligible": false,
+  "public_route_unchanged": true,
+  "qualification": {
+    "actual_cpu_output": true,
+    "deployment_rights_dataset_digest": "403b80a599a47d09bc872117ebb344ffb703fbab0a769d62c22383bd4ff57e3a",
+    "foreign_namespace_denied": true,
+    "output_sha256": "210c73d3907a0b0fe6d3b89cab9432c2676708801915e0b249a882718f2ecaf1",
+    "private_training_performed": false,
+    "production_eligible": false,
+    "purge_acknowledged": true,
+    "purged_attempt_replay_denied": true,
+    "quality_qualified": false,
+    "release_id": "private-release-302224a1fcb3c7d2295de57c",
+    "request_id": "private-verify-0c50a3227ab5d1b60440af3c602e52e5",
+    "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 12,
+      "total_tokens": 16
+    },
+    "workspace_namespace": "private-proof-cpu-20261120-071848"
+  },
+  "quality_qualified": false,
+  "receipt_encrypted": true,
+  "reconcile": {
+    "disabled_cells": [],
+    "retired_releases": [
+      "private-release-302224a1fcb3c7d2295de57c"
+    ]
+  },
+  "run_id": "cpu-20261120-071848",
+  "runtime_withdrawal_denied": true,
+  "scope": "real isolated CPU; original public CC0 fixture privately deployed; no private corpus training",
+  "source_hashes": {
+    "ml/launch_private.py": "0a92b263adb9af57d5830dc3d900a3a672506ae561d17af2fc1a527c695b4f4c",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "ml/private_client.py": "ff5a0cc7b9c8bb565be67225ba2310b1c763a84b163ac7ffc64b877bd9c93795",
+    "ml/private_registry.py": "284c866da35f7b97e2fd8332c8ed0f936bd15b4257054e2c15d0c47f70230fdc",
+    "ml/serve_private.py": "77456992262112419dce85226b20c7e07c0c94f38e3179105402538adfb4a55b"
+  }
+}

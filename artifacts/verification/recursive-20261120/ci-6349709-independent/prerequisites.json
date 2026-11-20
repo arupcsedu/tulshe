@@ -1,0 +1,203 @@
+{
+  "source_worktree": "/raid/arup/tulshe-ci-37f394b",
+  "scopes": [
+    "decode-runtime.json",
+    "pretrained-smoke/verified/full",
+    "pretrained-registry/releases",
+    "pretrained-registry/.signing-key.pem",
+    "pretrained-registry/public-key.pem",
+    "pretrained-registry/routing.json",
+    "music-runtime/retained-ci-fixtures",
+    "effects-runtime/retained-ci-fixtures",
+    "video-runtime/retained-ci-fixtures"
+  ],
+  "files": [
+    {
+      "path": "decode-runtime.json",
+      "size_bytes": 938,
+      "sha256": "1254f0736e3d84ff17de7eafe1e2f720aaae03833ba89e66a8c27689d37f3d72"
+    },
+    {
+      "path": "effects-runtime/retained-ci-fixtures/smoke-bounded-0.wav",
+      "size_bytes": 188204,
+      "sha256": "44f5ce762e8690441d1c973ded12ac0d9e44015b62968b6e058d922a47dd8b6a"
+    },
+    {
+      "path": "effects-runtime/retained-ci-fixtures/smoke-bounded-1.wav",
+      "size_bytes": 188204,
+      "sha256": "76103dd389b53aa981d7019455e6285833340e27f7c5059018e95e776538f26e"
+    },
+    {
+      "path": "music-runtime/retained-ci-fixtures/smoke-0.wav",
+      "size_bytes": 1920044,
+      "sha256": "b0947f9d89e9b1efc7c06d762b39d65b3dc6746e9c6b1e0dc13c086b7f34e21b"
+    },
+    {
+      "path": "music-runtime/retained-ci-fixtures/smoke-1.wav",
+      "size_bytes": 3840044,
+      "sha256": "f96d0d306f6c42046816c5d0586c3e9e3366e1e33b501771ba7b447985e0d190"
+    },
+    {
+      "path": "pretrained-registry/.signing-key.pem",
+      "size_bytes": 119,
+      "sha256": "d2eb2dbd4c2254b1ef60bb9a525196a383b6e5fe3c1c8cd3a513c07cf8ef07aa"
+    },
+    {
+      "path": "pretrained-registry/public-key.pem",
+      "size_bytes": 113,
+      "sha256": "4568797ac6b747c64fe9a0d06b2ecfd8c00b41bb53179efe750a1723684757c5"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-80a6eca6435361e3/adapter.safetensors",
+      "size_bytes": 934144,
+      "sha256": "4695f5b9e9db7da5d3bb4ef47bb36708603b3163b3dba49ab8fa6340426470bb"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-80a6eca6435361e3/code/ml/__init__.py",
+      "size_bytes": 61,
+      "sha256": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-80a6eca6435361e3/code/ml/pipeline.py",
+      "size_bytes": 19148,
+      "sha256": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-80a6eca6435361e3/code/ml/pretrained.py",
+      "size_bytes": 10666,
+      "sha256": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-80a6eca6435361e3/code/ml/serve_pretrained.py",
+      "size_bytes": 10293,
+      "sha256": "b1c920db4dc67bc5f2b3778e0cf9f2cf70d806183e204a05bc97a68a9d631872"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-80a6eca6435361e3/manifest.json",
+      "size_bytes": 3605,
+      "sha256": "0d646ce25431370e0e3fb340ee4e095d6207bf9a27277b42df0aedabe3ba56e6"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-adea6d8641d35c8c/adapter.safetensors",
+      "size_bytes": 934144,
+      "sha256": "4695f5b9e9db7da5d3bb4ef47bb36708603b3163b3dba49ab8fa6340426470bb"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-adea6d8641d35c8c/manifest.json",
+      "size_bytes": 3484,
+      "sha256": "f8ab45abad79eda4fc0a221d41cace7071c417dc9bd7b895733f09b1e2b00e1a"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-bf7571961e4d3fe0/adapter.safetensors",
+      "size_bytes": 934144,
+      "sha256": "4695f5b9e9db7da5d3bb4ef47bb36708603b3163b3dba49ab8fa6340426470bb"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-bf7571961e4d3fe0/code/ml/__init__.py",
+      "size_bytes": 61,
+      "sha256": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-bf7571961e4d3fe0/code/ml/pipeline.py",
+      "size_bytes": 19148,
+      "sha256": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-bf7571961e4d3fe0/code/ml/pretrained.py",
+      "size_bytes": 10666,
+      "sha256": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-bf7571961e4d3fe0/code/ml/serve_pretrained.py",
+      "size_bytes": 10334,
+      "sha256": "912984df483e3ce9556eb5ccf6880ad0c07ffe40daab0e43e659877f01e47cf2"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-bf7571961e4d3fe0/manifest.json",
+      "size_bytes": 3605,
+      "sha256": "bd49c3b6a2861e24a76d45fe9d179ed419eaf587a4feb8e153bed9e6b62b2152"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-d44466060324ffc4/adapter.safetensors",
+      "size_bytes": 934144,
+      "sha256": "825b013cd09e131175fa4d06e1e8c8b7ee78f94e92f582ff417a411cc1eb6eef"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-d44466060324ffc4/manifest.json",
+      "size_bytes": 3483,
+      "sha256": "27f5e2c5e979c66bce74467d09646c4132c06ca48da0ffd1d9c1f793618ad467"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-dc57e0042fde08c4/adapter.safetensors",
+      "size_bytes": 934144,
+      "sha256": "825b013cd09e131175fa4d06e1e8c8b7ee78f94e92f582ff417a411cc1eb6eef"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-dc57e0042fde08c4/code/ml/__init__.py",
+      "size_bytes": 61,
+      "sha256": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-dc57e0042fde08c4/code/ml/pipeline.py",
+      "size_bytes": 19148,
+      "sha256": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-dc57e0042fde08c4/code/ml/pretrained.py",
+      "size_bytes": 10666,
+      "sha256": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-dc57e0042fde08c4/code/ml/serve_pretrained.py",
+      "size_bytes": 10334,
+      "sha256": "912984df483e3ce9556eb5ccf6880ad0c07ffe40daab0e43e659877f01e47cf2"
+    },
+    {
+      "path": "pretrained-registry/releases/pretrained-release-dc57e0042fde08c4/manifest.json",
+      "size_bytes": 3604,
+      "sha256": "df58ef14ade86c97e0c9b0a9bcf9183b3e4e7b486c382acc85b3e6198b03c6bc"
+    },
+    {
+      "path": "pretrained-registry/routing.json",
+      "size_bytes": 467,
+      "sha256": "41cd8fd386037f41c6f332c1a7687ec25f6839c44af1fffc892a7195ed6b4e3c"
+    },
+    {
+      "path": "pretrained-smoke/verified/full/adapter.safetensors",
+      "size_bytes": 934144,
+      "sha256": "4695f5b9e9db7da5d3bb4ef47bb36708603b3163b3dba49ab8fa6340426470bb"
+    },
+    {
+      "path": "pretrained-smoke/verified/full/checkpoint.json",
+      "size_bytes": 11414,
+      "sha256": "ea049c7e569114624d1ddb385a50400b9a71295cfb17d6cc84c7e92d7aa273a6"
+    },
+    {
+      "path": "pretrained-smoke/verified/full/checkpoint.safetensors",
+      "size_bytes": 2814040,
+      "sha256": "821935cba3ac583ea4bacb7e5cc15494156723b5a897f4f814c9b9fa90965bf1"
+    },
+    {
+      "path": "pretrained-smoke/verified/full/metrics.json",
+      "size_bytes": 906,
+      "sha256": "ddbb09395e024bdc24966c863377ef1c6da4e1c504490a185e89ed30e8e6afab"
+    },
+    {
+      "path": "video-runtime/retained-ci-fixtures/smoke.mp4",
+      "size_bytes": 2258591,
+      "sha256": "ad1e09df3327f53e7c01481704305e0973d8afd037f4ee1d216d0ba6e712df22"
+    }
+  ],
+  "file_count": 35,
+  "bytes": 16966315,
+  "all_scoped_files_hash_verified": true,
+  "whole_data_symlink": false,
+  "public_cell_service_token_copied": false,
+  "main_private_registry_copied": false,
+  "symlinks": {
+    ".venv": "/raid/arup/tulshe/.venv",
+    ".tools": "/raid/arup/tulshe/.tools",
+    "apps/web/node_modules": "/raid/arup/tulshe/apps/web/node_modules"
+  },
+  "prior_fixture_hashes_preserved": true
+}
