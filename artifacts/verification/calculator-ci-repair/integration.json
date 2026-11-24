@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "observed_at": "2026-11-24T19:12:06.076898+00:00",
+  "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+  "deployed_application_source": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "scope": "The repair changes only isolated fixture relay/diagnostics, CI upload and tests. Production source, UI, public contracts/SDKs, migrations, prices and runtime configuration are unchanged, so the earlier dated main deployment observation is retained without a redundant restart or invented new observation.",
+  "production_paths_changed": [],
+  "reviewed_repair_paths": [
+    "artifacts/verification/github-ci/hosted-8c388cd.json",
+    "tests/verification/calculator_tools/browser.py",
+    "tests/verification/calculator_tools/browser.spec.ts",
+    "tests/verification/calculator_tools/test_browser_dispatch.py",
+    "tests/verification/ci/test_browser_diagnostics.py",
+    "tests/verification/ci/test_push_ci.py",
+    "tools/ci/browser_diagnostics.py",
+    "tools/ci/run.py"
+  ],
+  "application_restart_required": false,
+  "application_restart_performed": false,
+  "runtime_env_unchanged": true,
+  "runtime_env_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+  "prior_main_deployment_evidence": "artifacts/verification/mcp-sessions/deployment.json",
+  "prior_main_snapshot_evidence": "artifacts/verification/mcp-sessions/current-state.json",
+  "prior_main_discovery_evidence": "artifacts/verification/mcp-sessions/main-api.json",
+  "failed_hosted_source": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
+  "failed_hosted_evidence": "artifacts/verification/github-ci/hosted-8c388cd.json",
+  "new_exact_hosted_repair_check": "pending after this dated local snapshot",
+  "actual_ci_wrappers": {
+    "calculator-browser": {
+      "checks": 17,
+      "diagnostic_files": 7,
+      "independent_cleanup_passed": true
+    },
+    "mcp-sessions-browser": {
+      "checks": 14,
+      "diagnostic_files": 6,
+      "independent_cleanup_passed": true
+    }
+  },
+  "actual_ci_wrapper_elapsed_seconds": 48.9,
+  "actual_ci_wrapper_source_inputs": 1876,
+  "owned_repair_cleanup_passed": true,
+  "model_starts": 0,
+  "gpu_lifecycle_actions": 0,
+  "main_ledger_mutations": 0,
+  "new_native_or_supplier_qualification": false
+}

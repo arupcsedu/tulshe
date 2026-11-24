@@ -1,5 +1,27 @@
 # GitHub push verification
 
+Current November 24 repair source changes the calculator fixture and CI
+diagnostic retention; application/MCP product bytes remain at `108a137`.
+Hosted `8c388cd` [failed](https://github.com/arupcsedu/tulshe/actions/runs/45457601893)
+at calculator after completed backend/web stages and six Chromium tests. Its
+exact failed assertion was absent from the upload, and MCP browser was not
+reached. The original failed receipt is preserved. The proven local fixture
+queue race is fixed; the next exact repair push needs its own hosted check.
+
+Actual calculator 17/MCP 14 wrappers pass locally in 48.9 seconds with 1,876
+source hashes stable and independent campaign cleanup. Seven calculator and
+six MCP diagnostic files were captured with matching hashes. Focused safeguards
+pass 249 CI plus 42 contract cases. See the [repair report](calculator-ci-repair-20261124.md).
+
+Source-bound browser wrappers now retain only the exact invocation's allowlisted
+report/checks/diagnostics and API/worker/web/browser logs, on success and failure.
+Files are capped at 4 MiB each; oversized files become labeled head/tail previews
+and a manifest records sizes/hashes. Symlinks, nonregular files and another
+invocation's directory are rejected. Keys, profiles, control files and runtime
+data are excluded. Missing diagnostics are reported rather than invented.
+
+## Historical MCP local pre-push status — November 24
+
 Current November 24 local source is MCP product `108a137`; its exact next normal
 push still requires hosted verification. The preceding calculator push
 `4dbfbe6` [passed](https://github.com/arupcsedu/tulshe/actions/runs/45445093476)
@@ -7,6 +29,8 @@ with 3,302 Python tests, 428 web tests and seven Chromium journeys, including
 seven closed calculator Temporal workflows. That run omitted 30 calculator
 contract guards. Current default discovery and the hosted Python command now
 include all 42 contract guards explicitly; no retroactive coverage is claimed.
+
+## Workflow behavior
 
 The [Push CI workflow](../../.github/workflows/push-ci.yml) runs the
 **Backend and web (CPU)** check on every `push`, every `pull_request`, and manual

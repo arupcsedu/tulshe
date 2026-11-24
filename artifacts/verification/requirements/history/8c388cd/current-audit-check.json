@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "client_as_of": "2026-11-24",
+  "started_at": "2026-11-24T18:14:22.054999+00:00",
+  "completed_at": "2026-11-24T18:14:25.588714+00:00",
+  "elapsed_seconds": 3.534,
+  "product_baseline_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "integrated_application_ci_source_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "scope": "Offline193-row reconciliation after bounded MCP HTTP session admission/idle cleanup and actual SDK/PG/Chromium recovery, exact contract-guard CI collection, unchanged public contracts/SDK/migrations and zero-work main reload. No native/provider/human/platform/fleet/kernel/fiat qualification is issued.",
+  "command": "make requirements-check",
+  "exit_code": 0,
+  "focused_tests_passed": 53,
+  "focused_pytest_elapsed_seconds": 1.93,
+  "regeneration_and_check_passed": true,
+  "historical_inputs_preserved": true,
+  "evidence_file_hashes_verified": 327,
+  "input_hashes_verified": 9,
+  "requirements_summary": {
+    "requirements": 193,
+    "implementation": {
+      "implemented": 145,
+      "partial": 47,
+      "superseded": 1
+    },
+    "verification": {
+      "blocked": 14,
+      "bounded_pass": 121,
+      "local_pass": 56,
+      "not_run": 2
+    },
+    "scope": {
+      "backend_web_or_shared": 142,
+      "mixed_platform": 33,
+      "native_client_excluded": 18
+    },
+    "rows_with_remaining_work": 137,
+    "remaining_kinds": {
+      "engineering": 19,
+      "external_service": 40,
+      "fleet_capacity": 10,
+      "human_review": 35,
+      "native_client": 50,
+      "permissioned_model": 3,
+      "platform_deployment": 14,
+      "policy_decision": 23,
+      "qualification": 130
+    },
+    "partial_base_requirements": 32,
+    "partial_scenario_rollups": 15,
+    "changed_implementation_rows": 14,
+    "launch_qualified": 0
+  },
+  "product_code_changes_since_baseline": [],
+  "services_or_model_calls": 0,
+  "log": ".data/mcp-sessions/requirements-check.log",
+  "log_sha256": "c2762cfed2007bd6492005ee02ac1f3d6d95513ba651af3c5dbedc7c5532a509",
+  "source_and_output_manifest": [
+    {
+      "path": "Makefile",
+      "sha256": "d6d2dbd524a7f796fd648729fdb145cebbb7d5839f80032f8eb7e6c4f2801ad3"
+    },
+    {
+      "path": "artifacts/verification/requirements/checkpoint-risks.md",
+      "sha256": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b"
+    },
+    {
+      "path": "artifacts/verification/requirements/current-requirements.json",
+      "sha256": "db36b51756196419036c01ff26e9bd99030650516a9707c7f8b0b48b043c8ef0"
+    },
+    {
+      "path": "artifacts/verification/requirements/current-requirements.md",
+      "sha256": "30dc5519349e73e87a8fea3b2aca925d0d903513be176fcd8295e29e9b849d3c"
+    },
+    {
+      "path": "artifacts/verification/requirements/remaining-requirements.json",
+      "sha256": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae"
+    },
+    {
+      "path": "artifacts/verification/requirements/remaining-requirements.md",
+      "sha256": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba"
+    },
+    {
+      "path": "docs/dev/README.md",
+      "sha256": "5f25fbc0ab06d1704e5632d056d582e2c944f58f8f6eaaf4bab1a4f1af9e7c8e"
+    },
+    {
+      "path": "docs/dev/execution-queue.md",
+      "sha256": "3dd15a2fb5893374db4e9c8f12ad158eae7dc12c759432ab55031f65c848c72d"
+    },
+    {
+      "path": "docs/dev/implementation-status.md",
+      "sha256": "ae39fe223e3b0d01561d3ce66d08f93f18407b5310079fee781b585f8cad0a63"
+    },
+    {
+      "path": "docs/dev/mcp-sessions-20261124.md",
+      "sha256": "e0c048a379a6d8783692c24bdd403a84684aceff27e2e97a31379d3eecd83b0e"
+    },
+    {
+      "path": "docs/dev/verification.md",
+      "sha256": "4bd69fbe406ed1f02320d296e8fcfcfd038e114614d59cbe01b2f3365755d69f"
+    },
+    {
+      "path": "docs/tulshe-dev.md",
+      "sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9"
+    },
+    {
+      "path": "tests/verification/requirements/accepted.json",
+      "sha256": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
+    },
+    {
+      "path": "tests/verification/requirements/current-baseline.json",
+      "sha256": "252f0ae9e69b3b4bd1aa861384135e5c9f60cf32c68981e786d45afd03cde9e7"
+    },
+    {
+      "path": "tests/verification/requirements/current_matrix.py",
+      "sha256": "fbd31ab4818229f43bef1841c7e449c8e8c88f1cbcec8e05ac13a48aaef147a8"
+    },
+    {
+      "path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "sha256": "581f04cff2c4ceb0c4eb6594b8a3e811a81b74184dca847ab41ea30fbd8b8680"
+    },
+    {
+      "path": "tests/verification/requirements/reconciliation-platform.json",
+      "sha256": "3b8a158e32778aeeb3677e95c34c2bb230860cc264a5c59f8a2723f1b914c10c"
+    },
+    {
+      "path": "tests/verification/requirements/test_current_matrix.py",
+      "sha256": "a6ceba429f4a8a9d3a0dc0b3b20fb3a5dff62e1729bf11c00e0c26fab4ce6fd2"
+    }
+  ],
+  "preserved_prior_audit": "artifacts/verification/requirements/history/4dbfbe6/current-audit-check.json"
+}

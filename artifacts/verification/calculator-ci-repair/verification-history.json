@@ -1,0 +1,657 @@
+{
+  "actual_ci_wrappers": {
+    "calculator": {
+      "path": "artifacts/verification/calculator-ci-repair/calculator-ci-stage.json",
+      "sha256": "071f4cd308fc5f52a7756bd73ac34be9f5465c2f9a5fb40538a13951b1f8b3f0"
+    },
+    "calculator_ci_validation": {
+      "diagnostics": {
+        "available": true,
+        "directory": "calculator-browser-diagnostics",
+        "files": [
+          {
+            "captured_size_bytes": 4088,
+            "file": "report.json",
+            "sha256": "1c78292035aa07003dc016099585b52a0ea070f10fbbb568947153b7807bfabd",
+            "source_name": "report.json",
+            "source_size_bytes": 4088,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 1949,
+            "file": "checks.json",
+            "sha256": "e95f6b3f8c8e63d32f9529336b54a0e2b4daf91716dc71590da0dcdbad418f12",
+            "source_name": "checks.json",
+            "source_size_bytes": 1949,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 14528,
+            "file": "diagnostics.json",
+            "sha256": "8c0e392d7ed73998f7d2a90ea79da966918b234901f29012604ea2fa50ba632c",
+            "source_name": "diagnostics.json",
+            "source_size_bytes": 14528,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 186,
+            "file": "api.log",
+            "sha256": "e35fae00f8667c6d0375072469a835973b586c9f92fe01211fa1a13d0ebcf020",
+            "source_name": "api.log",
+            "source_size_bytes": 186,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 3939,
+            "file": "worker.log",
+            "sha256": "610b1c02f3ede366a6ec12c3d168144d276bd99f6ba91751f9b9bd75d96d0650",
+            "source_name": "worker.log",
+            "source_size_bytes": 3939,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 4629,
+            "file": "web.log",
+            "sha256": "c9d2b3dc4b4785d84a20e4bc59e741a8ed328ec2abd22df88ff7b6e015ae6b4a",
+            "source_name": "web.log",
+            "source_size_bytes": 4629,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 252,
+            "file": "browser.log",
+            "sha256": "b261b1bfa973886290ec1796f6c31de5dffbbad70de6beaf5b249e99fd6297a0",
+            "source_name": "browser.log",
+            "source_size_bytes": 252,
+            "truncated": false
+          }
+        ],
+        "scope": "Only this invocation's whitelisted fixture diagnostics; large files are marked bounded previews. Keys, profiles, control and runtime data are excluded.",
+        "source_directory": ".data/calculator-browser/20261124T190701Z-9adab9"
+      },
+      "original_receipt_sha256": "f6870c778420dc6683feed4cc118315922edb18e78b451568b93773c5cb7c9d4",
+      "owned_ports_released": true,
+      "passed": true,
+      "schema_absent": true,
+      "temporal_history_independently_verified": true,
+      "temporal_workflows_closed": true
+    },
+    "calculator_milestones": 17,
+    "captured_calculator_diagnostic_files": 7,
+    "captured_mcp_diagnostic_files": 6,
+    "elapsed_seconds": 48.9,
+    "mcp": {
+      "path": "artifacts/verification/calculator-ci-repair/mcp-ci-stage.json",
+      "sha256": "dbd8a4c80573ce9e25cd8bcad37aee258a9835f39b264395eacf8b3c0ab60890"
+    },
+    "mcp_ci_validation": {
+      "diagnostics": {
+        "available": true,
+        "directory": "mcp-sessions-browser-diagnostics",
+        "files": [
+          {
+            "captured_size_bytes": 3968,
+            "file": "report.json",
+            "sha256": "afabc52690b98d8da22f0fe989b157293d5c387fb4f21072a1ae274ba121bd1a",
+            "source_name": "report.json",
+            "source_size_bytes": 3968,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 1178,
+            "file": "checks.json",
+            "sha256": "e5e32e21e74118be3842c05205ae9c5b73db3a5cde31d0f44a42f987d3638323",
+            "source_name": "checks.json",
+            "source_size_bytes": 1178,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 186,
+            "file": "api.log",
+            "sha256": "892e02aec7bbed134533724dcea1f66673ccd4f174ee17b529c9127e669becfe",
+            "source_name": "api.log",
+            "source_size_bytes": 186,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 0,
+            "file": "worker.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "source_name": "worker.log",
+            "source_size_bytes": 0,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 4629,
+            "file": "web.log",
+            "sha256": "479fba533409bc46ccf496342c1bd50e37ebda8526daabd797c8be8fe47707ec",
+            "source_name": "web.log",
+            "source_size_bytes": 4629,
+            "truncated": false
+          },
+          {
+            "captured_size_bytes": 208,
+            "file": "browser.log",
+            "sha256": "fe11ac112594564118b66bd6d16070a8b32da7bd62f818a78aa36d382ca99d8a",
+            "source_name": "browser.log",
+            "source_size_bytes": 208,
+            "truncated": false
+          }
+        ],
+        "scope": "Only this invocation's whitelisted fixture diagnostics; large files are marked bounded previews. Keys, profiles, control and runtime data are excluded.",
+        "source_directory": ".data/mcp-sessions-browser/20261124T190722Z-2c852a"
+      },
+      "gateway_shutdown_verified": true,
+      "original_receipt_sha256": "8aef4f3dc4fd0712c693d5751c4663620502235c2058110454530ce132301ce2",
+      "owned_clients_reaped": true,
+      "owned_ports_released": true,
+      "passed": true,
+      "schema_absent": true
+    },
+    "mcp_milestones": 14,
+    "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+    "source_files": 1876,
+    "source_unchanged_during_captures": true,
+    "summary": {
+      "path": "artifacts/verification/calculator-ci-repair/ci-stage.json",
+      "sha256": "6ed4d5a1ffb70a6dc89f25917297ce156b737d08bb3c7f0c8d900a448666eb09"
+    }
+  },
+  "application_contract_sdk_source_unchanged_since_failed_push": true,
+  "browser_runs": [
+    {
+      "actual_playwright_errors": [
+        {
+          "location": {
+            "column": 130,
+            "file": "/raid/arup/tulshe/tests/verification/calculator_tools/browser.spec.ts",
+            "line": 11
+          },
+          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7mfail\u001b[27med\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mqueu\u001b[27med\"\u001b[39m\n\nCall Log:\n- Timeout 20000ms exceeded while waiting on the predicate",
+          "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7mfail\u001b[27med\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mqueu\u001b[27med\"\u001b[39m\n\nCall Log:\n- Timeout 20000ms exceeded while waiting on the predicate\n    at terminal (/raid/arup/tulshe/tests/verification/calculator_tools/browser.spec.ts:11:130)\n    at noOutput (/raid/arup/tulshe/tests/verification/calculator_tools/browser.spec.ts:29:20)\n    at /raid/arup/tulshe/tests/verification/calculator_tools/browser.spec.ts:86:120"
+        }
+      ],
+      "browser_stats": {
+        "expected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 1
+      },
+      "classification": "unchanged_source_local_failure",
+      "description": "Exact 8c source replay passed seven milestones; division-by-zero job then stayed queued for 20 seconds instead of failing. Original harness lost ordinary canonical state when history collection failed. Its original Temporal cleanup=false remains unchanged.",
+      "disposable_schema_removed": true,
+      "job_states": [],
+      "milestones_passed": 7,
+      "ordinary_canonical_available": false,
+      "owned_processes_stopped": true,
+      "passed": false,
+      "ports_released": true,
+      "private_diagnostic_files": [
+        {
+          "path": ".data/calculator-browser/20261124T185433Z-2ae0ff/report.json",
+          "sha256": "eddbb3c05f2520e1c0fb2db1c91ec65d5ac5e9732290bb46ab31e801c231b75d"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185433Z-2ae0ff/checks.json",
+          "sha256": "b17fbce515e8b09a1c5b21498a9b3e7a2d1e1697057a76dd43bacb7b675cfe63"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185433Z-2ae0ff/api.log",
+          "sha256": "fee0515c039181cbaedb3e3343c32fd3aa6d78c703bb71666d0a8e9870421b6c"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185433Z-2ae0ff/worker.log",
+          "sha256": "62dcf4677fc31fac9e978849c3d1623a1ecdcd13208cfe5b680a56d80eed8471"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185433Z-2ae0ff/web.log",
+          "sha256": "3c2b7d0644d75b1b2a231208fe14e9d2c6cc7e744f496897f2a371bb2b12182b"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185433Z-2ae0ff/browser.log",
+          "sha256": "ec46e3440053a51236e2ed289b5ece7c94a417616bae8b11dba783fc94c5861c"
+        }
+      ],
+      "receipt": {
+        "path": "artifacts/verification/calculator-tools/browser-20261124T185433Z-2ae0ff.json",
+        "sha256": "6237a5b39d49b0f784ce7434793b5a1fd47a08c8bb53d03695f998d0b55f8f28"
+      },
+      "source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
+      "source_unchanged": true,
+      "temporal_workflows_closed": false
+    },
+    {
+      "actual_playwright_errors": [
+        {
+          "location": {
+            "column": 411,
+            "file": "/raid/arup/tulshe/tests/verification/calculator_tools/browser.spec.ts",
+            "line": 16
+          },
+          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7mfail\u001b[27med\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mqueu\u001b[27med\"\u001b[39m\n\nCall Log:\n- Timeout 20000ms exceeded while waiting on the predicate",
+          "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7mfail\u001b[27med\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mqueu\u001b[27med\"\u001b[39m\n\nCall Log:\n- Timeout 20000ms exceeded while waiting on the predicate\n    at terminal (/raid/arup/tulshe/tests/verification/calculator_tools/browser.spec.ts:16:411)\n    at noOutput (/raid/arup/tulshe/tests/verification/calculator_tools/browser.spec.ts:37:20)\n    at /raid/arup/tulshe/tests/verification/calculator_tools/browser.spec.ts:97:114"
+        }
+      ],
+      "browser_stats": {
+        "expected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 1
+      },
+      "classification": "diagnostic_local_failure",
+      "description": "Eight milestones passed, then invalid-final job stayed queued. Ordinary canonical, exact Playwright error and substeps were retained. Whole-tree source changed because root CI-only edits overlapped; this is diagnostic proof, not frozen final acceptance. Independent PG/SDK observation proved wrong queue/no poller/no activity/no PG blocker.",
+      "disposable_schema_removed": true,
+      "job_states": [
+        "completed",
+        "cancelled",
+        "failed",
+        "failed",
+        "queued"
+      ],
+      "milestones_passed": 8,
+      "ordinary_canonical_available": true,
+      "owned_processes_stopped": true,
+      "passed": false,
+      "ports_released": true,
+      "private_diagnostic_files": [
+        {
+          "path": ".data/calculator-browser/20261124T185848Z-9544ba/report.json",
+          "sha256": "aff5a26692914357f5f460bf41eb6b1d56c255ae516580cd17c45d3128c7bb73"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185848Z-9544ba/checks.json",
+          "sha256": "542b3bbca8c1ceeae306e10de8d85fb1d0f297596b30ac00af1948104f99cc63"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185848Z-9544ba/diagnostics.json",
+          "sha256": "b45f299147ae431ef006aba8885435f8612159e1ada81c4dbe54cc513af94f96"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185848Z-9544ba/api.log",
+          "sha256": "1b596564421e329df086f6119053879442fd43325b22f46c91411c6490d527a7"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185848Z-9544ba/worker.log",
+          "sha256": "7ea9850b2363297cb05c76cf3a511a166d08a71edb830264cb972f0384b65f74"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185848Z-9544ba/web.log",
+          "sha256": "ab667aea0acf53eb59e15fa0c80d0ffa8df13b0572f3b29cababd0162830ceb4"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T185848Z-9544ba/browser.log",
+          "sha256": "2f78013c4f42bc3065c16ad63f423f6060eff79833bc3f3c3936b01ef47b2ffc"
+        }
+      ],
+      "receipt": {
+        "path": "artifacts/verification/calculator-tools/browser-20261124T185848Z-9544ba.json",
+        "sha256": "24722ffb2662d339cbd3f5e609bcb0c01cb631ac9bd4d35cf378ddc4d9baf537"
+      },
+      "source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
+      "source_unchanged": false,
+      "temporal_workflows_closed": false
+    },
+    {
+      "actual_playwright_errors": [],
+      "browser_stats": {
+        "expected": 1,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 0
+      },
+      "classification": "committed_source_pass",
+      "description": "Exact 5bb source passed all original 17 milestones, seven closed workflows on one owned QA queue, original model-call counts and complete owned cleanup.",
+      "disposable_schema_removed": true,
+      "job_states": [
+        "completed",
+        "cancelled",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "completed"
+      ],
+      "milestones_passed": 17,
+      "ordinary_canonical_available": true,
+      "owned_processes_stopped": true,
+      "passed": true,
+      "ports_released": true,
+      "private_diagnostic_files": [
+        {
+          "path": ".data/calculator-browser/20261124T190527Z-3a0969/report.json",
+          "sha256": "baaf887216f98ef7c9466c05ce926c5f76cf9f3c74dda639752ccce1d55bd9ba"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T190527Z-3a0969/checks.json",
+          "sha256": "f621b00e444a81d14832d8439daf0c2a610ffb86d71ca25ad2d6c041a9f6decc"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T190527Z-3a0969/diagnostics.json",
+          "sha256": "a4bb5d56183c7047b02ef6d80e7ba5da82251a5b067faa6863ea13ce2f44182b"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T190527Z-3a0969/api.log",
+          "sha256": "987310cacd9f041962737cd26ec75f13fb43db0540cc8cebc395bb3a1b040d9f"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T190527Z-3a0969/worker.log",
+          "sha256": "5996b69d056724d3291ae0ec589ebd703e760aeadfe1331644d105313985be4b"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T190527Z-3a0969/web.log",
+          "sha256": "3d3f9ddd80c1355fa6aec7bc8a485caccb86ed13b5a7ace9a80d847686e01639"
+        },
+        {
+          "path": ".data/calculator-browser/20261124T190527Z-3a0969/browser.log",
+          "sha256": "4e18063908d1ecd0106876bfc4d80f34b554b1e2a5ae51465d5699c231a80c06"
+        }
+      ],
+      "receipt": {
+        "path": "artifacts/verification/calculator-tools/browser-20261124T190527Z-3a0969.json",
+        "sha256": "423760ddc5286c01254d31066e3526e4822b848cf624ed2a56b389b54d787223"
+      },
+      "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+      "source_unchanged": true,
+      "temporal_workflows_closed": true
+    }
+  ],
+  "deterministic_actual_observations": {
+    "disposable_schema_removed": true,
+    "exact_owned_workflows_closed": true,
+    "fixed_workflow": {
+      "job_id": "job_c3c022139dbb4a6899c80fc8645b4459",
+      "task_queue": "tulshe-qa-calculator-browser-e197072e3b904c00b0075a87",
+      "waited_until_next_remap": true
+    },
+    "held_before_disposable_schema_removal": 40,
+    "inference_attempts": 0,
+    "old_unfiltered_workflow": {
+      "job_id": "job_93eb9c9e818941e3be1ba186d08172bc",
+      "owned_queue_contract_rejected": true,
+      "task_queue": "tulshe-interactive"
+    },
+    "scope": "Actual PG/API admission and actual SDK workflow queue history only; no worker/inference or fabricated refund.",
+    "settlements": 0
+  },
+  "deterministic_and_guard_runs": [
+    {
+      "classification": "provisional_pass",
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "passed": 1,
+        "pytest_elapsed_seconds": 1.619,
+        "skipped": 0,
+        "tests": 1
+      },
+      "description": "One real PG/API+SDK fixed/old-unfiltered dispatch regression before final commit; zero inference/settlements.",
+      "id": "dispatch-regression",
+      "junit": {
+        "path": ".data/calculator-ci-repair/dispatch-regression.xml",
+        "sha256": "aa78d96944af2ecc1c0867b90400bb033923cc05247b4ecb24a2b722a94b137e"
+      },
+      "log": {
+        "path": ".data/calculator-ci-repair/dispatch-regression.log",
+        "sha256": "059cb847063fdeb47b9e4afd99f0c093eb59fe71556fad7fc4ef143947279702"
+      }
+    },
+    {
+      "classification": "committed_source_pass",
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "passed": 1,
+        "pytest_elapsed_seconds": 1.59,
+        "skipped": 0,
+        "tests": 1
+      },
+      "description": "Same regression at exact 5bb with unchanged full source hashes. Wall time 2.799 seconds; pytest time is recorded separately.",
+      "id": "dispatch-final",
+      "junit": {
+        "path": ".data/calculator-ci-repair/dispatch-final.xml",
+        "sha256": "f5a0c45b591fe9bf33d766509d2383ed93a7fa49b221940cf757f802c5dbfec8"
+      },
+      "log": {
+        "path": ".data/calculator-ci-repair/dispatch-final.log",
+        "sha256": "66a46a6d3d677676cd77b96802691b84e9806cb22a6d28ad6fe12b756a455f27"
+      }
+    },
+    {
+      "classification": "verifier_integration_failure",
+      "counts": {
+        "errors": 0,
+        "failures": 2,
+        "passed": 289,
+        "pytest_elapsed_seconds": 10.32,
+        "skipped": 0,
+        "tests": 291
+      },
+      "description": "289 passed/two failed: displaced legacy options assertion and expected new diagnostic metadata. Corrections did not relax domain outcomes.",
+      "id": "ci-diagnostics-first",
+      "junit": {
+        "path": ".data/calculator-ci-repair/ci-diagnostics-first.xml",
+        "sha256": "21b07862fa68936028c2159669993ed1822e2f9b61dc70d727c73cb6c4b69b36"
+      }
+    },
+    {
+      "classification": "content_bound_pass",
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "passed": 291,
+        "pytest_elapsed_seconds": 10.118,
+        "skipped": 0,
+        "tests": 291
+      },
+      "description": "291 focused checks passed: 249 CI +42 contracts. Relevant hashes match integration; not a whole hosted rerun.",
+      "id": "ci-diagnostics-corrected",
+      "junit": {
+        "path": ".data/calculator-ci-repair/ci-diagnostics-corrected.xml",
+        "sha256": "e4e090ea7da13f32582c1e6673195a3708ee5744ece9fe65309e70584941d1af"
+      }
+    }
+  ],
+  "failed_workflow_disposal": "artifacts/verification/calculator-ci-repair/failed-fixture-disposal.json",
+  "initial_environment_prerequisite": {
+    "observation": {
+      "failure": "Requested PostgreSQL32776 had no listener but was held by existing TIME_WAIT source socket; no existing resources changed.",
+      "observed_at": "2026-11-24T18:54:15.860685+00:00",
+      "resources_created": 0,
+      "stage": "Before any Docker resource creation"
+    },
+    "receipt": {
+      "path": ".data/calculator-ci-repair/initial-port-prerequisite.json",
+      "sha256": "d68933082d5348a59bb6b921e9ff5cdda8150687b92d7882c933400a533e7698"
+    }
+  },
+  "integration_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+  "original_hosted_failure": {
+    "boundary": "Exact hosted assertion remains unknown because inner diagnostics were absent. Local PG/SDK observations prove the queue race, not the missing original assertion.",
+    "failure": {
+      "browser_exit_code": 1,
+      "browser_report_private_sha256": "1f96a98a6bc6374d244baac1683789d5883c4897459df5877af79e432607aca6",
+      "browser_stats": {
+        "expected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 1
+      },
+      "canonical": {
+        "error": {
+          "code": "request_failed",
+          "message": "The service could not complete this request. Retry using the same request key."
+        }
+      },
+      "diagnostic_boundary": "ZIP contains calculator-browser.json and calculator-browser.log (summary only); no calculator Playwright report.json, API/worker/browser logs or Temporal raw histories. Five checkpoints through completed-first-job reload/copy passed. The next exact assertion/underlying cause cannot be inferred from these receipts.",
+      "exact_playwright_assertion": "unavailable_in_uploaded_artifact",
+      "mcp_browser_stage": "not_reached",
+      "observed_checks": [
+        {
+          "id": "calculator-and-json-are-mutually-exclusive-in-one-create-composer",
+          "passed": true
+        },
+        {
+          "detail": {
+            "key_sha256": "a294c1d3b7342346c98228c50340a2bd306f3ff03052ff42b90d79a5f975a3f9"
+          },
+          "id": "lost-admission-ack-reuses-one-key-and-never-promises-partial-save",
+          "passed": true
+        },
+        {
+          "id": "real-call-checkpoint-is-private-before-the-final-model-phase",
+          "passed": true
+        },
+        {
+          "id": "two-model-fixtures-and-pure-math-deliver-one-exact-fraction-receipt",
+          "passed": true
+        },
+        {
+          "id": "history-and-copy-after-reload-do-not-repeat-either-model-phase",
+          "passed": true
+        }
+      ],
+      "original_receipt_sha256": "f1828872db5cb2086608ce34a3c7e03ce4d40b89a370cdef1f115f1be44f2f49",
+      "stage": "calculator-browser",
+      "summary_log_sha256": "d73bce802f594556a012a4c4208ca4efc036d154ce528cee5fad71db2c7c8d16",
+      "temporal_workflows_closed": false,
+      "uploaded_receipt_sha256": "2d5ad4f6b5f116450d629060101ad110ba00b8c1d2748712f7597f50f5355a65"
+    },
+    "receipt": {
+      "path": ".data/mcp-sessions/final-ci-status.json",
+      "sha256": "2879b5b8c5145877fa583723f0150514113cb8eb82b762860896ce12b9d5aa1e"
+    },
+    "source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
+    "workflow": {
+      "completed_at": "2026-11-24T18:49:09Z",
+      "conclusion": "failure",
+      "created_at": "2026-11-24T18:15:49Z",
+      "event": "push",
+      "head_branch": "main",
+      "job_url": "https://github.com/arupcsedu/tulshe/actions/runs/45457601893/job/138671145418",
+      "name": "Push CI",
+      "retry_or_dispatch_by_observer": false,
+      "run_attempt": 1,
+      "run_id": 45457601893,
+      "status": "completed",
+      "url": "https://github.com/arupcsedu/tulshe/actions/runs/45457601893"
+    }
+  },
+  "original_three_calculator_reports_preserved": {
+    "artifacts/verification/calculator-tools/browser-20261124T185433Z-2ae0ff.json": "6237a5b39d49b0f784ce7434793b5a1fd47a08c8bb53d03695f998d0b55f8f28",
+    "artifacts/verification/calculator-tools/browser-20261124T185848Z-9544ba.json": "24722ffb2662d339cbd3f5e609bcb0c01cb631ac9bd4d35cf378ddc4d9baf537",
+    "artifacts/verification/calculator-tools/browser-20261124T190527Z-3a0969.json": "423760ddc5286c01254d31066e3526e4822b848cf624ed2a56b389b54d787223"
+  },
+  "post_capture_binding": "After all captures completed, root updated six documentation files. Raw 1876-file before/after capture manifests remain equal; current product/test/CI bytes still match captured inputs. Publication does not claim later documentation bytes equal the older capture.",
+  "post_capture_metadata_changes_observed": {
+    "README.md": {
+      "captured_sha256": "9aa9b000f43ab58ceae55c9c1d048692266e5906cc888f8dfffbcaf84c0a114e",
+      "current_sha256": "c4a62bb7ed0b7b462481b8a1f09f5dd92de455f5ac127ef8a4fe29b4a86ba6af"
+    },
+    "docs/dev/README.md": {
+      "captured_sha256": "5f25fbc0ab06d1704e5632d056d582e2c944f58f8f6eaaf4bab1a4f1af9e7c8e",
+      "current_sha256": "4f0cf7b6028800695f366f3b00d8d3c0453d846103eaf8788d66eee1c5bebd87"
+    },
+    "docs/dev/execution-queue.md": {
+      "captured_sha256": "3dd15a2fb5893374db4e9c8f12ad158eae7dc12c759432ab55031f65c848c72d",
+      "current_sha256": "4d1c4d15cf78ef9a9770c5e80a94f55ba5d793f402fb83498318e122ffb82cb1"
+    },
+    "docs/dev/github-ci.md": {
+      "captured_sha256": "770e72833eb12b3232e9255966af6202e3fa23272c069de108e9d132939c6be5",
+      "current_sha256": "af6b11c99fc9111df9aa3d3f625dd9cfd8dc926c0a0b1a73dd52a9e7be2079e5"
+    },
+    "docs/dev/implementation-status.md": {
+      "captured_sha256": "ae39fe223e3b0d01561d3ce66d08f93f18407b5310079fee781b585f8cad0a63",
+      "current_sha256": "0f75e8a8843b462fb1a564fab3f9616453ba2316e25209cd76be7b285e741fbe"
+    },
+    "docs/dev/verification.md": {
+      "captured_sha256": "4bd69fbe406ed1f02320d296e8fcfcfd038e114614d59cbe01b2f3365755d69f",
+      "current_sha256": "247a12ba705a040f620a9e949921bcf5ead261a998e2a9a7c6e8a250f90aa98b"
+    }
+  },
+  "private_evidence_inventory": [
+    {
+      "path": ".data/calculator-ci-repair/dispatch-final.json",
+      "sha256": "03b05c5801d49e3219928b9b3e2a5e9102d02fd6401c896aa243f48aa7a988db"
+    },
+    {
+      "path": ".data/calculator-ci-repair/dispatch-final.xml",
+      "sha256": "f5a0c45b591fe9bf33d766509d2383ed93a7fa49b221940cf757f802c5dbfec8"
+    },
+    {
+      "path": ".data/calculator-ci-repair/dispatch-final.log",
+      "sha256": "66a46a6d3d677676cd77b96802691b84e9806cb22a6d28ad6fe12b756a455f27"
+    },
+    {
+      "path": ".data/calculator-ci-repair/dispatch-regression.xml",
+      "sha256": "aa78d96944af2ecc1c0867b90400bb033923cc05247b4ecb24a2b722a94b137e"
+    },
+    {
+      "path": ".data/calculator-ci-repair/dispatch-regression.log",
+      "sha256": "059cb847063fdeb47b9e4afd99f0c093eb59fe71556fad7fc4ef143947279702"
+    },
+    {
+      "path": ".data/calculator-ci-repair/root-ci-final.json",
+      "sha256": "b0beee759744d909fd4ac3f958c4e900f37f2efea3055b5f9e2c140e31e972c1"
+    },
+    {
+      "path": ".data/calculator-ci-repair/ci-stage-final.json",
+      "sha256": "6ed4d5a1ffb70a6dc89f25917297ce156b737d08bb3c7f0c8d900a448666eb09"
+    },
+    {
+      "path": ".data/calculator-ci-repair/ci-diagnostics-first.xml",
+      "sha256": "21b07862fa68936028c2159669993ed1822e2f9b61dc70d727c73cb6c4b69b36"
+    },
+    {
+      "path": ".data/calculator-ci-repair/ci-diagnostics-corrected.xml",
+      "sha256": "e4e090ea7da13f32582c1e6673195a3708ee5744ece9fe65309e70584941d1af"
+    },
+    {
+      "path": ".data/calculator-ci-repair/failed-fixture-disposal.json",
+      "sha256": "a8f4c99c9aa30032f6cc0b8c7c52a2b59e8665385f6dd32feb184fd071f92dde"
+    },
+    {
+      "path": ".data/calculator-ci-repair/failed-workflows-before-disposal.json",
+      "sha256": "47838fad34d5eb82483cc6e787a1f4f15aaf9d950cd5de349901d3f6595d2150"
+    },
+    {
+      "path": ".data/calculator-ci-repair/initial-port-prerequisite.json",
+      "sha256": "d68933082d5348a59bb6b921e9ff5cdda8150687b92d7882c933400a533e7698"
+    },
+    {
+      "path": ".data/calculator-ci-repair/unchanged8c-browser.log",
+      "sha256": "0c0724a249f5088ae1d0a34ecc4a2250962c3f6286b796d78260158ff8bb177e"
+    },
+    {
+      "path": ".data/calculator-ci-repair/diagnostic-browser-1.log",
+      "sha256": "77e09b9147f6ce6321c708f72120af90655bb8e8aa2cabcfe036143916ab67e0"
+    },
+    {
+      "path": ".data/calculator-ci-repair/browser-final.log",
+      "sha256": "97ec3fccf177b2f5994a286395d020d18f387c912e42af486e36d43db405a97a"
+    },
+    {
+      "path": ".data/calculator-ci-repair/observation-20261124T185828Z/database-process.jsonl",
+      "sha256": "82c6362f75f2700a613f4b37b69a7b22d5c2b5bd029222364eaaff79a207b279"
+    },
+    {
+      "path": ".data/calculator-ci-repair/observation-20261124T185828Z/routing-finding.json",
+      "sha256": "fbedb74abddacc6d7b9f25be52fb613918f231b34daa8dcaf261f5958a18a125"
+    },
+    {
+      "path": ".data/calculator-ci-repair/observation-20261124T185828Z/temporal.jsonl",
+      "sha256": "5308da3607f815e2e6cda9b218e1a7d62a0c24b9f606053cd82f9d541a7c1b2e"
+    }
+  ],
+  "published_at": "2026-11-24T19:13:05.363412+00:00",
+  "routing_finding": "artifacts/verification/calculator-ci-repair/routing-finding.json",
+  "schema_version": "1.0.0",
+  "scope": "Fixture routing and bounded diagnostic repair. Original failed/provisional reports remain intact; repeated runs and milestones overlap and are not summed as unique application coverage. This index executes no tests/services.",
+  "unclaimed": [
+    "Exact missing hosted assertion",
+    "New complete hosted run after repair",
+    "New portable SDK compiler or migration campaign",
+    "Native/GPU/model qualification",
+    "Real paid supplier delivery or actual fiat",
+    "Fleet, resource-load or performance qualification"
+  ]
+}

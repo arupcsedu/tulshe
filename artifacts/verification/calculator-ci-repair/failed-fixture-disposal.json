@@ -1,0 +1,85 @@
+{
+  "boundary": "Only the two exact failed synthetic workflow IDs/run IDs were terminated after capture release. This later disposal does not rewrite either original cleanup=false receipt, change DB records, or fabricate financial settlement.",
+  "disposal_receipt": {
+    "leftover_failed_workflows": 0,
+    "no_product_source_or_index_changes": true,
+    "observed_at": "2026-11-24T19:02:56.509938+00:00",
+    "original_failure_receipt_hashes_preserved": {
+      "artifacts/verification/calculator-tools/browser-20261124T185433Z-2ae0ff.json": "6237a5b39d49b0f784ce7434793b5a1fd47a08c8bb53d03695f998d0b55f8f28",
+      "artifacts/verification/calculator-tools/browser-20261124T185848Z-9544ba.json": "24722ffb2662d339cbd3f5e609bcb0c01cb631ac9bd4d35cf378ddc4d9baf537"
+    },
+    "other_running_workflow_ids": [],
+    "passed": true,
+    "postgres_temporal_services_kept_ready": true,
+    "qa_capture_release_confirmed": true,
+    "scope": "Failed-fixture disposal only on exact owned Temporal32777; no DB writes or mainTemporal7233 calls.",
+    "server_running_workflows_after": 0,
+    "target_count": 2,
+    "targets": [
+      {
+        "after_closed_at": "2026-11-24T19:02:56.481586+00:00",
+        "after_status": "TERMINATED",
+        "before_history_sha256": "5b9b4c5db980dcaae0b3f8075d58999bf9c9c464b00c48b0029045e7f96319fb",
+        "before_history_types": [
+          "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED",
+          "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+          "EVENT_TYPE_WORKFLOW_EXECUTION_CANCEL_REQUESTED"
+        ],
+        "before_started_at": "2026-11-24T18:54:41.481316+00:00",
+        "before_status": "RUNNING",
+        "disposal_reason": "Failed fixture routing to unpolled queue; QA released capture.",
+        "failed_run": "20261124T185433Z-2ae0ff",
+        "model_activity_count": 0,
+        "run_id": "01a20ee9-0349-74cf-8e22-c6ed989702db",
+        "workflow_id": "tulshe-job_b9c15bca7d204d34b6acf74ab8a6d9b4"
+      },
+      {
+        "after_closed_at": "2026-11-24T19:02:56.499165+00:00",
+        "after_status": "TERMINATED",
+        "before_history_sha256": "31605d1a92301bdb35b7271ede2e01b67ddf9270197cd2543b67cece0b9db3d2",
+        "before_history_types": [
+          "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED",
+          "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+          "EVENT_TYPE_WORKFLOW_EXECUTION_CANCEL_REQUESTED"
+        ],
+        "before_started_at": "2026-11-24T18:58:56.619763+00:00",
+        "before_status": "RUNNING",
+        "disposal_reason": "Failed fixture routing to unpolled queue; QA released capture.",
+        "failed_run": "20261124T185848Z-9544ba",
+        "model_activity_count": 0,
+        "run_id": "01a20eec-e7eb-7b72-a472-8e5d28319dc4",
+        "workflow_id": "tulshe-job_7fac7903b3e94ca6aa5fafab47559ba0"
+      }
+    ]
+  },
+  "original_cleanup_false_preserved": true,
+  "original_failure_receipts": [
+    {
+      "ports_released": true,
+      "processes_stopped": true,
+      "receipt": {
+        "path": "artifacts/verification/calculator-tools/browser-20261124T185433Z-2ae0ff.json",
+        "sha256": "6237a5b39d49b0f784ce7434793b5a1fd47a08c8bb53d03695f998d0b55f8f28"
+      },
+      "schema_removed": true,
+      "temporal_workflows_closed": false
+    },
+    {
+      "ports_released": true,
+      "processes_stopped": true,
+      "receipt": {
+        "path": "artifacts/verification/calculator-tools/browser-20261124T185848Z-9544ba.json",
+        "sha256": "24722ffb2662d339cbd3f5e609bcb0c01cb631ac9bd4d35cf378ddc4d9baf537"
+      },
+      "schema_removed": true,
+      "temporal_workflows_closed": false
+    }
+  ],
+  "original_private_receipt": {
+    "path": ".data/calculator-ci-repair/failed-fixture-disposal.json",
+    "sha256": "a8f4c99c9aa30032f6cc0b8c7c52a2b59e8665385f6dd32feb184fd071f92dde"
+  },
+  "passed": true,
+  "schema_version": "1.0.0",
+  "scope": "Failed-fixture disposal only on exact owned Temporal32777; no DB writes or mainTemporal7233 calls."
+}

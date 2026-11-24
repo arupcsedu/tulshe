@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "scope": "Whole-brief193-row reconciliation remains145 implemented/47 partial/one superseded with unchanged verification states. November24 adds bounded private MCP admission/idle cleanup, active and queued SDK work protection, original-operation HTTP recovery and real CPU/media/backend/web proof. The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check. Synthetic supplier transports establish no authentic external approval; native model, human, platform and fleet gates remain separate.",
+  "scope": "Whole-brief193-row reconciliation remains145 implemented/47 partial/one superseded with unchanged verification states. The exact MCP push8c388cd failed in calculator Chromium after3,486 Python tests,428 web tests/build,42 contract guards,229 CI guards,contracts,migrations,audit,22 public journeys and six earlier Chromium cases passed. The uploaded artifact did not retain the exact assertion; MCP Chromium was not reached. Local unchanged-source replay and actual PG/Temporal histories then proved a fixture queue-routing race: an admission between remap and unfiltered relay could dispatch to an unpolled default queue. Source5bb9d6a fixes only fixture/CI/test behavior, retains exact remapped IDs, and has a deterministic actual PG/SDK positive/old-path negative regression,17 calculator and14 MCP browser milestones,291focused guards and actual CI wrappers with bounded diagnostics. Original failed proofs and cleanup=false observations remain preserved. The next exact repair head still needs hosted CI; no whole-run success is inferred from the3486 backend passes. Application/MCP source, public contracts, SDKs, prices, migrations and runtime configuration are unchanged; native, external, human, platform, fleet and actual kernel/fiat qualification remain separate.",
   "historical_reference_gaps": [
     {
       "id": "P1.linking",
@@ -306,7 +306,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Verify the exact normal MCP feature/metadata push and preserve its hosted source/log/artifact/cleanup receipt. Continue only confirmed source gaps or genuine native/external/policy/human/platform/fleet prerequisites; preserve unrelated allocations and distinguish lease time from kernel attribution.",
+      "next_action": "Push the reviewed calculator queue-fixture and diagnostic repair with refreshed audit, then verify that exact new head and retain complete source/log/artifact/cleanup evidence. Continue only genuine remaining prerequisite gates after the check passes.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -394,9 +394,24 @@
         "artifacts/verification/mcp-sessions/verification-history.json",
         "tools/ci/mcp_sessions.py",
         "tests/verification/ci/test_contract_collection.py",
-        "tests/verification/ci/test_mcp_sessions_ci.py"
+        "tests/verification/ci/test_mcp_sessions_ci.py",
+        "docs/dev/calculator-ci-repair-20261124.md",
+        "artifacts/verification/github-ci/hosted-8c388cd.json",
+        "artifacts/verification/calculator-ci-repair/calculator-ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/ci-guards.json",
+        "artifacts/verification/calculator-ci-repair/ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/cleanup.json",
+        "artifacts/verification/calculator-ci-repair/deterministic-dispatch.json",
+        "artifacts/verification/calculator-ci-repair/failed-fixture-disposal.json",
+        "artifacts/verification/calculator-ci-repair/integration.json",
+        "artifacts/verification/calculator-ci-repair/mcp-ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/routing-finding.json",
+        "artifacts/verification/calculator-ci-repair/verification-history.json",
+        "artifacts/verification/calculator-tools/browser-20261124T185433Z-2ae0ff.json",
+        "artifacts/verification/calculator-tools/browser-20261124T185848Z-9544ba.json",
+        "artifacts/verification/calculator-tools/browser-20261124T190527Z-3a0969.json"
       ],
-      "rationale": "The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check. Existing unfiltered push/PR CPU workflow and private authenticated repository remain operational; no native or production qualification is inferred."
+      "rationale": "The exact MCP push8c388cd failed in calculator Chromium after3,486 Python tests,428 web tests/build,42 contract guards,229 CI guards,contracts,migrations,audit,22 public journeys and six earlier Chromium cases passed. The uploaded artifact did not retain the exact assertion; MCP Chromium was not reached. Local unchanged-source replay and actual PG/Temporal histories then proved a fixture queue-routing race: an admission between remap and unfiltered relay could dispatch to an unpolled default queue. Source5bb9d6a fixes only fixture/CI/test behavior, retains exact remapped IDs, and has a deterministic actual PG/SDK positive/old-path negative regression,17 calculator and14 MCP browser milestones,291focused guards and actual CI wrappers with bounded diagnostics. Original failed proofs and cleanup=false observations remain preserved. The next exact repair head still needs hosted CI; no whole-run success is inferred from the3486 backend passes. The earlier exact calculator4dbfbe6 and other retained hosted successes remain dated separate evidence. Every normal push/PR still runs unfiltered CPU/backend/web CI."
     },
     {
       "id": "P1.oidc",
@@ -1071,9 +1086,12 @@
         "artifacts/verification/calculator-tools/contracts.json",
         "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
         "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
-        "artifacts/verification/calculator-tools/temporal-owned.json"
+        "artifacts/verification/calculator-tools/temporal-owned.json",
+        "docs/dev/calculator-ci-repair-20261124.md",
+        "artifacts/verification/calculator-ci-repair/ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/deterministic-dispatch.json"
       ],
-      "rationale": "Historical actual Temporal and CPU orchestration receipts remain separate denominators. The new upscaled720 server policy declares 900 seconds, a 960-second activity bound and one inference attempt; queue polling occurs before claim. Synthetic policy tests accompany the actual main video delivery proof without implying another Temporal fault campaign. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification."
+      "rationale": "Historical actual Temporal and CPU orchestration receipts remain separate denominators. The new upscaled720 server policy declares 900 seconds, a 960-second activity bound and one inference attempt; queue polling occurs before claim. Synthetic policy tests accompany the actual main video delivery proof without implying another Temporal fault campaign. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification. A later isolated browser-fixture race was reproduced through actual outbox/history/queue-poller evidence and fixed using explicit remapped IDs. The deterministic SDK regression and actual17+14 CI-wrapper proof retain whole-result/recovery/accounting guarantees; production serving source and qualification states are unchanged."
     },
     {
       "id": "P4.events",
@@ -2494,9 +2512,12 @@
         "artifacts/verification/mcp-sessions/owner.json",
         "artifacts/verification/mcp-sessions/reproduction.json",
         "artifacts/verification/mcp-sessions/rollback-backups.json",
-        "artifacts/verification/mcp-sessions/verification-history.json"
+        "artifacts/verification/mcp-sessions/verification-history.json",
+        "docs/dev/calculator-ci-repair-20261124.md",
+        "artifacts/verification/calculator-ci-repair/ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/deterministic-dispatch.json"
       ],
-      "rationale": "The original pinned instance-local shutdown ordering fixed ClosedResourceError. Reproduction then retained six abandoned sessions and18 extra background tasks after10idle seconds in both factories; FDs stayed flat10. Server-owned64-session/120-second policy now counts reservations and closing resources, uses monotonic idle completion and protects queued/running actual SDK work after disconnect. A reviewed per-instance pinned Server.run association precedes scheduling; connect exit and zero activity prove release. Expiry never submits/cancels supplier operations. Independent37 API/transport and14 actual Chromium milestones preserve original IDs, one intent/settlement per job and124charged124released0held through real CPU media validation. Two scheduling defects, failed decode opt-in and verifier failures are preserved, not counted as passes. No live supplier, native or fleet qualification follows."
+      "rationale": "The original pinned instance-local shutdown ordering fixed ClosedResourceError. Reproduction then retained six abandoned sessions and18 extra background tasks after10idle seconds in both factories; FDs stayed flat10. Server-owned64-session/120-second policy now counts reservations and closing resources, uses monotonic idle completion and protects queued/running actual SDK work after disconnect. A reviewed per-instance pinned Server.run association precedes scheduling; connect exit and zero activity prove release. Expiry never submits/cancels supplier operations. Independent37 API/transport and14 actual Chromium milestones preserve original IDs, one intent/settlement per job and124charged124released0held through real CPU media validation. Two scheduling defects, failed decode opt-in and verifier failures are preserved, not counted as passes. No live supplier, native or fleet qualification follows. A later isolated browser-fixture race was reproduced through actual outbox/history/queue-poller evidence and fixed using explicit remapped IDs. The deterministic SDK regression and actual17+14 CI-wrapper proof retain whole-result/recovery/accounting guarantees; production serving source and qualification states are unchanged."
     },
     {
       "id": "I5.video-vendor",

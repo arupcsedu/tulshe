@@ -1,5 +1,15 @@
 # Tulshe
 
+The [calculator CI repair](docs/dev/calculator-ci-repair-20261124.md) fixes an
+isolated browser fixture queue race and retains bounded diagnostics. The MCP
+push failed at calculator after passing earlier backend/web stages; its original
+failed receipt is preserved. The deterministic real PG/Temporal SDK regression,
+17 calculator milestones, 291 focused safeguards and actual calculator/MCP
+wrappers pass locally. The next exact repair push requires hosted CI.
+Application/MCP source, deployed services and the two-A100 policy are unchanged.
+
+The following MCP notice preserves the November 24 local pre-push snapshot.
+
 The [November 24 MCP session fix](docs/dev/mcp-sessions-20261124.md) adds bounded
 admission and idle cleanup to both private HTTP gateways, protecting active work
 and original supplier operation IDs. Backend, Chromium and the actual CI wrapper

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "audited_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -102,18 +102,27 @@
       "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
       "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "MCP exact-head Push CI is executed after this dated local pre-push metadata snapshot.",
+      "new_product_integrated_push_verification": "MCP8c388cd failed its calculator browser stage; fixture/diagnostics repair5bb9d6a passes local source-bound acceptance. Exact repair-head Push CI follows this dated metadata snapshot.",
       "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
       "latest_observed_attempt": {
-        "source_commit": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
-        "status": "success",
-        "evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json"
+        "source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45457601893",
+        "status": "failed",
+        "evidence": "artifacts/verification/github-ci/hosted-8c388cd.json",
+        "backend_python_passed": 3486,
+        "mcp_browser_reached": false
       }
     },
     "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
     "outline_discovery_main_evidence": "artifacts/verification/outline-json/main-api.json",
     "original_backups_evidence": "artifacts/verification/mcp-sessions/rollback-backups.json",
-    "main_discovery_evidence": "artifacts/verification/mcp-sessions/main-api.json"
+    "main_discovery_evidence": "artifacts/verification/mcp-sessions/main-api.json",
+    "repair_verification": {
+      "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+      "scope": "Only fixture, diagnostic uploader and tests changed. Production source is byte-identical to deployed108a137; the prior dated main observation remains authoritative without a new restart or invented fresh observation.",
+      "evidence": "artifacts/verification/calculator-ci-repair/integration.json",
+      "owned_dependency_cleanup": "artifacts/verification/calculator-ci-repair/cleanup.json",
+      "native_or_supplier_qualification_issued": false
+    }
   }
 }

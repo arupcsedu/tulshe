@@ -1,6 +1,26 @@
 # Verification and qualification
 
-## November 24 private MCP session bounds
+## November 24 calculator CI repair
+
+Hosted `8c388cd` [failed](https://github.com/arupcsedu/tulshe/actions/runs/45457601893)
+after 3,486 Python passes, web build/428 tests, contracts, seven migration
+prefixes, 53 audit checks, 22 public journeys and six completed Chromium tests.
+Calculator passed five milestones before failure; workflow closure was not
+verified and MCP browser did not run. The original failed receipt is preserved.
+Its uploaded artifact lacked the exact failed assertion and underlying logs.
+
+Unchanged local replay proved a fixture-only queue-routing race. One deterministic
+real PG/Temporal SDK regression and all original 17 calculator milestones pass
+after remapped-ID-only relay. Actual calculator 17/MCP 14 CI wrappers pass in
+48.9 seconds with 1,876 stable source hashes, independent campaign cleanup and
+seven/six matching diagnostic files. Focused safeguards pass 291 cases (249 CI/
+42 contracts). The [repair report](calculator-ci-repair-20261124.md) keeps these
+local source-bound results separate from the next exact repair head's pending
+hosted check. Application/MCP bytes and deployed services are unchanged; no
+native/model/supplier qualification follows. Earlier snapshots retain their
+original scope and counts.
+
+## Historical MCP local pre-push snapshot — November 24
 
 The [MCP report](mcp-sessions-20261124.md) binds product `108a137` to 96 gateway
 passes (44 new/52 legacy), 37 independent passes (33 transport/four API), one

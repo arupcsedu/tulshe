@@ -1,6 +1,30 @@
 # Remaining implementation execution queue
 
-## Current next actions after MCP session bounds — November 24
+## Current next actions after calculator CI repair — November 24
+
+The [repair](calculator-ci-repair-20261124.md) fixes a reproduced fixture queue
+race after the failed MCP metadata push. One deterministic real PG/Temporal SDK
+regression, all 17 calculator milestones and 291 focused safeguards pass. Actual
+calculator 17/MCP 14 wrappers pass in 48.9 seconds with 1,876 stable source hashes,
+independent campaign cleanup and matching diagnostic captures. Application/MCP
+product bytes remain at `108a137`; deployed services, disabled model/provider
+flags and the two-A100 policy are unchanged.
+
+1. Push the repair and metadata, and verify that exact hosted head. Exact owned
+   CPU PostgreSQL/Temporal disposal is verified. Retain downloaded source/log/
+   artifact and cleanup proof. Preserve failed `8c388cd`: completed earlier
+   stages do not make that full workflow successful, and older green heads do
+   not qualify the repair.
+2. Continue only confirmed source gaps or genuine runtime, source-policy,
+   media/training, human, platform, fleet and economics prerequisites. Only
+   A100s 0 and 4 are permitted; unrelated allocations remain preserved. Actual
+   per-attempt kernel time and fiat economics remain unknown.
+
+The 193-row matrix remains 145 implemented, 47 partial and one superseded.
+iOS/Android-dependent acceptance stays excluded. The queues below preserve
+their historical scope and do not reschedule completed product work.
+
+## Historical MCP local pre-push actions — November 24
 
 [MCP session bounds](mcp-sessions-20261124.md), product `108a137`, are implemented
 and independently verified through real SDK HTTP, PostgreSQL/API and Chromium.

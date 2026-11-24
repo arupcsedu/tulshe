@@ -1,6 +1,25 @@
 # Implementation status
 
-## November 24 private MCP session bounds
+## November 24 calculator CI queue repair
+
+The [repair](calculator-ci-repair-20261124.md) changes only fixture/CI/test source.
+Hosted `8c388cd` failed at calculator; the exact assertion was absent from its
+uploaded artifact and MCP browser did not run. Unchanged local replay proved a
+fixture queue race: an admission after remap could reach an unpolled default
+queue through an unrestricted relay. Fixture `5bb9d6a` relays only the returned
+remapped ID; its deterministic real PG/SDK regression and original 17 calculator
+milestones pass. No application defect is inferred from this finding.
+
+Actual calculator 17/MCP 14 wrappers pass in 48.9 seconds, with 1,876 source
+hashes stable, independent campaign cleanup and matching captured diagnostic
+hashes. CI `b44e9db` retains bounded source-bound diagnostics; 291 focused cases
+pass (249 CI/42 contracts). Application/MCP source remains at `108a137` and
+deployed services are unchanged; no main restart or GPU action occurred. The
+next exact repair push remains a separate hosted gate. The 193-row matrix
+remains 145 implemented / 47 partial / one superseded, without new qualification.
+Earlier sections preserve their original snapshot scope.
+
+## Historical MCP local pre-push snapshot — November 24
 
 Product `108a137` [implements and independently verifies](mcp-sessions-20261124.md)
 session admission/idle cleanup for both private HTTP gateways. Defaults are

@@ -1,0 +1,36 @@
+{
+  "preserved_source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
+  "scope": "MCP pre-push audit preserved verbatim before the calculator queue-fixture/CI-diagnostics repair; original brief and immutable accepted inputs remain unchanged.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archive_path": "artifacts/verification/requirements/history/8c388cd/current-baseline.json",
+      "sha256": "252f0ae9e69b3b4bd1aa861384135e5c9f60cf32c68981e786d45afd03cde9e7"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archive_path": "artifacts/verification/requirements/history/8c388cd/reconciliation-platform.json",
+      "sha256": "3b8a158e32778aeeb3677e95c34c2bb230860cc264a5c59f8a2723f1b914c10c"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archive_path": "artifacts/verification/requirements/history/8c388cd/reconciliation-acceptance.json",
+      "sha256": "581f04cff2c4ceb0c4eb6594b8a3e811a81b74184dca847ab41ea30fbd8b8680"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archive_path": "artifacts/verification/requirements/history/8c388cd/current-requirements.json",
+      "sha256": "db36b51756196419036c01ff26e9bd99030650516a9707c7f8b0b48b043c8ef0"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archive_path": "artifacts/verification/requirements/history/8c388cd/current-requirements.md",
+      "sha256": "30dc5519349e73e87a8fea3b2aca925d0d903513be176fcd8295e29e9b849d3c"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archive_path": "artifacts/verification/requirements/history/8c388cd/current-audit-check.json",
+      "sha256": "ff3803ededd596400fd0e2ab00c366b34e34cbd08bed40fc38bfe518ef8d2bd7"
+    }
+  ]
+}

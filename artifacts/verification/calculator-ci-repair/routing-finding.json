@@ -1,0 +1,116 @@
+{
+  "confirmed": true,
+  "database_blockers_seen_during_stall": false,
+  "finding": "Fixture remaps all undispatched rows to unique queue, then calls unrestricted relay_once. A new admission between those operations can be relayed to default interactive. No worker polls that queue, leaving queued job and workflow cancellation unhandled.",
+  "hosted_boundary": {
+    "exact_playwright_assertion": "Unknown: the uploaded artifact omitted the calculator fixture Playwright report and API/worker/browser logs. Only five completed milestones and a history-fetch HTTP error were available.",
+    "local_proof_boundary": "Local unchanged-source replay and a diagnostic replay exposed queued jobs on the unpolled interactive queue. Live PG/SDK history/poller observations prove the fixture race; they do not establish the missing exact hosted assertion.",
+    "original_private_receipt": {
+      "path": ".data/mcp-sessions/final-ci-status.json",
+      "sha256": "2879b5b8c5145877fa583723f0150514113cb8eb82b762860896ce12b9d5aa1e"
+    },
+    "run_id": 45457601893,
+    "source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
+    "status": "failed"
+  },
+  "job": {
+    "age": "0:00:40.562744",
+    "attempts": 0,
+    "cancel_requested": false,
+    "created_at": "2026-11-24T18:58:56.558266+00:00",
+    "dispatched_at": "2026-11-24T18:58:56.632479+00:00",
+    "done": false,
+    "has_token": false,
+    "id": "job_7fac7903b3e94ca6aa5fafab47559ba0",
+    "lease_until": null,
+    "reconciling": false,
+    "schema": "qa_calculator_browser_36dca6aaf1c995e17b4c53ea",
+    "state": "queued",
+    "task_queue": "interactive",
+    "workflow_id": "tulshe-job_7fac7903b3e94ca6aa5fafab47559ba0"
+  },
+  "last_pg_session_count": 0,
+  "not_proven": "Synchronous relay SQL deadlock was not observed; no database lock blockers accompanied this stall.",
+  "observation_last": "2026-11-24T18:59:37.104536+00:00",
+  "observation_start": "2026-11-24T18:58:56.641707+00:00",
+  "original_private_observation": {
+    "path": ".data/calculator-ci-repair/observation-20261124T185828Z/routing-finding.json",
+    "sha256": "fbedb74abddacc6d7b9f25be52fb613918f231b34daa8dcaf261f5958a18a125"
+  },
+  "published_at": "2026-11-24T19:10:24.592055+00:00",
+  "qualification_boundary": "No new portable SDK compilation, migration campaign, actual model/GPU/native/supplier or fleet qualification.",
+  "queue_observation": [
+    {
+      "ack_level": 0,
+      "backlog": 1,
+      "kind": 1,
+      "poller_count": 0,
+      "queue_label": "interactive",
+      "read_level": 1
+    },
+    {
+      "ack_level": 0,
+      "backlog": 0,
+      "kind": 2,
+      "poller_count": 0,
+      "queue_label": "interactive",
+      "read_level": 0
+    },
+    {
+      "ack_level": 0,
+      "backlog": 0,
+      "kind": 1,
+      "poller_count": 1,
+      "queue_label": "qa-calculator-browser-2234c94b7fdd6a6918b46479",
+      "read_level": 0
+    },
+    {
+      "ack_level": 0,
+      "backlog": 0,
+      "kind": 2,
+      "poller_count": 1,
+      "queue_label": "qa-calculator-browser-2234c94b7fdd6a6918b46479",
+      "read_level": 0
+    }
+  ],
+  "repair": {
+    "behavior": "Freeze the exact outbox job ID during private-queue remap, then pass that ID to the existing relay. New admissions wait until the next remap. Preserve all original 17 browser outcomes and 15/20-second waits.",
+    "regression": "artifacts/verification/calculator-ci-repair/deterministic-dispatch.json",
+    "scope": "Fixture dispatch and diagnostic retention only; no application/product/native activation change.",
+    "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701"
+  },
+  "sanitization": "Worker PID/poller host identity and private process details are omitted; actual synthetic job/queue/history counters and source hashes are retained.",
+  "schema_version": "1.0.0",
+  "scope": "Read-only isolated32776 PostgreSQL/32777 Temporal and exact owned browser worker. No records/signals or main services changed.",
+  "source_files_at_observation": {
+    "services/worker_control/temporal_worker.py": "82a83bdaef81f216a0b926ab6a6126d27e0cd4bc2963b6d79f11c3beb8316659",
+    "tests/verification/calculator_tools/browser.py": "e0af23d27346f243ea3feafe15bf8759f8ece507eebd90cf06d99c3884848b6e"
+  },
+  "temporal": {
+    "events": [
+      {
+        "attempt": 1,
+        "id": 1,
+        "time": "2026-11-24T18:58:56.619763796Z",
+        "type": "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED"
+      },
+      {
+        "attempt": 1,
+        "id": 2,
+        "time": "2026-11-24T18:58:56.619843355Z",
+        "type": "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED"
+      },
+      {
+        "id": 3,
+        "time": "2026-11-24T18:59:16.848741328Z",
+        "type": "EVENT_TYPE_WORKFLOW_EXECUTION_CANCEL_REQUESTED"
+      }
+    ],
+    "history_length": 3,
+    "pending_activities": [],
+    "pending_workflow_task_state": 1,
+    "status": "RUNNING",
+    "task_queue": "tulshe-interactive",
+    "workflow_id": "tulshe-job_7fac7903b3e94ca6aa5fafab47559ba0"
+  }
+}

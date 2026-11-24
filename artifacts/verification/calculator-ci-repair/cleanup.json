@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "completed_at": "2026-11-24T19:10:49.369425+00:00",
+  "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+  "scope": "Removed only fresh labeled CPU calculator-ci-repair PostgreSQL/Temporal containers, both disk volumes and dedicated network. All private logs/keyrings/failures and worktrees retained.",
+  "owned_resource_scope": "calculator-ci-repair-20261124-dc606a62",
+  "containers": [
+    {
+      "name": "tulshe-calculator-ci-repair-20261124-dc606a62-temporal",
+      "id": "074ccd5a8c3fde469c3f9ead42aaaa6ba719e10b8a75bfa4112feac2f53b222b",
+      "removed": true
+    },
+    {
+      "name": "tulshe-calculator-ci-repair-20261124-dc606a62-pg",
+      "id": "a405e0c207ae84e02870c16dd81b9fe29f86c90b1356bb90863d1c81a0bba7ba",
+      "removed": true
+    }
+  ],
+  "volumes_removed": [
+    "tulshe-calculator-ci-repair-20261124-dc606a62-pg-data",
+    "tulshe-calculator-ci-repair-20261124-dc606a62-temporal-data"
+  ],
+  "dedicated_network_removed": "tulshe-calculator-ci-repair-20261124-dc606a62-network",
+  "before_removal": {
+    "qa_schema_count": 0,
+    "other_database_client_count": 0,
+    "open_workflow_count": 0,
+    "owned_fixture_process_count": 0,
+    "receipt_ports_free": 11,
+    "recorded_client_pids_checked": 8,
+    "exact_identity_labels_and_cpu_isolation_verified": true
+  },
+  "workflow_accounting": {
+    "positive_completed_workflow_count": 14,
+    "positive_completed_workflows": [
+      {
+        "workflow_id": "tulshe-job_9604e0f356354041a7ecc0052558f903",
+        "run_id": "01a20ef2-ecbe-7e70-b2e0-d35774fcd220",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:05:31.892597+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_3bcace7813ac4c2ab23387424ac1432a",
+        "run_id": "01a20ef2-f560-7dc2-a224-18a960b9cd9c",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:05:33.921256+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_261a63f5571f4a4ebddaf1599ac0287a",
+        "run_id": "01a20ef2-f8f2-721f-9610-34f5422cfc69",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:05:34.485972+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_b9265ee7d2574ab59cd02f240353e856",
+        "run_id": "01a20ef2-fc41-7282-a5e1-51d9f2dcd63c",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:05:35.332561+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_91d5013180bf4af086d727fb2d39fd67",
+        "run_id": "01a20ef2-ff0e-799b-857f-bcb16e49d25f",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:05:36.169989+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_fefcc06ba854451fa1df41ab03e49d0a",
+        "run_id": "01a20ef3-025a-7286-abef-81acc6ad61ea",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:05:37.127387+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_7efd4f3e322d419d86201a3f2be20eb7",
+        "run_id": "01a20ef3-0870-7a27-bd0b-af6fad7af8aa",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:05:43.917382+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_b2d1bf32707e4c24a403807c2cecb880",
+        "run_id": "01a20ef4-5dd5-70df-b75f-64cfb3be25ad",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:07:06.370986+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_6f8a4ab160824166a2ce42899c815c18",
+        "run_id": "01a20ef4-6637-798c-b6eb-6575295f8841",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:07:08.309603+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_361379bd9b004a569282f6d4fc8a3d40",
+        "run_id": "01a20ef4-6982-7259-9d4c-7bd19bdf133e",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:07:08.832838+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_f88c365bd9894220a095b55e24200118",
+        "run_id": "01a20ef4-6cce-7181-9757-c4ddd8373d6a",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:07:09.686711+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_82a2a7c9a4b8458a89eca60c94b93f9e",
+        "run_id": "01a20ef4-6f97-7bae-9c92-ebf49f5c3719",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:07:10.552988+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_d96e77d1146b4a6f81e5407b3bc2305d",
+        "run_id": "01a20ef4-72ab-725a-9b5c-3b04ca3be6e1",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:07:11.453959+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_64c854763cbf46de969d5cf6ce56f9a6",
+        "run_id": "01a20ef4-78bf-7236-b7d3-fdb9f89dc8e3",
+        "status": "COMPLETED",
+        "closed_at": "2026-11-24T19:07:18.179523+00:00"
+      }
+    ],
+    "failed_fixture_disposal_count": 2,
+    "failed_fixture_disposals": [
+      {
+        "workflow_id": "tulshe-job_b9c15bca7d204d34b6acf74ab8a6d9b4",
+        "run_id": "01a20ee9-0349-74cf-8e22-c6ed989702db",
+        "status": "TERMINATED",
+        "closed_at": "2026-11-24T19:02:56.481586+00:00"
+      },
+      {
+        "workflow_id": "tulshe-job_7fac7903b3e94ca6aa5fafab47559ba0",
+        "run_id": "01a20eec-e7eb-7b72-a472-8e5d28319dc4",
+        "status": "TERMINATED",
+        "closed_at": "2026-11-24T19:02:56.499165+00:00"
+      }
+    ],
+    "other_closed_synthetic_workflow_count": 11,
+    "original_failed_cleanup_receipts_preserved": true,
+    "positive_workflows_terminated_by_cleanup": 0
+  },
+  "after_removal": {
+    "containers_absent": true,
+    "volumes_absent": true,
+    "dedicated_network_absent": true,
+    "port_checks": [
+      {
+        "port": 32776,
+        "not_listening": true,
+        "rebindable": true
+      },
+      {
+        "port": 32777,
+        "not_listening": true,
+        "rebindable": true
+      }
+    ]
+  },
+  "preserved": {
+    "all_logs": true,
+    "keyrings": true,
+    "failure_receipts": true,
+    "private_proofs": true,
+    "worktrees": true
+  },
+  "untouched": {
+    "main_database55432": true,
+    "main_temporal7233": true,
+    "gpus": true,
+    "running_application": true,
+    "git_index": true,
+    "default_bridge_network": true
+  },
+  "private_preflight_path": ".data/calculator-ci-repair/cleanup/preflight.json",
+  "private_preflight_sha256": "ee472e3f4c1a6ffd5c09e9dae77bb59651135afbd4a847a201c17f41049c2aa9"
+}

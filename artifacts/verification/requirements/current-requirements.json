@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "audited_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
@@ -119,19 +119,28 @@
       "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
       "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "MCP exact-head Push CI is executed after this dated local pre-push metadata snapshot.",
+      "new_product_integrated_push_verification": "MCP8c388cd failed its calculator browser stage; fixture/diagnostics repair5bb9d6a passes local source-bound acceptance. Exact repair-head Push CI follows this dated metadata snapshot.",
       "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
       "latest_observed_attempt": {
-        "source_commit": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
-        "status": "success",
-        "evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json"
+        "source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45457601893",
+        "status": "failed",
+        "evidence": "artifacts/verification/github-ci/hosted-8c388cd.json",
+        "backend_python_passed": 3486,
+        "mcp_browser_reached": false
       }
     },
     "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
     "outline_discovery_main_evidence": "artifacts/verification/outline-json/main-api.json",
     "original_backups_evidence": "artifacts/verification/mcp-sessions/rollback-backups.json",
-    "main_discovery_evidence": "artifacts/verification/mcp-sessions/main-api.json"
+    "main_discovery_evidence": "artifacts/verification/mcp-sessions/main-api.json",
+    "repair_verification": {
+      "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+      "scope": "Only fixture, diagnostic uploader and tests changed. Production source is byte-identical to deployed108a137; the prior dated main observation remains authoritative without a new restart or invented fresh observation.",
+      "evidence": "artifacts/verification/calculator-ci-repair/integration.json",
+      "owned_dependency_cleanup": "artifacts/verification/calculator-ci-repair/cleanup.json",
+      "native_or_supplier_qualification_issued": false
+    }
   },
   "historical_reference_issues": [
     {
@@ -168,7 +177,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "252f0ae9e69b3b4bd1aa861384135e5c9f60cf32c68981e786d45afd03cde9e7"
+      "sha256": "f014c598aa3fcc20278975ca0c6ed67ff2e2c702e45deeae6a7f311096478d13"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -176,11 +185,11 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "581f04cff2c4ceb0c4eb6594b8a3e811a81b74184dca847ab41ea30fbd8b8680"
+      "sha256": "408f869ff7ce99489ced2510894ed632aa8647ecd4eab1c94b9c7bc0a975e424"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "3b8a158e32778aeeb3677e95c34c2bb230860cc264a5c59f8a2723f1b914c10c"
+      "sha256": "6e569aabf45b6e33fbbe196d5f6e88f26156755362fe9d0bebf6180d63a2b5bd"
     }
   ],
   "evidence_inventory": [
@@ -260,6 +269,56 @@
       "size_bytes": 4060
     },
     {
+      "path": "artifacts/verification/calculator-ci-repair/calculator-ci-stage.json",
+      "sha256": "071f4cd308fc5f52a7756bd73ac34be9f5465c2f9a5fb40538a13951b1f8b3f0",
+      "size_bytes": 503815
+    },
+    {
+      "path": "artifacts/verification/calculator-ci-repair/ci-guards.json",
+      "sha256": "a9a24c515e1030544fa7853f306411a3865c6564624e4206b29008673f7e95be",
+      "size_bytes": 2911
+    },
+    {
+      "path": "artifacts/verification/calculator-ci-repair/ci-stage.json",
+      "sha256": "6ed4d5a1ffb70a6dc89f25917297ce156b737d08bb3c7f0c8d900a448666eb09",
+      "size_bytes": 104878
+    },
+    {
+      "path": "artifacts/verification/calculator-ci-repair/cleanup.json",
+      "sha256": "63a3a70c990e0d9db26af3b829c6d11c6d189819b1fcaff0373cb127651d21ec",
+      "size_bytes": 6283
+    },
+    {
+      "path": "artifacts/verification/calculator-ci-repair/deterministic-dispatch.json",
+      "sha256": "6fd31944ce050af22ff2a85c131270d16cab799e2b5ac0cf1d7a44262bd0ed6c",
+      "size_bytes": 478115
+    },
+    {
+      "path": "artifacts/verification/calculator-ci-repair/failed-fixture-disposal.json",
+      "sha256": "17d3570fceb38e3943d636ff5ffaf702109c341e0539c4d69754fcbb2c715a79",
+      "size_bytes": 3927
+    },
+    {
+      "path": "artifacts/verification/calculator-ci-repair/integration.json",
+      "sha256": "c4e52c1ecddca9b4a8a33576287deb3619d2a5d06770f0f2c0fb0b24e41e1a76",
+      "size_bytes": 2284
+    },
+    {
+      "path": "artifacts/verification/calculator-ci-repair/mcp-ci-stage.json",
+      "sha256": "dbd8a4c80573ce9e25cd8bcad37aee258a9835f39b264395eacf8b3c0ab60890",
+      "size_bytes": 532598
+    },
+    {
+      "path": "artifacts/verification/calculator-ci-repair/routing-finding.json",
+      "sha256": "e94c6526d6af7d2f8b483853bc320bb7b4650b4361cf9168bfd5eb16ae5107ee",
+      "size_bytes": 4951
+    },
+    {
+      "path": "artifacts/verification/calculator-ci-repair/verification-history.json",
+      "sha256": "65e26d4dd05120198fb9c1a89581df8724c48b22b5cca6ca51ca549c193a4a3b",
+      "size_bytes": 29574
+    },
+    {
       "path": "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
       "sha256": "cb75391ff4977fc96a19809ebd1c08c0217c0029ef06ab6536cb4d030ac77504",
       "size_bytes": 448570
@@ -303,6 +362,21 @@
       "path": "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
       "sha256": "7f5d2f36ca6bc62d330f4435bc80fa02984355c5575b705e316d477e33ac541b",
       "size_bytes": 476369
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/browser-20261124T185433Z-2ae0ff.json",
+      "sha256": "6237a5b39d49b0f784ce7434793b5a1fd47a08c8bb53d03695f998d0b55f8f28",
+      "size_bytes": 468809
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/browser-20261124T185848Z-9544ba.json",
+      "sha256": "24722ffb2662d339cbd3f5e609bcb0c01cb631ac9bd4d35cf378ddc4d9baf537",
+      "size_bytes": 492857
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/browser-20261124T190527Z-3a0969.json",
+      "sha256": "423760ddc5286c01254d31066e3526e4822b848cf624ed2a56b389b54d787223",
+      "size_bytes": 500837
     },
     {
       "path": "artifacts/verification/calculator-tools/ci-guards.json",
@@ -583,6 +657,11 @@
       "path": "artifacts/verification/github-ci/hosted-6e5e392.json",
       "sha256": "f042a1838df84a54008a724e613497213bd78ba1525f24cffeea42892e5f38e5",
       "size_bytes": 9709
+    },
+    {
+      "path": "artifacts/verification/github-ci/hosted-8c388cd.json",
+      "sha256": "2879b5b8c5145877fa583723f0150514113cb8eb82b762860896ce12b9d5aa1e",
+      "size_bytes": 12516
     },
     {
       "path": "artifacts/verification/github-ci/hosted-c02cdc4.json",
@@ -1340,6 +1419,11 @@
       "size_bytes": 367688
     },
     {
+      "path": "docs/dev/calculator-ci-repair-20261124.md",
+      "sha256": "b1e2de01925d241089871e2c317a742cfbdcf418229e9bcd698558ee3895778b",
+      "size_bytes": 6907
+    },
+    {
       "path": "docs/dev/calculator-tools-20261124.md",
       "sha256": "e57a04b923e9061fc1e53954c8f86ea70504b04cb5e9a07af7e340e45c3524a4",
       "size_bytes": 11070
@@ -1371,8 +1455,8 @@
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "3dd15a2fb5893374db4e9c8f12ad158eae7dc12c759432ab55031f65c848c72d",
-      "size_bytes": 18669
+      "sha256": "4d1c4d15cf78ef9a9770c5e80a94f55ba5d793f402fb83498318e122ffb82cb1",
+      "size_bytes": 20109
     },
     {
       "path": "docs/dev/fixed-json-20261124.md",
@@ -1381,8 +1465,8 @@
     },
     {
       "path": "docs/dev/github-ci.md",
-      "sha256": "770e72833eb12b3232e9255966af6202e3fa23272c069de108e9d132939c6be5",
-      "size_bytes": 14904
+      "sha256": "af6b11c99fc9111df9aa3d3f625dd9cfd8dc926c0a0b1a73dd52a9e7be2079e5",
+      "size_bytes": 16326
     },
     {
       "path": "docs/dev/github-publication.md",
@@ -1396,8 +1480,8 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "ae39fe223e3b0d01561d3ce66d08f93f18407b5310079fee781b585f8cad0a63",
-      "size_bytes": 21219
+      "sha256": "0f75e8a8843b462fb1a564fab3f9616453ba2316e25209cd76be7b285e741fbe",
+      "size_bytes": 22431
     },
     {
       "path": "docs/dev/mcp-sessions-20261124.md",
@@ -1791,8 +1875,8 @@
     },
     {
       "path": "tests/verification/ci/test_push_ci.py",
-      "sha256": "890491b235d6f669322cced6cdf60d627832755750b2f87950e49a231fe4fbbd",
-      "size_bytes": 38887
+      "sha256": "e9ff60954272d002603895885ee28384aac378fc6fb34427f12e32f98774c683",
+      "size_bytes": 40726
     },
     {
       "path": "tests/verification/fixed_json/__init__.py",
@@ -1811,8 +1895,8 @@
     },
     {
       "path": "tools/ci/run.py",
-      "sha256": "f87edbff817b9e0bd2716a54727cdf666da41625adea127d20387572efc72bf1",
-      "size_bytes": 39794
+      "sha256": "81b86b823942dec44fe054ad83bf9eb8639b25fd2b1c5afaf3c782515717713a",
+      "size_bytes": 40155
     },
     {
       "path": "tools/contracts.py",
@@ -2197,7 +2281,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Verify the exact normal MCP feature/metadata push and preserve its hosted source/log/artifact/cleanup receipt. Continue only confirmed source gaps or genuine native/external/policy/human/platform/fleet prerequisites; preserve unrelated allocations and distinguish lease time from kernel attribution.",
+      "next_action": "Push the reviewed calculator queue-fixture and diagnostic repair with refreshed audit, then verify that exact new head and retain complete source/log/artifact/cleanup evidence. Continue only genuine remaining prerequisite gates after the check passes.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -2285,9 +2369,24 @@
         "artifacts/verification/mcp-sessions/verification-history.json",
         "tools/ci/mcp_sessions.py",
         "tests/verification/ci/test_contract_collection.py",
-        "tests/verification/ci/test_mcp_sessions_ci.py"
+        "tests/verification/ci/test_mcp_sessions_ci.py",
+        "docs/dev/calculator-ci-repair-20261124.md",
+        "artifacts/verification/github-ci/hosted-8c388cd.json",
+        "artifacts/verification/calculator-ci-repair/calculator-ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/ci-guards.json",
+        "artifacts/verification/calculator-ci-repair/ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/cleanup.json",
+        "artifacts/verification/calculator-ci-repair/deterministic-dispatch.json",
+        "artifacts/verification/calculator-ci-repair/failed-fixture-disposal.json",
+        "artifacts/verification/calculator-ci-repair/integration.json",
+        "artifacts/verification/calculator-ci-repair/mcp-ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/routing-finding.json",
+        "artifacts/verification/calculator-ci-repair/verification-history.json",
+        "artifacts/verification/calculator-tools/browser-20261124T185433Z-2ae0ff.json",
+        "artifacts/verification/calculator-tools/browser-20261124T185848Z-9544ba.json",
+        "artifacts/verification/calculator-tools/browser-20261124T190527Z-3a0969.json"
       ],
-      "rationale": "The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check. Existing unfiltered push/PR CPU workflow and private authenticated repository remain operational; no native or production qualification is inferred.",
+      "rationale": "The exact MCP push8c388cd failed in calculator Chromium after3,486 Python tests,428 web tests/build,42 contract guards,229 CI guards,contracts,migrations,audit,22 public journeys and six earlier Chromium cases passed. The uploaded artifact did not retain the exact assertion; MCP Chromium was not reached. Local unchanged-source replay and actual PG/Temporal histories then proved a fixture queue-routing race: an admission between remap and unfiltered relay could dispatch to an unpolled default queue. Source5bb9d6a fixes only fixture/CI/test behavior, retains exact remapped IDs, and has a deterministic actual PG/SDK positive/old-path negative regression,17 calculator and14 MCP browser milestones,291focused guards and actual CI wrappers with bounded diagnostics. Original failed proofs and cleanup=false observations remain preserved. The next exact repair head still needs hosted CI; no whole-run success is inferred from the3486 backend passes. The earlier exact calculator4dbfbe6 and other retained hosted successes remain dated separate evidence. Every normal push/PR still runs unfiltered CPU/backend/web CI.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -3380,9 +3479,12 @@
         "artifacts/verification/calculator-tools/contracts.json",
         "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
         "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
-        "artifacts/verification/calculator-tools/temporal-owned.json"
+        "artifacts/verification/calculator-tools/temporal-owned.json",
+        "docs/dev/calculator-ci-repair-20261124.md",
+        "artifacts/verification/calculator-ci-repair/ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/deterministic-dispatch.json"
       ],
-      "rationale": "Historical actual Temporal and CPU orchestration receipts remain separate denominators. The new upscaled720 server policy declares 900 seconds, a 960-second activity bound and one inference attempt; queue polling occurs before claim. Synthetic policy tests accompany the actual main video delivery proof without implying another Temporal fault campaign. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification.",
+      "rationale": "Historical actual Temporal and CPU orchestration receipts remain separate denominators. The new upscaled720 server policy declares 900 seconds, a 960-second activity bound and one inference attempt; queue polling occurs before claim. Synthetic policy tests accompany the actual main video delivery proof without implying another Temporal fault campaign. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification. A later isolated browser-fixture race was reproduced through actual outbox/history/queue-poller evidence and fixed using explicit remapped IDs. The deterministic SDK regression and actual17+14 CI-wrapper proof retain whole-result/recovery/accounting guarantees; production serving source and qualification states are unchanged.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5415,9 +5517,12 @@
         "artifacts/verification/mcp-sessions/owner.json",
         "artifacts/verification/mcp-sessions/reproduction.json",
         "artifacts/verification/mcp-sessions/rollback-backups.json",
-        "artifacts/verification/mcp-sessions/verification-history.json"
+        "artifacts/verification/mcp-sessions/verification-history.json",
+        "docs/dev/calculator-ci-repair-20261124.md",
+        "artifacts/verification/calculator-ci-repair/ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/deterministic-dispatch.json"
       ],
-      "rationale": "The original pinned instance-local shutdown ordering fixed ClosedResourceError. Reproduction then retained six abandoned sessions and18 extra background tasks after10idle seconds in both factories; FDs stayed flat10. Server-owned64-session/120-second policy now counts reservations and closing resources, uses monotonic idle completion and protects queued/running actual SDK work after disconnect. A reviewed per-instance pinned Server.run association precedes scheduling; connect exit and zero activity prove release. Expiry never submits/cancels supplier operations. Independent37 API/transport and14 actual Chromium milestones preserve original IDs, one intent/settlement per job and124charged124released0held through real CPU media validation. Two scheduling defects, failed decode opt-in and verifier failures are preserved, not counted as passes. No live supplier, native or fleet qualification follows.",
+      "rationale": "The original pinned instance-local shutdown ordering fixed ClosedResourceError. Reproduction then retained six abandoned sessions and18 extra background tasks after10idle seconds in both factories; FDs stayed flat10. Server-owned64-session/120-second policy now counts reservations and closing resources, uses monotonic idle completion and protects queued/running actual SDK work after disconnect. A reviewed per-instance pinned Server.run association precedes scheduling; connect exit and zero activity prove release. Expiry never submits/cancels supplier operations. Independent37 API/transport and14 actual Chromium milestones preserve original IDs, one intent/settlement per job and124charged124released0held through real CPU media validation. Two scheduling defects, failed decode opt-in and verifier failures are preserved, not counted as passes. No live supplier, native or fleet qualification follows. A later isolated browser-fixture race was reproduced through actual outbox/history/queue-poller evidence and fixed using explicit remapped IDs. The deterministic SDK regression and actual17+14 CI-wrapper proof retain whole-result/recovery/accounting guarantees; production serving source and qualification states are unchanged.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7532,8 +7637,8 @@
         "qualification",
         "fleet_capacity"
       ],
-      "remaining_detail": "The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check. Actual native, authentic supplier/store, human/platform/fleet acceptance remains open; iOS/Android-dependent acceptance stays excluded from this backend/web pass.",
-      "next_action": "Verify the exact integrated MCP push, preserve its independent hosted receipt and continue genuine prerequisite gates. No additional prerequisite-free product gap is confirmed by the current full-brief/current-source audit; do not invent credentials, policy, human evidence, native eligibility, kernel costs or fleet capacity.",
+      "remaining_detail": "The exact MCP push8c388cd failed in calculator Chromium after3,486 Python tests,428 web tests/build,42 contract guards,229 CI guards,contracts,migrations,audit,22 public journeys and six earlier Chromium cases passed. The uploaded artifact did not retain the exact assertion; MCP Chromium was not reached. Local unchanged-source replay and actual PG/Temporal histories then proved a fixture queue-routing race: an admission between remap and unfiltered relay could dispatch to an unpolled default queue. Source5bb9d6a fixes only fixture/CI/test behavior, retains exact remapped IDs, and has a deterministic actual PG/SDK positive/old-path negative regression,17 calculator and14 MCP browser milestones,291focused guards and actual CI wrappers with bounded diagnostics. Original failed proofs and cleanup=false observations remain preserved. The next exact repair head still needs hosted CI; no whole-run success is inferred from the3486 backend passes. Genuine native, authentic supplier/store, human/platform/fleet acceptance remains open; iOS/Android-dependent acceptance remains excluded from this backend/web pass.",
+      "next_action": "Verify the exact repair push with full backend/web/Chromium execution and retained diagnostics. Preserve the separate native/external/policy/human/platform/fleet/economics prerequisites; do not manufacture model eligibility, credentials, reviewer observations or capacity.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
@@ -7594,9 +7699,24 @@
         "artifacts/verification/mcp-sessions/owner.json",
         "artifacts/verification/mcp-sessions/reproduction.json",
         "artifacts/verification/mcp-sessions/rollback-backups.json",
-        "artifacts/verification/mcp-sessions/verification-history.json"
+        "artifacts/verification/mcp-sessions/verification-history.json",
+        "docs/dev/calculator-ci-repair-20261124.md",
+        "artifacts/verification/github-ci/hosted-8c388cd.json",
+        "artifacts/verification/calculator-ci-repair/calculator-ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/ci-guards.json",
+        "artifacts/verification/calculator-ci-repair/ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/cleanup.json",
+        "artifacts/verification/calculator-ci-repair/deterministic-dispatch.json",
+        "artifacts/verification/calculator-ci-repair/failed-fixture-disposal.json",
+        "artifacts/verification/calculator-ci-repair/integration.json",
+        "artifacts/verification/calculator-ci-repair/mcp-ci-stage.json",
+        "artifacts/verification/calculator-ci-repair/routing-finding.json",
+        "artifacts/verification/calculator-ci-repair/verification-history.json",
+        "artifacts/verification/calculator-tools/browser-20261124T185433Z-2ae0ff.json",
+        "artifacts/verification/calculator-tools/browser-20261124T185848Z-9544ba.json",
+        "artifacts/verification/calculator-tools/browser-20261124T190527Z-3a0969.json"
       ],
-      "rationale": "Local source108a137 is independently verified and reloaded at zero active work:15 healthy managed services,31 schema-valid capabilities and zero financial/purge/deletion backlog. Only physical A100s0/4 remain configured; original cold cells/backups and unrelated ragbench allocations are unchanged. The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check.",
+      "rationale": "Main production source remains identical to deployed108a137, so this CI/fixture repair requires no application restart or GPU action. The exact MCP push8c388cd failed in calculator Chromium after3,486 Python tests,428 web tests/build,42 contract guards,229 CI guards,contracts,migrations,audit,22 public journeys and six earlier Chromium cases passed. The uploaded artifact did not retain the exact assertion; MCP Chromium was not reached. Local unchanged-source replay and actual PG/Temporal histories then proved a fixture queue-routing race: an admission between remap and unfiltered relay could dispatch to an unpolled default queue. Source5bb9d6a fixes only fixture/CI/test behavior, retains exact remapped IDs, and has a deterministic actual PG/SDK positive/old-path negative regression,17 calculator and14 MCP browser milestones,291focused guards and actual CI wrappers with bounded diagnostics. Original failed proofs and cleanup=false observations remain preserved. The next exact repair head still needs hosted CI; no whole-run success is inferred from the3486 backend passes.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
