@@ -93,6 +93,7 @@ def check_prefix(base, prefix, paths):
             assert conn.execute("SELECT count(*) AS n FROM resource_pools").fetchone()["n"]==10
             assert conn.execute("SELECT max_admitted_gpu_millis,policy_version FROM resource_pools WHERE id='gpu-image'").fetchone()=={'max_admitted_gpu_millis':6000000,'policy_version':'local-capacity-v2-long-native'}
             assert conn.execute("SELECT count(*) AS n FROM job_capacity").fetchone()["n"]==0
+            assert conn.execute("SELECT count(*) AS n FROM execution_leases").fetchone()["n"]==0, "Historical intervals must not be fabricated by an upgrade"
             assert conn.execute("SELECT count(*) AS n FROM admin_actions").fetchone()['n']==0
             assert conn.execute("SELECT count(*) AS n FROM cache_invalidations").fetchone()['n']==0
             conn.execute("INSERT INTO sessions(token_hash,user_id,csrf_token,expires_at) VALUES(%s,'compat_alice',%s,now()+interval '1 hour')",('1'*64,'synthetic-compat-csrf'))
@@ -130,6 +131,7 @@ def check_prefix(base, prefix, paths):
                 "prior_data_preserved":True,"prior_reader_writer_on_head":True,"new_field_preserved_after_prior_write":True,
                 "concurrent_upgrade":True,"idempotent_reupgrade":True,"financial_guards":True,
                 "admin_action_constraints":True,"scoped_cache_outbox":True,
+                "historical_execution_intervals_not_fabricated":True,
                 "database_dropped_on_exit":True,"destructive_schema_downgrade":False}
 
 
@@ -138,16 +140,16 @@ def main():
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     paths=sorted(MIGRATIONS.glob("*.sql"))
-    assert paths[-1].name=="034_project_asset_pagination.sql", "Review and explicitly extend compatibility head before claiming new migrations"
+    assert paths[-1].name=="035_execution_leases.sql", "Review and explicitly extend compatibility head before claiming new migrations"
     with psycopg.connect(config.DATABASE_URL) as connection:
         server_version=connection.execute("SHOW server_version").fetchone()[0]
-    rows=[check_prefix(config.DATABASE_URL,prefix,paths) for prefix in ["001_control_plane.sql","014_scheduler_lanes.sql","030_push.sql","031_resource_admission.sql","032_admin_actions.sql","033_long_native_capacity.sql"]]
+    rows=[check_prefix(config.DATABASE_URL,prefix,paths) for prefix in ["001_control_plane.sql","014_scheduler_lanes.sql","030_push.sql","031_resource_admission.sql","032_admin_actions.sql","033_long_native_capacity.sql","034_project_asset_pagination.sql"]]
     result={"status":"passed","postgresql":"actual disposable databases","postgresql_version":server_version,"cases":rows,
         "migration_sha256":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
         "fixture_sha256":hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
         "rollback_scope":"Prior explicit SQL projections/inserts/updates remain compatible with additive head. This does not qualify an old application binary to enforce the new operational resource policy. Pause admissions/drain new-policy queues before an application rollback; never destructively down-migrate financial/canonical data."}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
-    print("PASS: 6 real PostgreSQL prefixes →034; concurrent upgrade, prior reader/writer rollback, financial/admin/cache/capacity invariants, idempotent re-upgrade; disposable databases dropped")
+    print("PASS: 7 real PostgreSQL prefixes →035; concurrent upgrade, prior reader/writer rollback, financial/admin/cache/capacity invariants, no fabricated lease history, idempotent re-upgrade; disposable databases dropped")
 
 if __name__=="__main__": main()

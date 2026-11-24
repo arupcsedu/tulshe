@@ -168,6 +168,45 @@ def build_vectors(fixtures):
         "created_at":job["created_at"],"updated_at":job["created_at"]}
     add("gpu-staff-completed", "AdminActionDTO", gpu_action)
     add("gpu-deployment-overview", "GPUDeploymentOverview", {"latest_action":gpu_action,"snapshot":gpu_snapshot})
+    # Synthetic control-plane accounting examples, never hardware measurements
+    # or authentic billing rates. Decimal USD must survive portable codecs.
+    lease = {"id":"execution_fixture","job_id":job["id"],"workspace_id":job["workspace_id"],
+        "claim_ordinal":1,"job_state":"completed","route":"native-sglang-text",
+        "capability_id":"text-qwen38-27b","model_id":"synthetic-model","release_id":"synthetic-release",
+        "pins_sha256":"a"*64,"task_queue":"research","pool_id":"gpu-research",
+        "gpu_policy_profile":"two-a100","physical_device":0,"placement_status":"known",
+        "claimed_at":"2026-11-14T20:00:00Z","last_confirmed_at":"2026-11-14T20:00:00Z",
+        "last_expires_at":"2026-11-14T20:02:00Z","closed_at":"2026-11-14T20:00:30Z",
+        "effective_end_at":"2026-11-14T20:00:30Z","close_reason":"completed","clock_anomaly":False,
+        "interval_start":"2026-11-14T20:00:00Z","interval_end":"2026-11-14T20:00:30Z",
+        "allocation_seconds":30,"rate_status":"configured","rate_profile_id":"synthetic-only",
+        "rate_profile_version":"fixture-v1","rate_profile_sha256":"b"*64,"rate_currency":"USD","hourly_usd":"3.000000"}
+    lease_summary = {"coverage":"recorded_leases_only","lease_count":1,"open_lease_count":0,
+        "closed_lease_count":1,"failed_lease_count":0,"cancelled_lease_count":0,"cpu_lease_count":0,
+        "unknown_placement_lease_count":0,"anomalous_lease_count":0,"missing_history_job_count":0,
+        "recorded_job_count":1,"completed_job_count":1,"partial_job_count":0,"failed_job_count":0,
+        "cancelled_job_count":0,"active_job_count":0,"held_job_count":0,"never_dispatched_job_count":0,
+        "expired_lease_count":0,"allocation_seconds":30,"estimated_usd":"0.025",
+        "estimated_usd_per_completed_job":"0.025","estimate_status":"available",
+        "native_kernel_seconds":None,"actual_fiat_usd":None,
+        "devices":[{"physical_device":0,"allocation_seconds":30,"estimated_usd":"0.025","rate_status":"configured"}]}
+    lease_descriptor = {"report_version":1,"snapshot_id":"c"*64,"as_of":"2026-11-14T20:01:00Z",
+        "window_start":"2026-11-13T20:01:00Z","expires_at":"2026-11-15T20:01:00Z",
+        "scope":{"lookback_hours":24,"workspace_id":None,"pool_id":None},
+        "row_count":1,"summary":lease_summary,"expired":False}
+    lease_export = {**lease_descriptor,"schema_version":"1.0.0","action_id":"admin_"+"d"*32,"items":[lease]}
+    add("execution-lease-declared-rate", "ExecutionLeaseRecord", lease)
+    add("execution-lease-summary", "ExecutionReportSummary", lease_summary)
+    add("execution-report-descriptor", "ExecutionReportDescriptor", lease_descriptor)
+    add("execution-report-first-page", "ExecutionReportPage", {**lease_export,"next_cursor":"opaque-snapshot-cursor"})
+    add("execution-report-export", "ExecutionReportExport", lease_export)
+    cpu_lease = {**lease,"id":"execution_cpu_fixture","route":"fixture-vllm","pool_id":"cpu-interactive",
+        "task_queue":"interactive","model_id":None,"release_id":None,"physical_device":None,
+        "placement_status":"cpu","rate_status":"not_applicable","rate_profile_id":None,
+        "rate_profile_version":None,"rate_profile_sha256":None,"rate_currency":None,"hourly_usd":None}
+    add("execution-lease-cpu-unknown-cost", "ExecutionLeaseRecord", cpu_lease)
+    add("execution-staff-create", "AdminActionCreate", {"kind":"operations.execution_report","parameters":{"lookback_hours":24}})
+    add("execution-staff-compact-result", "AdminActionDTO", {**gpu_action,"kind":"operations.execution_report","result":lease_descriptor})
     # Synthetic wire examples exercise codecs, never tokenizer/model authority.
     json_profile={"version":1,"synthetic":True,"preset_id":"answer-json-v1",
         "schema_sha256":"3d2d881ceee329e1ebde091027eb7aecd874f2446b5fc7e3bc822d21377d15cc",

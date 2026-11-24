@@ -169,7 +169,7 @@ for item in ["Capability","Quote","Job"]:
         "description":"Server-frozen fingerprint of the approved public text runtime profile; omitted for routes without that profile."}
 schemas["JobResult"]["properties"]["structured_output"]=ref("StructuredOutput")
 
-ADMIN_KINDS=["training.verify","training.music_verify","training.register","private.verify_fixture","registry.warm","registry.pause","registry.resume","registry.promote","registry.rollback","cache.invalidate","operations.backup_verify","operations.registry_backup_verify","operations.key_inventory","operations.gpu_snapshot"]
+ADMIN_KINDS=["training.verify","training.music_verify","training.register","private.verify_fixture","registry.warm","registry.pause","registry.resume","registry.promote","registry.rollback","cache.invalidate","operations.backup_verify","operations.registry_backup_verify","operations.key_inventory","operations.gpu_snapshot","operations.execution_report"]
 schemas["AdminActionCreate"]=obj({"kind":enum(ADMIN_KINDS),"parameters":ANY},["kind"],additionalProperties=False)
 schemas["AdminActionDTO"]=obj({"id":S,"kind":enum(ADMIN_KINDS),"parameters":ANY,"state":enum(["queued","running","completed","failed","cancelled"]),"cancellable":B,"cancel_requested":B,"result":nullable(ANY),"error_code":nullable(S),"created_at":DT,"updated_at":DT},["id","kind","parameters","state","cancellable","cancel_requested","result","error_code","created_at","updated_at"])
 schemas["AdminOverview"]=obj({"schema_version":S,"readiness":ANY,"metrics":ANY,"controls":arr(ANY),"safety_cases":arr(ANY),"workspaces":arr(ANY),"actions":arr(ref("AdminActionDTO")),"training":ANY,"cache":ANY,"provider_reconciliation_configured":B},["schema_version","readiness","metrics","controls","safety_cases","workspaces","actions","training","cache","provider_reconciliation_configured"])
@@ -180,6 +180,28 @@ schemas["GPUDeviceSnapshot"]=obj({"device":{"type":"integer","enum":[0,4]},"cold
 schemas["GPUDeploymentSnapshot"]=obj({"schema_version":{"type":"string","const":"1.0.0"},"observed_at":DT,"profile":{"type":"string","const":"two-a100"},"allowed_devices":{"type":"array","items":{"type":"integer","enum":[0,4]},"minItems":2,"maxItems":2,"uniqueItems":True},"maximum_a100_devices":{"type":"integer","const":2},"runtime_mode":{"type":"string","const":"exclusive-cold-profiles"},"controller_state":enum(["observed","unconfigured","unavailable"]),"reason_code":nullable(enum(["not_applied","profile_mismatch","configuration_invalid","observation_failed"])),"devices":{"type":"array","items":ref("GPUDeviceSnapshot"),"minItems":2,"maxItems":2},"model_health_checked":{"type":"boolean","const":False},"live_model_qualification":{"type":"boolean","const":False}},["schema_version","observed_at","profile","allowed_devices","maximum_a100_devices","runtime_mode","controller_state","reason_code","devices","model_health_checked","live_model_qualification"],additionalProperties=False)
 schemas["GPUDeploymentOverview"]=obj({"latest_action":nullable(ref("AdminActionDTO")),"snapshot":nullable(ref("GPUDeploymentSnapshot"))},["latest_action","snapshot"],additionalProperties=False)
 schemas["AdminOverview"]["properties"]["gpu_deployment"]=ref("GPUDeploymentOverview")
+
+# These are control-plane lease intervals and declared-rate estimates. They
+# cannot represent engine kernel time, confirmed CUDA release or actual fiat.
+lease_number={"type":"number","minimum":0}
+lease_usd={"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?$","maxLength":128}
+lease_digest={"type":"string","pattern":"^[0-9a-f]{64}$"}
+lease_device={"type":"integer","enum":[0,4]}
+schemas["ExecutionReportScope"]=obj({"lookback_hours":{"type":"integer","minimum":1,"maximum":168},"workspace_id":nullable(S),"pool_id":nullable(S)},["lookback_hours","workspace_id","pool_id"],additionalProperties=False)
+execution_device_fields={"physical_device":lease_device,"allocation_seconds":lease_number,"estimated_usd":nullable(lease_usd),"rate_status":enum(["configured","unrated","mixed","anomalous"])}
+schemas["ExecutionDeviceEstimate"]=obj(execution_device_fields,list(execution_device_fields),additionalProperties=False)
+execution_summary_fields={"coverage":enum(["recorded_leases_only"]),
+    **{key:I for key in ["lease_count","open_lease_count","closed_lease_count","failed_lease_count","cancelled_lease_count","cpu_lease_count","unknown_placement_lease_count","anomalous_lease_count","missing_history_job_count","recorded_job_count","completed_job_count","partial_job_count","failed_job_count","cancelled_job_count","active_job_count","held_job_count","never_dispatched_job_count","expired_lease_count"]},
+    "allocation_seconds":lease_number,"estimated_usd":nullable(lease_usd),"estimated_usd_per_completed_job":nullable(lease_usd),"estimate_status":enum(["available","unavailable","not_applicable"]),"native_kernel_seconds":{"type":"null"},"actual_fiat_usd":{"type":"null"},"devices":{"type":"array","items":ref("ExecutionDeviceEstimate"),"maxItems":2}}
+schemas["ExecutionReportSummary"]=obj(execution_summary_fields,list(execution_summary_fields),additionalProperties=False)
+execution_row_fields={"id":S,"job_id":S,"workspace_id":S,"claim_ordinal":{"type":"integer","minimum":1},"job_state":enum(STATES),"route":S,"capability_id":S,"model_id":nullable(S),"release_id":nullable(S),"pins_sha256":lease_digest,"task_queue":S,"pool_id":S,"gpu_policy_profile":S,"physical_device":nullable(lease_device),"placement_status":enum(["cpu","known","unknown"]),"claimed_at":DT,"last_confirmed_at":DT,"last_expires_at":DT,"closed_at":nullable(DT),"effective_end_at":nullable(DT),"close_reason":nullable(enum(["completed","partial","failed","cancelled","safety_hold","provider_deferred","expired","superseded"])),"clock_anomaly":B,"interval_start":DT,"interval_end":DT,"allocation_seconds":nullable(lease_number),"rate_status":enum(["configured","missing","invalid","not_applicable","unknown_placement"]),"rate_profile_id":nullable(S),"rate_profile_version":nullable(S),"rate_profile_sha256":nullable(lease_digest),"rate_currency":nullable(enum(["USD"])),"hourly_usd":nullable(lease_usd)}
+schemas["ExecutionLeaseRecord"]=obj(execution_row_fields,list(execution_row_fields),additionalProperties=False)
+execution_descriptor_fields={"report_version":{"type":"integer","const":1},"snapshot_id":lease_digest,"as_of":DT,"window_start":DT,"expires_at":DT,"scope":ref("ExecutionReportScope"),"row_count":{"type":"integer","minimum":0,"maximum":10000},"summary":ref("ExecutionReportSummary"),"expired":B}
+schemas["ExecutionReportDescriptor"]=obj(execution_descriptor_fields,list(execution_descriptor_fields),additionalProperties=False)
+execution_export_fields={**execution_descriptor_fields,"schema_version":enum(["1.0.0"]),"action_id":S,"items":{"type":"array","items":ref("ExecutionLeaseRecord"),"maxItems":10000}}
+schemas["ExecutionReportExport"]=obj(execution_export_fields,list(execution_export_fields),additionalProperties=False)
+execution_page_fields={**execution_export_fields,"items":{"type":"array","items":ref("ExecutionLeaseRecord"),"maxItems":200},"next_cursor":nullable(S)}
+schemas["ExecutionReportPage"]=obj(execution_page_fields,list(execution_page_fields),additionalProperties=False)
 
 schemas["AdminTrainingSnapshot"]=obj({"available":B,"local_only":B,"production_eligible":{"type":"boolean","const":False},"routing":ANY,"profiles":arr(ANY),"warm_cells":arr(obj({"release_id":S,"port":{"type":"integer","minimum":18200,"maximum":18209}},["release_id","port"])),"releases":arr(ANY)},["available","local_only","production_eligible","routing","profiles","warm_cells","releases"])
 schemas["AdminOverview"]["properties"]["training"]=ref("AdminTrainingSnapshot")
@@ -267,6 +289,8 @@ operation("/v1/admin/overview","get","adminOverview","AdminOverview",scoped=Fals
 operation("/v1/admin/actions","post","adminActionCreate","AdminActionDTO","AdminActionCreate",scoped=False,status=202,params=[{"in":"header","name":"Idempotency-Key","required":True,"schema":{"type":"string","minLength":1,"maxLength":128}}])
 operation("/v1/admin/actions/{ident}","get","adminActionStatus","AdminActionDTO",scoped=False)
 operation("/v1/admin/actions/{ident}/cancel","post","adminActionCancel","AdminActionDTO",scoped=False)
+operation("/v1/admin/actions/{ident}/execution-report","get","adminExecutionReportPage","ExecutionReportPage",scoped=False,params=[{"in":"query","name":"limit","schema":{"type":"integer","minimum":1,"maximum":200,"default":100}},{"in":"query","name":"cursor","schema":S}])
+operation("/v1/admin/actions/{ident}/execution-report/export","get","adminExecutionReportExport","ExecutionReportExport",scoped=False)
 
 operation("/v1/admin/writer","get","adminWriter","WriterState",scoped=False)
 operation("/v1/admin/writer/promote","post","adminWriterPromote","WriterState","WriterPromotion",scoped=False)

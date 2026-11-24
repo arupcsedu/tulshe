@@ -840,12 +840,12 @@ export interface StructuredOutputPreset {
   partial_terms: string;
 }
 export interface AdminActionCreate {
-  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot";
+  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot" | "operations.execution_report";
   parameters?: Record<string, unknown>;
 }
 export interface AdminActionDTO {
   id: string;
-  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot";
+  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot" | "operations.execution_report";
   parameters: Record<string, unknown>;
   state: "queued" | "running" | "completed" | "failed" | "cancelled";
   cancellable: boolean;
@@ -893,6 +893,118 @@ export interface GPUDeploymentSnapshot {
 export interface GPUDeploymentOverview {
   latest_action: AdminActionDTO | null;
   snapshot: GPUDeploymentSnapshot | null;
+}
+export interface ExecutionReportScope {
+  lookback_hours: number;
+  workspace_id: string | null;
+  pool_id: string | null;
+}
+export interface ExecutionDeviceEstimate {
+  physical_device: 0 | 4;
+  allocation_seconds: number;
+  estimated_usd: string | null;
+  rate_status: "configured" | "unrated" | "mixed" | "anomalous";
+}
+export interface ExecutionReportSummary {
+  coverage: "recorded_leases_only";
+  lease_count: number;
+  open_lease_count: number;
+  closed_lease_count: number;
+  failed_lease_count: number;
+  cancelled_lease_count: number;
+  cpu_lease_count: number;
+  unknown_placement_lease_count: number;
+  anomalous_lease_count: number;
+  missing_history_job_count: number;
+  recorded_job_count: number;
+  completed_job_count: number;
+  partial_job_count: number;
+  failed_job_count: number;
+  cancelled_job_count: number;
+  active_job_count: number;
+  held_job_count: number;
+  never_dispatched_job_count: number;
+  expired_lease_count: number;
+  allocation_seconds: number;
+  estimated_usd: string | null;
+  estimated_usd_per_completed_job: string | null;
+  estimate_status: "available" | "unavailable" | "not_applicable";
+  native_kernel_seconds: null;
+  actual_fiat_usd: null;
+  devices: Array<ExecutionDeviceEstimate>;
+}
+export interface ExecutionLeaseRecord {
+  id: string;
+  job_id: string;
+  workspace_id: string;
+  claim_ordinal: number;
+  job_state: "queued" | "processing" | "validating" | "completed" | "partial" | "failed" | "cancelled";
+  route: string;
+  capability_id: string;
+  model_id: string | null;
+  release_id: string | null;
+  pins_sha256: string;
+  task_queue: string;
+  pool_id: string;
+  gpu_policy_profile: string;
+  physical_device: 0 | 4 | null;
+  placement_status: "cpu" | "known" | "unknown";
+  claimed_at: string;
+  last_confirmed_at: string;
+  last_expires_at: string;
+  closed_at: string | null;
+  effective_end_at: string | null;
+  close_reason: "completed" | "partial" | "failed" | "cancelled" | "safety_hold" | "provider_deferred" | "expired" | "superseded" | null;
+  clock_anomaly: boolean;
+  interval_start: string;
+  interval_end: string;
+  allocation_seconds: number | null;
+  rate_status: "configured" | "missing" | "invalid" | "not_applicable" | "unknown_placement";
+  rate_profile_id: string | null;
+  rate_profile_version: string | null;
+  rate_profile_sha256: string | null;
+  rate_currency: "USD" | null;
+  hourly_usd: string | null;
+}
+export interface ExecutionReportDescriptor {
+  report_version: number;
+  snapshot_id: string;
+  as_of: string;
+  window_start: string;
+  expires_at: string;
+  scope: ExecutionReportScope;
+  row_count: number;
+  summary: ExecutionReportSummary;
+  expired: boolean;
+}
+export interface ExecutionReportExport {
+  report_version: number;
+  snapshot_id: string;
+  as_of: string;
+  window_start: string;
+  expires_at: string;
+  scope: ExecutionReportScope;
+  row_count: number;
+  summary: ExecutionReportSummary;
+  expired: boolean;
+  schema_version: "1.0.0";
+  action_id: string;
+  items: Array<ExecutionLeaseRecord>;
+}
+export interface ExecutionReportPage {
+  report_version: number;
+  snapshot_id: string;
+  as_of: string;
+  window_start: string;
+  expires_at: string;
+  scope: ExecutionReportScope;
+  row_count: number;
+  summary: ExecutionReportSummary;
+  expired: boolean;
+  schema_version: "1.0.0";
+  action_id: string;
+  items: Array<ExecutionLeaseRecord>;
+  next_cursor: string | null;
 }
 export interface AdminTrainingSnapshot {
   available: boolean;

@@ -3974,6 +3974,482 @@ extension GPUDeploymentOverview {
         try c.encode(self.`snapshot`, forKey: .`snapshot`)
     }
 }
+public struct ExecutionReportScope: Codable, Sendable {
+    public let `lookback_hours`: Int64
+    public let `workspace_id`: String?
+    public let `pool_id`: String?
+}
+extension ExecutionReportScope {
+    private enum CodingKeys: String, CodingKey {
+        case `lookback_hours`
+        case `workspace_id`
+        case `pool_id`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`lookback_hours` = try c.decode(Int64.self, forKey: .`lookback_hours`)
+        self.`workspace_id` = try c.decode(String?.self, forKey: .`workspace_id`)
+        self.`pool_id` = try c.decode(String?.self, forKey: .`pool_id`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`lookback_hours`, forKey: .`lookback_hours`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`pool_id`, forKey: .`pool_id`)
+    }
+}
+public struct ExecutionDeviceEstimate: Codable, Sendable {
+    public let `physical_device`: Int64
+    public let `allocation_seconds`: Double
+    public let `estimated_usd`: String?
+    public let `rate_status`: String
+}
+extension ExecutionDeviceEstimate {
+    private enum CodingKeys: String, CodingKey {
+        case `physical_device`
+        case `allocation_seconds`
+        case `estimated_usd`
+        case `rate_status`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`physical_device` = try c.decode(Int64.self, forKey: .`physical_device`)
+        self.`allocation_seconds` = try c.decode(Double.self, forKey: .`allocation_seconds`)
+        self.`estimated_usd` = try c.decode(String?.self, forKey: .`estimated_usd`)
+        self.`rate_status` = try c.decode(String.self, forKey: .`rate_status`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`physical_device`, forKey: .`physical_device`)
+        try c.encode(self.`allocation_seconds`, forKey: .`allocation_seconds`)
+        try c.encode(self.`estimated_usd`, forKey: .`estimated_usd`)
+        try c.encode(self.`rate_status`, forKey: .`rate_status`)
+    }
+}
+public struct ExecutionReportSummary: Codable, Sendable {
+    public let `coverage`: String
+    public let `lease_count`: Int64
+    public let `open_lease_count`: Int64
+    public let `closed_lease_count`: Int64
+    public let `failed_lease_count`: Int64
+    public let `cancelled_lease_count`: Int64
+    public let `cpu_lease_count`: Int64
+    public let `unknown_placement_lease_count`: Int64
+    public let `anomalous_lease_count`: Int64
+    public let `missing_history_job_count`: Int64
+    public let `recorded_job_count`: Int64
+    public let `completed_job_count`: Int64
+    public let `partial_job_count`: Int64
+    public let `failed_job_count`: Int64
+    public let `cancelled_job_count`: Int64
+    public let `active_job_count`: Int64
+    public let `held_job_count`: Int64
+    public let `never_dispatched_job_count`: Int64
+    public let `expired_lease_count`: Int64
+    public let `allocation_seconds`: Double
+    public let `estimated_usd`: String?
+    public let `estimated_usd_per_completed_job`: String?
+    public let `estimate_status`: String
+    public let `native_kernel_seconds`: JSONValue
+    public let `actual_fiat_usd`: JSONValue
+    public let `devices`: [ExecutionDeviceEstimate]
+}
+extension ExecutionReportSummary {
+    private enum CodingKeys: String, CodingKey {
+        case `coverage`
+        case `lease_count`
+        case `open_lease_count`
+        case `closed_lease_count`
+        case `failed_lease_count`
+        case `cancelled_lease_count`
+        case `cpu_lease_count`
+        case `unknown_placement_lease_count`
+        case `anomalous_lease_count`
+        case `missing_history_job_count`
+        case `recorded_job_count`
+        case `completed_job_count`
+        case `partial_job_count`
+        case `failed_job_count`
+        case `cancelled_job_count`
+        case `active_job_count`
+        case `held_job_count`
+        case `never_dispatched_job_count`
+        case `expired_lease_count`
+        case `allocation_seconds`
+        case `estimated_usd`
+        case `estimated_usd_per_completed_job`
+        case `estimate_status`
+        case `native_kernel_seconds`
+        case `actual_fiat_usd`
+        case `devices`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`coverage` = try c.decode(String.self, forKey: .`coverage`)
+        self.`lease_count` = try c.decode(Int64.self, forKey: .`lease_count`)
+        self.`open_lease_count` = try c.decode(Int64.self, forKey: .`open_lease_count`)
+        self.`closed_lease_count` = try c.decode(Int64.self, forKey: .`closed_lease_count`)
+        self.`failed_lease_count` = try c.decode(Int64.self, forKey: .`failed_lease_count`)
+        self.`cancelled_lease_count` = try c.decode(Int64.self, forKey: .`cancelled_lease_count`)
+        self.`cpu_lease_count` = try c.decode(Int64.self, forKey: .`cpu_lease_count`)
+        self.`unknown_placement_lease_count` = try c.decode(Int64.self, forKey: .`unknown_placement_lease_count`)
+        self.`anomalous_lease_count` = try c.decode(Int64.self, forKey: .`anomalous_lease_count`)
+        self.`missing_history_job_count` = try c.decode(Int64.self, forKey: .`missing_history_job_count`)
+        self.`recorded_job_count` = try c.decode(Int64.self, forKey: .`recorded_job_count`)
+        self.`completed_job_count` = try c.decode(Int64.self, forKey: .`completed_job_count`)
+        self.`partial_job_count` = try c.decode(Int64.self, forKey: .`partial_job_count`)
+        self.`failed_job_count` = try c.decode(Int64.self, forKey: .`failed_job_count`)
+        self.`cancelled_job_count` = try c.decode(Int64.self, forKey: .`cancelled_job_count`)
+        self.`active_job_count` = try c.decode(Int64.self, forKey: .`active_job_count`)
+        self.`held_job_count` = try c.decode(Int64.self, forKey: .`held_job_count`)
+        self.`never_dispatched_job_count` = try c.decode(Int64.self, forKey: .`never_dispatched_job_count`)
+        self.`expired_lease_count` = try c.decode(Int64.self, forKey: .`expired_lease_count`)
+        self.`allocation_seconds` = try c.decode(Double.self, forKey: .`allocation_seconds`)
+        self.`estimated_usd` = try c.decode(String?.self, forKey: .`estimated_usd`)
+        self.`estimated_usd_per_completed_job` = try c.decode(String?.self, forKey: .`estimated_usd_per_completed_job`)
+        self.`estimate_status` = try c.decode(String.self, forKey: .`estimate_status`)
+        self.`native_kernel_seconds` = try c.decode(JSONValue.self, forKey: .`native_kernel_seconds`)
+        self.`actual_fiat_usd` = try c.decode(JSONValue.self, forKey: .`actual_fiat_usd`)
+        self.`devices` = try c.decode([ExecutionDeviceEstimate].self, forKey: .`devices`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`coverage`, forKey: .`coverage`)
+        try c.encode(self.`lease_count`, forKey: .`lease_count`)
+        try c.encode(self.`open_lease_count`, forKey: .`open_lease_count`)
+        try c.encode(self.`closed_lease_count`, forKey: .`closed_lease_count`)
+        try c.encode(self.`failed_lease_count`, forKey: .`failed_lease_count`)
+        try c.encode(self.`cancelled_lease_count`, forKey: .`cancelled_lease_count`)
+        try c.encode(self.`cpu_lease_count`, forKey: .`cpu_lease_count`)
+        try c.encode(self.`unknown_placement_lease_count`, forKey: .`unknown_placement_lease_count`)
+        try c.encode(self.`anomalous_lease_count`, forKey: .`anomalous_lease_count`)
+        try c.encode(self.`missing_history_job_count`, forKey: .`missing_history_job_count`)
+        try c.encode(self.`recorded_job_count`, forKey: .`recorded_job_count`)
+        try c.encode(self.`completed_job_count`, forKey: .`completed_job_count`)
+        try c.encode(self.`partial_job_count`, forKey: .`partial_job_count`)
+        try c.encode(self.`failed_job_count`, forKey: .`failed_job_count`)
+        try c.encode(self.`cancelled_job_count`, forKey: .`cancelled_job_count`)
+        try c.encode(self.`active_job_count`, forKey: .`active_job_count`)
+        try c.encode(self.`held_job_count`, forKey: .`held_job_count`)
+        try c.encode(self.`never_dispatched_job_count`, forKey: .`never_dispatched_job_count`)
+        try c.encode(self.`expired_lease_count`, forKey: .`expired_lease_count`)
+        try c.encode(self.`allocation_seconds`, forKey: .`allocation_seconds`)
+        try c.encode(self.`estimated_usd`, forKey: .`estimated_usd`)
+        try c.encode(self.`estimated_usd_per_completed_job`, forKey: .`estimated_usd_per_completed_job`)
+        try c.encode(self.`estimate_status`, forKey: .`estimate_status`)
+        try c.encode(self.`native_kernel_seconds`, forKey: .`native_kernel_seconds`)
+        try c.encode(self.`actual_fiat_usd`, forKey: .`actual_fiat_usd`)
+        try c.encode(self.`devices`, forKey: .`devices`)
+    }
+}
+public struct ExecutionLeaseRecord: Codable, Sendable {
+    public let `id`: String
+    public let `job_id`: String
+    public let `workspace_id`: String
+    public let `claim_ordinal`: Int64
+    public let `job_state`: String
+    public let `route`: String
+    public let `capability_id`: String
+    public let `model_id`: String?
+    public let `release_id`: String?
+    public let `pins_sha256`: String
+    public let `task_queue`: String
+    public let `pool_id`: String
+    public let `gpu_policy_profile`: String
+    public let `physical_device`: Int64?
+    public let `placement_status`: String
+    public let `claimed_at`: String
+    public let `last_confirmed_at`: String
+    public let `last_expires_at`: String
+    public let `closed_at`: String?
+    public let `effective_end_at`: String?
+    public let `close_reason`: String?
+    public let `clock_anomaly`: Bool
+    public let `interval_start`: String
+    public let `interval_end`: String
+    public let `allocation_seconds`: Double?
+    public let `rate_status`: String
+    public let `rate_profile_id`: String?
+    public let `rate_profile_version`: String?
+    public let `rate_profile_sha256`: String?
+    public let `rate_currency`: String?
+    public let `hourly_usd`: String?
+}
+extension ExecutionLeaseRecord {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `job_id`
+        case `workspace_id`
+        case `claim_ordinal`
+        case `job_state`
+        case `route`
+        case `capability_id`
+        case `model_id`
+        case `release_id`
+        case `pins_sha256`
+        case `task_queue`
+        case `pool_id`
+        case `gpu_policy_profile`
+        case `physical_device`
+        case `placement_status`
+        case `claimed_at`
+        case `last_confirmed_at`
+        case `last_expires_at`
+        case `closed_at`
+        case `effective_end_at`
+        case `close_reason`
+        case `clock_anomaly`
+        case `interval_start`
+        case `interval_end`
+        case `allocation_seconds`
+        case `rate_status`
+        case `rate_profile_id`
+        case `rate_profile_version`
+        case `rate_profile_sha256`
+        case `rate_currency`
+        case `hourly_usd`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`job_id` = try c.decode(String.self, forKey: .`job_id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`claim_ordinal` = try c.decode(Int64.self, forKey: .`claim_ordinal`)
+        self.`job_state` = try c.decode(String.self, forKey: .`job_state`)
+        self.`route` = try c.decode(String.self, forKey: .`route`)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+        self.`model_id` = try c.decode(String?.self, forKey: .`model_id`)
+        self.`release_id` = try c.decode(String?.self, forKey: .`release_id`)
+        self.`pins_sha256` = try c.decode(String.self, forKey: .`pins_sha256`)
+        self.`task_queue` = try c.decode(String.self, forKey: .`task_queue`)
+        self.`pool_id` = try c.decode(String.self, forKey: .`pool_id`)
+        self.`gpu_policy_profile` = try c.decode(String.self, forKey: .`gpu_policy_profile`)
+        self.`physical_device` = try c.decode(Int64?.self, forKey: .`physical_device`)
+        self.`placement_status` = try c.decode(String.self, forKey: .`placement_status`)
+        self.`claimed_at` = try c.decode(String.self, forKey: .`claimed_at`)
+        self.`last_confirmed_at` = try c.decode(String.self, forKey: .`last_confirmed_at`)
+        self.`last_expires_at` = try c.decode(String.self, forKey: .`last_expires_at`)
+        self.`closed_at` = try c.decode(String?.self, forKey: .`closed_at`)
+        self.`effective_end_at` = try c.decode(String?.self, forKey: .`effective_end_at`)
+        self.`close_reason` = try c.decode(String?.self, forKey: .`close_reason`)
+        self.`clock_anomaly` = try c.decode(Bool.self, forKey: .`clock_anomaly`)
+        self.`interval_start` = try c.decode(String.self, forKey: .`interval_start`)
+        self.`interval_end` = try c.decode(String.self, forKey: .`interval_end`)
+        self.`allocation_seconds` = try c.decode(Double?.self, forKey: .`allocation_seconds`)
+        self.`rate_status` = try c.decode(String.self, forKey: .`rate_status`)
+        self.`rate_profile_id` = try c.decode(String?.self, forKey: .`rate_profile_id`)
+        self.`rate_profile_version` = try c.decode(String?.self, forKey: .`rate_profile_version`)
+        self.`rate_profile_sha256` = try c.decode(String?.self, forKey: .`rate_profile_sha256`)
+        self.`rate_currency` = try c.decode(String?.self, forKey: .`rate_currency`)
+        self.`hourly_usd` = try c.decode(String?.self, forKey: .`hourly_usd`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`job_id`, forKey: .`job_id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`claim_ordinal`, forKey: .`claim_ordinal`)
+        try c.encode(self.`job_state`, forKey: .`job_state`)
+        try c.encode(self.`route`, forKey: .`route`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encode(self.`model_id`, forKey: .`model_id`)
+        try c.encode(self.`release_id`, forKey: .`release_id`)
+        try c.encode(self.`pins_sha256`, forKey: .`pins_sha256`)
+        try c.encode(self.`task_queue`, forKey: .`task_queue`)
+        try c.encode(self.`pool_id`, forKey: .`pool_id`)
+        try c.encode(self.`gpu_policy_profile`, forKey: .`gpu_policy_profile`)
+        try c.encode(self.`physical_device`, forKey: .`physical_device`)
+        try c.encode(self.`placement_status`, forKey: .`placement_status`)
+        try c.encode(self.`claimed_at`, forKey: .`claimed_at`)
+        try c.encode(self.`last_confirmed_at`, forKey: .`last_confirmed_at`)
+        try c.encode(self.`last_expires_at`, forKey: .`last_expires_at`)
+        try c.encode(self.`closed_at`, forKey: .`closed_at`)
+        try c.encode(self.`effective_end_at`, forKey: .`effective_end_at`)
+        try c.encode(self.`close_reason`, forKey: .`close_reason`)
+        try c.encode(self.`clock_anomaly`, forKey: .`clock_anomaly`)
+        try c.encode(self.`interval_start`, forKey: .`interval_start`)
+        try c.encode(self.`interval_end`, forKey: .`interval_end`)
+        try c.encode(self.`allocation_seconds`, forKey: .`allocation_seconds`)
+        try c.encode(self.`rate_status`, forKey: .`rate_status`)
+        try c.encode(self.`rate_profile_id`, forKey: .`rate_profile_id`)
+        try c.encode(self.`rate_profile_version`, forKey: .`rate_profile_version`)
+        try c.encode(self.`rate_profile_sha256`, forKey: .`rate_profile_sha256`)
+        try c.encode(self.`rate_currency`, forKey: .`rate_currency`)
+        try c.encode(self.`hourly_usd`, forKey: .`hourly_usd`)
+    }
+}
+public struct ExecutionReportDescriptor: Codable, Sendable {
+    public let `report_version`: Int64
+    public let `snapshot_id`: String
+    public let `as_of`: String
+    public let `window_start`: String
+    public let `expires_at`: String
+    public let `scope`: ExecutionReportScope
+    public let `row_count`: Int64
+    public let `summary`: ExecutionReportSummary
+    public let `expired`: Bool
+}
+extension ExecutionReportDescriptor {
+    private enum CodingKeys: String, CodingKey {
+        case `report_version`
+        case `snapshot_id`
+        case `as_of`
+        case `window_start`
+        case `expires_at`
+        case `scope`
+        case `row_count`
+        case `summary`
+        case `expired`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`report_version` = try c.decode(Int64.self, forKey: .`report_version`)
+        self.`snapshot_id` = try c.decode(String.self, forKey: .`snapshot_id`)
+        self.`as_of` = try c.decode(String.self, forKey: .`as_of`)
+        self.`window_start` = try c.decode(String.self, forKey: .`window_start`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`scope` = try c.decode(ExecutionReportScope.self, forKey: .`scope`)
+        self.`row_count` = try c.decode(Int64.self, forKey: .`row_count`)
+        self.`summary` = try c.decode(ExecutionReportSummary.self, forKey: .`summary`)
+        self.`expired` = try c.decode(Bool.self, forKey: .`expired`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`report_version`, forKey: .`report_version`)
+        try c.encode(self.`snapshot_id`, forKey: .`snapshot_id`)
+        try c.encode(self.`as_of`, forKey: .`as_of`)
+        try c.encode(self.`window_start`, forKey: .`window_start`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encode(self.`scope`, forKey: .`scope`)
+        try c.encode(self.`row_count`, forKey: .`row_count`)
+        try c.encode(self.`summary`, forKey: .`summary`)
+        try c.encode(self.`expired`, forKey: .`expired`)
+    }
+}
+public struct ExecutionReportExport: Codable, Sendable {
+    public let `report_version`: Int64
+    public let `snapshot_id`: String
+    public let `as_of`: String
+    public let `window_start`: String
+    public let `expires_at`: String
+    public let `scope`: ExecutionReportScope
+    public let `row_count`: Int64
+    public let `summary`: ExecutionReportSummary
+    public let `expired`: Bool
+    public let `schema_version`: String
+    public let `action_id`: String
+    public let `items`: [ExecutionLeaseRecord]
+}
+extension ExecutionReportExport {
+    private enum CodingKeys: String, CodingKey {
+        case `report_version`
+        case `snapshot_id`
+        case `as_of`
+        case `window_start`
+        case `expires_at`
+        case `scope`
+        case `row_count`
+        case `summary`
+        case `expired`
+        case `schema_version`
+        case `action_id`
+        case `items`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`report_version` = try c.decode(Int64.self, forKey: .`report_version`)
+        self.`snapshot_id` = try c.decode(String.self, forKey: .`snapshot_id`)
+        self.`as_of` = try c.decode(String.self, forKey: .`as_of`)
+        self.`window_start` = try c.decode(String.self, forKey: .`window_start`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`scope` = try c.decode(ExecutionReportScope.self, forKey: .`scope`)
+        self.`row_count` = try c.decode(Int64.self, forKey: .`row_count`)
+        self.`summary` = try c.decode(ExecutionReportSummary.self, forKey: .`summary`)
+        self.`expired` = try c.decode(Bool.self, forKey: .`expired`)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`action_id` = try c.decode(String.self, forKey: .`action_id`)
+        self.`items` = try c.decode([ExecutionLeaseRecord].self, forKey: .`items`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`report_version`, forKey: .`report_version`)
+        try c.encode(self.`snapshot_id`, forKey: .`snapshot_id`)
+        try c.encode(self.`as_of`, forKey: .`as_of`)
+        try c.encode(self.`window_start`, forKey: .`window_start`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encode(self.`scope`, forKey: .`scope`)
+        try c.encode(self.`row_count`, forKey: .`row_count`)
+        try c.encode(self.`summary`, forKey: .`summary`)
+        try c.encode(self.`expired`, forKey: .`expired`)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`action_id`, forKey: .`action_id`)
+        try c.encode(self.`items`, forKey: .`items`)
+    }
+}
+public struct ExecutionReportPage: Codable, Sendable {
+    public let `report_version`: Int64
+    public let `snapshot_id`: String
+    public let `as_of`: String
+    public let `window_start`: String
+    public let `expires_at`: String
+    public let `scope`: ExecutionReportScope
+    public let `row_count`: Int64
+    public let `summary`: ExecutionReportSummary
+    public let `expired`: Bool
+    public let `schema_version`: String
+    public let `action_id`: String
+    public let `items`: [ExecutionLeaseRecord]
+    public let `next_cursor`: String?
+}
+extension ExecutionReportPage {
+    private enum CodingKeys: String, CodingKey {
+        case `report_version`
+        case `snapshot_id`
+        case `as_of`
+        case `window_start`
+        case `expires_at`
+        case `scope`
+        case `row_count`
+        case `summary`
+        case `expired`
+        case `schema_version`
+        case `action_id`
+        case `items`
+        case `next_cursor`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`report_version` = try c.decode(Int64.self, forKey: .`report_version`)
+        self.`snapshot_id` = try c.decode(String.self, forKey: .`snapshot_id`)
+        self.`as_of` = try c.decode(String.self, forKey: .`as_of`)
+        self.`window_start` = try c.decode(String.self, forKey: .`window_start`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`scope` = try c.decode(ExecutionReportScope.self, forKey: .`scope`)
+        self.`row_count` = try c.decode(Int64.self, forKey: .`row_count`)
+        self.`summary` = try c.decode(ExecutionReportSummary.self, forKey: .`summary`)
+        self.`expired` = try c.decode(Bool.self, forKey: .`expired`)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`action_id` = try c.decode(String.self, forKey: .`action_id`)
+        self.`items` = try c.decode([ExecutionLeaseRecord].self, forKey: .`items`)
+        self.`next_cursor` = try c.decode(String?.self, forKey: .`next_cursor`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`report_version`, forKey: .`report_version`)
+        try c.encode(self.`snapshot_id`, forKey: .`snapshot_id`)
+        try c.encode(self.`as_of`, forKey: .`as_of`)
+        try c.encode(self.`window_start`, forKey: .`window_start`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encode(self.`scope`, forKey: .`scope`)
+        try c.encode(self.`row_count`, forKey: .`row_count`)
+        try c.encode(self.`summary`, forKey: .`summary`)
+        try c.encode(self.`expired`, forKey: .`expired`)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`action_id`, forKey: .`action_id`)
+        try c.encode(self.`items`, forKey: .`items`)
+        try c.encode(self.`next_cursor`, forKey: .`next_cursor`)
+    }
+}
 public struct AdminTrainingSnapshot: Codable, Sendable {
     public let `available`: Bool
     public let `local_only`: Bool

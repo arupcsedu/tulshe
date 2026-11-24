@@ -114,7 +114,8 @@
               "operations.backup_verify",
               "operations.registry_backup_verify",
               "operations.key_inventory",
-              "operations.gpu_snapshot"
+              "operations.gpu_snapshot",
+              "operations.execution_report"
             ],
             "type": "string"
           },
@@ -169,7 +170,8 @@
               "operations.backup_verify",
               "operations.registry_backup_verify",
               "operations.key_inventory",
-              "operations.gpu_snapshot"
+              "operations.gpu_snapshot",
+              "operations.execution_report"
             ],
             "type": "string"
           },
@@ -1799,6 +1801,716 @@
         },
         "required": [
           "error"
+        ],
+        "type": "object"
+      },
+      "ExecutionDeviceEstimate": {
+        "additionalProperties": false,
+        "properties": {
+          "allocation_seconds": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "estimated_usd": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "physical_device": {
+            "enum": [
+              0,
+              4
+            ],
+            "type": "integer"
+          },
+          "rate_status": {
+            "enum": [
+              "configured",
+              "unrated",
+              "mixed",
+              "anomalous"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "physical_device",
+          "allocation_seconds",
+          "estimated_usd",
+          "rate_status"
+        ],
+        "type": "object"
+      },
+      "ExecutionLeaseRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "allocation_seconds": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capability_id": {
+            "type": "string"
+          },
+          "claim_ordinal": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "claimed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "clock_anomaly": {
+            "type": "boolean"
+          },
+          "close_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "completed",
+                  "partial",
+                  "failed",
+                  "cancelled",
+                  "safety_hold",
+                  "provider_deferred",
+                  "expired",
+                  "superseded"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effective_end_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gpu_policy_profile": {
+            "type": "string"
+          },
+          "hourly_usd": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "interval_end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "interval_start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "job_state": {
+            "enum": [
+              "queued",
+              "processing",
+              "validating",
+              "completed",
+              "partial",
+              "failed",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "last_confirmed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "physical_device": {
+            "anyOf": [
+              {
+                "enum": [
+                  0,
+                  4
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pins_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "placement_status": {
+            "enum": [
+              "cpu",
+              "known",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "pool_id": {
+            "type": "string"
+          },
+          "rate_currency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "USD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rate_profile_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rate_profile_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rate_profile_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rate_status": {
+            "enum": [
+              "configured",
+              "missing",
+              "invalid",
+              "not_applicable",
+              "unknown_placement"
+            ],
+            "type": "string"
+          },
+          "release_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "route": {
+            "type": "string"
+          },
+          "task_queue": {
+            "type": "string"
+          },
+          "workspace_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "job_id",
+          "workspace_id",
+          "claim_ordinal",
+          "job_state",
+          "route",
+          "capability_id",
+          "model_id",
+          "release_id",
+          "pins_sha256",
+          "task_queue",
+          "pool_id",
+          "gpu_policy_profile",
+          "physical_device",
+          "placement_status",
+          "claimed_at",
+          "last_confirmed_at",
+          "last_expires_at",
+          "closed_at",
+          "effective_end_at",
+          "close_reason",
+          "clock_anomaly",
+          "interval_start",
+          "interval_end",
+          "allocation_seconds",
+          "rate_status",
+          "rate_profile_id",
+          "rate_profile_version",
+          "rate_profile_sha256",
+          "rate_currency",
+          "hourly_usd"
+        ],
+        "type": "object"
+      },
+      "ExecutionReportDescriptor": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expired": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "report_version": {
+            "const": 1,
+            "type": "integer"
+          },
+          "row_count": {
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ExecutionReportScope"
+          },
+          "snapshot_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ExecutionReportSummary"
+          },
+          "window_start": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_version",
+          "snapshot_id",
+          "as_of",
+          "window_start",
+          "expires_at",
+          "scope",
+          "row_count",
+          "summary",
+          "expired"
+        ],
+        "type": "object"
+      },
+      "ExecutionReportExport": {
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "type": "string"
+          },
+          "as_of": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expired": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionLeaseRecord"
+            },
+            "maxItems": 10000,
+            "type": "array"
+          },
+          "report_version": {
+            "const": 1,
+            "type": "integer"
+          },
+          "row_count": {
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema_version": {
+            "enum": [
+              "1.0.0"
+            ],
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ExecutionReportScope"
+          },
+          "snapshot_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ExecutionReportSummary"
+          },
+          "window_start": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_version",
+          "snapshot_id",
+          "as_of",
+          "window_start",
+          "expires_at",
+          "scope",
+          "row_count",
+          "summary",
+          "expired",
+          "schema_version",
+          "action_id",
+          "items"
+        ],
+        "type": "object"
+      },
+      "ExecutionReportPage": {
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "type": "string"
+          },
+          "as_of": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expired": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionLeaseRecord"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_version": {
+            "const": 1,
+            "type": "integer"
+          },
+          "row_count": {
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema_version": {
+            "enum": [
+              "1.0.0"
+            ],
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ExecutionReportScope"
+          },
+          "snapshot_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ExecutionReportSummary"
+          },
+          "window_start": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_version",
+          "snapshot_id",
+          "as_of",
+          "window_start",
+          "expires_at",
+          "scope",
+          "row_count",
+          "summary",
+          "expired",
+          "schema_version",
+          "action_id",
+          "items",
+          "next_cursor"
+        ],
+        "type": "object"
+      },
+      "ExecutionReportScope": {
+        "additionalProperties": false,
+        "properties": {
+          "lookback_hours": {
+            "maximum": 168,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pool_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workspace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lookback_hours",
+          "workspace_id",
+          "pool_id"
+        ],
+        "type": "object"
+      },
+      "ExecutionReportSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "active_job_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "actual_fiat_usd": {
+            "type": "null"
+          },
+          "allocation_seconds": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "anomalous_lease_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cancelled_job_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cancelled_lease_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "closed_lease_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "completed_job_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "coverage": {
+            "enum": [
+              "recorded_leases_only"
+            ],
+            "type": "string"
+          },
+          "cpu_lease_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionDeviceEstimate"
+            },
+            "maxItems": 2,
+            "type": "array"
+          },
+          "estimate_status": {
+            "enum": [
+              "available",
+              "unavailable",
+              "not_applicable"
+            ],
+            "type": "string"
+          },
+          "estimated_usd": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimated_usd_per_completed_job": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expired_lease_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "failed_job_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "failed_lease_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "held_job_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "lease_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "missing_history_job_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "native_kernel_seconds": {
+            "type": "null"
+          },
+          "never_dispatched_job_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "open_lease_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "partial_job_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "recorded_job_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unknown_placement_lease_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "coverage",
+          "lease_count",
+          "open_lease_count",
+          "closed_lease_count",
+          "failed_lease_count",
+          "cancelled_lease_count",
+          "cpu_lease_count",
+          "unknown_placement_lease_count",
+          "anomalous_lease_count",
+          "missing_history_job_count",
+          "recorded_job_count",
+          "completed_job_count",
+          "partial_job_count",
+          "failed_job_count",
+          "cancelled_job_count",
+          "active_job_count",
+          "held_job_count",
+          "never_dispatched_job_count",
+          "expired_lease_count",
+          "allocation_seconds",
+          "estimated_usd",
+          "estimated_usd_per_completed_job",
+          "estimate_status",
+          "native_kernel_seconds",
+          "actual_fiat_usd",
+          "devices"
         ],
         "type": "object"
       },

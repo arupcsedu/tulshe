@@ -229,18 +229,19 @@ def test_failed_json_campaign_retains_its_new_diagnostic_receipt(fixed_json_camp
 
 
 @pytest.mark.parametrize('no_browser',[True,False])
-def test_browser_lane_keeps_existing_checks_and_adds_sglang_only_when_enabled(monkeypatch,no_browser):
+def test_browser_lane_keeps_existing_checks_and_adds_execution_only_when_enabled(monkeypatch,no_browser):
     calls=[]
     monkeypatch.setattr(ci,'browser_actor',lambda env:calls.append('actor') or {'actor':'fixture'})
     monkeypatch.setattr(ci,'run',lambda args,env,name,**kwargs:calls.append((name,args,env)) or {'name':name})
     monkeypatch.setattr(ci,'fixed_json_browser',lambda env,config:calls.append(('json',env,config)) or {'name':'fixed-json-browser'})
     monkeypatch.setattr(ci,'sglang_browser',lambda env,config:calls.append(('sglang',env,config)) or {'name':'sglang-browser'})
+    monkeypatch.setattr(ci,'execution_browser',lambda env,config:calls.append(('execution',env,config)) or {'name':'execution-leases-browser'})
     env={'DATABASE_URL':'guarded'};config=object()
     steps=list(ci.browser_checks(env,config,no_browser=no_browser))
     if no_browser:assert steps==[] and calls==[]
     else:
-        assert [step['name'] for step in steps]==['browser','fixed-json-browser','sglang-browser']
-        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config),('sglang',env,config)]
+        assert [step['name'] for step in steps]==['browser','fixed-json-browser','sglang-browser','execution-leases-browser']
+        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config),('sglang',env,config),('execution',env,config)]
 
 
 def test_json_timeout_interrupts_campaign_before_forced_kill(tmp_path,monkeypatch):
@@ -320,3 +321,68 @@ def test_sglang_cleanup_rejects_unknown_scope_before_database_access(monkeypatch
     import psycopg
     monkeypatch.setattr(psycopg,'connect',lambda *args,**kwargs:pytest.fail('No database access before scope validation'))
     with pytest.raises(ValueError):ci.confirm_sglang_cleanup(receipt,{'DATABASE_URL':'not-authorized'})
+
+
+@pytest.fixture
+def execution_campaign(fixed_json_campaign,monkeypatch):
+    case=fixed_json_campaign
+    folder=ci.ROOT/'artifacts/verification/execution-leases';folder.mkdir(parents=True)
+    historical=folder/'browser-20260101T000000Z-000000.json';historical.write_text('{"historical":true}\n')
+    case.receipt.update(schema='qa_execution_browser_'+'a'*24,ports={'api':40001,'web':40002},
+        checks=[{'passed':True} for _ in range(10)],canonical={
+            'jobs':7,'completed_jobs':7,'charged_credits':140,'held_credits':0,
+            'execution_leases':7,'closed_execution_leases':7,'open_execution_leases':0,
+            'report_actions':1,'completed_report_actions':1,'snapshot_rows':6,
+            'snapshot_unchanged_after_new_job':True,'credits_unchanged_by_reporting':True,
+            'kernel_gpu_seconds':None,'actual_fiat_usd':None,'rate_statuses':['not_applicable'],
+            'external_commands':0,'external_http':0,'model_starts':0,'gpu_calls':0})
+    calls=[]
+    def run(args,env,name,**options):
+        calls.append((args,env,name,options))
+        (folder/'browser-20260102T000000Z-111111.json').write_text(json.dumps(case.receipt))
+        return {'name':name,'exit_code':0,'log_sha256':'c'*64}
+    monkeypatch.setattr(ci,'run',run)
+    monkeypatch.setattr(ci,'confirm_execution_cleanup',lambda receipt,env:{'schema_absent':True,'owned_ports_released':True})
+    return SimpleNamespace(env=case.env,config=case.config,receipt=case.receipt,folder=folder,historical=historical,calls=calls)
+
+
+def test_execution_campaign_uploads_only_its_new_receipt(execution_campaign):
+    case=execution_campaign
+    assert ci.execution_browser(case.env,case.config)['name']=='execution-leases-browser'
+    report=json.loads((ci.REPORTS/'execution-leases-browser.json').read_text())
+    assert report['ci_validation']['passed'] and report['ci_validation']['schema_absent']
+    assert list(case.folder.iterdir())==[case.historical]
+    args,env,name,options=case.calls[0]
+    assert args==[ci.sys.executable,'tests/verification/execution_leases/browser.py','run']
+    assert env is case.env and options=={'timeout':300,'graceful_timeout':True}
+
+
+@pytest.mark.parametrize('key,value',[
+    ('held_credits',1),('charged_credits',141),('jobs',8),('completed_jobs',6),
+    ('execution_leases',6),('closed_execution_leases',6),('open_execution_leases',1),
+    ('report_actions',2),('snapshot_rows',7),('snapshot_unchanged_after_new_job',False),
+    ('credits_unchanged_by_reporting',False),('kernel_gpu_seconds',0),('actual_fiat_usd','0'),
+    ('rate_statuses',['configured']),('external_commands',1),('external_http',1),
+    ('model_starts',1),('gpu_calls',1),('held_credits',False),('snapshot_unchanged_after_new_job',1),
+])
+def test_execution_campaign_cannot_hide_missing_history_or_escape_cpu_boundary(execution_campaign,key,value):
+    case=execution_campaign;case.receipt['canonical'][key]=value
+    with pytest.raises(RuntimeError):ci.execution_browser(case.env,case.config)
+    assert json.loads((ci.REPORTS/'execution-leases-browser.json').read_text())['ci_validation']['passed'] is False
+
+
+def test_execution_campaign_requires_explicit_unknown_measurements(execution_campaign):
+    case=execution_campaign;del case.receipt['canonical']['kernel_gpu_seconds']
+    with pytest.raises(RuntimeError):ci.execution_browser(case.env,case.config)
+
+
+@pytest.mark.parametrize('receipt',[
+    {'schema':'public','ports':{'api':40001,'web':40002}},
+    {'schema':'qa_execution_browser_'+'a'*24,'ports':{'api':40001,'web':40002,'engine':40003}},
+    {'schema':'qa_execution_browser_'+'a'*24,'ports':{'api':8000,'web':40002}},
+    {'schema':'qa_execution_browser_'+'a'*24,'ports':{'api':40001,'web':40001}},
+])
+def test_execution_cleanup_rejects_foreign_scope_before_connect(monkeypatch,receipt):
+    import psycopg
+    monkeypatch.setattr(psycopg,'connect',lambda *args,**kwargs:pytest.fail('No database access before scope validation'))
+    with pytest.raises(ValueError):ci.confirm_execution_cleanup(receipt,{'DATABASE_URL':'not-authorized'})

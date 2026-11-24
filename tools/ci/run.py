@@ -224,6 +224,10 @@ def confirm_sglang_cleanup(receipt, env):
     return _confirm_browser_cleanup(receipt, env, r'qa_sglang_browser_[0-9a-f]{24}', {'api','web','engine'})
 
 
+def confirm_execution_cleanup(receipt, env):
+    return _confirm_browser_cleanup(receipt, env, r'qa_execution_browser_[0-9a-f]{24}', {'api','web'})
+
+
 def _fixed_json_result(receipt):
     checks=receipt.get('checks',[])
     if len(checks)!=5 or any(check.get('passed') is not True for check in checks):
@@ -263,6 +267,26 @@ def fixed_json_browser(env, config):
 def sglang_browser(env, config):
     return _verified_browser_campaign(env,config,name='sglang-browser',directory='public-sglang',
         script='public_sglang',validate_result=_sglang_result,confirm_cleanup=confirm_sglang_cleanup)
+
+
+def _execution_result(receipt):
+    checks=receipt.get('checks',[])
+    if len(checks)<10 or any(check.get('passed') is not True for check in checks):
+        raise RuntimeError('Execution lease campaign acceptance checks failed')
+    canonical=receipt.get('canonical',{})
+    expected={'jobs':7,'completed_jobs':7,'charged_credits':140,'held_credits':0,
+        'execution_leases':7,'closed_execution_leases':7,'open_execution_leases':0,
+        'report_actions':1,'completed_report_actions':1,'snapshot_rows':6,
+        'snapshot_unchanged_after_new_job':True,'credits_unchanged_by_reporting':True,
+        'kernel_gpu_seconds':None,'actual_fiat_usd':None,'rate_statuses':['not_applicable'],
+        'external_commands':0,'external_http':0,'model_starts':0,'gpu_calls':0}
+    if any(key not in canonical or type(canonical[key]) is not type(value) or canonical[key]!=value for key,value in expected.items()):
+        raise RuntimeError('Execution lease campaign accounting or CPU boundary failed')
+
+
+def execution_browser(env, config):
+    return _verified_browser_campaign(env,config,name='execution-leases-browser',directory='execution-leases',
+        script='execution_leases',validate_result=_execution_result,confirm_cleanup=confirm_execution_cleanup)
 
 
 def _verified_browser_campaign(env, config, *, name, directory, script, validate_result, confirm_cleanup):
@@ -324,6 +348,7 @@ def browser_checks(env, config, *, no_browser):
               browser_env,'browser',cwd=ROOT/'apps/web',timeout=300)
     yield fixed_json_browser(env,config)
     yield sglang_browser(env,config)
+    yield execution_browser(env,config)
 
 
 def compose(env, *args):

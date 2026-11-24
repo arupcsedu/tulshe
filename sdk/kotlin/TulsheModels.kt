@@ -1008,6 +1008,125 @@ data class GPUDeploymentOverview(
     val `snapshot`: GPUDeploymentSnapshot?,
 )
 @Serializable
+data class ExecutionReportScope(
+    val `lookback_hours`: Long,
+    val `workspace_id`: String?,
+    val `pool_id`: String?,
+)
+@Serializable
+data class ExecutionDeviceEstimate(
+    val `physical_device`: Long,
+    val `allocation_seconds`: Double,
+    val `estimated_usd`: String?,
+    val `rate_status`: String,
+)
+@Serializable
+data class ExecutionReportSummary(
+    val `coverage`: String,
+    val `lease_count`: Long,
+    val `open_lease_count`: Long,
+    val `closed_lease_count`: Long,
+    val `failed_lease_count`: Long,
+    val `cancelled_lease_count`: Long,
+    val `cpu_lease_count`: Long,
+    val `unknown_placement_lease_count`: Long,
+    val `anomalous_lease_count`: Long,
+    val `missing_history_job_count`: Long,
+    val `recorded_job_count`: Long,
+    val `completed_job_count`: Long,
+    val `partial_job_count`: Long,
+    val `failed_job_count`: Long,
+    val `cancelled_job_count`: Long,
+    val `active_job_count`: Long,
+    val `held_job_count`: Long,
+    val `never_dispatched_job_count`: Long,
+    val `expired_lease_count`: Long,
+    val `allocation_seconds`: Double,
+    val `estimated_usd`: String?,
+    val `estimated_usd_per_completed_job`: String?,
+    val `estimate_status`: String,
+    val `native_kernel_seconds`: JsonElement,
+    val `actual_fiat_usd`: JsonElement,
+    val `devices`: List<ExecutionDeviceEstimate>,
+)
+@Serializable
+data class ExecutionLeaseRecord(
+    val `id`: String,
+    val `job_id`: String,
+    val `workspace_id`: String,
+    val `claim_ordinal`: Long,
+    val `job_state`: String,
+    val `route`: String,
+    val `capability_id`: String,
+    val `model_id`: String?,
+    val `release_id`: String?,
+    val `pins_sha256`: String,
+    val `task_queue`: String,
+    val `pool_id`: String,
+    val `gpu_policy_profile`: String,
+    val `physical_device`: Long?,
+    val `placement_status`: String,
+    val `claimed_at`: String,
+    val `last_confirmed_at`: String,
+    val `last_expires_at`: String,
+    val `closed_at`: String?,
+    val `effective_end_at`: String?,
+    val `close_reason`: String?,
+    val `clock_anomaly`: Boolean,
+    val `interval_start`: String,
+    val `interval_end`: String,
+    val `allocation_seconds`: Double?,
+    val `rate_status`: String,
+    val `rate_profile_id`: String?,
+    val `rate_profile_version`: String?,
+    val `rate_profile_sha256`: String?,
+    val `rate_currency`: String?,
+    val `hourly_usd`: String?,
+)
+@Serializable
+data class ExecutionReportDescriptor(
+    val `report_version`: Long,
+    val `snapshot_id`: String,
+    val `as_of`: String,
+    val `window_start`: String,
+    val `expires_at`: String,
+    val `scope`: ExecutionReportScope,
+    val `row_count`: Long,
+    val `summary`: ExecutionReportSummary,
+    val `expired`: Boolean,
+)
+@Serializable
+data class ExecutionReportExport(
+    val `report_version`: Long,
+    val `snapshot_id`: String,
+    val `as_of`: String,
+    val `window_start`: String,
+    val `expires_at`: String,
+    val `scope`: ExecutionReportScope,
+    val `row_count`: Long,
+    val `summary`: ExecutionReportSummary,
+    val `expired`: Boolean,
+    val `schema_version`: String,
+    val `action_id`: String,
+    val `items`: List<ExecutionLeaseRecord>,
+)
+@Serializable
+data class ExecutionReportPage(
+    val `report_version`: Long,
+    val `snapshot_id`: String,
+    val `as_of`: String,
+    val `window_start`: String,
+    val `expires_at`: String,
+    val `scope`: ExecutionReportScope,
+    val `row_count`: Long,
+    val `summary`: ExecutionReportSummary,
+    val `expired`: Boolean,
+    val `schema_version`: String,
+    val `action_id`: String,
+    val `items`: List<ExecutionLeaseRecord>,
+    val `next_cursor`: String?,
+)
+@Serializable
 data class AdminTrainingSnapshot(
     val `available`: Boolean,
     val `local_only`: Boolean,
