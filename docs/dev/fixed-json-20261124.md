@@ -1,5 +1,8 @@
 # Fixed answer JSON — November 24
 
+The later [public SGLang report](public-sglang-20261124.md) supersedes this packet's
+public-SGLang-source gap; all dated receipts below retain their own original scope.
+
 This packet adds one bounded backend/web feature from [the development brief](../tulshe-dev.md):
 `parameters.output_preset="answer-json-v1"`. Its only permitted value is an object
 with one required `answer` string, at most 4096 characters, and no additional

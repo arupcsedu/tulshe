@@ -4,7 +4,9 @@
 
 The [fixed JSON continuation](fixed-json-20261124.md) adds one default-off JSON
 preset with complete public/backend/web mechanics and independent fixture proof.
-Broader schema/tool/reasoning modes and public SGLang JSON remain open.
+The [public SGLang continuation](public-sglang-20261124.md) now connects that preset
+and plain text through an explicit pinned SGLang route. Broader approved schema,
+tool and reasoning modes remain open.
 
 The [recursive execution report](recursive-execution-20261123.md) records completed
 project pagination/older-source hydration, current GPU0 cache provisioning and the
@@ -16,22 +18,24 @@ GitHub section tracks each later integrated source's separate outcome.
 | Priority | Next action | Boundary / prerequisite |
 | --- | --- | --- |
 | 1 | Verify each integrated push and preserve its exact hosted Push CI receipt | A green run applies to its exact source. [Push process](github-publication.md) uses the existing authenticated private remote; current outcome is in the report. |
-| 1 | Continue public JSON/schema/tool integration (I1.structured/I2.structured) | One answer-json-v1 preset now has public quote/capability, full-request tokenizer, durable whole-result and web wiring. Broader schemas, tools/reasoning and SGLang public wiring remain open. Native activation requires exact qualification; synthetic fixtures grant none. |
+| 1 | Continue public JSON/schema/tool integration (I1.structured/I2.structured) | One answer-json-v1 preset now has public quote/capability, full-request tokenizer, durable whole-result and web wiring. Public SGLang wiring now exists; broader approved schemas/tools/reasoning remain open. Native activation requires exact qualification; synthetic fixtures grant none. |
 | 1 | Complete per-attempt GPU-time/cost integration (EXECUTION.gpu-reservation/SCENARIO.ECON-01) | Existing process samples are not remote per-request kernel attribution. Actual measurements and rates remain separate prerequisites. |
 | 1 | Activate and qualify required cold/cache profiles when allowed cards are free | Use only A100 0/4; retain the unrelated allocation, drain active work and preserve faults. [Controller](two-a100.md) and [GPU0 cache](runbooks/dedicated-text-cache.md) runbooks apply. |
 | 2 | Continue full general-web reasoning, FP8/public64K, supported video/LTX and broader adapter/media-training work | Exact source/runtime/access/rights requirements and independent quality/semantic evaluation are listed in the report; these remain source/engineering gaps as well as qualification work. |
 | 2 | Execute external, policy, human, deployment and fleet gates when prerequisites exist | No policy, credentials, human observations or physical fleet are invented. iOS/Android-dependent acceptance remains excluded. |
 
-The next bounded source packet is an explicit, default-off SGLang text/fixed-JSON
-route using the existing BF16 research runtime and accepted 8k/2k text envelope.
-It needs trusted route/profile mapping, admission/worker wiring and physical-GPU0
-mutual exclusion with research, plus independent CPU/API/web tests. Native
-activation still needs genuine parser/tokenizer/runtime evidence and free allowed
-hardware. A separate bounded accounting packet can persist lease intervals and
-expose staff allocation estimates; it must retain unknown kernel time/actual cost
-until engine-side attribution and authentic rates exist. Both are source work,
-not completed qualifications, and are scoped for separate three-to-five-hour
-implementation/verification passes.
+The public SGLang source packet has completed local API/web/contract verification;
+its exact integrated push remains the final check before the next source packet.
+Native activation still needs genuine public-text and fixed-JSON attestations,
+private tokenizer/runtime evidence and free allowed A1000/4 hardware.
+
+Next, implement durable lease intervals and a staff allocation-estimate report.
+Use database time after locks, preserve immutable claim identities and explicit
+close reasons, fence stale workers and keep historical missing data unknown.
+Union shared-device windows without charging overlap twice. Kernel time, CUDA
+release confirmation and actual fiat stay unknown until real engine-side
+attribution and authentic rates exist. Customer credits do not change. This is
+another bounded three-to-five-hour implementation/verification packet.
 
 The current 193-row matrix remains 145 implemented / 47 partial / one superseded.
 The 47 partial rows are 32 base requirements and 15 dependent scenarios, not 47

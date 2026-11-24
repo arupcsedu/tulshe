@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "integrated_code_commit": "47d90ecad5d51bdecb66a21321643da0784da652",
+  "isolated_code_commit": "877fa552de91bf27aaf6ef7236d3ddee3b414b34",
+  "application_product_commit": "3a80caf978e2ce132c8f47018ad21a4308976a27",
+  "source_trees": {
+    "main": "22a6a8f392b529aac40bd7aa37f3a7a2bf82d2b2",
+    "isolated": "22a6a8f392b529aac40bd7aa37f3a7a2bf82d2b2"
+  },
+  "whole_committed_tree_identical": true,
+  "scope": "Exact committed source equivalence. Final877 CI browser covers the shared-wire-vector correction and prompt-file eligibility guard as well as the public SGLang application. Native SGLang/JSON remain default-off and unqualified.",
+  "independent_api": "artifacts/verification/public-sglang/api-corrected.json",
+  "independent_browser": "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+  "ci_wrapper": "artifacts/verification/public-sglang/ci-stage.json"
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "reviewed_at": "2026-11-24",
-  "scope": "Whole-brief acceptance remains 145 implemented / 47 partial / 1 superseded; source improvements and dated engineering evidence do not promote full human, hardware, native-client or production qualification. The November24 fixed-JSON candidate adds one default-off answer-json-v1 public preset with synthetic CPU/API/Chromium evidence. Actual hosted 6e5e392 validates the prior cc648ca backend/web integration, not the new JSON source. Scenario rollups overlap base rows.",
+  "scope": "Whole-brief acceptance remains 145 implemented / 47 partial / 1 superseded across 193 rows, with unchanged verification states. The November 24 public SGLang source packet adds explicit BF16 text and answer-json-v1 wiring, research-only dispatch, accepted 8k/2k admission, physical GPU0 admission/fences and profile-withdrawal/history semantics. Actual CPU/API/Chromium, portable codecs and local CI-stage evidence remain separate from real native model/human/platform/fleet acceptance. Hosted c1b99af validates previous corrected JSON source; the new SGLang hosted head remains pending. Scenario rollups overlap base rows.",
   "rows": [
     {
       "id": "UX.01",
@@ -75,9 +75,20 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "services/api/catalog.py",
+        "services/api/fixed_json.py",
+        "services/api/worker.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/web.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface. The new fixed-JSON composer adds an optional advertised Response format while preserving the single Create action and plain-text default; its new browser evidence is Chromium only. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface. The new fixed-JSON composer adds an optional advertised Response format while preserving the single Create action and plain-text default; its new browser evidence is Chromium only. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The explicit SGLang model reuses the simple composer, unchanged Auto choices and optional plain/fixed-JSON Response format; no review step is added. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity. The web composer now blocks retained/added files for prompt-only native and private text routes, matching server-side input restrictions without silently discarding the draft."
     },
     {
       "id": "UX.04",
@@ -113,9 +124,20 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "services/api/catalog.py",
+        "services/api/fixed_json.py",
+        "services/api/worker.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/web.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. The fixed-JSON option is capability/qualification-gated and its CPU fixture is labelled synthetic; unsupported or withdrawn formats do not silently reroute. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. The fixed-JSON option is capability/qualification-gated and its CPU fixture is labelled synthetic; unsupported or withdrawn formats do not silently reroute. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. Public SGLang eligibility uses a distinct BF16 public-text attestation and native health check; its JSON descriptor is withheld without separate JSON qualification. No silent model/engine fallback occurs. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity."
     },
     {
       "id": "UX.05",
@@ -151,9 +173,20 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "services/api/catalog.py",
+        "services/api/fixed_json.py",
+        "services/api/worker.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/web.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON quotes display matching preset-specific cancellation/partial terms, bind the immutable output profile and recover lost acknowledgements with the original submission key. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON quotes display matching preset-specific cancellation/partial terms, bind the immutable output profile and recover lost acknowledgements with the original submission key. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. SGLang quote equality includes immutable text_profile_sha256 plus accepted 8k/2k limits and applicable format terms; lost-ack/reload recovers the same accepted key/job. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity."
     },
     {
       "id": "UX.06",
@@ -189,9 +222,20 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "services/api/catalog.py",
+        "services/api/fixed_json.py",
+        "services/api/worker.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/web.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON jobs display buffered progress and complete canonical JSON; ordinary cancel and legacy stop discard incomplete output and release the hold rather than publishing a saved partial. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON jobs display buffered progress and complete canonical JSON; ordinary cancel and legacy stop discard incomplete output and release the hold rather than publishing a saved partial. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. Plain Stop saves an eligible prefix without a terminal-usage charge; Cancel/withdrawal discard pending prefixes and JSON never publishes fragments. Polling/SSE fence active withdrawal, whereas safe completed/partial history remains readable. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity."
     },
     {
       "id": "UX.07",
@@ -572,9 +616,21 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "services/api/catalog.py",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/web.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. The new optional format control is exposed only by compatible capability metadata. Canonical JSON copy/history/reload and HTML-as-data behavior pass one real Chromium journey; existing three-engine evidence is not relabelled as new JSON parity. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. The new optional format control is exposed only by compatible capability metadata. Canonical JSON copy/history/reload and HTML-as-data behavior pass one real Chromium journey; existing three-engine evidence is not relabelled as new JSON parity. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. SGLang plain/fixed-JSON selection and supported controls use the existing composer and keep Auto unchanged; root 354 web unit/build checks include quote-digest equality. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity. The web composer now blocks retained/added files for prompt-only native and private text routes, matching server-side input restrictions without silently discarding the draft."
     },
     {
       "id": "C3.draft-recovery",
@@ -604,22 +660,38 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "apps/web/src/StructuredOutput.tsx",
+        "services/api/catalog.py",
+        "services/api/fixed_json.py",
+        "services/api/worker.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/web.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. New Chromium fixed-JSON submission loses its first acknowledgement, reloads and uses Retry creation with the original key to recover one canonical job/charge. This is synthetic CPU execution and does not extend unrelated native/model acceptance. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. New Chromium fixed-JSON submission loses its first acknowledgement, reloads and uses Retry creation with the original key to recover one canonical job/charge. This is synthetic CPU execution and does not extend unrelated native/model acceptance. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The real Chromium SGLang lost-ack/reload path recovers one canonical accepted job/intent and charge through the original key; it never dispatches interactive or a second uncertain engine request. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity."
     },
     {
       "id": "C3.build",
       "implementation_state": "implemented",
       "verification_state": "local_pass",
       "remaining_kinds": [],
-      "remaining_detail": "Integrated build/290units passed at49fc189; the later nullable-input rendering fix separately passed build/290units. This reconciliation runs no new build.",
+      "remaining_detail": "The complete current web unit/build packet passes 354 tests with stable inputs for the SGLang composer digest binding and existing UI. Native app/device acceptance and the new integrated hosted push remain separate.",
       "next_action": "Rerun web build/unit checks after relevant source changes.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/web-backend/web-ui-checks.json"
+        "artifacts/verification/web-backend/web-ui-checks.json",
+        "artifacts/verification/public-sglang/web.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/ci-stage.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "Actual build records are preserved without relabelling fullCI as executed after the small rendering fix."
+      "rationale": "The latest local complete web build/unit receipt supersedes the old 290-unit statement for this source. The public SGLang fixture browser and CI-stage proofs are additional, overlapping local evidence; no full hosted success on the new head is inferred."
     },
     {
       "id": "C3.lifecycle",
@@ -655,9 +727,21 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "services/api/catalog.py",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/web.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari. One new actual Chromium fixed-JSON history/reload/copy and same-key acknowledgement-recovery journey passes against the real isolated API/interactive worker with synthetic output. It does not grant mobile Safari or native engine qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari. One new actual Chromium fixed-JSON history/reload/copy and same-key acknowledgement-recovery journey passes against the real isolated API/interactive worker with synthetic output. It does not grant mobile Safari or native engine qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. New SGLang Chromium history/reload, active withdrawal, failed/cancelled replay suppression and safe completed history pass; this does not extend mobile Safari/device acceptance. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity."
     },
     {
       "id": "C3.commerce",
@@ -771,7 +855,7 @@
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT\u22642.5s,\u226599% completion or\u226599.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence. The new fixed answer-json-v1 integration passes synthetic CPU/API/Chromium boundaries, but has no new genuine native parser/tokenizer/model campaign and does not satisfy the statistical release targets.",
+      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT\u22642.5s,\u226599% completion or\u226599.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence. The fixed answer-json-v1 integration on both public text routes passes synthetic CPU/API/Chromium boundaries, but has no new genuine native parser/tokenizer/model campaign and does not satisfy the statistical release targets.",
       "next_action": "Run frozen representative workloads, full structured/tool/locale cases and matched quality/usage/cost campaigns; retain the recorded FP8 dispatch failures until new compatibility evidence exists.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
@@ -796,9 +880,16 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "artifacts/verification/public-sglang/owner-engine.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "docs/dev/public-sglang-20261124.md",
+        "artifacts/verification/public-sglang/tokenizer-cpu.json"
       ],
-      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity. Default-off fixed-preset source and its deterministic evidence close a bounded application integration gap; they cannot replace matched real-engine schema/tool/locale, latency, yield or quality measurements. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity. Default-off fixed-preset source and its deterministic evidence close a bounded application integration gap; they cannot replace matched real-engine schema/tool/locale, latency, yield or quality measurements. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The new explicit SGLang source and separate plain/JSON attestations enforce 8k/2k without enabling actual native profiles. These finite synthetic/application checks cannot satisfy representative availability, TTFT, completion, statistical structured validity or locale quality targets. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile."
     },
     {
       "id": "GATE.research",
@@ -946,9 +1037,22 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "artifacts/verification/public-sglang/owner-engine.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/ci-stage.json",
+        "artifacts/verification/public-sglang/web.json",
+        "artifacts/verification/public-sglang/contracts.json",
+        "artifacts/verification/public-sglang/contracts-first-attempt.json",
+        "artifacts/verification/public-sglang/deployment.json",
+        "artifacts/verification/public-sglang/integration.json",
+        "docs/dev/public-sglang-20261124.md",
+        "artifacts/verification/public-sglang/tokenizer-cpu.json"
       ],
-      "rationale": "Preserved integrated records support the process requirement without claiming fresh model or production execution. Actual hosted 6e5e392 and the new independent fixed-JSON API/Chromium receipts preserve exact source/profile scope, stable before/after hashes and cleanup. The new JSON candidate remains distinct from that earlier hosted head, with no model/GPU/provider calls or main application rows changed. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Exact source/command/scope evidence remains preserved. Corrected fixed-JSON source has an actual hosted c1b99af success, with the earlier 355 collection failure retained. Public SGLang has separate owner, independent API/browser, portable and local CI-stage packets, plus zero-work deployment/integration custody. First verifier and codec fixture expectation failures remain distinct from corrected runs. None is relabelled as real native model, provider, mobile or production qualification. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile."
     },
     {
       "id": "EXECUTION.gpu-reservation",
@@ -978,8 +1082,8 @@
         "qualification",
         "fleet_capacity"
       ],
-      "remaining_detail": "Actual hosted 6e5e392 passes the prior cc648ca backend/web integration: 2188 controlled Python passes, 7 skips/7 deselections, 22 public journeys, 11 push PostgreSQL cases, 323 web units/build and 2 Chromium checks, plus its contracts/migrations/53 audit checks. New fixed-JSON source has separate independent public API and one Chromium journey with synthetic execution; its exact integrated-source hosted run remains pending. Complete native, authentic supplier/store, human and representative fleet acceptance remains open.",
-      "next_action": "Integrate and push the new fixed-JSON product/audit metadata, verify that exact head in hosted CI, and execute separately listed native, external, human and fleet gates only when their prerequisites exist.",
+      "remaining_detail": "The previous corrected fixed-JSON source passes actual hosted c1b99af. New public SGLang plain/JSON wiring has 212 owner engine/capacity, 142 owner API, 41 independent API and one 12-check Chromium journey, 64 CI guards/local stage, 354 web units/build and 306 real portable codec roundtrips with 102 schemas/snapshots. These scopes overlap; the exact new SGLang hosted head still requires its push check. Complete actual native, authentic supplier/store, human/platform/fleet acceptance remains open.",
+      "next_action": "Push the integrated public SGLang source and refreshed audit metadata, verify that exact hosted head, then advance the separately scoped sequential lease-accounting packet. Preserve all native/provider/human/fleet prerequisites and do not substitute lease time for kernel attribution.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
@@ -1003,9 +1107,20 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "artifacts/verification/public-sglang/owner-engine.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/ci-stage.json",
+        "artifacts/verification/public-sglang/web.json",
+        "artifacts/verification/public-sglang/contracts.json",
+        "artifacts/verification/public-sglang/deployment.json",
+        "artifacts/verification/public-sglang/integration.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "The hosted 6e5e392 receipt supersedes the previous pending status for the cc648ca product only; it does not cover later JSON source. Source-hashed fixed-JSON CPU/API/browser evidence is recorded separately. Existing historical reports and overlapping denominators are retained without combining totals or converting excluded qualifications into passes. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "The local source integration is independently verified and deployed at zero active work with no GPU lifecycle or model qualification. The prior hosted c1b99af success covers only that previous source. The later SGLang head, date correction and wire-fixture repair retain exact source/receipt binding and need their own hosted acceptance; first fixture failures are preserved without changing classifications."
     },
     {
       "id": "EXECUTION.resume",
@@ -1222,9 +1337,18 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "services/api/catalog.py",
+        "services/api/fixed_json.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification. Independent fixed-JSON API replay and actual Chromium lost-ack/reload/Retry creation recover the original accepted job and one 20-credit settlement; no duplicate inference intent or token fragments appear. The new proof is synthetic CPU execution with disposable PostgreSQL, not a native inference campaign. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification. Independent fixed-JSON API replay and actual Chromium lost-ack/reload/Retry creation recover the original accepted job and one 20-credit settlement; no duplicate inference intent or token fragments appear. The new proof is synthetic CPU execution with disposable PostgreSQL, not a native inference campaign. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The SGLang browser lost-ack/reload case preserves the original key, profile/limit pins, one durable intent and one effective charge. Real TextClient dispatch uses only the research configuration/token under injected private HTTP; no external/retrieval or second uncertain request occurs."
     },
     {
       "id": "SCENARIO.LEDGER-03",
@@ -1278,9 +1402,17 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "services/api/catalog.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "Independent Temporal/PostgreSQL and typed protocol evidence does not establish an actual vendor call. The fixed-JSON packet separately verifies cancelled and malformed/truncated jobs release all 20 held credits, publish no JSON fragments and discard a valid late result after cancellation. One canonical result and settlement survive completed-job replay. Authentic supplier callback/invoice acceptance remains open. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Independent Temporal/PostgreSQL and typed protocol evidence does not establish an actual vendor call. The fixed-JSON packet separately verifies cancelled and malformed/truncated jobs release all 20 held credits, publish no JSON fragments and discard a valid late result after cancellation. One canonical result and settlement survive completed-job replay. Authentic supplier callback/invoice acceptance remains open. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The SGLang seven-job browser set totals 40 charged credits and zero held: plain/JSON completions settle 20 each, while eligible Stop/cancel/withdrawal/invalid JSON have no charge. Publication savepoints and post-capacity profile checks suppress stale output and release once; these finite CPU/application results do not qualify authentic supplier callbacks/invoices."
     },
     {
       "id": "SCENARIO.LEDGER-05",
@@ -1308,8 +1440,8 @@
         "engineering",
         "qualification"
       ],
-      "remaining_detail": "Actual historical text/research profiles and bounded parser/context checks remain. New default-off answer-json-v1 source passes injected two-engine parser/client tests and public synthetic CPU/API/Chromium custody, including complete canonical Unicode and no invalid/cancelled fragments. General public schema/tool/reasoning and SGLang structured-route integration plus matched representative native semantic/parser/locale qualification remain incomplete.",
-      "next_action": "Retain the bounded fixed-preset tests, implement separately reviewed broader public mode/SGLang integration and run matched real-engine fixtures/load with exact tokenizer/template/parser/model/precision pins and disclosed differences.",
+      "remaining_detail": "Both public text routes now have plain/fixed-JSON source integration for answer-json-v1 with accepted 8k/2k limits, profile-bound authority and real API/web custody over synthetic private transports. Historical actual native stream/context/parser observations remain separately scoped. Additional approved public schema/tool/reasoning modes and matched representative native semantic/parser/locale qualification remain incomplete; the public SGLang source route itself is no longer missing.",
+      "next_action": "Retain both public routes' fixed-preset/limit/profile/replay/withdrawal tests. Implement reviewed additional schema/tool/reasoning modes and execute matched real-engine fixtures/load with exact pins, representative denominators and disclosed checkpoint/precision differences.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "artifacts/verification/web-backend/native-real.json",
@@ -1342,9 +1474,26 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "services/workers/sglang_text.py",
+        "services/workers/text_preflight.py",
+        "services/workers/gpu_policy.py",
+        "services/api/capacity.py",
+        "services/workers/test_sglang_text.py",
+        "services/api/test_sglang_capacity.py",
+        "services/api/catalog.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/owner-engine.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "artifacts/verification/public-sglang/ci-stage.json",
+        "docs/dev/public-sglang-20261124.md",
+        "artifacts/verification/public-sglang/tokenizer-cpu.json"
       ],
-      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification. The new fixed-preset source and synthetic output profile cannot satisfy real two-engine schema/tool parity, statistical validity or representative locale/load acceptance; no native activation occurs. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification. The new fixed-preset source and synthetic output profile cannot satisfy real two-engine schema/tool parity, statistical validity or representative locale/load acceptance; no native activation occurs. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. Explicit SGLang public wiring now passes 41 independent API cases and one 12-check actual Chromium journey with research-only local synthetic HTTP. Its plain public_text_profile digest is separate from JSON qualification, and no real native activation is inferred. Broader mode/source work and actual paired quality remain open. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile."
     },
     {
       "id": "SCENARIO.LLM-02",
@@ -1378,9 +1527,18 @@
         "artifacts/verification/fixed-json/ci-collection-repair.json",
         "artifacts/verification/fixed-json/ci-collection-integrated.json",
         "artifacts/verification/github-ci/hosted-3553403.json",
-        "tests/verification/fixed_json/__init__.py"
+        "tests/verification/fixed_json/__init__.py",
+        "artifacts/verification/github-ci/hosted-c1b99af.json",
+        "services/api/catalog.py",
+        "services/api/main.py",
+        "services/api/test_sglang_text_api.py",
+        "artifacts/verification/public-sglang/owner-engine.json",
+        "artifacts/verification/public-sglang/owner-api.json",
+        "artifacts/verification/public-sglang/api-corrected.json",
+        "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "Local durable recovery and actual progress reconnect do not prove every physical engine-failure path. New synthetic fixed-JSON withdrawal, cancellation, no-repeat intent and lost-ack/reload cases preserve the accepted output profile and publish no fragments or late cancelled result. These are application boundaries; physical engine loss under representative load remains unqualified. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
+      "rationale": "Local durable recovery and actual progress reconnect do not prove every physical engine-failure path. New synthetic fixed-JSON withdrawal, cancellation, no-repeat intent and lost-ack/reload cases preserve the accepted output profile and publish no fragments or late cancelled result. These are application boundaries; physical engine loss under representative load remains unqualified. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The SGLang packet adds current-profile checks before/after waits and at stream/publication/safety release, no-repeat intent handling, active snapshot/SSE suppression, native Stop/Cancel rules and preservation of safe historical output. These are CPU/real-application recovery boundaries; representative physical engine-loss qualification remains unexecuted."
     },
     {
       "id": "SCENARIO.MEDIA-01",
@@ -1593,9 +1751,13 @@
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
-        "contracts/checks/evidence/languages.json"
+        "contracts/checks/evidence/languages.json",
+        "artifacts/verification/public-sglang/contracts.json",
+        "artifacts/verification/public-sglang/contracts-first-attempt.json",
+        "contracts/fixtures/contract-vectors.json",
+        "docs/dev/public-sglang-20261124.md"
       ],
-      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification. Current portable codecs pass 306 current-schema roundtrips, 102 current snapshots and 91 prior-consumer snapshots per language, including optional text_profile_sha256. The initial SGLang wire-fixture expectation failure is preserved and corrected; it was not a native-client/model failure. Linux Swift/Foundation and JVM/TypeScript checks do not grant native app/device/store acceptance."
     },
     {
       "id": "SCENARIO.ASSET-01",

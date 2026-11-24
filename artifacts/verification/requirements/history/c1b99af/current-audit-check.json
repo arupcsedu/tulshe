@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "client_as_of": "2026-11-24",
+  "started_at": "2026-11-24T05:57:15.067857+00:00",
+  "completed_at": "2026-11-24T05:57:18.258756+00:00",
+  "elapsed_seconds": 3.191,
+  "product_baseline_commit": "62a77e1910ad38c2154dab002cf46672bcfc746c",
+  "integrated_application_ci_source_commit": "62a77e1910ad38c2154dab002cf46672bcfc746c",
+  "scope": "Offline193-row reconciliation after fixed JSON backend/web and corrected admission proof, portable codecs and zero-work reload. No GPU/native/provider/platform qualification is inferred.",
+  "command": "make requirements-check",
+  "exit_code": 0,
+  "focused_tests_passed": 53,
+  "focused_pytest_elapsed_seconds": 1.92,
+  "regeneration_and_check_passed": true,
+  "historical_inputs_preserved": true,
+  "evidence_file_hashes_verified": 240,
+  "input_hashes_verified": 9,
+  "requirements_summary": {
+    "requirements": 193,
+    "implementation": {
+      "implemented": 145,
+      "partial": 47,
+      "superseded": 1
+    },
+    "verification": {
+      "blocked": 14,
+      "bounded_pass": 121,
+      "local_pass": 56,
+      "not_run": 2
+    },
+    "scope": {
+      "backend_web_or_shared": 142,
+      "mixed_platform": 33,
+      "native_client_excluded": 18
+    },
+    "rows_with_remaining_work": 137,
+    "remaining_kinds": {
+      "engineering": 19,
+      "external_service": 40,
+      "fleet_capacity": 10,
+      "human_review": 35,
+      "native_client": 50,
+      "permissioned_model": 3,
+      "platform_deployment": 14,
+      "policy_decision": 23,
+      "qualification": 130
+    },
+    "partial_base_requirements": 32,
+    "partial_scenario_rollups": 15,
+    "changed_implementation_rows": 14,
+    "launch_qualified": 0
+  },
+  "product_code_changes_since_baseline": [],
+  "services_or_model_calls": 0,
+  "log": ".data/fixed-json/requirements-check.log",
+  "log_sha256": "fac4b42b36f50960e8cebd42024dc76c09017e0ec2567ed75fecc47aa94a90e4",
+  "source_and_output_manifest": [
+    {
+      "path": "Makefile",
+      "sha256": "d6d2dbd524a7f796fd648729fdb145cebbb7d5839f80032f8eb7e6c4f2801ad3"
+    },
+    {
+      "path": "artifacts/verification/requirements/checkpoint-risks.md",
+      "sha256": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b"
+    },
+    {
+      "path": "artifacts/verification/requirements/current-requirements.json",
+      "sha256": "626cc3ecec16488009c8fb5006764c6bcd95f597167348e87a1f5379d4ef78ae"
+    },
+    {
+      "path": "artifacts/verification/requirements/current-requirements.md",
+      "sha256": "41119937fa89efd474217593f82bd3d8e8463d92f2a0a9deb51c27190aa39eaf"
+    },
+    {
+      "path": "artifacts/verification/requirements/remaining-requirements.json",
+      "sha256": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae"
+    },
+    {
+      "path": "artifacts/verification/requirements/remaining-requirements.md",
+      "sha256": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba"
+    },
+    {
+      "path": "docs/dev/README.md",
+      "sha256": "e6c3b7252df4a26c19beba609a97c921fe2c7c6b5386b20c27fb7cd8bf213617"
+    },
+    {
+      "path": "docs/dev/execution-queue.md",
+      "sha256": "ad3d076f9c706311cfc4498dcbebd238450ebcdb64c83dc0313d7aa241d64d00"
+    },
+    {
+      "path": "docs/dev/fixed-json-20261124.md",
+      "sha256": "b55e070053e4ff05129ecdef461e7446ea1568965c088f3bd7f447b71fbb1676"
+    },
+    {
+      "path": "docs/dev/implementation-status.md",
+      "sha256": "d11ecf2ee23348b96cbb8886a13493134a9ae9753bff7af6e66d4496fbe14b27"
+    },
+    {
+      "path": "docs/dev/verification.md",
+      "sha256": "0086afd7f52f0f5c73cb893f6ef422768f57122076ec8fc51842f38277606c82"
+    },
+    {
+      "path": "docs/tulshe-dev.md",
+      "sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9"
+    },
+    {
+      "path": "tests/verification/requirements/accepted.json",
+      "sha256": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
+    },
+    {
+      "path": "tests/verification/requirements/current-baseline.json",
+      "sha256": "5a5e04b58f4f9f6486837bcf8147a2fd35bdf9738d7ba03854961e173600bc45"
+    },
+    {
+      "path": "tests/verification/requirements/current_matrix.py",
+      "sha256": "fbd31ab4818229f43bef1841c7e449c8e8c88f1cbcec8e05ac13a48aaef147a8"
+    },
+    {
+      "path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "sha256": "5f1ef0c31994604b1f0e397ab679408eb4a5df77e2a2e76cd12efba2dd63e80b"
+    },
+    {
+      "path": "tests/verification/requirements/reconciliation-platform.json",
+      "sha256": "d033d055a5f2fbf87f5f75560a599a8fb4925bff21d9fecda53a26879f2b93f6"
+    },
+    {
+      "path": "tests/verification/requirements/test_current_matrix.py",
+      "sha256": "a6ceba429f4a8a9d3a0dc0b3b20fb3a5dff62e1729bf11c00e0c26fab4ce6fd2"
+    }
+  ],
+  "preserved_prior_audit": "artifacts/verification/requirements/history/6e5e392/current-audit-check.json"
+}

@@ -1,0 +1,116 @@
+{
+  "passed": true,
+  "source_commit": "c8ea343c58369f696f786e33b40d9ce6cc642016",
+  "container": "tulshe-ci-sg-stage-1566ca49fff0",
+  "postgres_port": 56927,
+  "container_removed": true,
+  "main_database_accessed": false,
+  "guard_suites": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "64",
+      "time": "0.210",
+      "timestamp": "2026-11-24T08:19:15.620718-05:00",
+      "hostname": "GCF-DGX"
+    }
+  ],
+  "step": {
+    "name": "sglang-browser",
+    "exit_code": 0,
+    "log_sha256": "b021a282c9b0810f952d7f096dc83bb61bb9c2ffbcf3e698ea914158e68336ca",
+    "receipt_sha256": "3cb4333fa642011f1782d0dad35c9d786339fa6638471ab11045b1ee6b90ed65"
+  },
+  "report": "/raid/arup/tulshe-sglang-20261124/.data/ci/reports/sglang-browser.json",
+  "report_sha256": "3cb4333fa642011f1782d0dad35c9d786339fa6638471ab11045b1ee6b90ed65",
+  "source_unchanged": true,
+  "source_files": 1676,
+  "tracked_source_matches_commit": true,
+  "tracked_file_count": 1672,
+  "historical_receipts_unchanged": true,
+  "new_public_receipt_relocated_only": true,
+  "remaining_schemas": [],
+  "browser_stats": {
+    "expected": 1,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "checks": 12,
+  "ci_validation": {
+    "passed": true,
+    "original_receipt_sha256": "9be3dfaaa82b2f539963fe696c1a5ac3c27833ce0d87197278f411bcbc60925e",
+    "schema_absent": true,
+    "owned_ports_released": true
+  },
+  "canonical": {
+    "held_credits": 0,
+    "total_charge": 40,
+    "inference_attempts": 7,
+    "settlements": 7,
+    "json_token_events": 0,
+    "engine_requests": 7,
+    "engine_closed": 7,
+    "configuration_profiles": [
+      "research"
+    ],
+    "token_profiles": [
+      "research"
+    ],
+    "research_profile_only": true,
+    "interactive_requests": 0,
+    "forbidden_http": 0,
+    "external_commands": 0
+  },
+  "job_outcomes": [
+    {
+      "state": "completed",
+      "charged_credits": 20,
+      "released_credits": 0
+    },
+    {
+      "state": "completed",
+      "charged_credits": 20,
+      "released_credits": 0
+    },
+    {
+      "state": "cancelled",
+      "charged_credits": 0,
+      "released_credits": 20
+    },
+    {
+      "state": "partial",
+      "charged_credits": 0,
+      "released_credits": 20
+    },
+    {
+      "state": "cancelled",
+      "charged_credits": 0,
+      "released_credits": 20
+    },
+    {
+      "state": "failed",
+      "charged_credits": 0,
+      "released_credits": 20
+    },
+    {
+      "state": "failed",
+      "charged_credits": 0,
+      "released_credits": 20
+    }
+  ],
+  "postgres_listener_absent": true,
+  "observed_at": "2026-11-24T13:19:35.588603+00:00",
+  "scope": "Actual CI sglang_browser wrapper on committed source, fresh owned PostgreSQL17.6, real browser/ASGI/research worker and authenticated local CPU tokenizer/stream fixture. No GPU/native model/real tokenizer/retrieval/provider qualification.",
+  "source_sha256": {
+    "tools/ci/run.py": "7ea9eaccdada8f486c5858d393910dc4f23de57fef85ecafd7e0289ce0b67a69",
+    "tests/verification/ci/test_push_ci.py": "6600bc342b913f547c94368ff1797fd3bf543ff328af3fe8aac37712f7f4fe35",
+    "tests/verification/public_sglang/browser.py": "5463bc0e8a58e61d42753ee47fb82efacf1810c1ae12c1a9d336b0ffaf1aa710",
+    "tests/verification/public_sglang/browser.spec.ts": "eb87848f54fa176bf767128d2cb67ae1851b29ec32888cafb14114fc640932a7",
+    "tests/verification/public_sglang/fixtures.py": "662c1c4c8248c560c02ab7c17e0b812f73de31bf0f6dc3b861a38e06ba8cfaeb"
+  },
+  "guard_junit_sha256": "8aa80effc11ce21a24d0e98167405459e6e6174fc87cc565a105818c0b694e4b",
+  "guard_log_sha256": "eafce9a317633c7b95b74afb251180cf1e9811c0d5052d66a033574330d1df09"
+}

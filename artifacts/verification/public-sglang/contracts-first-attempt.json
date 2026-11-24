@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "passed": false,
+  "observed_at_utc": "2026-11-24T13:26:15.437165+00:00",
+  "source_commit": "cecd660738bdf09affc39aa4fef3e1f5abded322",
+  "scope": "First portable-codec run; Kotlin compilation succeeded but invalid-vector expectation failed. No native app/device/model qualification.",
+  "failure_class": "contract_vector_expectation",
+  "reason": "The new invalid fingerprint vector used a String outside the OpenAPI regex, but the portable SDK deliberately decodes opaque String fields structurally; domain validation belongs to schema/backend checks. Correct the shared malformed-wire vector to an integer where a String is required.",
+  "log_sha256": "9b0f057aff2d408f33c8fe0046301f2d4429c43f7d0e4cec0e85d289be7dbf8c",
+  "private_log": ".data/public-sglang/contracts-first.log"
+}

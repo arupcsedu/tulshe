@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-24T13:07:31.300761+00:00",
+  "base_commit": "c1b99af1b9759bb4ba1b005fed4927d457d73302",
+  "source_state": "Uncommitted isolated SG2 API candidate, bound by exact hashes",
+  "scope": "55 public SGLang API cases plus 52 existing fixed-JSON cases and 35 existing lifecycle/routing/capacity regressions; real UUID-schema PostgreSQL, actual TextClient with injected CPU-only private tokenizer/engine HTTP. No native model/GPU/provider qualification or main runtime actions.",
+  "command": ".venv/bin/python -m pytest -q services/api/test_sglang_text_api.py services/api/test_fixed_json_api.py services/api/test_publication_safety.py services/api/test_worker_errors.py services/api/test_dedicated_quote.py services/api/test_job_drafts.py services/api/test_routing.py services/api/test_capacity.py --junitxml=.data/sg-api/accepted.xml",
+  "exit_code": 0,
+  "passed": true,
+  "tests": 142,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 133.072,
+  "source_before": {
+    "services/api/catalog.py": "9410ea89d86634474144d64346f1be6359e4d1081a6a4e196530c996d74c36fd",
+    "services/api/fixed_json.py": "59748bc2ac56a045199f74a80d5d1491ab377b4f091e7c8c61bf575c6fbc5cee",
+    "services/api/jobs.py": "f1e43460ac3a982c0da1e2c57fe914dd02dd731b5f67e72688d47b813f76fe19",
+    "services/api/worker.py": "1413b1ee2254064b27a7f57027d04388640a07558b0ba314e5f967bfb86f79e0",
+    "services/api/main.py": "c77ab7c5b42752550339b7758d2d1c48bde17f32d9d73a88aa35e396184b3c7f",
+    "services/api/test_sglang_text_api.py": "91d6293b3e52681f54461774bad88c9ee7d2fd3473b24a6c3b72da64bf25b196",
+    "services/api/test_routing.py": "5029a315f97b23c56b6a3ae815486503b78fd4470dedd8b88599be3456720656"
+  },
+  "source_after": {
+    "services/api/catalog.py": "9410ea89d86634474144d64346f1be6359e4d1081a6a4e196530c996d74c36fd",
+    "services/api/fixed_json.py": "59748bc2ac56a045199f74a80d5d1491ab377b4f091e7c8c61bf575c6fbc5cee",
+    "services/api/jobs.py": "f1e43460ac3a982c0da1e2c57fe914dd02dd731b5f67e72688d47b813f76fe19",
+    "services/api/worker.py": "1413b1ee2254064b27a7f57027d04388640a07558b0ba314e5f967bfb86f79e0",
+    "services/api/main.py": "c77ab7c5b42752550339b7758d2d1c48bde17f32d9d73a88aa35e396184b3c7f",
+    "services/api/test_sglang_text_api.py": "91d6293b3e52681f54461774bad88c9ee7d2fd3473b24a6c3b72da64bf25b196",
+    "services/api/test_routing.py": "5029a315f97b23c56b6a3ae815486503b78fd4470dedd8b88599be3456720656"
+  },
+  "source_unchanged": true,
+  "junit_sha256": "f946ecde56d61dce341d4c7628734b292d9e94898eee20b6ad76a2b4db3bf530",
+  "schema_cleanup": "Existing actor fixture drops each owned UUID schema in finally; no application rows outside those schemas are changed.",
+  "previous_attempt": {
+    "path": ".data/sg-api-final.xml",
+    "tests": 142,
+    "passed": 140,
+    "failures": 2,
+    "classification": "Test setup/expectation failures: immutable quote UPDATE correctly denied; native SGLang absent from existing expected terms table. Product source unchanged by fixes."
+  }
+}

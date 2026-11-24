@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-24T13:45:41.807821+00:00",
+  "passed": true,
+  "scope": "Three actual CPU tokenizer/template render-count cases only. No engine, parser, model generation, GPU, quality or production qualification.",
+  "model_id": "Qwen/Qwen3.8-27B",
+  "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+  "tokenizer_sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+  "template_sha256": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+  "tokenizer_config_sha256": "207c03c41a06a9c3b0cc527d8a56115159c1eac6b59a4ffae85b646e773d074e",
+  "config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+  "schema_sha256": "3d2d881ceee329e1ebde091027eb7aecd874f2446b5fc7e3bc822d21377d15cc",
+  "tokenizer_class": "Qwen2Tokenizer",
+  "runtime": {
+    "python": "3.12.3",
+    "transformers": "5.12.1",
+    "tokenizers": "0.22.2"
+  },
+  "template_matches_cached_file": true,
+  "cases": [
+    {
+      "case": "plain",
+      "tokens": 20,
+      "token_ids_sha256": "9ed4d0e414444e5b9d09d8abe41e00cef0c368dc12d4a82c79611420586e7685",
+      "rendered_utf8_bytes": 115,
+      "rendered_sha256": "7afa197cf67f5cd5eb898a40b5e744efe0dc6b399d1b11819e8bee5bed261f8b",
+      "prompt_utf8_bytes": 46,
+      "rendered_encoding_equals_template_tokens": true,
+      "all_message_content_preserved": true
+    },
+    {
+      "case": "fixed_schema",
+      "tokens": 72,
+      "token_ids_sha256": "7b5b813d2fe6dcc76e654a26c87e8003b4c19b421fe98e52c40c246584c20a45",
+      "rendered_utf8_bytes": 367,
+      "rendered_sha256": "7f731d3814c2583e4d230d43c7629fac94031b70ec35ae661ed6552cb714059d",
+      "prompt_utf8_bytes": 268,
+      "rendered_encoding_equals_template_tokens": true,
+      "all_message_content_preserved": true
+    },
+    {
+      "case": "unicode",
+      "tokens": 39,
+      "token_ids_sha256": "5a7b30e45aa8f223b64b9cc363aacb1f12c5f0560e75409f90479905109c999a",
+      "rendered_utf8_bytes": 167,
+      "rendered_sha256": "73b74dd94385ff203662bb2ef74377e80093941766b73ad6991fcbae275a2c46",
+      "prompt_utf8_bytes": 98,
+      "rendered_encoding_equals_template_tokens": true,
+      "all_message_content_preserved": true
+    }
+  ],
+  "gpu_devices_visible": false,
+  "torch_imported": true,
+  "weights_mounted": false,
+  "model_calls": 0,
+  "native_profile_created": false,
+  "native_engine_qualified": false,
+  "native_parser_qualified": false,
+  "production_eligible": false,
+  "source_commit": "877fa552de91bf27aaf6ef7236d3ddee3b414b34",
+  "collected_at_utc": "2026-11-24T13:47:19.913477+00:00",
+  "image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+  "isolation": {
+    "network": "none",
+    "runtime": "runc",
+    "gpu_device_requests": false,
+    "read_only_root": true,
+    "tokenizer_files_read_only": true,
+    "model_weights_mounted": false,
+    "temporary_containers_started": 2,
+    "temporary_containers_removed": 2,
+    "existing_native_containers_touched": false
+  },
+  "load_only_environment_probe": {
+    "tokenizer_loaded": true,
+    "additional_render_count_cases": 0,
+    "torch_imported": true,
+    "cuda_initialized": false,
+    "gpu_device_nodes": [],
+    "owned_container_removed": true
+  },
+  "qualification_limit": "Tokenization only: no engine request, measured engine usage agreement, grammar/parser output, model quality, latency campaign, native profile enablement or production acceptance. The fixed-schema case measures the exact server system instruction and chat template only.",
+  "source_sha256": {
+    "services/workers/sglang_text.py": "5797b8d71a3c92cd7e86dded47b38b478a1b86c9113fbc1acb8e2a15be3eed9e",
+    "services/workers/fixed_json.py": "9c47eaf8eb115436bcdeafd88733879004f913cbc24da27fe0c1cf8ba4d66344",
+    "services/workers/text_tokenizer.py": "cf99a45d40e59ca8be7692efc12855098485a671accce94769e9cea229e1101b"
+  },
+  "private_evidence_sha256": {
+    "collect.py": "869b9da39d283bcc7eabba0804f38efe44b4667235c8b980594a6864ddc697ea",
+    "inputs.json": "715fd5a7f860e07bd1b0e32e6130e44485f2dc187b73b0f51d9fabbdcf94d79a",
+    "execution.json": "ac2b2c03abb1e56247a6a924fe0025471566d54eb9c8977b05f427b7771852e9",
+    "output/result.json": "3d9d97c1cc4ffa27d87ac79dbe841c0af0866dc22d4b83169d6cdccf83ece35b",
+    "environment-probe.json": "c00d5e5ce9338af459fd67a51947361a04218cedb41dc1979b6f6d2826d93ac8",
+    "run.log": "eb43b2e810ebd955f59bb91280d29e2978ec7945fe2d42f4d199834db82980aa"
+  }
+}

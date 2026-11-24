@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "started_at_utc": "2026-11-24T12:59:36.646101+00:00",
+  "source_commit": "c1b99af1b9759bb4ba1b005fed4927d457d73302",
+  "source_before": {
+    "services/workers/sglang_text.py": "5797b8d71a3c92cd7e86dded47b38b478a1b86c9113fbc1acb8e2a15be3eed9e",
+    "services/workers/text_client.py": "4aaf23d63b944eca3ccc899ccbd774fecb38e6504a8647b104fbe83e3ee56ae1",
+    "services/workers/text_preflight.py": "9f025cca37ee57e5222e16a1257e3473ba341bfa23b881174c011eb88a3d2ef7",
+    "services/workers/gpu_policy.py": "9a9fffbbd383be6abab8ef57149ab418dec9c915e7ef40410020db24a4681440",
+    "services/api/capacity.py": "13d25747c2beadb499624570268af188279e84c41a2d0ed9b02309bea9f89748",
+    "services/workers/test_sglang_text.py": "10cf9395d57e272718066088f48becda7ffa918f8e4fe97b74e9218606488796",
+    "services/api/test_sglang_capacity.py": "f14c66e68b5772cebf008ed7152142e2428d6688e79db6b640e07498d6e20bbc"
+  },
+  "command": ".venv/bin/python -m pytest -q services/workers/test_sglang_text.py services/api/test_sglang_capacity.py services/workers/test_fixed_json.py services/workers/test_text_client.py services/workers/test_text_adapter.py services/workers/test_text_parsing.py services/workers/test_text_preflight.py services/workers/test_text_registry.py services/workers/test_gpu_policy.py services/api/test_capacity.py --junitxml=.data/sglang-engine/final.xml",
+  "scope": "CPU-injected private tokenizer, health/models and stream transports plus UUID-isolated real PostgreSQL capacity schemas; no native model, GPU, Docker, paid service or deployment qualification.",
+  "source_after": {
+    "services/workers/sglang_text.py": "5797b8d71a3c92cd7e86dded47b38b478a1b86c9113fbc1acb8e2a15be3eed9e",
+    "services/workers/text_client.py": "4aaf23d63b944eca3ccc899ccbd774fecb38e6504a8647b104fbe83e3ee56ae1",
+    "services/workers/text_preflight.py": "9f025cca37ee57e5222e16a1257e3473ba341bfa23b881174c011eb88a3d2ef7",
+    "services/workers/gpu_policy.py": "9a9fffbbd383be6abab8ef57149ab418dec9c915e7ef40410020db24a4681440",
+    "services/api/capacity.py": "13d25747c2beadb499624570268af188279e84c41a2d0ed9b02309bea9f89748",
+    "services/workers/test_sglang_text.py": "10cf9395d57e272718066088f48becda7ffa918f8e4fe97b74e9218606488796",
+    "services/api/test_sglang_capacity.py": "f14c66e68b5772cebf008ed7152142e2428d6688e79db6b640e07498d6e20bbc"
+  },
+  "exit_code": 0,
+  "finished_at_utc": "2026-11-24T13:00:02.517975+00:00",
+  "tests": 212,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 25.218,
+  "source_unchanged": true,
+  "passed": true,
+  "real_model_calls": 0,
+  "gpu_calls": 0,
+  "container_mutations": 0,
+  "main_application_rows_modified": false,
+  "xml_sha256": "3f9e6727b42455388c25e7486a1cbb5520963fabf2c2b5a682393e85720b8817",
+  "log_sha256": "b22639a95fe546e019428e2fc4222d79d92858894263894d769022bf989dce69"
+}

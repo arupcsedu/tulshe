@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "62a77e1910ad38c2154dab002cf46672bcfc746c",
+  "audited_commit": "47d90ecad5d51bdecb66a21321643da0784da652",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -11,13 +11,13 @@
     "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
   },
   "runtime_observation": {
-    "observed_at": "2026-11-24T05:50:37.993322+00:00",
-    "client_as_of": "2026-11-23",
+    "observed_at": "2026-11-24T13:34:17.601959+00:00",
+    "client_as_of": "2026-11-24",
     "client_timezone": "America/New_York",
-    "authority": "Authenticated read-only Docker/configuration, HTTP and PostgreSQL observation after corrected accepted-limit productcd904e4 API/worker reload at zero active work. One development session is created; no inference, model/container lifecycle or ledger mutation. Code62a77e1 adds only the verification package marker after that application reload. Explicit synthetic API/browser and full-scope collection evidence remain separate from native qualification.",
-    "snapshot_evidence": "artifacts/verification/fixed-json/current-state.json",
+    "authority": "Authenticated read-only Docker/configuration, HTTP and PostgreSQL observation after public SGLang API/worker reload and prompt-file web compatibility integration. Two dated development sessions are created across deployment observations; no inference/model lifecycle/customer ledger mutation. All14 backend services refreshed; web uses current Vite source. Independent native-shaped HTTP fixtures provide CPU/API/browser evidence only.",
+    "snapshot_evidence": "artifacts/verification/public-sglang/current-state.json",
     "collector_path": "tests/verification/two_a100/current_state.py",
-    "collector_sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
+    "collector_sha256": "cd064c16398e32af90ed7208969087d67dd34639033a8b6caaea349f4f2cdbc0",
     "web_and_api_http": 200,
     "managed_processes_running": 15,
     "gpu_model_containers_stopped": 12,
@@ -47,7 +47,7 @@
       "restart_disabled_count": 45
     },
     "available_native_profiles": 0,
-    "physical_gpu_capabilities": 15,
+    "physical_gpu_capabilities": 16,
     "available_capabilities": 13,
     "available_by_environment": {
       "cpu-dev": 10,
@@ -56,6 +56,7 @@
     },
     "known_blocked_native_profiles": [
       "text-qwen35-9b",
+      "text-qwen38-27b",
       "research-model-brief",
       "research-model-deep",
       "speech-qwen3-06b",
@@ -91,24 +92,23 @@
     "live_two_a100_output_qualification": false,
     "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
     "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
-    "qualification_effect": "Current configuration remains twelve stopped cold variants on A1000/4 only, one loaded runtime per allowed device and twelve original backups preserved. The retained foreign allocation blocks activation; all15 native/GPU capabilities remain unavailable. Prior project paging, Staff GPU observations and current GPU0 cache provisioning retain their separate evidence. One fixed answer-json-v1 public/backend/web path now exists with exact profile/final-publication gates, full-request tokenizer protocol and synthetic CPU/API/Chromium evidence. Both native and synthetic JSON flags remain disabled in main; no native JSON parser/runtime/quality/latency qualification is issued or inferred. Historical November20 four-device outputs/cache proofs retain their original scope.",
-    "deployment_evidence": "artifacts/verification/fixed-json/deployment.json",
+    "qualification_effect": "Public SGLang plain text/fixed JSON source now has exact independent profile binding, accepted8k/2k preflight, research-only dispatch, withdrawal/replay/publication gates and physicalGPU0 scheduling. Owner/independent/API/Chromium/portable/CI-wrapper evidence uses CPU/injected private transports. No public_text_profile or new fixed_json_profile is installed, no SG enableflag is issued and no native quality/runtime/performance qualification is inferred. Existing two-A1000/4 cold layout/twelve stopped variants/backups/foreign allocation stay preserved; all16 physical-GPU capabilities remain unavailable. Broader schemas/tools and real qualifications remain open.",
+    "deployment_evidence": "artifacts/verification/public-sglang/deployment.json",
     "staff_gpu_web_evidence": "artifacts/verification/gpu-deployment-web/main-live.json",
     "github_publication": {
       "repository": "https://github.com/arupcsedu/tulshe",
       "visibility": "private",
       "authenticated_account": "arupcsedu",
-      "observed_hosted_source": "6e5e3927ba29f41f475f369537cb9250b8d75e2a",
-      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45327227527",
+      "observed_hosted_source": "c1b99af1b9759bb4ba1b005fed4927d457d73302",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45336980810",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "Required attached exact-head push check; not yet executed at this dated baseline generation.",
-      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-6e5e392.json",
+      "new_product_integrated_push_verification": "Public SGLang exact-head push check required; not executed at this dated baseline generation.",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-c1b99af.json",
       "latest_observed_attempt": {
-        "source_commit": "35534032186af75d01681e97fafba9e9a0a338fe",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45334576679",
-        "status": "failure",
-        "reason": "One pytest module-name collision during collection; zero controlled Python tests executed. Package namespace repaired and exact full-scope collection passes on corrected source.",
-        "evidence": "artifacts/verification/github-ci/hosted-3553403.json"
+        "source_commit": "c1b99af1b9759bb4ba1b005fed4927d457d73302",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45336980810",
+        "status": "success",
+        "evidence": "artifacts/verification/github-ci/hosted-c1b99af.json"
       }
     }
   }

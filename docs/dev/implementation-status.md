@@ -1,5 +1,14 @@
 # Implementation status
 
+## November 24 public SGLang continuation
+
+The [public SGLang report](public-sglang-20261124.md) records an explicit text/JSON
+model backed by the pinned BF16 research runtime, with accepted8k/2k limits and
+an immutable operator-profile fingerprint. Auto routing remains unchanged. Source,
+API/browser and compatibility checks pass; native activation stays disabled until
+genuine qualification and available A1000/4 resources. The [execution queue](execution-queue.md)
+advances next to durable lease accounting and staff allocation estimates.
+
 ## November 24 fixed JSON continuation
 
 The [new source/evidence report](fixed-json-20261124.md) records one default-off

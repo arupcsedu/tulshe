@@ -49,6 +49,13 @@ SeaweedFS services. It runs, in order:
    receipts remain unchanged. No receipt or forced timeout fails the stage with
    cleanup unverified; it never grants authority to kill unknown processes.
 
+The next campaign is [public SGLang text/JSON](public-sglang-20261124.md): one
+Chromium journey with 12 checks, an owned private HTTP fixture and independent
+schema/three-port cleanup. It exercises seven jobs with exactly40 provisional
+credits delivered and zero held, research credentials only, no JSON fragments,
+no interactive fallback or retrieval/provider/model calls. Every normal push
+runs this campaign after the original Chromium and fixed-JSON campaigns.
+
 The runner records exact test counts, exclusions, configuration custody,
 before/after source hashes, step-log hashes and service teardown in
 `.data/ci/reports/result.json`. JUnit, build and scoped service logs are uploaded

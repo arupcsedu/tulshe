@@ -1,0 +1,36 @@
+{
+  "source_commit": "c1b99af1b9759bb4ba1b005fed4927d457d73302",
+  "scope": "Byte-identical previous moving audit before public SGLang integration; no native qualification promoted.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archived_path": "artifacts/verification/requirements/history/c1b99af/current-baseline.json",
+      "sha256": "5a5e04b58f4f9f6486837bcf8147a2fd35bdf9738d7ba03854961e173600bc45"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archived_path": "artifacts/verification/requirements/history/c1b99af/reconciliation-platform.json",
+      "sha256": "d033d055a5f2fbf87f5f75560a599a8fb4925bff21d9fecda53a26879f2b93f6"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archived_path": "artifacts/verification/requirements/history/c1b99af/reconciliation-acceptance.json",
+      "sha256": "5f1ef0c31994604b1f0e397ab679408eb4a5df77e2a2e76cd12efba2dd63e80b"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archived_path": "artifacts/verification/requirements/history/c1b99af/current-requirements.json",
+      "sha256": "626cc3ecec16488009c8fb5006764c6bcd95f597167348e87a1f5379d4ef78ae"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archived_path": "artifacts/verification/requirements/history/c1b99af/current-requirements.md",
+      "sha256": "41119937fa89efd474217593f82bd3d8e8463d92f2a0a9deb51c27190aa39eaf"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archived_path": "artifacts/verification/requirements/history/c1b99af/current-audit-check.json",
+      "sha256": "889c6966a8b7599a44ae491448d713baeccf84bb944601db72d31d3df44194f8"
+    }
+  ]
+}
