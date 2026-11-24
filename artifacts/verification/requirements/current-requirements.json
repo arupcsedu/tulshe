@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
-  "as_of": "2026-11-23",
-  "audited_commit": "cc648ca9e5f89ac342aedfdca54d5e268d7c4fc1",
+  "as_of": "2026-11-24",
+  "audited_commit": "b71c926e34a3ccdb19d590a3d1c95ea50749b683",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
@@ -28,11 +28,11 @@
     "preserved": true
   },
   "runtime_observation": {
-    "observed_at": "2026-11-24T04:25:12.722667+00:00",
+    "observed_at": "2026-11-24T05:25:42.114074+00:00",
     "client_as_of": "2026-11-23",
     "client_timezone": "America/New_York",
-    "authority": "Authenticated current read-only Docker/configuration, HTTP and PostgreSQL observation after product cc648ca API/admin-worker reload. One development session is created; no inference/model/container mutation. Separate actual Staff web observation and fixture browser/control proofs retain distinct scope.",
-    "snapshot_evidence": "artifacts/verification/recursive-20261123/current-state.json",
+    "authority": "Authenticated read-only Docker/configuration, HTTP and PostgreSQL observation after fixed JSON product1f29788 API/worker reload at zero active work. One development session is created; no inference, model/container lifecycle or ledger mutation. The default-off public feature has separate explicit synthetic fixture API/browser proof.",
+    "snapshot_evidence": "artifacts/verification/fixed-json/current-state.json",
     "collector_path": "tests/verification/two_a100/current_state.py",
     "collector_sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
     "web_and_api_http": 200,
@@ -108,17 +108,18 @@
     "live_two_a100_output_qualification": false,
     "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
     "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
-    "qualification_effect": "Current configuration remains twelve stopped cold variants on A100 0/4 only, with one loaded runtime per physical device and twelve exact old backups preserved. The foreign benchmark blocks activation and is retained; all 15 native/GPU capabilities remain unavailable. Project pagination and Staff GPU observations are implemented and verified through web, but observations are dated configuration/fence data and do not check model health. Current GPU0 cache provisioning/proof/registration is CPU/fake-Docker verified; fresh real GPU0 cache qualification remains blocked. Historical November20 four-device outputs/cache proofs retain their original pins and scope. No new GPU inference or release qualification is inferred.",
-    "deployment_evidence": "artifacts/verification/recursive-20261123/deployment.json",
+    "qualification_effect": "Current configuration remains twelve stopped cold variants on A1000/4 only, one loaded runtime per allowed device and twelve original backups preserved. The retained foreign allocation blocks activation; all15 native/GPU capabilities remain unavailable. Prior project paging, Staff GPU observations and current GPU0 cache provisioning retain their separate evidence. One fixed answer-json-v1 public/backend/web path now exists with exact profile/final-publication gates, full-request tokenizer protocol and synthetic CPU/API/Chromium evidence. Both native and synthetic JSON flags remain disabled in main; no native JSON parser/runtime/quality/latency qualification is issued or inferred. Historical November20 four-device outputs/cache proofs retain their original scope.",
+    "deployment_evidence": "artifacts/verification/fixed-json/deployment.json",
     "staff_gpu_web_evidence": "artifacts/verification/gpu-deployment-web/main-live.json",
     "github_publication": {
       "repository": "https://github.com/arupcsedu/tulshe",
       "visibility": "private",
       "authenticated_account": "arupcsedu",
-      "observed_hosted_source": "c02cdc476218354ccf11abda2c3789f1668b7e87",
-      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45321175863",
+      "observed_hosted_source": "6e5e3927ba29f41f475f369537cb9250b8d75e2a",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45327227527",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "pending"
+      "new_product_integrated_push_verification": "pending exact fixed-JSON integrated source push",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-6e5e392.json"
     }
   },
   "historical_reference_issues": [
@@ -156,7 +157,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "d9624330a32372e55819d786b83586d38b7ab08ccfd96bfda40ea3b4c54390c2"
+      "sha256": "fc71d29ac4f9f95b8877cfb1cbe9be63351e6a6075c97ef4ec6fabfbfc4d73b8"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -164,11 +165,11 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "c1775b6d63b6cbd06513c88a4941d035d97a3c9efc1d92275b9ef90b4b75e4e8"
+      "sha256": "f3869c6bdc3567aa4b459a779b23c5e2c4b16aa4607c075fa0499940feabffc9"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "4b7759b1cfce73d33682dde8daa7cc4c008cb091ce7db277284fe85aafd7e737"
+      "sha256": "585b9f7afdedb0ecbea0bb6b3696d6a53120f00c760feb88be7fcf05e1bc8d20"
     }
   ],
   "evidence_inventory": [
@@ -198,9 +199,24 @@
       "size_bytes": 3566
     },
     {
+      "path": "apps/web/src/App.tsx",
+      "sha256": "2105acc8d869f5c8e0c6e4cbb9611212068d191f0f27000e95a79b1985d32505",
+      "size_bytes": 68758
+    },
+    {
+      "path": "apps/web/src/StructuredOutput.tsx",
+      "sha256": "0aa38ba0afe4e87699a1532273488c3fe99acc643fec44505c2b78307ac27d26",
+      "size_bytes": 2432
+    },
+    {
       "path": "apps/web/src/admin/GPUDeployment.tsx",
       "sha256": "4dc2235c614ff7ac68e5790d3675e58b1d475d8da0ebe5502d1f6d7fe53f0206",
       "size_bytes": 4126
+    },
+    {
+      "path": "apps/web/src/composer.ts",
+      "sha256": "c111346b270e5980c99ad6e7ffc8691c243dffe9ca2e5d6799b6594244693a7b",
+      "size_bytes": 7082
     },
     {
       "path": "apps/web/src/project/assets.ts",
@@ -263,6 +279,56 @@
       "size_bytes": 877
     },
     {
+      "path": "artifacts/verification/fixed-json/api-admission-final.json",
+      "sha256": "3d5402022eba6d6dbbd1af0220ca3b5edea386eb7042d7342075a6fd7c2d1b55",
+      "size_bytes": 4753
+    },
+    {
+      "path": "artifacts/verification/fixed-json/api-final.json",
+      "sha256": "c56d8c10fc3324f250b9ab12336078c55c682407e17af45dd3e74d686e8c8578",
+      "size_bytes": 4638
+    },
+    {
+      "path": "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+      "sha256": "4cd0529f140b7aad288bcc2653eb907f7c154e49d5d566e28945704d16fa6782",
+      "size_bytes": 406557
+    },
+    {
+      "path": "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+      "sha256": "1540308ec9ff6562412e88c6c647fb48a0867359848f2399225842fd76930d62",
+      "size_bytes": 410409
+    },
+    {
+      "path": "artifacts/verification/fixed-json/ci-stage-local.json",
+      "sha256": "edcb8e8253d639962c687ebd583477b1d7aeaf9204fb3554505107c1b9693998",
+      "size_bytes": 1659
+    },
+    {
+      "path": "artifacts/verification/fixed-json/contracts.json",
+      "sha256": "5eeaed9e11800c399510423d7124012c2a24091903fe981b8d14174069dab093",
+      "size_bytes": 8313
+    },
+    {
+      "path": "artifacts/verification/fixed-json/deployment.json",
+      "sha256": "ce6ee34c33052fb3e2c89b0b3dd9c1340326c4925e8844d374174f94d3d66dd2",
+      "size_bytes": 7531
+    },
+    {
+      "path": "artifacts/verification/fixed-json/engine-api-regression.json",
+      "sha256": "2fa4ef8fa1c27a97aec9c66ce9bd4af2d3b77c2ab3b18d4cbff708503cfe0f72",
+      "size_bytes": 4393
+    },
+    {
+      "path": "artifacts/verification/fixed-json/integration.json",
+      "sha256": "73231bacc92e54e5e086f8159fedefc10fa8810817ec1af869fafd0987ab48fa",
+      "size_bytes": 1079
+    },
+    {
+      "path": "artifacts/verification/fixed-json/web.json",
+      "sha256": "20ebb43610ac54f65b92c0bc750d40b075c93906dd26789647d75b97c77821e0",
+      "size_bytes": 19022
+    },
+    {
       "path": "artifacts/verification/fp8-recovery/20261120-skipwarmup-8k-native/result.json",
       "sha256": "de7b80cb4bdb6bace8df8b100402aed30d576bba8634911476d0f46a8cc847d3",
       "size_bytes": 5392
@@ -306,6 +372,11 @@
       "path": "artifacts/verification/github-ci/accepted-source.json",
       "sha256": "50c226605519f6279a11eb30ed8d72a80ec114199a973d1acc62ca78b8c1efe5",
       "size_bytes": 11178
+    },
+    {
+      "path": "artifacts/verification/github-ci/hosted-6e5e392.json",
+      "sha256": "f042a1838df84a54008a724e613497213bd78ba1525f24cffeea42892e5f38e5",
+      "size_bytes": 9709
     },
     {
       "path": "artifacts/verification/github-ci/hosted-c02cdc4.json",
@@ -843,6 +914,21 @@
       "size_bytes": 4919
     },
     {
+      "path": "contracts/internal/model-release.schema.json",
+      "sha256": "efee4400738f2c7a7614672aa9c75018eee799b5bacf2e120b786bd9f63b48a3",
+      "size_bytes": 121000
+    },
+    {
+      "path": "contracts/internal/worker-envelope.schema.json",
+      "sha256": "781d81a18ef0fb3a295d2792f1d141e6fa4b0d274c0f4fcc0feb5201f3a995b7",
+      "size_bytes": 121509
+    },
+    {
+      "path": "contracts/openapi.json",
+      "sha256": "23baf78c17285d7916b45f844127d97d92dc75c9fd8f7c8ff70a18049e9d2eb4",
+      "size_bytes": 323967
+    },
+    {
       "path": "docs/dev/decisions/0003-one-action-composer-and-routing.md",
       "sha256": "bfe0391edd4daebba7a0279ef36abc56a9d7d2d47be58f5583ed7965731b8545",
       "size_bytes": 4060
@@ -869,13 +955,18 @@
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "bbb1d3c6f0f6d384934c2680db4c39aeae2394671233dc8e49d56587604f4999",
-      "size_bytes": 13267
+      "sha256": "ca26182b2295a4be9d84191eb599cd8c18b4b3b035eba1048f1e44eab7d7bbb5",
+      "size_bytes": 13576
+    },
+    {
+      "path": "docs/dev/fixed-json-20261124.md",
+      "sha256": "28ce3812bdfa951e47a9825f9d46d988f333f203015bc86d9bd56f214a4ef59f",
+      "size_bytes": 12991
     },
     {
       "path": "docs/dev/github-ci.md",
-      "sha256": "eb067c2f1caa14806a02584747ab4c1e080b4ee91ca22ab703e03d17be637940",
-      "size_bytes": 8792
+      "sha256": "e40cb035b2303d01552bf4716424745c7ea71792e29386fb8c216eeba39873fd",
+      "size_bytes": 9958
     },
     {
       "path": "docs/dev/github-publication.md",
@@ -889,8 +980,8 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "c7310f6ba04e9b58fa90bcd903c87514138c2b67c5417e414331bd4c30d25851",
-      "size_bytes": 16717
+      "sha256": "ca32b51d569571fd6ff430b7b7d3ebdb858e207af58ae89f3ed924113ea36e50",
+      "size_bytes": 17478
     },
     {
       "path": "docs/dev/model-compatibility.md",
@@ -904,8 +995,8 @@
     },
     {
       "path": "docs/dev/recursive-execution-20261123.md",
-      "sha256": "e03cf12ed1068c2126334912807b7209ff4823b9b68bc8916b4014ab92c55958",
-      "size_bytes": 11245
+      "sha256": "bd6ec2a339bc17bf3ca7b178976b3a9d05d73dca22a0241b8df3ae6ef6bd58a8",
+      "size_bytes": 11694
     },
     {
       "path": "docs/dev/resource-admission.md",
@@ -1073,6 +1164,11 @@
       "size_bytes": 593
     },
     {
+      "path": "sdk/typescript/index.ts",
+      "sha256": "fb904670c94b6efd1ddd917e7071919dc2a7f9222cc09b13ca97503ed653fdbf",
+      "size_bytes": 28632
+    },
+    {
       "path": "services/api/asset_cursor.py",
       "sha256": "2e451a340611bcc5e86109ee6b2636364ffa67154c2449f99cd436cb641f6e79",
       "size_bytes": 2417
@@ -1081,6 +1177,21 @@
       "path": "services/api/capacity.py",
       "sha256": "337dbd6bc417440e779dd7e3050c00ddd7a7b3ceefc36c4decd2a82f58798e96",
       "size_bytes": 14487
+    },
+    {
+      "path": "services/api/catalog.py",
+      "sha256": "a0d3154631cd04d7c978f0b6c1dd5a42262cd5e11552ac0479bb177dbd8663e3",
+      "size_bytes": 8004
+    },
+    {
+      "path": "services/api/fixed_json.py",
+      "sha256": "a677a61a01d3bfd35d58ac3f0a46e5aed7a767f570bfed865ee7539b429b85b7",
+      "size_bytes": 7330
+    },
+    {
+      "path": "services/api/jobs.py",
+      "sha256": "36ecf4c497abb95a39134b56da9f185843e38d5b3f05b8beebbe1751619a7239",
+      "size_bytes": 32144
     },
     {
       "path": "services/api/migrations/034_project_asset_pagination.sql",
@@ -1098,6 +1209,11 @@
       "size_bytes": 11229
     },
     {
+      "path": "services/api/test_fixed_json_api.py",
+      "sha256": "22a1a8056f6997ea8189d28a654c7dea4b10dac8e39a9be10f505012593100ee",
+      "size_bytes": 23145
+    },
+    {
       "path": "services/api/test_two_gpu_capacity.py",
       "sha256": "523065cf9ee370e40236aaf04182fc2f23b186395d7a1a18bbaa233e111ea233",
       "size_bytes": 18072
@@ -1106,6 +1222,11 @@
       "path": "services/api/test_video720_api.py",
       "sha256": "c5734ef0208de45af961516d3e1fd9886db8374397b94163c30ee070b64163b6",
       "size_bytes": 13594
+    },
+    {
+      "path": "services/api/worker.py",
+      "sha256": "661fcb1f4b3a669343c4363b4be2a9ffab5bd17a3027ddb1eac0e2fb9cc06de2",
+      "size_bytes": 43352
     },
     {
       "path": "services/research/WEB_PROFILES.md",
@@ -1121,6 +1242,11 @@
       "path": "services/research/web.py",
       "sha256": "faefc842c3121ec77dbf6708c2d138ff3b3f036ffeee65e25e35f0cbf109f333",
       "size_bytes": 28088
+    },
+    {
+      "path": "services/workers/fixed_json.py",
+      "sha256": "9c47eaf8eb115436bcdeafd88733879004f913cbc24da27fe0c1cf8ba4d66344",
+      "size_bytes": 12679
     },
     {
       "path": "services/workers/gpu_policy.py",
@@ -1158,6 +1284,11 @@
       "size_bytes": 8889
     },
     {
+      "path": "services/workers/test_fixed_json.py",
+      "sha256": "5488acafa28ba020d19ea125cc66374d1f34a9f19e60dbb3e40fd956f4b9642d",
+      "size_bytes": 20414
+    },
+    {
       "path": "services/workers/text-evidence/bridge-smoke.json",
       "sha256": "0f30a53d23dffbe331d44f9291fb302e6a0f2c4fdf5a2893ec29c241946e2009",
       "size_bytes": 4716
@@ -1178,9 +1309,39 @@
       "size_bytes": 6148
     },
     {
+      "path": "services/workers/text_client.py",
+      "sha256": "9ec47b89108f573a0bc9073b643cecf6dccdae2a2e8f3a5b6acfb85c0bd77332",
+      "size_bytes": 14966
+    },
+    {
+      "path": "services/workers/text_registry.py",
+      "sha256": "0a75f7fd398b5262ba0a6b6990e3eeb6312ded846a519fe8cc3f9b2eb7ec23f1",
+      "size_bytes": 8042
+    },
+    {
+      "path": "services/workers/text_tokenizer.py",
+      "sha256": "cf99a45d40e59ca8be7692efc12855098485a671accce94769e9cea229e1101b",
+      "size_bytes": 6574
+    },
+    {
+      "path": "tests/verification/ci/test_push_ci.py",
+      "sha256": "06f0f04ef7d4347a62dd609a19945f1101346a047aad63ad6933e45746de4151",
+      "size_bytes": 14634
+    },
+    {
       "path": "tests/verification/two_a100/current_state.py",
       "sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
       "size_bytes": 12712
+    },
+    {
+      "path": "tools/ci/run.py",
+      "sha256": "da1b509ce56b948211462c50823775e76ba1364e55409ea18d0686f4108b66d9",
+      "size_bytes": 24478
+    },
+    {
+      "path": "tools/contracts.py",
+      "sha256": "1e8f8b2368609d6de6d2cfcc6f6d5d4430d512d68810232d5a10ee3050dd4223",
+      "size_bytes": 73877
     }
   ],
   "summary": {
@@ -1203,7 +1364,7 @@
     },
     "rows_with_remaining_work": 137,
     "remaining_kinds": {
-      "engineering": 18,
+      "engineering": 19,
       "external_service": 40,
       "fleet_capacity": 10,
       "human_review": 35,
@@ -1252,9 +1413,21 @@
         "artifacts/verification/project-asset-pagination/independent.json",
         "services/api/asset_cursor.py",
         "services/api/migrations/034_project_asset_pagination.sql",
-        "apps/web/src/project/assets.ts"
+        "apps/web/src/project/assets.ts",
+        "contracts/openapi.json",
+        "tools/contracts.py",
+        "sdk/typescript/index.ts",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Current public contracts validate 98 schemas and 282 portable roundtrips with 94 current/85 previous-consumer snapshots per language. Asset pagination adds optional scope-bound cursor/limit parameters to the existing AssetList shape, preserving older consumers; the new optional Staff GPU overview uses sanitized typed DTOs. Native SDK/device and production acceptance remain separate.",
+      "rationale": "The prior integrated public contracts validate 98 schemas and 282 portable roundtrips with 94 current/85 previous-consumer snapshots per language. Asset pagination adds optional scope-bound cursor/limit parameters to the existing AssetList shape, preserving older consumers; the new optional Staff GPU overview uses sanitized typed DTOs. Native SDK/device and production acceptance remain separate. The new candidate adds optional FixedJSONOutputProfile/StructuredOutput DTOs and preset descriptors without changing plain quote/job payloads; accepted profile authority is server-owned. Independent API and Chromium prove the one synthetic fixed preset, not native schema/tool qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1292,9 +1465,23 @@
         "artifacts/verification/recursive-20261123/migrations.json",
         "artifacts/verification/recursive-20261123/web.json",
         "docs/dev/recursive-execution-20261123.md",
-        "artifacts/verification/gpu-deployment-web/browser-20261124T042249Z-c0feef.json"
+        "artifacts/verification/gpu-deployment-web/browser-20261124T042249Z-c0feef.json",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "services/workers/fixed_json.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Current 94-snapshot portable vectors include observed/unavailable GPU observations and bounded staff actions; 323 complete web unit cases/build pass. Actual disposable-API Chromium proves 237 asset metadata rows and an older timeline/master, plus a separate Staff authorization/recovery/status journey. Synthetic metadata/collector fixtures do not claim original byte or GPU qualification; the actual main Staff observation is separate.",
+      "rationale": "The prior integrated 94-snapshot portable vectors include observed/unavailable GPU observations and bounded staff actions; 323 complete web unit cases/build pass. Actual disposable-API Chromium proves 237 asset metadata rows and an older timeline/master, plus a separate Staff authorization/recovery/status journey. Synthetic metadata/collector fixtures do not claim original byte or GPU qualification; the actual main Staff observation is separate. The explicitly opted-in fixed-JSON CPU fixture has a distinct synthetic profile; independent public API and one Chromium journey verify complete publication, no invalid/cancelled fragments, canonical Unicode/HTML-safe copy/history and one settlement. The new preset is not enabled by default and supplies no model quality/tokenizer qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1360,9 +1547,28 @@
         "artifacts/verification/recursive-20261120/contracts-v5.json",
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
-        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json"
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "contracts/internal/worker-envelope.schema.json",
+        "contracts/internal/model-release.schema.json",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "services/workers/fixed_json.py",
+        "services/workers/text_client.py",
+        "services/workers/text_tokenizer.py",
+        "services/workers/text_registry.py",
+        "services/workers/test_fixed_json.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Current envelopes preserve accepted source-policy hashes, private namespace/release/checkpoint scope and media image/adapter/execution limits. Actual main private and upscaled720 browser proofs verify exact pins, one durable attempt and one settlement. Composite video limits bind both component manifests; changed or missing output component pins are rejected. Host-only orphan cleanup binds live leases/completed approvals to fresh signed registry state without changing accepted runtime CODE.",
+      "rationale": "Current envelopes preserve accepted source-policy hashes, private namespace/release/checkpoint scope and media image/adapter/execution limits. Actual main private and upscaled720 browser proofs verify exact pins, one durable attempt and one settlement. Composite video limits bind both component manifests; changed or missing output component pins are rejected. Host-only orphan cleanup binds live leases/completed approvals to fresh signed registry state without changing accepted runtime CODE. The new fixed-JSON quote/job/attempt binding includes exact schema/parser/tokenizer/runtime-settings/model pins; private native qualification and full-request tokenization are rechecked before holds, dispatch and publication. The synthetic fixture is explicitly separate, and no freeform schema/tool authority is exposed.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1456,7 +1662,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Push the new integrated product plus refreshed audit metadata normally, verify that exact head in hosted Push CI, and preserve separate actual two-A100 model qualification.",
+      "next_action": "Integrate the new fixed-JSON source plus refreshed audit metadata, push normally and verify that exact new head in hosted Push CI. Retain completed hosted 6e5e392 as prior-source evidence and preserve separate actual two-A100 model qualification.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -1484,9 +1690,23 @@
         "artifacts/verification/recursive-20261123/web.json",
         "docs/dev/recursive-execution-20261123.md",
         "artifacts/verification/github-ci/hosted-c02cdc4.json",
-        "artifacts/verification/github-ci/push-postgres-coverage.json"
+        "artifacts/verification/github-ci/push-postgres-coverage.json",
+        "artifacts/verification/github-ci/hosted-6e5e392.json",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json",
+        "tools/ci/run.py",
+        "tests/verification/ci/test_push_ci.py",
+        "artifacts/verification/fixed-json/ci-stage-local.json",
+        "artifacts/verification/fixed-json/integration.json"
       ],
-      "rationale": "The private arupcsedu/tulshe repository is authenticated and published. Actual unfiltered hosted Push CI passes at c02cdc4 with Python 3.12.12, 2026 Python passes/18 skips/7 deselections, 22 public journeys, 305 web units and 2 Chromium cases. The isolated push PostgreSQL binding closes 11 skipped backend cases and passes 38 focused tests. Product cc648ca adds the new bounded backend/web features and retains only A100 0/4; its own integrated push status remains pending. Historical/local/model and hosted evidence are not relabelled across sources.",
+      "rationale": "The private arupcsedu/tulshe repository is authenticated and published. Actual unfiltered hosted Push CI passes at 6e5e3927ba29f41f475f369537cb9250b8d75e2a on Python 3.12.12: 2188 controlled Python passes, 7 skips and 7 deselections; 22 public journeys, all 11 push PostgreSQL cases, 323 web units/build, 2 Chromium checks, 98 schemas, 6 migration prefixes and 53 requirement checks. Source custody verifies 1613 unchanged files against that exact checkout, whose application/CI/contract source matches product cc648ca. The earlier c02 receipt remains historical. New fixed-JSON source has separate API/Chromium evidence; its integrated hosted push is still pending. Overlapping totals are not added and no hardware/native/provider qualification is inferred.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -2599,9 +2819,23 @@
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/web-backend/progress-budget-browser.json"
+        "artifacts/verification/web-backend/progress-budget-browser.json",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "contracts/openapi.json",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Historical implementation and packet evidence are carried forward for Monotonic SSE, reconnect, cursor gap snapshots, heartbeat and polling. Later integrated regression is separate; no fresh product test was run in this reconciliation.",
+      "rationale": "Historical implementation and packet evidence are carried forward for Monotonic SSE, reconnect, cursor gap snapshots, heartbeat and polling. The earlier integrated regression is historical; the fixed-JSON candidate has the separate source-bound evidence below. The new answer-json-v1 path uses the existing canonical result event and immutable job output_profile; no new public SSE event type is introduced. Independent PostgreSQL/API/Chromium verifies one complete JSON result, no token fragments, authorized history/reload and zero publication for invalid/cancelled output. Plain streaming retains its existing behavior.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -2628,9 +2862,22 @@
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "services/api/test_video720_api.py"
+        "services/api/test_video720_api.py",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Existing canonical cancellation/failure/partial-result rules are retained. The actual new video result settles225 credits once after validation and native drain; malformed/missing component metadata, changed pins, cancelled and uncertain native attempts are CPU negatives that refund without automatic inference replay.",
+      "rationale": "Existing canonical cancellation/failure/partial-result rules are retained. The actual new video result settles225 credits once after validation and native drain; malformed/missing component metadata, changed pins, cancelled and uncertain native attempts are CPU negatives that refund without automatic inference replay. Fixed-JSON cancellation and legacy stop publish no partial value, release the hold once and discard valid late results; malformed/truncated or withdrawn output fails without charge. Complete JSON publication rechecks the accepted profile under the terminal fence, including later safety release, and a savepoint rolls back result writes if the profile changes before settlement. These new boundaries are CPU/disposable-database evidence, not real engine-failure qualification. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -2662,9 +2909,21 @@
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
         "services/api/operations.py",
         "services/workers/gpu_policy.py",
-        "docs/dev/two-a100.md"
+        "docs/dev/two-a100.md",
+        "services/api/catalog.py",
+        "services/api/fixed_json.py",
+        "services/workers/fixed_json.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Current two-GPU routing maps text/research/FLUX to physical GPU 0 and native speech/music/video/conditioning to GPU 4. Capabilities are masked when the selected cold runtime is unavailable or the physical device is under maintenance/fault. The simple task/model/difficulty composer and explicit media presets are retained; no GPU output was newly generated for this change.",
+      "rationale": "Current two-GPU routing maps text/research/FLUX to physical GPU 0 and native speech/music/video/conditioning to GPU 4. Capabilities are masked when the selected cold runtime is unavailable or the physical device is under maintenance/fault. The simple task/model/difficulty composer and explicit media presets are retained; no GPU output was newly generated for this change. Fixed-JSON capability metadata is advertised only after fresh exact profile resolution; stale preset/json metadata is stripped. The sole synthetic route requires cpu-dev plus explicit fixture opt-in. Only the existing interactive native text route may bind a qualified native preset; dedicated-cache/public research-SGLang JSON and arbitrary schema/tool/reasoning modes remain unavailable.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -3337,17 +3596,39 @@
         "engineering",
         "qualification"
       ],
-      "remaining_detail": "Actual unchanged vLLM9B and SGLang27B private protocols each pass5 curated shallow JSON schemas; the16-request denominator separately retains2 malformed rejections,2 unusable truncations and2 cancellations with unknown final usage. Public parser profiles remain empty; arbitrary schemas, tools/reasoning and99.5% statistical validity are unqualified.",
-      "next_action": "Bind an approved exact tokenizer/template/parser/tool profile, complete unsupported-schema/tool authority integration and run a representative schema/quality/latency corpus before public activation.",
+      "remaining_detail": "Historical unchanged vLLM9B/SGLang27B private protocols each pass 5 curated shallow schemas; the 16-attempt denominator retains malformed/truncated/cancelled outcomes. The new one-preset answer-json-v1 API/web path and shared native helpers now exist behind exact qualification, with synthetic CPU/API/Chromium evidence only. Deployed native parser/fixed-JSON profiles remain unqualified/default off. General public schemas, tools/reasoning, a public SGLang structured route and representative 99.5% validity/quality/latency acceptance remain incomplete or unqualified.",
+      "next_action": "Retain the fixed-preset authority/overhead/withdrawal/cancellation tests. Supply genuine exact engine/model/tokenizer/template/parser/runtime qualification before native activation; implement separately approved public schema/tool/reasoning and SGLang route integration, then run matched representative validity/quality/locale/latency workloads.",
       "evidence": [
         "artifacts/verification/final-campaign/focused-run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/structured-runtime/summary.json",
         "artifacts/verification/structured-runtime/actual-20261120.json",
         "artifacts/verification/structured-runtime/protocol-discovery.json",
-        "artifacts/verification/structured-runtime/checks.json"
+        "artifacts/verification/structured-runtime/checks.json",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "services/workers/fixed_json.py",
+        "services/workers/text_client.py",
+        "services/workers/text_tokenizer.py",
+        "services/workers/text_registry.py",
+        "services/workers/test_fixed_json.py",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "contracts/openapi.json",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Ten actual positive outputs and twelve authoritative HTTP200 bodies were independently revalidated against captured bytes. The captured execution harness and later deadline-guard CPU follow-up are separately hashed; compatibility probes do not complete a deployed structured/tool mode.",
+      "rationale": "Historical captured native compatibility bytes remain separate from the new default-off public feature. Shared vLLM/SGLang parser/client tests use injected CPU transports; public quote/job/result and actual Chromium verification use an unmistakably synthetic fixture. Accepted output profiles bind schema/parser/tokenizer evidence, settings/ceilings and all engine/model pins, with full-request overhead checks and complete-result-only publication. No native runtime was started or newly qualified, no public tool/reasoning authority is exposed and no production promotion is inferred. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -3564,17 +3845,39 @@
         "engineering",
         "qualification"
       ],
-      "remaining_detail": "Actual unchanged vLLM9B and SGLang27B private protocols each pass5 curated shallow JSON schemas; the16-request denominator separately retains2 malformed rejections,2 unusable truncations and2 cancellations with unknown final usage. Public parser profiles remain empty; arbitrary schemas, tools/reasoning and99.5% statistical validity are unqualified.",
-      "next_action": "Bind an approved exact tokenizer/template/parser/tool profile, complete unsupported-schema/tool authority integration and run a representative schema/quality/latency corpus before public activation.",
+      "remaining_detail": "Historical unchanged vLLM9B/SGLang27B private protocols each pass 5 curated shallow schemas; the 16-attempt denominator retains malformed/truncated/cancelled outcomes. The new one-preset answer-json-v1 API/web path and shared native helpers now exist behind exact qualification, with synthetic CPU/API/Chromium evidence only. Deployed native parser/fixed-JSON profiles remain unqualified/default off. General public schemas, tools/reasoning, a public SGLang structured route and representative 99.5% validity/quality/latency acceptance remain incomplete or unqualified.",
+      "next_action": "Retain the fixed-preset authority/overhead/withdrawal/cancellation tests. Supply genuine exact engine/model/tokenizer/template/parser/runtime qualification before native activation; implement separately approved public schema/tool/reasoning and SGLang route integration, then run matched representative validity/quality/locale/latency workloads.",
       "evidence": [
         "artifacts/verification/final-campaign/focused-run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/structured-runtime/summary.json",
         "artifacts/verification/structured-runtime/actual-20261120.json",
         "artifacts/verification/structured-runtime/protocol-discovery.json",
-        "artifacts/verification/structured-runtime/checks.json"
+        "artifacts/verification/structured-runtime/checks.json",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "services/workers/fixed_json.py",
+        "services/workers/text_client.py",
+        "services/workers/text_tokenizer.py",
+        "services/workers/text_registry.py",
+        "services/workers/test_fixed_json.py",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "contracts/openapi.json",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Ten actual positive outputs and twelve authoritative HTTP200 bodies were independently revalidated against captured bytes. The captured execution harness and later deadline-guard CPU follow-up are separately hashed; compatibility probes do not complete a deployed structured/tool mode.",
+      "rationale": "Historical captured native compatibility bytes remain separate from the new default-off public feature. Shared vLLM/SGLang parser/client tests use injected CPU transports; public quote/job/result and actual Chromium verification use an unmistakably synthetic fixture. Accepted output profiles bind schema/parser/tokenizer evidence, settings/ceilings and all engine/model pins, with full-request overhead checks and complete-result-only publication. No native runtime was started or newly qualified, no public tool/reasoning authority is exposed and no production promotion is inferred. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4783,9 +5086,22 @@
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
         "apps/ios/evidence/lifecycle.json",
-        "apps/android/evidence/lifecycle.json"
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "services/api/jobs.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface.",
+      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface. The new fixed-JSON composer adds an optional advertised Response format while preserving the single Create action and plain-text default; its new browser evidence is Chromium only. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4813,9 +5129,22 @@
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/web-backend/branch-web.json",
         "apps/ios/evidence/lifecycle.json",
-        "apps/android/evidence/lifecycle.json"
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "services/api/jobs.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance.",
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. The fixed-JSON option is capability/qualification-gated and its CPU fixture is labelled synthetic; unsupported or withdrawn formats do not silently reroute. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4843,9 +5172,22 @@
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/web-backend/branch-web.json",
         "apps/ios/evidence/lifecycle.json",
-        "apps/android/evidence/lifecycle.json"
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "services/api/jobs.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance.",
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON quotes display matching preset-specific cancellation/partial terms, bind the immutable output profile and recover lost acknowledgements with the original submission key. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4873,9 +5215,22 @@
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/web-backend/branch-web.json",
         "apps/ios/evidence/lifecycle.json",
-        "apps/android/evidence/lifecycle.json"
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "services/api/jobs.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance.",
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON jobs display buffered progress and complete canonical JSON; ordinary cancel and legacy stop discard incomplete output and release the hold rather than publishing a saved partial. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5466,14 +5821,26 @@
       "implementation_state": "implemented",
       "verification_state": "local_pass",
       "remaining_kinds": [],
-      "remaining_detail": "Scoped desktop composer/draft journeys pass in Chromium,Firefox and WebKit; no remaining local implementation gap is identified.",
-      "next_action": "Retain compatible task/model/difficulty,one-Create and idempotent draft recovery checks.",
+      "remaining_detail": "Scoped desktop composer/draft journeys pass in Chromium,Firefox and WebKit; no remaining local implementation gap is identified. The new one-preset JSON selection and complete-result UI additionally pass actual Chromium with an explicitly synthetic CPU worker; broader native/model qualification is not inferred.",
+      "next_action": "Retain compatible task/model/difficulty,one-Create and idempotent draft recovery checks. Retain fixed-preset discovery/terms/default-off and no-fragment JSON checks.",
       "evidence": [
         "artifacts/verification/web-backend/summary.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/web-backend/branch-web.json"
+        "artifacts/verification/web-backend/branch-web.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage.",
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. The new optional format control is exposed only by compatible capability metadata. Canonical JSON copy/history/reload and HTML-as-data behavior pass one real Chromium journey; existing three-engine evidence is not relabelled as new JSON parity.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5495,9 +5862,21 @@
       "evidence": [
         "artifacts/verification/web-backend/summary.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/web-backend/branch-web.json"
+        "artifacts/verification/web-backend/branch-web.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "services/api/jobs.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage.",
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. New Chromium fixed-JSON submission loses its first acknowledgement, reloads and uses Retry creation with the original key to recover one canonical job/charge. This is synthetic CPU execution and does not extend unrelated native/model acceptance.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5545,9 +5924,25 @@
       "evidence": [
         "artifacts/verification/web-backend/summary.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/web-backend/branch-web.json"
+        "artifacts/verification/web-backend/branch-web.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json",
+        "tools/ci/run.py",
+        "tests/verification/ci/test_push_ci.py",
+        "artifacts/verification/fixed-json/ci-stage-local.json",
+        "artifacts/verification/fixed-json/integration.json"
       ],
-      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari.",
+      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari. One new actual Chromium fixed-JSON history/reload/copy and same-key acknowledgement-recovery journey passes against the real isolated API/interactive worker with synthetic output. It does not grant mobile Safari or native engine qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5743,7 +6138,7 @@
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT\u22642.5s,\u226599% completion or\u226599.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence.",
+      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT\u22642.5s,\u226599% completion or\u226599.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence. The new fixed answer-json-v1 integration passes synthetic CPU/API/Chromium boundaries, but has no new genuine native parser/tokenizer/model campaign and does not satisfy the statistical release targets.",
       "next_action": "Run frozen representative workloads, full structured/tool/locale cases and matched quality/usage/cost campaigns; retain the recorded FP8 dispatch failures until new compatibility evidence exists.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
@@ -5751,9 +6146,20 @@
         "docs/dev/model-compatibility.md",
         "artifacts/verification/gpu-attribution/text-load-summary.json",
         "artifacts/verification/structured-runtime/summary.json",
-        "artifacts/verification/fp8-stacks/summary.json"
+        "artifacts/verification/fp8-stacks/summary.json",
+        "services/workers/fixed_json.py",
+        "services/api/fixed_json.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity.",
+      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity. Default-off fixed-preset source and its deterministic evidence close a bounded application integration gap; they cannot replace matched real-engine schema/tool/locale, latency, yield or quality measurements.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6058,9 +6464,23 @@
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/summary.json",
         "docs/dev/implementation-status.md",
-        "docs/dev/execution-queue.md"
+        "docs/dev/execution-queue.md",
+        "artifacts/verification/github-ci/hosted-6e5e392.json",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json",
+        "tools/ci/run.py",
+        "tests/verification/ci/test_push_ci.py",
+        "artifacts/verification/fixed-json/ci-stage-local.json",
+        "artifacts/verification/fixed-json/integration.json"
       ],
-      "rationale": "Preserved integrated records support the process requirement without claiming fresh model or production execution.",
+      "rationale": "Preserved integrated records support the process requirement without claiming fresh model or production execution. Actual hosted 6e5e392 and the new independent fixed-JSON API/Chromium receipts preserve exact source/profile scope, stable before/after hashes and cleanup. The new JSON candidate remains distinct from that earlier hosted head, with no model/GPU/provider calls or main application rows changed.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6114,14 +6534,28 @@
         "qualification",
         "fleet_capacity"
       ],
-      "remaining_detail": "Local backend/web scope passed869Python/293skips,290web units,Q0141/141 and93desktop cases. Complete native,authentic supplier/store,human and representative fleet acceptance remains open.",
-      "next_action": "Preserve local completion and execute separately listed native,external,human and fleet gates when prerequisites exist.",
+      "remaining_detail": "Actual hosted 6e5e392 passes the prior cc648ca backend/web integration: 2188 controlled Python passes, 7 skips/7 deselections, 22 public journeys, 11 push PostgreSQL cases, 323 web units/build and 2 Chromium checks, plus its contracts/migrations/53 audit checks. New fixed-JSON source has separate independent public API and one Chromium journey with synthetic execution; its exact integrated-source hosted run remains pending. Complete native, authentic supplier/store, human and representative fleet acceptance remains open.",
+      "next_action": "Integrate and push the new fixed-JSON product/audit metadata, verify that exact head in hosted CI, and execute separately listed native, external, human and fleet gates only when their prerequisites exist.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
-        "artifacts/verification/web-backend/summary.json"
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/github-ci/hosted-6e5e392.json",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json",
+        "tools/ci/run.py",
+        "tests/verification/ci/test_push_ci.py",
+        "artifacts/verification/fixed-json/ci-stage-local.json",
+        "artifacts/verification/fixed-json/integration.json"
       ],
-      "rationale": "Later integrated results replace older counts without combining overlapping denominators or converting excluded gates into passes.",
+      "rationale": "The hosted 6e5e392 receipt supersedes the previous pending status for the cc648ca product only; it does not cover later JSON source. Source-hashed fixed-JSON CPU/API/browser evidence is recorded separately. Existing historical reports and overlapping denominators are retained without combining totals or converting excluded qualifications into passes.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6493,9 +6927,20 @@
       "evidence": [
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/web-backend/journeys.json"
+        "artifacts/verification/web-backend/journeys.json",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification.",
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification. Independent fixed-JSON API replay and actual Chromium lost-ack/reload/Retry creation recover the original accepted job and one 20-credit settlement; no duplicate inference intent or token fragments appear. The new proof is synthetic CPU execution with disposable PostgreSQL, not a native inference campaign.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6557,9 +7002,22 @@
         "artifacts/verification/backend-web-longjobs/review.json",
         "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
         "artifacts/verification/backend-web-provider/independent-canonical.json",
-        "artifacts/verification/web-backend/provider-protocol-web.json"
+        "artifacts/verification/web-backend/provider-protocol-web.json",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Independent Temporal/PostgreSQL and typed protocol evidence does not establish an actual vendor call.",
+      "rationale": "Independent Temporal/PostgreSQL and typed protocol evidence does not establish an actual vendor call. The fixed-JSON packet separately verifies cancelled and malformed/truncated jobs release all 20 held credits, publish no JSON fragments and discard a valid late result after cancellation. One canonical result and settlement survive completed-job replay. Authentic supplier callback/invoice acceptance remains open. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6615,17 +7073,40 @@
       "implementation_state": "partial",
       "verification_state": "bounded_pass",
       "remaining_kinds": [
+        "engineering",
         "qualification"
       ],
-      "remaining_detail": "Actual text/research profiles and bounded token/stream/parser/context checks exist. Matched representative two-engine semantic/parser/locale qualification remains incomplete.",
-      "next_action": "Run matched fixtures/load with disclosed checkpoint,precision and parser differences.",
+      "remaining_detail": "Actual historical text/research profiles and bounded parser/context checks remain. New default-off answer-json-v1 source passes injected two-engine parser/client tests and public synthetic CPU/API/Chromium custody, including complete canonical Unicode and no invalid/cancelled fragments. General public schema/tool/reasoning and SGLang structured-route integration plus matched representative native semantic/parser/locale qualification remain incomplete.",
+      "next_action": "Retain the bounded fixed-preset tests, implement separately reviewed broader public mode/SGLang integration and run matched real-engine fixtures/load with exact tokenizer/template/parser/model/precision pins and disclosed differences.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
-        "docs/dev/model-compatibility.md"
+        "docs/dev/model-compatibility.md",
+        "services/workers/fixed_json.py",
+        "services/workers/text_client.py",
+        "services/workers/text_tokenizer.py",
+        "services/workers/text_registry.py",
+        "services/workers/test_fixed_json.py",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json",
+        "tools/ci/run.py",
+        "tests/verification/ci/test_push_ci.py",
+        "artifacts/verification/fixed-json/ci-stage-local.json",
+        "artifacts/verification/fixed-json/integration.json"
       ],
-      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification.",
+      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification. The new fixed-preset source and synthetic output profile cannot satisfy real two-engine schema/tool parity, statistical validity or representative locale/load acceptance; no native activation occurs. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6655,9 +7136,22 @@
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/text-load-bounded/summary.json"
+        "artifacts/verification/text-load-bounded/summary.json",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Local durable recovery and actual progress reconnect do not prove every physical engine-failure path.",
+      "rationale": "Local durable recovery and actual progress reconnect do not prove every physical engine-failure path. New synthetic fixed-JSON withdrawal, cancellation, no-repeat intent and lost-ack/reload cases preserve the accepted output profile and publish no fragments or late cancelled result. These are application boundaries; physical engine loss under representative load remains unqualified.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7242,6 +7736,7 @@
         "GATE.video",
         "XIMAGE.inference",
         "EXECUTION.gpu-reservation",
+        "SCENARIO.LLM-01",
         "SCENARIO.MEDIA-02",
         "SCENARIO.RESEARCH-01",
         "SCENARIO.ECON-01"

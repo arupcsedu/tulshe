@@ -1,0 +1,36 @@
+{
+  "source_commit": "6e5e3927ba29f41f475f369537cb9250b8d75e2a",
+  "scope": "Byte-identical prior moving audit before fixed JSON reconciliation; historical acceptance is not promoted.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archived_path": "artifacts/verification/requirements/history/6e5e392/current-baseline.json",
+      "sha256": "d9624330a32372e55819d786b83586d38b7ab08ccfd96bfda40ea3b4c54390c2"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archived_path": "artifacts/verification/requirements/history/6e5e392/reconciliation-platform.json",
+      "sha256": "4b7759b1cfce73d33682dde8daa7cc4c008cb091ce7db277284fe85aafd7e737"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archived_path": "artifacts/verification/requirements/history/6e5e392/reconciliation-acceptance.json",
+      "sha256": "c1775b6d63b6cbd06513c88a4941d035d97a3c9efc1d92275b9ef90b4b75e4e8"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archived_path": "artifacts/verification/requirements/history/6e5e392/current-requirements.json",
+      "sha256": "1e2e32bbbd146c6ac78fabc8b85772f8d6b96570e19f93aee0892fc4e9917cb2"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archived_path": "artifacts/verification/requirements/history/6e5e392/current-requirements.md",
+      "sha256": "9f13268e84746ead9c0c2865461c27137c2f5f138c5a33239d3b5fe8bfd1f3f2"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archived_path": "artifacts/verification/requirements/history/6e5e392/current-audit-check.json",
+      "sha256": "313ffb17d1455ad64115cd5b4cdd61e0aba0efdde8171ec16f36a1230c434583"
+    }
+  ]
+}

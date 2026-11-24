@@ -1,5 +1,16 @@
 # Verification and qualification
 
+## November 24 fixed JSON evidence
+
+See the [fixed JSON report](fixed-json-20261124.md) for the exact new source and
+receipts: 128 engine/API regression checks, 24 independent real-PostgreSQL API
+checks, one actual Chromium journey with five acceptance checks, and a production
+web build plus 342 unit tests. Totals overlap and are not added. The native
+parser/tokenizer/model qualification remains blocked/default-off. The earlier
+[6e5e392 integrated hosted push](https://github.com/arupcsedu/tulshe/actions/runs/45327227527)
+passed 2,188 Python tests, 22 public journeys, 323 web tests and two CI browser
+checks; that result retains its own source scope.
+
 ## November 23 current notice
 
 The [recursive execution report](recursive-execution-20261123.md) links the new

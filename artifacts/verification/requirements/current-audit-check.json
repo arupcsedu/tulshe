@@ -1,17 +1,19 @@
 {
   "schema_version": "1.0.0",
-  "client_as_of": "2026-11-23",
-  "started_at": "2026-11-24T04:30:15.584360+00:00",
-  "completed_at": "2026-11-24T04:30:18.350155+00:00",
-  "elapsed_seconds": 2.766,
-  "product_baseline_commit": "cc648ca9e5f89ac342aedfdca54d5e268d7c4fc1",
-  "scope": "Offline full193-row reconciliation after project pagination, GPU0 cache and Staff GPU observations. Actual model qualification/external/human/mobile gates remain separate; new source CI is pending its own exact-head push run.",
+  "client_as_of": "2026-11-24",
+  "started_at": "2026-11-24T05:36:35.389588+00:00",
+  "completed_at": "2026-11-24T05:36:38.503232+00:00",
+  "elapsed_seconds": 3.114,
+  "product_baseline_commit": "b71c926e34a3ccdb19d590a3d1c95ea50749b683",
+  "integrated_application_ci_source_commit": "b71c926e34a3ccdb19d590a3d1c95ea50749b683",
+  "scope": "Offline193-row reconciliation after fixed JSON backend/web and corrected admission proof, portable codecs and zero-work reload. No GPU/native/provider/platform qualification is inferred.",
   "command": "make requirements-check",
   "exit_code": 0,
   "focused_tests_passed": 53,
+  "focused_pytest_elapsed_seconds": 1.91,
   "regeneration_and_check_passed": true,
   "historical_inputs_preserved": true,
-  "evidence_file_hashes_verified": 202,
+  "evidence_file_hashes_verified": 234,
   "input_hashes_verified": 9,
   "requirements_summary": {
     "requirements": 193,
@@ -33,7 +35,7 @@
     },
     "rows_with_remaining_work": 137,
     "remaining_kinds": {
-      "engineering": 18,
+      "engineering": 19,
       "external_service": 40,
       "fleet_capacity": 10,
       "human_review": 35,
@@ -50,8 +52,8 @@
   },
   "product_code_changes_since_baseline": [],
   "services_or_model_calls": 0,
-  "log": ".data/recursive-20261123-audit.log",
-  "log_sha256": "c815c8c0d31067afb9a03dd2be63c4a33be8a0dfdd40ba091cdaae2d3e46bdd8",
+  "log": ".data/fixed-json/requirements-check.log",
+  "log_sha256": "cf9103adc24ce92561a0a06a828ec898c37a280de0d2d673675eca785732508b",
   "source_and_output_manifest": [
     {
       "path": "Makefile",
@@ -63,11 +65,11 @@
     },
     {
       "path": "artifacts/verification/requirements/current-requirements.json",
-      "sha256": "1e2e32bbbd146c6ac78fabc8b85772f8d6b96570e19f93aee0892fc4e9917cb2"
+      "sha256": "a294500778ad21d3d79973291a03823acef787f561470157c6ecda4f4fd46978"
     },
     {
       "path": "artifacts/verification/requirements/current-requirements.md",
-      "sha256": "9f13268e84746ead9c0c2865461c27137c2f5f138c5a33239d3b5fe8bfd1f3f2"
+      "sha256": "705a825760e6f38e37c66135fe567882a8102eac12b1de1f3cb8a2f63161bfae"
     },
     {
       "path": "artifacts/verification/requirements/remaining-requirements.json",
@@ -79,23 +81,23 @@
     },
     {
       "path": "docs/dev/README.md",
-      "sha256": "617998e47dfdcefc70a2165789921eedb657a10ea6d4165339d8dff156af97bc"
+      "sha256": "e6c3b7252df4a26c19beba609a97c921fe2c7c6b5386b20c27fb7cd8bf213617"
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "bbb1d3c6f0f6d384934c2680db4c39aeae2394671233dc8e49d56587604f4999"
+      "sha256": "ca26182b2295a4be9d84191eb599cd8c18b4b3b035eba1048f1e44eab7d7bbb5"
+    },
+    {
+      "path": "docs/dev/fixed-json-20261124.md",
+      "sha256": "28ce3812bdfa951e47a9825f9d46d988f333f203015bc86d9bd56f214a4ef59f"
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "c7310f6ba04e9b58fa90bcd903c87514138c2b67c5417e414331bd4c30d25851"
-    },
-    {
-      "path": "docs/dev/recursive-execution-20261123.md",
-      "sha256": "e03cf12ed1068c2126334912807b7209ff4823b9b68bc8916b4014ab92c55958"
+      "sha256": "ca32b51d569571fd6ff430b7b7d3ebdb858e207af58ae89f3ed924113ea36e50"
     },
     {
       "path": "docs/dev/verification.md",
-      "sha256": "85b4068c5eedbe173f75c5da9c0fd14570066ae4f4050a1b1672e501143b5ebe"
+      "sha256": "0e432c1fe914caa7984b9d3a49be783c0126d0c5bb95a8adf004ed3f80c974fd"
     },
     {
       "path": "docs/tulshe-dev.md",
@@ -107,7 +109,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "d9624330a32372e55819d786b83586d38b7ab08ccfd96bfda40ea3b4c54390c2"
+      "sha256": "fc71d29ac4f9f95b8877cfb1cbe9be63351e6a6075c97ef4ec6fabfbfc4d73b8"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -115,17 +117,16 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "c1775b6d63b6cbd06513c88a4941d035d97a3c9efc1d92275b9ef90b4b75e4e8"
+      "sha256": "f3869c6bdc3567aa4b459a779b23c5e2c4b16aa4607c075fa0499940feabffc9"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "4b7759b1cfce73d33682dde8daa7cc4c008cb091ce7db277284fe85aafd7e737"
+      "sha256": "585b9f7afdedb0ecbea0bb6b3696d6a53120f00c760feb88be7fcf05e1bc8d20"
     },
     {
       "path": "tests/verification/requirements/test_current_matrix.py",
       "sha256": "a6ceba429f4a8a9d3a0dc0b3b20fb3a5dff62e1729bf11c00e0c26fab4ce6fd2"
     }
   ],
-  "preserved_prior_audit": "artifacts/verification/requirements/history/c02cdc4/current-audit-check.json",
-  "cache_qualification_boundary": "Historical GPU1 native cache proofs are preserved; current GPU0 provisioning has CPU/fake verification only and requires a fresh real proof before new registration. Two cache rows retain implemented state with bounded verification and qualification remaining."
+  "preserved_prior_audit": "artifacts/verification/requirements/history/6e5e392/current-audit-check.json"
 }

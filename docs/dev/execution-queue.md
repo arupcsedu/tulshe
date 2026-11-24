@@ -1,6 +1,10 @@
 # Remaining implementation execution queue
 
-## Current next actions as of November 23
+## Current next actions as of November 24
+
+The [fixed JSON continuation](fixed-json-20261124.md) adds one default-off JSON
+preset with complete public/backend/web mechanics and independent fixture proof.
+Broader schema/tool/reasoning modes and public SGLang JSON remain open.
 
 The [recursive execution report](recursive-execution-20261123.md) records completed
 project pagination/older-source hydration, current GPU0 cache provisioning and the
@@ -12,7 +16,7 @@ GitHub section tracks each later integrated source's separate outcome.
 | Priority | Next action | Boundary / prerequisite |
 | --- | --- | --- |
 | 1 | Verify each integrated push and preserve its exact hosted Push CI receipt | A green run applies to its exact source. [Push process](github-publication.md) uses the existing authenticated private remote; current outcome is in the report. |
-| 1 | Continue public JSON/schema/tool integration (I1.structured/I2.structured) | The private parser exists; public quote/capability, full-request tokenizer, durable output and web wiring remain incomplete. Keep unqualified profiles unavailable while source fixtures progress. |
+| 1 | Continue public JSON/schema/tool integration (I1.structured/I2.structured) | One answer-json-v1 preset now has public quote/capability, full-request tokenizer, durable whole-result and web wiring. Broader schemas, tools/reasoning and SGLang public wiring remain open. Native activation requires exact qualification; synthetic fixtures grant none. |
 | 1 | Complete per-attempt GPU-time/cost integration (EXECUTION.gpu-reservation/SCENARIO.ECON-01) | Existing process samples are not remote per-request kernel attribution. Actual measurements and rates remain separate prerequisites. |
 | 1 | Activate and qualify required cold/cache profiles when allowed cards are free | Use only A100 0/4; retain the unrelated allocation, drain active work and preserve faults. [Controller](two-a100.md) and [GPU0 cache](runbooks/dedicated-text-cache.md) runbooks apply. |
 | 2 | Continue full general-web reasoning, FP8/public64K, supported video/LTX and broader adapter/media-training work | Exact source/runtime/access/rights requirements and independent quality/semantic evaluation are listed in the report; these remain source/engineering gaps as well as qualification work. |

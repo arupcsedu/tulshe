@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "reviewed_at": "2026-11-23",
-  "scope": "Whole-brief acceptance remains 145 implemented / 47 partial / 1 superseded; source improvements and dated engineering evidence do not promote full human, hardware, native-client or production qualification. November23 cc648ca adds project pagination/older source restoration, Staff GPU web observations and GPU0 cache control. Scenario rollups overlap base rows.",
+  "reviewed_at": "2026-11-24",
+  "scope": "Whole-brief acceptance remains 145 implemented / 47 partial / 1 superseded; source improvements and dated engineering evidence do not promote full human, hardware, native-client or production qualification. The November24 fixed-JSON candidate adds one default-off answer-json-v1 public preset with synthetic CPU/API/Chromium evidence. Actual hosted 6e5e392 validates the prior cc648ca backend/web integration, not the new JSON source. Scenario rollups overlap base rows.",
   "rows": [
     {
       "id": "UX.01",
@@ -56,9 +56,22 @@
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
         "apps/ios/evidence/lifecycle.json",
-        "apps/android/evidence/lifecycle.json"
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "services/api/jobs.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface."
+      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface. The new fixed-JSON composer adds an optional advertised Response format while preserving the single Create action and plain-text default; its new browser evidence is Chromium only. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification."
     },
     {
       "id": "UX.04",
@@ -75,9 +88,22 @@
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/web-backend/branch-web.json",
         "apps/ios/evidence/lifecycle.json",
-        "apps/android/evidence/lifecycle.json"
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "services/api/jobs.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance."
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. The fixed-JSON option is capability/qualification-gated and its CPU fixture is labelled synthetic; unsupported or withdrawn formats do not silently reroute. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification."
     },
     {
       "id": "UX.05",
@@ -94,9 +120,22 @@
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/web-backend/branch-web.json",
         "apps/ios/evidence/lifecycle.json",
-        "apps/android/evidence/lifecycle.json"
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "services/api/jobs.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance."
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON quotes display matching preset-specific cancellation/partial terms, bind the immutable output profile and recover lost acknowledgements with the original submission key. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification."
     },
     {
       "id": "UX.06",
@@ -113,9 +152,22 @@
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/web-backend/branch-web.json",
         "apps/ios/evidence/lifecycle.json",
-        "apps/android/evidence/lifecycle.json"
+        "apps/android/evidence/lifecycle.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "services/api/jobs.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance."
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON jobs display buffered progress and complete canonical JSON; ordinary cancel and legacy stop discard incomplete output and release the hold rather than publishing a saved partial. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification."
     },
     {
       "id": "UX.07",
@@ -473,14 +525,26 @@
       "implementation_state": "implemented",
       "verification_state": "local_pass",
       "remaining_kinds": [],
-      "remaining_detail": "Scoped desktop composer/draft journeys pass in Chromium,Firefox and WebKit; no remaining local implementation gap is identified.",
-      "next_action": "Retain compatible task/model/difficulty,one-Create and idempotent draft recovery checks.",
+      "remaining_detail": "Scoped desktop composer/draft journeys pass in Chromium,Firefox and WebKit; no remaining local implementation gap is identified. The new one-preset JSON selection and complete-result UI additionally pass actual Chromium with an explicitly synthetic CPU worker; broader native/model qualification is not inferred.",
+      "next_action": "Retain compatible task/model/difficulty,one-Create and idempotent draft recovery checks. Retain fixed-preset discovery/terms/default-off and no-fragment JSON checks.",
       "evidence": [
         "artifacts/verification/web-backend/summary.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/web-backend/branch-web.json"
+        "artifacts/verification/web-backend/branch-web.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage."
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. The new optional format control is exposed only by compatible capability metadata. Canonical JSON copy/history/reload and HTML-as-data behavior pass one real Chromium journey; existing three-engine evidence is not relabelled as new JSON parity."
     },
     {
       "id": "C3.draft-recovery",
@@ -492,9 +556,21 @@
       "evidence": [
         "artifacts/verification/web-backend/summary.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/web-backend/branch-web.json"
+        "artifacts/verification/web-backend/branch-web.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "services/api/jobs.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage."
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. New Chromium fixed-JSON submission loses its first acknowledgement, reloads and uses Retry creation with the original key to recover one canonical job/charge. This is synthetic CPU execution and does not extend unrelated native/model acceptance."
     },
     {
       "id": "C3.build",
@@ -521,9 +597,25 @@
       "evidence": [
         "artifacts/verification/web-backend/summary.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/web-backend/branch-web.json"
+        "artifacts/verification/web-backend/branch-web.json",
+        "apps/web/src/App.tsx",
+        "apps/web/src/composer.ts",
+        "apps/web/src/StructuredOutput.tsx",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json",
+        "tools/ci/run.py",
+        "tests/verification/ci/test_push_ci.py",
+        "artifacts/verification/fixed-json/ci-stage-local.json",
+        "artifacts/verification/fixed-json/integration.json"
       ],
-      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari."
+      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari. One new actual Chromium fixed-JSON history/reload/copy and same-key acknowledgement-recovery journey passes against the real isolated API/interactive worker with synthetic output. It does not grant mobile Safari or native engine qualification."
     },
     {
       "id": "C3.commerce",
@@ -637,7 +729,7 @@
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT\u22642.5s,\u226599% completion or\u226599.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence.",
+      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT\u22642.5s,\u226599% completion or\u226599.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence. The new fixed answer-json-v1 integration passes synthetic CPU/API/Chromium boundaries, but has no new genuine native parser/tokenizer/model campaign and does not satisfy the statistical release targets.",
       "next_action": "Run frozen representative workloads, full structured/tool/locale cases and matched quality/usage/cost campaigns; retain the recorded FP8 dispatch failures until new compatibility evidence exists.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
@@ -645,9 +737,20 @@
         "docs/dev/model-compatibility.md",
         "artifacts/verification/gpu-attribution/text-load-summary.json",
         "artifacts/verification/structured-runtime/summary.json",
-        "artifacts/verification/fp8-stacks/summary.json"
+        "artifacts/verification/fp8-stacks/summary.json",
+        "services/workers/fixed_json.py",
+        "services/api/fixed_json.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity."
+      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity. Default-off fixed-preset source and its deterministic evidence close a bounded application integration gap; they cannot replace matched real-engine schema/tool/locale, latency, yield or quality measurements."
     },
     {
       "id": "GATE.research",
@@ -775,9 +878,23 @@
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/summary.json",
         "docs/dev/implementation-status.md",
-        "docs/dev/execution-queue.md"
+        "docs/dev/execution-queue.md",
+        "artifacts/verification/github-ci/hosted-6e5e392.json",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json",
+        "tools/ci/run.py",
+        "tests/verification/ci/test_push_ci.py",
+        "artifacts/verification/fixed-json/ci-stage-local.json",
+        "artifacts/verification/fixed-json/integration.json"
       ],
-      "rationale": "Preserved integrated records support the process requirement without claiming fresh model or production execution."
+      "rationale": "Preserved integrated records support the process requirement without claiming fresh model or production execution. Actual hosted 6e5e392 and the new independent fixed-JSON API/Chromium receipts preserve exact source/profile scope, stable before/after hashes and cleanup. The new JSON candidate remains distinct from that earlier hosted head, with no model/GPU/provider calls or main application rows changed."
     },
     {
       "id": "EXECUTION.gpu-reservation",
@@ -807,14 +924,28 @@
         "qualification",
         "fleet_capacity"
       ],
-      "remaining_detail": "Local backend/web scope passed869Python/293skips,290web units,Q0141/141 and93desktop cases. Complete native,authentic supplier/store,human and representative fleet acceptance remains open.",
-      "next_action": "Preserve local completion and execute separately listed native,external,human and fleet gates when prerequisites exist.",
+      "remaining_detail": "Actual hosted 6e5e392 passes the prior cc648ca backend/web integration: 2188 controlled Python passes, 7 skips/7 deselections, 22 public journeys, 11 push PostgreSQL cases, 323 web units/build and 2 Chromium checks, plus its contracts/migrations/53 audit checks. New fixed-JSON source has separate independent public API and one Chromium journey with synthetic execution; its exact integrated-source hosted run remains pending. Complete native, authentic supplier/store, human and representative fleet acceptance remains open.",
+      "next_action": "Integrate and push the new fixed-JSON product/audit metadata, verify that exact head in hosted CI, and execute separately listed native, external, human and fleet gates only when their prerequisites exist.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
-        "artifacts/verification/web-backend/summary.json"
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/github-ci/hosted-6e5e392.json",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json",
+        "tools/ci/run.py",
+        "tests/verification/ci/test_push_ci.py",
+        "artifacts/verification/fixed-json/ci-stage-local.json",
+        "artifacts/verification/fixed-json/integration.json"
       ],
-      "rationale": "Later integrated results replace older counts without combining overlapping denominators or converting excluded gates into passes."
+      "rationale": "The hosted 6e5e392 receipt supersedes the previous pending status for the cc648ca product only; it does not cover later JSON source. Source-hashed fixed-JSON CPU/API/browser evidence is recorded separately. Existing historical reports and overlapping denominators are retained without combining totals or converting excluded qualifications into passes."
     },
     {
       "id": "EXECUTION.resume",
@@ -1014,9 +1145,20 @@
       "evidence": [
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/web-backend/journeys.json"
+        "artifacts/verification/web-backend/journeys.json",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification. Independent fixed-JSON API replay and actual Chromium lost-ack/reload/Retry creation recover the original accepted job and one 20-credit settlement; no duplicate inference intent or token fragments appear. The new proof is synthetic CPU execution with disposable PostgreSQL, not a native inference campaign."
     },
     {
       "id": "SCENARIO.LEDGER-03",
@@ -1051,9 +1193,22 @@
         "artifacts/verification/backend-web-longjobs/review.json",
         "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
         "artifacts/verification/backend-web-provider/independent-canonical.json",
-        "artifacts/verification/web-backend/provider-protocol-web.json"
+        "artifacts/verification/web-backend/provider-protocol-web.json",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Independent Temporal/PostgreSQL and typed protocol evidence does not establish an actual vendor call."
+      "rationale": "Independent Temporal/PostgreSQL and typed protocol evidence does not establish an actual vendor call. The fixed-JSON packet separately verifies cancelled and malformed/truncated jobs release all 20 held credits, publish no JSON fragments and discard a valid late result after cancellation. One canonical result and settlement survive completed-job replay. Authentic supplier callback/invoice acceptance remains open. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification."
     },
     {
       "id": "SCENARIO.LEDGER-05",
@@ -1078,17 +1233,40 @@
       "implementation_state": "partial",
       "verification_state": "bounded_pass",
       "remaining_kinds": [
+        "engineering",
         "qualification"
       ],
-      "remaining_detail": "Actual text/research profiles and bounded token/stream/parser/context checks exist. Matched representative two-engine semantic/parser/locale qualification remains incomplete.",
-      "next_action": "Run matched fixtures/load with disclosed checkpoint,precision and parser differences.",
+      "remaining_detail": "Actual historical text/research profiles and bounded parser/context checks remain. New default-off answer-json-v1 source passes injected two-engine parser/client tests and public synthetic CPU/API/Chromium custody, including complete canonical Unicode and no invalid/cancelled fragments. General public schema/tool/reasoning and SGLang structured-route integration plus matched representative native semantic/parser/locale qualification remain incomplete.",
+      "next_action": "Retain the bounded fixed-preset tests, implement separately reviewed broader public mode/SGLang integration and run matched real-engine fixtures/load with exact tokenizer/template/parser/model/precision pins and disclosed differences.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
-        "docs/dev/model-compatibility.md"
+        "docs/dev/model-compatibility.md",
+        "services/workers/fixed_json.py",
+        "services/workers/text_client.py",
+        "services/workers/text_tokenizer.py",
+        "services/workers/text_registry.py",
+        "services/workers/test_fixed_json.py",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json",
+        "tools/ci/run.py",
+        "tests/verification/ci/test_push_ci.py",
+        "artifacts/verification/fixed-json/ci-stage-local.json",
+        "artifacts/verification/fixed-json/integration.json"
       ],
-      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification."
+      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification. The new fixed-preset source and synthetic output profile cannot satisfy real two-engine schema/tool parity, statistical validity or representative locale/load acceptance; no native activation occurs. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification."
     },
     {
       "id": "SCENARIO.LLM-02",
@@ -1103,9 +1281,22 @@
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/text-load-bounded/summary.json"
+        "artifacts/verification/text-load-bounded/summary.json",
+        "services/api/fixed_json.py",
+        "services/api/jobs.py",
+        "services/api/worker.py",
+        "services/api/test_fixed_json_api.py",
+        "artifacts/verification/fixed-json/api-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T051551Z-bb2fe4.json",
+        "docs/dev/fixed-json-20261124.md",
+        "artifacts/verification/fixed-json/engine-api-regression.json",
+        "artifacts/verification/fixed-json/api-admission-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+        "artifacts/verification/fixed-json/web.json",
+        "artifacts/verification/fixed-json/contracts.json",
+        "artifacts/verification/fixed-json/deployment.json"
       ],
-      "rationale": "Local durable recovery and actual progress reconnect do not prove every physical engine-failure path."
+      "rationale": "Local durable recovery and actual progress reconnect do not prove every physical engine-failure path. New synthetic fixed-JSON withdrawal, cancellation, no-repeat intent and lost-ack/reload cases preserve the accepted output profile and publish no fragments or late cancelled result. These are application boundaries; physical engine loss under representative load remains unqualified."
     },
     {
       "id": "SCENARIO.MEDIA-01",

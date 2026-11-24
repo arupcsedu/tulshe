@@ -1,0 +1,48 @@
+{
+  "scope": "Actual CI fixed-JSON browser stage only; fresh owned PostgreSQL17.6; no main DB/model operations",
+  "container": "tulshe-ci-json-stage-6118dc0fcff5",
+  "postgres_port": 37985,
+  "passed": true,
+  "container_removed": true,
+  "step": {
+    "name": "fixed-json-browser",
+    "exit_code": 0,
+    "log_sha256": "4aaebaa510e8a5eaab5c38b81414c4d52f231291909e8b22d62b7a453d4405e4",
+    "receipt_sha256": "22ed00f219bb553a44160af156100753020befff3253b72f3c096b0dfb32d7af"
+  },
+  "stage_report": "/raid/arup/tulshe-json-20261123/.data/ci/reports/fixed-json-browser.json",
+  "postgres_listener_absent": true,
+  "source_files": 1639,
+  "source_unchanged": true,
+  "browser_stats": {
+    "expected": 1,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "acceptance_checks": 5,
+  "ci_validation": {
+    "passed": true,
+    "original_receipt_sha256": "a038b8f99134fdfc16bb7576d8dd27b147717daa85764f6979bbf0153ca3d0db",
+    "schema_absent": true,
+    "owned_ports_released": true
+  },
+  "report_sha256": "22ed00f219bb553a44160af156100753020befff3253b72f3c096b0dfb32d7af",
+  "source_sha256": {
+    "tools/ci/run.py": "da1b509ce56b948211462c50823775e76ba1364e55409ea18d0686f4108b66d9",
+    "tests/verification/ci/test_push_ci.py": "06f0f04ef7d4347a62dd609a19945f1101346a047aad63ad6933e45746de4151"
+  },
+  "guard_suites": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "46",
+      "time": "0.151",
+      "timestamp": "2026-11-24T00:34:13.346978-05:00",
+      "hostname": "GCF-DGX"
+    }
+  ],
+  "guard_junit_sha256": "7f493e183429a20c7a0d6657f2cb4a2071e57d852520149282280a491d0dd325"
+}

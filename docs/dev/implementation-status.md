@@ -1,5 +1,17 @@
 # Implementation status
 
+## November 24 fixed JSON continuation
+
+The [new source/evidence report](fixed-json-20261124.md) records one default-off
+fixed JSON preset through capability, quote, admission, attempt tokenization,
+whole-result settlement, SSE history and web display/copy. The independent
+24-case API packet and Chromium journey pass; engine/API regressions pass 128
+checks and web build/unit checks pass 342 tests. These packets overlap. These checks verify
+synthetic CPU execution; native profiles remain
+disabled. Broader schemas/tools/reasoning and SGLang public integration remain
+source work. The current requirement matrix retains the larger partial rows.
+The prior three-feature [integrated push passed](https://github.com/arupcsedu/tulshe/actions/runs/45327227527).
+
 ## November 23 current backend/web status
 
 The [recursive execution report](recursive-execution-20261123.md) records three

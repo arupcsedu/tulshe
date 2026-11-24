@@ -39,6 +39,15 @@ SeaweedFS services. It runs, in order:
    completed synthetic text history, exactly one 20-credit charge after reload;
    and task-dropdown, keyboard, narrow viewport and automated accessibility
    checks. The text output is explicitly a synthetic CPU fixture.
+7. One additional fixed-JSON Chromium journey with five acceptance checks,
+   its own UUID PostgreSQL schema, API, web and interactive worker. It proves
+   same-key retry/reload, Unicode/HTML-safe JSON display/copy/history, cancellation,
+   invalid-result suppression and tenant denial. Only the explicit synthetic
+   fixture runs. The CI wrapper validates exact source/HEAD and zero native or
+   command calls, checks schema absence and released ports independently, and
+   copies its source-bound receipt into the uploaded report directory. Historical
+   receipts remain unchanged. No receipt or forced timeout fails the stage with
+   cleanup unverified; it never grants authority to kill unknown processes.
 
 The runner records exact test counts, exclusions, configuration custody,
 before/after source hashes, step-log hashes and service teardown in
@@ -114,7 +123,7 @@ containers have stopped, remove that checkout or its `.data/ci/runtime` before
 rerunning. Never remove configured application volumes to resolve a conflict.
 
 `--no-browser` is available for a focused local investigation. The GitHub workflow
-always runs the browser stage. For a failed remote run, inspect the check and
+always runs both browser campaigns. For a failed remote run, inspect the check and
 download its scoped report:
 
 ```sh
@@ -147,5 +156,11 @@ tests exposed a missing disposable test-DSN binding. The new binding has passed
 those eleven real-PostgreSQL cases and 27 isolation guards without skips, with
 all test schemas and owned resources removed; see the
 [coverage receipt](../../artifacts/verification/github-ci/push-postgres-coverage.json).
-That small binding change awaits integration and its next push run. The first
-hosted receipt preserves the counts and source of the original observed run.
+The binding was integrated as `d750d07` and passed all 11 cases in the subsequent
+[6e5e392 hosted push](https://github.com/arupcsedu/tulshe/actions/runs/45327227527).
+That integrated run passed 2,188 Python tests, 22 public journeys, 323 web tests
+and two Chromium checks, with six migration prefixes and all 53 audit checks.
+See [its receipt](../../artifacts/verification/github-ci/hosted-6e5e392.json).
+The newer [fixed JSON packet](fixed-json-20261124.md) adds the seventh stage above;
+its exact pushed head needs its own hosted check. Historical receipts retain
+their original source and denominators.

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "application_product_commit": "1f29788f1057657c983c7352e3e0092ee21349fc",
+  "independent_candidate_commit": "2f6a6a9a0de088ac7c22ef5ffc1639f9cb915580",
+  "product_trees": {
+    "integrated": "c2c81de03c24a19beabded984e298a34d7a3eddb",
+    "isolated": "c2c81de03c24a19beabded984e298a34d7a3eddb"
+  },
+  "entire_product_tree_identical": true,
+  "scope": "Exact whole-tree integration equivalence; no new model/native qualification. CPU source-bound API/browser, web/codecs and deployed state retain separate receipts.",
+  "independent_api_evidence": "artifacts/verification/fixed-json/api-admission-final.json",
+  "independent_browser_evidence": "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
+  "integrated_ci_commit": "b71c926e34a3ccdb19d590a3d1c95ea50749b683",
+  "isolated_ci_commit": "c421d22d839085e03c04d5867d0d978f2673a7ab",
+  "ci_trees": {
+    "main": "3bfa20b2c3bf47cd3290a04935bbc44e9e6411d3",
+    "isolated": "3bfa20b2c3bf47cd3290a04935bbc44e9e6411d3"
+  },
+  "entire_ci_tree_identical": true
+}

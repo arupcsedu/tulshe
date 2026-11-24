@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "passed": false,
+  "observed_at": "2026-11-24T05:14:01.460365+00:00",
+  "scope": "First independent fixed-JSON API run, real isolated-schema PostgreSQL; no native operations",
+  "results": {
+    "passed": 22,
+    "failed": 1
+  },
+  "failure_kind": "verifier_fixture_boundary",
+  "finding": "Plain comparison prompt exceeded the pre-existing fixture input reserve before reaching JSON overhead validation. Product correctly refused it.",
+  "resolution": "Move comparison to the existing admitted plain fixture boundary, then repeat the required suite. No app code change.",
+  "private_report": "/raid/arup/tulshe-json-20261123/.data/fixed-json-independent/first-api.xml",
+  "private_report_sha256": "b166cecb4a1f77af8a522c0af8add139c2e3569dcadd9a771dbef9992c23bcfe",
+  "product_source_before": {
+    "services/api/fixed_json.py": "a677a61a01d3bfd35d58ac3f0a46e5aed7a767f570bfed865ee7539b429b85b7",
+    "services/api/catalog.py": "a0d3154631cd04d7c978f0b6c1dd5a42262cd5e11552ac0479bb177dbd8663e3",
+    "services/api/jobs.py": "c43846486acf55a1aec6e2be6891a4ae7a11705c4d506ed65a5db3c0b52d3c84",
+    "services/api/worker.py": "661fcb1f4b3a669343c4363b4be2a9ffab5bd17a3027ddb1eac0e2fb9cc06de2",
+    "services/api/main.py": "7ba73102ae0ba0b539c1d97e6fa6862649b7530d3d50c6a8ac58f2bdc42e3e57",
+    "services/workers/fixed_json.py": "9c47eaf8eb115436bcdeafd88733879004f913cbc24da27fe0c1cf8ba4d66344",
+    "services/workers/text_client.py": "9ec47b89108f573a0bc9073b643cecf6dccdae2a2e8f3a5b6acfb85c0bd77332",
+    "services/workers/text_tokenizer.py": "cf99a45d40e59ca8be7692efc12855098485a671accce94769e9cea229e1101b",
+    "services/workers/text_registry.py": "0a75f7fd398b5262ba0a6b6990e3eeb6312ded846a519fe8cc3f9b2eb7ec23f1",
+    "services/workers/text_adapter.py": "c50d96cbfc773e0058a3a6c239ca425a58b790f305f9b6fc66ea5354d93ac412",
+    "apps/web/src/App.tsx": "2105acc8d869f5c8e0c6e4cbb9611212068d191f0f27000e95a79b1985d32505",
+    "apps/web/src/StructuredOutput.tsx": "0aa38ba0afe4e87699a1532273488c3fe99acc643fec44505c2b78307ac27d26",
+    "contracts/openapi.json": "23baf78c17285d7916b45f844127d97d92dc75c9fd8f7c8ff70a18049e9d2eb4",
+    "sdk/typescript/index.ts": "fb904670c94b6efd1ddd917e7071919dc2a7f9222cc09b13ca97503ed653fdbf"
+  },
+  "product_source_unchanged": true,
+  "main_application_rows_modified": false
+}

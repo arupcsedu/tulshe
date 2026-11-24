@@ -1,5 +1,17 @@
 # Local development and testing
 
+## November 24 continuation
+
+The [fixed JSON report](fixed-json-20261124.md) records the new optional
+`answer-json-v1` response preset, complete-result display/copy and cancellation
+with no partial JSON delivery. Independent API and Chromium checks pass; the
+production web build and 342 unit tests pass. Native profiles remain unavailable
+until exact runtime/parser/tokenizer qualification. The format control appears
+under Options and details only for compatible profiles; ordinary text defaults
+remain plain text. The previous three-feature integrated push also passed hosted
+CI on [6e5e392](https://github.com/arupcsedu/tulshe/actions/runs/45327227527).
+The report separates remaining source features from external qualification.
+
 The source brief is `docs/tulshe-dev.md`; design conflicts are recorded under
 `docs/dev/decisions/`. Development uses local Git `main` in `/raid/arup/tulshe`
 and the private [arupcsedu/tulshe](https://github.com/arupcsedu/tulshe) remote.

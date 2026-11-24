@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "as_of": "2026-11-23",
-  "audited_commit": "cc648ca9e5f89ac342aedfdca54d5e268d7c4fc1",
+  "as_of": "2026-11-24",
+  "audited_commit": "b71c926e34a3ccdb19d590a3d1c95ea50749b683",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -11,11 +11,11 @@
     "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
   },
   "runtime_observation": {
-    "observed_at": "2026-11-24T04:25:12.722667+00:00",
+    "observed_at": "2026-11-24T05:25:42.114074+00:00",
     "client_as_of": "2026-11-23",
     "client_timezone": "America/New_York",
-    "authority": "Authenticated current read-only Docker/configuration, HTTP and PostgreSQL observation after product cc648ca API/admin-worker reload. One development session is created; no inference/model/container mutation. Separate actual Staff web observation and fixture browser/control proofs retain distinct scope.",
-    "snapshot_evidence": "artifacts/verification/recursive-20261123/current-state.json",
+    "authority": "Authenticated read-only Docker/configuration, HTTP and PostgreSQL observation after fixed JSON product1f29788 API/worker reload at zero active work. One development session is created; no inference, model/container lifecycle or ledger mutation. The default-off public feature has separate explicit synthetic fixture API/browser proof.",
+    "snapshot_evidence": "artifacts/verification/fixed-json/current-state.json",
     "collector_path": "tests/verification/two_a100/current_state.py",
     "collector_sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
     "web_and_api_http": 200,
@@ -91,17 +91,18 @@
     "live_two_a100_output_qualification": false,
     "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
     "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
-    "qualification_effect": "Current configuration remains twelve stopped cold variants on A100 0/4 only, with one loaded runtime per physical device and twelve exact old backups preserved. The foreign benchmark blocks activation and is retained; all 15 native/GPU capabilities remain unavailable. Project pagination and Staff GPU observations are implemented and verified through web, but observations are dated configuration/fence data and do not check model health. Current GPU0 cache provisioning/proof/registration is CPU/fake-Docker verified; fresh real GPU0 cache qualification remains blocked. Historical November20 four-device outputs/cache proofs retain their original pins and scope. No new GPU inference or release qualification is inferred.",
-    "deployment_evidence": "artifacts/verification/recursive-20261123/deployment.json",
+    "qualification_effect": "Current configuration remains twelve stopped cold variants on A1000/4 only, one loaded runtime per allowed device and twelve original backups preserved. The retained foreign allocation blocks activation; all15 native/GPU capabilities remain unavailable. Prior project paging, Staff GPU observations and current GPU0 cache provisioning retain their separate evidence. One fixed answer-json-v1 public/backend/web path now exists with exact profile/final-publication gates, full-request tokenizer protocol and synthetic CPU/API/Chromium evidence. Both native and synthetic JSON flags remain disabled in main; no native JSON parser/runtime/quality/latency qualification is issued or inferred. Historical November20 four-device outputs/cache proofs retain their original scope.",
+    "deployment_evidence": "artifacts/verification/fixed-json/deployment.json",
     "staff_gpu_web_evidence": "artifacts/verification/gpu-deployment-web/main-live.json",
     "github_publication": {
       "repository": "https://github.com/arupcsedu/tulshe",
       "visibility": "private",
       "authenticated_account": "arupcsedu",
-      "observed_hosted_source": "c02cdc476218354ccf11abda2c3789f1668b7e87",
-      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45321175863",
+      "observed_hosted_source": "6e5e3927ba29f41f475f369537cb9250b8d75e2a",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45327227527",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "pending"
+      "new_product_integrated_push_verification": "pending exact fixed-JSON integrated source push",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-6e5e392.json"
     }
   }
 }

@@ -65,13 +65,17 @@ checks. See [the hosted receipt](../../artifacts/verification/github-ci/hosted-c
 and [actual GitHub run 45321175863](https://github.com/arupcsedu/tulshe/actions/runs/45321175863).
 The subsequent PostgreSQL push-test binding was committed as `d750d07`.
 
-**Integrated-source CI: pending.** After the current product and metadata are
-committed and pushed, verify the run bound to that exact head commit. The hosted
-`c02cdc4` result establishes the earlier workflow/runtime, while this packet's
-new source has the separate local and independent evidence above. The workflow
-retains all-ref push/PR triggers without path filters or cancellation. Follow
-[publication and push instructions](github-publication.md) and
-[CI scope/reproduction](github-ci.md).
+**Integrated-source CI passed** on `6e5e3927ba29f41f475f369537cb9250b8d75e2a`:
+2,188 Python passes, 7 skips and 7 deselections; 22 public journeys; 323 web units
+and build; 2 Chromium checks; 98 schemas, six migration prefixes and 53 audit
+checks. All 11 newly enabled PostgreSQL push cases passed. The [source-bound
+receipt](../../artifacts/verification/github-ci/hosted-6e5e392.json) records
+unchanged source hashes and owned teardown; [actual GitHub run
+45327227527](https://github.com/arupcsedu/tulshe/actions/runs/45327227527) passed.
+The workflow retains all-ref push/PR triggers without path filters or
+cancellation. Follow [publication and push instructions](github-publication.md)
+and [CI scope/reproduction](github-ci.md). Later fixed JSON work has its own
+[November 24 report](fixed-json-20261124.md) and exact-source checks.
 
 ## Runtime state and supported scope
 
@@ -103,7 +107,7 @@ The remaining queue includes source features; it is not limited to credentials:
 
 | Requirements | Remaining feature or engineering work | Separate acceptance needed |
 | --- | --- | --- |
-| I1.structured, I2.structured; SCENARIO.LLM-01 | Connect the qualified private JSON/tool parser to public capability/quote, full-request tokenization, durable output events and web consumption. The current app text bridge still accepts plain text only. | Exact model/tokenizer/template/parser profiles and representative schema/tool/quality/latency corpus; no public activation inferred from fixtures. |
+| I1.structured, I2.structured; SCENARIO.LLM-01 | The later [fixed JSON packet](fixed-json-20261124.md) connects one default-off answer-json-v1 preset through public quote, full-request tokenization, whole-result publication and web display. Arbitrary schemas, tool-result/reasoning modes and broader SGLang public integration remain open. | Exact model/tokenizer/template/parser profiles and representative schema/tool/quality/latency corpus; no public activation inferred from fixtures. |
 | I4.synthesis; GATE.research; SCENARIO.RESEARCH-01 | Full general-web report synthesis and semantic support/contradiction/independent corroboration remain beyond the current bounded extractive/quoted reports. | Approved source/search policy, actual source/runtime execution and independent support/coverage/freshness labels. |
 | I2.research27b | Resolve the exact FP8 scheduler/first-forward failure and finish supported public 64K integration/qualification. Existing private BF16 mechanics do not enable that public profile. | Available allowed GPU, one complete authoritative stream before wider measurements, exact pins and representative workloads. |
 | I3.av, I3.audio-video; GATE.video; SCENARIO.MEDIA-02 | Separately supported native 720p/1080p and LTX component/runtime paths remain incomplete. Existing upscaled720 engineering output is a distinct preset. | Compatible architecture/runtime, LTX access/license where applicable, actual output/yield/latency and human audiovisual assessment. |
@@ -117,6 +121,6 @@ retain their stated prerequisites. Native iOS/Android SDK/device/store/push
 acceptance remains outside this pass. Their absence is recorded separately from
 the source-feature work above.
 
-Next, verify the new integrated push; then advance the remaining bounded source
-packets and execute their real qualifications only when the named prerequisites
-exist. Cache activation/proofs follow [the current GPU0 runbook](runbooks/dedicated-text-cache.md).
+The integrated three-feature push is verified. Continue from the later fixed JSON
+packet and remaining bounded source work; execute real qualifications when their
+named prerequisites exist. Cache activation/proofs follow [the current GPU0 runbook](runbooks/dedicated-text-cache.md).
