@@ -1,0 +1,73 @@
+{
+  "counts_overlap_other_campaigns": true,
+  "errors": 0,
+  "execution_binding": "Owner campaign preceded the final QA commit. The five stable source/test content hashes bind its original run to this integration; execution at the final HEAD is not inferred.",
+  "failures": 0,
+  "integration_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "original_private_receipt": {
+    "path": ".data/mcp-sessions/owner/final.json",
+    "sha256": "eccb38a411ab571d07eef9419f706a06a9c510feb207f1163a0bec0ffcc03dd6"
+  },
+  "owner_receipt": {
+    "command": [
+      "/raid/arup/tulshe-mcp-sessions-20261124/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "services/provider_gateway",
+      "--junitxml=.data/mcp-sessions/owner/final.xml"
+    ],
+    "outputs": {
+      "final.log": "d54a014e9745398ebdc145527ea196a0e854ceddad064e0cd1db02e61ad28f53",
+      "final.xml": "c4fd1c091383acdbae1cc48828672a1f6402366f384173b3c8c3f445a0e41ee2"
+    },
+    "previous_receipts": [
+      "initial.json",
+      "queued-corrected.json",
+      "decoder-disabled/final.json",
+      "before-policy-edge/final.json",
+      "huge-idle-before-fix.json"
+    ],
+    "returncode": 0,
+    "scope": "Real pinned SDK HTTP/direct-call mechanics; CPU-only synthetic fixture/mocked providers. Explicit root-authorized CPU-dev offline decoder opt-in for unrelated synthetic ingest regression; no base-env/product/default changes or paid/vendor/model/GPU calls",
+    "source_after": {
+      "services/provider_gateway/live_mcp.py": "dace683e5823983018d263088cf3c9343703ab3f2d0107a150b00f5f19bce1c6",
+      "services/provider_gateway/mcp_lifecycle.py": "0dc1370272e518ab4c1cbeceeae4e5981ec7d5a9ed2092d3c753cdbc453ef12f",
+      "services/provider_gateway/mcp_server.py": "85ab744334fdf150cbb13c1ac310f51a95d96b6b790f845ed98f8d1e4025d1e1",
+      "services/provider_gateway/mcp_sessions.py": "4c35cc506803190b97867fd7776d81fa6f2e6f58ba4e298654a6c3c75856b34b",
+      "services/provider_gateway/test_mcp_sessions_owned.py": "2989e19a30fb72f6d5a794659f026777802364ed470c47389bcfe4f01d408c74"
+    },
+    "source_before": {
+      "services/provider_gateway/live_mcp.py": "dace683e5823983018d263088cf3c9343703ab3f2d0107a150b00f5f19bce1c6",
+      "services/provider_gateway/mcp_lifecycle.py": "0dc1370272e518ab4c1cbeceeae4e5981ec7d5a9ed2092d3c753cdbc453ef12f",
+      "services/provider_gateway/mcp_server.py": "85ab744334fdf150cbb13c1ac310f51a95d96b6b790f845ed98f8d1e4025d1e1",
+      "services/provider_gateway/mcp_sessions.py": "4c35cc506803190b97867fd7776d81fa6f2e6f58ba4e298654a6c3c75856b34b",
+      "services/provider_gateway/test_mcp_sessions_owned.py": "2989e19a30fb72f6d5a794659f026777802364ed470c47389bcfe4f01d408c74"
+    },
+    "source_unchanged": true,
+    "stats": {
+      "errors": "0",
+      "failures": "0",
+      "hostname": "GCF-DGX",
+      "name": "pytest",
+      "skipped": "0",
+      "tests": "96",
+      "time": "23.709",
+      "timestamp": "2026-11-24T12:56:25.392173-05:00"
+    },
+    "verification_overrides": {
+      "FFmpeg": "own staged7.0.2",
+      "TULSHE_DECODE_MODE": "host",
+      "decoder": "own exact cached network-none/GPU-false profile"
+    }
+  },
+  "passed": true,
+  "published_at": "2026-11-24T18:12:20.921739+00:00",
+  "qualification_boundary": "No native model, GPU, real supplier delivery, actual fiat, performance or fleet qualification.",
+  "schema_version": "1.0.0",
+  "scope": "Real pinned SDK HTTP/direct-call mechanics; CPU-only synthetic fixture/mocked providers. Explicit root-authorized CPU-dev offline decoder opt-in for unrelated synthetic ingest regression; no base-env/product/default changes or paid/vendor/model/GPU calls",
+  "skipped": 0,
+  "source_files": 5,
+  "sources_match_integration": true,
+  "tests_passed": 96
+}

@@ -1,0 +1,379 @@
+{
+  "all_owned_processes_reaped": true,
+  "cleanup_verified": true,
+  "confirmed": true,
+  "finding": "Both HTTP factories retained six initialized orphan sessions and 21 tasks after ten idle seconds; orderly clients and explicit owned DELETE returned registry/tasks to 0/3.",
+  "initial_campaign": {
+    "all_owned_processes_reaped": true,
+    "cleanup_verified": false,
+    "confirmed": true,
+    "followup_all_owned_processes_reaped": true,
+    "followup_ports_not_listening_and_rebindable": true,
+    "followup_receipt": {
+      "path": ".data/mcp-sessions/reproduction-summary.json",
+      "sha256": "5ea81736b1bf7e372a08090ab8aada0f114e1fe3b623a7248bbc21ca15ced018"
+    },
+    "note": "Initial proof retained its false cleanup result: original listening socket lacked SO_REUSEADDR and expected controlled SIGTERM status was overly strict. Corrected second campaign verifies process reaping, no listener and successful rebind. Initial ports independently rechecked below.",
+    "receipt": {
+      "path": ".data/mcp-sessions/orphan-repro-20261124T171320Z/proof.json",
+      "sha256": "790480a6a515f2b583563e1de8fcefd976644934491cbbdd268539d18a0f1998"
+    }
+  },
+  "measurement_boundary": "FD remained 10 throughout these samples. RSS is recorded only. No FD leak, unbounded-duration RSS leak, throughput, denial-of-service, fleet or paid-supplier qualification is claimed. The live-disabled mode authorized no supplier network.",
+  "modes": [
+    {
+      "cleanup": {
+        "owned_stop_signal": "SIGTERM",
+        "port_not_listening": true,
+        "port_rebind": true,
+        "sdk_registry_empty": true,
+        "server_exit_code": -15
+      },
+      "clients": {
+        "abrupt": 6,
+        "orderly": 2,
+        "protocols": [
+          "2025-06-18"
+        ]
+      },
+      "confirmed_retention": true,
+      "mode": "fixture",
+      "no_tools_or_provider_attempts": true,
+      "samples": [
+        {
+          "elapsed_seconds": 0.414,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "callbacks": 0,
+            "remote_submits": 0
+          },
+          "label": "baseline",
+          "registry": 0,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 0,
+            "initialize": 0,
+            "tool_calls": 0
+          },
+          "rss_bytes": 56430592,
+          "tasks": 3,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 1.767,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "callbacks": 0,
+            "remote_submits": 0
+          },
+          "label": "orderly-control-two",
+          "registry": 0,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 2,
+            "initialize": 2,
+            "tool_calls": 0
+          },
+          "rss_bytes": 56922112,
+          "tasks": 3,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 3.008,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "callbacks": 0,
+            "remote_submits": 0
+          },
+          "label": "abrupt-cohort-1",
+          "registry": 2,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 2,
+            "initialize": 4,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57008128,
+          "tasks": 9,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 4.201,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "callbacks": 0,
+            "remote_submits": 0
+          },
+          "label": "abrupt-cohort-2",
+          "registry": 4,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 2,
+            "initialize": 6,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57167872,
+          "tasks": 15,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 5.442,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "callbacks": 0,
+            "remote_submits": 0
+          },
+          "label": "abrupt-cohort-3",
+          "registry": 6,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 2,
+            "initialize": 8,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57315328,
+          "tasks": 21,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 15.463,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "callbacks": 0,
+            "remote_submits": 0
+          },
+          "label": "abrupt-retained-after-ten-idle-seconds",
+          "registry": 6,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 2,
+            "initialize": 8,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57315328,
+          "tasks": 21,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 15.786,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "callbacks": 0,
+            "remote_submits": 0
+          },
+          "label": "explicit-owned-session-delete-cleanup",
+          "registry": 0,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 8,
+            "initialize": 8,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57315328,
+          "tasks": 3,
+          "terminated_in_registry": 0
+        }
+      ]
+    },
+    {
+      "cleanup": {
+        "owned_stop_signal": "SIGTERM",
+        "port_not_listening": true,
+        "port_rebind": true,
+        "sdk_registry_empty": true,
+        "server_exit_code": -15
+      },
+      "clients": {
+        "abrupt": 6,
+        "orderly": 2,
+        "protocols": [
+          "2025-06-18"
+        ]
+      },
+      "confirmed_retention": true,
+      "mode": "live-disabled",
+      "no_tools_or_provider_attempts": true,
+      "samples": [
+        {
+          "elapsed_seconds": 0.438,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "invoice_lines": 0,
+            "live_network_authorized": false
+          },
+          "label": "baseline",
+          "registry": 0,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 0,
+            "initialize": 0,
+            "tool_calls": 0
+          },
+          "rss_bytes": 56696832,
+          "tasks": 3,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 1.791,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "invoice_lines": 0,
+            "live_network_authorized": false
+          },
+          "label": "orderly-control-two",
+          "registry": 0,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 2,
+            "initialize": 2,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57257984,
+          "tasks": 3,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 2.98,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "invoice_lines": 0,
+            "live_network_authorized": false
+          },
+          "label": "abrupt-cohort-1",
+          "registry": 2,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 2,
+            "initialize": 4,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57434112,
+          "tasks": 9,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 4.17,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "invoice_lines": 0,
+            "live_network_authorized": false
+          },
+          "label": "abrupt-cohort-2",
+          "registry": 4,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 2,
+            "initialize": 6,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57589760,
+          "tasks": 15,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 5.365,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "invoice_lines": 0,
+            "live_network_authorized": false
+          },
+          "label": "abrupt-cohort-3",
+          "registry": 6,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 2,
+            "initialize": 8,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57745408,
+          "tasks": 21,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 15.389,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "invoice_lines": 0,
+            "live_network_authorized": false
+          },
+          "label": "abrupt-retained-after-ten-idle-seconds",
+          "registry": 6,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 2,
+            "initialize": 8,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57745408,
+          "tasks": 21,
+          "terminated_in_registry": 0
+        },
+        {
+          "elapsed_seconds": 15.712,
+          "fd": 10,
+          "gateway": {
+            "attempts": 0,
+            "invoice_lines": 0,
+            "live_network_authorized": false
+          },
+          "label": "explicit-owned-session-delete-cleanup",
+          "registry": 0,
+          "request_streams": 0,
+          "rpc": {
+            "delete": 8,
+            "initialize": 8,
+            "tool_calls": 0
+          },
+          "rss_bytes": 57745408,
+          "tasks": 3,
+          "terminated_in_registry": 0
+        }
+      ]
+    }
+  ],
+  "original_private_receipt": {
+    "path": ".data/mcp-sessions/orphan-repro-20261124T171432Z/proof.json",
+    "sha256": "3a2696200acf57aa31263d8f5c3dd9cff6806e5948fc68892fa4563f231453fa"
+  },
+  "published_at": "2026-11-24T18:12:20.921739+00:00",
+  "python": "3.12.3",
+  "sanitization": "Tokens, session IDs, process IDs and private database/profile contents are omitted. Original source/script hashes and measured counters are retained.",
+  "schema_version": "1.0.0",
+  "scope": "Actual pinned SDK initialize/disconnect observation only; no tools called, model/GPU/vendor/PG actions",
+  "script_sha256": "7ae7eba52d9ce851a9ce5e9e86d0188f211ea2b101415f8575024fa812133f64",
+  "sdk": {
+    "anyio": "4.16.0",
+    "httpcore": "1.0.9",
+    "httpx": "0.28.1",
+    "mcp": "1.21.0",
+    "sse-starlette": "3.7.0",
+    "starlette": "0.49.3",
+    "uvicorn": "0.38.0"
+  },
+  "source_after": {
+    ".venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py": "a5dc6b30ee8da6c39bdcdc380c843414b8f1227e32502f175edf7a4f26415b4d",
+    "services/provider_gateway/live_mcp.py": "85ae98025796f7a78f69cd5e3b88bcb0923ae712547039d3f42102ca0faf041d",
+    "services/provider_gateway/mcp_lifecycle.py": "b5ca95dc7c913674baf6405a1f2558d35640720fb60a857cf22d753c2e6b7009",
+    "services/provider_gateway/mcp_server.py": "6657e0251e96bcb5f9c756c35608200c3148fed26e7becd5dcc5c7f1747c1fbb"
+  },
+  "source_before": {
+    ".venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py": "a5dc6b30ee8da6c39bdcdc380c843414b8f1227e32502f175edf7a4f26415b4d",
+    "services/provider_gateway/live_mcp.py": "85ae98025796f7a78f69cd5e3b88bcb0923ae712547039d3f42102ca0faf041d",
+    "services/provider_gateway/mcp_lifecycle.py": "b5ca95dc7c913674baf6405a1f2558d35640720fb60a857cf22d753c2e6b7009",
+    "services/provider_gateway/mcp_server.py": "6657e0251e96bcb5f9c756c35608200c3148fed26e7becd5dcc5c7f1747c1fbb"
+  },
+  "source_unchanged": true
+}

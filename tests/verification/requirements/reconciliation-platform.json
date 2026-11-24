@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "scope": "Full-brief platform/serving reconciliation updated 2026-11-24 for the public BF16 SGLang text/fixed-JSON packet: product 3a80caf978e2ce132c8f47018ad21a4308976a27, local date correction cecd660738bdf09affc39aa4fef3e1f5abded322 and wire-fixture correction af0fd1781e45be2317a46ef841b088dfc6a0bbe4 and prompt-only file guard47d90ecad5d51bdecb66a21321643da0784da652. Explicit native-sglang-text/text-qwen38-27b source uses research-only configuration/token, exact 8k/2k accepted limits, public-text attestation and separate JSON qualification. CPU/disposable-PG/Chromium and local CI-wrapper evidence do not qualify a real model. Hosted c1b99af passes the previous corrected JSON source; the new SGLang head still requires its exact push check. Only A100 0/4 are permitted; actual public SGLang/native JSON remain default-off and unqualified.",
+  "scope": "Whole-brief193-row reconciliation remains145 implemented/47 partial/one superseded with unchanged verification states. November24 adds bounded private MCP admission/idle cleanup, active and queued SDK work protection, original-operation HTTP recovery and real CPU/media/backend/web proof. The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check. Synthetic supplier transports establish no authentic external approval; native model, human, platform and fleet gates remain separate.",
   "historical_reference_gaps": [
     {
       "id": "P1.linking",
@@ -306,7 +306,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Push the integrated SGLang source plus refreshed audit metadata and verify that exact hosted head. Preserve completed hosted c1b99af as previous-source evidence; continue sequential lease accounting only after the SGLang check passes, with actual GPU/kernel/rate qualification kept separate.",
+      "next_action": "Verify the exact normal MCP feature/metadata push and preserve its hosted source/log/artifact/cleanup receipt. Continue only confirmed source gaps or genuine native/external/policy/human/platform/fleet prerequisites; preserve unrelated allocations and distinguish lease time from kernel attribution.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -365,9 +365,38 @@
         "artifacts/verification/public-sglang/contracts.json",
         "artifacts/verification/public-sglang/deployment.json",
         "artifacts/verification/public-sglang/integration.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "artifacts/verification/github-ci/hosted-240d211.json",
+        "artifacts/verification/github-ci/hosted-2b3e5cf.json",
+        "artifacts/verification/github-ci/hosted-0c48a85.json",
+        "artifacts/verification/github-ci/hosted-4dbfbe6.json",
+        "docs/dev/mcp-sessions-20261124.md",
+        "artifacts/verification/mcp-sessions/api-20261124T180239Z-b988e5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175129Z-98835d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175251Z-5b880d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175350Z-aec1d5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175510Z-568dfb.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175921Z-cad2b4.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T180325Z-1ccde6.json",
+        "artifacts/verification/mcp-sessions/ci-guards.json",
+        "artifacts/verification/mcp-sessions/ci-stage-summary.json",
+        "artifacts/verification/mcp-sessions/ci-stage.json",
+        "artifacts/verification/mcp-sessions/cleanup.json",
+        "artifacts/verification/mcp-sessions/contracts.json",
+        "artifacts/verification/mcp-sessions/current-state.json",
+        "artifacts/verification/mcp-sessions/deployment.json",
+        "artifacts/verification/mcp-sessions/integration.json",
+        "artifacts/verification/mcp-sessions/main-api.json",
+        "artifacts/verification/mcp-sessions/migration-scope.json",
+        "artifacts/verification/mcp-sessions/owner.json",
+        "artifacts/verification/mcp-sessions/reproduction.json",
+        "artifacts/verification/mcp-sessions/rollback-backups.json",
+        "artifacts/verification/mcp-sessions/verification-history.json",
+        "tools/ci/mcp_sessions.py",
+        "tests/verification/ci/test_contract_collection.py",
+        "tests/verification/ci/test_mcp_sessions_ci.py"
       ],
-      "rationale": "The private repository and unfiltered push workflow remain operational. Actual hosted c1b99af passed the corrected fixed-JSON/accepted-limit/package source; the initial 355 module-collection failure and prior 6e/c02 successes remain dated history. The later public SGLang product has 212 owner engine/capacity, 142 owner API, 41 independent API and one 12-check Chromium journey plus 64 local CI guards; these overlap and are not summed. Local web 354/build and 306 portable codec roundtrips are recorded separately. Its own hosted push is pending, with no real GPU/parser/model/provider/native-client promotion inferred."
+      "rationale": "The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check. Existing unfiltered push/PR CPU workflow and private authenticated repository remain operational; no native or production qualification is inferred."
     },
     {
       "id": "P1.oidc",
@@ -1643,7 +1672,7 @@
         "qualification"
       ],
       "remaining_detail": "Both public text routes retain the two fixed JSON presets and now one fixed calculator round trip with independent profile/schema/tokenizer authority, shared8k/2k bounds, one180s database origin, encrypted per-phase checkpoints and complete-only web receipts. Actual Temporal recovery, charge/refund lock fences and safe history/copy are verified on CPU/private transports. No genuine native JSON/tool attestation is installed; activation remains off. Broader approved tool/schema/reasoning modes and representative native semantic/quality/locale/load acceptance remain incomplete.",
-      "next_action": "Retain the accepted JSON/calculator whole-result and actual Temporal/credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; implement broader modes only against approved compatible profiles. The next prerequisite-free investigation is reproduction-first private MCP orphan-session lifecycle, not native qualification.",
+      "next_action": "Retain the existing JSON/calculator whole-result, actual Temporal and credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; broader approved schemas/tools/reasoning require compatible profiles. The separate confirmed private MCP lifecycle source gap is now implemented and locally verified, not a native qualification.",
       "evidence": [
         "artifacts/verification/final-campaign/focused-run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -1894,7 +1923,7 @@
         "qualification"
       ],
       "remaining_detail": "Both public text routes retain the two fixed JSON presets and now one fixed calculator round trip with independent profile/schema/tokenizer authority, shared8k/2k bounds, one180s database origin, encrypted per-phase checkpoints and complete-only web receipts. Actual Temporal recovery, charge/refund lock fences and safe history/copy are verified on CPU/private transports. No genuine native JSON/tool attestation is installed; activation remains off. Broader approved tool/schema/reasoning modes and representative native semantic/quality/locale/load acceptance remain incomplete.",
-      "next_action": "Retain the accepted JSON/calculator whole-result and actual Temporal/credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; implement broader modes only against approved compatible profiles. The next prerequisite-free investigation is reproduction-first private MCP orphan-session lifecycle, not native qualification.",
+      "next_action": "Retain the existing JSON/calculator whole-result, actual Temporal and credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; broader approved schemas/tools/reasoning require compatible profiles. The separate confirmed private MCP lifecycle source gap is now implemented and locally verified, not a native qualification.",
       "evidence": [
         "artifacts/verification/final-campaign/focused-run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -2435,17 +2464,39 @@
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "Actual pinned MCP cleanup/protocol/auth pass; sustained session churn,disconnect and concurrency on deployed SDK/shim remain unqualified.",
-      "next_action": "Run bounded sustained SDK/session churn/disconnect/load with resource measurements.",
+      "remaining_detail": "Actual pinned MCP protocol/auth, reserved/initialized/closing admission bounds, abrupt-disconnect idle cleanup, active and earliest-queued work, uncertain-close retention and original-operation API/Chromium recovery pass on CPU fixtures. Representative sustained deployed concurrency/churn, arbitrary per-session workload and fleet/resource/performance acceptance remain unqualified; no total RSS/FD bound is claimed.",
+      "next_action": "Retain the source-bound adversarial SDK/HTTP and canonical recovery tests. Qualify representative sustained deployed workloads and resource/failure behavior before broader release claims; production canonical Runtime.call remains in-process and starts no HTTP session watcher.",
       "evidence": [
         "artifacts/verification/q23/run.json",
         "artifacts/verification/q0/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/backend-web-provider/independent-canonical.json",
         "artifacts/verification/backend-web-provider/canonical-owner.json",
-        "artifacts/verification/web-backend/provider-protocol-web.json"
+        "artifacts/verification/web-backend/provider-protocol-web.json",
+        "docs/dev/mcp-sessions-20261124.md",
+        "artifacts/verification/mcp-sessions/api-20261124T180239Z-b988e5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175129Z-98835d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175251Z-5b880d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175350Z-aec1d5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175510Z-568dfb.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175921Z-cad2b4.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T180325Z-1ccde6.json",
+        "artifacts/verification/mcp-sessions/ci-guards.json",
+        "artifacts/verification/mcp-sessions/ci-stage-summary.json",
+        "artifacts/verification/mcp-sessions/ci-stage.json",
+        "artifacts/verification/mcp-sessions/cleanup.json",
+        "artifacts/verification/mcp-sessions/contracts.json",
+        "artifacts/verification/mcp-sessions/current-state.json",
+        "artifacts/verification/mcp-sessions/deployment.json",
+        "artifacts/verification/mcp-sessions/integration.json",
+        "artifacts/verification/mcp-sessions/main-api.json",
+        "artifacts/verification/mcp-sessions/migration-scope.json",
+        "artifacts/verification/mcp-sessions/owner.json",
+        "artifacts/verification/mcp-sessions/reproduction.json",
+        "artifacts/verification/mcp-sessions/rollback-backups.json",
+        "artifacts/verification/mcp-sessions/verification-history.json"
       ],
-      "rationale": "Pinned instance-local transport shutdown ordering fixes the reproducedClosedResourceError; independent actualMCP handshake/schema/auth tests pass without the prior error."
+      "rationale": "The original pinned instance-local shutdown ordering fixed ClosedResourceError. Reproduction then retained six abandoned sessions and18 extra background tasks after10idle seconds in both factories; FDs stayed flat10. Server-owned64-session/120-second policy now counts reservations and closing resources, uses monotonic idle completion and protects queued/running actual SDK work after disconnect. A reviewed per-instance pinned Server.run association precedes scheduling; connect exit and zero activity prove release. Expiry never submits/cancels supplier operations. Independent37 API/transport and14 actual Chromium milestones preserve original IDs, one intent/settlement per job and124charged124released0held through real CPU media validation. Two scheduling defects, failed decode opt-in and verifier failures are preserved, not counted as passes. No live supplier, native or fleet qualification follows."
     },
     {
       "id": "I5.video-vendor",

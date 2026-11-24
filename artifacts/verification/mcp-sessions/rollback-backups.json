@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "observed_at": "2026-11-24T18:07:10.532943+00:00",
+  "scope": "Read-only verification of all12 stopped original rollback containers retained by the applied two-A100 plan; identities match prior source snapshot. Stopped historical device assignments never authorize activation.",
+  "backup_count": 12,
+  "backups": [
+    {
+      "profile": "conditioned-audio",
+      "identity_sha256": "a6dd33c6984dc2a009add9d8483f6ed3ea74c6a1e9c7ac54c88695c168a0d240",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "conditioned-image",
+      "identity_sha256": "2c9a3952eb41b20988e85266d20a0a60800a84292c7de2e5cf1750fbd22a5b12",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "effects",
+      "identity_sha256": "ddbd0b628c2d4e7664218a3848f37f82db17417640950598301f648714736b1c",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "image",
+      "identity_sha256": "c081edc0d07fc6c3b03e6e96bb7c12e532ccf885ed021deb3ca0bba8aa5035dd",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "music",
+      "identity_sha256": "e5c5d8360c00abd8db2851376949ef893340137fbb8c968848e60310163980ce",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "music120",
+      "identity_sha256": "1fba8f802da787f461f51c36eafdd47b7db69ace7d4ee716702708bb32689b0d",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "research",
+      "identity_sha256": "5f3d130fb643fcf84cb347400d450bd1910d6ce5b8b9a8f0de9d184be6694e3d",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "speech",
+      "identity_sha256": "4340efe6924d00490bbfaae235a4acca1acbd6c9430cd4664892c7fccb7b7207",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "text",
+      "identity_sha256": "f86cfc1b2c9d2ed237cf7160cb4c3cc6d1f70dbbeb5bf95e9e9da53b0d02a688",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "video",
+      "identity_sha256": "8354145afad7cbb22356afe2a2ed6ed8b97967d263044563d1c7df102cf35fb8",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "video720",
+      "identity_sha256": "c2be6bc71d3356082a83f5929fc1e783c0a559fe65ef481489f918a054af0d6f",
+      "running": false,
+      "restart_policy": "no"
+    },
+    {
+      "profile": "wan",
+      "identity_sha256": "b1c9d5bc19f79e4d63fd6101d8c5321d7b0e097caea0e3da76057b85155011fa",
+      "running": false,
+      "restart_policy": "no"
+    }
+  ],
+  "docker_mutations": 0,
+  "model_starts": 0
+}

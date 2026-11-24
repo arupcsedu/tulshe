@@ -1,6 +1,23 @@
 # Local development and testing
 
-## November 24 fixed calculator workflow
+## November 24 private MCP session bounds
+
+The [MCP packet](mcp-sessions-20261124.md), product `108a137`, is implemented and
+locally verified: 96 gateway cases, 37 independent transport/API cases, one
+14-milestone Chromium journey and an actual 14-check CI-wrapper run. CI/contract
+guards pass 271 checks; the web build and 428 tests pass. Both private HTTP
+gateways default to 64 sessions and 120 idle seconds; active/queued SDK work and
+original supplier IDs survive client loss. Production provider calls remain in
+process. All 14 backends were refreshed with 15 managed services healthy.
+
+Calculator push `4dbfbe6` [passed hosted CI](https://github.com/arupcsedu/tulshe/actions/runs/45445093476)
+with 3,302 Python, 428 web and seven Chromium tests, including seven closed
+calculator Temporal workflows. Its 30 calculator contract guards were not part
+of that run; the current collection fix includes all 42 guards. The new MCP head
+requires its own hosted result. Remaining genuine prerequisites are in the
+[execution queue](execution-queue.md). Earlier sections preserve dated snapshots.
+
+## Historical calculator pre-push snapshot — November 24
 
 The [calculator packet](calculator-tools-20261124.md) adds one typed local tool,
 exact rational receipts and complete-only web display, copy and cancellation.

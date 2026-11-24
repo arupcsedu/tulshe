@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "source_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "started_at": "2026-11-24T18:06:25.153741+00:00",
+  "completed_at": "2026-11-24T18:06:35.980330+00:00",
+  "scope": "Authenticated main discovery against the full shared schema, ordinary text availability, default-off calculator quote rejection before hold, no unqualified JSON/tool/native exposure, logout denial. Actual provider gateway recovery/cancellation/unknown-acceptance verified separately using real backend orchestration, authenticated pinned SDK HTTP and synthetic supplier protocols in disposable CPU API/Chromium campaigns. Canonical main Runtime.call remains in-process; no live supplier profile enabled.",
+  "catalog_schema_valid": true,
+  "catalog_capabilities": 31,
+  "unqualified_json_presets_advertised": 0,
+  "unqualified_tool_presets_advertised": 0,
+  "ordinary_text_available": true,
+  "calculator_disabled_quote_status": 422,
+  "calculator_disabled_quote_error": "tool_preset_unavailable",
+  "native_activation": false,
+  "native_qualification_issued": false,
+  "runtime_env_unchanged": true,
+  "canonical_before": {
+    "jobs": 873,
+    "quotes": 1239,
+    "execution_leases": 0,
+    "postings": 7908,
+    "held_credits": 0,
+    "available_credits": 1656222
+  },
+  "canonical_after": {
+    "jobs": 873,
+    "quotes": 1239,
+    "execution_leases": 0,
+    "postings": 7908,
+    "held_credits": 0,
+    "available_credits": 1656222
+  },
+  "customer_jobs_quotes_leases_and_credits_unchanged": true,
+  "development_session_created_and_revoked": true,
+  "model_starts": 0,
+  "generation_jobs": 0,
+  "private_harness_sha256": "ee3be57f13fd07f19b1c6c6301c56d7cf23dd71467cae3b55764c76a1c00a111"
+}

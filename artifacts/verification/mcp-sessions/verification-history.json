@@ -1,0 +1,779 @@
+{
+  "final_acceptance": {
+    "actual_ci_wrapper_milestones": 14,
+    "chromium_journeys": 1,
+    "chromium_milestones": 14,
+    "counting_boundary": "Owner, independent and CI scopes overlap. Repeated runs are not added to create a unique whole-application total.",
+    "focused_ci_guards": 229,
+    "focused_contract_guards": 42,
+    "focused_guard_total": 271,
+    "independent_combined_cases": 37,
+    "independent_pg_api_cases": 4,
+    "independent_transport_cases": 33,
+    "owner_cases": 96
+  },
+  "integration_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "original_public_receipts_preserved": {
+    "api-20261124T180239Z-b988e5.json": {
+      "sha256": "3d54cacf4c4ade90c151b3d7aaf5fcf857d3bf1330351ed6fd705095e1bd9d45",
+      "unchanged": true
+    },
+    "browser-20261124T175129Z-98835d.json": {
+      "sha256": "c11ce1c9fe63cff87d33606c1bfd5ac8ae8d1f969c5b2f3f482d9bc4e91a8d0d",
+      "unchanged": true
+    },
+    "browser-20261124T175251Z-5b880d.json": {
+      "sha256": "24e90f605ab571bf6ae9066f4296b54f0fada864ba5f13400d678ddce677a95f",
+      "unchanged": true
+    },
+    "browser-20261124T175350Z-aec1d5.json": {
+      "sha256": "25d09a69390fb3995781615e00b873638d61a93b4d1ca5651282b73bba06c1e3",
+      "unchanged": true
+    },
+    "browser-20261124T175510Z-568dfb.json": {
+      "sha256": "3ca3886af5441519091c25a2e95ac4742fa5e4e41ef730ba5f0515acc4abaed8",
+      "unchanged": true
+    },
+    "browser-20261124T175921Z-cad2b4.json": {
+      "sha256": "8c503961ed0f10e694dd8621732877cecaadad3c8f49c57145b34b6033e64cbb",
+      "unchanged": true
+    },
+    "browser-20261124T180325Z-1ccde6.json": {
+      "sha256": "23893e4d5f0bd63b1e66190a5831e47d4ea1bac8f46059e1d913002ff63033f0",
+      "unchanged": true
+    }
+  },
+  "published_at": "2026-11-24T18:13:32.524010+00:00",
+  "records": [
+    {
+      "classification": "provisional_pass",
+      "counts": {
+        "elapsed_seconds": 11.346,
+        "errors": 0,
+        "failures": 0,
+        "passed": 36,
+        "skipped": 0,
+        "tests": 36
+      },
+      "description": "Selected owner session/server cases before the full gateway campaign.",
+      "id": "owner-initial",
+      "junit": {
+        "path": ".data/mcp-sessions/owner/initial.xml",
+        "sha256": "2e5029f5a2d5df011f8c845573154aa683c8d4748f1adcb8c12183ff177a9427"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/owner/initial.log",
+        "sha256": "eddebdfa5be41c49511fce8143928ef34ca6cb9162f9ecf2cece307afa49ddee"
+      }
+    },
+    {
+      "classification": "provisional_pass",
+      "counts": {
+        "elapsed_seconds": 3.846,
+        "errors": 0,
+        "failures": 0,
+        "passed": 5,
+        "skipped": 0,
+        "tests": 5
+      },
+      "description": "Five legacy transport checks.",
+      "id": "owner-legacy-initial",
+      "junit": {
+        "path": ".data/mcp-sessions/owner/legacy-initial.xml",
+        "sha256": "cded4bed08fb3ae11a9d1e02c4b63e98208085a33fb11b89113d9f26b8b4360b"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/owner/legacy-initial.log",
+        "sha256": "ca4161cfbd679aecf0fb3058d1b038c7c4927dceff4959425c651cf18971953e"
+      }
+    },
+    {
+      "classification": "provisional_pass",
+      "counts": {
+        "elapsed_seconds": 12.693,
+        "errors": 0,
+        "failures": 0,
+        "passed": 42,
+        "skipped": 0,
+        "tests": 42
+      },
+      "description": "Selected owner run after an intermediate queued-work correction. The earlier independent queue window was subsequently corrected.",
+      "id": "owner-queued-corrected",
+      "junit": {
+        "path": ".data/mcp-sessions/owner/queued-corrected.xml",
+        "sha256": "ec7db3701393a2c3d3f162932de6e94a840dd6eaa49acb45b2288d5d9ce789b1"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/owner/queued-corrected.log",
+        "sha256": "24f85d808c3e3cb8274268ae38a4cdfb5a66ec8605a5b9ea734bef5347e99c1c"
+      }
+    },
+    {
+      "classification": "verification_prerequisite_failure",
+      "counts": {
+        "elapsed_seconds": 13.442,
+        "errors": 0,
+        "failures": 1,
+        "passed": 90,
+        "skipped": 0,
+        "tests": 91
+      },
+      "description": "90 passed; one existing synthetic MP4 ingest case failed because isolated decode was disabled. Root-authorized subprocess-only exact offline CPU decode opt-in resolved this prerequisite without changing production decoder settings.",
+      "id": "owner-decoder-disabled",
+      "junit": {
+        "path": ".data/mcp-sessions/owner/decoder-disabled/final.xml",
+        "sha256": "0d8fe5ff2d55fa00e2e991cbe76d2c665595f8a2ec82dd33c395f20a8ef0388d"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/owner/decoder-disabled/final.log",
+        "sha256": "39a6bc69869aca28720216e1b06aa3f4317113d4465eef0280f05c8e84232371"
+      }
+    },
+    {
+      "classification": "provisional_pass",
+      "counts": {
+        "elapsed_seconds": 23.597,
+        "errors": 0,
+        "failures": 0,
+        "passed": 95,
+        "skipped": 0,
+        "tests": 95
+      },
+      "description": "95 gateway cases passed before the enormous-integer idle validation edge correction.",
+      "id": "owner-before-policy-edge",
+      "junit": {
+        "path": ".data/mcp-sessions/owner/before-policy-edge/final.xml",
+        "sha256": "ed348db3c5b71126aab1a923e8a2e00f0f53315f0e117a4d43a6390e11856e23"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/owner/before-policy-edge/final.log",
+        "sha256": "aaa26a7c67f90cd48bde3635387df457513a926bcc5c2c6fe787386fe99076cd"
+      }
+    },
+    {
+      "classification": "final_source_bound_pass",
+      "counts": {
+        "elapsed_seconds": 23.709,
+        "errors": 0,
+        "failures": 0,
+        "passed": 96,
+        "skipped": 0,
+        "tests": 96
+      },
+      "description": "96 gateway cases; five source/test content hashes match the final integration.",
+      "id": "owner-final",
+      "junit": {
+        "path": ".data/mcp-sessions/owner/final.xml",
+        "sha256": "c4fd1c091383acdbae1cc48828672a1f6402366f384173b3c8c3f445a0e41ee2"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/owner/final.log",
+        "sha256": "d54a014e9745398ebdc145527ea196a0e854ceddad064e0cd1db02e61ad28f53"
+      }
+    },
+    {
+      "classification": "harness_failure",
+      "counts": {
+        "elapsed_seconds": 0.734,
+        "errors": 0,
+        "failures": 29,
+        "passed": 0,
+        "skipped": 0,
+        "tests": 29
+      },
+      "description": "29 import failures: QA expected SessionPolicy in mcp_lifecycle; implementation exports it from mcp_sessions. No actual SDK dispatch was exercised by these failures.",
+      "id": "independent-transport-first",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-transport-first.xml",
+        "sha256": "b0eaee4ac8412e6f00b1229c30e14973dc28e7642688de999300ecab20a063fd"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-transport-first.log",
+        "sha256": "96a17aca61a9ff707b9a45ff42d675a8359646da5a78357577071e1b675571ec"
+      }
+    },
+    {
+      "classification": "mixed_harness_and_confirmed_source_failure",
+      "counts": {
+        "elapsed_seconds": 7.941,
+        "errors": 0,
+        "failures": 5,
+        "passed": 24,
+        "skipped": 0,
+        "tests": 29
+      },
+      "description": "24 passed/5 failed: two fixtures sampled idle activity before initialized notification quiesced; two patched transport.terminate instead of the captured original closer. The remaining queued-first-RPC failure was a product lifetime defect, isolated next.",
+      "id": "independent-transport-second",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-transport-second.xml",
+        "sha256": "9ac616db94567f0da2e6506a608029dac759c237f4692eff063d77030c1e91ff"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-transport-second.log",
+        "sha256": "b39be475d0873c602e435eca2b14e934cc07101bfa9d3046eca4bd96e32746ac"
+      }
+    },
+    {
+      "classification": "confirmed_source_defect",
+      "counts": {
+        "elapsed_seconds": 7.923,
+        "errors": 0,
+        "failures": 1,
+        "passed": 30,
+        "skipped": 0,
+        "tests": 31
+      },
+      "description": "30 passed/1 failed. Actual SDK peer death plus HTTP scope cancellation left the first queued RPC in ServerSession._in_flight with slot.session unset. Idle sweep began closing unfinished work. Intermediate per-instance _handle_message association corrected this tested boundary.",
+      "id": "independent-transport-third",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-transport-third.xml",
+        "sha256": "8be2b4b15c03d4828f31cc1629d1bdbca168f5cd4a2b32208a0bfb41e976644e"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-transport-third.log",
+        "sha256": "42578503c5562a827104dccb1b357e7b8e475a656be8ab4aa7fe3a367d05b8c7"
+      }
+    },
+    {
+      "classification": "provisional_fix_pass",
+      "counts": {
+        "elapsed_seconds": 1.635,
+        "errors": 0,
+        "failures": 0,
+        "passed": 2,
+        "skipped": 0,
+        "tests": 2
+      },
+      "description": "Both entered-logical and queued _handle_request boundaries passed the intermediate fix.",
+      "id": "independent-queued-fixed",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-queued-fixed.xml",
+        "sha256": "1bec5be5bc8a6c108bb240f1c3e334a4ce1b47a1213864c5f1f0676fc36230b3"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-queued-fixed.log",
+        "sha256": "11426ee4b74da96fa0eee0afa99c7d977bdeb27f9d0cec9884f22d6e98990524"
+      }
+    },
+    {
+      "classification": "confirmed_source_defect",
+      "counts": {
+        "elapsed_seconds": 3.086,
+        "errors": 0,
+        "failures": 1,
+        "passed": 0,
+        "skipped": 0,
+        "tests": 1
+      },
+      "description": "A gate before the first scheduled _handle_message wrapper still left slot.session unset after actual peer death and HTTP scope cancellation. Final source captures actual ServerSession in per-instance pinned Server.run before message iteration/start_soon; no global SDK patch.",
+      "id": "independent-earliest-queue-first",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-earliest-queue-first.xml",
+        "sha256": "7066888f8dab4282502d4ec75b71276678692b03331ff412fdf3f4c86e0a06ba"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-earliest-queue-first.log",
+        "sha256": "403b0d9154f6e7f49b0c6936caeaf12febb8dd64ca8dc2ad56c802ef087bb288"
+      }
+    },
+    {
+      "classification": "provisional_fix_pass",
+      "counts": {
+        "elapsed_seconds": 1.034,
+        "errors": 0,
+        "failures": 0,
+        "passed": 1,
+        "skipped": 0,
+        "tests": 1
+      },
+      "description": "The same earliest queued-boundary case passed after Server.run association.",
+      "id": "independent-earliest-queue-fixed",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-earliest-queue-fixed.xml",
+        "sha256": "51fec7c83e65c9ac67fb52e4233d65d86cc0460b891c2606711011bd045f575a"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-earliest-queue-fixed.log",
+        "sha256": "e6e0228ce8dd07e589e9fdb38d5fcc6e9dd28f3f4092cd0dd4fb0b46bb8f626a"
+      }
+    },
+    {
+      "classification": "provisional_pass",
+      "counts": {
+        "elapsed_seconds": 20.292,
+        "errors": 0,
+        "failures": 0,
+        "passed": 36,
+        "skipped": 0,
+        "tests": 36
+      },
+      "description": "36 combined transport/API cases, before the huge-idle parameter was added.",
+      "id": "independent-combined-provisional",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-combined-provisional.xml",
+        "sha256": "60195bdee85a5d70b6acfbb9ec55421bd1310bc4441eba7d5282fde8c0cb4636"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-combined-provisional.log",
+        "sha256": "e124405f973cae1ae73d490653e5ef54374711a30fd25aa403bd2d378c9bef86"
+      }
+    },
+    {
+      "classification": "provisional_pass",
+      "counts": {
+        "elapsed_seconds": 20.376,
+        "errors": 0,
+        "failures": 0,
+        "passed": 37,
+        "skipped": 0,
+        "tests": 37
+      },
+      "description": "37 combined cases before the final QA commit and authoritative captures.",
+      "id": "independent-combined-final-provisional",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-combined-final-provisional.xml",
+        "sha256": "f5cf9a2a3e519faea72b0ed5160337edebe26f28246f1994b5c56023e1fc040d"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-combined-final-provisional.log",
+        "sha256": "9907463c28c63ce6312238e5462cb87bf8394977c5612e73cff721f7e7ced6d8"
+      }
+    },
+    {
+      "classification": "confirmed_source_defect",
+      "description": "Pure constructor diagnostic: 10**400 reached math.isfinite before bounded range rejection. Bound-first validation and regression now reject it with ValueError. No pytest count is inferred from this diagnostic.",
+      "expected_exception": "ValueError",
+      "id": "owner-huge-idle-before-fix",
+      "observed_exception": "OverflowError",
+      "receipt": {
+        "path": ".data/mcp-sessions/owner/huge-idle-before-fix.json",
+        "sha256": "18fc1470256c5364fb8ddfbd717a0a1d24b3c9508e8eeb4bc217e9a3f24860fd"
+      }
+    },
+    {
+      "classification": "harness_failure",
+      "counts": {
+        "elapsed_seconds": 8.398,
+        "errors": 0,
+        "failures": 4,
+        "passed": 0,
+        "skipped": 0,
+        "tests": 4
+      },
+      "description": "Four API failures before mocked supplier dispatch: helper record(path, **event) collided with event path=...; corrected the positional argument name.",
+      "id": "independent-api-20261124T174734Z",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-api/20261124T174734Z/pytest.xml",
+        "sha256": "d3a49cfd16acec389357d73c39b0d4436d1a2138d774d23c7ce2daf239738ae9"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-api/20261124T174734Z/pytest.log",
+        "sha256": "32f712dcdb64e8513677f0b234264a9c7d9551603dda3610d625e4cafbea7543"
+      }
+    },
+    {
+      "classification": "harness_failure",
+      "counts": {
+        "elapsed_seconds": 2.743,
+        "errors": 0,
+        "failures": 1,
+        "passed": 0,
+        "skipped": 0,
+        "tests": 1
+      },
+      "description": "One selected diagnostic reproduced the same logging collision; three cases were deselected.",
+      "id": "independent-api-20261124T174838Z",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-api/20261124T174838Z/pytest.xml",
+        "sha256": "e14412f7d3630669670bf7fbaaae72a06d72ee1bbe627c795631e800bc591d74"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-api/20261124T174838Z/pytest.log",
+        "sha256": "862b62d11796f071f5519ea85c97ceb76f7805b8b5eee92645a86c4ee121a49d"
+      }
+    },
+    {
+      "classification": "provisional_pass",
+      "counts": {
+        "elapsed_seconds": 12.732,
+        "errors": 0,
+        "failures": 0,
+        "passed": 4,
+        "skipped": 0,
+        "tests": 4
+      },
+      "description": "First corrected four-case actual PG/API/SDK bridge run.",
+      "id": "independent-api-20261124T174858Z",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-api/20261124T174858Z/pytest.xml",
+        "sha256": "2915090542fe9c8397168cd62aa86713110543b284c97193444828738741eb47"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-api/20261124T174858Z/pytest.log",
+        "sha256": "1fe2f3ae345eaa0c8278c72f7a139cea581f2c4e2c641c325ce614c1178f7ed6"
+      }
+    },
+    {
+      "classification": "provisional_pass",
+      "counts": {
+        "elapsed_seconds": 12.829,
+        "errors": 0,
+        "failures": 0,
+        "passed": 4,
+        "skipped": 0,
+        "tests": 4
+      },
+      "description": "Four-case provisional API run.",
+      "id": "independent-api-20261124T175030Z",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-api/20261124T175030Z/pytest.xml",
+        "sha256": "977858dcf052581c0a9f4cc0595f05539e4b6b375248fbfa0c95b55b3502b277"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-api/20261124T175030Z/pytest.log",
+        "sha256": "b0e5d302e31a772833902118141bcb0c00276bfdfe3372eed0f88df1f82d8a29"
+      }
+    },
+    {
+      "classification": "provisional_pass",
+      "counts": {
+        "elapsed_seconds": 14.431,
+        "errors": 0,
+        "failures": 0,
+        "passed": 4,
+        "skipped": 0,
+        "tests": 4
+      },
+      "description": "Four cases after unknown-operation paths also lost their actual SDK handoff and observed real orphan expiry. Unknown state retained its hold without fabricated refund or supplier resubmit.",
+      "id": "independent-api-20261124T175150Z",
+      "junit": {
+        "path": ".data/mcp-sessions/independent-api/20261124T175150Z/pytest.xml",
+        "sha256": "a87b059bc1df914d9429d26f3b56f7ddf16b267e2afc7172844047b65d0a0403"
+      },
+      "log": {
+        "path": ".data/mcp-sessions/independent-api/20261124T175150Z/pytest.log",
+        "sha256": "4cab0d264330fee29f7d3f20c80ca554eb81cc527240638c28979e1314774782"
+      }
+    },
+    {
+      "classification": "final_source_bound_pass",
+      "counts": {
+        "elapsed_seconds": 20.365,
+        "errors": 0,
+        "failures": 0,
+        "passed": 37,
+        "skipped": 0,
+        "tests": 37
+      },
+      "description": "33 transport plus four real PG/API/worker/provider-bridge cases on exact 108a, with owned schema cleanup.",
+      "id": "independent-api-authoritative",
+      "junit": {
+        "path": ".data/mcp-sessions-api/20261124T180239Z-b988e5/pytest.xml",
+        "sha256": "36763dffa65ae944678970de9f2c44f1709884ced2ec36d894545680d94a949e"
+      },
+      "log": {
+        "path": ".data/mcp-sessions-api/20261124T180239Z-b988e5/pytest.log",
+        "sha256": "828e217119cc692529cf712f965f67862550fc9e9164941e69bc9c0ffd83bf93"
+      },
+      "public_receipt": {
+        "path": "artifacts/verification/mcp-sessions/api-20261124T180239Z-b988e5.json",
+        "sha256": "3d54cacf4c4ade90c151b3d7aaf5fcf857d3bf1330351ed6fd705095e1bd9d45"
+      }
+    },
+    {
+      "browser_stats": {
+        "expected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 1
+      },
+      "checks_passed": 1,
+      "checks_recorded": 1,
+      "classification": "harness_failure",
+      "cleanup": {
+        "disposable_schema_removed": true,
+        "gateway_shutdown_verified": true,
+        "owned_clients_reaped": true,
+        "owned_processes_stopped": true,
+        "ports_released": true
+      },
+      "description": "QA subprocess guard replaced Popen with a function before lazy SDK import; the Popen[bytes] annotation failed. No MCP RPC, inference intent or supplier POST occurred. Original admitted hold was released on job failure.",
+      "id": "browser-20261124T175129Z-98835d",
+      "original_playwright_report": {
+        "path": ".data/mcp-sessions-browser/20261124T175129Z-98835d/report.json",
+        "sha256": "24d9a5ef2590023ae8c061d515cdf625c77f06aebb4d433bf25c6232aea02839"
+      },
+      "passed": false,
+      "private_log_hashes": {
+        ".data/mcp-sessions-browser/20261124T175129Z-98835d/api.log": "cda31fd31fdc46c8ad3496eb1ee59a63a3f7b32882fa158f10e82202e29ff716",
+        ".data/mcp-sessions-browser/20261124T175129Z-98835d/browser.log": "bbe5abb604d1bc2173fc750240b3154d4785255d3be3de5ab4d527ca5194eb73",
+        ".data/mcp-sessions-browser/20261124T175129Z-98835d/gateway.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175129Z-98835d/web.log": "fa7ad53d009a8da82c41b96981332f8791118ca0baa57105b62ef8b2e1edb34e",
+        ".data/mcp-sessions-browser/20261124T175129Z-98835d/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receipt": {
+        "path": "artifacts/verification/mcp-sessions/browser-20261124T175129Z-98835d.json",
+        "sha256": "c11ce1c9fe63cff87d33606c1bfd5ac8ae8d1f969c5b2f3f482d9bc4e91a8d0d"
+      },
+      "source_commit": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
+      "source_unchanged": true
+    },
+    {
+      "browser_stats": {
+        "expected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 1
+      },
+      "checks_passed": 1,
+      "checks_recorded": 1,
+      "classification": "harness_failure",
+      "cleanup": {
+        "disposable_schema_removed": true,
+        "gateway_shutdown_verified": true,
+        "owned_clients_reaped": true,
+        "owned_processes_stopped": true,
+        "ports_released": true
+      },
+      "description": "Diagnostic repeat retained the worker TypeError trace for the same guard/import interaction; no supplier POST.",
+      "id": "browser-20261124T175251Z-5b880d",
+      "original_playwright_report": {
+        "path": ".data/mcp-sessions-browser/20261124T175251Z-5b880d/report.json",
+        "sha256": "f9aa5da9729a8a7ecf8c0b6f37c508c1417623865da3831937164534728b1508"
+      },
+      "passed": false,
+      "private_log_hashes": {
+        ".data/mcp-sessions-browser/20261124T175251Z-5b880d/api.log": "210f69894c9a9a388dbb4e688fd837c11f8af62de024f3e00750896cd2abcdb9",
+        ".data/mcp-sessions-browser/20261124T175251Z-5b880d/browser.log": "032a55eb730e4f2cb9302d1ad14f4351ef2a0ffa8b141f5e42be7e5698f46118",
+        ".data/mcp-sessions-browser/20261124T175251Z-5b880d/gateway.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175251Z-5b880d/web.log": "f15afc8a515c41b44a6ae9ad5f6e25496fba6d1780c357f61e3e303fd648fb7b",
+        ".data/mcp-sessions-browser/20261124T175251Z-5b880d/worker.log": "ad411c1b862051d8a0274cdfa4866b6de3c851768f22895c34f6eab8f91c71fc"
+      },
+      "receipt": {
+        "path": "artifacts/verification/mcp-sessions/browser-20261124T175251Z-5b880d.json",
+        "sha256": "24e90f605ab571bf6ae9066f4296b54f0fada864ba5f13400d678ddce677a95f"
+      },
+      "source_commit": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
+      "source_unchanged": true
+    },
+    {
+      "browser_stats": {
+        "expected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 1
+      },
+      "checks_passed": 2,
+      "checks_recorded": 2,
+      "classification": "harness_failure",
+      "cleanup": {
+        "disposable_schema_removed": true,
+        "gateway_shutdown_verified": true,
+        "owned_clients_reaped": true,
+        "owned_processes_stopped": true,
+        "ports_released": true
+      },
+      "description": "After correcting the guard to a Popen subclass, the observer repeatedly sent authorized tools/list POSTs to the session being measured. These legitimate requests refreshed idle activity. Observer now samples private state and probes the old ID only after actual ownership ends. This was not a demonstrated product leak.",
+      "id": "browser-20261124T175350Z-aec1d5",
+      "original_playwright_report": {
+        "path": ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/report.json",
+        "sha256": "06ea181f9e28d0ddf3d0b8a63a293712758f13862a6f0095c2ffedc7c9e19c99"
+      },
+      "passed": false,
+      "private_log_hashes": {
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/api.log": "443c9cca847259c2dd74588b8fe1bedf9f090ac8ed8b3c5a9c99f0400be90827",
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/browser.log": "650ad3f35f98a6b5c7d4704bba7369fd7eccd99b4f2dfd6c75de867309c76650",
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/gateway.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/rpc-1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/rpc-2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/rpc-3.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/rpc-4.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/rpc-5.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/rpc-6.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/web.log": "48e8b99d07fef66b02b5f3943da90c4c53f290c0dbf694c4fc6e89cf6e5e7332",
+        ".data/mcp-sessions-browser/20261124T175350Z-aec1d5/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receipt": {
+        "path": "artifacts/verification/mcp-sessions/browser-20261124T175350Z-aec1d5.json",
+        "sha256": "25d09a69390fb3995781615e00b873638d61a93b4d1ca5651282b73bba06c1e3"
+      },
+      "source_commit": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
+      "source_unchanged": true
+    },
+    {
+      "browser_stats": {
+        "expected": 1,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 0
+      },
+      "checks_passed": 14,
+      "checks_recorded": 14,
+      "classification": "provisional_pass_with_counter_label_superseded",
+      "cleanup": {
+        "disposable_schema_removed": true,
+        "gateway_shutdown_verified": true,
+        "owned_clients_reaped": true,
+        "owned_processes_stopped": true,
+        "ports_released": true
+      },
+      "description": "14 milestones passed. Original active_disconnects counts all eight HTTP closures, including normal SDK closures. Preserved unchanged, superseded for counter semantics by the next receipt, which measures one active peer death from the gateway logical-active snapshot.",
+      "id": "browser-20261124T175510Z-568dfb",
+      "original_playwright_report": {
+        "path": ".data/mcp-sessions-browser/20261124T175510Z-568dfb/report.json",
+        "sha256": "20e6f284b697c358e890e56c6937641d0f28c9c3b6f5c288355d91ffe41e39fd"
+      },
+      "passed": true,
+      "private_log_hashes": {
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/api.log": "06cd0253c79f8239b42e0370113312fadb690ca0b298265b637bd8f3c466070f",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/browser.log": "80bbb14d943ccace1a8e8977ee56763648d865a81817fe05344bde68b43de45e",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/gateway.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/rpc-1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/rpc-2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/rpc-3.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/rpc-4.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/rpc-5.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/rpc-6.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/rpc-7.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/rpc-8.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/web.log": "734f2db6f0957371b32d8973132aff42d72dd7e9c7ba8cf0113c14f5edccb7bc",
+        ".data/mcp-sessions-browser/20261124T175510Z-568dfb/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receipt": {
+        "path": "artifacts/verification/mcp-sessions/browser-20261124T175510Z-568dfb.json",
+        "sha256": "3ca3886af5441519091c25a2e95ac4742fa5e4e41ef730ba5f0515acc4abaed8"
+      },
+      "source_commit": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
+      "source_unchanged": true
+    },
+    {
+      "browser_stats": {
+        "expected": 1,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 0
+      },
+      "checks_passed": 14,
+      "checks_recorded": 14,
+      "classification": "provisional_pass",
+      "cleanup": {
+        "disposable_schema_removed": true,
+        "gateway_shutdown_verified": true,
+        "owned_clients_reaped": true,
+        "owned_processes_stopped": true,
+        "ports_released": true
+      },
+      "description": "14 milestones passed with active_disconnects=1 separated from raw HTTP closure counts. Provisional source/shape; superseded by exact 108a final captures.",
+      "id": "browser-20261124T175921Z-cad2b4",
+      "original_playwright_report": {
+        "path": ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/report.json",
+        "sha256": "47d37bcf0d168f86dfc7f760bcf19285e4f1dd37e249dea4e5be34daaa97c76c"
+      },
+      "passed": true,
+      "private_log_hashes": {
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/api.log": "fc4b3c0388dc299e4b878669166cc2fa24eb4d6d70ea9bc6280292f2098fd5a1",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/browser.log": "b32bc7d0ae4fc7894269505de6229143f7f5abcef576e4ea267ae5905d0feff0",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/gateway.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/rpc-1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/rpc-2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/rpc-3.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/rpc-4.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/rpc-5.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/rpc-6.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/rpc-7.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/rpc-8.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/web.log": "aa9eed57d866b1eafa9d1c5373f37d07cc74b03ff3cf23e60c0fa5308536d4f7",
+        ".data/mcp-sessions-browser/20261124T175921Z-cad2b4/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receipt": {
+        "path": "artifacts/verification/mcp-sessions/browser-20261124T175921Z-cad2b4.json",
+        "sha256": "8c503961ed0f10e694dd8621732877cecaadad3c8f49c57145b34b6033e64cbb"
+      },
+      "source_commit": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
+      "source_unchanged": true
+    },
+    {
+      "browser_stats": {
+        "expected": 1,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 0
+      },
+      "checks_passed": 14,
+      "checks_recorded": 14,
+      "classification": "final_source_bound_pass",
+      "cleanup": {
+        "disposable_schema_removed": true,
+        "gateway_shutdown_verified": true,
+        "owned_clients_reaped": true,
+        "owned_processes_stopped": true,
+        "ports_released": true
+      },
+      "description": "14 actual Chromium milestones on exact 108a. Original supplier operation recovery/cancellation, real encrypted CPU-decoded publication and ledger; supplier HTTP/downloads are mocked.",
+      "id": "browser-20261124T180325Z-1ccde6",
+      "original_playwright_report": {
+        "path": ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/report.json",
+        "sha256": "12139b3205d03bc432c982120ff0406927e6ec93277c8ad6803fdcc28f1640ec"
+      },
+      "passed": true,
+      "private_log_hashes": {
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/api.log": "c279dd29f556751db0c6074e371f9050f0e0e40e41818af3a14ae2b76219c18a",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/browser.log": "b32bc7d0ae4fc7894269505de6229143f7f5abcef576e4ea267ae5905d0feff0",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/gateway.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/rpc-1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/rpc-2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/rpc-3.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/rpc-4.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/rpc-5.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/rpc-6.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/rpc-7.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/rpc-8.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/web.log": "621518c34bb15aec379d7bd4621070caf60ccdb5e3b00a1199fae942d4694eaf",
+        ".data/mcp-sessions-browser/20261124T180325Z-1ccde6/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receipt": {
+        "path": "artifacts/verification/mcp-sessions/browser-20261124T180325Z-1ccde6.json",
+        "sha256": "23893e4d5f0bd63b1e66190a5831e47d4ea1bac8f46059e1d913002ff63033f0"
+      },
+      "source_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+      "source_unchanged": true
+    },
+    {
+      "checks": 14,
+      "ci_validation": {
+        "gateway_shutdown_verified": true,
+        "original_receipt_sha256": "4e0a60e1b9ca01276bc9e40696505c45b68301105cd28e253e54e02be222d5da",
+        "owned_clients_reaped": true,
+        "owned_ports_released": true,
+        "passed": true,
+        "schema_absent": true
+      },
+      "classification": "final_source_bound_pass",
+      "description": "Actual tools.ci.run.mcp_sessions_browser wrapper independently checked schema absence, three owned ports, gateway shutdown and client reaping. This is not a complete next hosted workflow.",
+      "elapsed_seconds": 28.539,
+      "id": "actual-ci-wrapper",
+      "receipt": {
+        "path": "artifacts/verification/mcp-sessions/ci-stage.json",
+        "sha256": "b39f2de372fd9fcd777a230f928b5e08b65c9e0b93d1475d7dbaf1bb7d2e954b"
+      },
+      "source_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+      "source_files": 1847,
+      "source_unchanged": true,
+      "wrapper_summary": {
+        "path": "artifacts/verification/mcp-sessions/ci-stage-summary.json",
+        "sha256": "323d615fa94879c412a13a49222f4a65462ce6c08cdb2bd6d74cca3d0980f678"
+      }
+    }
+  ],
+  "reproduction_history": "artifacts/verification/mcp-sessions/reproduction.json",
+  "schema_version": "1.0.0",
+  "scope": "Original failed, prerequisite, provisional and final evidence. Repeated suites and browser milestones overlap; do not sum runs into unique coverage. Private raw logs remain retained and bound by hashes. No tests or services were executed to assemble this index.",
+  "unclaimed": [
+    "Native/GPU/model qualification",
+    "Real paid supplier delivery or invoice cost",
+    "FD or unbounded RSS leak",
+    "Fleet/throughput/DoS acceptance",
+    "New portable SDK compilation or standalone migration campaign",
+    "Exact next-push hosted workflow completion"
+  ]
+}

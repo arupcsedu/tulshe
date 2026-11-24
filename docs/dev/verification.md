@@ -1,6 +1,28 @@
 # Verification and qualification
 
-## November 24 fixed calculator workflow
+## November 24 private MCP session bounds
+
+The [MCP report](mcp-sessions-20261124.md) binds product `108a137` to 96 gateway
+passes (44 new/52 legacy), 37 independent passes (33 transport/four API), one
+14-milestone Chromium journey and the actual CI wrapper: 14 checks in 28.539
+seconds, 1,847 source hashes stable, independent owned schema/process/three-port
+cleanup. CI/contract guards pass 271 checks (229/42); web build and 428 tests pass.
+The fixture uses actual authenticated SDK HTTP, real PostgreSQL/ledger and full
+offline CPU media decode, with mocked supplier transport only. Its one completed
+and one cancelled job retain two original supplier operations: 124 charged,
+124 released, zero held, no extra submit and no real vendor/model/GPU calls.
+
+The preceding calculator push `4dbfbe6`
+[passed hosted CI](https://github.com/arupcsedu/tulshe/actions/runs/45445093476):
+3,302 Python, 428 web and seven Chromium tests, including seven closed calculator
+Temporal workflows. Thirty calculator contract guards were outside that hosted
+run; current default and hosted collection now includes all 42 contract guards.
+The exact MCP push still requires its own hosted check. All 14 local backends
+were refreshed with 15 managed services healthy; no route activation, native
+qualification, fleet/memory claim or requirement-state promotion follows.
+Earlier sections preserve their original dated scope.
+
+## Historical calculator pre-push snapshot — November 24
 
 The [calculator packet](calculator-tools-20261124.md) adds one typed local tool,
 exact rational receipts and complete-only web display, copy and cancellation.

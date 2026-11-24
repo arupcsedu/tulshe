@@ -1,0 +1,36 @@
+{
+  "preserved_source_commit": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
+  "scope": "Previous calculator metadata preserved verbatim before MCP session reconciliation; original brief and immutable audit inputs remain unchanged.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archive_path": "artifacts/verification/requirements/history/4dbfbe6/current-baseline.json",
+      "sha256": "45c4c2f91bfae7c83510ec31a50f981b4524cf00e92b8fc48e6ebb102eaf7b4e"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archive_path": "artifacts/verification/requirements/history/4dbfbe6/reconciliation-platform.json",
+      "sha256": "dd5533eb2d698c5398c850b7b2999802f590a0b35884fff326ca59fcecca2e8d"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archive_path": "artifacts/verification/requirements/history/4dbfbe6/reconciliation-acceptance.json",
+      "sha256": "3a4cc678896295ba96ff2a5acaa070ba52f398e937fdeaa9ac135e08ec34826b"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archive_path": "artifacts/verification/requirements/history/4dbfbe6/current-requirements.json",
+      "sha256": "947a4bac4f21236b08bf06f140781273d6af902404d5c4db3089dc5eb2fb8ec8"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archive_path": "artifacts/verification/requirements/history/4dbfbe6/current-requirements.md",
+      "sha256": "3b15aadd66f33a9e98191ca1edb6f853ce1458b5dba8d8fcdd99059e5ac6bb5e"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archive_path": "artifacts/verification/requirements/history/4dbfbe6/current-audit-check.json",
+      "sha256": "d7a88dbf08ce53e9aceb8646c545d36548b0e1a5c1b3d52800a52db08ead707d"
+    }
+  ]
+}

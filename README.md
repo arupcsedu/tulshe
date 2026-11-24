@@ -1,5 +1,15 @@
 # Tulshe
 
+The [November 24 MCP session fix](docs/dev/mcp-sessions-20261124.md) adds bounded
+admission and idle cleanup to both private HTTP gateways, protecting active work
+and original supplier operation IDs. Backend, Chromium and the actual CI wrapper
+pass; the exact new push still needs hosted CI. The preceding calculator push
+[passed](https://github.com/arupcsedu/tulshe/actions/runs/45445093476). Only A100s
+0 and 4 are configured; unrelated workloads and disabled model/provider flags
+are preserved. See the [remaining queue](docs/dev/execution-queue.md).
+
+The following calculator notice preserves the earlier November 24 pre-push snapshot.
+
 The [November 24 calculator packet](docs/dev/calculator-tools-20261124.md) adds
 one bounded local tool with verified fractions and durable whole-result recovery.
 Backend, actual Temporal/browser, portable and web checks pass; native activation
@@ -25,7 +35,7 @@ make web       # terminal 3: http://127.0.0.1:5173
 ```
 
 Choose **Connect workspace** and the local Alice account. Select Texts, Music,
-Videos or Research, enter a prompt, and click **Create**. Auto selects the model
+Images, Videos or Research, enter a prompt, and click **Create**. Auto selects the model
 for the task and difficulty; an explicit model is optional. Maximum credits stay
 visible inline, with no separate review step. Revisit the job to inspect its
 result and settlement. Bob is a

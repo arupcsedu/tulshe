@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "reviewed_at": "2026-11-24",
-  "scope": "Whole-brief acceptance remains 145 implemented / 47 partial / 1 superseded across 193 rows, with unchanged verification states. The November 24 public SGLang source packet adds explicit BF16 text and answer-json-v1 wiring, research-only dispatch, accepted 8k/2k admission, physical GPU0 admission/fences and profile-withdrawal/history semantics. Actual CPU/API/Chromium, portable codecs and local CI-stage evidence remain separate from real native model/human/platform/fleet acceptance. Hosted c1b99af validates previous corrected JSON source; the new SGLang hosted head remains pending. Scenario rollups overlap base rows.",
+  "scope": "Whole-brief193-row reconciliation remains145 implemented/47 partial/one superseded with unchanged verification states. November24 adds bounded private MCP admission/idle cleanup, active and queued SDK work protection, original-operation HTTP recovery and real CPU/media/backend/web proof. The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check. Synthetic supplier transports establish no authentic external approval; native model, human, platform and fleet gates remain separate.",
   "rows": [
     {
       "id": "UX.01",
@@ -1102,8 +1102,8 @@
         "qualification",
         "fleet_capacity"
       ],
-      "remaining_detail": "The previous corrected fixed-JSON source passes actual hosted c1b99af. New public SGLang plain/JSON wiring has 212 owner engine/capacity, 142 owner API, 41 independent API and one 12-check Chromium journey, 64 CI guards/local stage, 354 web units/build and 306 real portable codec roundtrips with 102 schemas/snapshots. These scopes overlap; the exact new SGLang hosted head still requires its push check. Complete actual native, authentic supplier/store, human/platform/fleet acceptance remains open.",
-      "next_action": "Push the integrated public SGLang source and refreshed audit metadata, verify that exact hosted head, then advance the separately scoped sequential lease-accounting packet. Preserve all native/provider/human/fleet prerequisites and do not substitute lease time for kernel attribution.",
+      "remaining_detail": "The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check. Actual native, authentic supplier/store, human/platform/fleet acceptance remains open; iOS/Android-dependent acceptance stays excluded from this backend/web pass.",
+      "next_action": "Verify the exact integrated MCP push, preserve its independent hosted receipt and continue genuine prerequisite gates. No additional prerequisite-free product gap is confirmed by the current full-brief/current-source audit; do not invent credentials, policy, human evidence, native eligibility, kernel costs or fleet capacity.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
@@ -1138,9 +1138,35 @@
         "artifacts/verification/public-sglang/contracts.json",
         "artifacts/verification/public-sglang/deployment.json",
         "artifacts/verification/public-sglang/integration.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "artifacts/verification/github-ci/hosted-240d211.json",
+        "artifacts/verification/github-ci/hosted-2b3e5cf.json",
+        "artifacts/verification/github-ci/hosted-0c48a85.json",
+        "artifacts/verification/github-ci/hosted-4dbfbe6.json",
+        "docs/dev/mcp-sessions-20261124.md",
+        "artifacts/verification/mcp-sessions/api-20261124T180239Z-b988e5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175129Z-98835d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175251Z-5b880d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175350Z-aec1d5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175510Z-568dfb.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175921Z-cad2b4.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T180325Z-1ccde6.json",
+        "artifacts/verification/mcp-sessions/ci-guards.json",
+        "artifacts/verification/mcp-sessions/ci-stage-summary.json",
+        "artifacts/verification/mcp-sessions/ci-stage.json",
+        "artifacts/verification/mcp-sessions/cleanup.json",
+        "artifacts/verification/mcp-sessions/contracts.json",
+        "artifacts/verification/mcp-sessions/current-state.json",
+        "artifacts/verification/mcp-sessions/deployment.json",
+        "artifacts/verification/mcp-sessions/integration.json",
+        "artifacts/verification/mcp-sessions/main-api.json",
+        "artifacts/verification/mcp-sessions/migration-scope.json",
+        "artifacts/verification/mcp-sessions/owner.json",
+        "artifacts/verification/mcp-sessions/reproduction.json",
+        "artifacts/verification/mcp-sessions/rollback-backups.json",
+        "artifacts/verification/mcp-sessions/verification-history.json"
       ],
-      "rationale": "The local source integration is independently verified and deployed at zero active work with no GPU lifecycle or model qualification. The prior hosted c1b99af success covers only that previous source. The later SGLang head, date correction and wire-fixture repair retain exact source/receipt binding and need their own hosted acceptance; first fixture failures are preserved without changing classifications."
+      "rationale": "Local source108a137 is independently verified and reloaded at zero active work:15 healthy managed services,31 schema-valid capabilities and zero financial/purge/deletion backlog. Only physical A100s0/4 remain configured; original cold cells/backups and unrelated ragbench allocations are unchanged. The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check."
     },
     {
       "id": "EXECUTION.resume",
@@ -1461,7 +1487,7 @@
         "qualification"
       ],
       "remaining_detail": "Both public text routes retain the two fixed JSON presets and now one fixed calculator round trip with independent profile/schema/tokenizer authority, shared8k/2k bounds, one180s database origin, encrypted per-phase checkpoints and complete-only web receipts. Actual Temporal recovery, charge/refund lock fences and safe history/copy are verified on CPU/private transports. No genuine native JSON/tool attestation is installed; activation remains off. Broader approved tool/schema/reasoning modes and representative native semantic/quality/locale/load acceptance remain incomplete.",
-      "next_action": "Retain the accepted JSON/calculator whole-result and actual Temporal/credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; implement broader modes only against approved compatible profiles. The next prerequisite-free investigation is reproduction-first private MCP orphan-session lifecycle, not native qualification.",
+      "next_action": "Retain the existing JSON/calculator whole-result, actual Temporal and credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; broader approved schemas/tools/reasoning require compatible profiles. The separate confirmed private MCP lifecycle source gap is now implemented and locally verified, not a native qualification.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "artifacts/verification/web-backend/native-real.json",

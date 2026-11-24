@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "completed_at": "2026-11-24T18:08:16.822282+00:00",
+  "scope": "Exact owned disposable MCP CPU PostgreSQL container and volume only; private evidence and worktree retained.",
+  "container": {
+    "name": "tulshe-mcp-sessions-verify-20261124",
+    "id": "e8d1c88902b24bf42317717971c4bd146c4fa365f92d0c823022295c47020d3d",
+    "removed": true,
+    "recorded_identity_and_labels_verified": true,
+    "no_gpu_access_verified": true
+  },
+  "volume": {
+    "name": "tulshe-mcp-sessions-verify-20261124-data",
+    "removed": true,
+    "recorded_labels_and_exclusive_reference_verified": true
+  },
+  "pre_removal": {
+    "qa_schema_count": 0,
+    "other_database_client_count": 0,
+    "public_workflow_job_count": 0,
+    "live_owned_fixture_process_count": 0,
+    "historical_pid_count_checked": 74,
+    "receipt_ports_checked": 25,
+    "all_receipt_ports_free": true,
+    "accepted_receipt_temporal_call_count": 0,
+    "temporal_server_contacted": false
+  },
+  "post_removal": {
+    "container_absent": true,
+    "volume_absent": true,
+    "postgres_port": {
+      "port": 32775,
+      "not_listening": true,
+      "rebindable": true
+    },
+    "default_bridge_preserved": true
+  },
+  "preserved": {
+    "private_logs": true,
+    "keyrings": true,
+    "failure_artifacts": true,
+    "worktree": true
+  },
+  "untouched": {
+    "main_database": true,
+    "main_temporal": true,
+    "gpu_runtimes": true,
+    "git_index": true
+  },
+  "stop_acknowledgment_reconciled_by_exact_state": true,
+  "private_preflight_path": ".data/mcp-sessions/cleanup/preflight.json",
+  "private_preflight_sha256": "9898114af018ac22c35d19a36b1e72973c79825537fd246808d1d48b9c20ab59",
+  "private_diagnostic_path": ".data/mcp-sessions/cleanup/stop-ack-assertion-diagnostic.json"
+}

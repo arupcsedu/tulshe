@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "8f9a13c9a53b2ec57075362644be5e6a612779e0",
+  "audited_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
@@ -28,11 +28,11 @@
     "preserved": true
   },
   "runtime_observation": {
-    "observed_at": "2026-11-24T16:58:00.582674+00:00",
+    "observed_at": "2026-11-24T18:05:59.526238+00:00",
     "client_as_of": "2026-11-24",
     "client_timezone": "America/New_York",
-    "authority": "Authenticated read-only Docker/config/HTTP/PostgreSQL observation after calculator API/worker/Temporal reload at zero active work. Only observer/development sessions write auth state; main smoke revokes its session. No model lifecycle, generation, customer quote/job/lease/credit mutation or qualification. Actual independent CPU/private-HTTP/Temporal/browser evidence is separate.",
-    "snapshot_evidence": "artifacts/verification/calculator-tools/current-state.json",
+    "authority": "Authenticated read-only Docker/config/HTTP/PostgreSQL observation after MCP source reload at zero active work. Only observer/development sessions write auth state; main smoke revokes its session. No GPU/model lifecycle, customer quote/job/lease/credit mutation or qualification. Independent actual SDK HTTP/CPU/API/Chromium evidence uses synthetic supplier transports separately.",
+    "snapshot_evidence": "artifacts/verification/mcp-sessions/current-state.json",
     "collector_path": "tests/verification/two_a100/current_state.py",
     "collector_sha256": "cd064c16398e32af90ed7208969087d67dd34639033a8b6caaea349f4f2cdbc0",
     "web_and_api_http": 200,
@@ -109,29 +109,29 @@
     "live_two_a100_output_qualification": false,
     "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
     "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
-    "qualification_effect": "One fixed calculator round trip now has independent profile/schema/budget binding, exact native-request tokenization, encrypted two-phase checkpoints, one original180s intent, fenced charges/refunds and actual Temporal/Chromium delivery. No native tool/JSON/public-text qualification issued or enabled; CPU fixture flags stay off in main. Source8f9a13c is deployed at zero active work,15 healthy services. Only A1000/4 cold layout/original backups/foreign allocations retained,16 native capabilities blocked. Broader reasoning, native quality/performance, kernel/fiat and fleet gates remain open.",
-    "deployment_evidence": "artifacts/verification/calculator-tools/deployment.json",
+    "qualification_effect": "Private HTTP MCP resource lifetime now has instance-owned server-only admission/idle bounds and actual SDK/PG/Chromium recovery/cancellation proof; canonical production Runtime.call stays in-process, provider/native activation remains off. CPU fixtures issue no supplier/model/native eligibility or representative performance qualification. Source108a137 reloaded at zero work with15 healthy services, only A1000/4 cold layout, all12 original backups and unrelated allocations unchanged. All16 physical GPU capabilities unavailable; broader source/policy/rights/human/platform/fleet and actual kernel/fiat gates remain open.",
+    "deployment_evidence": "artifacts/verification/mcp-sessions/deployment.json",
     "staff_gpu_web_evidence": "artifacts/verification/gpu-deployment-web/main-live.json",
     "github_publication": {
       "repository": "https://github.com/arupcsedu/tulshe",
       "visibility": "private",
       "authenticated_account": "arupcsedu",
-      "observed_hosted_source": "0c48a8586d45a012d403378f35e08e08672e5ee8",
-      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45427147386",
+      "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "Calculator exact-head Push CI is executed after this dated local pre-push metadata snapshot.",
-      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-0c48a85.json",
+      "new_product_integrated_push_verification": "MCP exact-head Push CI is executed after this dated local pre-push metadata snapshot.",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
       "latest_observed_attempt": {
-        "source_commit": "0c48a8586d45a012d403378f35e08e08672e5ee8",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45427147386",
+        "source_commit": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
         "status": "success",
-        "evidence": "artifacts/verification/github-ci/hosted-0c48a85.json"
+        "evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json"
       }
     },
     "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
     "outline_discovery_main_evidence": "artifacts/verification/outline-json/main-api.json",
-    "original_backups_evidence": "artifacts/verification/calculator-tools/rollback-backups.json",
-    "calculator_discovery_main_evidence": "artifacts/verification/calculator-tools/main-api.json"
+    "original_backups_evidence": "artifacts/verification/mcp-sessions/rollback-backups.json",
+    "main_discovery_evidence": "artifacts/verification/mcp-sessions/main-api.json"
   },
   "historical_reference_issues": [
     {
@@ -168,7 +168,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "45c4c2f91bfae7c83510ec31a50f981b4524cf00e92b8fc48e6ebb102eaf7b4e"
+      "sha256": "252f0ae9e69b3b4bd1aa861384135e5c9f60cf32c68981e786d45afd03cde9e7"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -176,11 +176,11 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "3a4cc678896295ba96ff2a5acaa070ba52f398e937fdeaa9ac135e08ec34826b"
+      "sha256": "581f04cff2c4ceb0c4eb6594b8a3e811a81b74184dca847ab41ea30fbd8b8680"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "dd5533eb2d698c5398c850b7b2999802f590a0b35884fff326ca59fcecca2e8d"
+      "sha256": "3b8a158e32778aeeb3677e95c34c2bb230860cc264a5c59f8a2723f1b914c10c"
     }
   ],
   "evidence_inventory": [
@@ -555,9 +555,29 @@
       "size_bytes": 11178
     },
     {
+      "path": "artifacts/verification/github-ci/hosted-0c48a85.json",
+      "sha256": "06b4f7b5d4230af02f1383bc54d3348605c646d1ff994769fcb1195e20dfe862",
+      "size_bytes": 17132
+    },
+    {
+      "path": "artifacts/verification/github-ci/hosted-240d211.json",
+      "sha256": "d6a4e7be10a1a46a83a443c8bc166f9fac58f527072ce0a0357457eadad57e28",
+      "size_bytes": 12540
+    },
+    {
+      "path": "artifacts/verification/github-ci/hosted-2b3e5cf.json",
+      "sha256": "5e080f89d489f40e8dda13d43cdfa60b64b060a5a808e766c0e75f3bd6c5ed7e",
+      "size_bytes": 14518
+    },
+    {
       "path": "artifacts/verification/github-ci/hosted-3553403.json",
       "sha256": "5d6c03cfbbdd9337a246c6541d9dbf2a59a65c4571cf14b38f4eae8a9cefe412",
       "size_bytes": 3514
+    },
+    {
+      "path": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
+      "sha256": "16d3c0dc08433006f61c8cf4be85ef4994c19b956b153d90ddabc47e98f40523",
+      "size_bytes": 26088
     },
     {
       "path": "artifacts/verification/github-ci/hosted-6e5e392.json",
@@ -628,6 +648,111 @@
       "path": "artifacts/verification/gpu-deployment-web/main-live.json",
       "sha256": "683a6bb3ee23a929dc5e0bb3c1e3a3d60c1061c98e54c9b142093b9c3ed074ff",
       "size_bytes": 2530
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/api-20261124T180239Z-b988e5.json",
+      "sha256": "3d54cacf4c4ade90c151b3d7aaf5fcf857d3bf1330351ed6fd705095e1bd9d45",
+      "size_bytes": 461072
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/browser-20261124T175129Z-98835d.json",
+      "sha256": "c11ce1c9fe63cff87d33606c1bfd5ac8ae8d1f969c5b2f3f482d9bc4e91a8d0d",
+      "size_bytes": 470760
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/browser-20261124T175251Z-5b880d.json",
+      "sha256": "24e90f605ab571bf6ae9066f4296b54f0fada864ba5f13400d678ddce677a95f",
+      "size_bytes": 471529
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/browser-20261124T175350Z-aec1d5.json",
+      "sha256": "25d09a69390fb3995781615e00b873638d61a93b4d1ca5651282b73bba06c1e3",
+      "size_bytes": 485091
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/browser-20261124T175510Z-568dfb.json",
+      "sha256": "3ca3886af5441519091c25a2e95ac4742fa5e4e41ef730ba5f0515acc4abaed8",
+      "size_bytes": 509120
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/browser-20261124T175921Z-cad2b4.json",
+      "sha256": "8c503961ed0f10e694dd8621732877cecaadad3c8f49c57145b34b6033e64cbb",
+      "size_bytes": 520312
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/browser-20261124T180325Z-1ccde6.json",
+      "sha256": "23893e4d5f0bd63b1e66190a5831e47d4ea1bac8f46059e1d913002ff63033f0",
+      "size_bytes": 522039
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/ci-guards.json",
+      "sha256": "d5e79fce7befa6bca68cd5c6462f71e5b6d217fd39ed97fd88e762e02dd9c579",
+      "size_bytes": 2744
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/ci-stage-summary.json",
+      "sha256": "323d615fa94879c412a13a49222f4a65462ce6c08cdb2bd6d74cca3d0980f678",
+      "size_bytes": 59381
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/ci-stage.json",
+      "sha256": "b39f2de372fd9fcd777a230f928b5e08b65c9e0b93d1475d7dbaf1bb7d2e954b",
+      "size_bytes": 521569
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/cleanup.json",
+      "sha256": "c104d02bab268d17ca3cf62c8607bb45fbfb70b3fe7d667fe337ec4a1acb3615",
+      "size_bytes": 1790
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/contracts.json",
+      "sha256": "0b6e0187b48c33ebf89b11194c3fb1c1ecb2a438f3bbc4925b098726f3fbbb6b",
+      "size_bytes": 6196
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/current-state.json",
+      "sha256": "de1f71622289de50dc905d0a4bace2c9adf76d8fa96a5b4984eb110f31aca0ff",
+      "size_bytes": 22984
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/deployment.json",
+      "sha256": "2f7d41841b979fdf41963977b5937c913451e0c083c5d7fe30a10835f5aac00d",
+      "size_bytes": 8049
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/integration.json",
+      "sha256": "48a97313e0ed35955f12a70a05579168d98659ac074ad4978d14da7b889281b3",
+      "size_bytes": 2209
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/main-api.json",
+      "sha256": "994ce5330d74969b8d7f337cb4343feb56d4b518f7e26127955fb4980307bf0b",
+      "size_bytes": 1726
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/migration-scope.json",
+      "sha256": "94e27bed00e0f57e632974bf8e5dc46bf84ed082c6b9cfbe44d143fea3308fb4",
+      "size_bytes": 5661
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/owner.json",
+      "sha256": "efd30150cafb36e2298af78d46ba5cde0b32c4c87045e3e468a1a2ae8909e974",
+      "size_bytes": 3744
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/reproduction.json",
+      "sha256": "ea768eac176442ecf7059bec91b624a2980d80530269003d4f094a0f0769f9a1",
+      "size_bytes": 11569
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/rollback-backups.json",
+      "sha256": "141e34aec3c53b2b44697b6d50cdcb6b68c5a83cdc3aa06e36d98c6225dc8be8",
+      "size_bytes": 2671
+    },
+    {
+      "path": "artifacts/verification/mcp-sessions/verification-history.json",
+      "sha256": "8cf1b64092cd620cb1c953b4f111f440640256236bd7ead5ae3b0a471752b7a3",
+      "size_bytes": 36588
     },
     {
       "path": "artifacts/verification/media-envelopes/campaign-final-cleanup.json",
@@ -1246,8 +1371,8 @@
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "184646d6e82a5f9b0782c1749753a7f0022fb64087acc17afdbc8deca365c5da",
-      "size_bytes": 16732
+      "sha256": "3dd15a2fb5893374db4e9c8f12ad158eae7dc12c759432ab55031f65c848c72d",
+      "size_bytes": 18669
     },
     {
       "path": "docs/dev/fixed-json-20261124.md",
@@ -1256,8 +1381,8 @@
     },
     {
       "path": "docs/dev/github-ci.md",
-      "sha256": "58786831295a9c035ec8046dd06696d124c02de31fe54238062812ace28d4e61",
-      "size_bytes": 12880
+      "sha256": "770e72833eb12b3232e9255966af6202e3fa23272c069de108e9d132939c6be5",
+      "size_bytes": 14904
     },
     {
       "path": "docs/dev/github-publication.md",
@@ -1271,8 +1396,13 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "2aba7f9ad7458ced96516cfca57ff32554e19514ec5fcff7eb3c799c9d958cc2",
-      "size_bytes": 19861
+      "sha256": "ae39fe223e3b0d01561d3ce66d08f93f18407b5310079fee781b585f8cad0a63",
+      "size_bytes": 21219
+    },
+    {
+      "path": "docs/dev/mcp-sessions-20261124.md",
+      "sha256": "e0c048a379a6d8783692c24bdd403a84684aceff27e2e97a31379d3eecd83b0e",
+      "size_bytes": 8179
     },
     {
       "path": "docs/dev/model-compatibility.md",
@@ -1650,9 +1780,19 @@
       "size_bytes": 8358
     },
     {
+      "path": "tests/verification/ci/test_contract_collection.py",
+      "sha256": "0b1f2aee4c79a50ddbb6878e27b04d5d53b04e181f94a341edd5b326119cf6f7",
+      "size_bytes": 1043
+    },
+    {
+      "path": "tests/verification/ci/test_mcp_sessions_ci.py",
+      "sha256": "cfc9de50e3f923e8bad3184353f17d0a47e7c4405df90e6e5178048475a4f481",
+      "size_bytes": 9637
+    },
+    {
       "path": "tests/verification/ci/test_push_ci.py",
-      "sha256": "a9bd9cbb669515e1592d30ecb0e30b08bf08f013487b801929f4b82ca260df8b",
-      "size_bytes": 38715
+      "sha256": "890491b235d6f669322cced6cdf60d627832755750b2f87950e49a231fe4fbbd",
+      "size_bytes": 38887
     },
     {
       "path": "tests/verification/fixed_json/__init__.py",
@@ -1665,9 +1805,14 @@
       "size_bytes": 12878
     },
     {
+      "path": "tools/ci/mcp_sessions.py",
+      "sha256": "6a279d4d2de5344e9fd3e202d87307168cd16702088f5e6711f4cd1041dae78c",
+      "size_bytes": 8479
+    },
+    {
       "path": "tools/ci/run.py",
-      "sha256": "f4d4e643409068db3747d5e9ee41de9b7c5047a2d086126ea8cb544c1f6789eb",
-      "size_bytes": 38942
+      "sha256": "f87edbff817b9e0bd2716a54727cdf666da41625adea127d20387572efc72bf1",
+      "size_bytes": 39794
     },
     {
       "path": "tools/contracts.py",
@@ -2052,7 +2197,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Push the integrated SGLang source plus refreshed audit metadata and verify that exact hosted head. Preserve completed hosted c1b99af as previous-source evidence; continue sequential lease accounting only after the SGLang check passes, with actual GPU/kernel/rate qualification kept separate.",
+      "next_action": "Verify the exact normal MCP feature/metadata push and preserve its hosted source/log/artifact/cleanup receipt. Continue only confirmed source gaps or genuine native/external/policy/human/platform/fleet prerequisites; preserve unrelated allocations and distinguish lease time from kernel attribution.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -2111,9 +2256,38 @@
         "artifacts/verification/public-sglang/contracts.json",
         "artifacts/verification/public-sglang/deployment.json",
         "artifacts/verification/public-sglang/integration.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "artifacts/verification/github-ci/hosted-240d211.json",
+        "artifacts/verification/github-ci/hosted-2b3e5cf.json",
+        "artifacts/verification/github-ci/hosted-0c48a85.json",
+        "artifacts/verification/github-ci/hosted-4dbfbe6.json",
+        "docs/dev/mcp-sessions-20261124.md",
+        "artifacts/verification/mcp-sessions/api-20261124T180239Z-b988e5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175129Z-98835d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175251Z-5b880d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175350Z-aec1d5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175510Z-568dfb.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175921Z-cad2b4.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T180325Z-1ccde6.json",
+        "artifacts/verification/mcp-sessions/ci-guards.json",
+        "artifacts/verification/mcp-sessions/ci-stage-summary.json",
+        "artifacts/verification/mcp-sessions/ci-stage.json",
+        "artifacts/verification/mcp-sessions/cleanup.json",
+        "artifacts/verification/mcp-sessions/contracts.json",
+        "artifacts/verification/mcp-sessions/current-state.json",
+        "artifacts/verification/mcp-sessions/deployment.json",
+        "artifacts/verification/mcp-sessions/integration.json",
+        "artifacts/verification/mcp-sessions/main-api.json",
+        "artifacts/verification/mcp-sessions/migration-scope.json",
+        "artifacts/verification/mcp-sessions/owner.json",
+        "artifacts/verification/mcp-sessions/reproduction.json",
+        "artifacts/verification/mcp-sessions/rollback-backups.json",
+        "artifacts/verification/mcp-sessions/verification-history.json",
+        "tools/ci/mcp_sessions.py",
+        "tests/verification/ci/test_contract_collection.py",
+        "tests/verification/ci/test_mcp_sessions_ci.py"
       ],
-      "rationale": "The private repository and unfiltered push workflow remain operational. Actual hosted c1b99af passed the corrected fixed-JSON/accepted-limit/package source; the initial 355 module-collection failure and prior 6e/c02 successes remain dated history. The later public SGLang product has 212 owner engine/capacity, 142 owner API, 41 independent API and one 12-check Chromium journey plus 64 local CI guards; these overlap and are not summed. Local web 354/build and 306 portable codec roundtrips are recorded separately. Its own hosted push is pending, with no real GPU/parser/model/provider/native-client promotion inferred.",
+      "rationale": "The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check. Existing unfiltered push/PR CPU workflow and private authenticated repository remain operational; no native or production qualification is inferred.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4078,7 +4252,7 @@
         "qualification"
       ],
       "remaining_detail": "Both public text routes retain the two fixed JSON presets and now one fixed calculator round trip with independent profile/schema/tokenizer authority, shared8k/2k bounds, one180s database origin, encrypted per-phase checkpoints and complete-only web receipts. Actual Temporal recovery, charge/refund lock fences and safe history/copy are verified on CPU/private transports. No genuine native JSON/tool attestation is installed; activation remains off. Broader approved tool/schema/reasoning modes and representative native semantic/quality/locale/load acceptance remain incomplete.",
-      "next_action": "Retain the accepted JSON/calculator whole-result and actual Temporal/credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; implement broader modes only against approved compatible profiles. The next prerequisite-free investigation is reproduction-first private MCP orphan-session lifecycle, not native qualification.",
+      "next_action": "Retain the existing JSON/calculator whole-result, actual Temporal and credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; broader approved schemas/tools/reasoning require compatible profiles. The separate confirmed private MCP lifecycle source gap is now implemented and locally verified, not a native qualification.",
       "evidence": [
         "artifacts/verification/final-campaign/focused-run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -4414,7 +4588,7 @@
         "qualification"
       ],
       "remaining_detail": "Both public text routes retain the two fixed JSON presets and now one fixed calculator round trip with independent profile/schema/tokenizer authority, shared8k/2k bounds, one180s database origin, encrypted per-phase checkpoints and complete-only web receipts. Actual Temporal recovery, charge/refund lock fences and safe history/copy are verified on CPU/private transports. No genuine native JSON/tool attestation is installed; activation remains off. Broader approved tool/schema/reasoning modes and representative native semantic/quality/locale/load acceptance remain incomplete.",
-      "next_action": "Retain the accepted JSON/calculator whole-result and actual Temporal/credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; implement broader modes only against approved compatible profiles. The next prerequisite-free investigation is reproduction-first private MCP orphan-session lifecycle, not native qualification.",
+      "next_action": "Retain the existing JSON/calculator whole-result, actual Temporal and credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; broader approved schemas/tools/reasoning require compatible profiles. The separate confirmed private MCP lifecycle source gap is now implemented and locally verified, not a native qualification.",
       "evidence": [
         "artifacts/verification/final-campaign/focused-run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -5211,17 +5385,39 @@
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "Actual pinned MCP cleanup/protocol/auth pass; sustained session churn,disconnect and concurrency on deployed SDK/shim remain unqualified.",
-      "next_action": "Run bounded sustained SDK/session churn/disconnect/load with resource measurements.",
+      "remaining_detail": "Actual pinned MCP protocol/auth, reserved/initialized/closing admission bounds, abrupt-disconnect idle cleanup, active and earliest-queued work, uncertain-close retention and original-operation API/Chromium recovery pass on CPU fixtures. Representative sustained deployed concurrency/churn, arbitrary per-session workload and fleet/resource/performance acceptance remain unqualified; no total RSS/FD bound is claimed.",
+      "next_action": "Retain the source-bound adversarial SDK/HTTP and canonical recovery tests. Qualify representative sustained deployed workloads and resource/failure behavior before broader release claims; production canonical Runtime.call remains in-process and starts no HTTP session watcher.",
       "evidence": [
         "artifacts/verification/q23/run.json",
         "artifacts/verification/q0/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/backend-web-provider/independent-canonical.json",
         "artifacts/verification/backend-web-provider/canonical-owner.json",
-        "artifacts/verification/web-backend/provider-protocol-web.json"
+        "artifacts/verification/web-backend/provider-protocol-web.json",
+        "docs/dev/mcp-sessions-20261124.md",
+        "artifacts/verification/mcp-sessions/api-20261124T180239Z-b988e5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175129Z-98835d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175251Z-5b880d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175350Z-aec1d5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175510Z-568dfb.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175921Z-cad2b4.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T180325Z-1ccde6.json",
+        "artifacts/verification/mcp-sessions/ci-guards.json",
+        "artifacts/verification/mcp-sessions/ci-stage-summary.json",
+        "artifacts/verification/mcp-sessions/ci-stage.json",
+        "artifacts/verification/mcp-sessions/cleanup.json",
+        "artifacts/verification/mcp-sessions/contracts.json",
+        "artifacts/verification/mcp-sessions/current-state.json",
+        "artifacts/verification/mcp-sessions/deployment.json",
+        "artifacts/verification/mcp-sessions/integration.json",
+        "artifacts/verification/mcp-sessions/main-api.json",
+        "artifacts/verification/mcp-sessions/migration-scope.json",
+        "artifacts/verification/mcp-sessions/owner.json",
+        "artifacts/verification/mcp-sessions/reproduction.json",
+        "artifacts/verification/mcp-sessions/rollback-backups.json",
+        "artifacts/verification/mcp-sessions/verification-history.json"
       ],
-      "rationale": "Pinned instance-local transport shutdown ordering fixes the reproducedClosedResourceError; independent actualMCP handshake/schema/auth tests pass without the prior error.",
+      "rationale": "The original pinned instance-local shutdown ordering fixed ClosedResourceError. Reproduction then retained six abandoned sessions and18 extra background tasks after10idle seconds in both factories; FDs stayed flat10. Server-owned64-session/120-second policy now counts reservations and closing resources, uses monotonic idle completion and protects queued/running actual SDK work after disconnect. A reviewed per-instance pinned Server.run association precedes scheduling; connect exit and zero activity prove release. Expiry never submits/cancels supplier operations. Independent37 API/transport and14 actual Chromium milestones preserve original IDs, one intent/settlement per job and124charged124released0held through real CPU media validation. Two scheduling defects, failed decode opt-in and verifier failures are preserved, not counted as passes. No live supplier, native or fleet qualification follows.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7336,8 +7532,8 @@
         "qualification",
         "fleet_capacity"
       ],
-      "remaining_detail": "The previous corrected fixed-JSON source passes actual hosted c1b99af. New public SGLang plain/JSON wiring has 212 owner engine/capacity, 142 owner API, 41 independent API and one 12-check Chromium journey, 64 CI guards/local stage, 354 web units/build and 306 real portable codec roundtrips with 102 schemas/snapshots. These scopes overlap; the exact new SGLang hosted head still requires its push check. Complete actual native, authentic supplier/store, human/platform/fleet acceptance remains open.",
-      "next_action": "Push the integrated public SGLang source and refreshed audit metadata, verify that exact hosted head, then advance the separately scoped sequential lease-accounting packet. Preserve all native/provider/human/fleet prerequisites and do not substitute lease time for kernel attribution.",
+      "remaining_detail": "The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check. Actual native, authentic supplier/store, human/platform/fleet acceptance remains open; iOS/Android-dependent acceptance stays excluded from this backend/web pass.",
+      "next_action": "Verify the exact integrated MCP push, preserve its independent hosted receipt and continue genuine prerequisite gates. No additional prerequisite-free product gap is confirmed by the current full-brief/current-source audit; do not invent credentials, policy, human evidence, native eligibility, kernel costs or fleet capacity.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
@@ -7372,9 +7568,35 @@
         "artifacts/verification/public-sglang/contracts.json",
         "artifacts/verification/public-sglang/deployment.json",
         "artifacts/verification/public-sglang/integration.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "artifacts/verification/github-ci/hosted-240d211.json",
+        "artifacts/verification/github-ci/hosted-2b3e5cf.json",
+        "artifacts/verification/github-ci/hosted-0c48a85.json",
+        "artifacts/verification/github-ci/hosted-4dbfbe6.json",
+        "docs/dev/mcp-sessions-20261124.md",
+        "artifacts/verification/mcp-sessions/api-20261124T180239Z-b988e5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175129Z-98835d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175251Z-5b880d.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175350Z-aec1d5.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175510Z-568dfb.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T175921Z-cad2b4.json",
+        "artifacts/verification/mcp-sessions/browser-20261124T180325Z-1ccde6.json",
+        "artifacts/verification/mcp-sessions/ci-guards.json",
+        "artifacts/verification/mcp-sessions/ci-stage-summary.json",
+        "artifacts/verification/mcp-sessions/ci-stage.json",
+        "artifacts/verification/mcp-sessions/cleanup.json",
+        "artifacts/verification/mcp-sessions/contracts.json",
+        "artifacts/verification/mcp-sessions/current-state.json",
+        "artifacts/verification/mcp-sessions/deployment.json",
+        "artifacts/verification/mcp-sessions/integration.json",
+        "artifacts/verification/mcp-sessions/main-api.json",
+        "artifacts/verification/mcp-sessions/migration-scope.json",
+        "artifacts/verification/mcp-sessions/owner.json",
+        "artifacts/verification/mcp-sessions/reproduction.json",
+        "artifacts/verification/mcp-sessions/rollback-backups.json",
+        "artifacts/verification/mcp-sessions/verification-history.json"
       ],
-      "rationale": "The local source integration is independently verified and deployed at zero active work with no GPU lifecycle or model qualification. The prior hosted c1b99af success covers only that previous source. The later SGLang head, date correction and wire-fixture repair retain exact source/receipt binding and need their own hosted acceptance; first fixture failures are preserved without changing classifications.",
+      "rationale": "Local source108a137 is independently verified and reloaded at zero active work:15 healthy managed services,31 schema-valid capabilities and zero financial/purge/deletion backlog. Only physical A100s0/4 remain configured; original cold cells/backups and unrelated ragbench allocations are unchanged. The SGLang240d211, lease2b3e5cf, outline0c48a85 and calculator4dbfbe6 heads have separate retained exact hosted successes. Calculator hosted3302 Python/428web/sevenChromium and seven closed actual Temporal workflows passed; its30 calculator contractguards were local-only in that run. The new MCP source108a137 has96 gateway,37 independent API/transport,14 Chromium milestones and actual14-check CI-wrapper proof. All42 contractguards now collect in default and hosted pytest;271 focused CI/contracts checks pass. These counts overlap, and this dated local MCP snapshot still needs its own exact pushed-head check.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7925,7 +8147,7 @@
         "qualification"
       ],
       "remaining_detail": "Both public text routes retain the two fixed JSON presets and now one fixed calculator round trip with independent profile/schema/tokenizer authority, shared8k/2k bounds, one180s database origin, encrypted per-phase checkpoints and complete-only web receipts. Actual Temporal recovery, charge/refund lock fences and safe history/copy are verified on CPU/private transports. No genuine native JSON/tool attestation is installed; activation remains off. Broader approved tool/schema/reasoning modes and representative native semantic/quality/locale/load acceptance remain incomplete.",
-      "next_action": "Retain the accepted JSON/calculator whole-result and actual Temporal/credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; implement broader modes only against approved compatible profiles. The next prerequisite-free investigation is reproduction-first private MCP orphan-session lifecycle, not native qualification.",
+      "next_action": "Retain the existing JSON/calculator whole-result, actual Temporal and credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; broader approved schemas/tools/reasoning require compatible profiles. The separate confirmed private MCP lifecycle source gap is now implemented and locally verified, not a native qualification.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "artifacts/verification/web-backend/native-real.json",

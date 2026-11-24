@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "observed_at": "2026-11-24T18:13:46.405703+00:00",
+  "product_source_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "candidate_source_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "scope": "Main and isolated source carry identical committed application/CI/test bytes; metadata changes follow this frozen product. No public contract, SDK, migration or application UI changes from previous hosted4db source. Actual local npm build/test succeeded; these tool-call outputs were observed rather than stored as independent raw log files, and the unchanged application subtree remains covered by prior exact hosted428/build proof. New browser fixtures independently prove14 milestones.",
+  "application_ci_test_source_unchanged_since_product": true,
+  "tested_source_hashes_matched_in_main": 1046,
+  "tested_source_manifest_sha256": "e4fc6100cce1bf2204736a1e7b79993133fdafab0809dc0d9e0189216416f678",
+  "web_changes_from_previous_hosted": [
+    "apps/web/playwright.mcp-sessions.config.ts",
+    "apps/web/tests/browser/mcp-sessions.spec.ts"
+  ],
+  "public_contract_sdk_migration_changes": [],
+  "actual_local_web_commands": [
+    {
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "npm test -- --run",
+      "exit_code": 0,
+      "test_files_passed": 17,
+      "tests_passed": 428
+    }
+  ],
+  "raw_web_command_logs_stored": false,
+  "unchanged_application_web_prior_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
+  "independent_api_tests_passed": 37,
+  "chromium_milestones_passed": 14,
+  "actual_ci_wrapper_checks": 14,
+  "actual_ci_wrapper_elapsed_seconds": 28.539,
+  "actual_ci_wrapper_source_inputs": 1847,
+  "actual_ci_wrapper_cleanup": {
+    "passed": true,
+    "original_receipt_sha256": "4e0a60e1b9ca01276bc9e40696505c45b68301105cd28e253e54e02be222d5da",
+    "schema_absent": true,
+    "owned_ports_released": true,
+    "gateway_shutdown_verified": true,
+    "owned_clients_reaped": true
+  },
+  "native_or_supplier_qualification_issued": false,
+  "model_starts": 0,
+  "gpu_lifecycle_mutations": 0,
+  "new_exact_pushed_head_ci": "pending after dated local metadata snapshot"
+}

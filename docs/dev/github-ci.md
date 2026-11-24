@@ -1,5 +1,13 @@
 # GitHub push verification
 
+Current November 24 local source is MCP product `108a137`; its exact next normal
+push still requires hosted verification. The preceding calculator push
+`4dbfbe6` [passed](https://github.com/arupcsedu/tulshe/actions/runs/45445093476)
+with 3,302 Python tests, 428 web tests and seven Chromium journeys, including
+seven closed calculator Temporal workflows. That run omitted 30 calculator
+contract guards. Current default discovery and the hosted Python command now
+include all 42 contract guards explicitly; no retroactive coverage is claimed.
+
 The [Push CI workflow](../../.github/workflows/push-ci.yml) runs the
 **Backend and web (CPU)** check on every `push`, every `pull_request`, and manual
 dispatch. There are no branch or path filters and no concurrency cancellation.
@@ -20,7 +28,8 @@ access; checkout does not retain Git credentials.
 SeaweedFS services. It runs, in order:
 
 1. Contract generation and validation.
-2. The portable Python tests under `tests`, `services`, `ml` **and `infra`**, with
+2. The portable Python tests under `tests`, `services`, `ml`, `infra` **and
+   `contracts/checks`**, with
    real PostgreSQL, two API instances, S3 single/multipart uploads, the offline
    decoder and the Temporal interactive worker. This includes backend/web
    authorization, billing, dispatch, cancellation, purge, exports, training and
@@ -82,6 +91,27 @@ to verify run/status, length-framed protobuf hashes, activity/timer counts and
 schema/process/two-port cleanup. Independent real-server backend tests separately
 verify SDK cancellation, missing held proof, uncertain-stage refunds and completed
 checkpoint recovery. The existing three-argument native no-retry policy remains.
+
+The [MCP session campaign](mcp-sessions-20261124.md) follows calculator on each
+normal push. One Chromium journey has 14 milestones, using its own UUID
+PostgreSQL schema, API/web/gateway ports, actual authenticated MCP 1.21.0 HTTP
+clients, real provider bridge/ledger and a predetermined CPU-generated MP4 through
+the offline decoder. Supplier HTTP is mocked. One completed and one cancelled
+job retain two original supplier operations and exactly two submissions/settlements,
+124 charged/124 released/0 held, one validated result asset and zero token events.
+Active client disconnect, idle expiry and new-session recovery cannot submit
+again or cancel a supplier as a cleanup side effect. Real vendor, paid, model,
+GPU and Temporal calls remain zero in this fixture.
+
+The wrapper validates source/HEAD, all 14 checks, operation/session identity
+bindings, exact canonical counts, decoder metadata and raw resource evidence.
+It independently verifies schema absence and released three-port resources,
+owned SDK clients, gateway shutdown and sweeper cleanup. This bounds HTTP
+session actors; it does not qualify total memory, arbitrary concurrent RPCs,
+fleet capacity or real suppliers. Production `Runtime.call` remains in process.
+The actual local wrapper passed 14 checks in 28.539 seconds with 1,847 source
+hashes stable. Its independent local safeguards pass 229 CI and 42 contract
+checks; these are separate from the still-pending exact new hosted run.
 
 The runner records exact test counts, exclusions, configuration custody,
 before/after source hashes, step-log hashes and service teardown in

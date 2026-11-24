@@ -1,6 +1,27 @@
 # Implementation status
 
-## November 24 fixed calculator workflow
+## November 24 private MCP session bounds
+
+Product `108a137` [implements and independently verifies](mcp-sessions-20261124.md)
+session admission/idle cleanup for both private HTTP gateways. Defaults are
+64 sessions and 120 idle seconds; reserved/initialized/closing slots count,
+active and queued SDK work is protected after disconnect, and reconnects retain
+original supplier operation IDs. Production `Runtime.call` remains in process;
+no public interface, UI, SDK or migration changes. All 14 backend services were
+refreshed at zero active work, with 15 managed services healthy.
+
+Verification passes 96 gateway cases, 37 independent transport/API cases,
+14 Chromium milestones and the actual 14-check CI wrapper (28.539 seconds,
+1,847 stable source hashes). CI/contract guards pass 271 checks; web build and
+428 tests pass. The preceding calculator push `4dbfbe6`
+[passed hosted CI](https://github.com/arupcsedu/tulshe/actions/runs/45445093476).
+The exact new MCP push remains a separate pending gate. No model/provider/native
+activation or qualification is inferred. The matrix remains 145 implemented /
+47 partial / one superseded across 193 rows. No additional confirmed
+prerequisite-free product gap was found; the [queue](execution-queue.md) lists
+the remaining actual dependencies. The sections below preserve earlier snapshots.
+
+## Historical calculator pre-push snapshot — November 24
 
 The [calculator packet](calculator-tools-20261124.md) adds one typed local tool,
 exact rational receipts and complete-only web display, copy and cancellation.

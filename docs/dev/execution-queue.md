@@ -1,6 +1,37 @@
 # Remaining implementation execution queue
 
-## Current next actions after the calculator packet
+## Current next actions after MCP session bounds — November 24
+
+[MCP session bounds](mcp-sessions-20261124.md), product `108a137`, are implemented
+and independently verified through real SDK HTTP, PostgreSQL/API and Chromium.
+The actual CI-wrapper run passes 14 milestones with stable source and independent
+cleanup. Main's 14 backend services were refreshed at zero active work, with
+15 managed services healthy. The preceding calculator push `4dbfbe6`
+[passed its exact hosted check](https://github.com/arupcsedu/tulshe/actions/runs/45445093476).
+No additional confirmed prerequisite-free product gap was found in the
+whole-brief review after this packet.
+
+1. Push the integrated MCP source and metadata, verify that exact hosted head,
+   and retain downloaded source/log/artifact and cleanup proof. Previous green
+   heads do not qualify this source. All 42 contract guards now collect in the
+   default and hosted Python lanes; the preceding calculator run omitted its
+   30 calculator guards.
+2. When genuine runtime prerequisites exist, continue exact native parser/tool/
+   reasoning, quality, locale, load and FP8/public64K qualification. Use only
+   physical A100s 0 and 4; retain unrelated `ragbench_engine` allocations and
+   qualify each profile before activation.
+3. Resolve actual search/source approval and full-report synthesis, supported
+   media/training and permissioned-model profiles, finance/security policy,
+   independent human reviews, managed deployment and fleet gates under their
+   recorded prerequisites. Actual per-attempt kernel time and fiat economics
+   remain unknown; allocation estimates cannot replace them.
+
+The 193-row matrix remains 145 implemented, 47 partial and one superseded.
+Partial rows overlap; they are not 47 missing endpoints. iOS/Android-dependent
+acceptance remains excluded. The queues below retain their original historical
+scope and do not schedule completed work again.
+
+## Historical calculator pre-push actions — November 24
 
 [Calculator](calculator-tools-20261124.md) product `8f9a13c` is implemented,
 independently verified and deployed: 165 backend checks, 17 actual Temporal/browser

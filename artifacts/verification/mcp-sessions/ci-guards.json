@@ -1,0 +1,38 @@
+{
+  "contract_collection_boundary": "The previous 4dbfbe6 hosted run did not collect the separate calculator contract pytest module. This packet fixes collection and locally executes all 42 contract guards; exact next-push hosted proof remains required.",
+  "counting_note": "271 focused pytest cases =229 CI safeguards +42 contract guards. These are not 271 CI-only cases or a new complete hosted workflow. Focused cases overlap application campaigns.",
+  "integration_commit": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "original_private_receipt": {
+    "path": ".data/mcp-sessions/root-ci-final.json",
+    "sha256": "689fdd182b189fa2d667b26dcd753e4b53b5e31a732ad0ef5323b8ec8a5c2fad"
+  },
+  "passed": true,
+  "published_at": "2026-11-24T18:12:20.921739+00:00",
+  "receipt": {
+    "ci_safeguards_passed": 229,
+    "command": "pytest -q tests/verification/ci contracts/checks",
+    "contract_guards_passed": 42,
+    "failures": 0,
+    "passed": true,
+    "scope": "Focused CI safeguard229 and contractguard42 execution; counts overlap hosted application suites. Includes actual default and controlled --collect-only contract node comparison. Not a full hosted/whole-application run.",
+    "skipped": 0,
+    "source_commit_at_receipt": "f891f82abac10d77168bac5ec89d23260b7338ef",
+    "source_sha256": {
+      "contracts/checks/test_admin_actions.py": "262d97da74b5358a397a815eb4017bd15f4a6a1b03ed5142937373c3f9ec6c33",
+      "contracts/checks/test_calculator_tools.py": "e2033e5506295d8f28a1f2b7aba05ce414c8d56f0fed567d5e26c14c21a683b2",
+      "contracts/checks/test_progress.py": "a5db314df174596c68321cf5f19911b064275f478aba352e7782151d87d49118",
+      "pyproject.toml": "69b71c172e5d1c50ce97dcb249ab7031afd0c40cab39494e0b6bdad6e02d5704",
+      "tests/verification/ci/test_contract_collection.py": "0b1f2aee4c79a50ddbb6878e27b04d5d53b04e181f94a341edd5b326119cf6f7",
+      "tests/verification/ci/test_mcp_sessions_ci.py": "cfc9de50e3f923e8bad3184353f17d0a47e7c4405df90e6e5178048475a4f481",
+      "tests/verification/ci/test_push_ci.py": "890491b235d6f669322cced6cdf60d627832755750b2f87950e49a231fe4fbbd",
+      "tools/ci/mcp_sessions.py": "6a279d4d2de5344e9fd3e202d87307168cd16702088f5e6711f4cd1041dae78c",
+      "tools/ci/run.py": "f87edbff817b9e0bd2716a54727cdf666da41625adea127d20387572efc72bf1"
+    },
+    "tests_passed": 271,
+    "xml_sha256": "1c63665a4f70e03274e34d2ac0007c2237c49b61e9677aa3fb4bc8a79baa8320"
+  },
+  "schema_version": "1.0.0",
+  "scope": "Focused CI safeguard229 and contractguard42 execution; counts overlap hosted application suites. Includes actual default and controlled --collect-only contract node comparison. Not a full hosted/whole-application run.",
+  "source_files": 9,
+  "sources_match_integration": true
+}
