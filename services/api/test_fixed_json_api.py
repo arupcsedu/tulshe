@@ -56,7 +56,8 @@ def test_fixture_descriptor_requires_explicit_opt_in_and_plain_quotes_omit_bindi
     client, _workspace, quote, _admit = studio
     caps = client.get('/v1/capabilities').json()['capabilities']
     fixture = next(cap for cap in caps if cap['id'] == 'text-standard')
-    assert fixture['output_presets'] == [protocol.preset_descriptor(synthetic=True)]
+    assert fixture['output_presets'] == [protocol.preset_descriptor(preset_id=ident, synthetic=True)
+                                         for ident in ('answer-json-v1', 'outline-json-v1')]
     assert fixture['outputs'] == ['text', 'json']
     assert 'default' not in fixture['parameters']['output_preset']
     plain = quote({}); assert plain.status_code == 201
