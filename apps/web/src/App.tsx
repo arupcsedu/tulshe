@@ -90,7 +90,24 @@ export default function App(){
  function acceptSession(value:Session){setSession(value);configureSession(value);const preferred=sessionStorage.getItem(`tulshe:workspace:${value.user.id}`);const id=value.workspaces.some(item=>item.id===preferred)?preferred!:value.workspaces[0]?.id??'';configureWorkspace(id);setWorkspaceID(id);setLoginOpen(false);setSessionChecked(true);setNotice('Workspace connected. Your work stays private.');}
  useEffect(()=>{const address=new URL(location.href);const identityError=identityErrorMessage(address.searchParams.get('auth_error'));if(identityError){setError(identityError);address.searchParams.delete('auth_error');window.history.replaceState({},'',address.pathname+address.search+address.hash);}request<AuthConfig>('/v1/auth/config').then(setAuthConfig).catch(()=>{});api.me().then(acceptSession).catch(()=>setSessionChecked(true));const hash=window.location.hash.split('/')[1] as Section;if(['create','projects','jobs','account','staff'].includes(hash))setSection(hash);},[]);
  useEffect(()=>{const changed=()=>{setRouteVersion(v=>v+1);const page=window.location.hash.split('/')[1] as Section;if(['create','projects','jobs','account','staff'].includes(page))setSection(page);};window.addEventListener('popstate',changed);window.addEventListener('hashchange',changed);return ()=>{window.removeEventListener('popstate',changed);window.removeEventListener('hashchange',changed);};},[]);
- useEffect(()=>{if(!session||!workspaceID||!capabilities.length)return;const route=window.location.hash.split('/');const id=route[2]?decodeURIComponent(route[2]):'';const generation=scope.current;if(route[1]==='jobs'&&id){api.job(id).then(job=>{if(generation!==scope.current)return;setActiveJob(job);setSection('jobs');if(route[3]==='sources'){const evidence=job.result?.report?.sources.find(s=>s.id===decodeURIComponent(route[4]??''));if(evidence)setSource(evidence);}}).catch(e=>{if(generation===scope.current)report(e);});}else if(route[1]==='projects'&&id){const project=projects.find(p=>p.id===id);if(project){setProjectID(id);setNotice(`Selected ${project.name}.`);}else setError('This project is unavailable in the selected workspace.');}},[routeVersion,workspaceID,session?.user.id,capabilities.length]);
+ useEffect(()=>{
+  if(!session||!workspaceID||!capabilities.length)return;
+  const routeHash=window.location.hash,route=routeHash.split('/');
+  const id=route[2]?decodeURIComponent(route[2]):'',generation=scope.current;
+  let active=true;
+  const current=()=>active&&generation===scope.current&&window.location.hash===routeHash;
+  if(route[1]==='jobs'&&id){
+   api.job(id).then(job=>{
+    if(!current())return;
+    setActiveJob(job);setSection('jobs');
+    if(route[3]==='sources'){const evidence=job.result?.report?.sources.find(s=>s.id===decodeURIComponent(route[4]??''));if(evidence)setSource(evidence);}
+   }).catch(error=>{if(current())report(error);});
+  }else if(route[1]==='projects'&&id){
+   const project=projects.find(p=>p.id===id);
+   if(project){setProjectID(id);setNotice(`Selected ${project.name}.`);}else setError('This project is unavailable in the selected workspace.');
+  }
+  return()=>{active=false;};
+ },[routeVersion,workspaceID,session?.user.id,capabilities.length]);
  useLayoutEffect(()=>{
   if(!session||!workspaceID)return;
   scope.current+=1;configureWorkspace(workspaceID);if(session.workspaces.some(item=>item.id===workspaceID))storeAccountValue(session.user.id,`tulshe:workspace:${session.user.id}`,workspaceID);draftRevision.current+=1;
