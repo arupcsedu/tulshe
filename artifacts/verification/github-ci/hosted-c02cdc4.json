@@ -1,0 +1,264 @@
+{
+  "schema": "tulshe.github-hosted-cpu-ci.receipt.v1",
+  "status": "passed",
+  "observed_at": "2026-11-24T03:57:20.891239+00:00",
+  "candidate_commit": "c02cdc476218354ccf11abda2c3789f1668b7e87",
+  "repository": {
+    "name": "arupcsedu/tulshe",
+    "url": "https://github.com/arupcsedu/tulshe",
+    "private": true,
+    "default_branch": "main",
+    "visibility_changed_by_observer": false
+  },
+  "workflow": {
+    "name": "Push CI",
+    "file": ".github/workflows/push-ci.yml",
+    "job": "Backend and web (CPU)",
+    "run_id": 45321175863,
+    "run_attempt": 1,
+    "event": "push",
+    "head_branch": "main",
+    "url": "https://github.com/arupcsedu/tulshe/actions/runs/45321175863",
+    "job_url": "https://github.com/arupcsedu/tulshe/actions/runs/45321175863/job/138199814240",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-24T03:40:49Z",
+    "completed_at": "2026-11-24T03:53:04Z",
+    "push_or_workflow_dispatch_performed_by_observer": false
+  },
+  "hosted_runtime": {
+    "runner_version": "2.338.2",
+    "image": "ubuntu-24.04",
+    "image_version": "20261116.376.1",
+    "observed_os": "Ubuntu 24.04.5 LTS",
+    "python": "3.12.12",
+    "node": "22.23.5",
+    "npm": "10.9.9",
+    "chromium_system_dependencies": "npx playwright install --with-deps chromium completed successfully",
+    "ld_library_path": "/opt/hostedtoolcache/Python/3.12.12/x64/lib",
+    "application_or_browser_library_overlay": false
+  },
+  "scope": "Actual GitHub-hosted complete unmodified CPU workflow, with disposable PostgreSQL/Temporal/S3, offline decoder and Chromium. No GPU/model/provider or mobile qualification.",
+  "results": {
+    "controlled_python": {
+      "passed": 2026,
+      "skipped": 18,
+      "deselected": 7,
+      "summary": "2026 passed, 18 skipped, 7 deselected, 1 warning in 496.12s (0:08:16)"
+    },
+    "public_async_editor_refund_journeys": {
+      "passed": 22,
+      "summary": "22 passed in 48.96s"
+    },
+    "web_unit_passed": 305,
+    "web_build": "passed",
+    "chromium": {
+      "id": "",
+      "name": "",
+      "tests": "2",
+      "failures": "0",
+      "skipped": "0",
+      "errors": "0",
+      "time": "7.835201"
+    },
+    "contracts": {
+      "status": "passed",
+      "schemas": 95,
+      "canonical_fixtures": 12,
+      "shared_snapshots": 89,
+      "exact_price_vectors": 4
+    },
+    "migration_prior_schema_prefixes": 5,
+    "requirements_checks_passed": 53,
+    "all_steps_exit_zero": true,
+    "counting_note": "Existing requirements and CI guard tests are included in the Python total; do not sum overlapping packets."
+  },
+  "source_custody": {
+    "file_count": 1563,
+    "before_after_equal": true,
+    "observed_source_matches_clean_c02_checkout_before_observer_edits": true,
+    "manifest_sha256": "45dd134c001553ece0b697b0a0061726b9a4dec7d00c6c24153bf146f67ef83c",
+    "full_report_sha256": "917531172011a32948a93f3b59b5d547f088fc8684cc2157202fbf351cb1bc6e",
+    "workflow_sha256": "fe7c68c1a5ccf8d9314a04917c86c23075f5e144db1380c72be5cf9b1a33ca35"
+  },
+  "runtime_custody": {
+    "configuration_root": "/home/runner/work/tulshe/tulshe",
+    "data_root": "/home/runner/work/tulshe/tulshe/.data/ci/runtime/data",
+    "postgres_port": 15432,
+    "isolated_configuration_asserted_before_db_calls": true
+  },
+  "cleanup": {
+    "docker_cleanup_reported": true,
+    "all_owned_service_processes_stopped_by_runner_context": "Successful completion and cleanup in the runner; ephemeral VM not independently inspected afterward",
+    "cleanup_log_sha256": "73191c6d048b7887e01255715c16a568c9ebad237292183fe85f98a7f41dc00d"
+  },
+  "steps": [
+    {
+      "name": "dependencies",
+      "exit_code": 0,
+      "log_sha256": "00f742819b966f65f8fba3a9e9de23488b1a179de7a8c121f1505b73ff3604b7"
+    },
+    {
+      "name": "contracts",
+      "exit_code": 0,
+      "log_sha256": "e2041e039b17b25a3fad20859b61feec4c6e2c872062d2af68ab13cfdd31ba59"
+    },
+    {
+      "name": "python",
+      "exit_code": 0,
+      "log_sha256": "287645d51b4e1337ef2ef3a8fc9cc1713f3ff55f44fa14a368868c799d6f9392"
+    },
+    {
+      "name": "web-build",
+      "exit_code": 0,
+      "log_sha256": "2000de09cdc304151a683d32683e764443b961ee3650754435a8a9cf917ecdc4"
+    },
+    {
+      "name": "web-unit",
+      "exit_code": 0,
+      "log_sha256": "303d11c75a543716c2685db23e572a8d0448c2a9873f45ca8a4d561e7b73eeeb"
+    },
+    {
+      "name": "migrations",
+      "exit_code": 0,
+      "log_sha256": "2fa5acd6d7c9358601ce8074546a5a3e42d675cb3aef79c2270748975f9e5082"
+    },
+    {
+      "name": "requirements",
+      "exit_code": 0,
+      "log_sha256": "4b9a8bf007c47c3f0992fd5cf82eb0dcbd9a32bdfd62b23aa0f9bed7d12542f9"
+    },
+    {
+      "name": "public-journeys",
+      "exit_code": 0,
+      "log_sha256": "1153fb7db501d55ff190185fa6f40a56bb316a4151263c81c3eebc5b17f33ecb"
+    },
+    {
+      "name": "browser",
+      "exit_code": 0,
+      "log_sha256": "922d26d88d7f227cfa78e68179cf502ad05c6c76c31d44ffddccea61345f34e8"
+    },
+    {
+      "name": "cleanup",
+      "exit_code": 0,
+      "log_sha256": "73191c6d048b7887e01255715c16a568c9ebad237292183fe85f98a7f41dc00d"
+    }
+  ],
+  "skipped_cases": [
+    {
+      "node": "tests.verification.q17.test_live_research::test_one_actual_bounded_wikipedia_job_retains_exact_evidence_scope_and_one_charge",
+      "reason": "Explicit bounded live Wikipedia execution profile required"
+    },
+    {
+      "node": "tests.verification.q18.test_speech_smoke::test_one_actual_pinned_english_stock_voice_wav_publication",
+      "reason": "Explicit bounded native speech GPU reservation required"
+    },
+    {
+      "node": "tests.verification.q21.test_public_model_research::test_public_model_research_retains_exact_sources_pins_usage_and_durable_attempt_budget",
+      "reason": "Explicit bounded approved public Wikipedia/local-model execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[song-acestep15-music-song-An original gentle acoustic guitar instrumental with warm piano and a steady beat, no vocals.-parameters0]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[effects-moss-music-effects-Soft rain falling on a wooden roof, gentle ambience, no music or speech.-parameters1]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[video-kandinsky6-lite-video-video-A small red paper boat floating slowly on calm water, gentle water sounds, no text or speech.-parameters2]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_registration_encrypts_tokens_and_is_idempotent",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_wrong_device_secret_and_foreign_workspace_fail_closed",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_revision_fences_late_registration_and_old_revocation",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_only_owner_is_notified_once_and_payload_has_no_private_content",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_disabled_dispatch_never_claims_or_calls_transport",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_revoked_session_is_rechecked_even_without_logout_hook",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_membership_removal_is_rechecked_before_send",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_crashed_lease_recovers_same_event_after_expiry",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_retry_after_and_attempt_bound_are_durable",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_late_invalid_token_does_not_disable_rotated_token",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.push.tests.test_postgres::test_account_rebind_cancels_old_queue_and_old_ticket_cannot_revoke_new_owner",
+      "reason": "Set PUSH_TEST_DATABASE_URL to a disposable PostgreSQL database for isolated-schema checks."
+    },
+    {
+      "node": "services.workers.media.native.test_conditioned_wan_mux::test_runtime_ffmpeg_shortest_truncates_aac_but_exact_bound_preserves_sync",
+      "reason": "Exact locally staged FFmpeg4.4 CPU runtime image is required; no pull or GPU permitted"
+    }
+  ],
+  "additional_hosted_skip_compared_with_local_20a261e": {
+    "node": "services.workers.media.native.test_conditioned_wan_mux::test_runtime_ffmpeg_shortest_truncates_aac_but_exact_bound_preserves_sync",
+    "reason": "Exact locally staged FFmpeg4.4 CPU runtime image is required; no pull or GPU permitted"
+  },
+  "existing_coverage_gap": {
+    "backend_push_postgresql_cases_skipped": 11,
+    "reason": "PUSH_TEST_DATABASE_URL was not set in this observed c02 run",
+    "next_candidate": "Enable only the already guarded disposable CI DSN; this source-bound green receipt remains unchanged."
+  },
+  "excluded_model_fixture_files": {
+    "tests/verification/q10/test_image_api.py": "Requires the healthy pinned native image worker even for non-generating quote/admission cases.",
+    "tests/verification/q15/test_native_text.py": "Requires the healthy pinned Qwen worker/tokenizer even for admission and host-loss cases.",
+    "tests/verification/q20/test_pretrained_release.py": "Requires the original evaluated adapter, tokenizer and signed warm CPU releases outside Git.",
+    "tests/verification/q22/test_native_artifact_evidence.py": "Requires the five original retained GPU-generated audio/video files outside Git."
+  },
+  "excluded_live_registry_cases": [
+    "tests/verification/q26/test_rights_and_imports.py::test_pending_source_withdrawal_masks_history_idempotent_retry_and_new_admission_before_file_consumer",
+    "tests/verification/q26/test_rights_and_imports.py::test_deleted_account_dependency_is_blocked_even_before_registry_retry",
+    "tests/verification/q26/test_rights_and_imports.py::test_admission_rechecks_withdrawal_of_the_accepted_release_after_catalog_promotion",
+    "tests/verification/q26/test_rights_and_imports.py::test_registry_failure_keeps_tombstone_and_database_retry_without_exposing_exception_text"
+  ],
+  "excluded_live_source_profile_cases": [
+    "tests/verification/q17/test_live_research.py::test_catalog_keeps_live_external_transfer_explicit_and_quote_copies_terms",
+    "tests/verification/q17/test_live_research.py::test_workspace_file_and_unsupported_options_are_rejected_before_live_dispatch"
+  ],
+  "artifact": {
+    "id": 14888306907,
+    "name": "cpu-ci-45321175863-1",
+    "size_in_bytes": 202925,
+    "digest": "sha256:a064a8163ff9838c60afcc1ec299c97e12486525d520bbe1537f0436d24da1ef",
+    "downloaded_zip_sha256": "a064a8163ff9838c60afcc1ec299c97e12486525d520bbe1537f0436d24da1ef",
+    "downloaded_digest_matches_server": true,
+    "report_step_log_hashes_all_match": true,
+    "github_log_sha256": "92107ab3ecab34024582f031d3a5efde4ddc6a94f6c96a95dcf09895c1dcc2bb",
+    "retention_days": 7,
+    "private_local_archive": "/raid/arup/tulshe-ci-hosted-20261123/.data/hosted-ci/run-45321175863"
+  },
+  "qualification_boundaries": {
+    "physical_gpu_inference": "not_run",
+    "external_provider_delivery": "not_run",
+    "ios_android_clients": "not_run",
+    "native_quality_latency_fleet_acceptance": "not_claimed"
+  }
+}

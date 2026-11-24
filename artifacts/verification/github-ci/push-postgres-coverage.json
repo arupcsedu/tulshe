@@ -1,0 +1,72 @@
+{
+  "schema": "tulshe.ci-push-postgresql-coverage.v1",
+  "status": "passed",
+  "recorded_at": "2026-11-24T04:02:44.623962+00:00",
+  "source_base_commit": "c02cdc476218354ccf11abda2c3789f1668b7e87",
+  "tested_source_state": "CI coverage patch over c02cdc4, before source commit",
+  "changed_ci_source_sha256": {
+    "tools/ci/run.py": "45b71885d7fd02aa7fa5f8c39ce13a145e55ce4f985ecdf579fc1a05ff64470d",
+    "tests/verification/ci/test_push_ci.py": "ab005d82237ea76d7b518c6689b5195513c09e19a9d03e4b05ebe9605cfcbf06"
+  },
+  "purpose": "Enable the existing 11 real PostgreSQL backend push tests on the guarded disposable CI database. No native client, APNs/FCM account or network delivery required.",
+  "binding": "database_test_environment verifies application ROOT, DATA_ROOT and DSN custody after process environment replacement, then adds PUSH_TEST_DATABASE_URL only to the child test environment. Inherited push DSNs are discarded.",
+  "results": {
+    "ci_isolation_guards_passed": 27,
+    "push_postgresql_cases_passed": 11,
+    "total_passed": 38,
+    "skipped": 0,
+    "failed": 0,
+    "postgresql": "17.6",
+    "local_python": "3.12.3",
+    "provider_transport": "in-process fake",
+    "original_hosted_green": "https://github.com/arupcsedu/tulshe/actions/runs/45321175863",
+    "hosted_execution_of_this_binding_change": "pending integration and next push; original c02 receipt is unchanged"
+  },
+  "isolated_resources": {
+    "project": "tulshe-ci-push-pg-aa5fa28683dd",
+    "postgres_port": 44339,
+    "database": "tulshe_ci",
+    "uuid_test_schemas_remaining": [],
+    "docker_cleanup": true,
+    "remaining_resources": {
+      "container": [],
+      "network": [],
+      "volume": []
+    },
+    "postgres_port_released": true
+  },
+  "source_unchanged_during_tests": true,
+  "source_manifest_sha256": "ffaa92a4a4d64a887cb2ab461bcdfbe610cc075d2d1247485af9118e6fff3f1e",
+  "started_at": "2026-11-24T04:01:16.996551+00:00",
+  "completed_at": "2026-11-24T04:01:23.795760+00:00",
+  "steps": [
+    {
+      "name": "dependencies",
+      "exit_code": 0,
+      "log_sha256": "2eef67b7d1c005ac0b8138e48d1efca7e3731aa5f4ecc3fa5c8730e4125499ef"
+    },
+    {
+      "name": "push-postgres",
+      "exit_code": 0,
+      "log_sha256": "8680b92dcc3197525a9353c38aa1fc1919a5417c80d6d135e7994d53bbf49b5b"
+    },
+    {
+      "name": "cleanup",
+      "exit_code": 0,
+      "log_sha256": "55be79d7d5b9da1efa36e1d90f470519fbaaf4fc9604d4c17cbb7941eddd209f"
+    }
+  ],
+  "test_junit_sha256": "f165515f41053d48e536120e76e97f9f636218ce28d02ad1e64f56e92b3a7d7c",
+  "private_result_sha256": "49b668170871e604fb7cd13697262b07d0af89460993d38be5e463221e0a67ac",
+  "private_logs": "/raid/arup/tulshe-ci-hosted-20261123/.data/hosted-ci/push-postgres",
+  "setup_port_guard_refusal": {
+    "finding": "Initial explicitly chosen port set contained an occupied port; clean-checkout bind guard refused before application import, Docker or database commands",
+    "resources_created": false,
+    "database_helpers_called": false,
+    "resolution": "Choose free ephemeral loopback ports, still validate uniqueness and refuse configured application ports"
+  },
+  "original_hosted_receipt": {
+    "path": "artifacts/verification/github-ci/hosted-c02cdc4.json",
+    "sha256": "658f562f9d550f3cdedcbae2c76fd150397358a017e64d33eb77d22d7a5a3817"
+  }
+}

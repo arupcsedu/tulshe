@@ -115,6 +115,13 @@ def assert_configured_custody(config, env):
         raise ValueError('Application configuration was imported before the isolated CI environment')
 
 
+def database_test_environment(config, env):
+    # Opt in to isolated-schema push tests only after the application DSN/root
+    # custody check. These tests use a fake transport, never APNs/FCM services.
+    assert_configured_custody(config, env)
+    return {**env, 'PUSH_TEST_DATABASE_URL': env['DATABASE_URL']}
+
+
 def configure_process_environment(env):
     os.environ.clear()
     os.environ.update(env)
@@ -268,7 +275,7 @@ def main():
     configure_process_environment(env)
     check_clean_checkout(ports, project)
     from services.api import config
-    assert_configured_custody(config,env)
+    env = database_test_environment(config, env)
     REPORTS.mkdir(parents=True, exist_ok=True); RUNTIME.mkdir(parents=True, exist_ok=True, mode=0o700)
     from services.api.crypto import create_keyring
     create_keyring(RUNTIME / 'object-keyring.json')

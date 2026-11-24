@@ -25,6 +25,10 @@ SeaweedFS services. It runs, in order:
    decoder and the Temporal interactive worker. This includes backend/web
    authorization, billing, dispatch, cancellation, purge, exports, training and
    registry control logic, plus the two-A100 policy/controller unit tests.
+   Push registration, token encryption, ownership, retry and lease-recovery tests
+   use unique PostgreSQL schemas with a fake delivery transport. Their explicit
+   test DSN is enabled only after the runner verifies database/root custody;
+   inherited push test DSNs are discarded. No APNs/FCM delivery is attempted.
 3. TypeScript/web production build and web unit tests.
 4. Real prior-version PostgreSQL migration compatibility and the offline
    requirements/evidence consistency check.
@@ -124,3 +128,24 @@ documented bulk-ref push limits. The workflow applies no repository-side filter
 or cancellation. See the official
 [workflow trigger reference](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
 and [workflow syntax reference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax).
+
+## Observed GitHub-hosted execution
+
+The first [push run](https://github.com/arupcsedu/tulshe/actions/runs/45321175863)
+passed on exact source `c02cdc476218354ccf11abda2c3789f1668b7e87` in the private
+`arupcsedu/tulshe` repository. The actual runner used Ubuntu 24.04.5, Python
+3.12.12, Node 22.23.5 and the successful Chromium system-dependency install.
+It recorded 2,026 Python passes, 18 skips, seven deselections, 22 public journeys,
+305 web unit passes, two Chromium passes, contracts, five migration prefixes and
+53 requirements checks. All 1,563 source hashes were unchanged, every step-log
+hash matched, and owned Docker teardown passed. The downloaded artifact ZIP
+matches GitHub's SHA256 digest; see the [hosted receipt](../../artifacts/verification/github-ci/hosted-c02cdc4.json).
+
+One additional skip compared with the earlier local run requires an exact
+previously staged FFmpeg 4.4 runtime image. Eleven other skipped backend push
+tests exposed a missing disposable test-DSN binding. The new binding has passed
+those eleven real-PostgreSQL cases and 27 isolation guards without skips, with
+all test schemas and owned resources removed; see the
+[coverage receipt](../../artifacts/verification/github-ci/push-postgres-coverage.json).
+That small binding change awaits integration and its next push run. The first
+hosted receipt preserves the counts and source of the original observed run.

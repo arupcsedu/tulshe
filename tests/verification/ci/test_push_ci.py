@@ -43,12 +43,14 @@ def test_host_tokens_live_flags_and_service_paths_do_not_cross_ci_boundary():
     source={'PATH':'/usr/bin','TULSHE_TEXT_ENABLED':'1','TULSHE_VERIFY_LIVE_NATIVE':'1',
             'TULSHE_PRIVATE_REGISTRY_ROOT':'/private/app/models','TULSHE_PROVIDER_TOKEN':'private-token',
             'AWS_SESSION_TOKEN':'private-session','S3_BUCKET':'private-bucket','DATABASE_URL':'private-database',
+            'PUSH_TEST_DATABASE_URL':'private-push-database',
             'OPENAI_API_KEY':'private-key','HF_TOKEN':'private-hub-token','PYTHONPATH':'/private/app'}
     env=ci.environment(source,ports,'tulshe-ci-fake-123')
     assert 'TULSHE_TEXT_ENABLED' not in env and 'TULSHE_VERIFY_LIVE_NATIVE' not in env
     assert 'TULSHE_PROVIDER_TOKEN' not in env and 'AWS_SESSION_TOKEN' not in env
     assert 'OPENAI_API_KEY' not in env and 'HF_TOKEN' not in env and 'PYTHONPATH' not in env
     assert 'TULSHE_PRIVATE_REGISTRY_ROOT' not in env
+    assert 'PUSH_TEST_DATABASE_URL' not in env
     assert env['DATABASE_URL'].startswith('postgresql://tulshe:tulshe_ci_only@127.0.0.1:15432/')
     assert env['S3_BUCKET']=='tulshe-ci'
     assert env['NVIDIA_VISIBLE_DEVICES']=='void' and env['CUDA_VISIBLE_DEVICES']==''
@@ -92,15 +94,29 @@ def test_import_time_configuration_cannot_fall_back_to_host_app(changed):
     ci.assert_configured_custody(config,env)
     setattr(config,changed,'host-value')
     with pytest.raises(ValueError,match='imported before'):ci.assert_configured_custody(config,env)
+    with pytest.raises(ValueError,match='imported before'):ci.database_test_environment(config,env)
 
 
 def test_filtered_environment_replaces_inherited_values_before_application_import():
-    poisoned={'TULSHE_TEXT_RUNTIME_FILE':'/private/runtime.json','TULSHE_STORAGE_BACKEND':'s3','HF_TOKEN':'secret'}
+    poisoned={'TULSHE_TEXT_RUNTIME_FILE':'/private/runtime.json','TULSHE_STORAGE_BACKEND':'s3','HF_TOKEN':'secret',
+              'PUSH_TEST_DATABASE_URL':'private-push-database'}
     with patch.dict(os.environ,poisoned,clear=True):
         env=ci.environment({'PATH':'/usr/bin'},ci.port_settings({}),'tulshe-ci-fake-123')
         ci.configure_process_environment(env)
         assert dict(os.environ)==env
         assert all(name not in os.environ for name in poisoned)
+
+
+def test_push_postgres_opt_in_uses_only_confirmed_disposable_database_after_environment_replacement():
+    with patch.dict(os.environ,{'PUSH_TEST_DATABASE_URL':'private-push-database'},clear=True):
+        env=ci.environment(os.environ,ci.port_settings({}),'tulshe-ci-fake-123')
+        ci.configure_process_environment(env)
+        assert 'PUSH_TEST_DATABASE_URL' not in os.environ
+        config=SimpleNamespace(DATABASE_URL=env['DATABASE_URL'],DATA_ROOT=ci.RUNTIME/'data',ROOT=ci.ROOT)
+        child_env=ci.database_test_environment(config,env)
+        assert child_env['PUSH_TEST_DATABASE_URL']==child_env['DATABASE_URL']==config.DATABASE_URL
+        assert 'private-push-database' not in child_env.values()
+        assert 'PUSH_TEST_DATABASE_URL' not in env and 'PUSH_TEST_DATABASE_URL' not in os.environ
 
 
 def test_diagnostic_failure_cannot_prevent_owned_compose_teardown(monkeypatch):
