@@ -90,4 +90,6 @@ def capabilities(plan,workspace_id=None):
     result.extend(provider_capabilities(plan,config.PLANS[plan]['retention_days']))
     from .fixed_json import decorate
     result=[decorate(cap) for cap in result]
+    from .fixed_tools import decorate as decorate_tools
+    result=[decorate_tools(cap) for cap in result]
     return {"schema_version":"1.0.0","price_version":config.PRICE_VERSION,"environment_profile":"cpu-dev","capabilities":result,"routing":routing.preview(result),"uploads":upload_policy()}

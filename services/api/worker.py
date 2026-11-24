@@ -50,6 +50,11 @@ def failure_details(error):
         details['reason_code']=error.code
     return details
 
+def _terminal_options(job):
+    from .fixed_tools import selected
+    return {'expected_worker_lease':job.get('_lease_token')} if selected(job.get('payload',{})) else {}
+
+
 def _text_intent(job, *, structured=False):
     """Freeze the accepted profile into the existing no-repeat inference intent."""
     q=job['payload']
@@ -182,6 +187,12 @@ def execute(job):
     heartbeat=threading.Thread(target=renew,daemon=True)
     if job.get('_lease_token'):heartbeat.start()
     try:return _execute(job,lost)
+    except LeaseLost:
+        from .fixed_tools import selected
+        if not selected(job['payload']):raise
+        # A worker refund can lose its lease while waiting for a credit lot.
+        # The transaction has rolled back; a current owner decides the outcome.
+        return
     finally:
         stop.set();heartbeat.join(timeout=1) if heartbeat.is_alive() else None
         try:
@@ -191,9 +202,9 @@ def execute(job):
 
 def _execute(job,lost):
     ident=job["id"];workspace=job["workspace_id"];q=job["payload"]
-    from . import fixed_json
-    structured=fixed_json.selected(q)
-    if structured:job['_hold_text']=True
+    from . import fixed_json,fixed_tools
+    structured=fixed_json.selected(q);tool_workflow=fixed_tools.selected(q)
+    if structured or tool_workflow:job['_hold_text']=True
     from .provider_runtime import is_live
     live_provider=is_live(q) and q['environment_profile']=='provider-staging'
     def interrupted():return lost.is_set() or cancelled(ident)
@@ -223,6 +234,12 @@ def _execute(job,lost):
         if structured:
             fixed_json.assert_current(q)
             fixed_json.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
+        if tool_workflow:
+            fixed_tools.assert_current(q)
+            fixed_tools.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
+            result.update(fixed_tools.generate(job,cancelled=interrupted))
+            with transaction() as conn:_finish(conn,job,result)
+            return
         if sglang_text:
             from services.workers.sglang_text import assert_current
             assert_current(q)
@@ -382,7 +399,7 @@ def _execute(job,lost):
         with transaction() as conn:
             conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
             jobs.internal_job(conn,workspace,ident,True)
-            if _owns(conn,job):jobs.terminal(conn,workspace,ident,"cancelled")
+            if _owns(conn,job):jobs.terminal(conn,workspace,ident,"cancelled",**_terminal_options(job))
     except LeaseLost:pass
     except Exception as exc:
         with transaction() as conn:
@@ -390,7 +407,8 @@ def _execute(job,lost):
             current=jobs.internal_job(conn,workspace,ident,True)
             if _owns(conn,job):
                 error={"code":"worker_failed","message":"The worker could not validate a complete result. Your hold was released.","details":failure_details(exc)}
-                if sglang_text and not jobs.text_profile_current(current['payload']):_withdrawn_text(conn,job)
+                if tool_workflow:jobs.terminal(conn,workspace,ident,'failed',error=error,**_terminal_options(job))
+                elif sglang_text and not jobs.text_profile_current(current['payload']):_withdrawn_text(conn,job)
                 elif native_text and not structured and current['output_text']:jobs.terminal(conn,workspace,ident,'partial',0,{'text':current['output_text'],'provenance':result['provenance'],'notice':'Saved partial text; no automatic inference replay or charge without final usage.'},error)
                 else:jobs.terminal(conn,workspace,ident,"failed",error=error)
 
@@ -416,7 +434,7 @@ def _publish(job,result,path,mime,metadata):
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(q)).isoformat()
             decision=safety.check_output(conn,job,artifact_path=path,metadata=manifest)
             if decision.status=='block':
-                jobs.terminal(conn,workspace,ident,'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()});return
+                jobs.terminal(conn,workspace,ident,'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()},**_terminal_options(job));return
         row={'id':asset_id,'workspace_id':workspace,'object_key':object_key,'mime_type':mime,'size_bytes':manifest['size_bytes'],'checksum':manifest['sha256'],'metadata':{'manifest':manifest,'storage_backend':'s3' if object_store.enabled() else 'local'}}
         target,object_key,stored_metadata=assets.persist_validated(row,path)
         with transaction() as conn:
@@ -468,9 +486,15 @@ def _finish(conn,job,result,*,safety_decision=None):
     if not _owns(conn,job):raise LeaseLost('The terminal lease was superseded')
     if current["state"] in config.TERMINAL:return
     if current['cancel_requested']:
-        jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled');return
-    from . import fixed_json
-    structured=fixed_json.selected(current['payload'])
+        jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled',**_terminal_options(job));return
+    from . import fixed_json,fixed_tools
+    structured=fixed_json.selected(current['payload']);tool_workflow=fixed_tools.selected(current['payload'])
+    if tool_workflow:
+        try:
+            from .calculator_checkpoints import validate_publication as validate_calculator
+            validate_calculator(conn,current,result)
+        except fixed_tools.TOOL_ERRORS:
+            _invalid_tool(conn,job);return
     if not jobs.text_profile_current(current['payload']):
         _withdrawn_text(conn,job);return
     if structured:
@@ -502,7 +526,7 @@ def _finish(conn,job,result,*,safety_decision=None):
     if not jobs.text_profile_current(current['payload']):
         _withdrawn_text(conn,job);return
     if decision.status=='block':
-        jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()});return
+        jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()},**_terminal_options(job));return
     if decision.status!='allow':_hold_result(conn,job,result,decision);return
     if current['payload'].get('route')=='approved-web-readonly':
         # A source policy can be withdrawn while an output safety decision is
@@ -514,22 +538,30 @@ def _finish(conn,job,result,*,safety_decision=None):
     if current['payload'].get('route')=='trained-private-smollm-cpu' and not publishable(conn,current):return
     result.setdefault('provenance',{})['safety']=decision.public()
     sglang=current['payload'].get('route')=='native-sglang-text'
-    if structured or sglang:
+    if structured or sglang or tool_workflow:
         try:
             # A later profile withdrawal must roll back even result/event writes
             # before the final settlement guard observes it.
             with conn.transaction():
+                if tool_workflow:validate_calculator(conn,current,result)
                 if structured:fixed_json.validate_publication(current['payload'],result)
                 if sglang:
                     from services.workers.sglang_text import assert_current
                     assert_current(current['payload'])
                 if not _owns(conn,job):raise LeaseLost('JSON publication lease was superseded')
-                _complete_text_result(conn,job,current,result,structured=structured)
+                _complete_text_result(conn,job,current,result,structured=structured or tool_workflow)
         except fixed_json.JSON_ERRORS:
-            if sglang and not jobs.text_profile_current(current['payload']):_withdrawn_text(conn,job)
+            if tool_workflow:_invalid_tool(conn,job)
+            elif sglang and not jobs.text_profile_current(current['payload']):_withdrawn_text(conn,job)
             else:_invalid_json(conn,job)
         return
     _complete_text_result(conn,job,current,result)
+
+def _invalid_tool(conn,job):
+    if job.get('_lease_token') and not _owns(conn,job):
+        raise LeaseLost('A stale calculator worker cannot settle or refund after a blocked publication')
+    jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
+        'code':'calculator_result_invalid','message':'A complete calculator answer could not be validated. Your hold was released.','details':{}},**_terminal_options(job))
 
 def _invalid_json(conn,job):
     jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
@@ -539,7 +571,7 @@ def _invalid_json(conn,job):
 
 def _withdrawn_text(conn,job):
     jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
-        'code':'text_profile_withdrawn','message':'The accepted text profile changed. Your hold was released.','details':{}})
+        'code':'text_profile_withdrawn','message':'The accepted text profile changed. Your hold was released.','details':{}},**_terminal_options(job))
 
 def _complete_text_result(conn,job,current,result,*,structured=False):
     if structured:
@@ -554,7 +586,7 @@ def _complete_text_result(conn,job,current,result,*,structured=False):
     if current['payload']['mode']=='text' and not result.get('text','').strip():state,charged='failed',0
     jobs.emit(conn,job["id"],"result",result)
     if result.get('usage'):conn.execute('UPDATE inference_attempts SET usage=%s,updated_at=now() WHERE job_id=%s',(jsonb(result['usage']),job['id']))
-    jobs.terminal(conn,job["workspace_id"],job["id"],state,charged,result)
+    jobs.terminal(conn,job["workspace_id"],job["id"],state,charged,result,**_terminal_options(job))
 
 def resolve_quarantined(conn,case,decision):
     """Private staff resolution publishes the original bytes, never another inference."""

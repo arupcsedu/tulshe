@@ -16,6 +16,8 @@ def text_profile_current(accepted):
     except TEXT_PROFILE_ERRORS:return False
 
 def text_events_allowed(row):
+    from . import fixed_tools
+    if fixed_tools.selected(row['payload']):return row['state']=='completed'
     if row['payload'].get('route')!=sglang_text.ROUTE:return True
     if row['state'] in {'completed','partial'}:return True # Already validated safe history.
     if row['state'] in {'failed','cancelled'}:return False
@@ -56,17 +58,22 @@ def internal_job(conn,workspace,ident,lock=False):
 
 def public_job(row,*,conn=None):
     quote=row["payload"]
+    from . import fixed_tools
     result={k:v for k,v in row.items() if k not in {"payload","idempotency_key","request_hash","user_id"}}
     result.update({k:quote[k] for k in ("capability_id","mode","model_id","route","release_id","price_version","limits")})
     if "routing" in quote: result["routing"]=quote["routing"]
     if quote.get('parent_job_id'):result['parent_job_id']=quote['parent_job_id']
     if quote.get('output_profile') is not None:result['output_profile']=deepcopy(quote['output_profile'])
+    for key in ('tool_profile','tool_profile_sha256'):
+        if quote.get(key) is not None:result[key]=deepcopy(quote[key])
     if quote.get('text_profile_sha256') is not None:result['text_profile_sha256']=quote['text_profile_sha256']
     result["event_cursor"]=f"{row['id']}:{row['event_cursor']}"
     from .retention import expired
     if quote.get('content_removed') or expired(row):
         result.update(result=None,output_text='',error={'code':'job_content_expired','message':'Hosted job content has expired. Charge history remains available.'})
-    elif quote.get('route')==sglang_text.ROUTE and not text_events_allowed(row):
+    elif fixed_tools.selected(quote) and row['state']!='completed':
+        result.update(result=None,output_text='')
+    elif not text_events_allowed(row):
         result.update(result=None,output_text='')
         if row['state'] not in config.TERMINAL:
             result['error']={'code':'text_profile_withdrawn','message':'The accepted text profile is no longer eligible. Pending output is unavailable.'}
@@ -129,7 +136,7 @@ def input_draft(conn,workspace,ident):
     group='text' if q['mode']=='text' else 'research'
     return {'schema_version':'1.0.0','parent_job_id':parent['id'],'project_id':parent['project_id'],'capability_id':q['capability_id'],'mode':q['mode'],'model_id':q['model_id'],'release_id':q['release_id'],'input':deepcopy(q['input']),'parameters':deepcopy(q.get('parameters',{})),'selection':'explicit','difficulty':route.get('difficulty') if route.get('difficulty') in {'simple','standard','advanced'} else 'standard','mode_group':group,'task_type':group}
 
-def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_profile=None,accepted_text_profile_sha256=None):
+def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_profile=None,accepted_text_profile_sha256=None,accepted_tool_profile=None,accepted_tool_profile_sha256=None):
     project(conn,workspace["id"],body["project_id"])
     parent=body.get('parent_job_id')
     if parent:draft_parent(conn,workspace['id'],parent,body['project_id'])
@@ -143,6 +150,10 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     from .operations import filter_capabilities,assert_route
     cap,resolution=routing.resolve(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))["capabilities"],body)
     assert_text_quote(cap,accepted_text_profile_sha256)
+    if 'tool_preset' in body.get('parameters',{}):
+        if ('output_preset' in body['parameters'] or cap['mode']!='text' or cap['route'] not in {'native-vllm-text','native-sglang-text','fixture-vllm'}
+                or set(body['input'])-{'prompt','asset_ids'} or ('asset_ids' in body['input'] and (type(body['input']['asset_ids']) is not list or body['input']['asset_ids']))):
+            fail(422,'tool_preset_unavailable','Calculator accepts a plain prompt without a JSON format or attachments.')
     if ('output_preset' in body.get('parameters', {})
             and (cap['mode'] != 'text' or cap['route'] not in {'native-vllm-text', 'native-sglang-text', 'fixture-vllm'})):
         fail(422,'output_preset_unavailable','The selected route does not support this fixed JSON preset.')
@@ -193,6 +204,18 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     if inputs.get("master_asset_id"):
         fail(422,"unsupported_conditioning","Master-driven model generation has not been qualified; use the export editor for composition.")
     params=body.get("parameters",{})
+    if 'tool_preset' in params:
+        from . import fixed_tools
+        try:
+            cap=fixed_tools.bind(cap,prompt,params,workspace_id=workspace['id'])
+            if (accepted_tool_profile is not None and (cap['tool_profile']!=accepted_tool_profile
+                    or cap['tool_profile_sha256']!=accepted_tool_profile_sha256)):
+                raise fixed_tools.protocol.FixedToolError('TOOL_PROFILE_MISMATCH')
+        except fixed_tools.TOOL_ERRORS as error:
+            fail(409 if accepted_tool_profile is not None else 422,
+                 'release_withdrawn' if accepted_tool_profile is not None else 'tool_preset_unavailable',
+                 'The calculator profile or full request budget is unavailable. Request a fresh quote.',
+                 reason_code=getattr(error,'code','TOOL_PROFILE_UNAVAILABLE'))
     if 'output_preset' in params:
         from . import fixed_json
         try:
@@ -237,6 +260,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         return (cap,resolution) if with_routing else cap
     allowed={"max_output_tokens","duration_seconds","language","voice","instrumental","aspect_ratio","resolution","max_searches","max_pages"}
     if cap.get('output_profile') is not None:allowed.add('output_preset')
+    if cap.get('tool_profile') is not None:allowed.add('tool_preset')
     if set(params)-allowed: fail(422,"unsupported_parameter","This route does not support one or more selected options.",parameters=sorted(set(params)-allowed))
     numeric_limits={"max_output_tokens":cap["limits"].get("max_output_tokens",2000),"duration_seconds":cap["limits"].get("max_duration_seconds",0),"max_searches":cap["limits"].get("max_searches",0),"max_pages":cap["limits"].get("max_pages",0)}
     for key,limit in numeric_limits.items():
@@ -247,7 +271,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     if params.get("aspect_ratio","16:9") not in {"16:9","9:16","1:1"}: fail(422,"invalid_parameter","Choose an admitted aspect ratio.")
     if "resolution" in params and params["resolution"]!=cap["limits"].get("resolution"):
         fail(422,"invalid_parameter","Resolution does not match the selected preset.")
-    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text'} and cap.get('output_profile') is None:
+    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text'} and cap.get('output_profile') is None and cap.get('tool_profile') is None:
         from services.workers.text_preflight import input_tokens
         from services.workers.text_adapter import TextAdapterError
         try:input_tokens(prompt,cap,params,workspace_id=workspace['id'])
@@ -276,7 +300,7 @@ def quote(conn,workspace,user,body):
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'],cap.get('retention_days') or payload['retention_days'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
-    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile','text_profile_sha256'):
+    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile','text_profile_sha256','tool_profile','tool_profile_sha256'):
         if cap.get(key) is not None:payload[key]=cap[key]
     if is_live(cap):payload['region']=cap['provider_details']['region']
     if cap['route']=='native-conditioned-video':
@@ -311,7 +335,10 @@ def admit(conn,workspace,user,quote_id,key):
     if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
     q=row["payload"]
     assert_text_quote(q,(q.get('text_profile_sha256') or '') if q.get('route')==sglang_text.ROUTE else None)
-    from . import fixed_json
+    from . import fixed_json,fixed_tools
+    if fixed_tools.selected(q):
+        try:fixed_tools.assert_current(q)
+        except fixed_tools.TOOL_ERRORS:fail(409,'release_withdrawn','The accepted calculator profile changed. Request a fresh quote.')
     if fixed_json.selected(q):
         try:fixed_json.assert_current(q)
         except fixed_json.JSON_ERRORS:
@@ -334,9 +361,9 @@ def admit(conn,workspace,user,quote_id,key):
     if q.get('parent_job_id'):immutable['parent_job_id']=q['parent_job_id']
     for field in ('provider_profile_id','provider_profile_digest'):
         if q.get(field):immutable[field]=q[field]
-    cap=validate_quote(conn,workspace,immutable,accepted_output_profile=q.get('output_profile'),accepted_text_profile_sha256=q.get('text_profile_sha256'))
+    cap=validate_quote(conn,workspace,immutable,accepted_output_profile=q.get('output_profile'),accepted_text_profile_sha256=q.get('text_profile_sha256'),accepted_tool_profile=q.get('tool_profile'),accepted_tool_profile_sha256=q.get('tool_profile_sha256'))
     if q['route']!='trained-smollm-cpu':
-        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','workspace_namespace','adapter_digest','output_profile','text_profile_sha256'):
+        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','workspace_namespace','adapter_digest','output_profile','text_profile_sha256','tool_profile','tool_profile_sha256'):
             if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
     from .provider_runtime import is_live,is_external,validate_accepted as validate_provider_accepted
     if is_live(q):validate_provider_accepted(conn,workspace,q,cap)
@@ -374,6 +401,11 @@ def admit(conn,workspace,user,quote_id,key):
         try:fixed_json.assert_current(q)
         except fixed_json.JSON_ERRORS:
             fail(409,'release_withdrawn','The accepted JSON output profile changed. Request a fresh quote.')
+    if fixed_tools.selected(q):
+        from .operations import assert_writer
+        assert_writer(conn)
+        try:fixed_tools.assert_current(q)
+        except fixed_tools.TOOL_ERRORS:fail(409,'release_withdrawn','The accepted calculator profile changed. Request a fresh quote.')
     ident=uid("job")
     conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
     billing.reserve(conn,workspace["id"],ident,q["max_credits"],is_external(q))
@@ -384,12 +416,20 @@ def admit(conn,workspace,user,quote_id,key):
     audit(conn,workspace["id"],user["user_id"],"job.admitted",ident,{"quote_id":quote_id,"max_credits":q["max_credits"]})
     return public_job(get_job(conn,workspace["id"],ident))
 
-def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
+def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expected_worker_lease=None):
     conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace,))
     job=internal_job(conn,workspace,ident,True)
     if job["state"] in config.TERMINAL: return public_job(job,conn=conn)
     from .operations import assert_writer
     assert_writer(conn)
+    from . import fixed_tools
+    worker_refund_fenced=fixed_tools.selected(job['payload']) and expected_worker_lease is not None
+    def check_worker_lease():
+        from .worker import _owns,LeaseLost
+        assert_writer(conn)
+        if not isinstance(expected_worker_lease,str) or not expected_worker_lease or not _owns(conn,{**job,'_lease_token':expected_worker_lease}):
+            raise LeaseLost('A stale calculator worker cannot commit settlement after a blocked credit lot')
+    if worker_refund_fenced:check_worker_lease()
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
     if job['payload'].get('route')==sglang_text.ROUTE:
         if state in {'completed','partial'}:
@@ -409,7 +449,21 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
             charged=0;result=None
             conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
         elif state=='completed':fixed_json.validate_publication(job['payload'],result)
+    from . import fixed_tools
+    if fixed_tools.selected(job['payload']):
+        if state=='partial':state='cancelled'
+        if state in {'failed','cancelled'}:
+            charged=0;result=None
+            conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
+        elif state=='completed':
+            from .calculator_checkpoints import validate_publication
+            validate_publication(conn,job,result)
     billing.settle(conn,job,charged)
+    if worker_refund_fenced:check_worker_lease()
+    if state=='completed' and fixed_tools.selected(job['payload']):
+        # A reserved credit-lot lock can wait after the earlier proof. The
+        # publication savepoint rolls settlement and output back on withdrawal.
+        validate_publication(conn,job,result)
     conn.execute("UPDATE jobs SET state=%s,result=%s,error=%s,reconciling=false,updated_at=now() WHERE id=%s",(state,jsonb(result) if result is not None else None,jsonb(error) if error else None,ident))
     from .execution_accounting import close as close_lease
     close_lease(conn,ident,state)
