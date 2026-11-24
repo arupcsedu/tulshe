@@ -24,6 +24,21 @@ from tests.verification.mcp_sessions.api_fixtures import (
     create_gateway,MockVendor,FixtureRuntime,fund_paid)
 OUT=ROOT/'artifacts/verification/mcp-sessions'
 
+def resolve_node():
+    """Use setup-node's PATH runtime or the existing local pin, never download."""
+    selected=shutil.which('node')
+    node=Path(selected) if selected is not None else ROOT/'.tools/node-v22.23.5-linux-x64/bin/node'
+    node=node.resolve()
+    if not node.is_file() or not os.access(node,os.X_OK):
+        raise RuntimeError('MCP browser requires an executable Node v22.23.5 on PATH or in the local toolchain')
+    try:
+        result=subprocess.run([str(node),'--version'],check=True,capture_output=True,text=True,timeout=5)
+    except (OSError,subprocess.SubprocessError) as error:
+        raise RuntimeError('MCP browser could not verify the Node v22.23.5 runtime') from error
+    if result.stdout.strip()!='v22.23.5':
+        raise RuntimeError('MCP browser requires the exact Node v22.23.5 runtime')
+    return node
+
 def custody():
     from psycopg.conninfo import conninfo_to_dict
     from services.api import config
@@ -253,13 +268,13 @@ def run():
     from psycopg import sql
     from psycopg.conninfo import conninfo_to_dict,make_conninfo
     from datetime import datetime,timezone
+    node=resolve_node()
     os.umask(0o077)
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+secrets.token_hex(3)
     folder=ROOT/'.data/mcp-sessions-browser'/stamp;folder.mkdir(parents=True)
     base=os.environ['TULSHE_VERIFY_DATABASE_URL'];assert conninfo_to_dict(base).get('host') in {'127.0.0.1','localhost'}
     schema='qa_mcp_sessions_browser_'+secrets.token_hex(12);ports={name:free_port() for name in ['api','web','gateway']}
     while len(set(ports.values()))!=3:ports={name:free_port() for name in ports}
-    node=ROOT/'.tools/node-v22.23.5-linux-x64/bin/node';assert node.is_file()
     raw,profile_file,_token=write_profile(folder);video=build_video(folder)
     write_control(folder/'control.json',mode='known',release_vendor=True,complete=False,drop_submit_reply=True,gate_submit=False)
     env={k:v for k,v in os.environ.items() if k in {'PATH','HOME','USER','LOGNAME','LANG','LC_ALL','TZ','TMPDIR','CI','PLAYWRIGHT_BROWSERS_PATH'}}
