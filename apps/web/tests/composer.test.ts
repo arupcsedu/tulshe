@@ -37,6 +37,14 @@ describe('task-based creation',()=>{
   expect(sameDisplayedTerms(quote,cap,quote.price_version)).toBe(true);
   for(const key of ['cache_profile_id','cache_profile_digest','deployment_cell_id'])expect(sameDisplayedTerms({...quote,[key]:'changed'},cap,quote.price_version)).toBe(false);
  });
+ it.each(['native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'])('keeps files out of the prompt-only text route %s',route=>{
+  const base=catalog.capabilities.find(item=>item.id==='text-standard')!;
+  const model={...base,route};
+  expect(supportsPromptFiles(model)).toBe(false);
+  expect(promptFileError(model,[])).toBeNull();
+  expect(promptFileError(model,[{id:'retained-file'}])).toContain('Remove attached files');
+  expect(supportsPromptFiles(base)).toBe(true);
+ });
  it('requires the displayed composite video components and output envelope to match the quote',()=>{
   const base=catalog.capabilities.find(item=>item.id==='text-standard')!;
   const pins={base_checkpoint_digest:'a'.repeat(64),sr_checkpoint_digest:'b'.repeat(64),output_geometry:[1280,720]};

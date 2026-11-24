@@ -65,10 +65,11 @@ export function supportsImageReferences(capability?: Capability): boolean {
   return capability?.supports_reference_images === true && capability.inputs?.includes('image') === true;
 }
 export function supportsPromptFiles(capability?:Capability):boolean {
+  if(capability?.mode==='text'&&['native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'].includes(capability.route))return false;
   return !(capability?.mode==='video' && !capability.conditioning && capability.inputs?.length===1 && capability.inputs[0]==='text');
 }
 export function promptFileError(capability:Capability|undefined,assets:unknown[]):string|null {
-  return assets.length&&!supportsPromptFiles(capability)?'This video model accepts text prompts only. Remove attached files before creating.':null;
+  return assets.length&&!supportsPromptFiles(capability)?'This model accepts text prompts only. Remove attached files before creating.':null;
 }
 export function validateCreationParameters(capability: Capability | undefined, parameters: Record<string,unknown>): string | null {
   if (!capability) return 'Choose an available model.';
