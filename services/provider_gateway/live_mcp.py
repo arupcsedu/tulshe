@@ -43,7 +43,7 @@ class LiveInvocation(StrictModel):
  parameters:dict[str,Any]
  deadline:Annotated[str,Field(min_length=1,max_length=64)]
 
-def create_live_server(gateway:LiveProviderGateway,*,service_token:str):
+def create_live_server(gateway:LiveProviderGateway,*,service_token:str,session_policy=None,session_clock=None):
  mcp=FastMCP('Tulshe private reviewed vendor boundary',json_response=True,stateless_http=False,log_level='WARNING',transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True,allowed_hosts=['127.0.0.1:*','localhost:*'],allowed_origins=['http://127.0.0.1:*','http://localhost:*']))
  @mcp.tool(name='model.capabilities.v1',annotations=ToolAnnotations(readOnlyHint=True,idempotentHint=True,openWorldHint=False))
  def capabilities(schema_version:Literal['1.0.0']='1.0.0')->dict[str,Any]:
@@ -67,5 +67,6 @@ def create_live_server(gateway:LiveProviderGateway,*,service_token:str):
   return _result(gateway.poll,request_id,workspace_id)
  app=mcp.streamable_http_app()
  from .mcp_lifecycle import install
- install(mcp.session_manager)
- return mcp,ServiceAuthentication(app,service_token,mcp.session_manager)
+ bounds=install(mcp.session_manager,server=mcp._mcp_server,session_policy=session_policy,clock=session_clock)
+ bounds.bind_lifespan(app)
+ return mcp,ServiceAuthentication(app,service_token,mcp.session_manager,bounds)

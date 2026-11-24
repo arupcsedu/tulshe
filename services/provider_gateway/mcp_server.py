@@ -57,9 +57,9 @@ class Invocation(StrictModel):
     deadline:str
 
 class ServiceAuthentication:
-    def __init__(self,app,service_token:str,session_manager=None):
+    def __init__(self,app,service_token:str,session_manager=None,session_bounds=None):
         if len(service_token)<32:raise ValueError('A distinct private service token of at least32characters is required')
-        self.app=app;self.service_token=service_token;self.session_manager=session_manager
+        self.app=app;self.service_token=service_token;self.session_manager=session_manager;self.session_bounds=session_bounds
     async def __call__(self,scope,receive,send):
         if scope['type']!='http':return await self.app(scope,receive,send)
         headers=scope.get('headers',[]);auth=[value for name,value in headers if name.lower()==b'authorization']
@@ -80,6 +80,7 @@ class ServiceAuthentication:
             await send({'type':'http.response.start','status':405,'headers':[(b'allow',b'POST, DELETE'),(b'cache-control',b'no-store')]})
             await send({'type':'http.response.body','body':b''})
             return
+        if self.session_bounds is not None:return await self.session_bounds.handle(self.app,scope,receive,send,sessions)
         return await self.app(scope,receive,send)
 
 def _result(fn,*args):
@@ -90,7 +91,7 @@ def _result(fn,*args):
         value={'error':{'code':error.code,'message':str(error)}}
         return CallToolResult(isError=True,content=[TextContent(type='text',text=json.dumps(value))],structuredContent=value)
 
-def create_server(gateway:ProviderGateway,*,service_token:str):
+def create_server(gateway:ProviderGateway,*,service_token:str,session_policy=None,session_clock=None):
     mcp=FastMCP('Tulshe private approved-provider gateway',json_response=True,stateless_http=False,log_level='WARNING',transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True,allowed_hosts=['127.0.0.1:*','localhost:*'],allowed_origins=['http://127.0.0.1:*','http://localhost:*']))
     @mcp.tool(name='model.capabilities.v1',annotations=ToolAnnotations(readOnlyHint=True,idempotentHint=True,openWorldHint=False))
     def capabilities(schema_version:Literal['1.0.0']='1.0.0')->dict[str,Any]:
@@ -114,8 +115,9 @@ def create_server(gateway:ProviderGateway,*,service_token:str):
         return _result(gateway.poll,request_id)
     app=mcp.streamable_http_app()
     from .mcp_lifecycle import install
-    install(mcp.session_manager)
-    return mcp,ServiceAuthentication(app,service_token,mcp.session_manager)
+    bounds=install(mcp.session_manager,server=mcp._mcp_server,session_policy=session_policy,clock=session_clock)
+    bounds.bind_lifespan(app)
+    return mcp,ServiceAuthentication(app,service_token,mcp.session_manager,bounds)
 
 def main():
     import argparse
