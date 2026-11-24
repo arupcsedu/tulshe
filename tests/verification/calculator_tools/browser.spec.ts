@@ -4,13 +4,20 @@ import {createHash} from 'node:crypto';
 const fixture=JSON.parse(readFileSync(process.env.TULSHE_CALCULATOR_BROWSER_FIXTURE!,'utf8'));
 const PRESET='calculator-v1',CALL='calculator.call.v1',FINAL='calculator.final.v1',headers={'X-Workspace-ID':'workspace_alpha'};
 const checks:{id:string;passed:true;detail?:unknown}[]=[];
-function checked(id:string,detail?:unknown){checks.push({id,passed:true,detail});writeFileSync(fixture.checks_file,JSON.stringify(checks,null,2));}
-function control(mode='success',release_after_call=true,withdraw=false){writeFileSync(fixture.control_file+'.new',JSON.stringify({mode,release_after_call,withdraw}));renameSync(fixture.control_file+'.new',fixture.control_file);}
+const diagnostics:{id:string;at:string;detail?:unknown}[]=[];let currentStep='initialization';
+function observed(id:string,detail?:unknown){
+ currentStep=id;diagnostics.push({id,at:new Date().toISOString(),detail});
+ writeFileSync(fixture.diagnostics_file+'.new',JSON.stringify({schema_version:'1.0.0',current_step:currentStep,events:diagnostics.slice(-512)},null,2));renameSync(fixture.diagnostics_file+'.new',fixture.diagnostics_file);
+}
+function checked(id:string,detail?:unknown){checks.push({id,passed:true,detail});writeFileSync(fixture.checks_file,JSON.stringify(checks,null,2));observed('milestone',{id});}
+function control(mode='success',release_after_call=true,withdraw=false){writeFileSync(fixture.control_file+'.new',JSON.stringify({mode,release_after_call,withdraw}));renameSync(fixture.control_file+'.new',fixture.control_file);observed('control',{mode,release_after_call,withdraw});}
 async function evidence(page:Page){return(await page.request.get(fixture.api+'/_fixture/evidence')).json();}
 async function job(page:Page,id:string){const r=await page.request.get(fixture.api+'/v1/jobs/'+id,{headers});expect(r.status(),await r.text()).toBe(200);return r.json();}
-async function terminal(page:Page,id:string,state:string){await expect.poll(async()=>(await job(page,id)).state,{timeout:20000}).toBe(state);return job(page,id);}
+async function terminal(page:Page,id:string,state:string){let previous='';observed('terminal-wait',{id,expected:state});await expect.poll(async()=>{const value=await job(page,id);if(value.state!==previous){previous=value.state;observed('terminal-state',{id,expected:state,actual:value.state,charged_credits:value.charged_credits,released_credits:value.released_credits});}return value.state;},{timeout:20000}).toBe(state);return job(page,id);}
 async function callSaved(page:Page,id:string){
+ observed('call-checkpoint-wait',{id});
  await expect.poll(async()=>{const e=await evidence(page);return e.phase_receipts.find((r:{job_id:string;stage_id:string})=>r.job_id===id&&r.stage_id===CALL)?.state;},{timeout:15000}).toBe('completed');
+ observed('call-checkpoint-saved',{id});
 }
 async function login(page:Page,name:RegExp){await page.goto(fixture.web);await page.getByRole('button',{name:'Connect workspace',exact:true}).first().click();await page.getByRole('button',{name}).click();await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();}
 async function selectCalculator(page:Page){
@@ -19,11 +26,12 @@ async function selectCalculator(page:Page){
  await page.getByLabel('Calculator',{exact:true}).selectOption(PRESET);
 }
 async function create(page:Page,prompt:string){
+ observed('create-begin');
  await page.getByRole('button',{name:'Create',exact:true}).first().click();await selectCalculator(page);
  await page.getByLabel('Prompt',{exact:true}).fill(prompt);
  const admitted=page.waitForResponse(r=>new URL(r.url()).pathname==='/v1/jobs'&&r.request().method()==='POST');
  await page.getByRole('region',{name:'Creation studio'}).getByRole('button',{name:'Create',exact:true}).click();
- const r=await admitted;expect(r.status(),await r.text()).toBe(202);return r.json();
+ const r=await admitted;expect(r.status(),await r.text()).toBe(202);const value=await r.json();observed('create-admitted',{id:value.id,status:r.status()});return value;
 }
 async function noOutput(page:Page,id:string,state:string){
  const value=await terminal(page,id,state);expect(value.result).toBeNull();expect(value.output_text??'').toBe('');expect(value.charged_credits).toBe(0);expect(value.released_credits).toBe(20);
@@ -46,6 +54,7 @@ test('durable calculator checkpoints survive reload/reclaim while cancellation a
  const context=await browser.newContext({permissions:['clipboard-read','clipboard-write']}),page=await context.newPage();
  const posts:{key:string|undefined;body:unknown}[]=[];
  page.on('request',r=>{if(new URL(r.url()).pathname==='/v1/jobs'&&r.method()==='POST')posts.push({key:r.headers()['idempotency-key'],body:r.postDataJSON()});});
+ page.on('pageerror',error=>observed('page-error',{name:error.name,message:error.message,stack:error.stack}));
  try{
   await login(page,/^Alice /);await selectCalculator(page);
   await page.getByLabel('Response format',{exact:true}).selectOption('answer-json-v1');
@@ -79,7 +88,7 @@ test('durable calculator checkpoints survive reload/reclaim while cancellation a
 
   control('cancel',false);const cancelled=await create(page,'Cancel after the first calculator checkpoint.');
   await callSaved(page,cancelled.id);await expect(page.getByRole('button',{name:'Stop and save',exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'Cancel calculator',exact:true}).click();await noOutput(page,cancelled.id,'cancelled');control('cancel',true);
+  observed('cancel-click',{id:cancelled.id});await page.getByRole('button',{name:'Cancel calculator',exact:true}).click();observed('cancel-click-finished',{id:cancelled.id});await noOutput(page,cancelled.id,'cancelled');observed('cancel-terminal-verified',{id:cancelled.id});control('cancel',true);
   checked('authoritative-cancel-after-checkpoint-refunds-without-starting-final');
   control('invalid_args');const invalid=await create(page,'An invalid boolean argument is not an integer.');await noOutput(page,invalid.id,'failed');
   checked('invalid-call-arguments-create-no-valid-checkpoint-or-final-answer');
@@ -128,5 +137,11 @@ test('durable calculator checkpoints survive reload/reclaim while cancellation a
   for(const [key,value] of Object.entries({total_charge:40,total_released:100,held_credits:0,result_events:2,token_events:0,inference_intents:7,settlements:7,fixture_model_calls:10,model_phase_rows:10,native_calls:0,provider_calls:0,external_http:0,external_commands:0,gpu_calls:0,model_starts:0}))expect(result[key],key).toBe(value);
   for(const item of result.jobs){expect(item.preset_id).toBe(PRESET);expect(item.charged_credits).toBe(item.state==='completed'?20:0);expect(item.released_credits).toBe(item.state==='completed'?0:20);if(item.state!=='completed'){expect(item.result).toBeNull();expect(item.output_text).toBe('');}}
   checked('seven-workflows-reconcile-one-intent-each-forty-credits-and-no-public-fragments');
+ }catch(error){
+  const failedStep=currentStep;
+  observed('browser-failure',{after:failedStep,name:error instanceof Error?error.name:typeof error,message:error instanceof Error?error.message:String(error),stack:error instanceof Error?error.stack:undefined});
+  try{const response=await page.request.get(fixture.api+'/_fixture/evidence',{timeout:3000});const value=await response.json();observed('failure-evidence',{status:response.status(),jobs:value.jobs?.map((j:{id:string;state:string;charged_credits:number;released_credits:number})=>({id:j.id,state:j.state,charged_credits:j.charged_credits,released_credits:j.released_credits})),outbox:value.outbox,phase_receipts:value.phase_receipts,fixture_model_calls:value.fixture_model_calls});}
+  catch(diagnosticError){observed('failure-evidence-error',{message:String(diagnosticError)});}
+  throw error;
  }finally{await context.close().catch(()=>{});}
 });
