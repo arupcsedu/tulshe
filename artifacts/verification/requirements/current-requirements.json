@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "2171a046f661358a0c8614a21a9d7bdbb171d25c",
+  "audited_commit": "8f9a13c9a53b2ec57075362644be5e6a612779e0",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
@@ -28,11 +28,11 @@
     "preserved": true
   },
   "runtime_observation": {
-    "observed_at": "2026-11-24T15:24:55.729957+00:00",
+    "observed_at": "2026-11-24T16:58:00.582674+00:00",
     "client_as_of": "2026-11-24",
     "client_timezone": "America/New_York",
-    "authority": "Authenticated read-only Docker/configuration, HTTP and PostgreSQL observation after two-preset API/worker reload at zero active work. One observer development session plus one separately revoked discovery-smoke session are created; no model lifecycle, generation, customer quote/job/lease/credit mutation or qualification issued. All14 backend services refreshed; web uses current source. Independent CPU/private transports verify mechanics only.",
-    "snapshot_evidence": "artifacts/verification/outline-json/current-state.json",
+    "authority": "Authenticated read-only Docker/config/HTTP/PostgreSQL observation after calculator API/worker/Temporal reload at zero active work. Only observer/development sessions write auth state; main smoke revokes its session. No model lifecycle, generation, customer quote/job/lease/credit mutation or qualification. Actual independent CPU/private-HTTP/Temporal/browser evidence is separate.",
+    "snapshot_evidence": "artifacts/verification/calculator-tools/current-state.json",
     "collector_path": "tests/verification/two_a100/current_state.py",
     "collector_sha256": "cd064c16398e32af90ed7208969087d67dd34639033a8b6caaea349f4f2cdbc0",
     "web_and_api_http": 200,
@@ -109,27 +109,29 @@
     "live_two_a100_output_qualification": false,
     "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
     "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
-    "qualification_effect": "Two server-owned JSON presets now have independent schema/profile/policy binding across both public text routes, complete-only publication, safe history/copy, compatibility and exact CPU/private-HTTP/API/Chromium/CI-wrapper proof. Legacy answer bytes and old answer-only construction are preserved. No fixed_json_profiles/native public text/profile evidence is installed, no JSON flags enabled, no rates/models or GPU lifecycle changed. Only A1000/4 cold layout/backups/foreign allocation retained; all16 physical GPU capabilities remain unavailable. Named tool workflows/reasoning and genuine native quality/performance/fleet economics remain open.",
-    "deployment_evidence": "artifacts/verification/outline-json/deployment.json",
+    "qualification_effect": "One fixed calculator round trip now has independent profile/schema/budget binding, exact native-request tokenization, encrypted two-phase checkpoints, one original180s intent, fenced charges/refunds and actual Temporal/Chromium delivery. No native tool/JSON/public-text qualification issued or enabled; CPU fixture flags stay off in main. Source8f9a13c is deployed at zero active work,15 healthy services. Only A1000/4 cold layout/original backups/foreign allocations retained,16 native capabilities blocked. Broader reasoning, native quality/performance, kernel/fiat and fleet gates remain open.",
+    "deployment_evidence": "artifacts/verification/calculator-tools/deployment.json",
     "staff_gpu_web_evidence": "artifacts/verification/gpu-deployment-web/main-live.json",
     "github_publication": {
       "repository": "https://github.com/arupcsedu/tulshe",
       "visibility": "private",
       "authenticated_account": "arupcsedu",
-      "observed_hosted_source": "2b3e5cf2b8f310e450e5233f92e1d5e2f1005406",
-      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45417210600",
+      "observed_hosted_source": "0c48a8586d45a012d403378f35e08e08672e5ee8",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45427147386",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "Outline JSON registry exact-head push check required; not yet executed at this dated baseline generation.",
-      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-2b3e5cf.json",
+      "new_product_integrated_push_verification": "Calculator exact-head Push CI is executed after this dated local pre-push metadata snapshot.",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-0c48a85.json",
       "latest_observed_attempt": {
-        "source_commit": "2b3e5cf2b8f310e450e5233f92e1d5e2f1005406",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45417210600",
+        "source_commit": "0c48a8586d45a012d403378f35e08e08672e5ee8",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45427147386",
         "status": "success",
-        "evidence": "artifacts/verification/github-ci/hosted-2b3e5cf.json"
+        "evidence": "artifacts/verification/github-ci/hosted-0c48a85.json"
       }
     },
     "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
-    "outline_discovery_main_evidence": "artifacts/verification/outline-json/main-api.json"
+    "outline_discovery_main_evidence": "artifacts/verification/outline-json/main-api.json",
+    "original_backups_evidence": "artifacts/verification/calculator-tools/rollback-backups.json",
+    "calculator_discovery_main_evidence": "artifacts/verification/calculator-tools/main-api.json"
   },
   "historical_reference_issues": [
     {
@@ -166,7 +168,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "20044d8e81b7897553cb26302b85aa2f8efe349548ae416d2e78c1175496fa1a"
+      "sha256": "45c4c2f91bfae7c83510ec31a50f981b4524cf00e92b8fc48e6ebb102eaf7b4e"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -174,11 +176,11 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "9b5b06c4433b5338e775242398ea16261d5071967ff3d32f40efd3b753030658"
+      "sha256": "3a4cc678896295ba96ff2a5acaa070ba52f398e937fdeaa9ac135e08ec34826b"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "b2fcb983a0a99d589c19a295dc810c437efe84f0fa8a807eeba4d9fc3a607203"
+      "sha256": "dd5533eb2d698c5398c850b7b2999802f590a0b35884fff326ca59fcecca2e8d"
     }
   ],
   "evidence_inventory": [
@@ -209,8 +211,8 @@
     },
     {
       "path": "apps/web/src/App.tsx",
-      "sha256": "2105acc8d869f5c8e0c6e4cbb9611212068d191f0f27000e95a79b1985d32505",
-      "size_bytes": 68758
+      "sha256": "a46dbf28db588d7889d38bbf6190546ce32f8fe2366c600165f4ea60980f2b0d",
+      "size_bytes": 70552
     },
     {
       "path": "apps/web/src/StructuredOutput.tsx",
@@ -224,8 +226,8 @@
     },
     {
       "path": "apps/web/src/composer.ts",
-      "sha256": "49e36765f43fddfebc501796928d2f7bd3428996afa238932c5ff7d05ff328bf",
-      "size_bytes": 7287
+      "sha256": "6ead9ebc16ea342e2f5aa8577d74df590e40e0933332968cabc6b7ce8275087b",
+      "size_bytes": 9021
     },
     {
       "path": "apps/web/src/project/assets.ts",
@@ -256,6 +258,126 @@
       "path": "artifacts/verification/backend-web-runtime/gpu1-after-mux.json",
       "sha256": "f68ddc540d32169cfac8520d871acb523331713c2d1842490d2da39651bd5910",
       "size_bytes": 4060
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+      "sha256": "cb75391ff4977fc96a19809ebd1c08c0217c0029ef06ab6536cb4d030ac77504",
+      "size_bytes": 448570
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/api-owned.json",
+      "sha256": "a3be586065cecba3c15510ed5533257823060338767e0b2229b48b792ef9ff23",
+      "size_bytes": 6721
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/browser-20261124T162141Z-685a77.json",
+      "sha256": "c3a71e150e919223c928515d635c065e3ed002618bcc2123c5f84056877d7fa1",
+      "size_bytes": 449354
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/browser-20261124T162505Z-f538b2.json",
+      "sha256": "08915c26e0f47efc5168aff557ba339863fae02a8d90e214d9bd1dab880b545e",
+      "size_bytes": 465118
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/browser-20261124T162611Z-08068f.json",
+      "sha256": "7fefdf33584e4ce17b689109c6078435101348afe4b23770a74d0c120fc0d29e",
+      "size_bytes": 470245
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/browser-20261124T162732Z-8a4b89.json",
+      "sha256": "2e98526ef1ed25da01c0d9b73fa15af7481ae2562ba87e7c70c65223fa7ffef3",
+      "size_bytes": 465725
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/browser-20261124T162856Z-75114b.json",
+      "sha256": "e631c5a90189c97c0ba8ff49918a1cd3b02150411aeb8f96093c72964b419015",
+      "size_bytes": 470966
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/browser-20261124T164322Z-e6b5f4.json",
+      "sha256": "cedff9f8a875da43ad8384da57f92df905d5e80317a8e9f470f6664fb910d031",
+      "size_bytes": 475769
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+      "sha256": "7f5d2f36ca6bc62d330f4435bc80fa02984355c5575b705e316d477e33ac541b",
+      "size_bytes": 476369
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/ci-guards.json",
+      "sha256": "2d4bfef1a6103b73356cf5df5a928fcd8cdd3a828dfd258dc610f0645006fdd4",
+      "size_bytes": 6024
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/ci-stage.json",
+      "sha256": "869a8ccce2cf8a5205f9307d1984b1c95bfdc52f1d9b52cb08c61517be58fffd",
+      "size_bytes": 477083
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/cleanup.json",
+      "sha256": "064dbc1d668cc2556cbf51b4b50b8c648e824c1dc44b7eb92e982faf26747cc4",
+      "size_bytes": 828
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/contract-guards.json",
+      "sha256": "fc0f81af1574b561b2f9464f6c7a36dd3be535037fcf9e7e53ef8ad08b14ebc4",
+      "size_bytes": 1602
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/contracts.json",
+      "sha256": "037e08da6a22dd1dcdceafe61f0fdc7e7304c070442b6c69724668093d24ecd0",
+      "size_bytes": 8510
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/current-state.json",
+      "sha256": "a4eca35e0d8207c82402bc97ae2103faa00496be4ea72ac16d35e84818dcf5e5",
+      "size_bytes": 22984
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/deployment.json",
+      "sha256": "4d7f91a30d32588aa1703c05277c34b60123f34bbb08da4450e71c3fc5eb3224",
+      "size_bytes": 7949
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/engine.json",
+      "sha256": "83dba12f9403f9275c92ccb75c95a2c8847ed9545f6b0eb59745a0b53fb5d39d",
+      "size_bytes": 3692
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/integration.json",
+      "sha256": "daa6fa41743c0ee9218731226adadd472b7bbb1e3254439c453c4a6160c0c68b",
+      "size_bytes": 569
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/main-api.json",
+      "sha256": "513b9f3f123d1a4d3cb9d2763d329b83372c5e12c25f8f5be0a66caa6ca18ae4",
+      "size_bytes": 1586
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/migration-scope.json",
+      "sha256": "bf73dde84d960ffd6bbe6807e69c01493dbba49325d99f507df495c2be3e5e22",
+      "size_bytes": 398
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/rollback-backups.json",
+      "sha256": "1ba21bb0a5b60d3e0eb628672a9fcbf6b3b19c151b71d5490208617c2a13988a",
+      "size_bytes": 2668
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/temporal-owned.json",
+      "sha256": "ba1f30917147c402ad27dae81c472fd563318f4ae730878f04958525b00f3511",
+      "size_bytes": 2407
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/verification-history.json",
+      "sha256": "286bd643756f3841611071b3d0b8c280945d596c883991df7952bcbf94ac6290",
+      "size_bytes": 6618
+    },
+    {
+      "path": "artifacts/verification/calculator-tools/web.json",
+      "sha256": "bd83b50f4078e17ee6f53a08e9a559eb776b22ab4930b502c5a4fdfb11ec4fc4",
+      "size_bytes": 6810
     },
     {
       "path": "artifacts/verification/execution-leases/api-20261124T143209Z-53891e.json",
@@ -1074,23 +1196,28 @@
     },
     {
       "path": "contracts/fixtures/contract-vectors.json",
-      "sha256": "37db20ae6b4afe1d31b3aefd66bc3b4b756e83fe8f650c19643c13d5e59b2b30",
-      "size_bytes": 530719
+      "sha256": "5b9d66ea23dd0d4c82581b9b7f6a9419411e1e7468a171785f7f62d89ff57e0b",
+      "size_bytes": 626300
     },
     {
       "path": "contracts/internal/model-release.schema.json",
-      "sha256": "2716ad2e2f02d0d346ac012215cd67a961ebade80b218a1303989ce250556a2d",
-      "size_bytes": 143901
+      "sha256": "0fd74281b81642688a6311fb4291c47d588ac13a3e4bc27845301d183c83148e",
+      "size_bytes": 156900
     },
     {
       "path": "contracts/internal/worker-envelope.schema.json",
-      "sha256": "39f6359e2055687d43bb84b0870f4f903b897ecb18e08931c319fa42021865b7",
-      "size_bytes": 144410
+      "sha256": "8d8033332f1385c7221b5812f27cb9badb302f05cf1b9a0e5f82bb7cf05116e5",
+      "size_bytes": 157409
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "34bda6d0892d90d7ef2af8dc3746664c69196b46389948b654610af27ae6808a",
-      "size_bytes": 354689
+      "sha256": "426769293e490b0c66357778a884a20f383eca5bb66072262a1ae704d087c0a7",
+      "size_bytes": 367688
+    },
+    {
+      "path": "docs/dev/calculator-tools-20261124.md",
+      "sha256": "e57a04b923e9061fc1e53954c8f86ea70504b04cb5e9a07af7e340e45c3524a4",
+      "size_bytes": 11070
     },
     {
       "path": "docs/dev/decisions/0003-one-action-composer-and-routing.md",
@@ -1119,8 +1246,8 @@
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "852ff03a5efb3f1eaf70a3218b8b314efc7fe4f1a955662265e167ef7a57e64a",
-      "size_bytes": 14915
+      "sha256": "184646d6e82a5f9b0782c1749753a7f0022fb64087acc17afdbc8deca365c5da",
+      "size_bytes": 16732
     },
     {
       "path": "docs/dev/fixed-json-20261124.md",
@@ -1129,8 +1256,8 @@
     },
     {
       "path": "docs/dev/github-ci.md",
-      "sha256": "0d9e8cdf581f01f9d2cac34b11bf6085942c8ca0aec057522e15d698b320ce09",
-      "size_bytes": 11993
+      "sha256": "58786831295a9c035ec8046dd06696d124c02de31fe54238062812ace28d4e61",
+      "size_bytes": 12880
     },
     {
       "path": "docs/dev/github-publication.md",
@@ -1144,8 +1271,8 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "f7cc32939024da929831beca2b561cdd4ed0b87d61b6ebe6b68d890f0698ac44",
-      "size_bytes": 19117
+      "sha256": "2aba7f9ad7458ced96516cfca57ff32554e19514ec5fcff7eb3c799c9d958cc2",
+      "size_bytes": 19861
     },
     {
       "path": "docs/dev/model-compatibility.md",
@@ -1334,8 +1461,8 @@
     },
     {
       "path": "sdk/typescript/index.ts",
-      "sha256": "fa74a327c842cdf20fb843524cddafb70cdf2ce9a5025c2651a5d8b570a4b5ba",
-      "size_bytes": 32359
+      "sha256": "0dbec561b406ff5f58a3cea3c745c9b4aa1959d521827172df12052a9ee0e6ef",
+      "size_bytes": 34521
     },
     {
       "path": "services/api/asset_cursor.py",
@@ -1349,8 +1476,8 @@
     },
     {
       "path": "services/api/catalog.py",
-      "sha256": "9410ea89d86634474144d64346f1be6359e4d1081a6a4e196530c996d74c36fd",
-      "size_bytes": 8296
+      "sha256": "b28a039e28cbb02b848692ec5cf2c06294b8af20f63f8036ce12c195cf2203c0",
+      "size_bytes": 8403
     },
     {
       "path": "services/api/fixed_json.py",
@@ -1359,8 +1486,8 @@
     },
     {
       "path": "services/api/jobs.py",
-      "sha256": "99f2227cc266625701d2627617f361bcdaf45d4913d4ca7d97b5afa28d737704",
-      "size_bytes": 35428
+      "sha256": "fbac4c89f393052279416dbabc87c42f3bbfe03d054a072711ef5ace98c22fc5",
+      "size_bytes": 39264
     },
     {
       "path": "services/api/main.py",
@@ -1409,8 +1536,8 @@
     },
     {
       "path": "services/api/worker.py",
-      "sha256": "a7093aafba2729ca78d850f98e27ef49954631853070b79c71f3277c8784bfd7",
-      "size_bytes": 45843
+      "sha256": "25ae3270c00d9a2536e7ab6c060253c19e67306a733cd6a7a533d57fea2ae1c1",
+      "size_bytes": 47880
     },
     {
       "path": "services/research/WEB_PROFILES.md",
@@ -1504,8 +1631,8 @@
     },
     {
       "path": "services/workers/text_client.py",
-      "sha256": "1019476c676073d05b4e5f541981ff428c4fba318a2aae511ab7aaf64db8c8e5",
-      "size_bytes": 17268
+      "sha256": "67477e12198272efad4e0d64ebaa0389e9118585a1cd14029c359e7734b3393f",
+      "size_bytes": 28386
     },
     {
       "path": "services/workers/text_preflight.py",
@@ -1519,13 +1646,13 @@
     },
     {
       "path": "services/workers/text_tokenizer.py",
-      "sha256": "cf99a45d40e59ca8be7692efc12855098485a671accce94769e9cea229e1101b",
-      "size_bytes": 6574
+      "sha256": "edb4f0a71a50cfe974f92f989042de379885d07d06348cc7c29da88afb56c505",
+      "size_bytes": 8358
     },
     {
       "path": "tests/verification/ci/test_push_ci.py",
-      "sha256": "0836a6bbbfa3602913f44fa1a08eb89e6b28b506130f694423ab8432758d1e33",
-      "size_bytes": 28083
+      "sha256": "a9bd9cbb669515e1592d30ecb0e30b08bf08f013487b801929f4b82ca260df8b",
+      "size_bytes": 38715
     },
     {
       "path": "tests/verification/fixed_json/__init__.py",
@@ -1539,13 +1666,13 @@
     },
     {
       "path": "tools/ci/run.py",
-      "sha256": "f204781262aaa98064514e219a2bf235e6dae1ce6ec101a7ebb4849aefb7876d",
-      "size_bytes": 30586
+      "sha256": "f4d4e643409068db3747d5e9ee41de9b7c5047a2d086126ea8cb544c1f6789eb",
+      "size_bytes": 38942
     },
     {
       "path": "tools/contracts.py",
-      "sha256": "84da39c2dbd53feb529116affb8af726af1d55665fe6b1dc85a301f030e607e6",
-      "size_bytes": 80435
+      "sha256": "8680a32f95ff332b52ef0a40085a38499f6cdc81e25943438490d726dfaa3b89",
+      "size_bytes": 84902
     }
   ],
   "summary": {
@@ -3074,9 +3201,14 @@
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "services/api/test_video720_api.py"
+        "services/api/test_video720_api.py",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json"
       ],
-      "rationale": "Historical actual Temporal and CPU orchestration receipts remain separate denominators. The new upscaled720 server policy declares 900 seconds, a 960-second activity bound and one inference attempt; queue polling occurs before claim. Synthetic policy tests accompany the actual main video delivery proof without implying another Temporal fault campaign.",
+      "rationale": "Historical actual Temporal and CPU orchestration receipts remain separate denominators. The new upscaled720 server policy declares 900 seconds, a 960-second activity bound and one inference attempt; queue polling occurs before claim. Synthetic policy tests accompany the actual main video delivery proof without implying another Temporal fault campaign. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -3189,9 +3321,14 @@
         "docs/dev/public-sglang-20261124.md",
         "artifacts/verification/execution-leases/api-20261124T143209Z-53891e.json",
         "artifacts/verification/execution-leases/browser-20261124T143140Z-fb6fc5.json",
-        "artifacts/verification/execution-leases/producer.json"
+        "artifacts/verification/execution-leases/producer.json",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json"
       ],
-      "rationale": "Existing canonical cancellation/failure/partial-result rules are retained. The actual new video result settles225 credits once after validation and native drain; malformed/missing component metadata, changed pins, cancelled and uncertain native attempts are CPU negatives that refund without automatic inference replay. Fixed-JSON cancellation and legacy stop publish no partial value, release the hold once and discard valid late results; malformed/truncated or withdrawn output fails without charge. Complete JSON publication rechecks the accepted profile under the terminal fence, including later safety release, and a savepoint rolls back result writes if the profile changes before settlement. These new boundaries are CPU/disposable-database evidence, not real engine-failure qualification. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. SGLang Plain Stop saves only a currently eligible prefix and charges zero without authoritative terminal usage; Cancel discards pending output. Withdrawn or invalid JSON never saves a partial, and profile withdrawal during output/safety release rolls back publication before full release. Independent browser outcomes cover two completed 20-credit jobs and five noncharged partial/cancelled/failed jobs with zero held credits; no second uncertain inference occurs. November24 adds immutable per-claim allocation receipts with after-lock database clocks, stale-token renewal/closure fences and explicit terminal/hold/deferral closure. Independent76-case PostgreSQL/API and12-check real CPU Chromium evidence does not qualify multi-host failover or native kernel cost.",
+      "rationale": "Existing canonical cancellation/failure/partial-result rules are retained. The actual new video result settles225 credits once after validation and native drain; malformed/missing component metadata, changed pins, cancelled and uncertain native attempts are CPU negatives that refund without automatic inference replay. Fixed-JSON cancellation and legacy stop publish no partial value, release the hold once and discard valid late results; malformed/truncated or withdrawn output fails without charge. Complete JSON publication rechecks the accepted profile under the terminal fence, including later safety release, and a savepoint rolls back result writes if the profile changes before settlement. These new boundaries are CPU/disposable-database evidence, not real engine-failure qualification. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. SGLang Plain Stop saves only a currently eligible prefix and charges zero without authoritative terminal usage; Cancel discards pending output. Withdrawn or invalid JSON never saves a partial, and profile withdrawal during output/safety release rolls back publication before full release. Independent browser outcomes cover two completed 20-credit jobs and five noncharged partial/cancelled/failed jobs with zero held credits; no second uncertain inference occurs. November24 adds immutable per-claim allocation receipts with after-lock database clocks, stale-token renewal/closure fences and explicit terminal/hold/deferral closure. Independent76-case PostgreSQL/API and12-check real CPU Chromium evidence does not qualify multi-host failover or native kernel cost. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -3403,9 +3540,14 @@
         "artifacts/verification/video720/independent-lifecycle.json",
         "artifacts/verification/execution-leases/api-20261124T143209Z-53891e.json",
         "artifacts/verification/execution-leases/browser-20261124T143140Z-fb6fc5.json",
-        "artifacts/verification/execution-leases/producer.json"
+        "artifacts/verification/execution-leases/producer.json",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json"
       ],
-      "rationale": "Independent77-case private recovery retains pre-warm/post-ML-pre-DB crash, current lease/approval and exact-network replacement coverage. Final three-engine private serving observes 259 hook passes and 93 pre-warm live-lease protections before exact cleanup/offline purge. The separate upscaled720 lifecycle review proves inherited child lock/owner-fence behavior; its main point output has one reaped/drained child and one native intent, without qualifying multi-host recovery. November24 adds immutable per-claim allocation receipts with after-lock database clocks, stale-token renewal/closure fences and explicit terminal/hold/deferral closure. Independent76-case PostgreSQL/API and12-check real CPU Chromium evidence does not qualify multi-host failover or native kernel cost.",
+      "rationale": "Independent77-case private recovery retains pre-warm/post-ML-pre-DB crash, current lease/approval and exact-network replacement coverage. Final three-engine private serving observes 259 hook passes and 93 pre-warm live-lease protections before exact cleanup/offline purge. The separate upscaled720 lifecycle review proves inherited child lock/owner-fence behavior; its main point output has one reaped/drained child and one native intent, without qualifying multi-host recovery. November24 adds immutable per-claim allocation receipts with after-lock database clocks, stale-token renewal/closure fences and explicit terminal/hold/deferral closure. Independent76-case PostgreSQL/API and12-check real CPU Chromium evidence does not qualify multi-host failover or native kernel cost. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -3935,8 +4077,8 @@
         "engineering",
         "qualification"
       ],
-      "remaining_detail": "Both public text routes now support a server-owned answer/outline JSON registry with independent per-preset parser/tokenizer/runtime binding, accepted8k/2k preflight, whole-result web display/copy/history and strict value/profile/schema pairing. Legacy answer identities remain unchanged and outline-only withdrawal preserves answer/plain. CPU/private-HTTP/API/Chromium evidence is not genuine native qualification; all deployed native JSON attestations remain absent/default off. Scoped tool round trips, separately qualified reasoning and representative native semantic/quality/locale/load acceptance remain incomplete.",
-      "next_action": "Retain both presets and both-engine limit/profile/replay/withdrawal compatibility tests. Implement a separately qualified single named read-only calculator workflow with durable per-phase intents/results and total token/deadline bounds, then obtain exact native parser/tokenizer/model and representative evaluation evidence before activation.",
+      "remaining_detail": "Both public text routes retain the two fixed JSON presets and now one fixed calculator round trip with independent profile/schema/tokenizer authority, shared8k/2k bounds, one180s database origin, encrypted per-phase checkpoints and complete-only web receipts. Actual Temporal recovery, charge/refund lock fences and safe history/copy are verified on CPU/private transports. No genuine native JSON/tool attestation is installed; activation remains off. Broader approved tool/schema/reasoning modes and representative native semantic/quality/locale/load acceptance remain incomplete.",
+      "next_action": "Retain the accepted JSON/calculator whole-result and actual Temporal/credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; implement broader modes only against approved compatible profiles. The next prerequisite-free investigation is reproduction-first private MCP orphan-session lifecycle, not native qualification.",
       "evidence": [
         "artifacts/verification/final-campaign/focused-run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -3995,9 +4137,34 @@
         "artifacts/verification/outline-json/engine.json",
         "artifacts/verification/outline-json/api-owned.json",
         "artifacts/verification/outline-json/contracts.json",
-        "artifacts/verification/outline-json/ci-stage.json"
+        "artifacts/verification/outline-json/ci-stage.json",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/api-owned.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162141Z-685a77.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162505Z-f538b2.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162611Z-08068f.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162732Z-8a4b89.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162856Z-75114b.json",
+        "artifacts/verification/calculator-tools/browser-20261124T164322Z-e6b5f4.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/ci-guards.json",
+        "artifacts/verification/calculator-tools/ci-stage.json",
+        "artifacts/verification/calculator-tools/cleanup.json",
+        "artifacts/verification/calculator-tools/contract-guards.json",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/current-state.json",
+        "artifacts/verification/calculator-tools/deployment.json",
+        "artifacts/verification/calculator-tools/engine.json",
+        "artifacts/verification/calculator-tools/integration.json",
+        "artifacts/verification/calculator-tools/main-api.json",
+        "artifacts/verification/calculator-tools/migration-scope.json",
+        "artifacts/verification/calculator-tools/rollback-backups.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json",
+        "artifacts/verification/calculator-tools/verification-history.json",
+        "artifacts/verification/calculator-tools/web.json"
       ],
-      "rationale": "Historical captured native compatibility bytes remain separate from the new default-off public feature. Shared vLLM/SGLang parser/client tests use injected CPU transports; public quote/job/result and actual Chromium verification use an unmistakably synthetic fixture. Accepted output profiles bind schema/parser/tokenizer evidence, settings/ceilings and all engine/model pins, with full-request overhead checks and complete-result-only publication. No native runtime was started or newly qualified, no public tool/reasoning authority is exposed and no production promotion is inferred. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The public SGLang source gap is now closed for this one preset. A separate exact public_text_profile digest is mandatory even for plain SGLang text; JSON also requires the original fixed-JSON/parser profiles. Independent 41 API and one 12-check Chromium journey exercise real application paths with synthetic private HTTP only. No operator qualification record or GPU inference is issued by those fixtures; general tools/schemas and native release targets remain open. November24 extends the fixed answer format to a bounded server-owned registry with outline-json-v1. Independent86-case PG/private HTTP and13-check Chromium,354 portable roundtrips and both old-answer construction checks pass. No arbitrary schemas/tools/reasoning or native quality are inferred.",
+      "rationale": "Historical captured native compatibility bytes remain separate from the new default-off public feature. Shared vLLM/SGLang parser/client tests use injected CPU transports; public quote/job/result and actual Chromium verification use an unmistakably synthetic fixture. Accepted output profiles bind schema/parser/tokenizer evidence, settings/ceilings and all engine/model pins, with full-request overhead checks and complete-result-only publication. No native runtime was started or newly qualified, no public tool/reasoning authority is exposed and no production promotion is inferred. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The public SGLang source gap is now closed for this one preset. A separate exact public_text_profile digest is mandatory even for plain SGLang text; JSON also requires the original fixed-JSON/parser profiles. Independent 41 API and one 12-check Chromium journey exercise real application paths with synthetic private HTTP only. No operator qualification record or GPU inference is issued by those fixtures; general tools/schemas and native release targets remain open. November24 extends the fixed answer format to a bounded server-owned registry with outline-json-v1. Independent86-case PG/private HTTP and13-check Chromium,354 portable roundtrips and both old-answer construction checks pass. No arbitrary schemas/tools/reasoning or native quality are inferred. The fixed calculator continuation has source-bound216 API,338 engine,56 Temporal,165 independent API and17 actual Temporal/browser proof, including stale-charge/refund and delayed-route fixes. This is no genuine native quality/throughput/parser qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4246,8 +4413,8 @@
         "engineering",
         "qualification"
       ],
-      "remaining_detail": "Both public text routes now support a server-owned answer/outline JSON registry with independent per-preset parser/tokenizer/runtime binding, accepted8k/2k preflight, whole-result web display/copy/history and strict value/profile/schema pairing. Legacy answer identities remain unchanged and outline-only withdrawal preserves answer/plain. CPU/private-HTTP/API/Chromium evidence is not genuine native qualification; all deployed native JSON attestations remain absent/default off. Scoped tool round trips, separately qualified reasoning and representative native semantic/quality/locale/load acceptance remain incomplete.",
-      "next_action": "Retain both presets and both-engine limit/profile/replay/withdrawal compatibility tests. Implement a separately qualified single named read-only calculator workflow with durable per-phase intents/results and total token/deadline bounds, then obtain exact native parser/tokenizer/model and representative evaluation evidence before activation.",
+      "remaining_detail": "Both public text routes retain the two fixed JSON presets and now one fixed calculator round trip with independent profile/schema/tokenizer authority, shared8k/2k bounds, one180s database origin, encrypted per-phase checkpoints and complete-only web receipts. Actual Temporal recovery, charge/refund lock fences and safe history/copy are verified on CPU/private transports. No genuine native JSON/tool attestation is installed; activation remains off. Broader approved tool/schema/reasoning modes and representative native semantic/quality/locale/load acceptance remain incomplete.",
+      "next_action": "Retain the accepted JSON/calculator whole-result and actual Temporal/credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; implement broader modes only against approved compatible profiles. The next prerequisite-free investigation is reproduction-first private MCP orphan-session lifecycle, not native qualification.",
       "evidence": [
         "artifacts/verification/final-campaign/focused-run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -4307,9 +4474,34 @@
         "artifacts/verification/outline-json/engine.json",
         "artifacts/verification/outline-json/api-owned.json",
         "artifacts/verification/outline-json/contracts.json",
-        "artifacts/verification/outline-json/ci-stage.json"
+        "artifacts/verification/outline-json/ci-stage.json",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/api-owned.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162141Z-685a77.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162505Z-f538b2.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162611Z-08068f.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162732Z-8a4b89.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162856Z-75114b.json",
+        "artifacts/verification/calculator-tools/browser-20261124T164322Z-e6b5f4.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/ci-guards.json",
+        "artifacts/verification/calculator-tools/ci-stage.json",
+        "artifacts/verification/calculator-tools/cleanup.json",
+        "artifacts/verification/calculator-tools/contract-guards.json",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/current-state.json",
+        "artifacts/verification/calculator-tools/deployment.json",
+        "artifacts/verification/calculator-tools/engine.json",
+        "artifacts/verification/calculator-tools/integration.json",
+        "artifacts/verification/calculator-tools/main-api.json",
+        "artifacts/verification/calculator-tools/migration-scope.json",
+        "artifacts/verification/calculator-tools/rollback-backups.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json",
+        "artifacts/verification/calculator-tools/verification-history.json",
+        "artifacts/verification/calculator-tools/web.json"
       ],
-      "rationale": "Historical captured native compatibility bytes remain separate from the new default-off public feature. Shared vLLM/SGLang parser/client tests use injected CPU transports; public quote/job/result and actual Chromium verification use an unmistakably synthetic fixture. Accepted output profiles bind schema/parser/tokenizer evidence, settings/ceilings and all engine/model pins, with full-request overhead checks and complete-result-only publication. No native runtime was started or newly qualified, no public tool/reasoning authority is exposed and no production promotion is inferred. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The public SGLang source gap is now closed for this one preset. A separate exact public_text_profile digest is mandatory even for plain SGLang text; JSON also requires the original fixed-JSON/parser profiles. Independent 41 API and one 12-check Chromium journey exercise real application paths with synthetic private HTTP only. No operator qualification record or GPU inference is issued by those fixtures; general tools/schemas and native release targets remain open. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile. November24 extends the fixed answer format to a bounded server-owned registry with outline-json-v1. Independent86-case PG/private HTTP and13-check Chromium,354 portable roundtrips and both old-answer construction checks pass. No arbitrary schemas/tools/reasoning or native quality are inferred.",
+      "rationale": "Historical captured native compatibility bytes remain separate from the new default-off public feature. Shared vLLM/SGLang parser/client tests use injected CPU transports; public quote/job/result and actual Chromium verification use an unmistakably synthetic fixture. Accepted output profiles bind schema/parser/tokenizer evidence, settings/ceilings and all engine/model pins, with full-request overhead checks and complete-result-only publication. No native runtime was started or newly qualified, no public tool/reasoning authority is exposed and no production promotion is inferred. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The public SGLang source gap is now closed for this one preset. A separate exact public_text_profile digest is mandatory even for plain SGLang text; JSON also requires the original fixed-JSON/parser profiles. Independent 41 API and one 12-check Chromium journey exercise real application paths with synthetic private HTTP only. No operator qualification record or GPU inference is issued by those fixtures; general tools/schemas and native release targets remain open. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile. November24 extends the fixed answer format to a bounded server-owned registry with outline-json-v1. Independent86-case PG/private HTTP and13-check Chromium,354 portable roundtrips and both old-answer construction checks pass. No arbitrary schemas/tools/reasoning or native quality are inferred. The fixed calculator continuation has source-bound216 API,338 engine,56 Temporal,165 independent API and17 actual Temporal/browser proof, including stale-charge/refund and delayed-route fixes. This is no genuine native quality/throughput/parser qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6356,9 +6548,14 @@
         "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
         "artifacts/verification/public-sglang/owner-api.json",
         "artifacts/verification/public-sglang/web.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. The new optional format control is exposed only by compatible capability metadata. Canonical JSON copy/history/reload and HTML-as-data behavior pass one real Chromium journey; existing three-engine evidence is not relabelled as new JSON parity. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. SGLang plain/fixed-JSON selection and supported controls use the existing composer and keep Auto unchanged; root 354 web unit/build checks include quote-digest equality. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity. The web composer now blocks retained/added files for prompt-only native and private text routes, matching server-side input restrictions without silently discarding the draft.",
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. The new optional format control is exposed only by compatible capability metadata. Canonical JSON copy/history/reload and HTML-as-data behavior pass one real Chromium journey; existing three-engine evidence is not relabelled as new JSON parity. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. SGLang plain/fixed-JSON selection and supported controls use the existing composer and keep Auto unchanged; root 354 web unit/build checks include quote-digest equality. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity. The web composer now blocks retained/added files for prompt-only native and private text routes, matching server-side input restrictions without silently discarding the draft. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6410,9 +6607,14 @@
         "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
         "artifacts/verification/public-sglang/owner-api.json",
         "artifacts/verification/public-sglang/web.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. New Chromium fixed-JSON submission loses its first acknowledgement, reloads and uses Retry creation with the original key to recover one canonical job/charge. This is synthetic CPU execution and does not extend unrelated native/model acceptance. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The real Chromium SGLang lost-ack/reload path recovers one canonical accepted job/intent and charge through the original key; it never dispatches interactive or a second uncertain engine request. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity.",
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. New Chromium fixed-JSON submission loses its first acknowledgement, reloads and uses Retry creation with the original key to recover one canonical job/charge. This is synthetic CPU execution and does not extend unrelated native/model acceptance. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The real Chromium SGLang lost-ack/reload path recovers one canonical accepted job/intent and charge through the original key; it never dispatches interactive or a second uncertain engine request. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6498,9 +6700,14 @@
         "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
         "artifacts/verification/public-sglang/owner-api.json",
         "artifacts/verification/public-sglang/web.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json"
       ],
-      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari. One new actual Chromium fixed-JSON history/reload/copy and same-key acknowledgement-recovery journey passes against the real isolated API/interactive worker with synthetic output. It does not grant mobile Safari or native engine qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. New SGLang Chromium history/reload, active withdrawal, failed/cancelled replay suppression and safe completed history pass; this does not extend mobile Safari/device acceptance. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity.",
+      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari. One new actual Chromium fixed-JSON history/reload/copy and same-key acknowledgement-recovery journey passes against the real isolated API/interactive worker with synthetic output. It does not grant mobile Safari or native engine qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. New SGLang Chromium history/reload, active withdrawal, failed/cancelled replay suppression and safe completed history pass; this does not extend mobile Safari/device acceptance. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7717,8 +7924,8 @@
         "engineering",
         "qualification"
       ],
-      "remaining_detail": "Both public text routes now support a server-owned answer/outline JSON registry with independent per-preset parser/tokenizer/runtime binding, accepted8k/2k preflight, whole-result web display/copy/history and strict value/profile/schema pairing. Legacy answer identities remain unchanged and outline-only withdrawal preserves answer/plain. CPU/private-HTTP/API/Chromium evidence is not genuine native qualification; all deployed native JSON attestations remain absent/default off. Scoped tool round trips, separately qualified reasoning and representative native semantic/quality/locale/load acceptance remain incomplete.",
-      "next_action": "Retain both presets and both-engine limit/profile/replay/withdrawal compatibility tests. Implement a separately qualified single named read-only calculator workflow with durable per-phase intents/results and total token/deadline bounds, then obtain exact native parser/tokenizer/model and representative evaluation evidence before activation.",
+      "remaining_detail": "Both public text routes retain the two fixed JSON presets and now one fixed calculator round trip with independent profile/schema/tokenizer authority, shared8k/2k bounds, one180s database origin, encrypted per-phase checkpoints and complete-only web receipts. Actual Temporal recovery, charge/refund lock fences and safe history/copy are verified on CPU/private transports. No genuine native JSON/tool attestation is installed; activation remains off. Broader approved tool/schema/reasoning modes and representative native semantic/quality/locale/load acceptance remain incomplete.",
+      "next_action": "Retain the accepted JSON/calculator whole-result and actual Temporal/credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; implement broader modes only against approved compatible profiles. The next prerequisite-free investigation is reproduction-first private MCP orphan-session lifecycle, not native qualification.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "artifacts/verification/web-backend/native-real.json",
@@ -7774,9 +7981,34 @@
         "artifacts/verification/outline-json/engine.json",
         "artifacts/verification/outline-json/api-owned.json",
         "artifacts/verification/outline-json/contracts.json",
-        "artifacts/verification/outline-json/ci-stage.json"
+        "artifacts/verification/outline-json/ci-stage.json",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/api-owned.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162141Z-685a77.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162505Z-f538b2.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162611Z-08068f.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162732Z-8a4b89.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162856Z-75114b.json",
+        "artifacts/verification/calculator-tools/browser-20261124T164322Z-e6b5f4.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/ci-guards.json",
+        "artifacts/verification/calculator-tools/ci-stage.json",
+        "artifacts/verification/calculator-tools/cleanup.json",
+        "artifacts/verification/calculator-tools/contract-guards.json",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/current-state.json",
+        "artifacts/verification/calculator-tools/deployment.json",
+        "artifacts/verification/calculator-tools/engine.json",
+        "artifacts/verification/calculator-tools/integration.json",
+        "artifacts/verification/calculator-tools/main-api.json",
+        "artifacts/verification/calculator-tools/migration-scope.json",
+        "artifacts/verification/calculator-tools/rollback-backups.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json",
+        "artifacts/verification/calculator-tools/verification-history.json",
+        "artifacts/verification/calculator-tools/web.json"
       ],
-      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification. The new fixed-preset source and synthetic output profile cannot satisfy real two-engine schema/tool parity, statistical validity or representative locale/load acceptance; no native activation occurs. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. Explicit SGLang public wiring now passes 41 independent API cases and one 12-check actual Chromium journey with research-only local synthetic HTTP. Its plain public_text_profile digest is separate from JSON qualification, and no real native activation is inferred. Broader mode/source work and actual paired quality remain open. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile. November24 extends the fixed answer format to a bounded server-owned registry with outline-json-v1. Independent86-case PG/private HTTP and13-check Chromium,354 portable roundtrips and both old-answer construction checks pass. No arbitrary schemas/tools/reasoning or native quality are inferred.",
+      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification. The new fixed-preset source and synthetic output profile cannot satisfy real two-engine schema/tool parity, statistical validity or representative locale/load acceptance; no native activation occurs. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. Explicit SGLang public wiring now passes 41 independent API cases and one 12-check actual Chromium journey with research-only local synthetic HTTP. Its plain public_text_profile digest is separate from JSON qualification, and no real native activation is inferred. Broader mode/source work and actual paired quality remain open. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile. November24 extends the fixed answer format to a bounded server-owned registry with outline-json-v1. Independent86-case PG/private HTTP and13-check Chromium,354 portable roundtrips and both old-answer construction checks pass. No arbitrary schemas/tools/reasoning or native quality are inferred. The fixed calculator continuation has source-bound216 API,338 engine,56 Temporal,165 independent API and17 actual Temporal/browser proof, including stale-charge/refund and delayed-route fixes. This is no genuine native quality/throughput/parser qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },

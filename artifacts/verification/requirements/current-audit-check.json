@@ -1,19 +1,19 @@
 {
   "schema_version": "1.0.0",
   "client_as_of": "2026-11-24",
-  "started_at": "2026-11-24T15:33:06.532278+00:00",
-  "completed_at": "2026-11-24T15:33:09.907130+00:00",
-  "elapsed_seconds": 3.375,
-  "product_baseline_commit": "2171a046f661358a0c8614a21a9d7bdbb171d25c",
-  "integrated_application_ci_source_commit": "2171a046f661358a0c8614a21a9d7bdbb171d25c",
-  "scope": "Offline193-row reconciliation after the two-preset JSON registry, independent both-engine CPU/private-HTTP/API/Chromium proof, portable compatibility and zero-work reload. Native/model/tool/reasoning/fiat/fleet qualification remains open.",
+  "started_at": "2026-11-24T17:06:42.118807+00:00",
+  "completed_at": "2026-11-24T17:06:45.652766+00:00",
+  "elapsed_seconds": 3.534,
+  "product_baseline_commit": "8f9a13c9a53b2ec57075362644be5e6a612779e0",
+  "integrated_application_ci_source_commit": "8f9a13c9a53b2ec57075362644be5e6a612779e0",
+  "scope": "Offline193-row reconciliation after one fixed calculator workflow, independent both-engine CPU/private-HTTP/PostgreSQL/Chromium proof, portable compatibility, wait-fence regressions and zero-work reload. Genuine native/model/reasoning/kernel/fiat/fleet qualification remains open.",
   "command": "make requirements-check",
   "exit_code": 0,
   "focused_tests_passed": 53,
-  "focused_pytest_elapsed_seconds": 1.93,
+  "focused_pytest_elapsed_seconds": 1.94,
   "regeneration_and_check_passed": true,
   "historical_inputs_preserved": true,
-  "evidence_file_hashes_verified": 273,
+  "evidence_file_hashes_verified": 298,
   "input_hashes_verified": 9,
   "requirements_summary": {
     "requirements": 193,
@@ -52,8 +52,8 @@
   },
   "product_code_changes_since_baseline": [],
   "services_or_model_calls": 0,
-  "log": ".data/outline-json/requirements-check.log",
-  "log_sha256": "c2762cfed2007bd6492005ee02ac1f3d6d95513ba651af3c5dbedc7c5532a509",
+  "log": ".data/calculator/requirements-check.log",
+  "log_sha256": "d32f83a9e26a6d9bf54f7ebe574fdeeb0d42351f360e6dfe61c3523c6dd45892",
   "source_and_output_manifest": [
     {
       "path": "Makefile",
@@ -65,11 +65,11 @@
     },
     {
       "path": "artifacts/verification/requirements/current-requirements.json",
-      "sha256": "4d83836579bca0d00f969be6f682545a217c33b17e010fca5d896af7567f96a1"
+      "sha256": "947a4bac4f21236b08bf06f140781273d6af902404d5c4db3089dc5eb2fb8ec8"
     },
     {
       "path": "artifacts/verification/requirements/current-requirements.md",
-      "sha256": "85f1711346f5d739cf030e9f87c9a83b4b810384abb52cafcedae9d8ab626d3c"
+      "sha256": "3b15aadd66f33a9e98191ca1edb6f853ce1458b5dba8d8fcdd99059e5ac6bb5e"
     },
     {
       "path": "artifacts/verification/requirements/remaining-requirements.json",
@@ -81,23 +81,23 @@
     },
     {
       "path": "docs/dev/README.md",
-      "sha256": "3048053967329f3e2c65fac823a2d8d75a16410b1aacdcc90dfabc183731420b"
+      "sha256": "c88eb1621d6629df0691a7b209c3fc4a049f4ef9f2621a5afe1ca89dd75de227"
+    },
+    {
+      "path": "docs/dev/calculator-tools-20261124.md",
+      "sha256": "e57a04b923e9061fc1e53954c8f86ea70504b04cb5e9a07af7e340e45c3524a4"
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "852ff03a5efb3f1eaf70a3218b8b314efc7fe4f1a955662265e167ef7a57e64a"
+      "sha256": "184646d6e82a5f9b0782c1749753a7f0022fb64087acc17afdbc8deca365c5da"
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "f7cc32939024da929831beca2b561cdd4ed0b87d61b6ebe6b68d890f0698ac44"
-    },
-    {
-      "path": "docs/dev/outline-json-20261124.md",
-      "sha256": "dd9401eec6fdad30a28c619195f7f5ad5d9ede003667aa26dfebc37ea80fe6a7"
+      "sha256": "2aba7f9ad7458ced96516cfca57ff32554e19514ec5fcff7eb3c799c9d958cc2"
     },
     {
       "path": "docs/dev/verification.md",
-      "sha256": "441157ca18832b686b61ed31a1ef3f417894ae489ee4ca1608b4e2e4bc2b4508"
+      "sha256": "79f796a506b326baa3ca86c0cc30467dfbb1917297a168d93261eef544d0363e"
     },
     {
       "path": "docs/tulshe-dev.md",
@@ -109,7 +109,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "20044d8e81b7897553cb26302b85aa2f8efe349548ae416d2e78c1175496fa1a"
+      "sha256": "45c4c2f91bfae7c83510ec31a50f981b4524cf00e92b8fc48e6ebb102eaf7b4e"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -117,16 +117,16 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "9b5b06c4433b5338e775242398ea16261d5071967ff3d32f40efd3b753030658"
+      "sha256": "3a4cc678896295ba96ff2a5acaa070ba52f398e937fdeaa9ac135e08ec34826b"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "b2fcb983a0a99d589c19a295dc810c437efe84f0fa8a807eeba4d9fc3a607203"
+      "sha256": "dd5533eb2d698c5398c850b7b2999802f590a0b35884fff326ca59fcecca2e8d"
     },
     {
       "path": "tests/verification/requirements/test_current_matrix.py",
       "sha256": "a6ceba429f4a8a9d3a0dc0b3b20fb3a5dff62e1729bf11c00e0c26fab4ce6fd2"
     }
   ],
-  "preserved_prior_audit": "artifacts/verification/requirements/history/2b3e5cf/current-audit-check.json"
+  "preserved_prior_audit": "artifacts/verification/requirements/history/0c48a85/current-audit-check.json"
 }

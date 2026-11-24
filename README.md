@@ -1,5 +1,11 @@
 # Tulshe
 
+The [November 24 calculator packet](docs/dev/calculator-tools-20261124.md) adds
+one bounded local tool with verified fractions and durable whole-result recovery.
+Backend, actual Temporal/browser, portable and web checks pass; native activation
+stays off. Only A100s 0 and 4 are configured. Remaining work is tracked in the
+[execution queue](docs/dev/execution-queue.md) and 193-row audit.
+
 A local development foundation for a shared text, sound, video and research
 workspace. The repository preserves the complete [development brief](docs/tulshe-dev.md)
 and [design report](docs/multimodal_ai_platform_design.pdf).

@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "completed_at": "2026-11-24T16:59:01.320248+00:00",
+  "scope": "Removed only owned CPU PostgreSQL/Temporal verification containers, labeled volumes/network and empty named plaintext scratch; main application, mainTemporal7233, GPU models and foreign allocation untouched.",
+  "owned_containers_removed": [
+    "tulshe-calculator-temporal-verify-20261124",
+    "tulshe-calculator-verify-20261124"
+  ],
+  "owned_volumes_removed": [
+    "tulshe-calculator-temporal-verify-20261124-data",
+    "tulshe-calculator-verify-20261124-data"
+  ],
+  "owned_network_removed": "tulshe-calculator-temporal-verify-20261124-internal",
+  "owned_temporal_open_workflows_before_destroy": 0,
+  "owned_temporal_port_released": true,
+  "scratch_removed": [],
+  "gpu_or_main_services_changed": false
+}

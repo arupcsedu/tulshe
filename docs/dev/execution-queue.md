@@ -1,6 +1,33 @@
 # Remaining implementation execution queue
 
-## Current next actions as of November 24
+## Current next actions after the calculator packet
+
+[Calculator](calculator-tools-20261124.md) product `8f9a13c` is implemented,
+independently verified and deployed: 165 backend checks, 17 actual Temporal/browser
+milestones, complete-only exact receipts and fenced publication/refunds. The
+outline push `0c48a85` passed exact hosted CI. Calculator's local pre-push acceptance
+snapshot is complete; its exact pushed head receives the next full hosted run.
+
+1. Verify the exact calculator push and retain downloaded source/log/artifact and
+   cleanup proof. A green older head does not qualify a later head.
+2. Reproduce the possible private MCP orphan-session issue under
+   `I5.transport-lifecycle`: kill an owned CPU client after initialize without
+   DELETE, then measure registry/tasks/FDs. If confirmed, implement instance-local
+   session admission/idle cleanup, preserve active requests and original durable
+   supplier operation IDs, and verify API/browser recovery without resubmission.
+   Source inspection is currently unconfirmed; no second packet is claimed done.
+3. Continue exact native/parser/reasoning/quality/performance qualification when
+   genuine prerequisites exist. Only A100s 0 and 4 are permitted; both currently retain
+   unrelated ragbench allocations. No synthetic record authorizes activation.
+4. Execute broader search/source, permissioned media/training, policy, human,
+   deployment and fleet gates when their prerequisites exist. iOS/Android-dependent
+   acceptance remains excluded. Actual kernel time/fiat remain unknown.
+
+The 193-row matrix remains 145 implemented, 47 partial and one superseded. Partial
+rows overlap (32 base requirements plus 15 scenarios); they are not 47 independent
+missing endpoints. The historical queues below preserve their original scope.
+
+## Historical pre-calculator actions as of November 24
 
 The [fixed JSON continuation](fixed-json-20261124.md) adds one default-off JSON
 preset with complete public/backend/web mechanics and independent fixture proof.

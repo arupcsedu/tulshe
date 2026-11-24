@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "new_migrations": 0,
+  "schema_and_migration_checker_changes_since_verified_outline_packet": [],
+  "prior_evidence": "artifacts/verification/github-ci/hosted-0c48a85.json",
+  "scope": "No SQL or migration-checker changes; exact prior hosted run retains seven-prefix035 proof. Hosted Push CI reruns compatibility for this final push; no new local migration run is inferred."
+}

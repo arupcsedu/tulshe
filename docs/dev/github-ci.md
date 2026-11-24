@@ -71,6 +71,18 @@ cancelled and two failed jobs,80 charged/60 released/0 held, no JSON fragments
 and no native/provider/egress/command/GPU/model calls. It independently verifies
 source custody and released schema/process/two-port resources.
 
+The [calculator campaign](calculator-tools-20261124.md) follows outline on every
+push. It runs 17 browser milestones through the actual owned Temporal server,
+real relay/API/PostgreSQL and shared calculator orchestrator. Seven workflows
+close with one recovery timer and at least eight execution activities, while the
+seven jobs retain40 charged/100 released/0 held,ten fixture model phases and no
+intermediate output/native calls. The runner requires an explicit owned Temporal
+address, rejects main 7233, and independently refetches closed workflow histories
+to verify run/status, length-framed protobuf hashes, activity/timer counts and
+schema/process/two-port cleanup. Independent real-server backend tests separately
+verify SDK cancellation, missing held proof, uncertain-stage refunds and completed
+checkpoint recovery. The existing three-argument native no-retry policy remains.
+
 The runner records exact test counts, exclusions, configuration custody,
 before/after source hashes, step-log hashes and service teardown in
 `.data/ci/reports/result.json`. JUnit, build and scoped service logs are uploaded

@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Original failures, diagnostics and superseded successes remain retained. They are not summed into final denominators; final source-bound receipts are separate.",
+  "cases": [
+    {
+      "private_report": "/raid/arup/tulshe-calculator-20261124/.data/calculator/engine/initial.xml",
+      "report_sha256": "a371ef146348afd87d53e49bec32e88f478d3f2f77ac57e61da30cccd7f8046f",
+      "counts": {
+        "tests": 76,
+        "errors": 0,
+        "failures": 50,
+        "skipped": 0
+      },
+      "classification": "product",
+      "reason": "Finite operation enum lacked maxLength; parser incorrectly required that key. Inferred finite enum bound preserves exact approved schema/hash."
+    },
+    {
+      "private_report": "/raid/arup/tulshe-calculator-20261124/.data/calculator/engine/owner-regression.xml",
+      "report_sha256": "b59a90015477a4923d29281de11827114718aa92a723701d1c1bd9d9078138db",
+      "counts": {
+        "tests": 335,
+        "errors": 0,
+        "failures": 4,
+        "skipped": 0
+      },
+      "classification": "verifier",
+      "reason": "Four expectations used INVALID_USAGE; existing authoritative adapter correctly returns USAGE_MISMATCH. Corrected assertions, no weaker meter."
+    },
+    {
+      "private_report": "/raid/arup/tulshe-calculator-20261124/.data/calculator/api-first.xml",
+      "report_sha256": "2f217bccea717670fee0b06f08175be1164b734c17484c7ce2c3718f38eb6b53",
+      "counts": {
+        "tests": 28,
+        "errors": 0,
+        "failures": 4,
+        "skipped": 0
+      },
+      "classification": "product",
+      "reason": "Same finite-enum parser defect reproduced through real API; fixed by engine owner."
+    },
+    {
+      "private_report": "/raid/arup/tulshe-calculator-20261124/.data/calculator/independent-api-first.xml",
+      "report_sha256": "7ed602e718aa0e3bc26bcd6ae52fab10540542cc1dbbb3faf963c4ce6f92010b",
+      "counts": {
+        "tests": 114,
+        "errors": 0,
+        "failures": 4,
+        "skipped": 0
+      },
+      "classification": "verifier",
+      "reason": "Existing route quarantine denies SSE503 and archived project hides job404; assertions now require those stronger denials and no fragments."
+    },
+    {
+      "private_report": "/raid/arup/tulshe-calculator-20261124/.data/calculator/independent-lock-waits-first.xml",
+      "report_sha256": "241e0a50849236869ffbacbc82ede0fd08db6c6344aa69a0ded2a7ed0bc7d927",
+      "counts": {
+        "tests": 4,
+        "errors": 0,
+        "failures": 4,
+        "skipped": 0
+      },
+      "classification": "verifier",
+      "reason": "pg_stat_activity snapshot caching hid newly connected blocked PIDs. Switched observer to live pg_locks/pg_blocking_pids."
+    },
+    {
+      "private_report": "/raid/arup/tulshe-calculator-20261124/.data/calculator/independent-held-lot-first.xml",
+      "report_sha256": "edff8ac5ff55588abc7fae96a5e933ef8f16cb04d883045c9c42ea9a5ff53c4a",
+      "counts": {
+        "tests": 2,
+        "errors": 0,
+        "failures": 2,
+        "skipped": 0
+      },
+      "classification": "product",
+      "reason": "Actual reserved-lot wait crossed the old worker lease, yet prior draft published/charged. Post-settlement proof now rolls it back; valid replacement reuses complete proof or refunds after deadline."
+    },
+    {
+      "private_report": "/raid/arup/tulshe-calculator-20261124/.data/calculator/independent-refund-lot-first.xml",
+      "report_sha256": "9090fbd024e78e38b977a659d7c4c2f0fc627bfccb9e410c5ae3851586cdb013",
+      "counts": {
+        "tests": 2,
+        "errors": 0,
+        "failures": 2,
+        "skipped": 0
+      },
+      "classification": "product",
+      "reason": "Actual failed-result refund could cross the old worker lease while waiting for a credit lot. Expected worker token is now fenced before/after settlement; valid replacement refunds without reinference."
+    },
+    {
+      "private_report": "/raid/arup/tulshe-calculator-20261124/.data/calculator/independent-temporal-server-first.xml",
+      "report_sha256": "f22755c14683bbfaef1b8609fd1eaf7908243b5bdd481178e26607d7face03dd",
+      "counts": {
+        "tests": 12,
+        "errors": 0,
+        "failures": 2,
+        "skipped": 0
+      },
+      "classification": "product",
+      "reason": "SDK workflow cancellation was swallowed into normal completion. Domain refund was correct; wrapped cancellation now propagates to SDK CANCELED after shielded finalization."
+    },
+    {
+      "private_report": "/raid/arup/tulshe-calculator-20261124/.data/calculator/independent-temporal-cancel-diagnostic.xml",
+      "report_sha256": "547067058cd4e11453e7232eee395fa77a5d2b0f902fd1dadb09c9ada28fa96f",
+      "counts": {
+        "tests": 2,
+        "errors": 0,
+        "failures": 1,
+        "skipped": 0
+      },
+      "classification": "mixed-source diagnostic",
+      "reason": "Diagnostic overlapped the owner cancellation fix and is not frozen final evidence. Fresh actual-server cancellation cases passed afterward."
+    },
+    {
+      "classification": "product",
+      "reason": "JobDetail initially promised Stop and save for calculator. It now uses Cancel calculator and cancellation, with browser regression."
+    },
+    {
+      "classification": "product",
+      "reason": "Reload then Create could be reversed by a delayed old job response. Explicit delayed-response Chromium reproduction failed before hash/effect lifetime guards; final17 milestones pass."
+    },
+    {
+      "classification": "product integration",
+      "reason": "Temporal previously completed on an active calculator state after LeaseLost, stranding a workflow-owned hold. Calculator-specific durable timers/controller finalization now preserve recovery; real-server and17-milestone browser proof pass."
+    },
+    {
+      "classification": "verifier environment",
+      "reason": "First browser lacked its own private encryption keyring; checkpoint sealing correctly failed and refunded. Harness creates a private keyring. An early readiness-race workaround was superseded by the confirmed stale-navigation product fix."
+    },
+    {
+      "classification": "CI fixture",
+      "reason": "First CI guard run had146 passes/1failure because its browser-lane mock omitted the new stage. Complete lane mock plus real Temporal proof/cleanup coverage now168 passes."
+    },
+    {
+      "classification": "owned environment",
+      "reason": "An internal-only Docker bridge did not publish the requested loopback Temporal port. Only the owned CPU setup was replaced with a labeled loopback-published network; no app/model test ran on failed setup."
+    }
+  ]
+}

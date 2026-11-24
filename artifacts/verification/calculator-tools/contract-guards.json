@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "scope": "Actual generator check and30 negative public-schema tests; later UI-only changes do not change these input bytes. Original broader owner receipt is retained by digest.",
+  "input_sha256": {
+    "tools/contracts.py": "8680a32f95ff332b52ef0a40085a38499f6cdc81e25943438490d726dfaa3b89",
+    "contracts/checks/vectors.py": "3447fdafceb4c8c415773b18aa58ecd36144f4207f859e8167b60843bfe4c370",
+    "contracts/checks/test_calculator_tools.py": "e2033e5506295d8f28a1f2b7aba05ce414c8d56f0fed567d5e26c14c21a683b2",
+    "contracts/openapi.json": "426769293e490b0c66357778a884a20f383eca5bb66072262a1ae704d087c0a7",
+    "contracts/fixtures/contract-vectors.json": "5b9d66ea23dd0d4c82581b9b7f6a9419411e1e7468a171785f7f62d89ff57e0b"
+  },
+  "commands": [
+    {
+      "command": [
+        ".venv/bin/python",
+        "tools/contracts.py",
+        "--check",
+        "--validate"
+      ],
+      "exit_code": 0,
+      "seconds": 0.835,
+      "log": ".data/calculator/contracts-final-0.log",
+      "log_sha256": "bebc26166c7a1dbc1e9f7607da3a09aacd9cb6fe7a92e03e0b79119e713778ab"
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "contracts/checks/test_calculator_tools.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.501,
+      "log": ".data/calculator/contracts-final-1.log",
+      "log_sha256": "fef6952e2613e5473c6d5664e79588630abab2ead9e566430b79e18baffc289a"
+    }
+  ],
+  "tests_passed": 30,
+  "owner_receipt_sha256": "f4b834a3d90b7554545364dd2b440ba733c5faf24fb41b332d1ed7ed064544ad"
+}

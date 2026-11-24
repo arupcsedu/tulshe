@@ -1,6 +1,18 @@
 # Local development and testing
 
-## November 24 versioned JSON presets
+## November 24 fixed calculator workflow
+
+The [calculator packet](calculator-tools-20261124.md) adds one typed local tool,
+exact rational receipts and complete-only web display, copy and cancellation.
+Temporal recovery preserves the original 180 second budget and refuses inference
+for uncertain phases. Charges and refunds are fenced after lock waits.
+Independent verification passed 165 backend cases and 17 browser milestones
+through actual Temporal. The web build, 428 web tests, 384 portable round trips
+and 168 CI safeguards pass. Product `8f9a13c` is deployed; main calculator flags
+remain off without genuine native profiles. The preceding outline push
+`0c48a85` passed hosted CI. This section is the local pre-push snapshot.
+
+## Historical pre-push versioned JSON snapshot
 
 The [outline JSON packet](outline-json-20261124.md) adds a server-owned two-preset
 registry and outline-json-v1 with independent qualification, complete-only

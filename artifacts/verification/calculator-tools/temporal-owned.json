@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "scope": "56 worker-control checks, including23 new calculator cases and33 legacy cases, actual owned-server recovery/history replay and three actual legacy server cases; no native generation.",
+  "integration_commit": "8f9a13c9a53b2ec57075362644be5e6a612779e0",
+  "owned_sources_match_committed_integration": true,
+  "owner_receipt_sha256": "68e32a11b30b54a4ae8d2fa28107509196c741d69b22d50ac2330aa67f06fef7",
+  "owner_receipt": {
+    "scope": "Owned CPU Temporal dev server and isolated PostgreSQL schemas; scripted fixture model phases, no real model/GPU/service actions",
+    "returncode": 0,
+    "command": [
+      "/raid/arup/tulshe-calculator-20261124/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "services/worker_control/test_calculator_temporal_owned.py",
+      "tests/verification/backend_web_longjobs/test_temporal.py",
+      "tests/verification/backend_web_longjobs/test_temporal_queue.py",
+      "tests/verification/backend_web_longjobs/test_finalizer.py",
+      "tests/verification/backend_web_longjobs/test_claim_cutoff.py",
+      "tests/verification/backend_web_longjobs/test_temporal_server.py",
+      "tests/verification/backend_web_branch/test_provider_pending.py",
+      "--junitxml=.data/calculator/temporal-owner/final.xml"
+    ],
+    "source_before": {
+      "services/worker_control/temporal_worker.py": "82a83bdaef81f216a0b926ab6a6126d27e0cd4bc2963b6d79f11c3beb8316659",
+      "services/worker_control/test_calculator_temporal_owned.py": "92b258e4c2766f86215faa4d7f8eafed86fbc7685d3977a3f1eff8e23e595049"
+    },
+    "source_after": {
+      "services/worker_control/temporal_worker.py": "82a83bdaef81f216a0b926ab6a6126d27e0cd4bc2963b6d79f11c3beb8316659",
+      "services/worker_control/test_calculator_temporal_owned.py": "92b258e4c2766f86215faa4d7f8eafed86fbc7685d3977a3f1eff8e23e595049"
+    },
+    "source_unchanged": true,
+    "stats": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "56",
+      "time": "54.751",
+      "timestamp": "2026-11-24T11:47:37.552709-05:00",
+      "hostname": "GCF-DGX"
+    },
+    "initial_receipt": "initial.json",
+    "output_hashes": {
+      "final.xml": "b7ba29338700c6815bc248443adf56813351466b86761196f13886a96a21df48",
+      "final.log": "473f9f6a4c4356734175ae093cf543a569263ee8ce73903d955efed8dc6591ee"
+    }
+  }
+}

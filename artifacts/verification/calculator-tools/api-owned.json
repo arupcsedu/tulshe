@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "scope": "Final calculator plus legacy API regressions in owned PostgreSQL UUID schemas, real shared checkpoints/math and injected native private HTTP. Exact tested source hashes match integration; no main rows or real models/GPU/providers.",
+  "integration_commit": "8f9a13c9a53b2ec57075362644be5e6a612779e0",
+  "owned_sources_match_committed_integration": true,
+  "owner_receipt_sha256": "5a1441c3437d486912776d7083d77bac8ae1489fca107758a843ae423616d675",
+  "owner_receipt": {
+    "command": "python -m pytest -q services/api/test_calculator_api_owned.py services/api/test_outline_json_api.py services/api/test_fixed_json_api.py services/api/test_sglang_text_api.py services/api/test_routing.py",
+    "exit_code": 0,
+    "counts": {
+      "tests": 216,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "elapsed_seconds": 203.221,
+    "source_before": {
+      "services/api/fixed_tools.py": "a98d76f4cd9a90ade318bc6e7c983170efad71a1f8122d10bbe398b521ffa76e",
+      "services/api/calculator_checkpoints.py": "ff6692d5ef6ee66363b439f9e7f6f40649b0ef5b24ad6684930734c6b25e4267",
+      "services/api/catalog.py": "b28a039e28cbb02b848692ec5cf2c06294b8af20f63f8036ce12c195cf2203c0",
+      "services/api/jobs.py": "fbac4c89f393052279416dbabc87c42f3bbfe03d054a072711ef5ace98c22fc5",
+      "services/api/worker.py": "25ae3270c00d9a2536e7ab6c060253c19e67306a733cd6a7a533d57fea2ae1c1",
+      "services/api/test_calculator_api_owned.py": "1fe738fd7e3d0598d8788fd5483f67b676019b7ab8b7cfc6322e62ed9bf42a6a",
+      "services/api/main.py": "c77ab7c5b42752550339b7758d2d1c48bde17f32d9d73a88aa35e396184b3c7f",
+      "services/api/fixed_json.py": "a7f51fd1a96d9d2e01cea307f28422de33fccb91450600aacfe7dfe40e416ad0",
+      "services/api/research_checkpoint.py": "03926b1a6e45deb19c198079a0da250362298d23f91a07592dde589e28facb62",
+      "services/api/retention.py": "084a26a313dcb411d236c68da1db3d97e027a80d849a0450e4480e7507d9c055",
+      "services/workers/fixed_tools.py": "2da46d7dd61cc82228a1489550cbb57f879dbb00bf386631e1ec0eb94bb7525b",
+      "services/workers/text_adapter.py": "d85efc7bdf8964c84b049483b8370713150c893cbf41d43e4833a7c6f779d739",
+      "services/workers/text_client.py": "67477e12198272efad4e0d64ebaa0389e9118585a1cd14029c359e7734b3393f",
+      "services/workers/text_parsing.py": "7ee52dccff7b47ea29c761db71d36b93771ebb9b1db5d71bdbc88776255cb297",
+      "services/workers/text_registry.py": "a7bae9c6125cd3ebbb6d8fdd59f0908e9d718f23b157af9af699f2e5f4799d7d",
+      "services/workers/text_tokenizer.py": "edb4f0a71a50cfe974f92f989042de379885d07d06348cc7c29da88afb56c505",
+      "services/workers/test_calculator_workers.py": "12f10a5d9a0fe09a4fa8b219df1c9b513fe87ef5d9b84dfcb7e8d4f1cb76281a"
+    },
+    "source_after": {
+      "services/api/fixed_tools.py": "a98d76f4cd9a90ade318bc6e7c983170efad71a1f8122d10bbe398b521ffa76e",
+      "services/api/calculator_checkpoints.py": "ff6692d5ef6ee66363b439f9e7f6f40649b0ef5b24ad6684930734c6b25e4267",
+      "services/api/catalog.py": "b28a039e28cbb02b848692ec5cf2c06294b8af20f63f8036ce12c195cf2203c0",
+      "services/api/jobs.py": "fbac4c89f393052279416dbabc87c42f3bbfe03d054a072711ef5ace98c22fc5",
+      "services/api/worker.py": "25ae3270c00d9a2536e7ab6c060253c19e67306a733cd6a7a533d57fea2ae1c1",
+      "services/api/test_calculator_api_owned.py": "1fe738fd7e3d0598d8788fd5483f67b676019b7ab8b7cfc6322e62ed9bf42a6a",
+      "services/api/main.py": "c77ab7c5b42752550339b7758d2d1c48bde17f32d9d73a88aa35e396184b3c7f",
+      "services/api/fixed_json.py": "a7f51fd1a96d9d2e01cea307f28422de33fccb91450600aacfe7dfe40e416ad0",
+      "services/api/research_checkpoint.py": "03926b1a6e45deb19c198079a0da250362298d23f91a07592dde589e28facb62",
+      "services/api/retention.py": "084a26a313dcb411d236c68da1db3d97e027a80d849a0450e4480e7507d9c055",
+      "services/workers/fixed_tools.py": "2da46d7dd61cc82228a1489550cbb57f879dbb00bf386631e1ec0eb94bb7525b",
+      "services/workers/text_adapter.py": "d85efc7bdf8964c84b049483b8370713150c893cbf41d43e4833a7c6f779d739",
+      "services/workers/text_client.py": "67477e12198272efad4e0d64ebaa0389e9118585a1cd14029c359e7734b3393f",
+      "services/workers/text_parsing.py": "7ee52dccff7b47ea29c761db71d36b93771ebb9b1db5d71bdbc88776255cb297",
+      "services/workers/text_registry.py": "a7bae9c6125cd3ebbb6d8fdd59f0908e9d718f23b157af9af699f2e5f4799d7d",
+      "services/workers/text_tokenizer.py": "edb4f0a71a50cfe974f92f989042de379885d07d06348cc7c29da88afb56c505",
+      "services/workers/test_calculator_workers.py": "12f10a5d9a0fe09a4fa8b219df1c9b513fe87ef5d9b84dfcb7e8d4f1cb76281a"
+    },
+    "log": ".data/calculator/api-final-216.log",
+    "junit": ".data/calculator/api-final-216.xml",
+    "scope": "Disposable PostgreSQL UUID schemas, the shared orchestrator, encrypted checkpoints and pure integer calculator. Explicit synthetic full-request byte counters and in-memory fake operator assertions with injected native private HTTP tokenizer/SSE. No physical GPU/model/provider/external calls or deployed qualification.",
+    "history": [
+      {
+        "receipt": "api-first.xml",
+        "passed": 24,
+        "failed": 4,
+        "finding": "Finite-enum schema exposed missing maxLength support; parser was fixed without changing schema or digest."
+      },
+      {
+        "receipt": "api-second.xml",
+        "passed": 28
+      },
+      {
+        "receipt": "api-third.xml",
+        "passed": 43
+      },
+      {
+        "receipt": "api-final.json",
+        "passed": 209,
+        "source_hashes_stable": 17,
+        "scope": "Before post-row-wait authority fences."
+      },
+      {
+        "receipt": "api-final-fenced.json",
+        "passed": 212,
+        "source_hashes_stable": 17,
+        "scope": "Before post-settlement publication fence."
+      },
+      {
+        "receipt": "api-accepted.json",
+        "passed": 214,
+        "source_hashes_stable": 17,
+        "scope": "Before expected-worker-token refund fence."
+      },
+      {
+        "receipt": "api-refund-fence.xml",
+        "passed": 7,
+        "deselected": 43,
+        "scope": "Actual membership, checkpoint and reserved-credit-lot row locks. Deadline cases explicitly inject DB-clock observations after real waits; refund lease cases cross actual DB-clock outbox expiry."
+      }
+    ],
+    "verification_limits": [
+      "Native HTTP payloads and tokenizer counts are scripted CPU fixtures, not real model quality or GPU qualification.",
+      "The native calculator remains disabled unless an operator independently qualifies its exact parser, tokenizer, runtime, tool and final schema profile.",
+      "Overlapping owner, independent and engine packets must not be summed."
+    ]
+  }
+}

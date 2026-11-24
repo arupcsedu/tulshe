@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "2171a046f661358a0c8614a21a9d7bdbb171d25c",
+  "audited_commit": "8f9a13c9a53b2ec57075362644be5e6a612779e0",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -11,11 +11,11 @@
     "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
   },
   "runtime_observation": {
-    "observed_at": "2026-11-24T15:24:55.729957+00:00",
+    "observed_at": "2026-11-24T16:58:00.582674+00:00",
     "client_as_of": "2026-11-24",
     "client_timezone": "America/New_York",
-    "authority": "Authenticated read-only Docker/configuration, HTTP and PostgreSQL observation after two-preset API/worker reload at zero active work. One observer development session plus one separately revoked discovery-smoke session are created; no model lifecycle, generation, customer quote/job/lease/credit mutation or qualification issued. All14 backend services refreshed; web uses current source. Independent CPU/private transports verify mechanics only.",
-    "snapshot_evidence": "artifacts/verification/outline-json/current-state.json",
+    "authority": "Authenticated read-only Docker/config/HTTP/PostgreSQL observation after calculator API/worker/Temporal reload at zero active work. Only observer/development sessions write auth state; main smoke revokes its session. No model lifecycle, generation, customer quote/job/lease/credit mutation or qualification. Actual independent CPU/private-HTTP/Temporal/browser evidence is separate.",
+    "snapshot_evidence": "artifacts/verification/calculator-tools/current-state.json",
     "collector_path": "tests/verification/two_a100/current_state.py",
     "collector_sha256": "cd064c16398e32af90ed7208969087d67dd34639033a8b6caaea349f4f2cdbc0",
     "web_and_api_http": 200,
@@ -92,26 +92,28 @@
     "live_two_a100_output_qualification": false,
     "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
     "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
-    "qualification_effect": "Two server-owned JSON presets now have independent schema/profile/policy binding across both public text routes, complete-only publication, safe history/copy, compatibility and exact CPU/private-HTTP/API/Chromium/CI-wrapper proof. Legacy answer bytes and old answer-only construction are preserved. No fixed_json_profiles/native public text/profile evidence is installed, no JSON flags enabled, no rates/models or GPU lifecycle changed. Only A1000/4 cold layout/backups/foreign allocation retained; all16 physical GPU capabilities remain unavailable. Named tool workflows/reasoning and genuine native quality/performance/fleet economics remain open.",
-    "deployment_evidence": "artifacts/verification/outline-json/deployment.json",
+    "qualification_effect": "One fixed calculator round trip now has independent profile/schema/budget binding, exact native-request tokenization, encrypted two-phase checkpoints, one original180s intent, fenced charges/refunds and actual Temporal/Chromium delivery. No native tool/JSON/public-text qualification issued or enabled; CPU fixture flags stay off in main. Source8f9a13c is deployed at zero active work,15 healthy services. Only A1000/4 cold layout/original backups/foreign allocations retained,16 native capabilities blocked. Broader reasoning, native quality/performance, kernel/fiat and fleet gates remain open.",
+    "deployment_evidence": "artifacts/verification/calculator-tools/deployment.json",
     "staff_gpu_web_evidence": "artifacts/verification/gpu-deployment-web/main-live.json",
     "github_publication": {
       "repository": "https://github.com/arupcsedu/tulshe",
       "visibility": "private",
       "authenticated_account": "arupcsedu",
-      "observed_hosted_source": "2b3e5cf2b8f310e450e5233f92e1d5e2f1005406",
-      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45417210600",
+      "observed_hosted_source": "0c48a8586d45a012d403378f35e08e08672e5ee8",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45427147386",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "Outline JSON registry exact-head push check required; not yet executed at this dated baseline generation.",
-      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-2b3e5cf.json",
+      "new_product_integrated_push_verification": "Calculator exact-head Push CI is executed after this dated local pre-push metadata snapshot.",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-0c48a85.json",
       "latest_observed_attempt": {
-        "source_commit": "2b3e5cf2b8f310e450e5233f92e1d5e2f1005406",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45417210600",
+        "source_commit": "0c48a8586d45a012d403378f35e08e08672e5ee8",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45427147386",
         "status": "success",
-        "evidence": "artifacts/verification/github-ci/hosted-2b3e5cf.json"
+        "evidence": "artifacts/verification/github-ci/hosted-0c48a85.json"
       }
     },
     "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
-    "outline_discovery_main_evidence": "artifacts/verification/outline-json/main-api.json"
+    "outline_discovery_main_evidence": "artifacts/verification/outline-json/main-api.json",
+    "original_backups_evidence": "artifacts/verification/calculator-tools/rollback-backups.json",
+    "calculator_discovery_main_evidence": "artifacts/verification/calculator-tools/main-api.json"
   }
 }

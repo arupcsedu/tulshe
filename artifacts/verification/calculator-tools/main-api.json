@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "source_commit": "8f9a13c9a53b2ec57075362644be5e6a612779e0",
+  "started_at": "2026-11-24T16:58:21.147411+00:00",
+  "completed_at": "2026-11-24T16:58:31.982041+00:00",
+  "scope": "Authenticated main discovery against the full shared schema, ordinary text availability, default-off calculator quote rejection before hold, no unqualified JSON/tool/native exposure, logout denial. Actual calculator generation/recovery/settlement/copy verified separately using real backend orchestration in disposable CPU/private-HTTP API and Chromium campaigns.",
+  "catalog_schema_valid": true,
+  "catalog_capabilities": 31,
+  "unqualified_json_presets_advertised": 0,
+  "unqualified_tool_presets_advertised": 0,
+  "ordinary_text_available": true,
+  "calculator_disabled_quote_status": 422,
+  "calculator_disabled_quote_error": "tool_preset_unavailable",
+  "native_activation": false,
+  "native_qualification_issued": false,
+  "runtime_env_unchanged": true,
+  "canonical_before": {
+    "jobs": 873,
+    "quotes": 1239,
+    "execution_leases": 0,
+    "postings": 7908,
+    "held_credits": 0,
+    "available_credits": 1656222
+  },
+  "canonical_after": {
+    "jobs": 873,
+    "quotes": 1239,
+    "execution_leases": 0,
+    "postings": 7908,
+    "held_credits": 0,
+    "available_credits": 1656222
+  },
+  "customer_jobs_quotes_leases_and_credits_unchanged": true,
+  "development_session_created_and_revoked": true,
+  "model_starts": 0,
+  "generation_jobs": 0,
+  "private_harness_sha256": "d35054fbc447adbbdac1df452def8cb7c63bc1bc7107dd34a368ea9cef554420"
+}

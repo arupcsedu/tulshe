@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "started_at_utc": "2026-11-24T16:57:46.184284+00:00",
+  "completed_at_utc": "2026-11-24T16:58:00.587038+00:00",
+  "source_commit": "8f9a13c9a53b2ec57075362644be5e6a612779e0",
+  "scope": "Reload all14 local backend services for one default-off fixed calculator workflow at zero active work; web Vite observes source. No new schema migration, historical receipt changes, native qualification or activation, GPU lifecycle, generation or customer ledger mutation.",
+  "command": ".venv/bin/python tools/dev-services.py restart api api-s3 worker worker-media worker-image worker-short-media worker-long-media worker-research worker-provider worker-encoding temporal-interactive temporal-long-media cleanup admin-worker",
+  "preflight_work": {
+    "nonterminal_jobs": 0,
+    "active_admin_actions": 0,
+    "active_leases": 0,
+    "unfinished_outbox": 0,
+    "held_credits": 0
+  },
+  "preflight_financial": {
+    "unbalanced_journals": 0,
+    "wallet_projection_drift": 0,
+    "terminal_unsettled": 0,
+    "runtime_purge_pending": 0,
+    "deletion_backlog": 0
+  },
+  "managed_services_restarted": 14,
+  "managed_services_alive": 15,
+  "http_health": {
+    "8000": 200,
+    "8001": 200,
+    "5173": 200
+  },
+  "allowed_devices": [
+    0,
+    4
+  ],
+  "gpu_custody_before": {
+    "allowed_devices": [
+      0,
+      4
+    ],
+    "cells": {
+      "conditioned-audio": {
+        "identity_sha256": "739a3ed7b012955e778a10ab57418aeb1d6d4242c864111e07205c610b66cc69",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "conditioned-image": {
+        "identity_sha256": "a741223429625de8b847978302ebcd0a5a6cd8c42fb082f2f254cc41cfee381c",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "effects": {
+        "identity_sha256": "69ea710624c834106d230dc49f8c646f4a2962dbc9a1a44ce5ef336caa6da3a5",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "image": {
+        "identity_sha256": "1bb0a36c4b920b9820e7e0ca0d07bf99de6991651c31beeeb887dd06ff9b3364",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 0,
+        "running": false
+      },
+      "music": {
+        "identity_sha256": "5036f3f386a6dfb4cd970912566cf66ccc52f1ca048206588d4a1811c80c4364",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "music120": {
+        "identity_sha256": "b8bf8a947a5ea26dc20da082a1d0c5874fee7fa4de44ce1cfa1077088854f8b0",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "research": {
+        "identity_sha256": "3f15403316257c700fa126f60c83a82eeab514addacb06a5f1a0d7c3e9d92d59",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 0,
+        "running": false
+      },
+      "speech": {
+        "identity_sha256": "1e2f78890b19507d8912f71988b2bba1e2fbcdb1c5d6865442f5c3a96e2db35c",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "text": {
+        "identity_sha256": "e8a99c292e5d964d2e5aaffff29c142fdc5f768919f8fe5ba303b1e887057f52",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 0,
+        "running": false
+      },
+      "video": {
+        "identity_sha256": "cb37ea13f9de583a99a43314e26a890c901e49a4b66f2fb4e0b057c7f92b8761",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "video720": {
+        "identity_sha256": "020f9b6f8e844f645dd8c2d50995fff6cbdb75ad6ee061e991ffd27b225333d9",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "wan": {
+        "identity_sha256": "e8e7194b776859fc2a43936857f0a326026728c40f6b9baa4a13596fda299710",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      }
+    },
+    "foreign": {
+      "ragbench_engine": {
+        "identity_sha256": "3782e8bc9087151a0a974c5c78a74a91c424aba1c20222cd03a6517fea59d54a",
+        "started_at": "2026-11-24T00:25:50.569961594Z",
+        "running": true
+      }
+    }
+  },
+  "gpu_custody_after": {
+    "allowed_devices": [
+      0,
+      4
+    ],
+    "cells": {
+      "conditioned-audio": {
+        "identity_sha256": "739a3ed7b012955e778a10ab57418aeb1d6d4242c864111e07205c610b66cc69",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "conditioned-image": {
+        "identity_sha256": "a741223429625de8b847978302ebcd0a5a6cd8c42fb082f2f254cc41cfee381c",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "effects": {
+        "identity_sha256": "69ea710624c834106d230dc49f8c646f4a2962dbc9a1a44ce5ef336caa6da3a5",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "image": {
+        "identity_sha256": "1bb0a36c4b920b9820e7e0ca0d07bf99de6991651c31beeeb887dd06ff9b3364",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 0,
+        "running": false
+      },
+      "music": {
+        "identity_sha256": "5036f3f386a6dfb4cd970912566cf66ccc52f1ca048206588d4a1811c80c4364",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "music120": {
+        "identity_sha256": "b8bf8a947a5ea26dc20da082a1d0c5874fee7fa4de44ce1cfa1077088854f8b0",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "research": {
+        "identity_sha256": "3f15403316257c700fa126f60c83a82eeab514addacb06a5f1a0d7c3e9d92d59",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 0,
+        "running": false
+      },
+      "speech": {
+        "identity_sha256": "1e2f78890b19507d8912f71988b2bba1e2fbcdb1c5d6865442f5c3a96e2db35c",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "text": {
+        "identity_sha256": "e8a99c292e5d964d2e5aaffff29c142fdc5f768919f8fe5ba303b1e887057f52",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 0,
+        "running": false
+      },
+      "video": {
+        "identity_sha256": "cb37ea13f9de583a99a43314e26a890c901e49a4b66f2fb4e0b057c7f92b8761",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "video720": {
+        "identity_sha256": "020f9b6f8e844f645dd8c2d50995fff6cbdb75ad6ee061e991ffd27b225333d9",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      },
+      "wan": {
+        "identity_sha256": "e8e7194b776859fc2a43936857f0a326026728c40f6b9baa4a13596fda299710",
+        "started_at": "0001-01-01T00:00:00Z",
+        "device": 4,
+        "running": false
+      }
+    },
+    "foreign": {
+      "ragbench_engine": {
+        "identity_sha256": "3782e8bc9087151a0a974c5c78a74a91c424aba1c20222cd03a6517fea59d54a",
+        "started_at": "2026-11-24T00:25:50.569961594Z",
+        "running": true
+      }
+    }
+  },
+  "gpu_and_foreign_unchanged": true,
+  "runtime_env_unchanged": true,
+  "runtime_env_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+  "sglang_text_flag_enabled": false,
+  "native_json_qualification_issued": false,
+  "migration035_applied": true,
+  "new_migrations": 0,
+  "execution_receipts_before": 0,
+  "execution_receipts_after": 0,
+  "native_tool_qualification_issued": false,
+  "calculator_native_flag_enabled": false,
+  "calculator_fixture_flag_enabled": false,
+  "new_historical_leases_fabricated": false,
+  "model_starts": 0,
+  "generation_jobs": 0,
+  "development_sessions_created": 1,
+  "current_state_evidence": "artifacts/verification/calculator-tools/current-state.json",
+  "private_harness_sha256": "b49f980c275497d7b42a10470ce9da6afdf384a4b806a6c3b71e9e96815a17ec"
+}

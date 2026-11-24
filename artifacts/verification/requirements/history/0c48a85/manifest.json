@@ -1,0 +1,36 @@
+{
+  "preserved_source_commit": "0c48a8586d45a012d403378f35e08e08672e5ee8",
+  "scope": "Previous outline JSON metadata preserved verbatim before calculator reconciliation. Original brief/audit accepted inputs remain unchanged.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archive_path": "artifacts/verification/requirements/history/0c48a85/current-baseline.json",
+      "sha256": "20044d8e81b7897553cb26302b85aa2f8efe349548ae416d2e78c1175496fa1a"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archive_path": "artifacts/verification/requirements/history/0c48a85/reconciliation-platform.json",
+      "sha256": "b2fcb983a0a99d589c19a295dc810c437efe84f0fa8a807eeba4d9fc3a607203"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archive_path": "artifacts/verification/requirements/history/0c48a85/reconciliation-acceptance.json",
+      "sha256": "9b5b06c4433b5338e775242398ea16261d5071967ff3d32f40efd3b753030658"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archive_path": "artifacts/verification/requirements/history/0c48a85/current-requirements.json",
+      "sha256": "4d83836579bca0d00f969be6f682545a217c33b17e010fca5d896af7567f96a1"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archive_path": "artifacts/verification/requirements/history/0c48a85/current-requirements.md",
+      "sha256": "85f1711346f5d739cf030e9f87c9a83b4b810384abb52cafcedae9d8ab626d3c"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archive_path": "artifacts/verification/requirements/history/0c48a85/current-audit-check.json",
+      "sha256": "585dd4a28f6feae6be98dd5256c79b44cb8b593b2cbba8c176aceb71a3c71081"
+    }
+  ]
+}

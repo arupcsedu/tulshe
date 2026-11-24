@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "168 CI safety checks including full17 milestones, explicit own Temporal address, independent server history proof, accounting and scoped cleanup.",
+  "passed": true,
+  "tests_passed": 168,
+  "input_sha256": {
+    "tools/ci/run.py": "f4d4e643409068db3747d5e9ee41de9b7c5047a2d086126ea8cb544c1f6789eb",
+    "tests/verification/ci/test_push_ci.py": "a9bd9cbb669515e1592d30ecb0e30b08bf08f013487b801929f4b82ca260df8b"
+  },
+  "owner_receipt_sha256": "bc5dcd028223a4ff7629a72cd0b24933b553cce5339a89640993d4f8bee53b44",
+  "owner_receipt": {
+    "scope": "Source-bound owned shared contracts/UI/CI; no native inference or qualification",
+    "source_commit": "9b614abde9183e1789eaca5ca27ed08fe860286e",
+    "source_before": {
+      "apps/android/app/src/test/java/com/tulshe/app/ContractVectorsTest.kt": "4ad9ccbd57855861d1cca3da31fbb5192cae1367250dbfeb1bbac71958f2062a",
+      "apps/web/src/App.tsx": "a46dbf28db588d7889d38bbf6190546ce32f8fe2366c600165f4ea60980f2b0d",
+      "apps/web/src/CalculatorOutput.tsx": "d1496252cc15d71cafb82f89c3c8b353ffa0619067c011784792238ef5ddd302",
+      "apps/web/src/composer.ts": "6ead9ebc16ea342e2f5aa8577d74df590e40e0933332968cabc6b7ce8275087b",
+      "apps/web/tests/calculatorOutput.test.ts": "7dc13439f8b36bec1bf98f3732b25134c79ca43e891c2bb4909a0499909387f3",
+      "artifacts/verification/github-ci/hosted-0c48a85.json": "06b4f7b5d4230af02f1383bc54d3348605c646d1ff994769fcb1195e20dfe862",
+      "contracts/checks/swift/ContractVectors.swift": "93bc98d01066098e0654836b072268faf0f0f6a8c577e1e7a7fb2c49470f009b",
+      "contracts/checks/test_calculator_tools.py": "e2033e5506295d8f28a1f2b7aba05ce414c8d56f0fed567d5e26c14c21a683b2",
+      "contracts/checks/vectors.py": "3447fdafceb4c8c415773b18aa58ecd36144f4207f859e8167b60843bfe4c370",
+      "contracts/fixtures/contract-vectors.json": "5b9d66ea23dd0d4c82581b9b7f6a9419411e1e7468a171785f7f62d89ff57e0b",
+      "contracts/internal/model-release.schema.json": "0fd74281b81642688a6311fb4291c47d588ac13a3e4bc27845301d183c83148e",
+      "contracts/internal/provider-envelope.schema.json": "8d8323544ef00ef412c8ee32d1eac97737485450125a871c62be2aabf4d15892",
+      "contracts/internal/provider-operation-report.schema.json": "6ff6b6a1ae200067b564da60e8eb179f47b127d347119f681f45b3d383d07146",
+      "contracts/internal/worker-envelope.schema.json": "8d8033332f1385c7221b5812f27cb9badb302f05cf1b9a0e5f82bb7cf05116e5",
+      "contracts/openapi.json": "426769293e490b0c66357778a884a20f383eca5bb66072262a1ae704d087c0a7",
+      "sdk/kotlin/TulsheModels.kt": "1790f7dc8ae3cab739f24423f17547520b76826a3724222edc194bb705b18427",
+      "sdk/swift/TulsheModels.swift": "992925e881575fbda070208b5d42069329bfcb6ccde7ef641e7394c777fe3284",
+      "sdk/typescript/index.ts": "0dbec561b406ff5f58a3cea3c745c9b4aa1959d521827172df12052a9ee0e6ef",
+      "tests/verification/ci/test_push_ci.py": "a9bd9cbb669515e1592d30ecb0e30b08bf08f013487b801929f4b82ca260df8b",
+      "tools/ci/run.py": "f4d4e643409068db3747d5e9ee41de9b7c5047a2d086126ea8cb544c1f6789eb",
+      "tools/contracts.py": "8680a32f95ff332b52ef0a40085a38499f6cdc81e25943438490d726dfaa3b89"
+    },
+    "source_after": {
+      "apps/android/app/src/test/java/com/tulshe/app/ContractVectorsTest.kt": "4ad9ccbd57855861d1cca3da31fbb5192cae1367250dbfeb1bbac71958f2062a",
+      "apps/web/src/App.tsx": "a46dbf28db588d7889d38bbf6190546ce32f8fe2366c600165f4ea60980f2b0d",
+      "apps/web/src/CalculatorOutput.tsx": "d1496252cc15d71cafb82f89c3c8b353ffa0619067c011784792238ef5ddd302",
+      "apps/web/src/composer.ts": "6ead9ebc16ea342e2f5aa8577d74df590e40e0933332968cabc6b7ce8275087b",
+      "apps/web/tests/calculatorOutput.test.ts": "7dc13439f8b36bec1bf98f3732b25134c79ca43e891c2bb4909a0499909387f3",
+      "artifacts/verification/github-ci/hosted-0c48a85.json": "06b4f7b5d4230af02f1383bc54d3348605c646d1ff994769fcb1195e20dfe862",
+      "contracts/checks/swift/ContractVectors.swift": "93bc98d01066098e0654836b072268faf0f0f6a8c577e1e7a7fb2c49470f009b",
+      "contracts/checks/test_calculator_tools.py": "e2033e5506295d8f28a1f2b7aba05ce414c8d56f0fed567d5e26c14c21a683b2",
+      "contracts/checks/vectors.py": "3447fdafceb4c8c415773b18aa58ecd36144f4207f859e8167b60843bfe4c370",
+      "contracts/fixtures/contract-vectors.json": "5b9d66ea23dd0d4c82581b9b7f6a9419411e1e7468a171785f7f62d89ff57e0b",
+      "contracts/internal/model-release.schema.json": "0fd74281b81642688a6311fb4291c47d588ac13a3e4bc27845301d183c83148e",
+      "contracts/internal/provider-envelope.schema.json": "8d8323544ef00ef412c8ee32d1eac97737485450125a871c62be2aabf4d15892",
+      "contracts/internal/provider-operation-report.schema.json": "6ff6b6a1ae200067b564da60e8eb179f47b127d347119f681f45b3d383d07146",
+      "contracts/internal/worker-envelope.schema.json": "8d8033332f1385c7221b5812f27cb9badb302f05cf1b9a0e5f82bb7cf05116e5",
+      "contracts/openapi.json": "426769293e490b0c66357778a884a20f383eca5bb66072262a1ae704d087c0a7",
+      "sdk/kotlin/TulsheModels.kt": "1790f7dc8ae3cab739f24423f17547520b76826a3724222edc194bb705b18427",
+      "sdk/swift/TulsheModels.swift": "992925e881575fbda070208b5d42069329bfcb6ccde7ef641e7394c777fe3284",
+      "sdk/typescript/index.ts": "0dbec561b406ff5f58a3cea3c745c9b4aa1959d521827172df12052a9ee0e6ef",
+      "tests/verification/ci/test_push_ci.py": "a9bd9cbb669515e1592d30ecb0e30b08bf08f013487b801929f4b82ca260df8b",
+      "tools/ci/run.py": "f4d4e643409068db3747d5e9ee41de9b7c5047a2d086126ea8cb544c1f6789eb",
+      "tools/contracts.py": "8680a32f95ff332b52ef0a40085a38499f6cdc81e25943438490d726dfaa3b89"
+    },
+    "source_unchanged": true,
+    "steps": [
+      {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/verification/ci/test_push_ci.py"
+        ],
+        "exit_code": 0,
+        "seconds": 1.042,
+        "log": ".data/calculator/ci-guards-final-0.log",
+        "log_sha256": "ca0fae7bf34c3099dbaaeea959fb61a403298374e08d43db425cd455bc37f6a2"
+      }
+    ],
+    "exit_code": 0
+  }
+}

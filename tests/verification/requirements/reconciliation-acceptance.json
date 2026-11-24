@@ -628,9 +628,14 @@
         "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
         "artifacts/verification/public-sglang/owner-api.json",
         "artifacts/verification/public-sglang/web.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. The new optional format control is exposed only by compatible capability metadata. Canonical JSON copy/history/reload and HTML-as-data behavior pass one real Chromium journey; existing three-engine evidence is not relabelled as new JSON parity. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. SGLang plain/fixed-JSON selection and supported controls use the existing composer and keep Auto unchanged; root 354 web unit/build checks include quote-digest equality. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity. The web composer now blocks retained/added files for prompt-only native and private text routes, matching server-side input restrictions without silently discarding the draft."
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. The new optional format control is exposed only by compatible capability metadata. Canonical JSON copy/history/reload and HTML-as-data behavior pass one real Chromium journey; existing three-engine evidence is not relabelled as new JSON parity. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. SGLang plain/fixed-JSON selection and supported controls use the existing composer and keep Auto unchanged; root 354 web unit/build checks include quote-digest equality. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity. The web composer now blocks retained/added files for prompt-only native and private text routes, matching server-side input restrictions without silently discarding the draft. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification."
     },
     {
       "id": "C3.draft-recovery",
@@ -672,9 +677,14 @@
         "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
         "artifacts/verification/public-sglang/owner-api.json",
         "artifacts/verification/public-sglang/web.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. New Chromium fixed-JSON submission loses its first acknowledgement, reloads and uses Retry creation with the original key to recover one canonical job/charge. This is synthetic CPU execution and does not extend unrelated native/model acceptance. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The real Chromium SGLang lost-ack/reload path recovers one canonical accepted job/intent and charge through the original key; it never dispatches interactive or a second uncertain engine request. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity."
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. New Chromium fixed-JSON submission loses its first acknowledgement, reloads and uses Retry creation with the original key to recover one canonical job/charge. This is synthetic CPU execution and does not extend unrelated native/model acceptance. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The real Chromium SGLang lost-ack/reload path recovers one canonical accepted job/intent and charge through the original key; it never dispatches interactive or a second uncertain engine request. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification."
     },
     {
       "id": "C3.build",
@@ -739,9 +749,14 @@
         "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
         "artifacts/verification/public-sglang/owner-api.json",
         "artifacts/verification/public-sglang/web.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json"
       ],
-      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari. One new actual Chromium fixed-JSON history/reload/copy and same-key acknowledgement-recovery journey passes against the real isolated API/interactive worker with synthetic output. It does not grant mobile Safari or native engine qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. New SGLang Chromium history/reload, active withdrawal, failed/cancelled replay suppression and safe completed history pass; this does not extend mobile Safari/device acceptance. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity."
+      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari. One new actual Chromium fixed-JSON history/reload/copy and same-key acknowledgement-recovery journey passes against the real isolated API/interactive worker with synthetic output. It does not grant mobile Safari or native engine qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. New SGLang Chromium history/reload, active withdrawal, failed/cancelled replay suppression and safe completed history pass; this does not extend mobile Safari/device acceptance. The new evidence is one 12-check Chromium journey using authenticated local synthetic HTTP, not native tokenizer/model qualification or new three-browser parity. Calculator adds optional public contracts, whole-result web delivery, actual Temporal checkpoint recovery and post-lock financial fencing under the existing maximum; scoped165/17 independent proof does not promote native or production qualification."
     },
     {
       "id": "C3.commerce",
@@ -855,7 +870,7 @@
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT≤2.5s,≥99% completion or≥99.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence. The fixed answer-json-v1 integration on both public text routes passes synthetic CPU/API/Chromium boundaries, but has no new genuine native parser/tokenizer/model campaign and does not satisfy the statistical release targets.",
+      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT\u22642.5s,\u226599% completion or\u226599.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence. The fixed answer-json-v1 integration on both public text routes passes synthetic CPU/API/Chromium boundaries, but has no new genuine native parser/tokenizer/model campaign and does not satisfy the statistical release targets.",
       "next_action": "Run frozen representative workloads, full structured/tool/locale cases and matched quality/usage/cost campaigns; retain the recorded FP8 dispatch failures until new compatibility evidence exists.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
@@ -900,7 +915,7 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Guarded general-web source/policy/budget/publication paths now pass injected transports and real API/PostgreSQL/browser custody. Reviewed actual search/source service, independent≥95% support/≥90% coverage and20-pageP95<7min remain unqualified.",
+      "remaining_detail": "Guarded general-web source/policy/budget/publication paths now pass injected transports and real API/PostgreSQL/browser custody. Reviewed actual search/source service, independent\u226595% support/\u226590% coverage and20-pageP95<7min remain unqualified.",
       "next_action": "Configure the reviewed actual no-paid search/source profile and execute independent report-support, coverage, freshness and representative timing campaigns.",
       "evidence": [
         "artifacts/verification/web-backend/native-real.json",
@@ -921,7 +936,7 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Full60-second native instrumental/original-lyric outputs and two fixed120-second web outputs pass packaging, playback, settlement and purge. Production≥98% validity,≥90% lyric order, localeWER and representative60s-songP95<100s remain unqualified; Bengali listening evidence is absent.",
+      "remaining_detail": "Full60-second native instrumental/original-lyric outputs and two fixed120-second web outputs pass packaging, playback, settlement and purge. Production\u226598% validity,\u226590% lyric order, localeWER and representative60s-songP95<100s remain unqualified; Bengali listening evidence is absent.",
       "next_action": "Execute independent listening/lyric-order/Bengali/WER evaluation and representative frozen cold/warm duration, failure, latency and cost cohorts.",
       "evidence": [
         "artifacts/verification/web-backend/native-real.json",
@@ -943,7 +958,7 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Actual main web upscaled720 engineering video passes fixed5s/121frames, generated audio, decode/playback,225-credit settlement and purge. Native720 generation, fast5s720pP95<5min, representative≥98% yield,1080p quality and annotated human dialogue lip-sync tails remain unqualified.",
+      "remaining_detail": "Actual main web upscaled720 engineering video passes fixed5s/121frames, generated audio, decode/playback,225-credit settlement and purge. Native720 generation, fast5s720pP95<5min, representative\u226598% yield,1080p quality and annotated human dialogue lip-sync tails remain unqualified.",
       "next_action": "Retain the explicit upscaled profile; qualify representative latency/yield and human visual/dialogue timing with independent reviewers, and implement a separately supported1080p preset before enabling it.",
       "evidence": [
         "artifacts/verification/web-backend/native-isolated-real.json",
@@ -965,7 +980,7 @@
         "external_service",
         "qualification"
       ],
-      "remaining_detail": "Canonical provider/ledger/recovery tests use mocked supplier HTTP. Authentic events/invoices and sustained campaigns do not establishP95≤60sstatus or≥99.9%settlement≤5min.",
+      "remaining_detail": "Canonical provider/ledger/recovery tests use mocked supplier HTTP. Authentic events/invoices and sustained campaigns do not establishP95\u226460sstatus or\u226599.9%settlement\u22645min.",
       "next_action": "Supply reviewed payment/provider settings and run authentic bounded lifecycle,reconciliation and sustained settlement/failure campaigns.",
       "evidence": [
         "artifacts/verification/q16/run.json",
@@ -1445,8 +1460,8 @@
         "engineering",
         "qualification"
       ],
-      "remaining_detail": "Both public text routes now support a server-owned answer/outline JSON registry with independent per-preset parser/tokenizer/runtime binding, accepted8k/2k preflight, whole-result web display/copy/history and strict value/profile/schema pairing. Legacy answer identities remain unchanged and outline-only withdrawal preserves answer/plain. CPU/private-HTTP/API/Chromium evidence is not genuine native qualification; all deployed native JSON attestations remain absent/default off. Scoped tool round trips, separately qualified reasoning and representative native semantic/quality/locale/load acceptance remain incomplete.",
-      "next_action": "Retain both presets and both-engine limit/profile/replay/withdrawal compatibility tests. Implement a separately qualified single named read-only calculator workflow with durable per-phase intents/results and total token/deadline bounds, then obtain exact native parser/tokenizer/model and representative evaluation evidence before activation.",
+      "remaining_detail": "Both public text routes retain the two fixed JSON presets and now one fixed calculator round trip with independent profile/schema/tokenizer authority, shared8k/2k bounds, one180s database origin, encrypted per-phase checkpoints and complete-only web receipts. Actual Temporal recovery, charge/refund lock fences and safe history/copy are verified on CPU/private transports. No genuine native JSON/tool attestation is installed; activation remains off. Broader approved tool/schema/reasoning modes and representative native semantic/quality/locale/load acceptance remain incomplete.",
+      "next_action": "Retain the accepted JSON/calculator whole-result and actual Temporal/credit-fence regressions. Obtain exact native parser/tokenizer/model and representative evaluation evidence before activation; implement broader modes only against approved compatible profiles. The next prerequisite-free investigation is reproduction-first private MCP orphan-session lifecycle, not native qualification.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "artifacts/verification/web-backend/native-real.json",
@@ -1502,9 +1517,34 @@
         "artifacts/verification/outline-json/engine.json",
         "artifacts/verification/outline-json/api-owned.json",
         "artifacts/verification/outline-json/contracts.json",
-        "artifacts/verification/outline-json/ci-stage.json"
+        "artifacts/verification/outline-json/ci-stage.json",
+        "docs/dev/calculator-tools-20261124.md",
+        "artifacts/verification/calculator-tools/api-20261124T165011Z-a63891.json",
+        "artifacts/verification/calculator-tools/api-owned.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162141Z-685a77.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162505Z-f538b2.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162611Z-08068f.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162732Z-8a4b89.json",
+        "artifacts/verification/calculator-tools/browser-20261124T162856Z-75114b.json",
+        "artifacts/verification/calculator-tools/browser-20261124T164322Z-e6b5f4.json",
+        "artifacts/verification/calculator-tools/browser-20261124T165504Z-48e57e.json",
+        "artifacts/verification/calculator-tools/ci-guards.json",
+        "artifacts/verification/calculator-tools/ci-stage.json",
+        "artifacts/verification/calculator-tools/cleanup.json",
+        "artifacts/verification/calculator-tools/contract-guards.json",
+        "artifacts/verification/calculator-tools/contracts.json",
+        "artifacts/verification/calculator-tools/current-state.json",
+        "artifacts/verification/calculator-tools/deployment.json",
+        "artifacts/verification/calculator-tools/engine.json",
+        "artifacts/verification/calculator-tools/integration.json",
+        "artifacts/verification/calculator-tools/main-api.json",
+        "artifacts/verification/calculator-tools/migration-scope.json",
+        "artifacts/verification/calculator-tools/rollback-backups.json",
+        "artifacts/verification/calculator-tools/temporal-owned.json",
+        "artifacts/verification/calculator-tools/verification-history.json",
+        "artifacts/verification/calculator-tools/web.json"
       ],
-      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification. The new fixed-preset source and synthetic output profile cannot satisfy real two-engine schema/tool parity, statistical validity or representative locale/load acceptance; no native activation occurs. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. Explicit SGLang public wiring now passes 41 independent API cases and one 12-check actual Chromium journey with research-only local synthetic HTTP. Its plain public_text_profile digest is separate from JSON qualification, and no real native activation is inferred. Broader mode/source work and actual paired quality remain open. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile. November24 extends the fixed answer format to a bounded server-owned registry with outline-json-v1. Independent86-case PG/private HTTP and13-check Chromium,354 portable roundtrips and both old-answer construction checks pass. No arbitrary schemas/tools/reasoning or native quality are inferred."
+      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification. The new fixed-preset source and synthetic output profile cannot satisfy real two-engine schema/tool parity, statistical validity or representative locale/load acceptance; no native activation occurs. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. Explicit SGLang public wiring now passes 41 independent API cases and one 12-check actual Chromium journey with research-only local synthetic HTTP. Its plain public_text_profile digest is separate from JSON qualification, and no real native activation is inferred. Broader mode/source work and actual paired quality remain open. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile. November24 extends the fixed answer format to a bounded server-owned registry with outline-json-v1. Independent86-case PG/private HTTP and13-check Chromium,354 portable roundtrips and both old-answer construction checks pass. No arbitrary schemas/tools/reasoning or native quality are inferred. The fixed calculator continuation has source-bound216 API,338 engine,56 Temporal,165 independent API and17 actual Temporal/browser proof, including stale-charge/refund and delayed-route fixes. This is no genuine native quality/throughput/parser qualification."
     },
     {
       "id": "SCENARIO.LLM-02",
@@ -1595,7 +1635,7 @@
         "docs/dev/upscaled720.md",
         "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
       ],
-      "rationale": "The new main Chromium job produces121 frames at1280×720 with generated AAC stereo via768×432 base,1536×864 SR and CPU downsampling. One completed output with one225-credit settlement does not replace broader performance, rights, human quality or permissioned-model acceptance. A separate2s CPU editor export passes29 checks and5-credit settlement with unchanged source/lineage and zero uploads or new inference intents."
+      "rationale": "The new main Chromium job produces121 frames at1280\u00d7720 with generated AAC stereo via768\u00d7432 base,1536\u00d7864 SR and CPU downsampling. One completed output with one225-credit settlement does not replace broader performance, rights, human quality or permissioned-model acceptance. A separate2s CPU editor export passes29 checks and5-credit settlement with unchanged source/lineage and zero uploads or new inference intents."
     },
     {
       "id": "SCENARIO.RESEARCH-01",

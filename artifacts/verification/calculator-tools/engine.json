@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "scope": "338 CPU engine/parser/client/tokenizer/registry/cache checks, including97 calculator cases. Seven tested input hashes match committed integration; no native model qualification.",
+  "integration_commit": "8f9a13c9a53b2ec57075362644be5e6a612779e0",
+  "owned_sources_match_committed_integration": true,
+  "owner_receipt_sha256": "f1b6c1d6ef60188388738b4f60e4ae86f820553d6fb3d8d4eac9f87ae0e92f6c",
+  "owner_receipt": {
+    "scope": "CPU-only scripted tokenizer/engine protocol; no real model/GPU/native qualification or deployment actions",
+    "returncode": 0,
+    "command": [
+      "/raid/arup/tulshe-calculator-20261124/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "services/workers/test_calculator_workers.py",
+      "services/workers/test_outline_json_workers.py",
+      "services/workers/test_fixed_json.py",
+      "services/workers/test_sglang_text.py",
+      "services/workers/test_text_adapter.py",
+      "services/workers/test_text_parsing.py",
+      "services/workers/test_text_client.py",
+      "services/workers/test_text_preflight.py",
+      "services/workers/test_text_registry.py",
+      "services/workers/test_text_cache.py",
+      "services/workers/test_text_cache_gpu_policy.py",
+      "--junitxml=.data/calculator/engine/final.xml"
+    ],
+    "source_before": {
+      "services/workers/fixed_tools.py": "2da46d7dd61cc82228a1489550cbb57f879dbb00bf386631e1ec0eb94bb7525b",
+      "services/workers/text_client.py": "67477e12198272efad4e0d64ebaa0389e9118585a1cd14029c359e7734b3393f",
+      "services/workers/text_parsing.py": "7ee52dccff7b47ea29c761db71d36b93771ebb9b1db5d71bdbc88776255cb297",
+      "services/workers/text_tokenizer.py": "edb4f0a71a50cfe974f92f989042de379885d07d06348cc7c29da88afb56c505",
+      "services/workers/text_adapter.py": "d85efc7bdf8964c84b049483b8370713150c893cbf41d43e4833a7c6f779d739",
+      "services/workers/text_registry.py": "a7bae9c6125cd3ebbb6d8fdd59f0908e9d718f23b157af9af699f2e5f4799d7d",
+      "services/workers/test_calculator_workers.py": "12f10a5d9a0fe09a4fa8b219df1c9b513fe87ef5d9b84dfcb7e8d4f1cb76281a"
+    },
+    "source_after": {
+      "services/workers/fixed_tools.py": "2da46d7dd61cc82228a1489550cbb57f879dbb00bf386631e1ec0eb94bb7525b",
+      "services/workers/text_client.py": "67477e12198272efad4e0d64ebaa0389e9118585a1cd14029c359e7734b3393f",
+      "services/workers/text_parsing.py": "7ee52dccff7b47ea29c761db71d36b93771ebb9b1db5d71bdbc88776255cb297",
+      "services/workers/text_tokenizer.py": "edb4f0a71a50cfe974f92f989042de379885d07d06348cc7c29da88afb56c505",
+      "services/workers/text_adapter.py": "d85efc7bdf8964c84b049483b8370713150c893cbf41d43e4833a7c6f779d739",
+      "services/workers/text_registry.py": "a7bae9c6125cd3ebbb6d8fdd59f0908e9d718f23b157af9af699f2e5f4799d7d",
+      "services/workers/test_calculator_workers.py": "12f10a5d9a0fe09a4fa8b219df1c9b513fe87ef5d9b84dfcb7e8d4f1cb76281a"
+    },
+    "source_unchanged": true,
+    "stats": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "338",
+      "time": "3.347",
+      "timestamp": "2026-11-24T11:12:41.831315-05:00",
+      "hostname": "GCF-DGX"
+    },
+    "historical_failures": [
+      "initial.json",
+      "initial.xml",
+      "initial.log",
+      "owner-regression.json",
+      "owner-regression.xml",
+      "owner-regression.log"
+    ],
+    "superseded_success": "before-route-flag-review/final.json",
+    "output_hashes": {
+      "final.xml": "9e2c8631e466ec8a6da23900445cf3e94bdc90cf7c59ffbbd43b2dc4ffdbc6c3",
+      "final.log": "e04237a903e4faafd3f6d34e69412330d94d65bca0824129820b5f8624bec2e4"
+    }
+  }
+}
