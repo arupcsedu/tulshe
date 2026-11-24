@@ -14,12 +14,14 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from zoneinfo import ZoneInfo
 
 import httpx
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-TARGET = ROOT / 'artifacts/verification/two-a100/20261123/current-state.json'
+CLIENT_TIMEZONE = 'America/New_York'
+TARGET = ROOT / 'artifacts/verification/two-a100' / datetime.now(ZoneInfo(CLIENT_TIMEZONE)).strftime('%Y%m%d') / 'current-state.json'
 
 
 def stamp():
@@ -166,7 +168,7 @@ def main():
     gpu_caps = [cap for cap in capabilities if cap.get('physical_device') is not None]
     native_caps = [cap for cap in capabilities if cap.get('environment_profile') in {'gpu-staging', 'research-staging'}]
     result = {
-        'schema_version': '1.0.0', 'client_as_of': '2026-11-23', 'client_timezone': 'America/New_York',
+        'schema_version': '1.0.0', 'client_as_of': datetime.now(ZoneInfo(CLIENT_TIMEZONE)).date().isoformat(), 'client_timezone': CLIENT_TIMEZONE,
         'observation_started_at_utc': started, 'observed_at_utc': stamp(), 'database_observed_at_utc': database_time,
         'scope': 'Current CPU-service, configured GPU-container, authenticated catalog and financial observation; no model start, inference, release qualification or foreign-workload changes.',
         'collector_path': str(Path(__file__).resolve().relative_to(ROOT)),
