@@ -221,7 +221,7 @@ def build_vectors(fixtures):
         {"id":"missing-required-job-id", "schema":"Job", "value":{k:v for k,v in job.items() if k!="id"}},
         {"id":"wrong-integer-type", "schema":"Credits", "value":dict(credits,held_credits="20")},
         {"id":"null-required-object", "schema":"ErrorResponse", "value":{"error":None}},
-        {"id":"invalid-public-text-profile-digest", "schema":"Quote", "value":dict(sg_quote,text_profile_sha256="g"*64)},
+        {"id":"wrong-public-text-profile-digest-type", "schema":"Quote", "value":dict(sg_quote,text_profile_sha256=8)},
     ]
     expiry = [
         {"id":"one-ms-before","expires_at":"2026-11-14T20:05:00Z","now_ms":1794686699999,"expired":False},

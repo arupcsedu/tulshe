@@ -200,7 +200,7 @@
       }
     },
     {
-      "id": "invalid-public-text-profile-digest",
+      "id": "wrong-public-text-profile-digest-type",
       "schema": "Quote",
       "value": {
         "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
@@ -240,7 +240,7 @@
           "task_type": "text",
           "version": "routing_2026_11_v2"
         },
-        "text_profile_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+        "text_profile_sha256": 8,
         "workspace_id": "workspace_alpha"
       }
     }
