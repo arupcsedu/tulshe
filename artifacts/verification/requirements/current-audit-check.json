@@ -1,17 +1,19 @@
 {
   "schema_version": "1.0.0",
   "client_as_of": "2026-11-23",
-  "completed_at": "2026-11-24T02:18:30.166039+00:00",
+  "started_at": "2026-11-24T02:35:22.545205+00:00",
+  "completed_at": "2026-11-24T02:35:27.043413+00:00",
+  "elapsed_seconds": 4.498,
   "product_baseline_commit": "bf2e27f32b374571f20cdd7b4ca55a68953ed159",
-  "scope": "Offline full193-row source/evidence reconciliation and audit-tool integrity, with current two-A100 configuration distinguished from historical four-device model output. No services/models/providers are called and no release qualification is granted.",
+  "accepted_ci_source_commit": "20a261e138107b71391859d2a1c109db01a0457f",
+  "scope": "Offline full193-row source/evidence reconciliation after final local CI receipt and documentation. Current two-A100 configuration remains distinct from historical four-device outputs. No service/model/provider calls or release qualification.",
   "command": "make requirements-check",
   "exit_code": 0,
   "focused_tests_passed": 53,
-  "focused_pytest_elapsed_seconds": 1.94,
-  "verification_output_custody": "Successful command stdout retained in the agent execution record; full clean-checkout CI will retain its independent audit-stage log. No standalone success log is claimed here.",
+  "focused_pytest_elapsed_seconds": 1.93,
   "regeneration_and_check_passed": true,
   "historical_inputs_preserved": true,
-  "evidence_file_hashes_verified": 173,
+  "evidence_file_hashes_verified": 177,
   "input_hashes_verified": 9,
   "requirements_summary": {
     "requirements": 193,
@@ -48,8 +50,11 @@
     "changed_implementation_rows": 14,
     "launch_qualified": 0
   },
+  "product_code_changes_since_accepted_ci": [],
   "product_code_changes_since_baseline": [],
   "services_or_model_calls": 0,
+  "log": ".data/two-a100/requirements-final-success.log",
+  "log_sha256": "b0380f143ec7846d0d05e20b0e06963d82c02fa5dc05342ee026c6c08b19ac7e",
   "source_and_output_manifest": [
     {
       "path": "Makefile",
@@ -61,11 +66,11 @@
     },
     {
       "path": "artifacts/verification/requirements/current-requirements.json",
-      "sha256": "e56dc3e5a0e1f7de11d40b1e51f7c450bdb6909e436b04a63b34041d132aacc2"
+      "sha256": "2ec977d99c1866832f3f4322ea59aceb3c9b5c38eb3e6166b6b17de274593689"
     },
     {
       "path": "artifacts/verification/requirements/current-requirements.md",
-      "sha256": "2f682f68eda2656ec779c7948dce2478c2f56f6dbddc5eb1f2dc03d86e813f72"
+      "sha256": "9ba5d3a25a36eae5ce0f88e91754d78d6b305b6d433823353d3a60aca0095062"
     },
     {
       "path": "artifacts/verification/requirements/remaining-requirements.json",
@@ -77,11 +82,11 @@
     },
     {
       "path": "docs/dev/README.md",
-      "sha256": "673d23f97a933ed68cd7756f337a972ec3ec6be8aae6c3cb51764101afdafa50"
+      "sha256": "45297ee1052ecb3378a33e173fce44158f08eb806f09be601f68a7dc9e314ed2"
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "a52833dd16e8a36ccd0a3c0e7cc6b6743662696023c69458803fd68387f2ee0a"
+      "sha256": "2c299a0d5877a80fba0955a22f1d4f690562e4d401f0841cd3618b6cdd48c174"
     },
     {
       "path": "docs/dev/implementation-status.md",
@@ -89,11 +94,11 @@
     },
     {
       "path": "docs/dev/two-a100-github-20261123.md",
-      "sha256": "e08c71f31bb91dfbbc9c2403e610bfb78563a6cc684e36f37a3b7c7a561f8735"
+      "sha256": "db4f587c703bd454ff401fd62add2f613ddeaabc0decb2cd2123070f434d96dc"
     },
     {
       "path": "docs/dev/verification.md",
-      "sha256": "7fa7ef8e1eea7a0d9d785fee8d6ddd87051cacc781dcc1fe3ef5f5b2484437bf"
+      "sha256": "04685c20ce10cb3e1fc57c3563b2dd6e006769e059f28caee71988b5352c7958"
     },
     {
       "path": "docs/tulshe-dev.md",
@@ -105,7 +110,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "0a9915a50aee8c5f8c98728d4442e35aeff578b2941953353d57a54cf2b6f558"
+      "sha256": "53cafe8f41155247b16fea685ec0b64f09b61c0e34eac2b242150509acb8b2ac"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -117,7 +122,7 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "cb0aa055941814534aee6130586b17135383a74be290d514ccbbd1f8c0146aa1"
+      "sha256": "f8f3da31336a5e0537616ded89c5718fb770e311394afbf7a8c6d82d40977354"
     },
     {
       "path": "tests/verification/requirements/test_current_matrix.py",
@@ -125,11 +130,11 @@
     }
   ],
   "preserved_prior_audit": "artifacts/verification/requirements/history/20261120T145624Z/current-audit-check.json",
+  "preserved_pre_final_audit_git_object": "20a261e:artifacts/verification/requirements/current-audit-check.json",
   "preflight_failure": {
-    "scope": "Audit synthetic tree did not include new two-A100 runbook when deriving queue without actual baseline. Fixed fixture to derive the same runtime-specific queue as the report; application source unaffected.",
+    "scope": "Initial audit synthetic tree omitted the runtime-specific two-A100 runbook; fixed fixture to derive the queue using the actual baseline. No app source changed.",
     "initial_result": "36 passed,17 fixture errors",
     "corrected_result": "53 passed",
-    "retained_failure_log": ".data/two-a100/requirements-initial-two-gpu-fixture-failure.log",
-    "failure_log_sha256": "ea927be4fb8b533db24e55984dd4a32b6042b054c8bb72b3e169b9c5ce355793"
+    "retained_failure_log": ".data/two-a100/requirements-initial-two-gpu-fixture-failure.log"
   }
 }

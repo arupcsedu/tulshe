@@ -1,0 +1,420 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-11-23",
+  "observed_at": "2026-11-24T02:21:51.854971+00:00",
+  "scope": "Supplemental read-only publication preflight of every blob reachable through all local refs at the final CI source candidate. New receipt itself is outside that candidate. No login, credential retrieval, repository creation, remote mutation, push or runtime changes.",
+  "audited_commit": "20a261e138107b71391859d2a1c109db01a0457f",
+  "branch": "main",
+  "working_tree_clean_at_start": true,
+  "configured_remotes": [],
+  "github_cli_authenticated": false,
+  "publication_completed": false,
+  "suggested_repository": "arupcsedu/tulshe",
+  "suggested_visibility": "private",
+  "reachable_objects": 5154,
+  "reachable_blobs_scanned": 2654,
+  "reachable_blob_bytes": 54689091,
+  "largest_blob": {
+    "object": "fa8f3a8ea8930629ca50ba042c1d3cbf65975226",
+    "bytes": 1814767,
+    "path": "artifacts/verification/video-sr/allocator-20261120/sample-upscaled720.mp4"
+  },
+  "blobs_at_least_50MiB": 0,
+  "tracked_sensitive_path_candidates": [],
+  "ignored_local_paths_verified": {
+    ".data/runtime-env.json": true,
+    ".env": true,
+    ".venv/bin/python": true,
+    ".tools/node-v22.23.5-linux-x64/bin/node": true
+  },
+  "credential_pattern_scan": {
+    "scope": "All reachable UTF-8 text blobs, including historical versions; binary blobs counted for repository size. No candidate credential value printed or saved.",
+    "patterns": [
+      "PEM private keys",
+      "GitHub classic and fine-grained tokens",
+      "AWS access keys",
+      "JWT credentials",
+      "literal long Bearer credentials",
+      "signed AWS URL credential/signature fields",
+      "OpenAI/Anthropic/HuggingFace token shapes",
+      "broad literal token/secret/password/private/signing/encryption key fields and assignments"
+    ],
+    "strong_shape_matches": 2,
+    "reviewed_strong_shape_matches": [
+      {
+        "object": "ae43d5cee1758e42fbeb831c3c30ca5a6755a625",
+        "path": "artifacts/verification/private-adapter/prove.py",
+        "line": 68,
+        "kind": "literal_long_bearer",
+        "classification": "negative_authorization_fixture_expected_401"
+      },
+      {
+        "object": "e82159e51724e583643f9fabf40851887981775b",
+        "path": "tests/verification/q0/test_text_adapters.py",
+        "line": 42,
+        "kind": "literal_long_bearer",
+        "classification": "synthetic_mock_transport_header_assertion"
+      }
+    ],
+    "automatic_broad_match_classifications": {
+      "explicit_fixture_or_synthetic": 178,
+      "needs_review": 47,
+      "credential_metadata_reference": 210,
+      "source_or_configuration_reference": 25
+    },
+    "additional_reviewed_broad_matches": 47,
+    "additional_reviewed_broad_match_classifications": {
+      "explicit_test_fixture_or_noncredential_label": 16,
+      "source_path_to_sha256_digest": 17,
+      "source_comparison_rejecting_inline_credential_flags": 5,
+      "noncredential_tokenizer_container_or_metrics_label": 2,
+      "already_redacted_runtime_field": 1,
+      "durable_budget_kind_name_not_authentication_material": 6
+    },
+    "reviewed_broad_match_metadata": [
+      {
+        "object": "b5e588de3204fbdb73083bd8b076036902fecea1",
+        "path": "apps/web/tests/browser/backend-branch.spec.ts",
+        "line": 13,
+        "field": "Maximum output tokens",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "f3bef5830ab4cf3eaeb340aaf9f57231f6aba2d8",
+        "path": "artifacts/verification/recursive-20261120/ci-42f25aac14eb-20261120T123422Z/source-after.json",
+        "line": 519,
+        "field": "docs/ux/tokens.json",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "f3bef5830ab4cf3eaeb340aaf9f57231f6aba2d8",
+        "path": "artifacts/verification/recursive-20261120/ci-42f25aac14eb-20261120T123422Z/source-after.json",
+        "line": 1090,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "85e9b8bbdd1c19b8b0270354760adc60b30ff1e1",
+        "path": "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/source-after.json",
+        "line": 520,
+        "field": "docs/ux/tokens.json",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "85e9b8bbdd1c19b8b0270354760adc60b30ff1e1",
+        "path": "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/source-after.json",
+        "line": 1092,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "a107eb5fdc6a9063796a3d06f62e1a69501dd9da",
+        "path": "artifacts/verification/recursive-20261120/ci-a7474abb7e75/source-after.json",
+        "line": 660,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "a8318448598f02b15dd405fba2dc551fabf89abe",
+        "path": "artifacts/verification/recursive-20261120/ci-da198116bd6f-20261120T121102Z/source-after.json",
+        "line": 660,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "6d19ec7ee8869961eee45e7022cdf76dd06d057d",
+        "path": "artifacts/verification/recursive-20261120/q0-20261120T125515Z/source-after.json",
+        "line": 636,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "d12250bca5bdc2009f09328b480bff16107f3985",
+        "path": "artifacts/verification/recursive-20261120/q0-20261120T134237Z/source-after.json",
+        "line": 643,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "c137b4664fc81e273e5944de8cfa1b8ce4daa483",
+        "path": "artifacts/verification/recursive-20261120/q0-20261120T144025Z/source-after.json",
+        "line": 537,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "249454eeaaccaaec41138b0d67ac44e0186e5bc0",
+        "path": "artifacts/verification/video-sr/allocator-20261120/shared-resident_hardening.py",
+        "line": 85,
+        "field": "api-key",
+        "classification": "source_comparison_rejecting_inline_credential_flags"
+      },
+      {
+        "object": "a06908dbd86443cce96869d5ad7b4d2970556317",
+        "path": "infra/evidence/backend-web/final-ci/20261115T173646Z-593329d2c516/code-after.json",
+        "line": 466,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "5839815c362253386d42b81ff77795aa2af360e5",
+        "path": "infra/evidence/backend-web/final-ci/20261115T182619Z-2ed9fbc72cf5/code-after.json",
+        "line": 473,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "a078ac73859c17b941822c48100c999c047972fa",
+        "path": "infra/evidence/backend-web/final-ci/20261115T184850Z-c0ae2a819a5c/code-after.json",
+        "line": 473,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "875c2dee5bbb1db5b976dfdf5a4bdf320d88d5f1",
+        "path": "infra/evidence/backend-web/final-ci/20261115T185319Z-a00974b49c0f/code-after.json",
+        "line": 473,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "1068e3dccb4534e59bcd1da57f0321dee9a2a6c5",
+        "path": "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/code-after.json",
+        "line": 485,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "795839672e2b24f714b0268e01e8ba63c40ce649",
+        "path": "infra/gpu/evidence/sglang-qwen35-9b/runtime.log",
+        "line": 26,
+        "field": "tokenizer_metrics_custom_labels_header",
+        "classification": "noncredential_tokenizer_container_or_metrics_label"
+      },
+      {
+        "object": "795839672e2b24f714b0268e01e8ba63c40ce649",
+        "path": "infra/gpu/evidence/sglang-qwen35-9b/runtime.log",
+        "line": 26,
+        "field": "api_key",
+        "classification": "already_redacted_runtime_field"
+      },
+      {
+        "object": "5398009311f9bb4b8257a5ddb6744359ce2cd3e5",
+        "path": "infra/gpu/qualify_research_profiles.py",
+        "line": 88,
+        "field": "tokenizer",
+        "classification": "noncredential_tokenizer_container_or_metrics_label"
+      },
+      {
+        "object": "458a4ce66b09d91c3e208c0635c56f826578e5b9",
+        "path": "infra/gpu/resident_hardening.py",
+        "line": 89,
+        "field": "api-key",
+        "classification": "source_comparison_rejecting_inline_credential_flags"
+      },
+      {
+        "object": "bd7dec440e5c06cce4dad5065b829922928e021d",
+        "path": "observability/test_telemetry.py",
+        "line": 13,
+        "field": "token",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "323bd3c95d0e828d4403010793ea1a661439292a",
+        "path": "services/api/test_independent_private_boundary.py",
+        "line": 44,
+        "field": "lease_token",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "c44c7b4128357f65712ba4ad6923d770fb33e2c6",
+        "path": "services/api/test_music120_api.py",
+        "line": 193,
+        "field": "lease_token",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "25bebe951a6b189447b55bac7c853f41617a9ea5",
+        "path": "services/api/test_provider_runtime.py",
+        "line": 40,
+        "field": "lease_token",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "9116d1bd5040f9808632237fa2325dca04fc7a7e",
+        "path": "services/api/test_video720_api.py",
+        "line": 198,
+        "field": "lease_token",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "370074aca113a93a94d12b43fa6b517bf6408667",
+        "path": "services/push/tests/test_postgres.py",
+        "line": 137,
+        "field": "token",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "7a024d6e75f6898fecfdea7c3f890baf31e09905",
+        "path": "services/research/model.py",
+        "line": 57,
+        "field": "token",
+        "classification": "durable_budget_kind_name_not_authentication_material"
+      },
+      {
+        "object": "e6d42c485930c078ba897be30dd00daa9a87f846",
+        "path": "services/workers/isolated_entrypoint.py",
+        "line": 62,
+        "field": "api-key",
+        "classification": "source_comparison_rejecting_inline_credential_flags"
+      },
+      {
+        "object": "400fb8365b907a9fc2e54a9fce01565ab4ea1db3",
+        "path": "services/workers/text-evidence/qwen38-27b/runtime.json",
+        "line": 60,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "e86170c5fb3330da833e3aeacb2415de6c9f96c5",
+        "path": "services/workers/text-evidence/research-64k-marlin-eager/result.json",
+        "line": 9,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "69d62bdc81cb2a04623165fb3f6c0f78c771d496",
+        "path": "services/workers/text-evidence/research-64k-marlin-eager/tested-harness.py",
+        "line": 84,
+        "field": "tokenizer",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "df7555f0d0007008bc14ba4efc537bb6f98bf79d",
+        "path": "services/workers/text-evidence/research-64k/result.json",
+        "line": 9,
+        "field": "services/workers/text_tokenizer.py",
+        "classification": "source_path_to_sha256_digest"
+      },
+      {
+        "object": "2400f7ddad1e896d92ac3d73d04f34648d019b62",
+        "path": "services/workers/text-evidence/research-64k/tested-harness.py",
+        "line": 83,
+        "field": "tokenizer",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "a6f7bff97edb8546dbc3ee28fe550cebe99f6020",
+        "path": "tests/verification/backend_web_longjobs/test_claim_cutoff.py",
+        "line": 48,
+        "field": "lease_token",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "2fad151bc040b6356504e0e3a400e296177e3591",
+        "path": "tests/verification/backend_web_longjobs/test_progress.py",
+        "line": 40,
+        "field": "lease_token",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "5fd68a005e39bac1ab2cba7ff88a7527d1e895f4",
+        "path": "tests/verification/ci/test_push_ci.py",
+        "line": 45,
+        "field": "AWS_SESSION_TOKEN",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "5fd68a005e39bac1ab2cba7ff88a7527d1e895f4",
+        "path": "tests/verification/ci/test_push_ci.py",
+        "line": 46,
+        "field": "OPENAI_API_KEY",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "5fd68a005e39bac1ab2cba7ff88a7527d1e895f4",
+        "path": "tests/verification/ci/test_push_ci.py",
+        "line": 46,
+        "field": "HF_TOKEN",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "931f671504c597616831ea18457e9c13c33ece0c",
+        "path": "tests/verification/q0/test_mcp_transport.py",
+        "line": 17,
+        "field": "TOKEN",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "cbcfbe5e745796108ab4c64ec7424201146e7e18",
+        "path": "services/api/test_music120_api.py",
+        "line": 193,
+        "field": "lease_token",
+        "classification": "explicit_test_fixture_or_noncredential_label"
+      },
+      {
+        "object": "35e3e7e356f76e63456c137d824080ee0334c897",
+        "path": "infra/gpu/resident_hardening.py",
+        "line": 77,
+        "field": "api-key",
+        "classification": "source_comparison_rejecting_inline_credential_flags"
+      },
+      {
+        "object": "632c57ba9a1607d293b464fd7f0eca1958fe8f16",
+        "path": "services/research/model.py",
+        "line": 56,
+        "field": "token",
+        "classification": "durable_budget_kind_name_not_authentication_material"
+      },
+      {
+        "object": "580de4d485026cd2b4b1834abb403a5463c25e1b",
+        "path": "infra/gpu/resident_hardening.py",
+        "line": 77,
+        "field": "api-key",
+        "classification": "source_comparison_rejecting_inline_credential_flags"
+      },
+      {
+        "object": "9454b31fc891ccc6c8407f5f6c70a4477d55c3fe",
+        "path": "services/research/model.py",
+        "line": 56,
+        "field": "token",
+        "classification": "durable_budget_kind_name_not_authentication_material"
+      },
+      {
+        "object": "f431486c74c75c498a1cbb26942b670b73657796",
+        "path": "services/research/model.py",
+        "line": 56,
+        "field": "token",
+        "classification": "durable_budget_kind_name_not_authentication_material"
+      },
+      {
+        "object": "b8ede04faeb5e6bbc8a9193c42ae47f22fe966d6",
+        "path": "services/research/model.py",
+        "line": 55,
+        "field": "token",
+        "classification": "durable_budget_kind_name_not_authentication_material"
+      },
+      {
+        "object": "11f7039240f671043478e6ac06650d6b484c4b9c",
+        "path": "services/research/model.py",
+        "line": 55,
+        "field": "token",
+        "classification": "durable_budget_kind_name_not_authentication_material"
+      }
+    ],
+    "unclassified_candidate_credentials": 0,
+    "confirmed_credentials_requiring_removal": 0,
+    "limitation": "Bounded pattern/source review, not proof that arbitrary unknown credential formats cannot exist. No ownership or distribution-license conclusion is inferred."
+  },
+  "new_publication_content_scope": [
+    "two-A100 stopped-configuration summaries and sanitized current-state collector/snapshot",
+    "GitHub hosted CPU workflow, isolation runner and tests",
+    "preserved November20 audit archive and dated documentation"
+  ],
+  "top_level_application_license_found": false,
+  "first_preflight_preserved": {
+    "path": "artifacts/verification/github-publication/preflight-20261123.json",
+    "sha256": "76f3d23ef03cff71449fb5a20715d8877f5f8ce00c9eeb887a3f1a3dfca4981f"
+  },
+  "publication_prerequisite": "Complete account authentication as arupcsedu, then create/select the private target and push the final reviewed commit using docs/dev/github-publication.md. No GitHub Actions remote result is claimed."
+}

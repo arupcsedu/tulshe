@@ -3,11 +3,18 @@
 ## November 23 current notice
 
 The [two-A100 and GitHub report](two-a100-github-20261123.md) records source
-`bf2e27f`, the actual twelve stopped cold-profile replacements on A1000/4,
-212/212 independent configuration checks, the separate204-pass/3-skip policy
-packet and420-pass legacy/cache packet. Their denominators overlap. The unrelated
-four-A100 benchmark is unchanged; no model was started. Final current-source
-clean-checkout CI, GitHub publication and a remote Actions run remain pending.
+`20a261e`, the actual twelve stopped cold-profile replacements on A100 0/4,
+212/212 independent configuration checks, the separate 204-pass/3-skip policy
+packet and 420-pass legacy/cache packet. Their denominators overlap. The unrelated
+four-A100 benchmark is unchanged; no model was started. Complete local CI passed
+on exact clean candidate `20a261e138107b71391859d2a1c109db01a0457f` with 2027 Python
+passes, 17 skips/7 deselections, 22 public journeys, 305 web units/build, 2 Chromium
+checks, contracts, five migration prefixes and 53 requirement checks. The
+[accepted-source receipt](../../artifacts/verification/github-ci/accepted-source.json)
+confirms 1559 unchanged source hashes and complete owned-service cleanup. Local
+Python 3.12.3 differs from hosted pin 3.12.12; no remote Actions execution is claimed.
+Later changes are documentation/evidence only. GitHub publication and the first
+remote Actions run remain pending.
 The accepted product results below retain their original November20 scope.
 
 ## November 20 accepted product reference

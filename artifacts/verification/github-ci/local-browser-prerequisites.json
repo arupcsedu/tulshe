@@ -1,0 +1,781 @@
+{
+  "playwright_with_deps_attempted_on_local_host": false,
+  "local_chromium_install_command": "npx playwright install chromium",
+  "reason": "Existing public Linux browser dependencies were available locally; no system apt mutation or sudo attempt was made for this CI validation",
+  "ld_library_path_used": "/raid/arup/tulshe/.tools/playwright-deps/root/usr/lib/x86_64-linux-gnu:/raid/arup/tulshe/.tools/playwright-deps/root/usr/lib/x86_64-linux-gnu/blas:/raid/arup/tulshe/.tools/playwright-deps/root/usr/lib/x86_64-linux-gnu/lapack:/raid/arup/tulshe/.tools/playwright-deps/root/usr/lib:/raid/arup/tulshe/.tools/playwright-deps/root/lib/x86_64-linux-gnu",
+  "dependency_manifest_sha256": "92e7fdae92c4ec95e9753c0bac2a6eb3a304c62cc027d744068631e4ccb463a4",
+  "dependency_request_sha256": "7bbe9fc31c772e70bae0e804c8a279a9c1306219904d59edb4c6af4aec67ff35",
+  "binaries": [
+    {
+      "path": "/home/arup/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+      "sha256": "24eb0a14de64ab0c9c2e283a5512ca817db64af8fd853cdb4d818f19a8e23b9b",
+      "missing_without_override": [],
+      "missing_with_override": [],
+      "libraries_resolved_from_override": [],
+      "ldd_without_override": "\tlinux-vdso.so.1 (0x00007ffd8a510000)\n\tlibdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007ba2181ff000)\n\tlibpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007ba2181fa000)\n\tlibglib-2.0.so.0 => /lib/x86_64-linux-gnu/libglib-2.0.so.0 (0x00007ba2180b1000)\n\tlibgobject-2.0.so.0 => /lib/x86_64-linux-gnu/libgobject-2.0.so.0 (0x00007ba20af9d000)\n\tlibnspr4.so => /lib/x86_64-linux-gnu/libnspr4.so (0x00007ba20af5e000)\n\tlibnss3.so => /lib/x86_64-linux-gnu/libnss3.so (0x00007ba20ae2f000)\n\tlibnssutil3.so => /lib/x86_64-linux-gnu/libnssutil3.so (0x00007ba20adfd000)\n\tlibgio-2.0.so.0 => /lib/x86_64-linux-gnu/libgio-2.0.so.0 (0x00007ba20ac2d000)\n\tlibatk-1.0.so.0 => /lib/x86_64-linux-gnu/libatk-1.0.so.0 (0x00007ba20ac03000)\n\tlibatk-bridge-2.0.so.0 => /lib/x86_64-linux-gnu/libatk-bridge-2.0.so.0 (0x00007ba20abc7000)\n\tlibdbus-1.so.3 => /lib/x86_64-linux-gnu/libdbus-1.so.3 (0x00007ba20ab78000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ba20aa8f000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007ba20a952000)\n\tlibXcomposite.so.1 => /lib/x86_64-linux-gnu/libXcomposite.so.1 (0x00007ba2180a8000)\n\tlibXdamage.so.1 => /lib/x86_64-linux-gnu/libXdamage.so.1 (0x00007ba2180a3000)\n\tlibXext.so.6 => /lib/x86_64-linux-gnu/libXext.so.6 (0x00007ba20a93e000)\n\tlibXfixes.so.3 => /lib/x86_64-linux-gnu/libXfixes.so.3 (0x00007ba21809b000)\n\tlibXrandr.so.2 => /lib/x86_64-linux-gnu/libXrandr.so.2 (0x00007ba20a931000)\n\tlibgbm.so.1 => /lib/x86_64-linux-gnu/libgbm.so.1 (0x00007ba20a92a000)\n\tlibexpat.so.1 => /lib/x86_64-linux-gnu/libexpat.so.1 (0x00007ba20a8fc000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007ba20a8d3000)\n\tlibxkbcommon.so.0 => /lib/x86_64-linux-gnu/libxkbcommon.so.0 (0x00007ba20a88a000)\n\tlibudev.so.1 => /lib/x86_64-linux-gnu/libudev.so.1 (0x00007ba20a857000)\n\tlibasound.so.2 => /lib/x86_64-linux-gnu/libasound.so.2 (0x00007ba20a74b000)\n\tlibatspi.so.0 => /lib/x86_64-linux-gnu/libatspi.so.0 (0x00007ba20a711000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007ba20a6e3000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ba20a400000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007ba218219000)\n\tlibpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007ba20a649000)\n\tlibffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007ba20a63b000)\n\tlibplc4.so => /lib/x86_64-linux-gnu/libplc4.so (0x00007ba20a634000)\n\tlibplds4.so => /lib/x86_64-linux-gnu/libplds4.so (0x00007ba20a62f000)\n\tlibgmodule-2.0.so.0 => /lib/x86_64-linux-gnu/libgmodule-2.0.so.0 (0x00007ba20a628000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007ba20a3e4000)\n\tlibmount.so.1 => /lib/x86_64-linux-gnu/libmount.so.1 (0x00007ba20a397000)\n\tlibselinux.so.1 => /lib/x86_64-linux-gnu/libselinux.so.1 (0x00007ba20a36a000)\n\tlibsystemd.so.0 => /lib/x86_64-linux-gnu/libsystemd.so.0 (0x00007ba20a28a000)\n\tlibXrender.so.1 => /lib/x86_64-linux-gnu/libXrender.so.1 (0x00007ba20a61a000)\n\tlibdrm.so.2 => /lib/x86_64-linux-gnu/libdrm.so.2 (0x00007ba20a273000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007ba20a26d000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007ba20a265000)\n\tlibcap.so.2 => /lib/x86_64-linux-gnu/libcap.so.2 (0x00007ba20a258000)\n\tlibXi.so.6 => /lib/x86_64-linux-gnu/libXi.so.6 (0x00007ba20a245000)\n\tlibblkid.so.1 => /lib/x86_64-linux-gnu/libblkid.so.1 (0x00007ba20a20a000)\n\tlibgcrypt.so.20 => /lib/x86_64-linux-gnu/libgcrypt.so.20 (0x00007ba20a0c1000)\n\tliblz4.so.1 => /lib/x86_64-linux-gnu/liblz4.so.1 (0x00007ba20a09f000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007ba20a06d000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007ba209fb3000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007ba209f9d000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007ba209f78000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007ba209f69000)\n",
+      "ldd_with_override": "\tlinux-vdso.so.1 (0x00007ffd6a1e8000)\n\tlibdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007ac4dfb4e000)\n\tlibpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007ac4dfb49000)\n\tlibglib-2.0.so.0 => /lib/x86_64-linux-gnu/libglib-2.0.so.0 (0x00007ac4d28b7000)\n\tlibgobject-2.0.so.0 => /lib/x86_64-linux-gnu/libgobject-2.0.so.0 (0x00007ac4dfae6000)\n\tlibnspr4.so => /lib/x86_64-linux-gnu/libnspr4.so (0x00007ac4dfaa5000)\n\tlibnss3.so => /lib/x86_64-linux-gnu/libnss3.so (0x00007ac4d2788000)\n\tlibnssutil3.so => /lib/x86_64-linux-gnu/libnssutil3.so (0x00007ac4d2756000)\n\tlibgio-2.0.so.0 => /lib/x86_64-linux-gnu/libgio-2.0.so.0 (0x00007ac4d2586000)\n\tlibatk-1.0.so.0 => /lib/x86_64-linux-gnu/libatk-1.0.so.0 (0x00007ac4d255c000)\n\tlibatk-bridge-2.0.so.0 => /lib/x86_64-linux-gnu/libatk-bridge-2.0.so.0 (0x00007ac4d2520000)\n\tlibdbus-1.so.3 => /lib/x86_64-linux-gnu/libdbus-1.so.3 (0x00007ac4d24d1000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ac4d23e8000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007ac4d22ab000)\n\tlibXcomposite.so.1 => /lib/x86_64-linux-gnu/libXcomposite.so.1 (0x00007ac4dfa9e000)\n\tlibXdamage.so.1 => /lib/x86_64-linux-gnu/libXdamage.so.1 (0x00007ac4dfa99000)\n\tlibXext.so.6 => /lib/x86_64-linux-gnu/libXext.so.6 (0x00007ac4d2297000)\n\tlibXfixes.so.3 => /lib/x86_64-linux-gnu/libXfixes.so.3 (0x00007ac4d228d000)\n\tlibXrandr.so.2 => /lib/x86_64-linux-gnu/libXrandr.so.2 (0x00007ac4d2280000)\n\tlibgbm.so.1 => /lib/x86_64-linux-gnu/libgbm.so.1 (0x00007ac4d2279000)\n\tlibexpat.so.1 => /lib/x86_64-linux-gnu/libexpat.so.1 (0x00007ac4d224b000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007ac4d2222000)\n\tlibxkbcommon.so.0 => /lib/x86_64-linux-gnu/libxkbcommon.so.0 (0x00007ac4d21d9000)\n\tlibudev.so.1 => /lib/x86_64-linux-gnu/libudev.so.1 (0x00007ac4d21a4000)\n\tlibasound.so.2 => /lib/x86_64-linux-gnu/libasound.so.2 (0x00007ac4d209a000)\n\tlibatspi.so.0 => /lib/x86_64-linux-gnu/libatspi.so.0 (0x00007ac4d2060000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007ac4d2032000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ac4d1e00000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007ac4dfb68000)\n\tlibpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007ac4d1d66000)\n\tlibffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007ac4d2024000)\n\tlibplc4.so => /lib/x86_64-linux-gnu/libplc4.so (0x00007ac4d201d000)\n\tlibplds4.so => /lib/x86_64-linux-gnu/libplds4.so (0x00007ac4d2018000)\n\tlibgmodule-2.0.so.0 => /lib/x86_64-linux-gnu/libgmodule-2.0.so.0 (0x00007ac4d1d5f000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007ac4d1d43000)\n\tlibmount.so.1 => /lib/x86_64-linux-gnu/libmount.so.1 (0x00007ac4d1cf6000)\n\tlibselinux.so.1 => /lib/x86_64-linux-gnu/libselinux.so.1 (0x00007ac4d1cc9000)\n\tlibsystemd.so.0 => /lib/x86_64-linux-gnu/libsystemd.so.0 (0x00007ac4d1be9000)\n\tlibXrender.so.1 => /lib/x86_64-linux-gnu/libXrender.so.1 (0x00007ac4d1bdd000)\n\tlibdrm.so.2 => /lib/x86_64-linux-gnu/libdrm.so.2 (0x00007ac4d1bc6000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007ac4d1bc0000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007ac4d1bb8000)\n\tlibcap.so.2 => /lib/x86_64-linux-gnu/libcap.so.2 (0x00007ac4d1bab000)\n\tlibXi.so.6 => /lib/x86_64-linux-gnu/libXi.so.6 (0x00007ac4d1b98000)\n\tlibblkid.so.1 => /lib/x86_64-linux-gnu/libblkid.so.1 (0x00007ac4d1b5d000)\n\tlibgcrypt.so.20 => /lib/x86_64-linux-gnu/libgcrypt.so.20 (0x00007ac4d1a12000)\n\tliblz4.so.1 => /lib/x86_64-linux-gnu/liblz4.so.1 (0x00007ac4d19f0000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007ac4d19be000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007ac4d1904000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007ac4d18ee000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007ac4d18c7000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007ac4d18b8000)\n"
+    },
+    {
+      "path": "/home/arup/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+      "sha256": "045558b2f167db04624e36d952496705418a85d87ff9b5fb55a8c40cc59201ae",
+      "missing_without_override": [],
+      "missing_with_override": [],
+      "libraries_resolved_from_override": [],
+      "ldd_without_override": "\tlinux-vdso.so.1 (0x00007ffe873e3000)\n\tlibdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x000077930fd61000)\n\tlibpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x000077930fd5c000)\n\tlibglib-2.0.so.0 => /lib/x86_64-linux-gnu/libglib-2.0.so.0 (0x000077930fc13000)\n\tlibgobject-2.0.so.0 => /lib/x86_64-linux-gnu/libgobject-2.0.so.0 (0x00007792fcf9d000)\n\tlibnspr4.so => /lib/x86_64-linux-gnu/libnspr4.so (0x00007792fcf5e000)\n\tlibnss3.so => /lib/x86_64-linux-gnu/libnss3.so (0x00007792fce2f000)\n\tlibnssutil3.so => /lib/x86_64-linux-gnu/libnssutil3.so (0x000077930fbdf000)\n\tlibsmime3.so => /lib/x86_64-linux-gnu/libsmime3.so (0x00007792fce06000)\n\tlibgio-2.0.so.0 => /lib/x86_64-linux-gnu/libgio-2.0.so.0 (0x00007792fcc36000)\n\tlibatk-1.0.so.0 => /lib/x86_64-linux-gnu/libatk-1.0.so.0 (0x00007792fcc0c000)\n\tlibatk-bridge-2.0.so.0 => /lib/x86_64-linux-gnu/libatk-bridge-2.0.so.0 (0x00007792fcbd0000)\n\tlibdbus-1.so.3 => /lib/x86_64-linux-gnu/libdbus-1.so.3 (0x00007792fcb7f000)\n\tlibcups.so.2 => /lib/x86_64-linux-gnu/libcups.so.2 (0x00007792fcade000)\n\tlibexpat.so.1 => /lib/x86_64-linux-gnu/libexpat.so.1 (0x00007792fcab0000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007792fca87000)\n\tlibxkbcommon.so.0 => /lib/x86_64-linux-gnu/libxkbcommon.so.0 (0x00007792fca3e000)\n\tlibasound.so.2 => /lib/x86_64-linux-gnu/libasound.so.2 (0x00007792fc934000)\n\tlibgbm.so.1 => /lib/x86_64-linux-gnu/libgbm.so.1 (0x00007792fc92b000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007792fc7ee000)\n\tlibXext.so.6 => /lib/x86_64-linux-gnu/libXext.so.6 (0x00007792fc7da000)\n\tlibcairo.so.2 => /lib/x86_64-linux-gnu/libcairo.so.2 (0x00007792fc696000)\n\tlibpango-1.0.so.0 => /lib/x86_64-linux-gnu/libpango-1.0.so.0 (0x00007792fc62b000)\n\tlibudev.so.1 => /lib/x86_64-linux-gnu/libudev.so.1 (0x00007792fc5f8000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007792fc50d000)\n\tlibXcomposite.so.1 => /lib/x86_64-linux-gnu/libXcomposite.so.1 (0x00007792fc508000)\n\tlibXdamage.so.1 => /lib/x86_64-linux-gnu/libXdamage.so.1 (0x00007792fc503000)\n\tlibXfixes.so.3 => /lib/x86_64-linux-gnu/libXfixes.so.3 (0x00007792fc4fb000)\n\tlibXrandr.so.2 => /lib/x86_64-linux-gnu/libXrandr.so.2 (0x00007792fc4ee000)\n\tlibatspi.so.0 => /lib/x86_64-linux-gnu/libatspi.so.0 (0x00007792fc4b4000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007792fc484000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007792fc200000)\n\t/lib64/ld-linux-x86-64.so.2 (0x000077930fd7b000)\n\tlibpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007792fc166000)\n\tlibffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007792fc478000)\n\tlibplc4.so => /lib/x86_64-linux-gnu/libplc4.so (0x00007792fc471000)\n\tlibplds4.so => /lib/x86_64-linux-gnu/libplds4.so (0x00007792fc46a000)\n\tlibgmodule-2.0.so.0 => /lib/x86_64-linux-gnu/libgmodule-2.0.so.0 (0x00007792fc463000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007792fc447000)\n\tlibmount.so.1 => /lib/x86_64-linux-gnu/libmount.so.1 (0x00007792fc119000)\n\tlibselinux.so.1 => /lib/x86_64-linux-gnu/libselinux.so.1 (0x00007792fc41a000)\n\tlibsystemd.so.0 => /lib/x86_64-linux-gnu/libsystemd.so.0 (0x00007792fc039000)\n\tlibgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007792fbfe5000)\n\tlibavahi-common.so.3 => /lib/x86_64-linux-gnu/libavahi-common.so.3 (0x00007792fbfd7000)\n\tlibavahi-client.so.3 => /lib/x86_64-linux-gnu/libavahi-client.so.3 (0x00007792fbfc4000)\n\tlibgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007792fbdc9000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007792fbdc3000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007792fbdbb000)\n\tlibdrm.so.2 => /lib/x86_64-linux-gnu/libdrm.so.2 (0x00007792fbda4000)\n\tlibpng16.so.16 => /lib/x86_64-linux-gnu/libpng16.so.16 (0x00007792fbd6c000)\n\tlibfontconfig.so.1 => /lib/x86_64-linux-gnu/libfontconfig.so.1 (0x00007792fbd1b000)\n\tlibfreetype.so.6 => /lib/x86_64-linux-gnu/libfreetype.so.6 (0x00007792fbc4f000)\n\tlibXrender.so.1 => /lib/x86_64-linux-gnu/libXrender.so.1 (0x00007792fbc43000)\n\tlibxcb-render.so.0 => /lib/x86_64-linux-gnu/libxcb-render.so.0 (0x00007792fbc34000)\n\tlibxcb-shm.so.0 => /lib/x86_64-linux-gnu/libxcb-shm.so.0 (0x00007792fbc2f000)\n\tlibpixman-1.so.0 => /lib/x86_64-linux-gnu/libpixman-1.so.0 (0x00007792fbb80000)\n\tlibfribidi.so.0 => /lib/x86_64-linux-gnu/libfribidi.so.0 (0x00007792fbb60000)\n\tlibthai.so.0 => /lib/x86_64-linux-gnu/libthai.so.0 (0x00007792fbb55000)\n\tlibharfbuzz.so.0 => /lib/x86_64-linux-gnu/libharfbuzz.so.0 (0x00007792fba48000)\n\tlibcap.so.2 => /lib/x86_64-linux-gnu/libcap.so.2 (0x00007792fba3b000)\n\tlibXi.so.6 => /lib/x86_64-linux-gnu/libXi.so.6 (0x00007792fba28000)\n\tlibblkid.so.1 => /lib/x86_64-linux-gnu/libblkid.so.1 (0x00007792fb9eb000)\n\tlibgcrypt.so.20 => /lib/x86_64-linux-gnu/libgcrypt.so.20 (0x00007792fb8a2000)\n\tliblz4.so.1 => /lib/x86_64-linux-gnu/liblz4.so.1 (0x00007792fb880000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007792fb84e000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007792fb794000)\n\tlibkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007792fb6c9000)\n\tlibk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007792fb69d000)\n\tlibcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007792fb697000)\n\tlibkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007792fb68a000)\n\tlibp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007792fb4e6000)\n\tlibidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007792fb4c2000)\n\tlibunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007792fb315000)\n\tlibtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007792fb2ff000)\n\tlibnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007792fb2aa000)\n\tlibhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007792fb262000)\n\tlibgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007792fb1de000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007792fb1c6000)\n\tlibbz2.so.1.0 => /lib/x86_64-linux-gnu/libbz2.so.1.0 (0x00007792fb1b2000)\n\tlibbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007792fb1a4000)\n\tlibdatrie.so.1 => /lib/x86_64-linux-gnu/libdatrie.so.1 (0x00007792fb19b000)\n\tlibgraphite2.so.3 => /lib/x86_64-linux-gnu/libgraphite2.so.3 (0x00007792fb175000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007792fb14e000)\n\tlibkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007792fb147000)\n\tlibresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007792fb135000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007792fb126000)\n\tlibbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007792fb103000)\n",
+      "ldd_with_override": "\tlinux-vdso.so.1 (0x00007ffe01dfd000)\n\tlibdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007e967ea71000)\n\tlibpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007e967ea6c000)\n\tlibglib-2.0.so.0 => /lib/x86_64-linux-gnu/libglib-2.0.so.0 (0x00007e966bcb7000)\n\tlibgobject-2.0.so.0 => /lib/x86_64-linux-gnu/libgobject-2.0.so.0 (0x00007e967ea09000)\n\tlibnspr4.so => /lib/x86_64-linux-gnu/libnspr4.so (0x00007e966bc78000)\n\tlibnss3.so => /lib/x86_64-linux-gnu/libnss3.so (0x00007e966bb49000)\n\tlibnssutil3.so => /lib/x86_64-linux-gnu/libnssutil3.so (0x00007e966bb17000)\n\tlibsmime3.so => /lib/x86_64-linux-gnu/libsmime3.so (0x00007e967e9de000)\n\tlibgio-2.0.so.0 => /lib/x86_64-linux-gnu/libgio-2.0.so.0 (0x00007e966b947000)\n\tlibatk-1.0.so.0 => /lib/x86_64-linux-gnu/libatk-1.0.so.0 (0x00007e966b91d000)\n\tlibatk-bridge-2.0.so.0 => /lib/x86_64-linux-gnu/libatk-bridge-2.0.so.0 (0x00007e966b8df000)\n\tlibdbus-1.so.3 => /lib/x86_64-linux-gnu/libdbus-1.so.3 (0x00007e966b890000)\n\tlibcups.so.2 => /lib/x86_64-linux-gnu/libcups.so.2 (0x00007e966b7ef000)\n\tlibexpat.so.1 => /lib/x86_64-linux-gnu/libexpat.so.1 (0x00007e966b7c1000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007e966b798000)\n\tlibxkbcommon.so.0 => /lib/x86_64-linux-gnu/libxkbcommon.so.0 (0x00007e966b74f000)\n\tlibasound.so.2 => /lib/x86_64-linux-gnu/libasound.so.2 (0x00007e966b643000)\n\tlibgbm.so.1 => /lib/x86_64-linux-gnu/libgbm.so.1 (0x00007e966b63c000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007e966b4ff000)\n\tlibXext.so.6 => /lib/x86_64-linux-gnu/libXext.so.6 (0x00007e966b4eb000)\n\tlibcairo.so.2 => /lib/x86_64-linux-gnu/libcairo.so.2 (0x00007e966b3a7000)\n\tlibpango-1.0.so.0 => /lib/x86_64-linux-gnu/libpango-1.0.so.0 (0x00007e966b33c000)\n\tlibudev.so.1 => /lib/x86_64-linux-gnu/libudev.so.1 (0x00007e966b307000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007e966b21e000)\n\tlibXcomposite.so.1 => /lib/x86_64-linux-gnu/libXcomposite.so.1 (0x00007e966b219000)\n\tlibXdamage.so.1 => /lib/x86_64-linux-gnu/libXdamage.so.1 (0x00007e966b214000)\n\tlibXfixes.so.3 => /lib/x86_64-linux-gnu/libXfixes.so.3 (0x00007e966b20c000)\n\tlibXrandr.so.2 => /lib/x86_64-linux-gnu/libXrandr.so.2 (0x00007e966b1ff000)\n\tlibatspi.so.0 => /lib/x86_64-linux-gnu/libatspi.so.0 (0x00007e966b1c5000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007e966b195000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007e966ae00000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007e967ea8b000)\n\tlibpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007e966b0fb000)\n\tlibffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007e966b0ef000)\n\tlibplc4.so => /lib/x86_64-linux-gnu/libplc4.so (0x00007e966b0e8000)\n\tlibplds4.so => /lib/x86_64-linux-gnu/libplds4.so (0x00007e966b0e1000)\n\tlibgmodule-2.0.so.0 => /lib/x86_64-linux-gnu/libgmodule-2.0.so.0 (0x00007e966b0da000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007e966b0be000)\n\tlibmount.so.1 => /lib/x86_64-linux-gnu/libmount.so.1 (0x00007e966b071000)\n\tlibselinux.so.1 => /lib/x86_64-linux-gnu/libselinux.so.1 (0x00007e966b044000)\n\tlibsystemd.so.0 => /lib/x86_64-linux-gnu/libsystemd.so.0 (0x00007e966ad20000)\n\tlibgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007e966accc000)\n\tlibavahi-common.so.3 => /lib/x86_64-linux-gnu/libavahi-common.so.3 (0x00007e966b034000)\n\tlibavahi-client.so.3 => /lib/x86_64-linux-gnu/libavahi-client.so.3 (0x00007e966b021000)\n\tlibgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007e966aad1000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007e966b019000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007e966aac9000)\n\tlibdrm.so.2 => /lib/x86_64-linux-gnu/libdrm.so.2 (0x00007e966aab2000)\n\tlibpng16.so.16 => /lib/x86_64-linux-gnu/libpng16.so.16 (0x00007e966aa7a000)\n\tlibfontconfig.so.1 => /lib/x86_64-linux-gnu/libfontconfig.so.1 (0x00007e966aa29000)\n\tlibfreetype.so.6 => /lib/x86_64-linux-gnu/libfreetype.so.6 (0x00007e966a95d000)\n\tlibXrender.so.1 => /lib/x86_64-linux-gnu/libXrender.so.1 (0x00007e966a951000)\n\tlibxcb-render.so.0 => /lib/x86_64-linux-gnu/libxcb-render.so.0 (0x00007e966a942000)\n\tlibxcb-shm.so.0 => /lib/x86_64-linux-gnu/libxcb-shm.so.0 (0x00007e966a93d000)\n\tlibpixman-1.so.0 => /lib/x86_64-linux-gnu/libpixman-1.so.0 (0x00007e966a88e000)\n\tlibfribidi.so.0 => /lib/x86_64-linux-gnu/libfribidi.so.0 (0x00007e966a870000)\n\tlibthai.so.0 => /lib/x86_64-linux-gnu/libthai.so.0 (0x00007e966a865000)\n\tlibharfbuzz.so.0 => /lib/x86_64-linux-gnu/libharfbuzz.so.0 (0x00007e966a758000)\n\tlibcap.so.2 => /lib/x86_64-linux-gnu/libcap.so.2 (0x00007e966a74b000)\n\tlibXi.so.6 => /lib/x86_64-linux-gnu/libXi.so.6 (0x00007e966a738000)\n\tlibblkid.so.1 => /lib/x86_64-linux-gnu/libblkid.so.1 (0x00007e966a6fd000)\n\tlibgcrypt.so.20 => /lib/x86_64-linux-gnu/libgcrypt.so.20 (0x00007e966a5b4000)\n\tliblz4.so.1 => /lib/x86_64-linux-gnu/liblz4.so.1 (0x00007e966a592000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007e966a560000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007e966a4a6000)\n\tlibkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007e966a3db000)\n\tlibk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007e966a3af000)\n\tlibcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007e966a3a9000)\n\tlibkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007e966a39c000)\n\tlibp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007e966a1f8000)\n\tlibidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007e966a1d4000)\n\tlibunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007e966a027000)\n\tlibtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007e966a011000)\n\tlibnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007e9669fbc000)\n\tlibhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007e9669f74000)\n\tlibgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007e9669ef0000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007e9669ed8000)\n\tlibbz2.so.1.0 => /lib/x86_64-linux-gnu/libbz2.so.1.0 (0x00007e9669ec4000)\n\tlibbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007e9669eb6000)\n\tlibdatrie.so.1 => /lib/x86_64-linux-gnu/libdatrie.so.1 (0x00007e9669ead000)\n\tlibgraphite2.so.3 => /lib/x86_64-linux-gnu/libgraphite2.so.3 (0x00007e9669e87000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007e9669e60000)\n\tlibkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007e9669e59000)\n\tlibresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007e9669e47000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007e9669e38000)\n\tlibbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007e9669e15000)\n"
+    }
+  ],
+  "ld_library_path_required_for_chromium": false,
+  "loader_check_scope": "ldd shared-object dependencies plus a separate passing real Chromium/API probe without the override; no apt/system dependency install attempted locally",
+  "public_existing_package_metadata": [
+    {
+      "deb": "gstreamer1.0-libav_1.24.1-1build1_amd64.deb",
+      "metadata": [
+        "Package: gstreamer1.0-libav",
+        "Version: 1.24.1-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "06f33e40a9e13173e0b8593f8d507dc665e9e6acc3af7fea359fb8131944553d",
+      "bytes": 103214
+    },
+    {
+      "deb": "libass9_1%3a0.17.1-2build1_amd64.deb",
+      "metadata": [
+        "Package: libass9",
+        "Version: 1:0.17.1-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "a3dd7b4e6fa05d0d6607739b3c1f60a305f2fb78d9f6e8b8e38d10d0b4fc4052",
+      "bytes": 103874
+    },
+    {
+      "deb": "libavcodec60_7%3a6.1.1-3ubuntu5_amd64.deb",
+      "metadata": [
+        "Package: libavcodec60",
+        "Version: 7:6.1.1-3ubuntu5",
+        "Architecture: amd64"
+      ],
+      "sha256": "970d92c1697f762235af439d72df8c6cb492be45050a1a00bbe0d0842a137f93",
+      "bytes": 5851220
+    },
+    {
+      "deb": "libavfilter9_7%3a6.1.1-3ubuntu5_amd64.deb",
+      "metadata": [
+        "Package: libavfilter9",
+        "Version: 7:6.1.1-3ubuntu5",
+        "Architecture: amd64"
+      ],
+      "sha256": "083b800aaf4fd1de817fb8dc12995e6a277c3500159c4a0fa21d36a76b6208ea",
+      "bytes": 4235172
+    },
+    {
+      "deb": "libavformat60_7%3a6.1.1-3ubuntu5_amd64.deb",
+      "metadata": [
+        "Package: libavformat60",
+        "Version: 7:6.1.1-3ubuntu5",
+        "Architecture: amd64"
+      ],
+      "sha256": "3a855488d50b4ebe04425e5f690e00ebd65d70e60f85c9765d5823a2f82b4969",
+      "bytes": 1153444
+    },
+    {
+      "deb": "libavif16_1.0.4-1ubuntu3_amd64.deb",
+      "metadata": [
+        "Package: libavif16",
+        "Version: 1.0.4-1ubuntu3",
+        "Architecture: amd64"
+      ],
+      "sha256": "b295a9954a4b756af05ff381d9808f3c0c582a111b7e4c7678cfe13de9ae8818",
+      "bytes": 91250
+    },
+    {
+      "deb": "libavutil58_7%3a6.1.1-3ubuntu5_amd64.deb",
+      "metadata": [
+        "Package: libavutil58",
+        "Version: 7:6.1.1-3ubuntu5",
+        "Architecture: amd64"
+      ],
+      "sha256": "e57f8cc358f4b1b2af721ca6242723dc12290df543a142811ce7747e2d5b30cc",
+      "bytes": 401184
+    },
+    {
+      "deb": "libblas3_3.12.0-3build1.1_amd64.deb",
+      "metadata": [
+        "Package: libblas3",
+        "Version: 3.12.0-3build1.1",
+        "Architecture: amd64"
+      ],
+      "sha256": "1b0ef0ad0893ff77bf7d5ab75723771788e16137ea1efde557dbac7b7b83a758",
+      "bytes": 237978
+    },
+    {
+      "deb": "libbluray2_1%3a1.3.4-1build1_amd64.deb",
+      "metadata": [
+        "Package: libbluray2",
+        "Version: 1:1.3.4-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "2cfb2a7e4b6170efcfb96e0dbe3e9321b648acc43883ab4e7c248216de18ea6f",
+      "bytes": 159390
+    },
+    {
+      "deb": "libbs2b0_3.1.0+dfsg-7build1_amd64.deb",
+      "metadata": [
+        "Package: libbs2b0",
+        "Version: 3.1.0+dfsg-7build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "67d8af009d520e0b6f63e39d6d04d8c02e681f89858fb301b808a6c356068e2c",
+      "bytes": 10556
+    },
+    {
+      "deb": "libchromaprint1_1.5.1-5_amd64.deb",
+      "metadata": [
+        "Package: libchromaprint1",
+        "Version: 1.5.1-5",
+        "Architecture: amd64"
+      ],
+      "sha256": "ff766f8382fff4e5d3b267e4cb93f31e1805ebbb9a619cc8c805b9a2355baeea",
+      "bytes": 30524
+    },
+    {
+      "deb": "libcodec2-1.2_1.2.0-2build1_amd64.deb",
+      "metadata": [
+        "Package: libcodec2-1.2",
+        "Version: 1.2.0-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "675a16e7260cc6773a325b9688c29f29fb7089f5780bc5360154ed6136d6331b",
+      "bytes": 8998330
+    },
+    {
+      "deb": "libdav1d7_1.4.1-1build1_amd64.deb",
+      "metadata": [
+        "Package: libdav1d7",
+        "Version: 1.4.1-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "7246303bd3ed4b99a2fb98e6199950ceb2520e7572265aefa0a6e44352adb3f0",
+      "bytes": 604018
+    },
+    {
+      "deb": "libfftw3-double3_3.3.10-1ubuntu3_amd64.deb",
+      "metadata": [
+        "Package: libfftw3-double3",
+        "Version: 3.3.10-1ubuntu3",
+        "Architecture: amd64"
+      ],
+      "sha256": "ff9396076103b305efe741e9acff11d52a040c6d95527c0f2dbd11e82a11bab8",
+      "bytes": 838254
+    },
+    {
+      "deb": "libflite1_2.2-6build3_amd64.deb",
+      "metadata": [
+        "Package: libflite1",
+        "Version: 2.2-6build3",
+        "Architecture: amd64"
+      ],
+      "sha256": "367f1d0da5cd38759a0515eafc27aa133b2d7bf99308cac34831df0212e96b75",
+      "bytes": 13601102
+    },
+    {
+      "deb": "libgav1-1_0.18.0-1build3_amd64.deb",
+      "metadata": [
+        "Package: libgav1-1",
+        "Version: 0.18.0-1build3",
+        "Architecture: amd64"
+      ],
+      "sha256": "428f353f449e6b15cdcf5823215416e36adcfba75fe9f0fedc1cd132d68e6b3f",
+      "bytes": 357148
+    },
+    {
+      "deb": "libgfortran5_14.2.0-4ubuntu2~24.04.1_amd64.deb",
+      "metadata": [
+        "Package: libgfortran5",
+        "Version: 14.2.0-4ubuntu2~24.04.1",
+        "Architecture: amd64"
+      ],
+      "sha256": "2b05896c477275ad3473bb63a5ac5a5b8a7e4a6ad6ed7cb23c442ccd1abc28f5",
+      "bytes": 916316
+    },
+    {
+      "deb": "libgme0_0.6.3-7build1_amd64.deb",
+      "metadata": [
+        "Package: libgme0",
+        "Version: 0.6.3-7build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "a54fa608501f87f9e5064b60c75fc1bb62735c9f9ba9f7680cb804bb5eae2027",
+      "bytes": 134050
+    },
+    {
+      "deb": "libgsm1_1.0.22-1build1_amd64.deb",
+      "metadata": [
+        "Package: libgsm1",
+        "Version: 1.0.22-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "8cc765587a3275e861f166a98b4b79dd8d5c673f97e17967945ab4d1eb89c89a",
+      "bytes": 27810
+    },
+    {
+      "deb": "libgstreamer-plugins-bad1.0-0_1.24.2-1ubuntu4_amd64.deb",
+      "metadata": [
+        "Package: libgstreamer-plugins-bad1.0-0",
+        "Version: 1.24.2-1ubuntu4",
+        "Architecture: amd64"
+      ],
+      "sha256": "6e8da41c0cbb2070f3477cf02360c2ce2eb55e825ba09e12b4270b3254e04f45",
+      "bytes": 797390
+    },
+    {
+      "deb": "libgupnp-igd-1.6-0_1.6.0-3build3_amd64.deb",
+      "metadata": [
+        "Package: libgupnp-igd-1.6-0",
+        "Version: 1.6.0-3build3",
+        "Architecture: amd64"
+      ],
+      "sha256": "e71897a39779ffc327b704ca7baef4fe079cfc6a5e1bd56819ac2ad05f8f9b86",
+      "bytes": 16540
+    },
+    {
+      "deb": "libhwy1t64_1.0.7-8.1build1_amd64.deb",
+      "metadata": [
+        "Package: libhwy1t64",
+        "Version: 1.0.7-8.1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "c092b1ea155d81a5985073f867e1479c48c5c6efe4adc1bfcdde27e5d2b8b89d",
+      "bytes": 584050
+    },
+    {
+      "deb": "libjxl0.7_0.7.0-10.2ubuntu6.1_amd64.deb",
+      "metadata": [
+        "Package: libjxl0.7",
+        "Version: 0.7.0-10.2ubuntu6.1",
+        "Architecture: amd64"
+      ],
+      "sha256": "dc4a6436f7ab5e887c157d70a2784494be0db43b55fbb3a00d87d6385057f51d",
+      "bytes": 1001370
+    },
+    {
+      "deb": "liblapack3_3.12.0-3build1.1_amd64.deb",
+      "metadata": [
+        "Package: liblapack3",
+        "Version: 3.12.0-3build1.1",
+        "Architecture: amd64"
+      ],
+      "sha256": "05ced5049d4fd393e0ae6dc71211e7c07ed0c85e8099649d679cf4b5a1aed59b",
+      "bytes": 2646422
+    },
+    {
+      "deb": "liblilv-0-0_0.24.22-1build1_amd64.deb",
+      "metadata": [
+        "Package: liblilv-0-0",
+        "Version: 0.24.22-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "5fd6b6861a021e8148c9086d36b70eea28a503dd4c2f2b922f56789d2967d0ad",
+      "bytes": 40976
+    },
+    {
+      "deb": "libmbedcrypto7t64_2.28.8-1_amd64.deb",
+      "metadata": [
+        "Package: libmbedcrypto7t64",
+        "Version: 2.28.8-1",
+        "Architecture: amd64"
+      ],
+      "sha256": "1f0b795a2274f68edddaf2567d738fcee43383c2c4ba802d54ba3b710bbb3228",
+      "bytes": 209262
+    },
+    {
+      "deb": "libmysofa1_1.3.2+dfsg-2ubuntu2_amd64.deb",
+      "metadata": [
+        "Package: libmysofa1",
+        "Version: 1.3.2+dfsg-2ubuntu2",
+        "Architecture: amd64"
+      ],
+      "sha256": "a3b5bb4bcc6ce996700f0120722b1c10af08e9dd1e0d497782edcea90079d4af",
+      "bytes": 1157872
+    },
+    {
+      "deb": "libnice10_0.1.21-2build3_amd64.deb",
+      "metadata": [
+        "Package: libnice10",
+        "Version: 0.1.21-2build3",
+        "Architecture: amd64"
+      ],
+      "sha256": "fd24e18e0d9d9ead31e192d46df04473fab2d51390ccb2a4a62cf3b90bf6f311",
+      "bytes": 157152
+    },
+    {
+      "deb": "libnorm1t64_1.5.9+dfsg-3.1build1_amd64.deb",
+      "metadata": [
+        "Package: libnorm1t64",
+        "Version: 1.5.9+dfsg-3.1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "0ff2047ae4ccf2d1b5f338922f98a8652344ee1c0f18dc80a419753d06582cc6",
+      "bytes": 153694
+    },
+    {
+      "deb": "libopenmpt0t64_0.7.3-1.1build3_amd64.deb",
+      "metadata": [
+        "Package: libopenmpt0t64",
+        "Version: 0.7.3-1.1build3",
+        "Architecture: amd64"
+      ],
+      "sha256": "512814f1ebdf8fe31b8185826ba08f7933998b7a7ac1599fac39717dbaaae6ff",
+      "bytes": 647356
+    },
+    {
+      "deb": "libpgm-5.3-0t64_5.3.128~dfsg-2.1build1_amd64.deb",
+      "metadata": [
+        "Package: libpgm-5.3-0t64",
+        "Version: 5.3.128~dfsg-2.1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "9382625866a207b3da34f541799d10203a5693e5928c8d08f6d10be1c545d0a5",
+      "bytes": 166620
+    },
+    {
+      "deb": "libplacebo338_6.338.2-2build1_amd64.deb",
+      "metadata": [
+        "Package: libplacebo338",
+        "Version: 6.338.2-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "9c173df229673887df3cce7d4a26de15f7477a62cd1391f9a88c346018ecad1f",
+      "bytes": 2654026
+    },
+    {
+      "deb": "libpocketsphinx3_0.8.0+real5prealpha+1-15ubuntu5_amd64.deb",
+      "metadata": [
+        "Package: libpocketsphinx3",
+        "Version: 0.8.0+real5prealpha+1-15ubuntu5",
+        "Architecture: amd64"
+      ],
+      "sha256": "26987384225666ec8d065fa05e484be9cd5967e28ac3bda20d1f818617e2b930",
+      "bytes": 132898
+    },
+    {
+      "deb": "libpostproc57_7%3a6.1.1-3ubuntu5_amd64.deb",
+      "metadata": [
+        "Package: libpostproc57",
+        "Version: 7:6.1.1-3ubuntu5",
+        "Architecture: amd64"
+      ],
+      "sha256": "f0984bf6bff85dc29a44f650841b01a0594775f628b7a4bf5dd45d85d82cb2a7",
+      "bytes": 49884
+    },
+    {
+      "deb": "librabbitmq4_0.11.0-1ubuntu0.2_amd64.deb",
+      "metadata": [
+        "Package: librabbitmq4",
+        "Version: 0.11.0-1ubuntu0.2",
+        "Architecture: amd64"
+      ],
+      "sha256": "37a300e68d3de6e60c98969d561adf718e3eddc388a0b4d922ce15f391fe3a22",
+      "bytes": 38306
+    },
+    {
+      "deb": "librav1e0_0.7.1-2_amd64.deb",
+      "metadata": [
+        "Package: librav1e0",
+        "Version: 0.7.1-2",
+        "Architecture: amd64"
+      ],
+      "sha256": "be10d7e2dc028d9d7791997a8710b7a9a3147151613750f0f08963fbe9ac993c",
+      "bytes": 1021698
+    },
+    {
+      "deb": "librist4_0.2.10+dfsg-2_amd64.deb",
+      "metadata": [
+        "Package: librist4",
+        "Version: 0.2.10+dfsg-2",
+        "Architecture: amd64"
+      ],
+      "sha256": "c8050889949e75064db8c9c25c7e41d4d2a79be7a60e6537f9d9ab54774495dd",
+      "bytes": 74894
+    },
+    {
+      "deb": "librubberband2_3.3.0+dfsg-2build1_amd64.deb",
+      "metadata": [
+        "Package: librubberband2",
+        "Version: 3.3.0+dfsg-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "96ebaf773ad933a5269859cb3b09488b7b0b58387ebfbd7b7c469dd2b32d5d8b",
+      "bytes": 129894
+    },
+    {
+      "deb": "libserd-0-0_0.32.2-1_amd64.deb",
+      "metadata": [
+        "Package: libserd-0-0",
+        "Version: 0.32.2-1",
+        "Architecture: amd64"
+      ],
+      "sha256": "5ede35e66656c136b6a803aebeac92b2c061ec4d147820a730dd9c2a1315f57a",
+      "bytes": 43568
+    },
+    {
+      "deb": "libshine3_3.1.1-2build1_amd64.deb",
+      "metadata": [
+        "Package: libshine3",
+        "Version: 3.1.1-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "88a6e24ebb4be1c085acadb7778076de6980fa7e63b82570e29cc0f8a17a516b",
+      "bytes": 23170
+    },
+    {
+      "deb": "libsnappy1v5_1.1.10-1build1_amd64.deb",
+      "metadata": [
+        "Package: libsnappy1v5",
+        "Version: 1.1.10-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "c44dfa3b8be7c2873efb770890cb282a36a7e59b3b1900cb50d99f92e6be2da5",
+      "bytes": 28634
+    },
+    {
+      "deb": "libsord-0-0_0.16.16-2build1_amd64.deb",
+      "metadata": [
+        "Package: libsord-0-0",
+        "Version: 0.16.16-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "a330fa014ee2eb48053395fb91fa39d95ca910e582d515254f50ef944240303c",
+      "bytes": 15820
+    },
+    {
+      "deb": "libsoxr0_0.1.3-4build3_amd64.deb",
+      "metadata": [
+        "Package: libsoxr0",
+        "Version: 0.1.3-4build3",
+        "Architecture: amd64"
+      ],
+      "sha256": "2ddb6d21ad8ae0c850d380b551f109fc6b50c9a9b62c64ce37607c115bd3382a",
+      "bytes": 80038
+    },
+    {
+      "deb": "libsphinxbase3t64_0.8+5prealpha+1-17build2_amd64.deb",
+      "metadata": [
+        "Package: libsphinxbase3t64",
+        "Version: 0.8+5prealpha+1-17build2",
+        "Architecture: amd64"
+      ],
+      "sha256": "80c184d04290cd1a55d6abac7c4b9f15bbf736e43a410857f992eba16b005a4c",
+      "bytes": 125618
+    },
+    {
+      "deb": "libsratom-0-0_0.6.16-1build1_amd64.deb",
+      "metadata": [
+        "Package: libsratom-0-0",
+        "Version: 0.6.16-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "a103c98906a7587718dabd52dfcd0af2dff6ff567781100bc8cf07de05bfc30d",
+      "bytes": 17312
+    },
+    {
+      "deb": "libsrt1.5-gnutls_1.5.3-1build2_amd64.deb",
+      "metadata": [
+        "Package: libsrt1.5-gnutls",
+        "Version: 1.5.3-1build2",
+        "Architecture: amd64"
+      ],
+      "sha256": "77bf75aaa74be9552d5a3b05349d15dc6e00f3a854a12ad0dfffea0df3bd6523",
+      "bytes": 316428
+    },
+    {
+      "deb": "libssh-gcrypt-4_0.10.6-2ubuntu0.5_amd64.deb",
+      "metadata": [
+        "Package: libssh-gcrypt-4",
+        "Version: 0.10.6-2ubuntu0.5",
+        "Architecture: amd64"
+      ],
+      "sha256": "ae5179eb5b44c5e258d5bec75dca8578064c0a0956dd0402762e65c8a7b9e208",
+      "bytes": 225808
+    },
+    {
+      "deb": "libsvtav1enc1d1_1.7.0+dfsg-2build1_amd64.deb",
+      "metadata": [
+        "Package: libsvtav1enc1d1",
+        "Version: 1.7.0+dfsg-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "bac5f768bff928e85cecb39da8e37276a579639ef884692b089ed2de6c1cd2ad",
+      "bytes": 2424900
+    },
+    {
+      "deb": "libswresample4_7%3a6.1.1-3ubuntu5_amd64.deb",
+      "metadata": [
+        "Package: libswresample4",
+        "Version: 7:6.1.1-3ubuntu5",
+        "Architecture: amd64"
+      ],
+      "sha256": "d55afe23e07b02b2def1647181a727dfad996001f72b5172da8a99691c3fa208",
+      "bytes": 63782
+    },
+    {
+      "deb": "libswscale7_7%3a6.1.1-3ubuntu5_amd64.deb",
+      "metadata": [
+        "Package: libswscale7",
+        "Version: 7:6.1.1-3ubuntu5",
+        "Architecture: amd64"
+      ],
+      "sha256": "2c17ae58b35112aace5179d7deea51faa20e82e04847b257f339376b11744e22",
+      "bytes": 192938
+    },
+    {
+      "deb": "libudfread0_1.1.2-1build1_amd64.deb",
+      "metadata": [
+        "Package: libudfread0",
+        "Version: 1.1.2-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "9340c4bdb5954ed98a81eb7979c25187d0c4d95b633cac29eefe1f5b31c05162",
+      "bytes": 18980
+    },
+    {
+      "deb": "libunibreak5_5.1-2build1_amd64.deb",
+      "metadata": [
+        "Package: libunibreak5",
+        "Version: 5.1-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "62576c95652b6c0a02e3d0fe9e2da6d0666c375d71c43da9d884c77417956ae4",
+      "bytes": 25012
+    },
+    {
+      "deb": "libva-drm2_2.20.0-2ubuntu0.2_amd64.deb",
+      "metadata": [
+        "Package: libva-drm2",
+        "Version: 2.20.0-2ubuntu0.2",
+        "Architecture: amd64"
+      ],
+      "sha256": "7919c889e0bc8221dcfb595bc0707959354a5404cc1d9b818f85fc43914ca0d4",
+      "bytes": 7124
+    },
+    {
+      "deb": "libva-x11-2_2.20.0-2ubuntu0.2_amd64.deb",
+      "metadata": [
+        "Package: libva-x11-2",
+        "Version: 2.20.0-2ubuntu0.2",
+        "Architecture: amd64"
+      ],
+      "sha256": "9b13aaf035c6b607885ffaa6688866cf3cb720637909c7c0c9d3bedcd1d723cf",
+      "bytes": 12028
+    },
+    {
+      "deb": "libva2_2.20.0-2ubuntu0.2_amd64.deb",
+      "metadata": [
+        "Package: libva2",
+        "Version: 2.20.0-2ubuntu0.2",
+        "Architecture: amd64"
+      ],
+      "sha256": "a8ff8d3d16dba715cd24d67c0f8787016194fcee0dee20344a92d057577c0b40",
+      "bytes": 66362
+    },
+    {
+      "deb": "libvidstab1.1_1.1.0-2build1_amd64.deb",
+      "metadata": [
+        "Package: libvidstab1.1",
+        "Version: 1.1.0-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "345caabe592ee7733c2142bdfb3fe18a97da4ee7372f57d574b698d58e3fd431",
+      "bytes": 38550
+    },
+    {
+      "deb": "libvpl2_2023.3.0-1build1_amd64.deb",
+      "metadata": [
+        "Package: libvpl2",
+        "Version: 2023.3.0-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "4f5d05ce3abb95a45d7b0d1e78e137f2849548dd461feb12d9066d550da0ca70",
+      "bytes": 99802
+    },
+    {
+      "deb": "libx264-164_2%3a0.164.3108+git31e19f9-1_amd64.deb",
+      "metadata": [
+        "Package: libx264-164",
+        "Version: 2:0.164.3108+git31e19f9-1",
+        "Architecture: amd64"
+      ],
+      "sha256": "7a410be6797c32357a2b7f0cc68ee14ae0e3b652bb17d16cdc941e4d830c7842",
+      "bytes": 603814
+    },
+    {
+      "deb": "libx265-199_3.5-2build1_amd64.deb",
+      "metadata": [
+        "Package: libx265-199",
+        "Version: 3.5-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "795a6ca9287cd521882178d6503703ee8f0cde955f0ffc03e5ceee9f6d084de7",
+      "bytes": 1226422
+    },
+    {
+      "deb": "libxvidcore4_2%3a1.3.7-1build1_amd64.deb",
+      "metadata": [
+        "Package: libxvidcore4",
+        "Version: 2:1.3.7-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "4f70e6d3db3d3069797d84bccb082dbf6b14d6e837cbef6197519d8be8779cdd",
+      "bytes": 219400
+    },
+    {
+      "deb": "libyuv0_0.0~git202401110.af6ac82-1_amd64.deb",
+      "metadata": [
+        "Package: libyuv0",
+        "Version: 0.0~git202401110.af6ac82-1",
+        "Architecture: amd64"
+      ],
+      "sha256": "88bd472e50a7e45469e31f8e0ba232b4d8ed30322f5badb285c58cc1ba0d2176",
+      "bytes": 178208
+    },
+    {
+      "deb": "libzimg2_3.0.5+ds1-1build1_amd64.deb",
+      "metadata": [
+        "Package: libzimg2",
+        "Version: 3.0.5+ds1-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "6c3d3e87277ff906011da1ceac5e44057df3710a53df3eab59675b02eea1ff12",
+      "bytes": 254226
+    },
+    {
+      "deb": "libzix-0-0_0.4.2-2build1_amd64.deb",
+      "metadata": [
+        "Package: libzix-0-0",
+        "Version: 0.4.2-2build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "3bd3271411e9f25d03e16ca430da9551200b28e854ba9b606f819c23a4dc4992",
+      "bytes": 23570
+    },
+    {
+      "deb": "libzmq5_4.3.5-1build2_amd64.deb",
+      "metadata": [
+        "Package: libzmq5",
+        "Version: 4.3.5-1build2",
+        "Architecture: amd64"
+      ],
+      "sha256": "fff197d2a164e3ec83fef23afd55bad93971b3327d7353db9a305a199d55d402",
+      "bytes": 260300
+    },
+    {
+      "deb": "libzvbi-common_0.2.42-2_all.deb",
+      "metadata": [
+        "Package: libzvbi-common",
+        "Version: 0.2.42-2",
+        "Architecture: all"
+      ],
+      "sha256": "c099fcdaaa1f0ccfb0551470faae76f43798150809e07ff8a08f4743fc1a8074",
+      "bytes": 42360
+    },
+    {
+      "deb": "libzvbi0t64_0.2.42-2_amd64.deb",
+      "metadata": [
+        "Package: libzvbi0t64",
+        "Version: 0.2.42-2",
+        "Architecture: amd64"
+      ],
+      "sha256": "0a596a628331e837b5756dec8bedf69ea699a9ef5d8a050c0c9b471f833039e1",
+      "bytes": 260558
+    },
+    {
+      "deb": "ocl-icd-libopencl1_2.3.2-1build1_amd64.deb",
+      "metadata": [
+        "Package: ocl-icd-libopencl1",
+        "Version: 2.3.2-1build1",
+        "Architecture: amd64"
+      ],
+      "sha256": "6d98029b06335bc23166834719ac5e697bcb4a136b40eebc263dfe481e05839b",
+      "bytes": 38530
+    }
+  ],
+  "accepted_source_probes": [
+    {
+      "passed": false,
+      "candidate_commit": "20a261e138107b71391859d2a1c109db01a0457f",
+      "started_at": "2026-11-24T02:21:36.597600+00:00",
+      "ld_library_path_present": false,
+      "steps": [
+        {
+          "name": "dependencies",
+          "exit_code": 0,
+          "log_sha256": "cd30fa53a1771c9b6e607da0f0078bf1ba5c0f42983aadb70594cb920b779c1f"
+        },
+        {
+          "name": "dependency-logs",
+          "exit_code": 0,
+          "log_sha256": "8cd44b3a016a9d92921f78f3e934dc7e70b2380f8cf108295449d3af4f16ba6c"
+        },
+        {
+          "name": "cleanup",
+          "exit_code": 0,
+          "log_sha256": "b86fe0119df496711e6283e079b78a8822d47ca4c18967594ab4abf2f14ed997"
+        }
+      ],
+      "docker_cleanup": true,
+      "ports": {
+        "POSTGRES": 25432,
+        "TEMPORAL": 27233,
+        "S3": 25900,
+        "API": 28080,
+        "S3_API": 28081,
+        "WEB": 25173
+      },
+      "scope": "Additional accepted-source browser prerequisite probe only; no loader override",
+      "source_unchanged": true,
+      "source_manifest_sha256": "53d632fd3ce7034a3bed17f1f57914f7fdd523fb6ae62886d36a385ee11808f1",
+      "completed_at": "2026-11-24T02:22:29.475546+00:00",
+      "private_local_result_path": "/raid/arup/tulshe-ci-final-20261123/.data/ci-browser-no-override/reports/result.json",
+      "result_sha256": "48024bb715dc1913e0ea139713a7646893fedf0370e8e861a6e3e7a476d75330",
+      "failure_explanation": "Probe harness omitted required generic interactive fixture worker; Chromium launched, accessibility passed and Create remained queued. This was corrected only in the focused probe harness."
+    },
+    {
+      "passed": true,
+      "candidate_commit": "20a261e138107b71391859d2a1c109db01a0457f",
+      "started_at": "2026-11-24T02:23:45.475569+00:00",
+      "ld_library_path_present": false,
+      "steps": [
+        {
+          "name": "dependencies",
+          "exit_code": 0,
+          "log_sha256": "4917827b0affa1f3dad83a3b5f2927a2fb218f46f9cfc491deb0a222970dc702"
+        },
+        {
+          "name": "browser",
+          "exit_code": 0,
+          "log_sha256": "313c8a0861c4d97e4cc26e4589afe2c66070a95b7eb02a3a9e9b98ee6fc05e36"
+        },
+        {
+          "name": "cleanup",
+          "exit_code": 0,
+          "log_sha256": "4154810574f4e9251da5af323ed3f75b58a169e0bbbd3cdcac0ae50c9ad26ca1"
+        }
+      ],
+      "docker_cleanup": true,
+      "ports": {
+        "POSTGRES": 25432,
+        "TEMPORAL": 27233,
+        "S3": 25900,
+        "API": 28080,
+        "S3_API": 28081,
+        "WEB": 25173
+      },
+      "scope": "Additional accepted-source browser prerequisite probe only; no loader override; includes required fixture worker",
+      "source_unchanged": true,
+      "source_manifest_sha256": "53d632fd3ce7034a3bed17f1f57914f7fdd523fb6ae62886d36a385ee11808f1",
+      "completed_at": "2026-11-24T02:24:37.185012+00:00",
+      "private_local_result_path": "/raid/arup/tulshe-ci-final-20261123/.data/ci-browser-no-override-2/reports/result.json",
+      "result_sha256": "678ed25fdd6f73aec29cecd79846cc96dc0b4cf3edf9cd0e112b3e48cf3bec4a"
+    }
+  ]
+}

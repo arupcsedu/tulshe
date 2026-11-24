@@ -7,10 +7,15 @@ conflicts are recorded under `docs/dev/decisions/`. Development uses local Git
 ## Current deployment and GitHub
 
 The [November23 implementation and verification report](two-a100-github-20261123.md)
-records the actual migration,212/212 independent configuration checks, preserved
-historical evidence and the still-pending final-source CI/publication steps.
+records the actual migration, 212/212 independent configuration checks and the
+completed clean-checkout local CI on `20a261e`: 2027 Python passes, 17 skips,
+7 deselections, 22 public journeys, 305 web units/build and 2 Chromium checks, plus
+contracts, migrations and requirements. Its [source-bound receipt](../../artifacts/verification/github-ci/accepted-source.json)
+confirms all 1559 source hashes unchanged and owned-service cleanup. Local Python
+was 3.12.3; the workflow's hosted 3.12.12 runtime has not been run. GitHub publication
+and its first remote Actions result remain pending; later changes are docs/evidence only.
 
-The November23 configuration uses **A1000 and A1004 only**, with one explicit
+The November23 configuration uses **A100 0 and A100 4 only**, with one explicit
 cold runtime profile per device. The twelve canonical model containers have been
 reconfigured and are stopped while the separate `ragbench_engine` allocation
 occupies the available GPU memory. Follow [two-A100 activation](two-a100.md)

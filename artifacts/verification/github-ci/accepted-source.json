@@ -1,0 +1,233 @@
+{
+  "schema": "tulshe.clean-checkout-cpu-ci.local-validation.v1",
+  "status": "passed",
+  "recorded_at": "2026-11-24T02:32:49.497789+00:00",
+  "candidate_commit": "20a261e138107b71391859d2a1c109db01a0457f",
+  "frozen_product_commit": "bf2e27f32b374571f20cdd7b4ca55a68953ed159",
+  "bootstrap_source_commit": "bf2e27f32b374571f20cdd7b4ca55a68953ed159",
+  "bootstrap_inputs_unchanged_to_candidate": true,
+  "scope": "Complete unmodified tools/ci/run.py on a clean local Linux checkout, including browser. This is local validation of the hosted workflow logic, not an observed GitHub Actions run.",
+  "command": ".venv/bin/python tools/ci/run.py",
+  "no_browser_flag_used": false,
+  "started_at": "2026-11-24T02:19:10.411534+00:00",
+  "completed_at": "2026-11-24T02:30:35.486866+00:00",
+  "elapsed_seconds": 685.075332,
+  "source": {
+    "clean_git_status_before": true,
+    "clean_git_status_after": true,
+    "unchanged": true,
+    "file_count": 1559,
+    "before_manifest_sha256": "53d632fd3ce7034a3bed17f1f57914f7fdd523fb6ae62886d36a385ee11808f1",
+    "after_manifest_sha256": "53d632fd3ce7034a3bed17f1f57914f7fdd523fb6ae62886d36a385ee11808f1",
+    "workflow_sha256": "fe7c68c1a5ccf8d9314a04917c86c23075f5e144db1380c72be5cf9b1a33ca35",
+    "full_source_manifests_private_report": "/raid/arup/tulshe/.data/github-ci-validation/20261123/accepted/ci/reports/result.json",
+    "full_report_sha256": "613c449c91a45b0c51ea51ebcc537660e2f819e83052a73fa3deb52a14073e48"
+  },
+  "results": {
+    "controlled_python": {
+      "tests": 2044,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 17,
+      "passed": 2027,
+      "deselected": 7
+    },
+    "public_async_editor_refund_journeys": {
+      "tests": 22,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 22
+    },
+    "web_unit_passed": 305,
+    "web_production_build": "passed",
+    "contracts": {
+      "status": "passed",
+      "schemas": 95,
+      "canonical_fixtures": 12,
+      "shared_snapshots": 89,
+      "exact_price_vectors": 4,
+      "generation_clean": true
+    },
+    "migrations": {
+      "status": "passed",
+      "disposable_prior_schema_prefixes": 5
+    },
+    "requirements_check_passed": 53,
+    "chromium": {
+      "tests": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "workflow_actionlint": {
+      "status": "passed",
+      "version": "1.7.11",
+      "binary_sha256": "1ef54b3443db3e2c2ef3b82c565c328ce1d76420ae13e0df3676f936dfcdb77c"
+    },
+    "ci_isolation_guard_tests": 26,
+    "counting_note": "CI guard and requirement tests are included in the controlled Python total; focused no-loader browser probes repeat the same two browser journeys. Do not sum overlapping packets."
+  },
+  "steps": [
+    {
+      "name": "dependencies",
+      "exit_code": 0,
+      "log_sha256": "c53f2fece8abeb883fa6cccc04c1ce6b8f4e445883c2de2adaec3708abbb825c"
+    },
+    {
+      "name": "contracts",
+      "exit_code": 0,
+      "log_sha256": "37782b81d7fce423e406112a1f81ba99adf312d8c634c846ce247c2caeac59e5"
+    },
+    {
+      "name": "python",
+      "exit_code": 0,
+      "log_sha256": "12c0bc87f3bde670f80d8ee99861f83e430bf002571c897960bfb8b17248cad6"
+    },
+    {
+      "name": "web-build",
+      "exit_code": 0,
+      "log_sha256": "2b680b2f234e3dec835a636ecb13f3adc5a553e4569600a116b5b6b623dcd920"
+    },
+    {
+      "name": "web-unit",
+      "exit_code": 0,
+      "log_sha256": "ff0f51408dd8fdf317d7dc2a90e125f9712b32aad8414952d8874fc739ea5163"
+    },
+    {
+      "name": "migrations",
+      "exit_code": 0,
+      "log_sha256": "2fa5acd6d7c9358601ce8074546a5a3e42d675cb3aef79c2270748975f9e5082"
+    },
+    {
+      "name": "requirements",
+      "exit_code": 0,
+      "log_sha256": "e08b63e873c7fdd01651cb51b58a8de70924c19da9796994bbb4c7a0487e1e5d"
+    },
+    {
+      "name": "public-journeys",
+      "exit_code": 0,
+      "log_sha256": "6b1197dd58d048aef9e460d877c3d2ff12c2322f540786fb326975557209acb0"
+    },
+    {
+      "name": "browser",
+      "exit_code": 0,
+      "log_sha256": "313c8a0861c4d97e4cc26e4589afe2c66070a95b7eb02a3a9e9b98ee6fc05e36"
+    },
+    {
+      "name": "cleanup",
+      "exit_code": 0,
+      "log_sha256": "c3d46c4d562f777c34279468ec425725fe1fe53e678716471fd4c4e702064c23"
+    }
+  ],
+  "runtime_custody": {
+    "configuration_root": "/raid/arup/tulshe-ci-final-20261123",
+    "data_root": "/raid/arup/tulshe-ci-final-20261123/.data/ci/runtime/data",
+    "postgres_port": 15432,
+    "isolated_configuration_asserted_before_db_calls": true
+  },
+  "cleanup": {
+    "owned_compose_project": "tulshe-ci-local-679da702a41c",
+    "compose_down_volumes_passed": true,
+    "remaining_owned_resources": {
+      "container": [],
+      "network": [],
+      "volume": []
+    },
+    "all_configured_ports_released": [
+      15432,
+      17233,
+      15900,
+      18080,
+      18081,
+      15173
+    ],
+    "remaining_checkout_service_processes": [],
+    "scope": "Only newly created owned Compose projects/volumes and runner-created process groups were stopped. Configured application and foreign workloads were not stopped by this CI runner."
+  },
+  "local_prerequisites": {
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+    "versions": {
+      "python": "Python 3.12.3",
+      "node": "v22.23.5",
+      "npm": "10.9.9",
+      "docker": "Docker version 29.6.2, build dfc4efb",
+      "compose": "Docker Compose version v5.7.1",
+      "playwright": "Version 1.65.1",
+      "decoder": {
+        "version": 1,
+        "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+        "policy": "decode-cell-v1",
+        "source_sha256": {
+          "services/asset_processing/worker.py": "84e453fdfee5beb7d66c50fff828a1c882d40a7071d77b976f3566b77b518ca6",
+          "infra/sandbox/Dockerfile": "60bb95f427ba10e774a5295d944a978720cbd28b0bc80acd02ba1e01b11b29a2",
+          "infra/sandbox/fonts.conf": "112b4a74dcfe26f5b28010c09f63ddd4d0e4eaaa376515f6a01f3575986386b0"
+        },
+        "tool_sha256": {
+          "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+          "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d",
+          "DejaVuSans.ttf": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+          "pillow-12.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "b87843e225e74576437fd5b6a4c2205d422754f84a06942cfaf1dc32243e45a8"
+        },
+        "network": "none",
+        "gpu": false
+      }
+    },
+    "fresh_real_venv_and_node_modules": true,
+    "no_shared_runtime_or_model_fixture_copies": true,
+    "bootstrap_log_sha256": "c64a73cd61c992c99c7a4651a5c13f67e1c7a87eea41eeb02f2f78485a1465a2",
+    "chromium_install_command": "npx playwright install chromium",
+    "hosted_with_deps_command_not_executed_locally": true,
+    "full_run_ld_library_path": "/raid/arup/tulshe/.tools/playwright-deps/root/usr/lib/x86_64-linux-gnu:/raid/arup/tulshe/.tools/playwright-deps/root/usr/lib/x86_64-linux-gnu/blas:/raid/arup/tulshe/.tools/playwright-deps/root/usr/lib/x86_64-linux-gnu/lapack:/raid/arup/tulshe/.tools/playwright-deps/root/usr/lib:/raid/arup/tulshe/.tools/playwright-deps/root/lib/x86_64-linux-gnu",
+    "ldd_missing_libraries_without_override": {
+      "/home/arup/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell": [],
+      "/home/arup/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome": []
+    },
+    "ldd_libraries_resolved_from_override": {
+      "/home/arup/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell": [],
+      "/home/arup/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome": []
+    },
+    "focused_real_browser_probe_without_override": "2 passed, own services torn down, source unchanged",
+    "hosted_requested_python": "3.12.12",
+    "hosted_requested_node": "22.23.5",
+    "github_hosted_execution_observed": false
+  },
+  "excluded_model_fixture_files": {
+    "tests/verification/q10/test_image_api.py": "Requires the healthy pinned native image worker even for non-generating quote/admission cases.",
+    "tests/verification/q15/test_native_text.py": "Requires the healthy pinned Qwen worker/tokenizer even for admission and host-loss cases.",
+    "tests/verification/q20/test_pretrained_release.py": "Requires the original evaluated adapter, tokenizer and signed warm CPU releases outside Git.",
+    "tests/verification/q22/test_native_artifact_evidence.py": "Requires the five original retained GPU-generated audio/video files outside Git."
+  },
+  "excluded_live_registry_cases": [
+    "tests/verification/q26/test_rights_and_imports.py::test_pending_source_withdrawal_masks_history_idempotent_retry_and_new_admission_before_file_consumer",
+    "tests/verification/q26/test_rights_and_imports.py::test_deleted_account_dependency_is_blocked_even_before_registry_retry",
+    "tests/verification/q26/test_rights_and_imports.py::test_admission_rechecks_withdrawal_of_the_accepted_release_after_catalog_promotion",
+    "tests/verification/q26/test_rights_and_imports.py::test_registry_failure_keeps_tombstone_and_database_retry_without_exposing_exception_text"
+  ],
+  "excluded_live_source_profile_cases": [
+    "tests/verification/q17/test_live_research.py::test_catalog_keeps_live_external_transfer_explicit_and_quote_copies_terms",
+    "tests/verification/q17/test_live_research.py::test_workspace_file_and_unsupported_options_are_rejected_before_live_dispatch"
+  ],
+  "separately_executed_public_journeys": [
+    "tests/verification/q13/test_editor.py",
+    "tests/verification/q16/test_commerce_ledger.py::test_full_refund_then_canonical_reversal_restores_only_unconsumed_original_credits"
+  ],
+  "qualification_boundaries": {
+    "physical_gpu_inference": "not_run",
+    "external_provider_delivery": "not_run",
+    "ios_android_clients": "not_run",
+    "native_quality_latency_fleet_acceptance": "not_claimed",
+    "private_original_native_fixture_bytes": "not_copied_or_synthesized",
+    "github_publication_or_remote_actions": "not_performed_by_this_validation"
+  },
+  "retained_private_logs": "/raid/arup/tulshe/.data/github-ci-validation/20261123/accepted",
+  "setup_history_receipt": {
+    "path": "artifacts/verification/github-ci/setup-and-isolation-history.json",
+    "sha256": "61990d2374e4fb4f28ac18975217c986556d3d3fc55d1856948268af7107cb9c"
+  },
+  "browser_prerequisite_receipt": {
+    "path": "artifacts/verification/github-ci/local-browser-prerequisites.json",
+    "sha256": "03e3ed3fedc48391e3430c2a4dd7c23bfb3d5ab4d30e60e246ca2cd932b4206b"
+  },
+  "scoped_artifact_custody": "Tracked receipts contain source/tool/log hashes and counts; runtime keys/tokens/database volumes are omitted. Private local archives copy reports only, never CI runtime key files."
+}

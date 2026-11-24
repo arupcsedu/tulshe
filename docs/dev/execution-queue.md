@@ -3,17 +3,25 @@
 ## Current next actions as of November 23
 
 The [two-A100 and GitHub report](two-a100-github-20261123.md) records the current
-`bf2e27f` implementation and actual stopped-container migration. Twelve canonical
+accepted `20a261e` CI source and actual stopped-container migration. Twelve canonical
 cold profiles now use physical A100 0/4 only; twelve original backups are retained.
 All 45 reviewed Tulshe GPU containers are stopped with automatic restart disabled.
 The unrelated `ragbench_engine` allocation is unchanged and currently prevents
-fresh model startup. Independent configuration review passes212/212 checks;
-the separate204-pass/3-skip policy packet and420-pass legacy/cache packet retain
+fresh model startup. Independent configuration review passes 212/212 checks;
+the separate 204-pass/3-skip policy packet and 420-pass legacy/cache packet retain
 their own overlapping scopes.
+
+Complete local CI has passed on exact candidate
+`20a261e138107b71391859d2a1c109db01a0457f`: 2027 controlled Python passes,
+17 skips/7 deselections, 22 public journeys, 305 web units/build, 2 Chromium checks,
+contracts, five migration prefixes and 53 requirement checks. All 1559 source
+hashes were unchanged and all owned services/resources were removed; see the
+[accepted-source receipt](../../artifacts/verification/github-ci/accepted-source.json).
+The local run used Python 3.12.3; the hosted 3.12.12 runtime remains unexecuted.
+Subsequent changes are documentation/evidence only.
 
 | Priority | Next action | Exact prerequisite / current state |
 | --- | --- | --- |
-| 1 | Finish final-source isolated backend/web CI and retain its complete receipt | Current-source run is pending; the earlier1827-pass/17-skip/7-deselection candidate is preliminary and does not qualify the final source |
 | 1 | Publish existing history privately under `arupcsedu/tulshe` and observe the first push check | GitHub CLI account authentication is missing and no remote exists; [exact publication process](github-publication.md) is ready |
 | 1 | Activate the required two-A100 cold profiles and verify real model outputs through web | A100 0/4 must have sufficient free memory; unrelated benchmark remains under its current ownership; use [the controller runbook](two-a100.md) |
 | 2 | Continue the remaining qualification packets below | Retain their exact external, model, human and fleet prerequisites; native mobile acceptance remains excluded |

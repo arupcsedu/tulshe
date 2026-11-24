@@ -79,9 +79,10 @@
         "artifacts/verification/recursive-20261120/contracts-v5.json",
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
-        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json"
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "artifacts/verification/github-ci/accepted-source.json"
       ],
-      "rationale": "Current v5 portable evidence has 89 typed snapshots and 85 previous-consumer snapshots per language. Separate browser receipts identify synthetic approved-web transport, real original-CC0 private CPU output, fixed 120s music and one actual upscaled720 video; their point/fixture scopes remain explicit."
+      "rationale": "Current v5 portable evidence has 89 typed snapshots and 85 previous-consumer snapshots per language. Separate browser receipts identify synthetic approved-web transport, real original-CC0 private CPU output, fixed 120s music and one actual upscaled720 video; their point/fixture scopes remain explicit. The November23 accepted-source isolated CPU workflow also passes 305 web unit cases and 2 actual Chromium cases against its disposable API, with synthetic text explicitly identified and no native-model inference."
     },
     {
       "id": "F0.roundtrip",
@@ -135,7 +136,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "When physical A1000/4 are free, activate one named cold profile per device with the guarded controller and collect fresh output/readiness evidence. Do not restore all historical cells concurrently or evict foreign workloads.",
+      "next_action": "When physical A100 0/4 are free, activate one named cold profile per device with the guarded controller and collect fresh output/readiness evidence. Do not restore all historical cells concurrently or evict foreign workloads.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -160,7 +161,7 @@
         "artifacts/verification/two-a100/20261123/current-state.json",
         "tests/verification/two_a100/current_state.py"
       ],
-      "rationale": "Current configuration creates twelve stopped cold profiles restricted to A1000/4 and preserves the old containers as stopped backups. Independent inspection passes212/212, with the sole additional Docker OOM default normalization explicitly recorded. Previous four-GPU output/profile proofs are historical; the foreign ragbench allocation prevents current two-GPU activation and new output qualification."
+      "rationale": "Current configuration creates twelve stopped cold profiles restricted to A100 0/4 and preserves the old containers as stopped backups. Independent inspection passes 212/212, with the sole additional Docker OOM default normalization explicitly recorded. Previous four-GPU output/profile proofs are historical; the foreign ragbench allocation prevents current two-GPU activation and new output qualification."
     },
     {
       "id": "F0.migrations",
@@ -175,9 +176,10 @@
       "evidence": [
         "contracts/checks/evidence/migrations.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/run.json"
+        "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/run.json",
+        "artifacts/verification/github-ci/accepted-source.json"
       ],
-      "rationale": "The retained five-prefix disposable PostgreSQL upgrade-to033 evidence is unchanged; the current isolated web CI also passes. Deployed old-binary rollback, backups and writer fencing still require their own rehearsal."
+      "rationale": "The retained five-prefix disposable PostgreSQL upgrade-to033 evidence is unchanged; the current isolated web CI also passes. Deployed old-binary rollback, backups and writer fencing still require their own rehearsal. The November23 accepted-source clean checkout independently passes all 5 disposable migration prefixes; this remains local execution, with no hosted GitHub run yet."
     },
     {
       "id": "F0.governance",
@@ -203,9 +205,13 @@
         "docs/dev/github-ci.md",
         ".github/workflows/push-ci.yml",
         "artifacts/verification/github-publication/preflight-20261123.json",
-        "docs/dev/two-a100-github-20261123.md"
+        "docs/dev/two-a100-github-20261123.md",
+        "artifacts/verification/github-ci/accepted-source.json",
+        "artifacts/verification/github-ci/local-browser-prerequisites.json",
+        "artifacts/verification/github-ci/setup-and-isolation-history.json",
+        "artifacts/verification/github-publication/preflight-final-20261123.json"
       ],
-      "rationale": "The November23 user constraint supersedes the local four-GPU deployment: default physical devices are only A100 0/4, with exclusive cold profiles. The new SHA-pinned GitHub workflow declares unfiltered push/PR CPU backend/web checks; GitHub upload and hosted execution are still pending account authentication. Older output receipts retain their dated scope."
+      "rationale": "The November23 user constraint supersedes the local four-GPU deployment: default physical devices are only A100 0/4, with exclusive cold profiles. The SHA-pinned GitHub workflow declares unfiltered push/PR CPU backend/web checks. Its complete clean local execution at 20a261e passes 2027 Python tests, 305 web tests, 22 public journeys, 2 Chromium cases, contracts/build, 5 migration prefixes and 53 offline audit checks, with source unchanged and owned teardown confirmed. Local Python is 3.12.3; the hosted 3.12.12 execution remains unobserved because GitHub publication/authentication is pending. Setup failures, model/live exclusions and overlapping denominators are preserved; no fresh model or production qualification is inferred."
     },
     {
       "id": "P1.oidc",
@@ -914,7 +920,7 @@
         "services/workers/gpu_policy.py",
         "docs/dev/two-a100.md"
       ],
-      "rationale": "Current two-GPU routing maps text/research/FLUX to physical0 and native speech/music/video/conditioning to4. Capabilities are masked when the selected cold runtime is unavailable or the physical device is under maintenance/fault. The simple task/model/difficulty composer and explicit media presets are retained; no GPU output was newly generated for this change."
+      "rationale": "Current two-GPU routing maps text/research/FLUX to physical GPU 0 and native speech/music/video/conditioning to GPU 4. Capabilities are masked when the selected cold runtime is unavailable or the physical device is under maintenance/fault. The simple task/model/difficulty composer and explicit media presets are retained; no GPU output was newly generated for this change."
     },
     {
       "id": "P4.fairness",
@@ -936,7 +942,7 @@
         "services/api/test_two_gpu_capacity.py",
         "artifacts/verification/two-a100/independent-policy-capacity.json"
       ],
-      "rationale": "The current two-GPU admission policy additionally serializes logical pools sharing each physical A100 under real PostgreSQL locks, preserves each pool weighted head and orders eligible heads by enqueue time, blocks claims during maintenance or any physical fault marker, and keeps CPU work independent. Independent policy/capacity/recovery checks pass204 with3 explicit opt-in Temporal skips; this is not representative fleet/SLO qualification."
+      "rationale": "The current two-GPU admission policy additionally serializes logical pools sharing each physical A100 under real PostgreSQL locks, preserves each pool weighted head and orders eligible heads by enqueue time, blocks claims during maintenance or any physical fault marker, and keeps CPU work independent. Independent policy/capacity/recovery checks pass 204 with 3 explicit opt-in Temporal skips; this is not representative fleet/SLO qualification."
     },
     {
       "id": "P4.live-dispatch",
@@ -1036,7 +1042,7 @@
         "qualification"
       ],
       "remaining_detail": "Dated recovery restored ten canonical containers with unchanged IDs/pins and seven fresh bounded web outcomes. Later120s and upscaled720 cells have separate startup receipts. New upscaled720 startup loads no resident model; one actual main chain retains all eleven existing model cells. Sustained health/load and production model acceptance remain unqualified.",
-      "next_action": "When physical A1000/4 are free, activate one named cold profile per device with the guarded controller and collect fresh output/readiness evidence. Do not restore all historical cells concurrently or evict foreign workloads.",
+      "next_action": "When physical A100 0/4 are free, activate one named cold profile per device with the guarded controller and collect fresh output/readiness evidence. Do not restore all historical cells concurrently or evict foreign workloads.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -1060,7 +1066,7 @@
         "artifacts/verification/two-a100/20261123/current-state.json",
         "tests/verification/two_a100/current_state.py"
       ],
-      "rationale": "Current deployed configuration is only A1000/4 with one cold runtime per physical device, explicit Docker requests and no auto-start. Twelve exact original backups and foreign ragbench are preserved. Independent controller tests45, broader policy/capacity checks204 with3 skips, and legacy/cache guards420 pass under their separate scopes; all45 Tulshe GPU-request containers are stopped with restart disabled. Live startup safely rejects foreign occupancy before model starts, so prior four-GPU outputs do not qualify new two-GPU runtime output."
+      "rationale": "Current deployed configuration is only A100 0/4 with one cold runtime per physical device, explicit Docker requests and no auto-start. Twelve exact original backups and foreign ragbench are preserved. Independent controller tests 45, broader policy/capacity checks 204 with 3 skips, and legacy/cache guards 420 pass under their separate scopes; all 45 Tulshe GPU-request containers are stopped with restart disabled. Live startup safely rejects foreign occupancy before model starts, so prior four-GPU outputs do not qualify new two-GPU runtime output."
     },
     {
       "id": "P5.tracing",

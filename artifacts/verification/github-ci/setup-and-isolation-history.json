@@ -1,0 +1,122 @@
+{
+  "recorded_at": "2026-11-24T02:11:55.510537+00:00",
+  "scope": "Preliminary CI bootstrap/isolation development history, not final accepted-source verification",
+  "preliminary_app_commit": "c5f157dd1ee25c56dc5ef3b709360482f26d41d1",
+  "worktree": "/raid/arup/tulshe-ci-push-20261123",
+  "fresh_venv_and_npm_dependencies": true,
+  "private_model_or_runtime_fixtures_copied": false,
+  "local_python_version": "3.12.3",
+  "local_node_version": "22.23.5",
+  "hosted_python_version": "3.12.12",
+  "setup_findings": [
+    {
+      "finding": "Docker Compose plugin absent before dependency startup",
+      "resolution": "Checksum-verified Compose fallback added to bootstrap"
+    },
+    {
+      "finding": "Application config had been imported before isolated env in an early setup attempt; idempotent seed touched the configured DSN before tests",
+      "impact": "No tests ran, no reset/delete was issued. Root independent inspection found all three seed-origin credit lots unique with original 2026-11-15T01:47:45.290634Z creation time; no new seed grant was created.",
+      "resolution": "Replace process environment before any application import; assert exact CI DSN/ROOT/DATA_ROOT before any database helper; regressions cover poisoned inherited variables and cached wrong config",
+      "verification_attribution": "Parent agent independently inspected the main seed origins in this session; this receipt writer did not query or rewrite the main database."
+    },
+    {
+      "finding": "Temporal container had no usable health check at startup",
+      "resolution": "Real Temporal client connect/readiness gate before worker startup"
+    },
+    {
+      "finding": "S3 PUT returned 500 because a five-volume cap could not allocate required storage",
+      "resolution": "Disposable SeaweedFS has 20 volumes capped at 64 MiB; actual PUT/GET/DELETE readiness plus real multipart tests"
+    },
+    {
+      "finding": "Clean checkout lacks original native model/output/release fixtures",
+      "resolution": "Explicit exclusions recorded in source and reports; no synthesized witnesses"
+    },
+    {
+      "finding": "Editor/refund async journeys need workers that disturb earlier controlled dispatch tests",
+      "resolution": "Separate controlled test phase from live fixture-worker public journeys"
+    },
+    {
+      "finding": "Filtered child env alone left inherited parent variables; diagnostic log failure could block teardown",
+      "resolution": "Exact environment replacement and unconditional owned project teardown, each covered by regression tests"
+    }
+  ],
+  "bootstrap_log": {
+    "private_local_path": "/raid/arup/tulshe-ci-push-20261123/.data/ci-bootstrap-validation.log",
+    "sha256": "f8516a772cc21756ed2ca785aa56a0f91e82151a1f5857b1b9998ab95cf40f06"
+  },
+  "failed_attempts": [
+    {
+      "name": "s3-image-prerequisites",
+      "passed": false,
+      "started_at": "2026-11-24T01:50:31.985124+00:00",
+      "completed_at": "2026-11-24T01:55:01.363379+00:00",
+      "docker_cleanup": true,
+      "private_local_report": "/raid/arup/tulshe-ci-push-20261123/.data/ci-attempts/s3-image-prerequisites/result.json",
+      "sha256": "59990c9476be4414699418488fe58582f60acaeb34b6b8e912ef1040f5e4ce33"
+    },
+    {
+      "name": "worker-phases",
+      "passed": false,
+      "started_at": "2026-11-24T01:56:33.925020+00:00",
+      "completed_at": "2026-11-24T02:01:54.222119+00:00",
+      "docker_cleanup": true,
+      "private_local_report": "/raid/arup/tulshe-ci-push-20261123/.data/ci-attempts/worker-phases/result.json",
+      "sha256": "6270f01b64d01005a5d22581d552dfd3463f897e28a30d41ee9d4efd23e4b18b"
+    }
+  ],
+  "isolated_browser_probe": {
+    "passed": true,
+    "tests": 2,
+    "postgres_port": 25432,
+    "temporal_port": 27233,
+    "s3_port": 25900,
+    "api_ports": [
+      28080,
+      28081
+    ],
+    "web_port": 25173,
+    "docker_cleanup": true,
+    "result_sha256": "aa94d27d77869622cd40bfc5f75421b8d172fd58d2064d5c72b1cc4ec9afc100",
+    "browser_log_sha256": "d0f22b5aaf5f4f085ac633a13430cf02252aaf03bc3a431bbd903f68d3bc3430"
+  },
+  "final_accepted_source_run": {
+    "passed": true,
+    "candidate_commit": "20a261e138107b71391859d2a1c109db01a0457f",
+    "source_unchanged": true,
+    "local_python_version": "3.12.3",
+    "hosted_python_version_not_executed_locally": "3.12.12",
+    "private_local_report": "/raid/arup/tulshe/.data/github-ci-validation/20261123/accepted/ci/reports/result.json",
+    "report_sha256": "613c449c91a45b0c51ea51ebcc537660e2f819e83052a73fa3deb52a14073e48",
+    "docker_cleanup": true
+  },
+  "preliminary_full_cpu_run": {
+    "passed": true,
+    "candidate_commit": "c5f157dd1ee25c56dc5ef3b709360482f26d41d1",
+    "source_unchanged": true,
+    "docker_cleanup": true,
+    "python_passed": 1827,
+    "python_skipped": 17,
+    "python_deselected": 7,
+    "public_journeys_passed": 22,
+    "web_unit_passed": 305,
+    "requirements_passed": 52,
+    "browser": "separately verified; this run used --no-browser",
+    "private_local_report": "/raid/arup/tulshe-ci-push-20261123/.data/ci/reports/result.json",
+    "sha256": "f73ed539556df50524d24d1779b69e75bdb0d86ad2217ae81064704850f7c83c"
+  },
+  "retained_preliminary_archive": "/raid/arup/tulshe/.data/github-ci-validation/20261123/preliminary",
+  "accepted_source_loader_probes": [
+    {
+      "passed": false,
+      "result_sha256": "48024bb715dc1913e0ea139713a7646893fedf0370e8e861a6e3e7a476d75330",
+      "private_local_result_path": "/raid/arup/tulshe-ci-final-20261123/.data/ci-browser-no-override/reports/result.json",
+      "explanation": "Probe harness omitted required generic interactive fixture worker; Chromium launched, accessibility passed and Create remained queued. This was corrected only in the focused probe harness."
+    },
+    {
+      "passed": true,
+      "result_sha256": "678ed25fdd6f73aec29cecd79846cc96dc0b4cf3edf9cd0e112b3e48cf3bec4a",
+      "private_local_result_path": "/raid/arup/tulshe-ci-final-20261123/.data/ci-browser-no-override-2/reports/result.json",
+      "explanation": "Passed both real API/browser checks with required generic interactive fixture worker and no loader override."
+    }
+  ]
+}
