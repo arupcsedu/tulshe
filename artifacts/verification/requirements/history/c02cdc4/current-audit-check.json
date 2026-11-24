@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0.0",
+  "client_as_of": "2026-11-23",
+  "started_at": "2026-11-24T02:35:22.545205+00:00",
+  "completed_at": "2026-11-24T02:35:27.043413+00:00",
+  "elapsed_seconds": 4.498,
+  "product_baseline_commit": "bf2e27f32b374571f20cdd7b4ca55a68953ed159",
+  "accepted_ci_source_commit": "20a261e138107b71391859d2a1c109db01a0457f",
+  "scope": "Offline full193-row source/evidence reconciliation after final local CI receipt and documentation. Current two-A100 configuration remains distinct from historical four-device outputs. No service/model/provider calls or release qualification.",
+  "command": "make requirements-check",
+  "exit_code": 0,
+  "focused_tests_passed": 53,
+  "focused_pytest_elapsed_seconds": 1.93,
+  "regeneration_and_check_passed": true,
+  "historical_inputs_preserved": true,
+  "evidence_file_hashes_verified": 177,
+  "input_hashes_verified": 9,
+  "requirements_summary": {
+    "requirements": 193,
+    "implementation": {
+      "implemented": 145,
+      "partial": 47,
+      "superseded": 1
+    },
+    "verification": {
+      "blocked": 14,
+      "bounded_pass": 119,
+      "local_pass": 58,
+      "not_run": 2
+    },
+    "scope": {
+      "backend_web_or_shared": 142,
+      "mixed_platform": 33,
+      "native_client_excluded": 18
+    },
+    "rows_with_remaining_work": 135,
+    "remaining_kinds": {
+      "engineering": 18,
+      "external_service": 40,
+      "fleet_capacity": 10,
+      "human_review": 35,
+      "native_client": 50,
+      "permissioned_model": 3,
+      "platform_deployment": 14,
+      "policy_decision": 23,
+      "qualification": 128
+    },
+    "partial_base_requirements": 32,
+    "partial_scenario_rollups": 15,
+    "changed_implementation_rows": 14,
+    "launch_qualified": 0
+  },
+  "product_code_changes_since_accepted_ci": [],
+  "product_code_changes_since_baseline": [],
+  "services_or_model_calls": 0,
+  "log": ".data/two-a100/requirements-final-success.log",
+  "log_sha256": "b0380f143ec7846d0d05e20b0e06963d82c02fa5dc05342ee026c6c08b19ac7e",
+  "source_and_output_manifest": [
+    {
+      "path": "Makefile",
+      "sha256": "d6d2dbd524a7f796fd648729fdb145cebbb7d5839f80032f8eb7e6c4f2801ad3"
+    },
+    {
+      "path": "artifacts/verification/requirements/checkpoint-risks.md",
+      "sha256": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b"
+    },
+    {
+      "path": "artifacts/verification/requirements/current-requirements.json",
+      "sha256": "2ec977d99c1866832f3f4322ea59aceb3c9b5c38eb3e6166b6b17de274593689"
+    },
+    {
+      "path": "artifacts/verification/requirements/current-requirements.md",
+      "sha256": "9ba5d3a25a36eae5ce0f88e91754d78d6b305b6d433823353d3a60aca0095062"
+    },
+    {
+      "path": "artifacts/verification/requirements/remaining-requirements.json",
+      "sha256": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae"
+    },
+    {
+      "path": "artifacts/verification/requirements/remaining-requirements.md",
+      "sha256": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba"
+    },
+    {
+      "path": "docs/dev/README.md",
+      "sha256": "45297ee1052ecb3378a33e173fce44158f08eb806f09be601f68a7dc9e314ed2"
+    },
+    {
+      "path": "docs/dev/execution-queue.md",
+      "sha256": "2c299a0d5877a80fba0955a22f1d4f690562e4d401f0841cd3618b6cdd48c174"
+    },
+    {
+      "path": "docs/dev/implementation-status.md",
+      "sha256": "a03fae48a9806a10818d321c72064207d3dfaa1331c298af789389a22ee82bdd"
+    },
+    {
+      "path": "docs/dev/two-a100-github-20261123.md",
+      "sha256": "db4f587c703bd454ff401fd62add2f613ddeaabc0decb2cd2123070f434d96dc"
+    },
+    {
+      "path": "docs/dev/verification.md",
+      "sha256": "04685c20ce10cb3e1fc57c3563b2dd6e006769e059f28caee71988b5352c7958"
+    },
+    {
+      "path": "docs/tulshe-dev.md",
+      "sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9"
+    },
+    {
+      "path": "tests/verification/requirements/accepted.json",
+      "sha256": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
+    },
+    {
+      "path": "tests/verification/requirements/current-baseline.json",
+      "sha256": "53cafe8f41155247b16fea685ec0b64f09b61c0e34eac2b242150509acb8b2ac"
+    },
+    {
+      "path": "tests/verification/requirements/current_matrix.py",
+      "sha256": "fbd31ab4818229f43bef1841c7e449c8e8c88f1cbcec8e05ac13a48aaef147a8"
+    },
+    {
+      "path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "sha256": "a2cad0302e1653db0a42eba2583191a5b1c56eb3140a28250de44106a891ac11"
+    },
+    {
+      "path": "tests/verification/requirements/reconciliation-platform.json",
+      "sha256": "f8f3da31336a5e0537616ded89c5718fb770e311394afbf7a8c6d82d40977354"
+    },
+    {
+      "path": "tests/verification/requirements/test_current_matrix.py",
+      "sha256": "a6ceba429f4a8a9d3a0dc0b3b20fb3a5dff62e1729bf11c00e0c26fab4ce6fd2"
+    }
+  ],
+  "preserved_prior_audit": "artifacts/verification/requirements/history/20261120T145624Z/current-audit-check.json",
+  "preserved_pre_final_audit_git_object": "20a261e:artifacts/verification/requirements/current-audit-check.json",
+  "preflight_failure": {
+    "scope": "Initial audit synthetic tree omitted the runtime-specific two-A100 runbook; fixed fixture to derive the queue using the actual baseline. No app source changed.",
+    "initial_result": "36 passed,17 fixture errors",
+    "corrected_result": "53 passed",
+    "retained_failure_log": ".data/two-a100/requirements-initial-two-gpu-fixture-failure.log"
+  }
+}

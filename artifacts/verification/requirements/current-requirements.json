@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "as_of": "2026-11-23",
-  "audited_commit": "bf2e27f32b374571f20cdd7b4ca55a68953ed159",
+  "audited_commit": "cc648ca9e5f89ac342aedfdca54d5e268d7c4fc1",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
@@ -28,11 +28,11 @@
     "preserved": true
   },
   "runtime_observation": {
-    "observed_at": "2026-11-24T02:16:20.366619+00:00",
+    "observed_at": "2026-11-24T04:25:12.722667+00:00",
     "client_as_of": "2026-11-23",
     "client_timezone": "America/New_York",
-    "authority": "Authenticated dated read-only Docker/configuration, HTTP and PostgreSQL observation at product bf2e27f. Collector creates one local development session and performs no generation. Current two-A100 cold configuration and prior four-GPU output campaigns retain separate scope.",
-    "snapshot_evidence": "artifacts/verification/two-a100/20261123/current-state.json",
+    "authority": "Authenticated current read-only Docker/configuration, HTTP and PostgreSQL observation after product cc648ca API/admin-worker reload. One development session is created; no inference/model/container mutation. Separate actual Staff web observation and fixture browser/control proofs retain distinct scope.",
+    "snapshot_evidence": "artifacts/verification/recursive-20261123/current-state.json",
     "collector_path": "tests/verification/two_a100/current_state.py",
     "collector_sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
     "web_and_api_http": 200,
@@ -108,7 +108,18 @@
     "live_two_a100_output_qualification": false,
     "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
     "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
-    "qualification_effect": "All twelve configured runtime profiles are stopped cold variants assigned only to A100 0/4, at most one loaded runtime per physical device. Twelve old containers are preserved as stopped backups; all 45 Tulshe GPU-request containers have restart disabled. The unrelated ragbench_engine allocation currently blocks activation on both allowed cards and is retained. All 15 native/GPU capabilities are unavailable; healthy CPU services do not imply native readiness. November20 four-device outputs remain historical and are not new two-device qualification. After sufficient memory is available, select one cold profile per device through the guarded controller; never restore all historical cells concurrently."
+    "qualification_effect": "Current configuration remains twelve stopped cold variants on A100 0/4 only, with one loaded runtime per physical device and twelve exact old backups preserved. The foreign benchmark blocks activation and is retained; all 15 native/GPU capabilities remain unavailable. Project pagination and Staff GPU observations are implemented and verified through web, but observations are dated configuration/fence data and do not check model health. Current GPU0 cache provisioning/proof/registration is CPU/fake-Docker verified; fresh real GPU0 cache qualification remains blocked. Historical November20 four-device outputs/cache proofs retain their original pins and scope. No new GPU inference or release qualification is inferred.",
+    "deployment_evidence": "artifacts/verification/recursive-20261123/deployment.json",
+    "staff_gpu_web_evidence": "artifacts/verification/gpu-deployment-web/main-live.json",
+    "github_publication": {
+      "repository": "https://github.com/arupcsedu/tulshe",
+      "visibility": "private",
+      "authenticated_account": "arupcsedu",
+      "observed_hosted_source": "c02cdc476218354ccf11abda2c3789f1668b7e87",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45321175863",
+      "observed_hosted_status": "success",
+      "new_product_integrated_push_verification": "pending"
+    }
   },
   "historical_reference_issues": [
     {
@@ -145,7 +156,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "53cafe8f41155247b16fea685ec0b64f09b61c0e34eac2b242150509acb8b2ac"
+      "sha256": "d9624330a32372e55819d786b83586d38b7ab08ccfd96bfda40ea3b4c54390c2"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -153,11 +164,11 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "a2cad0302e1653db0a42eba2583191a5b1c56eb3140a28250de44106a891ac11"
+      "sha256": "c1775b6d63b6cbd06513c88a4941d035d97a3c9efc1d92275b9ef90b4b75e4e8"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "f8f3da31336a5e0537616ded89c5718fb770e311394afbf7a8c6d82d40977354"
+      "sha256": "4b7759b1cfce73d33682dde8daa7cc4c008cb091ce7db277284fe85aafd7e737"
     }
   ],
   "evidence_inventory": [
@@ -185,6 +196,16 @@
       "path": "apps/web/evidence/archive-download.json",
       "sha256": "ac32ddb46cb93933ad7a4d19852801e18b715a783bbea388dcef3a20301e3ba3",
       "size_bytes": 3566
+    },
+    {
+      "path": "apps/web/src/admin/GPUDeployment.tsx",
+      "sha256": "4dc2235c614ff7ac68e5790d3675e58b1d475d8da0ebe5502d1f6d7fe53f0206",
+      "size_bytes": 4126
+    },
+    {
+      "path": "apps/web/src/project/assets.ts",
+      "sha256": "844c5ada269b39516f8bee6c134fdd68da9a1903013c05f1987e2a98fcfe012d",
+      "size_bytes": 2339
     },
     {
       "path": "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
@@ -287,9 +308,19 @@
       "size_bytes": 11178
     },
     {
+      "path": "artifacts/verification/github-ci/hosted-c02cdc4.json",
+      "sha256": "658f562f9d550f3cdedcbae2c76fd150397358a017e64d33eb77d22d7a5a3817",
+      "size_bytes": 12700
+    },
+    {
       "path": "artifacts/verification/github-ci/local-browser-prerequisites.json",
       "sha256": "03e3ed3fedc48391e3430c2a4dd7c23bfb3d5ab4d30e60e246ca2cd932b4206b",
       "size_bytes": 46870
+    },
+    {
+      "path": "artifacts/verification/github-ci/push-postgres-coverage.json",
+      "sha256": "7aa591f4beb536314e37357e7e642f10421d4e06837a44bdc9b5d60e3f94c042",
+      "size_bytes": 3315
     },
     {
       "path": "artifacts/verification/github-ci/setup-and-isolation-history.json",
@@ -320,6 +351,21 @@
       "path": "artifacts/verification/gpu-attribution/text-load-summary.json",
       "sha256": "bb9e85be41d39f9aec0928e9b20769ac6cc711af2a20e40bb4ce19a99b7b38b1",
       "size_bytes": 64979
+    },
+    {
+      "path": "artifacts/verification/gpu-deployment-web/browser-20261124T042249Z-c0feef.json",
+      "sha256": "0833ee75ad202397954042e5fc146bc6403938eeecf1d66538db9405fceb4fb7",
+      "size_bytes": 400296
+    },
+    {
+      "path": "artifacts/verification/gpu-deployment-web/independent-api.json",
+      "sha256": "e22c8cdbe1b18a45fba99ab23a68723098dba1b5aafe010705293bd227c6de86",
+      "size_bytes": 3995
+    },
+    {
+      "path": "artifacts/verification/gpu-deployment-web/main-live.json",
+      "sha256": "683a6bb3ee23a929dc5e0bb3c1e3a3d60c1061c98e54c9b142093b9c3ed074ff",
+      "size_bytes": 2530
     },
     {
       "path": "artifacts/verification/media-envelopes/campaign-final-cleanup.json",
@@ -400,6 +446,11 @@
       "path": "artifacts/verification/private-adapter/orphan-independent.json",
       "sha256": "7d2b82efa3d63b8812c237ee7be5bd0b0827979f592bb961b3b8766d1124611a",
       "size_bytes": 18972
+    },
+    {
+      "path": "artifacts/verification/project-asset-pagination/independent.json",
+      "sha256": "66bdb439c213d788b6f83e905378d5d1064c375a53f3a921e678323ce791a0e5",
+      "size_bytes": 1814
     },
     {
       "path": "artifacts/verification/q0/run.json",
@@ -527,6 +578,31 @@
       "size_bytes": 8313
     },
     {
+      "path": "artifacts/verification/recursive-20261123/contracts.json",
+      "sha256": "51e5c261cb9b12e1616c1b521c6b6931e4e1c27eaf66eee021e4de71079c9d50",
+      "size_bytes": 8310
+    },
+    {
+      "path": "artifacts/verification/recursive-20261123/current-state.json",
+      "sha256": "87f7a764db92a7c8127a394a25aa01b430df64b275d4760c718f4e35cb982789",
+      "size_bytes": 22597
+    },
+    {
+      "path": "artifacts/verification/recursive-20261123/deployment.json",
+      "sha256": "cf03f7f492fafad568a57c413c651256180d98139e029c2cfd7ca286fdf1f786",
+      "size_bytes": 3233
+    },
+    {
+      "path": "artifacts/verification/recursive-20261123/migrations.json",
+      "sha256": "c7149429c4a8f2836c7b2e9767ca4f122b8cf31810736d498793ff1bfa8cc655",
+      "size_bytes": 7070
+    },
+    {
+      "path": "artifacts/verification/recursive-20261123/web.json",
+      "sha256": "e5ab21c99369a35211d8667475293c962de2eb05edd8afb2639a2d7fad6727a4",
+      "size_bytes": 6896
+    },
+    {
       "path": "artifacts/verification/resident-hardening/live/summary.json",
       "sha256": "fa107d1c50a9d5120b1e1603207343b4d68146c55f0723ca781258aa96752782",
       "size_bytes": 801
@@ -585,6 +661,21 @@
       "path": "artifacts/verification/text-load-bounded/summary.json",
       "sha256": "d9e4c84a7e17152170b0e10b3b086574cfab08e7dcf9bbb3e49ada8e50744588",
       "size_bytes": 28280
+    },
+    {
+      "path": "artifacts/verification/two-a100-cache/controller-regression.json",
+      "sha256": "9194c7f6a9af84c3b34a937e9888b2f03b95523913c3e7bd912b6022674b2ea3",
+      "size_bytes": 1114
+    },
+    {
+      "path": "artifacts/verification/two-a100-cache/independent-final.json",
+      "sha256": "f52b3b79c65d4b894ff97b576d015368a304a053ae71f7c2bb20ac839a26f982",
+      "size_bytes": 8910
+    },
+    {
+      "path": "artifacts/verification/two-a100-cache/provisioning-20261123.json",
+      "sha256": "657612f196786c4b9875cf472b4350abcb48bf310b32ce15bd0219ebcb9e89ad",
+      "size_bytes": 6795
     },
     {
       "path": "artifacts/verification/two-a100/20261123/configuration.json",
@@ -778,18 +869,18 @@
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "2c299a0d5877a80fba0955a22f1d4f690562e4d401f0841cd3618b6cdd48c174",
-      "size_bytes": 13036
+      "sha256": "bbb1d3c6f0f6d384934c2680db4c39aeae2394671233dc8e49d56587604f4999",
+      "size_bytes": 13267
     },
     {
       "path": "docs/dev/github-ci.md",
-      "sha256": "f5edd9ecfa4ee1dad82f9b7ffd1268160df4b74e0ec9271a7ddd1eeec1f77e13",
-      "size_bytes": 7073
+      "sha256": "eb067c2f1caa14806a02584747ab4c1e080b4ee91ca22ab703e03d17be637940",
+      "size_bytes": 8792
     },
     {
       "path": "docs/dev/github-publication.md",
-      "sha256": "6f8d5b08ec77797ac9563f9d3ba9fa994f821deef4cd8f61e4a23394b3186a19",
-      "size_bytes": 4683
+      "sha256": "f822f6c8031f2e7eab74f3193eb0998906b9b0519e3ae6f35d91b32d289eee43",
+      "size_bytes": 5960
     },
     {
       "path": "docs/dev/gpu-attribution.md",
@@ -798,8 +889,8 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "a03fae48a9806a10818d321c72064207d3dfaa1331c298af789389a22ee82bdd",
-      "size_bytes": 15616
+      "sha256": "c7310f6ba04e9b58fa90bcd903c87514138c2b67c5417e414331bd4c30d25851",
+      "size_bytes": 16717
     },
     {
       "path": "docs/dev/model-compatibility.md",
@@ -812,9 +903,19 @@
       "size_bytes": 13426
     },
     {
+      "path": "docs/dev/recursive-execution-20261123.md",
+      "sha256": "e03cf12ed1068c2126334912807b7209ff4823b9b68bc8916b4014ab92c55958",
+      "size_bytes": 11245
+    },
+    {
       "path": "docs/dev/resource-admission.md",
       "sha256": "5c6985c8fe4b7ecd599a34ffff299b5c92f5b260097f7056c7b436c4ce5acec2",
       "size_bytes": 5386
+    },
+    {
+      "path": "docs/dev/runbooks/dedicated-text-cache.md",
+      "sha256": "189651fb309596f662c7b21353a49e7a37d41d4d0f631aa0ae128fd61f2f7af4",
+      "size_bytes": 13232
     },
     {
       "path": "docs/dev/runbooks/local-web-identity.md",
@@ -838,8 +939,8 @@
     },
     {
       "path": "docs/dev/two-a100-github-20261123.md",
-      "sha256": "db4f587c703bd454ff401fd62add2f613ddeaabc0decb2cd2123070f434d96dc",
-      "size_bytes": 8013
+      "sha256": "992a81ada3ed4c754f6277b197fe056e0415025e6e26a22984e66eb3f6d55e2f",
+      "size_bytes": 8344
     },
     {
       "path": "docs/dev/two-a100.md",
@@ -917,6 +1018,16 @@
       "size_bytes": 517
     },
     {
+      "path": "infra/gpu/cache_proof.py",
+      "sha256": "cc5ffd9a74a30d9cda3c343bbf26f07f98c1a2c6f2c4d4953800f5d379b3554d",
+      "size_bytes": 7176
+    },
+    {
+      "path": "infra/gpu/cache_window.py",
+      "sha256": "cdc9e42370ce83004991f200616b04e931f960328468eb3d779a31ee97cad430",
+      "size_bytes": 11075
+    },
+    {
       "path": "infra/gpu/evidence/sglang-qwen35-9b/result.json",
       "sha256": "d2602b1b566a5ede6c2ef10fc28a4cf1a33168cd46edac5ac46d00628bea16a4",
       "size_bytes": 4200
@@ -932,6 +1043,16 @@
       "size_bytes": 8164
     },
     {
+      "path": "infra/gpu/qualify_cache.py",
+      "sha256": "d37c838966a27cc3e0ebb02524cbb54f4a230dfeab7a492795a65f7bd0b163d6",
+      "size_bytes": 15833
+    },
+    {
+      "path": "infra/gpu/register_cache.py",
+      "sha256": "b2d3cc53b5a9c4e27965fff549bc6e066b25b0d723cc77324a1ab119de32e2c5",
+      "size_bytes": 3555
+    },
+    {
       "path": "infra/gpu/test_two_a100.py",
       "sha256": "d9d8894287becad342740b048c89f4d9444bf5b10bb3cec494bdd1c870f64708",
       "size_bytes": 20801
@@ -943,8 +1064,8 @@
     },
     {
       "path": "infra/gpu/two_a100.py",
-      "sha256": "81e84b13861b7dbe37f56bcf6428e79f9885be728b3bc3c9f868321c73d85dac",
-      "size_bytes": 30563
+      "sha256": "95e7d0ee00a0d169420652b2925ba7d9cd73cdd00a0a5ab22298dda1a2634e5b",
+      "size_bytes": 31271
     },
     {
       "path": "ml/evidence/cold-recovery.json",
@@ -952,9 +1073,19 @@
       "size_bytes": 593
     },
     {
+      "path": "services/api/asset_cursor.py",
+      "sha256": "2e451a340611bcc5e86109ee6b2636364ffa67154c2449f99cd436cb641f6e79",
+      "size_bytes": 2417
+    },
+    {
       "path": "services/api/capacity.py",
       "sha256": "337dbd6bc417440e779dd7e3050c00ddd7a7b3ceefc36c4decd2a82f58798e96",
       "size_bytes": 14487
+    },
+    {
+      "path": "services/api/migrations/034_project_asset_pagination.sql",
+      "sha256": "0717422d325041f297cbb0fe704b0aa1a08d6f2e715cad8d96a75eec182c06bc",
+      "size_bytes": 98
     },
     {
       "path": "services/api/operations.py",
@@ -995,6 +1126,11 @@
       "path": "services/workers/gpu_policy.py",
       "sha256": "5c73bcf54ee8145f51af461ccb7ed7039942c5c2e5b4e4f6669a9b7744d137ab",
       "size_bytes": 2911
+    },
+    {
+      "path": "services/workers/gpu_snapshot.py",
+      "sha256": "923e9b792e107adada5ce5997777b7269761be1b42c7723024e55694603d84f3",
+      "size_bytes": 12955
     },
     {
       "path": "services/workers/media/evaluation/fixtures.json",
@@ -1056,8 +1192,8 @@
     },
     "verification": {
       "blocked": 14,
-      "bounded_pass": 119,
-      "local_pass": 58,
+      "bounded_pass": 121,
+      "local_pass": 56,
       "not_run": 2
     },
     "scope": {
@@ -1065,7 +1201,7 @@
       "mixed_platform": 33,
       "native_client_excluded": 18
     },
-    "rows_with_remaining_work": 135,
+    "rows_with_remaining_work": 137,
     "remaining_kinds": {
       "engineering": 18,
       "external_service": 40,
@@ -1075,7 +1211,7 @@
       "permissioned_model": 3,
       "platform_deployment": 14,
       "policy_decision": 23,
-      "qualification": 128
+      "qualification": 130
     },
     "partial_base_requirements": 32,
     "partial_scenario_rollups": 15,
@@ -1108,9 +1244,17 @@
         "artifacts/verification/recursive-20261120/contracts-v4.json",
         "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/run.json",
         "artifacts/verification/recursive-20261120/contracts-v4-admin.json",
-        "artifacts/verification/recursive-20261120/contracts-v5.json"
+        "artifacts/verification/recursive-20261120/contracts-v5.json",
+        "artifacts/verification/recursive-20261123/contracts.json",
+        "artifacts/verification/recursive-20261123/migrations.json",
+        "artifacts/verification/recursive-20261123/web.json",
+        "docs/dev/recursive-execution-20261123.md",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts"
       ],
-      "rationale": "Current v5 OpenAPI and generated TS/Kotlin/Swift contracts pass 267 schema-validated portable roundtrips, including namespace-private release scope, private.verify_fixture staff action and the fixed 225-credit upscaled720 envelope. Earlier v4 receipts retain their original scope. This does not qualify native applications or production deployment.",
+      "rationale": "Current public contracts validate 98 schemas and 282 portable roundtrips with 94 current/85 previous-consumer snapshots per language. Asset pagination adds optional scope-bound cursor/limit parameters to the existing AssetList shape, preserving older consumers; the new optional Staff GPU overview uses sanitized typed DTOs. Native SDK/device and production acceptance remain separate.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1143,9 +1287,14 @@
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "artifacts/verification/github-ci/accepted-source.json"
+        "artifacts/verification/github-ci/accepted-source.json",
+        "artifacts/verification/recursive-20261123/contracts.json",
+        "artifacts/verification/recursive-20261123/migrations.json",
+        "artifacts/verification/recursive-20261123/web.json",
+        "docs/dev/recursive-execution-20261123.md",
+        "artifacts/verification/gpu-deployment-web/browser-20261124T042249Z-c0feef.json"
       ],
-      "rationale": "Current v5 portable evidence has 89 typed snapshots and 85 previous-consumer snapshots per language. Separate browser receipts identify synthetic approved-web transport, real original-CC0 private CPU output, fixed 120s music and one actual upscaled720 video; their point/fixture scopes remain explicit. The November23 accepted-source isolated CPU workflow also passes 305 web unit cases and 2 actual Chromium cases against its disposable API, with synthetic text explicitly identified and no native-model inference.",
+      "rationale": "Current 94-snapshot portable vectors include observed/unavailable GPU observations and bounded staff actions; 323 complete web unit cases/build pass. Actual disposable-API Chromium proves 237 asset metadata rows and an older timeline/master, plus a separate Staff authorization/recovery/status journey. Synthetic metadata/collector fixtures do not claim original byte or GPU qualification; the actual main Staff observation is separate.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1285,9 +1434,11 @@
         "contracts/checks/evidence/migrations.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/run.json",
-        "artifacts/verification/github-ci/accepted-source.json"
+        "artifacts/verification/github-ci/accepted-source.json",
+        "artifacts/verification/recursive-20261123/migrations.json",
+        "services/api/migrations/034_project_asset_pagination.sql"
       ],
-      "rationale": "The retained five-prefix disposable PostgreSQL upgrade-to033 evidence is unchanged; the current isolated web CI also passes. Deployed old-binary rollback, backups and writer fencing still require their own rehearsal. The November23 accepted-source clean checkout independently passes all 5 disposable migration prefixes; this remains local execution, with no hosted GitHub run yet.",
+      "rationale": "Six disposable PostgreSQL prior-schema prefixes upgrade concurrently through additive migration 034 with old read/write rollback semantics and invariant checks intact. The new index supports workspace/project chronological asset pagination. Actual main API reload applies034; no customer ledger or asset payload migration is involved.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1305,7 +1456,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Authenticate the arupcsedu GitHub account locally, publish the private repository using the documented commands, then verify the exact pushed SHA and hosted Push CI result. Preserve separate physical GPU qualification.",
+      "next_action": "Push the new integrated product plus refreshed audit metadata normally, verify that exact head in hosted Push CI, and preserve separate actual two-A100 model qualification.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -1327,9 +1478,15 @@
         "artifacts/verification/github-ci/accepted-source.json",
         "artifacts/verification/github-ci/local-browser-prerequisites.json",
         "artifacts/verification/github-ci/setup-and-isolation-history.json",
-        "artifacts/verification/github-publication/preflight-final-20261123.json"
+        "artifacts/verification/github-publication/preflight-final-20261123.json",
+        "artifacts/verification/recursive-20261123/contracts.json",
+        "artifacts/verification/recursive-20261123/migrations.json",
+        "artifacts/verification/recursive-20261123/web.json",
+        "docs/dev/recursive-execution-20261123.md",
+        "artifacts/verification/github-ci/hosted-c02cdc4.json",
+        "artifacts/verification/github-ci/push-postgres-coverage.json"
       ],
-      "rationale": "The November23 user constraint supersedes the local four-GPU deployment: default physical devices are only A100 0/4, with exclusive cold profiles. The SHA-pinned GitHub workflow declares unfiltered push/PR CPU backend/web checks. Its complete clean local execution at 20a261e passes 2027 Python tests, 305 web tests, 22 public journeys, 2 Chromium cases, contracts/build, 5 migration prefixes and 53 offline audit checks, with source unchanged and owned teardown confirmed. Local Python is 3.12.3; the hosted 3.12.12 execution remains unobserved because GitHub publication/authentication is pending. Setup failures, model/live exclusions and overlapping denominators are preserved; no fresh model or production qualification is inferred.",
+      "rationale": "The private arupcsedu/tulshe repository is authenticated and published. Actual unfiltered hosted Push CI passes at c02cdc4 with Python 3.12.12, 2026 Python passes/18 skips/7 deselections, 22 public journeys, 305 web units and 2 Chromium cases. The isolated push PostgreSQL binding closes 11 skipped backend cases and passes 38 focused tests. Product cc648ca adds the new bounded backend/web features and retains only A100 0/4; its own integrated push status remains pending. Historical/local/model and hosted evidence are not relabelled across sources.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1659,9 +1816,14 @@
         "artifacts/verification/final-campaign/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts",
+        "artifacts/verification/recursive-20261123/deployment.json"
       ],
-      "rationale": "Historical Q25 branch/remapping/rollback evidence remains scoped. The new actual main editor reuse saves revision 2 of the existing upscaled-video project, freezes one 1000ms-offset/2000ms clip in the export quote and retains the immutable source asset/checksum and source-bound expiry. It is a separate single-clip point proof, not another branch campaign.",
+      "rationale": "Historical Q25 branch/remapping/rollback evidence remains scoped. The new actual main editor reuse saves revision 2 of the existing upscaled-video project, freezes one 1000ms-offset/2000ms clip in the export quote and retains the immutable source asset/checksum and source-bound expiry. It is a separate single-clip point proof, not another branch campaign. Product cc648ca fixes the bug that hid files after the first 100 with scope-bound stable cursor pagination, Load older files controls, conditioning source pages and direct authorized hydration of saved/historical clip/master references. Independent tests pass 17 real PostgreSQL/API cases and a Chromium journey with 237 assets and a timeline save without generation/holds. Existing original-byte, master preservation and human/native/format qualifications retain their dated separate scope.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1774,9 +1936,14 @@
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts",
+        "artifacts/verification/recursive-20261123/deployment.json"
       ],
-      "rationale": "Historical scoped immutable-manifest delivery/revocation checks are retained. The actual main upscaled720 and two-second CPU editor canaries complete normal-speed playback, canonical download checksums and confined full audiovisual decode. Authenticated original-source downloads before/after editor reuse match exactly; native scratch purge does not remove the retained project artifact.",
+      "rationale": "Historical scoped immutable-manifest delivery/revocation checks are retained. The actual main upscaled720 and two-second CPU editor canaries complete normal-speed playback, canonical download checksums and confined full audiovisual decode. Authenticated original-source downloads before/after editor reuse match exactly; native scratch purge does not remove the retained project artifact. Product cc648ca fixes the bug that hid files after the first 100 with scope-bound stable cursor pagination, Load older files controls, conditioning source pages and direct authorized hydration of saved/historical clip/master references. Independent tests pass 17 real PostgreSQL/API cases and a Chromium journey with 237 assets and a timeline save without generation/holds. Existing original-byte, master preservation and human/native/format qualifications retain their dated separate scope.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1831,9 +1998,14 @@
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/media-envelopes/music120/editor-reuse.json",
-        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts",
+        "artifacts/verification/recursive-20261123/deployment.json"
       ],
-      "rationale": "Existing desktop editor controls and the real 23MB/120s audio-master reuse remain bounded evidence. The new main video proof trims an existing generated source at 1000ms for exactly 2000ms, saves revision 2 and exports one 48-frame MP4 for five credits. Playback/full decode/lineage pass with zero uploads or new inference intents; broader compositions, human assistive and native-device acceptance remain separate.",
+      "rationale": "Existing desktop editor controls and the real 23MB/120s audio-master reuse remain bounded evidence. The new main video proof trims an existing generated source at 1000ms for exactly 2000ms, saves revision 2 and exports one 48-frame MP4 for five credits. Playback/full decode/lineage pass with zero uploads or new inference intents; broader compositions, human assistive and native-device acceptance remain separate. Product cc648ca fixes the bug that hid files after the first 100 with scope-bound stable cursor pagination, Load older files controls, conditioning source pages and direct authorized hydration of saved/historical clip/master references. Independent tests pass 17 real PostgreSQL/API cases and a Chromium journey with 237 assets and a timeline save without generation/holds. Existing original-byte, master preservation and human/native/format qualifications retain their dated separate scope.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1898,9 +2070,14 @@
         "artifacts/verification/web-backend/native-audio-budget-real.json",
         "artifacts/verification/web-backend/native-wan-real.json",
         "artifacts/verification/media-envelopes/music120/editor-reuse.json",
-        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts",
+        "artifacts/verification/recursive-20261123/deployment.json"
       ],
-      "rationale": "The retained real audio-master proof preserves an exact five-second PCM excerpt from a 23MB generated120s WAV. New video reuse separately confirms immutable original bytes/manifest and retained trim lineage through a two-second compressed MP4 export with no reupload or inference. Compressed video/audio export is not asserted bit-identical to decoded source samples, nor is CPU composition native conditioning or LTX qualification.",
+      "rationale": "The retained real audio-master proof preserves an exact five-second PCM excerpt from a 23MB generated120s WAV. New video reuse separately confirms immutable original bytes/manifest and retained trim lineage through a two-second compressed MP4 export with no reupload or inference. Compressed video/audio export is not asserted bit-identical to decoded source samples, nor is CPU composition native conditioning or LTX qualification. Product cc648ca fixes the bug that hid files after the first 100 with scope-bound stable cursor pagination, Load older files controls, conditioning source pages and direct authorized hydration of saved/historical clip/master references. Independent tests pass 17 real PostgreSQL/API cases and a Chromium journey with 237 assets and a timeline save without generation/holds. Existing original-byte, master preservation and human/native/format qualifications retain their dated separate scope.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -2700,9 +2877,24 @@
         "artifacts/verification/two-a100/20261123/independent-configuration.json",
         "artifacts/verification/two-a100/legacy-launch-guards.json",
         "artifacts/verification/two-a100/20261123/current-state.json",
-        "tests/verification/two_a100/current_state.py"
+        "tests/verification/two_a100/current_state.py",
+        "services/workers/gpu_snapshot.py",
+        "apps/web/src/admin/GPUDeployment.tsx",
+        "artifacts/verification/gpu-deployment-web/independent-api.json",
+        "artifacts/verification/gpu-deployment-web/browser-20261124T042249Z-c0feef.json",
+        "artifacts/verification/gpu-deployment-web/main-live.json",
+        "infra/gpu/cache_window.py",
+        "infra/gpu/qualify_cache.py",
+        "infra/gpu/cache_proof.py",
+        "infra/gpu/register_cache.py",
+        "docs/dev/runbooks/dedicated-text-cache.md",
+        "artifacts/verification/two-a100-cache/provisioning-20261123.json",
+        "artifacts/verification/two-a100-cache/independent-final.json",
+        "artifacts/verification/two-a100-cache/controller-regression.json",
+        "artifacts/verification/recursive-20261123/deployment.json",
+        "artifacts/verification/recursive-20261123/current-state.json"
       ],
-      "rationale": "Current deployed configuration is only A100 0/4 with one cold runtime per physical device, explicit Docker requests and no auto-start. Twelve exact original backups and foreign ragbench are preserved. Independent controller tests 45, broader policy/capacity checks 204 with 3 skips, and legacy/cache guards 420 pass under their separate scopes; all 45 Tulshe GPU-request containers are stopped with restart disabled. Live startup safely rejects foreign occupancy before model starts, so prior four-GPU outputs do not qualify new two-GPU runtime output.",
+      "rationale": "Current default remains A100 0/4 only, one cold runtime per device, no automatic model start, with 12 exact old backups and all 45 Tulshe GPU-request containers stopped. New current GPU 0 cache provisioning rejects bad prerequisites before owned peer eviction, proves ownership through uncertain acknowledgments and preserves faults. Cache owner 515/independent 52 cases and controller 45 regressions pass with overlapping scopes. Staff can collect dated sanitized GET-only deployment observations through durable authorized actions; independent API 47, fixture Chromium and actual main web observation pass. Fault-directory checks now fail closed when unreadable/symlinked/oversized. Foreign occupancy still prevents fresh native activation or GPU 0 cache/output qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -3103,18 +3295,28 @@
       "depends_on": [],
       "historical_implementation_state": "partial",
       "implementation_state": "implemented",
-      "verification_state": "local_pass",
-      "remaining_kinds": [],
-      "remaining_detail": "The former dedicated-cache implementation/isolation gap is closed for the exact signed profiles. Shared canonical profiles remain cache-disabled; no reuse/quality/SLO claim for other profiles is inferred.",
-      "next_action": "Retain exact-profile reuse/isolation/reset/deletion/replacement regression; allocate a drained exclusive GPU before new cache qualification.",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Historical same-A100 cache reuse/reset/destruction proofs remain preserved, but current two-A100 GPU 0 provisioning/wrapper/registration has only CPU/fake-Docker verification while foreign GPU occupancy blocks fresh model execution. No new cache profile was registered or enabled.",
+      "next_action": "When A100 0 is free, use the current guarded provisioning and proof/registration runbook to collect actual same-workspace reuse, foreign denial, reset and exact destruction evidence. Never activate from historical GPU 1 proof alone.",
       "evidence": [
         "artifacts/verification/text-cache/vllm-current-qualified.json",
         "artifacts/verification/text-cache/sglang-qualified.json",
         "artifacts/verification/text-cache/isolation-attestation.json",
         "artifacts/verification/web-backend/cache-real.json",
-        "artifacts/verification/text-cache/web-lifecycle.json"
+        "artifacts/verification/text-cache/web-lifecycle.json",
+        "infra/gpu/cache_window.py",
+        "infra/gpu/qualify_cache.py",
+        "infra/gpu/cache_proof.py",
+        "infra/gpu/register_cache.py",
+        "docs/dev/runbooks/dedicated-text-cache.md",
+        "artifacts/verification/two-a100-cache/provisioning-20261123.json",
+        "artifacts/verification/two-a100-cache/independent-final.json",
+        "artifacts/verification/two-a100-cache/controller-regression.json"
       ],
-      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded.",
+      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded. The new two-A100 default uses GPU 0 only for text caches; its provisioning, current wrapper proof, signed registration and scoped cleanup are implemented and CPU/fake-Docker verified. Historical GPU 1 cache reuse/reset proofs retain their original source/hardware; a fresh real GPU 0 proof is still required before enabling a new qualified cache profile.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -3320,18 +3522,28 @@
       "depends_on": [],
       "historical_implementation_state": "partial",
       "implementation_state": "implemented",
-      "verification_state": "local_pass",
-      "remaining_kinds": [],
-      "remaining_detail": "The former dedicated-cache implementation/isolation gap is closed for the exact signed profiles. Shared canonical profiles remain cache-disabled; no reuse/quality/SLO claim for other profiles is inferred.",
-      "next_action": "Retain exact-profile reuse/isolation/reset/deletion/replacement regression; allocate a drained exclusive GPU before new cache qualification.",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Historical same-A100 cache reuse/reset/destruction proofs remain preserved, but current two-A100 GPU 0 provisioning/wrapper/registration has only CPU/fake-Docker verification while foreign GPU occupancy blocks fresh model execution. No new cache profile was registered or enabled.",
+      "next_action": "When A100 0 is free, use the current guarded provisioning and proof/registration runbook to collect actual same-workspace reuse, foreign denial, reset and exact destruction evidence. Never activate from historical GPU 1 proof alone.",
       "evidence": [
         "artifacts/verification/text-cache/vllm-current-qualified.json",
         "artifacts/verification/text-cache/sglang-qualified.json",
         "artifacts/verification/text-cache/isolation-attestation.json",
         "artifacts/verification/web-backend/cache-real.json",
-        "artifacts/verification/text-cache/web-lifecycle.json"
+        "artifacts/verification/text-cache/web-lifecycle.json",
+        "infra/gpu/cache_window.py",
+        "infra/gpu/qualify_cache.py",
+        "infra/gpu/cache_proof.py",
+        "infra/gpu/register_cache.py",
+        "docs/dev/runbooks/dedicated-text-cache.md",
+        "artifacts/verification/two-a100-cache/provisioning-20261123.json",
+        "artifacts/verification/two-a100-cache/independent-final.json",
+        "artifacts/verification/two-a100-cache/controller-regression.json"
       ],
-      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded.",
+      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded. The new two-A100 default uses GPU 0 only for text caches; its provisioning, current wrapper proof, signed registration and scoped cleanup are implemented and CPU/fake-Docker verified. Historical GPU 1 cache reuse/reset proofs retain their original source/hardware; a fresh real GPU 0 proof is still required before enabling a new qualified cache profile.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4693,9 +4905,13 @@
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
         "apps/ios/evidence/lifecycle.json",
-        "apps/android/evidence/lifecycle.json"
+        "apps/android/evidence/lifecycle.json",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts"
       ],
-      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface.",
+      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface. Current paginated project assets and direct retained timeline/master hydration are independently verified through real API/Chromium beyond 100 assets; native-format/OS sharing and broad media quality remain separate.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7241,10 +7457,12 @@
         "P5.fleet",
         "I1.runtime",
         "I1.profiles",
+        "I1.cache",
         "I1.structured",
         "I1.benchmark",
         "I2.runtime",
         "I2.profiles",
+        "I2.cache",
         "I2.structured",
         "I2.benchmark",
         "I1.retrieval-models",

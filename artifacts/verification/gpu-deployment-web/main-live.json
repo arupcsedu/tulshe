@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "client_as_of": "2026-11-23",
+  "started_at": "2026-11-24T04:25:55.046Z",
+  "completed_at": "2026-11-24T04:26:05.713Z",
+  "source_commit": "cc648ca9e5f89ac342aedfdca54d5e268d7c4fc1",
+  "scope": "Actual configured private-server Staff web sign-in, step-up and read-only GPU observation through existing privileged worker. One development session, one staff step-up and one audited observation action; no generation, inference, model/container mutations or foreign-workload changes.",
+  "passed": true,
+  "checks": [
+    "staff-step-up-through-web",
+    "whitelisted-empty-parameter-action",
+    "actual-get-only-worker-observes-two-device-foreign-blocking",
+    "dated-sanitized-web-display-zero-generation"
+  ],
+  "action_id": "admin_33161b0a1e3346bdb2cf5463edebb302",
+  "result": {
+    "devices": [
+      {
+        "fault": false,
+        "device": 0,
+        "maintenance": false,
+        "cold_profiles": [
+          "text",
+          "research",
+          "image"
+        ],
+        "blocked_reasons": [
+          "foreign_allocation"
+        ],
+        "running_profiles": [],
+        "foreign_allocation_count": 1
+      },
+      {
+        "fault": false,
+        "device": 4,
+        "maintenance": false,
+        "cold_profiles": [
+          "speech",
+          "music",
+          "music120",
+          "video",
+          "video720",
+          "effects",
+          "conditioned-image",
+          "conditioned-audio",
+          "wan"
+        ],
+        "blocked_reasons": [
+          "foreign_allocation"
+        ],
+        "running_profiles": [],
+        "foreign_allocation_count": 1
+      }
+    ],
+    "profile": "two-a100",
+    "observed_at": "2026-11-24T04:26:00.953212+00:00",
+    "reason_code": null,
+    "runtime_mode": "exclusive-cold-profiles",
+    "schema_version": "1.0.0",
+    "allowed_devices": [
+      0,
+      4
+    ],
+    "controller_state": "observed",
+    "maximum_a100_devices": 2,
+    "model_health_checked": false,
+    "live_model_qualification": false
+  },
+  "generation_jobs_submitted": 0,
+  "model_starts": 0,
+  "harness_path": "tests/verification/gpu_deployment_web/main_live.mjs",
+  "harness_sha256": "975c5bc3fce4aa8d4078eef71742542397114bf0bb2c2004b873ed305868e95b",
+  "executed_command": [
+    ".tools/node-v22.23.5-linux-x64/bin/node",
+    ".data/live-gpu-web.mjs"
+  ],
+  "reproduction_command": [
+    ".tools/node-v22.23.5-linux-x64/bin/node",
+    "tests/verification/gpu_deployment_web/main_live.mjs"
+  ],
+  "harness_copy_byte_identical_to_executed": true
+}

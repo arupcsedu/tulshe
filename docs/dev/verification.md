@@ -2,20 +2,25 @@
 
 ## November 23 current notice
 
-The [two-A100 and GitHub report](two-a100-github-20261123.md) records source
-`20a261e`, the actual twelve stopped cold-profile replacements on A100 0/4,
-212/212 independent configuration checks, the separate 204-pass/3-skip policy
-packet and 420-pass legacy/cache packet. Their denominators overlap. The unrelated
-four-A100 benchmark is unchanged; no model was started. Complete local CI passed
-on exact clean candidate `20a261e138107b71391859d2a1c109db01a0457f` with 2027 Python
-passes, 17 skips/7 deselections, 22 public journeys, 305 web units/build, 2 Chromium
-checks, contracts, five migration prefixes and 53 requirement checks. The
-[accepted-source receipt](../../artifacts/verification/github-ci/accepted-source.json)
-confirms 1559 unchanged source hashes and complete owned-service cleanup. Local
-Python 3.12.3 differs from hosted pin 3.12.12; no remote Actions execution is claimed.
-Later changes are documentation/evidence only. GitHub publication and the first
-remote Actions run remain pending.
-The accepted product results below retain their original November20 scope.
+The [recursive execution report](recursive-execution-20261123.md) links the new
+source-bound evidence: project pagination (17 API cases and actual Chromium with
+237 synthetic assets), GPU0 caches (515 broad owner passes and 52 independent
+passes), Staff GPU observation authority/collector/API (47 independent passes),
+and 45 controller regressions. These scopes overlap. Current web build/unit
+checks pass 323 tests, portable contracts pass 282 roundtrips with 98 schemas,
+and six migration prefixes reach 034. See the report for exact snapshot and
+previous-consumer denominators; portable checks do not qualify native clients.
+
+The private repository's first hosted [Push CI run passed on c02cdc4](https://github.com/arupcsedu/tulshe/actions/runs/45321175863)
+with 2026 Python passes/18 skips/7 deselections, 305 web units/build, 22 public
+journeys and 2 Chromium checks. The report's GitHub section records the newer
+integrated source's separate outcome. Earlier local 20a261e evidence is preserved in
+[the preceding checkpoint](two-a100-github-20261123.md); it is not the new source's
+integration result. No fresh model activation occurred: only A100 0/4 are allowed
+and the unrelated benchmark still blocks those cards. A dated GPU deployment
+snapshot does not prove model readiness or quality. The historical results below
+retain their original scope, and the 145/47/1 requirement classification grants
+no production promotion.
 
 ## November 20 accepted product reference
 

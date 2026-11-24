@@ -1,0 +1,1407 @@
+{
+  "schema_version": "1.0.0",
+  "reviewed_at": "2026-11-23",
+  "scope": "Whole-brief acceptance classification remains unchanged at145 implemented/47partial/1superseded. November20 real output and portable evidence retain their original source/denominators; November23 two-A1000/4 configuration and source tests do not grant new GPU, external service, native-client, human or production qualification. Scenario rollups overlap base rows.",
+  "rows": [
+    {
+      "id": "UX.01",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "The former web identity/recovery gap is closed by actual local OIDC,password recovery,TOTP and privacy journeys. Full native authentication/privacy lifecycle acceptance remains excluded.",
+      "next_action": "Retain web identity regressions and execute native account restoration/export/deletion when native scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/summary.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Later identity-link-fixed,identity-recovery and identity-mfa reports close the previous missing configured web flow; portable Swift is not an Apple app build."
+    },
+    {
+      "id": "UX.02",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop navigation,model/terms,draft and job recovery pass. Complete native-device acceptance remains separate.",
+      "next_action": "Retain desktop regressions and qualify corresponding native-device journeys when that scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/branch-web.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance."
+    },
+    {
+      "id": "UX.03",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop killed-context/offline multipart,seek/captions,URL renewal,SHA/receipt downloads and project/report exports pass. Native share/media/lifecycle acceptance remains open.",
+      "next_action": "Keep desktop asset/editor/research regressions and execute remaining native share/media/device journeys when scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface."
+    },
+    {
+      "id": "UX.04",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop navigation,model/terms,draft and job recovery pass. Complete native-device acceptance remains separate.",
+      "next_action": "Retain desktop regressions and qualify corresponding native-device journeys when that scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/branch-web.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance."
+    },
+    {
+      "id": "UX.05",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop navigation,model/terms,draft and job recovery pass. Complete native-device acceptance remains separate.",
+      "next_action": "Retain desktop regressions and qualify corresponding native-device journeys when that scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/branch-web.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance."
+    },
+    {
+      "id": "UX.06",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop navigation,model/terms,draft and job recovery pass. Complete native-device acceptance remains separate.",
+      "next_action": "Retain desktop regressions and qualify corresponding native-device journeys when that scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/branch-web.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance."
+    },
+    {
+      "id": "UX.07",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop killed-context/offline multipart,seek/captions,URL renewal,SHA/receipt downloads and project/report exports pass. Native share/media/lifecycle acceptance remains open.",
+      "next_action": "Keep desktop asset/editor/research regressions and execute remaining native share/media/device journeys when scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface."
+    },
+    {
+      "id": "UX.08",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop killed-context/offline multipart,seek/captions,URL renewal,SHA/receipt downloads and project/report exports pass. Native share/media/lifecycle acceptance remains open.",
+      "next_action": "Keep desktop asset/editor/research regressions and execute remaining native share/media/device journeys when scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface."
+    },
+    {
+      "id": "UX.09",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Canonical local purchase/pending/restore/reversal and wallet UI pass. Authentic hosted/native transactions require configured products,accounts and channel events.",
+      "next_action": "Configure approved payment/store products and identities,then run purchase,cancel,restore,renewal and reversal campaigns.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/q16/run.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Injected signed responses and canonical billing controls cannot establish an actual storefront transaction."
+    },
+    {
+      "id": "UX.10",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop roles,invitations,policies,sessions,privacy,support grants and safety custody pass. Native account flows and human assistive acceptance remain unqualified.",
+      "next_action": "Retain role/revocation checks and execute native account/team plus human assistive acceptance.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/safety-web.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Later staff/account evidence closes local browser integration while preserving native and human boundaries."
+    },
+    {
+      "id": "UX.review-step",
+      "implementation_state": "superseded",
+      "verification_state": "not_run",
+      "remaining_kinds": [],
+      "remaining_detail": "The later user instruction replaces separate Review with one Create action and inline binding quote/terms.",
+      "next_action": "Retain the one-Create regression; preserve this superseded instruction separately.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "docs/dev/decisions/0003-one-action-composer-and-routing.md"
+      ],
+      "rationale": "This is a direct user override,not missing functionality or a qualification pass."
+    },
+    {
+      "id": "C1.composer",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Committed source and bounded portable Swift parsing/Foundation/rule checks exist; they do not typecheck SwiftUI/UIKit or execute the iOS application. Mac/Xcode application/device acceptance remains excluded.",
+      "next_action": "Run the documented native composer journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/ios/evidence/lifecycle.json"
+      ],
+      "rationale": "Source implementation and the historical portable-only Apple checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C1.draft-recovery",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Committed source and bounded portable Swift parsing/Foundation/rule checks exist; they do not typecheck SwiftUI/UIKit or execute the iOS application. Mac/Xcode application/device acceptance remains excluded.",
+      "next_action": "Run the documented native draft-recovery journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/ios/evidence/lifecycle.json"
+      ],
+      "rationale": "Source implementation and the historical portable-only Apple checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C1.build",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "No actual Apple SDK compile/typecheck,Xcode build or application simulator test has run. Linux Swift parsing is narrower.",
+      "next_action": "Run the documented native build journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/ios/evidence/lifecycle.json"
+      ],
+      "rationale": "Source implementation and the historical portable-only Apple checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C1.lifecycle",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Full iOS background/process-death,interrupted upload/stream,sign-in and deep-link acceptance has not run on an Apple application runner.",
+      "next_action": "Run the documented native lifecycle journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/ios/evidence/lifecycle.json"
+      ],
+      "rationale": "Source implementation and the historical portable-only Apple checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C1.commerce",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification",
+        "external_service"
+      ],
+      "remaining_detail": "Committed source and bounded portable Swift parsing/Foundation/rule checks exist; they do not typecheck SwiftUI/UIKit or execute the iOS application. Mac/Xcode application/device acceptance remains excluded. Real StoreKit products,accounts and authentic purchase/pending/restore/reversal sequences remain unqualified.",
+      "next_action": "Configure approved native storefront products/test identities and execute actual purchase/restore/refund/manage sequences on the appropriate client runner.",
+      "evidence": [
+        "apps/ios/evidence/lifecycle.json",
+        "artifacts/verification/q16/run.json"
+      ],
+      "rationale": "Source implementation and the historical portable-only Apple checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C1.accessibility",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "native_client",
+        "qualification",
+        "human_review"
+      ],
+      "remaining_detail": "Full iOS large-text,VoiceOver,focus,keyboard,reduced-motion,captions and media accessibility require actual application and human acceptance.",
+      "next_action": "Run the documented native accessibility journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/ios/evidence/lifecycle.json"
+      ],
+      "rationale": "Source implementation and the historical portable-only Apple checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C1.media",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Actual iOS preview/seek/captions/download/share/export and URL renewal have not been qualified in the app; backend codecs/web playback are not an iOS UI pass.",
+      "next_action": "Run the documented native media journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/ios/evidence/lifecycle.json"
+      ],
+      "rationale": "Source implementation and the historical portable-only Apple checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C1.teams",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Committed source and bounded portable Swift parsing/Foundation/rule checks exist; they do not typecheck SwiftUI/UIKit or execute the iOS application. Mac/Xcode application/device acceptance remains excluded.",
+      "next_action": "Run the documented native teams journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/ios/evidence/lifecycle.json"
+      ],
+      "rationale": "Source implementation and the historical portable-only Apple checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C2.composer",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Committed source and bounded Android build/JVM/selected API35 emulator cases pass; they do not establish the full native surface or physical-device matrix. Native acceptance remains excluded.",
+      "next_action": "Run the documented native composer journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json"
+      ],
+      "rationale": "Source implementation and the historical actual Android toolchain/selected emulator checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C2.draft-recovery",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Committed source and bounded Android build/JVM/selected API35 emulator cases pass; they do not establish the full native surface or physical-device matrix. Native acceptance remains excluded.",
+      "next_action": "Run the documented native draft-recovery journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json"
+      ],
+      "rationale": "Source implementation and the historical actual Android toolchain/selected emulator checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C2.build",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Actual Android debug build,30 JVM tests,lint and five API35 emulator cases passed historically. A current rebuilt release,signed-device or store acceptance is not claimed.",
+      "next_action": "Run the documented native build journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json"
+      ],
+      "rationale": "Source implementation and the historical actual Android toolchain/selected emulator checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C2.lifecycle",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Actual force-stop/new-PID draft restoration and offline edit/reconnect pass. Killed multipart upload,mid-generation/background media and full deep-link/physical-device acceptance remain open.",
+      "next_action": "Run the documented native lifecycle journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json"
+      ],
+      "rationale": "Source implementation and the historical actual Android toolchain/selected emulator checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C2.commerce",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification",
+        "external_service"
+      ],
+      "remaining_detail": "Committed source and bounded Android build/JVM/selected API35 emulator cases pass; they do not establish the full native surface or physical-device matrix. Native acceptance remains excluded. Real Play products,accounts and authentic purchase/pending/restore/reversal sequences remain unqualified.",
+      "next_action": "Configure approved native storefront products/test identities and execute actual purchase/restore/refund/manage sequences on the appropriate client runner.",
+      "evidence": [
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json",
+        "artifacts/verification/q16/run.json"
+      ],
+      "rationale": "Source implementation and the historical actual Android toolchain/selected emulator checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C2.accessibility",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification",
+        "human_review"
+      ],
+      "remaining_detail": "Build/lint and selected emulator lifecycle checks do not cover complete font scaling,keyboard/focus,reduced-motion,captions,hit areas or human TalkBack acceptance. The emulator is usable; ordinary accessibility checks need no iOS/store/push identity.",
+      "next_action": "Run the documented native accessibility journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json"
+      ],
+      "rationale": "Source implementation and the historical actual Android toolchain/selected emulator checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C2.media",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Android source/build and valid backend artifacts exist; the full emulator preview/seek/captions/share/URL-expiry/background-media UI matrix and representative physical-device acceptance have not run.",
+      "next_action": "Run the documented native media journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json"
+      ],
+      "rationale": "Source implementation and the historical actual Android toolchain/selected emulator checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C2.teams",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Committed source and bounded Android build/JVM/selected API35 emulator cases pass; they do not establish the full native surface or physical-device matrix. Native acceptance remains excluded.",
+      "next_action": "Run the documented native teams journey against staging when native-client scope resumes.",
+      "evidence": [
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json"
+      ],
+      "rationale": "Source implementation and the historical actual Android toolchain/selected emulator checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C3.composer",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Scoped desktop composer/draft journeys pass in Chromium,Firefox and WebKit; no remaining local implementation gap is identified.",
+      "next_action": "Retain compatible task/model/difficulty,one-Create and idempotent draft recovery checks.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/branch-web.json"
+      ],
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage."
+    },
+    {
+      "id": "C3.draft-recovery",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Scoped desktop composer/draft journeys pass in Chromium,Firefox and WebKit; no remaining local implementation gap is identified.",
+      "next_action": "Retain compatible task/model/difficulty,one-Create and idempotent draft recovery checks.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/branch-web.json"
+      ],
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage."
+    },
+    {
+      "id": "C3.build",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Integrated build/290units passed at49fc189; the later nullable-input rendering fix separately passed build/290units. This reconciliation runs no new build.",
+      "next_action": "Rerun web build/unit checks after relevant source changes.",
+      "evidence": [
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/web-ui-checks.json"
+      ],
+      "rationale": "Actual build records are preserved without relabelling fullCI as executed after the small rendering fix."
+    },
+    {
+      "id": "C3.lifecycle",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Three desktop engines verify killed-context multipart,offline/background pause/resume,canonical job/event reconnect,deep-link authorization and reload. Actual mobile Safari/browser-OS lifecycle qualification remains open.",
+      "next_action": "Keep desktop lifecycle checks and run the same journeys on real mobile Safari before claiming that environment.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/branch-web.json"
+      ],
+      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari."
+    },
+    {
+      "id": "C3.commerce",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Local canonical billing/history/pending/replay/reversal presentation passes. Hosted checkout/portal remain unconfigured pending products,accounts and authentic events.",
+      "next_action": "Configure approved web payment sandbox settings and verify hosted checkout/portal,webhook replay,renewal,restore and refund.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/web-backend/coverage.json"
+      ],
+      "rationale": "Two external checkout/portal operations remain explicitly unconfigured or unqualified despite implemented interfaces."
+    },
+    {
+      "id": "C3.accessibility",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop keyboard/focus,390px reflow,200% text,reduced motion and axe pass. Human screen-reader/full-flow assistive acceptance and actual mobile Safari remain unverified.",
+      "next_action": "Run human assistive acceptance across Create,jobs,research,editor and account with device/browser observations.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Automated scans and desktop layout checks cannot establish screen-reader usability across all flows."
+    },
+    {
+      "id": "C3.media",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Actual desktop seek/captions,URL renewal,SHA/receipt download,exports and pinned native/conditioned playback pass. Real mobile Safari and browser/OS sharing/format acceptance remain separate.",
+      "next_action": "Retain desktop editor/output checks and qualify representative browser/OS formats and sharing on real mobile Safari.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/web-backend/native-audio-budget-real.json",
+        "artifacts/verification/web-backend/native-wan-real.json"
+      ],
+      "rationale": "Later actual editor/output journeys close the local playback/export gap without qualifying every target OS media surface."
+    },
+    {
+      "id": "C3.teams",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop account/team/invitation/session/privacy/support and safety custody pass. Human assistive usability remains unqualified.",
+      "next_action": "Retain role/revocation checks and include account/team/safety in human assistive acceptance.",
+      "evidence": [
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/safety-web.json"
+      ],
+      "rationale": "Web-specific remaining work has no invented Apple SDK dependency; later browser evidence verifies these account surfaces."
+    },
+    {
+      "id": "C1.push",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification",
+        "external_service"
+      ],
+      "remaining_detail": "Committed source and bounded portable Swift parsing/Foundation/rule checks exist; they do not typecheck SwiftUI/UIKit or execute the iOS application. Mac/Xcode application/device acceptance remains excluded. Outbound APNs stays disabled pending signed/scoped identities and actual device delivery,rotation,revoke and deep-link acceptance.",
+      "next_action": "Supply approved push identities and signed/scoped devices,then run token rotation,delivery,revoke and private deep-link acceptance without exposing notification content.",
+      "evidence": [
+        "apps/ios/evidence/lifecycle.json",
+        "docs/push/acceptance.json"
+      ],
+      "rationale": "Source implementation and the historical portable-only Apple checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "C2.push",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification",
+        "external_service"
+      ],
+      "remaining_detail": "Committed source and bounded Android build/JVM/selected API35 emulator cases pass; they do not establish the full native surface or physical-device matrix. Native acceptance remains excluded. Outbound FCM stays disabled pending signed/scoped identities and actual device delivery,rotation,revoke and deep-link acceptance.",
+      "next_action": "Supply approved push identities and signed/scoped devices,then run token rotation,delivery,revoke and private deep-link acceptance without exposing notification content.",
+      "evidence": [
+        "apps/android/evidence/lifecycle.json",
+        "apps/android/evidence/device-recovery.json",
+        "docs/push/acceptance.json"
+      ],
+      "rationale": "Source implementation and the historical actual Android toolchain/selected emulator checks are preserved. This row is excluded from the active backend/web pass; no new native execution is claimed."
+    },
+    {
+      "id": "GATE.api-text",
+      "implementation_state": "partial",
+      "verification_state": "not_run",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT\u22642.5s,\u226599% completion or\u226599.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence.",
+      "next_action": "Run frozen representative workloads, full structured/tool/locale cases and matched quality/usage/cost campaigns; retain the recorded FP8 dispatch failures until new compatibility evidence exists.",
+      "evidence": [
+        "artifacts/verification/text-load-bounded/summary.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/gpu-attribution/text-load-summary.json",
+        "artifacts/verification/structured-runtime/summary.json",
+        "artifacts/verification/fp8-stacks/summary.json"
+      ],
+      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity."
+    },
+    {
+      "id": "GATE.research",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "engineering",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Guarded general-web source/policy/budget/publication paths now pass injected transports and real API/PostgreSQL/browser custody. Reviewed actual search/source service, independent\u226595% support/\u226590% coverage and20-pageP95<7min remain unqualified.",
+      "next_action": "Configure the reviewed actual no-paid search/source profile and execute independent report-support, coverage, freshness and representative timing campaigns.",
+      "evidence": [
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/final-live-v2/public-model-research.json",
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/general-web/browser.json",
+        "services/research/web.py"
+      ],
+      "rationale": "Nine three-browser Brief/Deep/withdrawal cases use explicitly injected synthetic search/pages. They verify mechanics and source custody without approving a live service or full-report semantic support."
+    },
+    {
+      "id": "GATE.audio",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "engineering",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Full60-second native instrumental/original-lyric outputs and two fixed120-second web outputs pass packaging, playback, settlement and purge. Production\u226598% validity,\u226590% lyric order, localeWER and representative60s-songP95<100s remain unqualified; Bengali listening evidence is absent.",
+      "next_action": "Execute independent listening/lyric-order/Bengali/WER evaluation and representative frozen cold/warm duration, failure, latency and cost cohorts.",
+      "evidence": [
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/media-envelopes/summary.json",
+        "artifacts/verification/media-envelopes/campaign-independent.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/media-envelopes/music120/editor-reuse.json"
+      ],
+      "rationale": "The finite200/200 warm60s campaign and two120s outputs are real generations. The former reuses a frozen original CC0 lyric fixture and does not establish IID or production representativeness; its conditional interval and warm timing cannot qualify production yield or listening quality."
+    },
+    {
+      "id": "GATE.video",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "engineering",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Actual main web upscaled720 engineering video passes fixed5s/121frames, generated audio, decode/playback,225-credit settlement and purge. Native720 generation, fast5s720pP95<5min, representative\u226598% yield,1080p quality and annotated human dialogue lip-sync tails remain unqualified.",
+      "next_action": "Retain the explicit upscaled profile; qualify representative latency/yield and human visual/dialogue timing with independent reviewers, and implement a separately supported1080p preset before enabling it.",
+      "evidence": [
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/web-backend/native-audio-budget-real.json",
+        "artifacts/verification/web-backend/native-wan-real.json",
+        "services/workers/media/native/evidence/conditioned-wan/fixed-mux-canonical-output.json",
+        "artifacts/verification/video-sr/allocator-20261120/result.json",
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "docs/dev/upscaled720.md"
+      ],
+      "rationale": "One new public-adapter output passes36 canonical checks with10 base+12 SR evaluations, full confined decode, normal playback, exact pins and unchanged11-cell custody. Its265.826-second chain is a single engineering measurement, not P95, production yield, native720 or human lip-sync qualification. Earlier SD/Wan and the first capped-memory SR failure remain separate."
+    },
+    {
+      "id": "GATE.payments",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Canonical provider/ledger/recovery tests use mocked supplier HTTP. Authentic events/invoices and sustained campaigns do not establishP95\u226460sstatus or\u226599.9%settlement\u22645min.",
+      "next_action": "Supply reviewed payment/provider settings and run authentic bounded lifecycle,reconciliation and sustained settlement/failure campaigns.",
+      "evidence": [
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json"
+      ],
+      "rationale": "Local canonical tests do not establish actual supplier financial or storefront results."
+    },
+    {
+      "id": "GATE.promotion",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "human_review",
+        "qualification",
+        "fleet_capacity"
+      ],
+      "remaining_detail": "Signed blinded-pair/independence/sample-floor/safety/cost tooling passes offline. Actual200pairs per modality,300critical cases per class,independent reviews and measured cost/fleet fit remain absent.",
+      "next_action": "Collect actual pinned candidate/incumbent artifacts,approved reviewer observations and measured costs,then execute the existing gate.",
+      "evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
+        "docs/ml-promotion-audit.md"
+      ],
+      "rationale": "Synthetic fixtures cannot provide human attestations; the tool retains production_eligible:false."
+    },
+    {
+      "id": "EXECUTION.parallel",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Independent artifacts,exact source/command/scope records and integration history are preserved. Current container availability is separate from historical outcomes.",
+      "next_action": "Continue exclusive ownership,accepted evidence and explicit dependency/scope boundaries.",
+      "evidence": [
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/summary.json",
+        "docs/dev/implementation-status.md",
+        "docs/dev/execution-queue.md"
+      ],
+      "rationale": "Preserved integrated records support the process requirement without claiming fresh model or production execution."
+    },
+    {
+      "id": "EXECUTION.evidence",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Independent artifacts,exact source/command/scope records and integration history are preserved. Current container availability is separate from historical outcomes.",
+      "next_action": "Continue exclusive ownership,accepted evidence and explicit dependency/scope boundaries.",
+      "evidence": [
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/summary.json",
+        "docs/dev/implementation-status.md",
+        "docs/dev/execution-queue.md"
+      ],
+      "rationale": "Preserved integrated records support the process requirement without claiming fresh model or production execution."
+    },
+    {
+      "id": "EXECUTION.gpu-reservation",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "qualification"
+      ],
+      "remaining_detail": "Physical admission,isolation,mutexes and bounded VRAM/wall-time evidence exist. Full per-output kernel/processGPU-seconds and delivered-cost attribution are not measured; device-total VRAM is not that measurement.",
+      "next_action": "Add/qualify per-attempt GPU-time attribution on shared devices and report successful/failed cost,yield,VRAM,TTFT and elapsed time.",
+      "evidence": [
+        "artifacts/verification/text-load-bounded/summary.json",
+        "artifacts/verification/resident-hardening/live/summary.json",
+        "infra/evidence/backend-web/wan-fixed-mux-resources.json"
+      ],
+      "rationale": "The historical implemented label exceeded evidence: kernel_gpu_seconds:null for text and device-total rather than per-process resource accounting for Wan."
+    },
+    {
+      "id": "EXECUTION.integration",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "external_service",
+        "human_review",
+        "qualification",
+        "fleet_capacity"
+      ],
+      "remaining_detail": "Local backend/web scope passed869Python/293skips,290web units,Q0141/141 and93desktop cases. Complete native,authentic supplier/store,human and representative fleet acceptance remains open.",
+      "next_action": "Preserve local completion and execute separately listed native,external,human and fleet gates when prerequisites exist.",
+      "evidence": [
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "artifacts/verification/web-backend/summary.json"
+      ],
+      "rationale": "Later integrated results replace older counts without combining overlapping denominators or converting excluded gates into passes."
+    },
+    {
+      "id": "EXECUTION.resume",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Independent artifacts,exact source/command/scope records and integration history are preserved. Current container availability is separate from historical outcomes.",
+      "next_action": "Continue exclusive ownership,accepted evidence and explicit dependency/scope boundaries.",
+      "evidence": [
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/summary.json",
+        "docs/dev/implementation-status.md",
+        "docs/dev/execution-queue.md"
+      ],
+      "rationale": "Preserved integrated records support the process requirement without claiming fresh model or production execution."
+    },
+    {
+      "id": "EXECUTION.runbooks",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "platform_deployment",
+        "fleet_capacity",
+        "qualification"
+      ],
+      "remaining_detail": "Local rollback,encrypted backup/key inventory and writer/restore drills run. Production identities,on-call,RPO/RTO and multi-host/site-loss acceptance remain absent.",
+      "next_action": "Apply existing runbooks on approved managed staging and independently exercise production-shaped restore/failover targets.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "infra/evidence/final/backup-restore.json",
+        "infra/evidence/final/key-inventory.json",
+        "docs/dev/runbooks/registry-custody.md"
+      ],
+      "rationale": "Bounded disposable staff recovery proves mechanics,not regional or fleet disaster recovery."
+    },
+    {
+      "id": "SCENARIO.CLIENT-01",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Real local web sign-in,reload,link/unlink,logout,recovery and MFA pass; complete native sign-in/background/deep-link acceptance remains excluded.",
+      "next_action": "Run native sign-in interruption/restoration/sign-out when client scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Later actual issuer reports close web identity gaps without completing C1/C2 device acceptance."
+    },
+    {
+      "id": "SCENARIO.CLIENT-02",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop keyboard,390px,200%text,reduced-motion and axe pass. Full text/music/research human assistive acceptance across native and actual mobile Safari is absent.",
+      "next_action": "Complete approved human assistive and native-device acceptance for the named workflows.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/summary.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Automated layout/accessibility scans cannot substitute for assistive-user observations."
+    },
+    {
+      "id": "SCENARIO.CLIENT-03",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop killed-context multipart/offline/events recover; Android has selected force-stop draft proof,but complete native interrupted upload/stream recovery remains open.",
+      "next_action": "Preserve completed desktop recovery and finish native killed-upload/mid-stream journeys when scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/summary.json",
+        "apps/android/evidence/device-recovery.json",
+        "apps/ios/evidence/lifecycle.json"
+      ],
+      "rationale": "Later web recovery closes the browser part while this remains a cross-client rollup."
+    },
+    {
+      "id": "SCENARIO.CLIENT-04",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop stale quotes,low credit,route/input failure,cancel,artifact expiry and draft recovery pass. Full native-device state/recovery acceptance remains separate.",
+      "next_action": "Retain desktop recovery and run native-device counterparts when client scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/summary.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Typed recovery/state separation is implemented without claiming every native UI permutation."
+    },
+    {
+      "id": "SCENARIO.CLIENT-05",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Desktop actual song/video playback,seek,captions,exports and timing pass; complete native share/background/format/device acceptance remains open.",
+      "next_action": "Run the native media/editor/share matrix against the same canonical assets when scope resumes.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/web-backend/native-audio-budget-real.json",
+        "artifacts/verification/web-backend/native-wan-real.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Actual web model outputs do not satisfy all cross-client native media acceptance."
+    },
+    {
+      "id": "SCENARIO.CLIENT-06",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "native_client",
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Canonical pending/purchase/restore/ownership rules use injected channel responses. Actual storefront cancel/purchase/restore on another device is unqualified.",
+      "next_action": "Provide approved storefront products/test identities and execute authentic native sandbox purchase/restore.",
+      "evidence": [
+        "artifacts/verification/q16/run.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Implemented verification/client source is distinct from authentic storefront behavior. This acceptance-scenario row remains partial because the named actual human/native storefront observation has not been executed,even though its control-plane/client mechanics exist."
+    },
+    {
+      "id": "SCENARIO.AUTH-01",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Desktop invitation,role removal,support-grant revocation and real-service tenant/session authorization checks pass.",
+      "next_action": "Retain tenant/role/session revocation regressions.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+    },
+    {
+      "id": "SCENARIO.AUTH-02",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Local account export/deletion,browser erasure,asset revocation,audit retention and training-ineligibility boundaries are exercised.",
+      "next_action": "Retain deletion/retention/training-eligibility checks.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/q19/run.json"
+      ],
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+    },
+    {
+      "id": "SCENARIO.LEDGER-01",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Real PostgreSQL hold/admission races,eligible lots and balance/journal reconstruction pass.",
+      "next_action": "Retain concurrency and journal-invariant checks.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+    },
+    {
+      "id": "SCENARIO.LEDGER-02",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Same-key retry,changed-payload conflict,lost acknowledgements,outbox and browser batch recovery are tested.",
+      "next_action": "Retain admission/idempotency and lost-ack recovery checks.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+    },
+    {
+      "id": "SCENARIO.LEDGER-03",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Paid-lot eligibility,124-credit fixture floor,immutable quotes and profile/rate caps pass. Authentic current supplier rates and invoice-based costs remain unqualified.",
+      "next_action": "Supply reviewed supplier rate/fee evidence and verify bounded actual quote/reconciliation behavior.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Synthetic vectors establish integer arithmetic and caps,not current supplier economics."
+    },
+    {
+      "id": "SCENARIO.LEDGER-04",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Local races,cancel-wins,exactly-once settlement and canonical mocked supplier ambiguity pass. Authentic callback/status/invoice behavior remains open.",
+      "next_action": "Retain local races and qualify original-operation reconciliation under reviewed supplier accounts/caps.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "artifacts/verification/backend-web-longjobs/review.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Independent Temporal/PostgreSQL and typed protocol evidence does not establish an actual vendor call."
+    },
+    {
+      "id": "SCENARIO.LEDGER-05",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Injected signed purchase/refund/renewal/dispute mechanics pass. Authentic channel sequences and broader approved proration/spent-credit/dispute policy remain open.",
+      "next_action": "Finalize approved finance/channel policy and replay authentic approved sandbox event sequences.",
+      "evidence": [
+        "artifacts/verification/q16/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Remaining work is policy and actual channel acceptance rather than absent canonical transitions."
+    },
+    {
+      "id": "SCENARIO.LLM-01",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Actual text/research profiles and bounded token/stream/parser/context checks exist. Matched representative two-engine semantic/parser/locale qualification remains incomplete.",
+      "next_action": "Run matched fixtures/load with disclosed checkpoint,precision and parser differences.",
+      "evidence": [
+        "artifacts/verification/text-load-bounded/summary.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "docs/dev/model-compatibility.md"
+      ],
+      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification."
+    },
+    {
+      "id": "SCENARIO.LLM-02",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Local adapter,outbox,SSE,cancel/quota recovery pass. Full physical engine loss before/after first token under representative load remains unqualified.",
+      "next_action": "Run controlled real-engine loss/reconnect/quota on original admitted pins and verify no duplicate inference or spliced output.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/text-load-bounded/summary.json"
+      ],
+      "rationale": "Local durable recovery and actual progress reconnect do not prove every physical engine-failure path."
+    },
+    {
+      "id": "SCENARIO.MEDIA-01",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Native60s instrumental/original-lyric songs, fixed120s song web journeys,1000-character stock speech and effects pass declared decode/playback/custody. Human intelligibility, lyric-section ordering, Bengali/locale and representative yield/cost remain open.",
+      "next_action": "Retain the exact supported envelopes and run independent listening/locale/lyric-order and representative cold/warm reliability campaigns.",
+      "evidence": [
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/media-envelopes/summary.json",
+        "artifacts/verification/media-envelopes/campaign-independent.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/media-envelopes/music120/editor-reuse.json"
+      ],
+      "rationale": "Full duration and editor reuse are now actual web evidence. The finite warm200-song cohort and two120s cases have explicit denominators and fixture reuse, and cannot stand in for independent human or production qualification."
+    },
+    {
+      "id": "SCENARIO.MEDIA-02",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "permissioned_model",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Kandinsky conditioning, fixed Wan and the separate upscaled720 text-prompt profile pass declared public web delivery, playback, settlement and purge. Gated LTX, native720/1080p presets, representative performance and human lip-sync/quality remain open.",
+      "next_action": "Preserve the explicit supported upscaled720 route and qualify representative performance/human observations; resolve exact LTX access/runtime and a separately supported1080p profile.",
+      "evidence": [
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/web-backend/native-audio-budget-real.json",
+        "artifacts/verification/web-backend/native-wan-real.json",
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/video-sr/allocator-20261120/result.json",
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "docs/dev/upscaled720.md",
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+      ],
+      "rationale": "The new main Chromium job produces121 frames at1280\u00d7720 with generated AAC stereo via768\u00d7432 base,1536\u00d7864 SR and CPU downsampling. One completed output with one225-credit settlement does not replace broader performance, rights, human quality or permissioned-model acceptance. A separate2s CPU editor export passes29 checks and5-credit settlement with unchanged source/lineage and zero uploads or new inference intents."
+    },
+    {
+      "id": "SCENARIO.RESEARCH-01",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Frozen conflict/adversarial cases, bounded Wikipedia/model reports and injected guarded general-web journeys retain provenance. Actual reviewed general-web coverage, semantic corroboration and independent support/coverage audits remain absent.",
+      "next_action": "Configure the reviewed broader-source service and execute independent human claim/evidence/freshness campaigns with frozen budgets.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/final-live-v2/public-model-research.json",
+        "artifacts/verification/general-web/browser.json"
+      ],
+      "rationale": "The guarded source capture, exact excerpts, durable budgets and withdrawal behavior are implemented and pass three-browser synthetic transport evidence. No actual service approval or independent full-report semantic audit is inferred."
+    },
+    {
+      "id": "SCENARIO.RESEARCH-02",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Frozen source-instruction,duplicate,budget-exhaustion and explicit partial/no-source cases pass.",
+      "next_action": "Retain untrusted-source and durable-budget tests.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/q21/run.json",
+        "artifacts/verification/general-web/browser.json"
+      ],
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification. New guarded web cases independently exercise bounded source instructions, fixed evidence budgets and withdrawal through injected transports; the source-service approval and report-quality gates remain separate."
+    },
+    {
+      "id": "SCENARIO.MCP-01",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Canonical paid quote/admission,frozen consent/model/region/rate and typed MCP allow/deny handlers pass with mocked actual supplier protocols.",
+      "next_action": "Qualify identical policies using reviewed supplier accounts/current terms and bounded authentic canary.",
+      "evidence": [
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json",
+        "docs/dev/runbooks/provider-profiles.md"
+      ],
+      "rationale": "Real protocol shapes execute locally; supplier TCP transport is denied in the fixture."
+    },
+    {
+      "id": "SCENARIO.MCP-02",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Original intents,unknown acknowledgements,no-repeat submits,status/cancel renewal,reconciliation and purge pass under mocked supplier HTTP.",
+      "next_action": "Exercise original-operation uncertainty/status/cancel/invoices with reviewed supplier accounts/caps.",
+      "evidence": [
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json",
+        "docs/dev/runbooks/provider-profiles.md"
+      ],
+      "rationale": "Synthetic HTTP cannot authenticate actual vendor acceptance or invoices."
+    },
+    {
+      "id": "SCENARIO.SAFETY-01",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Synthetic policy browser cases cover hold/release/appeal,quarantine and publication without reinference. Qualified moderation and human privacy/safety release evaluation remain absent.",
+      "next_action": "Run approved independent moderation/safety evaluation without weakening shared policy.",
+      "evidence": [
+        "artifacts/verification/web-backend/safety-web.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/q19/run.json"
+      ],
+      "rationale": "Nine custody cases establish application state/privacy mechanics,not production moderation quality."
+    },
+    {
+      "id": "SCENARIO.ML-01",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Actual bounded tiny training/evaluation/registration/warm canary/rollback and rights/hash/consent/signature denials are tested.",
+      "next_action": "Retain tiny-candidate integrity,rights,compatibility and denied-promotion checks.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/training-web.json",
+        "artifacts/verification/q20/run.json"
+      ],
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+    },
+    {
+      "id": "SCENARIO.ML-02",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Bounded canary/pause/rollback and pinned release/settlement controls pass. Representative real serving quality/latency regression qualification remains open.",
+      "next_action": "Run approved pinned serving canary-regression acceptance before qualifying a production release.",
+      "evidence": [
+        "artifacts/verification/web-backend/training-web.json",
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json"
+      ],
+      "rationale": "Actual local registry/warm mechanics and deterministic anomalies are bounded evidence."
+    },
+    {
+      "id": "SCENARIO.OPS-01",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Actual PostgreSQL/Temporal/S3 recovery,leases,queue/cancel cleanup,URL renewal and durable staff actions are covered locally.",
+      "next_action": "Retain recovery/cleanup and browser URL/action recovery tests.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/backend-web-longjobs/review.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json"
+      ],
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+    },
+    {
+      "id": "SCENARIO.OPS-02",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "fleet_capacity",
+        "platform_deployment",
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "No80-/152-GPU production-shaped host/site failure environment,contracted overflow or approved exposure/load campaign exists.",
+      "next_action": "Provision suitable measured staging/fleet and contracted overflow,then run peak,node-loss and site recovery.",
+      "evidence": [
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "docs/dev/resource-admission.md",
+        "docs/dev/model-compatibility.md"
+      ],
+      "rationale": "Replays and four-A100 point proofs cannot establish measured fleet/SLO acceptance."
+    },
+    {
+      "id": "SCENARIO.CONTRACT-01",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Actual TypeScript,Kotlin/JVM,Linux Swift roundtrips,older-consumer snapshots,current schemas/prices and migration prefixes pass.",
+      "next_action": "Retain language/schema/migration compatibility checks.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "contracts/checks/evidence/languages.json"
+      ],
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+    },
+    {
+      "id": "SCENARIO.ASSET-01",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "Checksums,MIME/quarantine,part/session replay,authorized resumption,signed links and cross-tenant denial pass backend/desktop checks.",
+      "next_action": "Retain upload-integrity,quarantine and signed-download tests.",
+      "evidence": [
+        "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification."
+    },
+    {
+      "id": "SCENARIO.PRICE-01",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Local price/lot/quote/renewal/reversal rules and contracts pass. Broader approved finance/channel policy and authentic product/fee evidence remain open.",
+      "next_action": "Finalize finance/channel/product policy and verify authentic renewal/fee/reversal against journals.",
+      "evidence": [
+        "artifacts/verification/q16/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Implemented arithmetic and canonical transitions do not approve external policy or actual economics."
+    },
+    {
+      "id": "SCENARIO.EDIT-01",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Actual desktop reorder/trim/captions,master-preservingMP4/WAV/MP3,documents,playback/hash and one settlement pass. Wider browser/OS format qualification is separate.",
+      "next_action": "Retain fixed master-audio/editor checks and qualify additional intended browser/OS formats.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/summary.json",
+        "artifacts/verification/final-campaign/mp4-fixed-run.json"
+      ],
+      "rationale": "Later actual exports close local editor integration; the original failed campaign remains preserved."
+    },
+    {
+      "id": "SCENARIO.STORE-01",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "native_client",
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Configured-channel source/injected pending/ownership/refund/restore pass. Native regional storefront presentation and authentic authenticated flows remain unqualified.",
+      "next_action": "Supply approved storefront products/identities and execute native regional purchase/restore/refund/deletion.",
+      "evidence": [
+        "artifacts/verification/q16/run.json",
+        "apps/ios/evidence/lifecycle.json",
+        "apps/android/evidence/lifecycle.json"
+      ],
+      "rationale": "Native storefront acceptance is excluded; desktop fixtures are not real store results. This acceptance-scenario row remains partial because the named actual human/native storefront observation has not been executed,even though its control-plane/client mechanics exist."
+    },
+    {
+      "id": "SCENARIO.ECON-01",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "engineering",
+        "fleet_capacity",
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "No measured20,000-account fleet with per-outputGPU cost,yield,utilization and authentic vendor rates establishes production economics. Text load has no kernelGPU-seconds.",
+      "next_action": "Complete per-attempt attribution and representative fleet/overflow/vendor measurements,then evaluate concentration and price drift.",
+      "evidence": [
+        "artifacts/verification/text-load-bounded/summary.json",
+        "docs/dev/resource-admission.md",
+        "docs/dev/model-compatibility.md"
+      ],
+      "rationale": "Planning/replay and engineering credits are not measured landed production unit cost."
+    }
+  ]
+}

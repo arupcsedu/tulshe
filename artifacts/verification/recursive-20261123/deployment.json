@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0.0",
+  "client_as_of": "2026-11-23",
+  "observed_at": "2026-11-24T04:24:14.295474+00:00",
+  "source_commit": "cc648ca9e5f89ac342aedfdca54d5e268d7c4fc1",
+  "scope": "Scoped existing non-production API/API-S3/admin-worker reload after zero-active-work preflight, followed by corrected read-only migration/service/HTTP/Docker observation. No GPU model or foreign workload start/stop.",
+  "reload_command": [
+    ".venv/bin/python",
+    "tools/dev-services.py",
+    "restart",
+    "api",
+    "api-s3",
+    "admin-worker"
+  ],
+  "reload_exit_code": 0,
+  "preflight_zero_active_work": {
+    "jobs": 0,
+    "admin_actions": 0,
+    "leases": 0,
+    "held": 0
+  },
+  "post_reload_active_work": {
+    "jobs": 0,
+    "admin_actions": 0,
+    "leases": 0,
+    "held": 0
+  },
+  "health": {
+    "8000": 200,
+    "8001": 200,
+    "5173": 200
+  },
+  "managed_services": {
+    "api": true,
+    "api-s3": true,
+    "worker": true,
+    "worker-media": true,
+    "worker-image": true,
+    "worker-short-media": true,
+    "worker-long-media": true,
+    "worker-research": true,
+    "worker-provider": true,
+    "worker-encoding": true,
+    "cleanup": true,
+    "admin-worker": true,
+    "web": true,
+    "temporal-interactive": true,
+    "temporal-long-media": true
+  },
+  "managed_alive": 15,
+  "migration": {
+    "version": "034_project_asset_pagination.sql",
+    "applied_at": "2026-11-24T04:23:24.550798+00:00"
+  },
+  "gpu_cells": {
+    "conditioned-audio": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 4
+    },
+    "conditioned-image": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 4
+    },
+    "effects": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 4
+    },
+    "image": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 0
+    },
+    "music": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 4
+    },
+    "music120": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 4
+    },
+    "research": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 0
+    },
+    "speech": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 4
+    },
+    "text": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 0
+    },
+    "video": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 4
+    },
+    "video720": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 4
+    },
+    "wan": {
+      "running": false,
+      "started_at": "0001-01-01T00:00:00Z",
+      "device": 4
+    }
+  },
+  "canonical_gpu_containers_never_started": true,
+  "model_starts": 0,
+  "generation_jobs_submitted": 0,
+  "foreign_workload_unchanged": true,
+  "foreign_started_at": "2026-11-24T00:25:50.569961594Z",
+  "initial_verification_query_correction": "Initial reload and HTTP/GPU checks passed, then verification queried schema_migrations.name instead of version and failed with UndefinedColumn. The query was corrected read-only; no second reload was performed."
+}

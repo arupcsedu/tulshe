@@ -1,0 +1,2262 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Full-brief platform/serving reconciliation updated 2026-11-23 against product bf2e27f. Current local deployment is explicitly two-A100 cold profiles (0/4), with authenticated current-state evidence separate from preserved November20 four-GPU outputs. Foreign GPU occupancy prevents current model activation; no new model output or hosted GitHub execution is claimed. Local source/controller checks and the hosted CPU test definition are separate from physical GPU, external service, human and production qualification.",
+  "historical_reference_gaps": [
+    {
+      "id": "P1.linking",
+      "historical_reference": "artifacts/verification/q11/run.json"
+    },
+    {
+      "id": "P3.team-wallet",
+      "historical_reference": "artifacts/verification/q11/run.json"
+    },
+    {
+      "id": "I1.adapter",
+      "historical_reference": "artifacts/verification/q5/"
+    },
+    {
+      "id": "I1.smoke9b",
+      "historical_reference": "artifacts/verification/q5/"
+    },
+    {
+      "id": "I1.cache",
+      "historical_reference": "artifacts/verification/q5/"
+    },
+    {
+      "id": "I2.adapter",
+      "historical_reference": "artifacts/verification/q5/"
+    },
+    {
+      "id": "I2.runtime",
+      "historical_reference": "artifacts/verification/q5/"
+    },
+    {
+      "id": "I2.smoke9b",
+      "historical_reference": "artifacts/verification/q5/"
+    },
+    {
+      "id": "I2.cache",
+      "historical_reference": "artifacts/verification/q5/"
+    }
+  ],
+  "rows": [
+    {
+      "id": "F0.api",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/recursive-20261120/contracts-v4.json",
+        "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/run.json",
+        "artifacts/verification/recursive-20261120/contracts-v4-admin.json",
+        "artifacts/verification/recursive-20261120/contracts-v5.json"
+      ],
+      "rationale": "Current v5 OpenAPI and generated TS/Kotlin/Swift contracts pass 267 schema-validated portable roundtrips, including namespace-private release scope, private.verify_fixture staff action and the fixed 225-credit upscaled720 envelope. Earlier v4 receipts retain their original scope. This does not qualify native applications or production deployment."
+    },
+    {
+      "id": "F0.fixtures",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/recursive-20261120/contracts-v4.json",
+        "artifacts/verification/general-web/browser.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/recursive-20261120/contracts-v4-admin.json",
+        "artifacts/verification/recursive-20261120/contracts-v5.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "artifacts/verification/github-ci/accepted-source.json"
+      ],
+      "rationale": "Current v5 portable evidence has 89 typed snapshots and 85 previous-consumer snapshots per language. Separate browser receipts identify synthetic approved-web transport, real original-CC0 private CPU output, fixed 120s music and one actual upscaled720 video; their point/fixture scopes remain explicit. The November23 accepted-source isolated CPU workflow also passes 305 web unit cases and 2 actual Chromium cases against its disposable API, with synthetic text explicitly identified and no native-model inference."
+    },
+    {
+      "id": "F0.roundtrip",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client"
+      ],
+      "remaining_detail": "Portable TS/Kotlin JVM/Linux Swift contract roundtrips pass; Apple SDK/native application and storefront/device acceptance remain excluded.",
+      "next_action": "Retain generated-contract compatibility; run native SDK/device acceptance in the separate client scope.",
+      "evidence": [
+        "contracts/checks/evidence/languages.json",
+        "infra/evidence/final/check.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/recursive-20261120/contracts-v4.json",
+        "artifacts/verification/recursive-20261120/contracts-v4-admin.json",
+        "artifacts/verification/recursive-20261120/contracts-v5.json"
+      ],
+      "rationale": "Current v5 portable TS/Kotlin JVM/Linux Swift evidence records 267 schema-validated roundtrips, 89 typed snapshots and 85 previous-consumer snapshots per language, plus event/expiry/price negatives. Linux Foundation/JVM checks remain distinct from iOS/Android SDK and device execution."
+    },
+    {
+      "id": "F0.internal",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/recursive-20261120/contracts-v4.json",
+        "artifacts/verification/general-web/browser.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+        "artifacts/verification/recursive-20261120/contracts-v4-admin.json",
+        "artifacts/verification/recursive-20261120/contracts-v5.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json"
+      ],
+      "rationale": "Current envelopes preserve accepted source-policy hashes, private namespace/release/checkpoint scope and media image/adapter/execution limits. Actual main private and upscaled720 browser proofs verify exact pins, one durable attempt and one settlement. Composite video limits bind both component manifests; changed or missing output component pins are rejected. Host-only orphan cleanup binds live leases/completed approvals to fresh signed registry state without changing accepted runtime CODE."
+    },
+    {
+      "id": "F0.profiles",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "When physical A100 0/4 are free, activate one named cold profile per device with the guarded controller and collect fresh output/readiness evidence. Do not restore all historical cells concurrently or evict foreign workloads.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/runtime-recovery/recovery.json",
+        "artifacts/verification/general-web/browser.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "artifacts/verification/video720/startup.json",
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "docs/dev/two-a100.md",
+        "infra/gpu/two-a100.json",
+        "artifacts/verification/two-a100/20261123/configuration.json",
+        "artifacts/verification/two-a100/20261123/independent-configuration.json",
+        "artifacts/verification/two-a100/20261123/current-state.json",
+        "tests/verification/two_a100/current_state.py"
+      ],
+      "rationale": "Current configuration creates twelve stopped cold profiles restricted to A100 0/4 and preserves the old containers as stopped backups. Independent inspection passes 212/212, with the sole additional Docker OOM default normalization explicitly recorded. Previous four-GPU output/profile proofs are historical; the foreign ragbench allocation prevents current two-GPU activation and new output qualification."
+    },
+    {
+      "id": "F0.migrations",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "platform_deployment"
+      ],
+      "remaining_detail": "Five selected actual PostgreSQL prefixes upgrade through033; deployment-specific backup/writer fencing and actual old-binary enforcement remain separate.",
+      "next_action": "Rehearse the approved deployed upgrade/rollback with backups and writer fencing.",
+      "evidence": [
+        "contracts/checks/evidence/migrations.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/run.json",
+        "artifacts/verification/github-ci/accepted-source.json"
+      ],
+      "rationale": "The retained five-prefix disposable PostgreSQL upgrade-to033 evidence is unchanged; the current isolated web CI also passes. Deployed old-binary rollback, backups and writer fencing still require their own rehearsal. The November23 accepted-source clean checkout independently passes all 5 disposable migration prefixes; this remains local execution, with no hosted GitHub run yet."
+    },
+    {
+      "id": "F0.governance",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Authenticate the arupcsedu GitHub account locally, publish the private repository using the documented commands, then verify the exact pushed SHA and hosted Push CI result. Preserve separate physical GPU qualification.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "docs/dev/decisions/0008-bounded-long-native-execution.md",
+        "docs/dev/decisions/0009-input-draft-lineage.md",
+        "services/research/WEB_PROFILES.md",
+        "docs/dev/private-adapter.md",
+        "docs/dev/gpu-attribution.md",
+        "docs/dev/upscaled720.md",
+        "artifacts/verification/video720/README.md",
+        "docs/dev/decisions/0012-two-a100-and-push-ci.md",
+        "docs/dev/github-publication.md",
+        "docs/dev/github-ci.md",
+        ".github/workflows/push-ci.yml",
+        "artifacts/verification/github-publication/preflight-20261123.json",
+        "docs/dev/two-a100-github-20261123.md",
+        "artifacts/verification/github-ci/accepted-source.json",
+        "artifacts/verification/github-ci/local-browser-prerequisites.json",
+        "artifacts/verification/github-ci/setup-and-isolation-history.json",
+        "artifacts/verification/github-publication/preflight-final-20261123.json"
+      ],
+      "rationale": "The November23 user constraint supersedes the local four-GPU deployment: default physical devices are only A100 0/4, with exclusive cold profiles. The SHA-pinned GitHub workflow declares unfiltered push/PR CPU backend/web checks. Its complete clean local execution at 20a261e passes 2027 Python tests, 305 web tests, 22 public journeys, 2 Chromium cases, contracts/build, 5 migration prefixes and 53 offline audit checks, with source unchanged and owned teardown confirmed. Local Python is 3.12.3; the hosted 3.12.12 execution remains unobserved because GitHub publication/authentication is pending. Setup failures, model/live exclusions and overlapping denominators are preserved; no fresh model or production qualification is inferred."
+    },
+    {
+      "id": "P1.oidc",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "external_service",
+        "native_client"
+      ],
+      "remaining_detail": "Actual local TLS Keycloak web sign-in,link/unlink,recovery and fresh password+TOTP step-up pass. External deployment issuer/client/redirect policy and native system-browser acceptance remain separate.",
+      "next_action": "Retain local issuer browser regression; qualify the configured external issuer and native clients separately.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "docs/dev/runbooks/local-web-identity.md"
+      ],
+      "rationale": "Later actual local issuer cases supersede earlier fixture-only recovery/MFA gaps. Failed harness reports remain distinct from accepted link,recovery and MFA cases; no external issuer/native acceptance is claimed."
+    },
+    {
+      "id": "P1.sessions",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Historical implementation and packet evidence are carried forward for Stable users, revocable sessions, refresh rotation and replay denial. Later integrated regression is separate; no fresh product test was run in this reconciliation."
+    },
+    {
+      "id": "P1.tenancy",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Historical implementation and packet evidence are carried forward for Tenant/role filtering and workspace switching for every object. Later integrated regression is separate; no fresh product test was run in this reconciliation."
+    },
+    {
+      "id": "P1.linking",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "external_service",
+        "native_client"
+      ],
+      "remaining_detail": "Actual local TLS Keycloak web sign-in,link/unlink,recovery and fresh password+TOTP step-up pass. External deployment issuer/client/redirect policy and native system-browser acceptance remain separate.",
+      "next_action": "Retain local issuer browser regression; qualify the configured external issuer and native clients separately.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "docs/dev/runbooks/local-web-identity.md"
+      ],
+      "rationale": "Later actual local issuer cases supersede earlier fixture-only recovery/MFA gaps. Failed harness reports remain distinct from accepted link,recovery and MFA cases; no external issuer/native acceptance is claimed."
+    },
+    {
+      "id": "P1.workspace-create",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Historical implementation and packet evidence are carried forward for One identity-wide first-use allowance and workspace creation. Later integrated regression is separate; no fresh product test was run in this reconciliation."
+    },
+    {
+      "id": "P1.invites",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Q11publicAPI24cases cover role/seat/invite/scope/policy and recent-auth/session safety; support output remains redacted and read-only."
+    },
+    {
+      "id": "P1.spend-roles",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Q11publicAPI24cases cover role/seat/invite/scope/policy and recent-auth/session safety; support output remains redacted and read-only."
+    },
+    {
+      "id": "P1.support",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Q11publicAPI24cases cover role/seat/invite/scope/policy and recent-auth/session safety; support output remains redacted and read-only."
+    },
+    {
+      "id": "P1.step-up",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "external_service",
+        "native_client"
+      ],
+      "remaining_detail": "Actual local TLS Keycloak web sign-in,link/unlink,recovery and fresh password+TOTP step-up pass. External deployment issuer/client/redirect policy and native system-browser acceptance remain separate.",
+      "next_action": "Retain local issuer browser regression; qualify the configured external issuer and native clients separately.",
+      "evidence": [
+        "artifacts/verification/web-backend/journeys.json",
+        "docs/dev/runbooks/local-web-identity.md"
+      ],
+      "rationale": "Later actual local issuer cases supersede earlier fixture-only recovery/MFA gaps. Failed harness reports remain distinct from accepted link,recovery and MFA cases; no external issuer/native acceptance is claimed."
+    },
+    {
+      "id": "P1.export",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "native_client"
+      ],
+      "remaining_detail": "Actual web ZIP export and local MFA checks pass; near-limit export performance and native/device sharing remain unqualified.",
+      "next_action": "Measure representative near-limit export and separate native share acceptance.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/web/evidence/archive-download.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Q25 independently verifies authenticated stepped-up ZIP content plus original eligible bytes, tenant/privacy filtering, pre-decrypt size caps, scope/session rechecks, tmpfs and failure cleanup. Owner web evidence separately covers bounded status/MIME/magic/cancel handling."
+    },
+    {
+      "id": "P1.delete",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "policy_decision",
+        "external_service",
+        "platform_deployment"
+      ],
+      "remaining_detail": "Local account revocation,derivative cleanup and withdrawal pass. Approved supplier/backup deletion obligations,legal holds and production retention policy remain external/deployment obligations.",
+      "next_action": "Apply approved retention/legal-hold and external backup/provider deletion policy,then verify it.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Q19/Q26 independently verify revoked access, derivative tombstones, runtime purge and durable account/source withdrawal; pending SQL withdrawal already blocks old/new serving pins before eventual signed registry retirement."
+    },
+    {
+      "id": "P2.projects",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+      ],
+      "rationale": "Historical Q25 branch/remapping/rollback evidence remains scoped. The new actual main editor reuse saves revision 2 of the existing upscaled-video project, freezes one 1000ms-offset/2000ms clip in the export quote and retains the immutable source asset/checksum and source-bound expiry. It is a separate single-clip point proof, not another branch campaign."
+    },
+    {
+      "id": "P2.single-upload",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Historical implementation and packet evidence are carried forward for Checksum/type/size-bound signed uploads and quarantine. Later integrated regression is separate; no fresh product test was run in this reconciliation."
+    },
+    {
+      "id": "P2.multipart",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "external_service",
+        "native_client"
+      ],
+      "remaining_detail": "Actual web context-death/offline multipart recovery and S3-backed integrity pass. Production object-store compatibility and native background/process-kill transfer remain separate.",
+      "next_action": "Retain browser recovery; qualify the deployed object store and separate native transfer matrix.",
+      "evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Public resumable local+realS3 parts/retry/resume/integrity/completion/abort; late Seaweed presigns are denied publication and their orphan bytes repeatedly reaped."
+    },
+    {
+      "id": "P2.scan",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification",
+        "policy_decision"
+      ],
+      "remaining_detail": "Pinned isolated decoder/resource behavior passes; qualified malware/content scanner,taxonomy and representative hostile corpus remain missing release evidence.",
+      "next_action": "Run approved adversarial decode/scanner corpus and independent moderation qualification.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Q27 independently launches actual pinned no-egress Docker decoders and authenticated Unix broker; checks kernel/cgroup/read-only/inode limits, MIME/hash/decompression bounds, metadata filtering, cancellation/orphan cleanup and denied raw argv/host paths."
+    },
+    {
+      "id": "P2.delivery",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+      ],
+      "rationale": "Historical scoped immutable-manifest delivery/revocation checks are retained. The actual main upscaled720 and two-second CPU editor canaries complete normal-speed playback, canonical download checksums and confined full audiovisual decode. Authenticated original-source downloads before/after editor reuse match exactly; native scratch purge does not remove the retained project artifact."
+    },
+    {
+      "id": "P2.cleanup",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Historical implementation and packet evidence are carried forward for Retryable bounded expiry/deletion cleanup. Later integrated regression is separate; no fresh product test was run in this reconciliation."
+    },
+    {
+      "id": "P2.editor",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "human_review",
+        "native_client"
+      ],
+      "remaining_detail": "Desktop web trim/order/fades/captions,master excerpts and MP4/WAV/MP3/HTML/Markdown/PDF exports pass. Representative large compositions/exports and human assistive/native-device playback/share remain separate.",
+      "next_action": "Measure representative large compositions/exports and complete human assistive/native playback acceptance.",
+      "evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/media-envelopes/music120/editor-reuse.json",
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+      ],
+      "rationale": "Existing desktop editor controls and the real 23MB/120s audio-master reuse remain bounded evidence. The new main video proof trims an existing generated source at 1000ms for exactly 2000ms, saves revision 2 and exports one 48-frame MP4 for five credits. Playback/full decode/lineage pass with zero uploads or new inference intents; broader compositions, human assistive and native-device acceptance remain separate."
+    },
+    {
+      "id": "P2.exports",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "human_review",
+        "native_client"
+      ],
+      "remaining_detail": "Desktop web trim/order/fades/captions,master excerpts and MP4/WAV/MP3/HTML/Markdown/PDF exports pass. Representative large compositions/exports and human assistive/native-device playback/share remain separate.",
+      "next_action": "Measure representative large compositions/exports and complete human assistive/native playback acceptance.",
+      "evidence": [
+        "artifacts/verification/final-campaign/mp4-fixed-run.json",
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+      ],
+      "rationale": "Historical three-browser export/master/codec regressions remain accepted. A separate actual main MP4 export now passes 29 checks: exact two-second H264/48-frame/24fps video and stereo48k AAC, normal playback/download SHA, source lineage/expiry, one five-credit settlement and zero new model calls/uploads. Other formats and large compositions retain their earlier scoped evidence and open qualification."
+    },
+    {
+      "id": "P2.master",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "human_review",
+        "native_client"
+      ],
+      "remaining_detail": "Source/master assets stay unchanged and tested editorial WAV excerpts preserve exact PCM. Native conditioning lineage is now proven; compressed output is not bit-identical source PCM and human A/V/native playback remains separate.",
+      "next_action": "Retain exact editorial/master integrity checks; evaluate representative generated conditioning and target-device playback.",
+      "evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/native-audio-budget-real.json",
+        "artifacts/verification/web-backend/native-wan-real.json",
+        "artifacts/verification/media-envelopes/music120/editor-reuse.json",
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+      ],
+      "rationale": "The retained real audio-master proof preserves an exact five-second PCM excerpt from a 23MB generated120s WAV. New video reuse separately confirms immutable original bytes/manifest and retained trim lineage through a two-second compressed MP4 export with no reupload or inference. Compressed video/audio export is not asserted bit-identical to decoded source samples, nor is CPU composition native conditioning or LTX qualification."
+    },
+    {
+      "id": "P2.retention",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "policy_decision",
+        "external_service",
+        "platform_deployment"
+      ],
+      "remaining_detail": "Tested expiry/revocation/derivative erasure remain implemented; approved legal holds,production exceptions and provider/backup deletion timelines are deployment/policy obligations.",
+      "next_action": "Apply approved production retention and narrow legal-hold policy with external deletion evidence.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+      ],
+      "rationale": "Existing transitive expiry/revocation and deletion regressions remain scoped. The new main editor export additionally verifies its derived expiry does not exceed the immutable original video source, whose bytes/manifest remain unchanged. This does not establish legal holds, backup or supplier deletion obligations."
+    },
+    {
+      "id": "P3.integer-price",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "policy_decision",
+        "external_service"
+      ],
+      "remaining_detail": "Integer engineering prices and conservative floors pass. Current supplier/channel/region fee schedules and finance-approved tariffs are not qualified by fixtures.",
+      "next_action": "Bind reviewed current rates/fees and finance-approved tariffs,then rerun price/reconciliation vectors.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/recursive-20261120/contracts-v4.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/gpu-attribution/summary.json",
+        "artifacts/verification/recursive-20261120/contracts-v5.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json"
+      ],
+      "rationale": "Historical 100-credit fixed 120s settlements retain price_2026_11_v4 scope. The new main upscaled720 canary quotes/reserves/settles exactly225 existing allowance credits under price_2026_11_v5; current portable rational price vectors pass. Attribution rates remain illustrative and actual hardware/vendor fiat and finance-approved tariffs remain separate."
+    },
+    {
+      "id": "P3.quote",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/general-web/browser.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json"
+      ],
+      "rationale": "Actual main private and video quotes freeze namespace/release/checkpoint or complete composite limits/image/adapter pins. The video quote matches the displayed225-credit v5/900-second profile; changed declared limits require redisplay before admission. Earlier unknown-acknowledgement and withdrawal proofs preserve their original request identity and scope."
+    },
+    {
+      "id": "P3.admission",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "services/api/test_video720_api.py"
+      ],
+      "rationale": "Existing atomic PostgreSQL lot/job/idempotency/outbox evidence is retained. Actual main private and upscaled720 journeys admit one scoped job each with existing credits, exact accepted pins and one native intent/outbox. Unsupported conditioning, changed limits/components, free-plan entitlement and lost-lease negatives remain CPU integration cases, separate from actual model output."
+    },
+    {
+      "id": "P3.journal",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json"
+      ],
+      "rationale": "Existing append-only journal/reconstruction checks are retained. Main private 20-credit and video 225-credit point proofs each reconcile one settlement, zero held credits, balanced journals, no lot/funding mutation and exact available-credit deltas."
+    },
+    {
+      "id": "P3.lot-policy",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json"
+      ],
+      "rationale": "Existing allowance-first/paid-only/partial-release rules are retained. Actual main private and new Creator+ upscaled720 proofs spend existing eligible Alpha credits only; the new first-party route is not paid-only and its225-credit quote/settlement requires no purchase or funding mutation."
+    },
+    {
+      "id": "P3.fiat",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json"
+      ],
+      "rationale": "Historical implementation and packet evidence are carried forward for Fiat sales/refunds distinct from usage-credit journal. Later integrated regression is separate; no fresh product test was run in this reconciliation."
+    },
+    {
+      "id": "P3.fixture-purchases",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json"
+      ],
+      "rationale": "Historical implementation and packet evidence are carried forward for Signed pending/verify/refund/revoke/replay and convergent upgraded plan fixtures. Later integrated regression is separate; no fresh product test was run in this reconciliation."
+    },
+    {
+      "id": "P3.subscription-lifecycle",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "policy_decision",
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Current renewal/grace/expiry/refund/dispute reducers pass canonical tests. Broader finance-approved proration,spent-value/admin exceptions and authentic channel sequences remain unaccepted.",
+      "next_action": "Specify approved finance/channel exception policy,implement any resulting delta,and qualify authentic lifecycle sequences.",
+      "evidence": [
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Canonical snapshot convergence and append-only compensation exist. Local event simulation does not approve broader financial policy or supply authentic channel events."
+    },
+    {
+      "id": "P3.stripe",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Checkout/portal and verified-event adapters pass injected supplier HTTP. Both external web checkout/portal operations remain unconfigured; registered sandbox products,credentials,current fees and authentic reports are required.",
+      "next_action": "Configure approved Stripe sandbox/webhook/portal settings; exercise authentic hosted checkout,renewal,refund and reports.",
+      "evidence": [
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/coverage.json"
+      ],
+      "rationale": "Official sandbox HTTP adapter with canonical checkout/charge/invoice, signed events, encrypted owner references, alias reconciliation, refund/reversal and stable pending checkout key tested offline/ASGI+PG."
+    },
+    {
+      "id": "P3.apple",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Server adapter/mocked verifier tests pass. Authentic Apple trust-root/JWS transactions,restore and reports require registered accounts/products/signing identities; native StoreKit presentation/device acceptance is excluded.",
+      "next_action": "Qualify authentic Apple server transactions/reports when prerequisites are supplied; keep native storefront acceptance separate.",
+      "evidence": [
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json"
+      ],
+      "rationale": "Official patched SDK trust verifier/API integration is implemented; independent tests mock the verifier boundary and do not claim genuine AppleJWS/device qualification."
+    },
+    {
+      "id": "P3.play",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "native_client",
+        "qualification"
+      ],
+      "remaining_detail": "Play/OAuth/RTDN and acknowledgement mechanics pass synthetic boundaries. Real registered products,workload identity,purchases/restore and reports remain prerequisites; native presentation/device acceptance is excluded.",
+      "next_action": "Qualify authentic Play server events/reports with approved account/products and separate native acceptance.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "apps/android/evidence/lifecycle.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json"
+      ],
+      "rationale": "Canonical V2/RTDN/OAuth checks are independently mocked; committed Android completion performs server verification before consumption/acknowledgement and re-queries INAPP/SUBS on connection/foreground. Seven owner completion-rule tests are part of the actual30-JVM/build run."
+    },
+    {
+      "id": "P3.chargeback",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "policy_decision",
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Current renewal/grace/expiry/refund/dispute reducers pass canonical tests. Broader finance-approved proration,spent-value/admin exceptions and authentic channel sequences remain unaccepted.",
+      "next_action": "Specify approved finance/channel exception policy,implement any resulting delta,and qualify authentic lifecycle sequences.",
+      "evidence": [
+        "artifacts/verification/q16/run.json",
+        "artifacts/verification/q16/run.xml",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Canonical snapshot convergence and append-only compensation exist. Local event simulation does not approve broader financial policy or supply authentic channel events."
+    },
+    {
+      "id": "P3.team-wallet",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json"
+      ],
+      "rationale": "Workspace wallet selection,first-use allowance,role/member-specific and daily/monthly/perjob ceilings are enforced with entitlement/currentmembership rechecks under the wallet lock."
+    },
+    {
+      "id": "P3.reconcile",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Canonical credit/fiat/provider reconciliation mechanics pass injected records. Authentic supplier/channel statements and independent finance campaign remain absent.",
+      "next_action": "Reconcile approved authentic statements against immutable attempts and integer credit journals.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Q28 real PostgreSQL read-only report joins exact supplier operation/owner references and immutable journals; separates credits from measured fiat, flags cap/unit/currency anomalies, denies foreign scope and proves journals unchanged."
+    },
+    {
+      "id": "P4.outbox",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "services/api/test_video720_api.py"
+      ],
+      "rationale": "Retained bounded-native orchestration evidence covers queue waiting before claim, cutoff, fenced leases and no inference replay. The new actual main upscaled720 job has exactly one durable intent, one outbox attempt and one settled terminal result; the 900-second native-no-retry Temporal policy is separately CPU-verified, not claimed as a fresh long-duration Temporal campaign."
+    },
+    {
+      "id": "P4.temporal",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "services/api/test_video720_api.py"
+      ],
+      "rationale": "Historical actual Temporal and CPU orchestration receipts remain separate denominators. The new upscaled720 server policy declares 900 seconds, a 960-second activity bound and one inference attempt; queue polling occurs before claim. Synthetic policy tests accompany the actual main video delivery proof without implying another Temporal fault campaign."
+    },
+    {
+      "id": "P4.events",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/progress-budget-browser.json"
+      ],
+      "rationale": "Historical implementation and packet evidence are carried forward for Monotonic SSE, reconnect, cursor gap snapshots, heartbeat and polling. Later integrated regression is separate; no fresh product test was run in this reconciliation."
+    },
+    {
+      "id": "P4.terminal",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "services/api/test_video720_api.py"
+      ],
+      "rationale": "Existing canonical cancellation/failure/partial-result rules are retained. The actual new video result settles225 credits once after validation and native drain; malformed/missing component metadata, changed pins, cancelled and uncertain native attempts are CPU negatives that refund without automatic inference replay."
+    },
+    {
+      "id": "P4.routing",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/branch-web.json",
+        "artifacts/verification/video720/actual-web/20261120T143409Z-5f78d3/smoke.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "services/api/operations.py",
+        "services/workers/gpu_policy.py",
+        "docs/dev/two-a100.md"
+      ],
+      "rationale": "Current two-GPU routing maps text/research/FLUX to physical GPU 0 and native speech/music/video/conditioning to GPU 4. Capabilities are masked when the selected cold runtime is unavailable or the physical device is under maintenance/fault. The simple task/model/difficulty composer and explicit media presets are retained; no GPU output was newly generated for this change."
+    },
+    {
+      "id": "P4.fairness",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "fleet_capacity"
+      ],
+      "remaining_detail": "Atomic PostgreSQL admission,fairness and resource-planning reservations pass. Representative resource-backed mixed GPU/native/provider load,failure and measured goodput/cost remain separate; planning GPU milliseconds are not measured usage.",
+      "next_action": "Run the resource-backed mixed-load/failure campaign with measured route costs.",
+      "evidence": [
+        "artifacts/verification/final-campaign/focused-run.json",
+        "services/api/test_capacity.py",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "services/workers/gpu_policy.py",
+        "services/api/capacity.py",
+        "services/api/test_two_gpu_capacity.py",
+        "artifacts/verification/two-a100/independent-policy-capacity.json"
+      ],
+      "rationale": "The current two-GPU admission policy additionally serializes logical pools sharing each physical A100 under real PostgreSQL locks, preserves each pool weighted head and orders eligible heads by enqueue time, blocks claims during maintenance or any physical fault marker, and keeps CPU work independent. Independent policy/capacity/recovery checks pass 204 with 3 explicit opt-in Temporal skips; this is not representative fleet/SLO qualification."
+    },
+    {
+      "id": "P4.live-dispatch",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Restored pinned9B text and27B/retrieval research, real namespace-private CPU output and fixed 120s native music execute through canonical admission and settlement. Representative quality, context, latency, concurrency and distributed-failure acceptance remain incomplete.",
+      "next_action": "Execute representative exact-profile workloads with retained attempt denominators.",
+      "evidence": [
+        "artifacts/verification/q21/run.json",
+        "artifacts/verification/q15/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/text-load-bounded/summary.json",
+        "artifacts/verification/runtime-recovery/smoke.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json"
+      ],
+      "rationale": "Fresh restoration smoke records6 completed jobs and1 expected partial research report. Later private CPU and120s music browser cases retain one native intent/outbox/settlement and exact accepted pins; these are bounded engineering proofs."
+    },
+    {
+      "id": "P4.provider-unknown",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Public paid quote/admission through typed MCP proves original-attempt reconciliation/cancel and one settlement with mocked protocol HTTP. Actual vendor ambiguity/cancel/usage remains unqualified; live providers stay disabled.",
+      "next_action": "Qualify an explicitly enabled approved sandbox/bounded canary against original-operation reconciliation without resubmission.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "artifacts/verification/q9/run.json",
+        "artifacts/verification/q9/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/backend-web-provider/canonical-owner.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Later canonical integration closes the old gateway-only gap. Lost acknowledgement,lease failover,unknown cancel and renewed status-only authorization preserve one original intent; no real vendor call/spend occurred."
+    },
+    {
+      "id": "P4.fencing",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "fleet_capacity",
+        "platform_deployment",
+        "qualification"
+      ],
+      "remaining_detail": "Local positive lease/single-writer fencing,no-reinfer receipts and canonical cancellation recovery pass. Actual multi-host/region failover and measured production retry remain unqualified.",
+      "next_action": "Run approved multi-host/region fencing and recovery with retry/settlement evidence.",
+      "evidence": [
+        "artifacts/verification/q14/run.json",
+        "artifacts/verification/q15/run.json",
+        "artifacts/verification/q15/public-samples.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "artifacts/verification/video720/independent-lifecycle.json"
+      ],
+      "rationale": "Independent77-case private recovery retains pre-warm/post-ML-pre-DB crash, current lease/approval and exact-network replacement coverage. Final three-engine private serving observes 259 hook passes and 93 pre-warm live-lease protections before exact cleanup/offline purge. The separate upscaled720 lifecycle review proves inherited child lock/owner-fence behavior; its main point output has one reaped/drained child and one native intent, without qualifying multi-host recovery."
+    },
+    {
+      "id": "P5.cpu-env",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json"
+      ],
+      "rationale": "Historical pinned CPU Compose and nonroot reproducibility remain accepted. The private host follow-up preserves runtime CODE/images while admitting at most20 exactly owned live cells, reusing per-network18210 without host/foreign port probes and reclaiming attested orphan resources. The idle control proof performs no model inference; the separate final browser proof uses actual CPU inference."
+    },
+    {
+      "id": "P5.gpu-env",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Dated recovery restored ten canonical containers with unchanged IDs/pins and seven fresh bounded web outcomes. Later120s and upscaled720 cells have separate startup receipts. New upscaled720 startup loads no resident model; one actual main chain retains all eleven existing model cells. Sustained health/load and production model acceptance remain unqualified.",
+      "next_action": "When physical A100 0/4 are free, activate one named cold profile per device with the guarded controller and collect fresh output/readiness evidence. Do not restore all historical cells concurrently or evict foreign workloads.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/resident-hardening/live/summary.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/backend-web-runtime/gpu1-after-mux.json",
+        "artifacts/verification/runtime-recovery/recovery.json",
+        "artifacts/verification/runtime-recovery/smoke.json",
+        "artifacts/verification/media-envelopes/music120/isolation.json",
+        "artifacts/verification/video720/build.json",
+        "artifacts/verification/video720/startup.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "infra/gpu/two_a100.py",
+        "infra/gpu/launch_policy.py",
+        "infra/gpu/test_two_a100.py",
+        "docs/dev/two-a100.md",
+        "artifacts/verification/two-a100/20261123/configuration.json",
+        "artifacts/verification/two-a100/20261123/independent-configuration.json",
+        "artifacts/verification/two-a100/legacy-launch-guards.json",
+        "artifacts/verification/two-a100/20261123/current-state.json",
+        "tests/verification/two_a100/current_state.py"
+      ],
+      "rationale": "Current deployed configuration is only A100 0/4 with one cold runtime per physical device, explicit Docker requests and no auto-start. Twelve exact original backups and foreign ragbench are preserved. Independent controller tests 45, broader policy/capacity checks 204 with 3 skips, and legacy/cache guards 420 pass under their separate scopes; all 45 Tulshe GPU-request containers are stopped with restart disabled. Live startup safely rejects foreign occupancy before model starts, so prior four-GPU outputs do not qualify new two-GPU runtime output."
+    },
+    {
+      "id": "P5.tracing",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "platform_deployment",
+        "qualification"
+      ],
+      "remaining_detail": "Redacted OTel/private metrics/encrypted spool, actual bounded CUDA event collection and process observation are implemented. Synthetic CUDA traces are separate from16 actual text process observations, whose remote per-request kernel time and hardware fiat remain unknown. Applied collectors/mTLS and representative measurement acceptance remain incomplete.",
+      "next_action": "Integrate request-correlated server-side/native-process kernel hooks in an approved bounded workload; preserve failed/cancelled denominators and bind approved actual cost rates before cost qualification.",
+      "evidence": [
+        "artifacts/verification/q19/run.json",
+        "infra/evidence/p5/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/gpu-attribution/summary.json",
+        "artifacts/verification/gpu-attribution/text-load-summary.json",
+        "artifacts/verification/gpu-attribution/observer-cancellation-followup.json"
+      ],
+      "rationale": "Two tiny CUDA attempts retain18 kernel events, one success and one deliberate post-kernel failure; the actual16-request text campaign has16 observations and zero observer errors. The57-test cancellation follow-up preserves earlier capture-source hashes and prevents observer leaks without another model call."
+    },
+    {
+      "id": "P5.alerts",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "platform_deployment",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Synthetic incident rules/dashboards exist. Applied on-call destinations,escalation ownership and end-to-end delivery drills remain deployment work.",
+      "next_action": "Configure approved escalation owners/destinations and record applied alert delivery.",
+      "evidence": [
+        "infra/evidence/p5/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json"
+      ],
+      "rationale": "Executable billing/settlement/queue/safety/purge/provider/deletion/security and multiwindow burn rules plus dashboards have synthetic incident tests."
+    },
+    {
+      "id": "P5.moderation",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Held-result custody/appeal/staff release and quarantine pass explicit synthetic scanner fixtures. Qualified taxonomy/scanner/reviewer protocol and300 critical cases/class remain absent.",
+      "next_action": "Complete approved scanner/taxonomy,reviewer protocol and representative safety release campaign.",
+      "evidence": [
+        "artifacts/verification/q19/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/safety-web.json"
+      ],
+      "rationale": "Later browser custody/appeal/release publishes the same buffered bytes without reinference; fixture decisions do not qualify moderation quality."
+    },
+    {
+      "id": "P5.secrets",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "platform_deployment",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Local private auth,isolated images,scoped credential mounts and rotation pass. Workload identity,Vault/CSI renewal,Istio/mTLS and approved egress templates still need applied staging exercise.",
+      "next_action": "Apply and independently exercise approved workload identity,secret renewal and egress on the compatible target platform.",
+      "evidence": [
+        "artifacts/verification/q19/run.json",
+        "infra/evidence/p5/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/resident-hardening/live/summary.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json"
+      ],
+      "rationale": "Private workloads,non-root read-only images,tmpfs,default-deny policies,VaultCSI and strictmTLS templates are present; local service-token rejection and object-key rotation pass."
+    },
+    {
+      "id": "P5.encryption",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "platform_deployment",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Application objects,held results,appeals,trace spool and backups use authenticated versioned envelopes with local recovery/rotation. Approved database/collector storage KMS,key custody and key-loss evidence remain incomplete.",
+      "next_action": "Complete encrypted database/collector storage and KMS deployment,then record key-loss/restore evidence.",
+      "evidence": [
+        "artifacts/verification/q19/run.json",
+        "artifacts/verification/q19/backup-restore.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Later staff web actions prove bounded encrypted recovery/key inventory; application envelopes do not establish encrypted database/collector deployment."
+    },
+    {
+      "id": "P5.restore",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "fleet_capacity",
+        "platform_deployment",
+        "qualification"
+      ],
+      "remaining_detail": "Local encrypted restore,key inventory and writer-epoch drills pass. Physical old-primary fencing,WAL/regional recovery and production RPO/RTO need their own environment.",
+      "next_action": "Rehearse approved physical-primary fencing,WAL and regional recovery with production-shaped data.",
+      "evidence": [
+        "artifacts/verification/q19/run.json",
+        "artifacts/verification/q19/backup-restore.json",
+        "infra/evidence/p5/writer-failover.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json"
+      ],
+      "rationale": "Independent actual encrypted localPG restore checks all41 public table counts,wallet/journal balance and pins; stale/new writer epochs are tested through real financial mutations."
+    },
+    {
+      "id": "P5.suspension",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "platform_deployment",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Protected staff controls,cache retirement,model pause/withdrawal and provider circuits pass locally. Applied incident authority and representative deployed-route exercises remain separate.",
+      "next_action": "Run approved deployed-route incident/control and rollback exercise with ownership.",
+      "evidence": [
+        "artifacts/verification/q19/run.json",
+        "artifacts/verification/q20/run.json",
+        "artifacts/verification/q23/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json"
+      ],
+      "rationale": "Private staff+step-up controls gate catalog/admission; unsafe state masks prior outputs/events/assets; registry pause,withdrawal and provider circuits fail closed without changing accepted caps. The private cleanup follow-up preserves active valid leases and approved warm deployments, while feature disablement or source withdrawal still fences/stops the exact owned cell. Missing durable approval cannot preserve an orphan; foreign namespaces and replacement networks are untouched."
+    },
+    {
+      "id": "P5.fleet",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "fleet_capacity",
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "Local40-job CPU recovery,16 direct private text requests and200 fixed warm sequential music outputs do not establish20k/200k traffic or80-/152-GPU fleet fit. Resource-backed concentration, contracted overflow, node/site loss and measured landed costs remain unexecuted.",
+      "next_action": "Allocate the approved failure/load fleet and overflow; run resource-backed scenarios with denominators,costs and capacity exceptions.",
+      "evidence": [
+        "infra/evidence/p5/fleet-replay.json",
+        "infra/evidence/p5/queue-drain.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/text-load-bounded/summary.json",
+        "artifacts/verification/gpu-attribution/text-load-summary.json",
+        "artifacts/verification/media-envelopes/campaign-independent.json",
+        "artifacts/verification/media-envelopes/campaign-qualification.json"
+      ],
+      "rationale": "The new text concurrency1/2 and200/200 warm music cohorts are finite bounded measurements. Their small/correlated or deterministic populations and unknown kernel/cost attribution cannot qualify fleet capacity, production yield or release tails."
+    },
+    {
+      "id": "I1.adapter",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/runtime-recovery/smoke.json",
+        "artifacts/verification/structured-runtime/summary.json"
+      ],
+      "rationale": "Historical pinned vLLM9B normalization/usage/stream/cancel contracts remain accepted. Fresh same-image recovery smoke and exact private structured-protocol probes extend actual runtime evidence; they do not enable public structured guarantees or qualify representative quality."
+    },
+    {
+      "id": "I1.runtime",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "The recorded same-ID/image/configuration restoration and authenticated readiness pass, followed by bounded real public text/research smoke. Sustained deployment health, failure behavior and representative release quality/load remain separate.",
+      "next_action": "Retain exact restored pins and bounded smoke; qualify sustained health/failure and representative workload under a separately reserved campaign.",
+      "evidence": [
+        "artifacts/verification/q15/run.json",
+        "artifacts/verification/q15/public-samples.json",
+        "services/workers/text-evidence/bridge-smoke.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/runtime-recovery/recovery.json",
+        "artifacts/verification/runtime-recovery/smoke.json"
+      ],
+      "rationale": "Recovery restored all10 canonical cells without image/configuration substitution. Fresh text completed and research produced its expected explicitly partial source-bound report; historical stopped status is not the current recovery result."
+    },
+    {
+      "id": "I1.smoke9b",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/runtime-recovery/recovery.json",
+        "artifacts/verification/runtime-recovery/smoke.json"
+      ],
+      "rationale": "The historical matched9B BF16 smoke is preserved. New same-image restoration and bounded web text/research jobs are separate evidence on current9B/27B profiles, not a fresh matched-engine comparison."
+    },
+    {
+      "id": "I1.profiles",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Actual4k/512 and8k/2k mechanics now include16 direct vLLM requests at client concurrency1/2:14 completed and2 cancellation partials with unknown final usage. The completed cohort meters40,768 input/6,181 output tokens. SGLang evidence is separately scoped; tiny/censored cohorts and different checkpoints do not prove matched superiority, release P95 or quality.",
+      "next_action": "Run matched exact-checkpoint/hardware/precision workloads with representative cold/warm/context cases, censored-tail intervals, request/kernel correlation and approved actual cost rates.",
+      "evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/text-load-bounded/summary.json",
+        "docs/dev/text-cache-local-proof.md",
+        "artifacts/verification/gpu-attribution/text-load-summary.json",
+        "artifacts/verification/gpu-attribution/summary.json",
+        "artifacts/verification/structured-runtime/summary.json"
+      ],
+      "rationale": "The observed vLLM campaign extends the older concurrency1/32-token smoke without changing public admission. All16 process windows retain null remote kernel seconds; cancellation ceilings and observer overhead remain explicit, so no release-cost or paired-engine claim follows."
+    },
+    {
+      "id": "I1.cache",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "The former dedicated-cache implementation/isolation gap is closed for the exact signed profiles. Shared canonical profiles remain cache-disabled; no reuse/quality/SLO claim for other profiles is inferred.",
+      "next_action": "Retain exact-profile reuse/isolation/reset/deletion/replacement regression; allocate a drained exclusive GPU before new cache qualification.",
+      "evidence": [
+        "artifacts/verification/text-cache/vllm-current-qualified.json",
+        "artifacts/verification/text-cache/sglang-qualified.json",
+        "artifacts/verification/text-cache/isolation-attestation.json",
+        "artifacts/verification/web-backend/cache-real.json",
+        "artifacts/verification/text-cache/web-lifecycle.json"
+      ],
+      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded."
+    },
+    {
+      "id": "I1.structured",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "qualification"
+      ],
+      "remaining_detail": "Actual unchanged vLLM9B and SGLang27B private protocols each pass5 curated shallow JSON schemas; the16-request denominator separately retains2 malformed rejections,2 unusable truncations and2 cancellations with unknown final usage. Public parser profiles remain empty; arbitrary schemas, tools/reasoning and99.5% statistical validity are unqualified.",
+      "next_action": "Bind an approved exact tokenizer/template/parser/tool profile, complete unsupported-schema/tool authority integration and run a representative schema/quality/latency corpus before public activation.",
+      "evidence": [
+        "artifacts/verification/final-campaign/focused-run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/structured-runtime/summary.json",
+        "artifacts/verification/structured-runtime/actual-20261120.json",
+        "artifacts/verification/structured-runtime/protocol-discovery.json",
+        "artifacts/verification/structured-runtime/checks.json"
+      ],
+      "rationale": "Ten actual positive outputs and twelve authoritative HTTP200 bodies were independently revalidated against captured bytes. The captured execution harness and later deadline-guard CPU follow-up are separately hashed; compatibility probes do not complete a deployed structured/tool mode."
+    },
+    {
+      "id": "I1.benchmark",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Actual4k/512 and8k/2k mechanics now include16 direct vLLM requests at client concurrency1/2:14 completed and2 cancellation partials with unknown final usage. The completed cohort meters40,768 input/6,181 output tokens. SGLang evidence is separately scoped; tiny/censored cohorts and different checkpoints do not prove matched superiority, release P95 or quality.",
+      "next_action": "Run matched exact-checkpoint/hardware/precision workloads with representative cold/warm/context cases, censored-tail intervals, request/kernel correlation and approved actual cost rates.",
+      "evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/text-load-bounded/summary.json",
+        "docs/dev/text-cache-local-proof.md",
+        "artifacts/verification/gpu-attribution/text-load-summary.json",
+        "artifacts/verification/gpu-attribution/summary.json",
+        "artifacts/verification/structured-runtime/summary.json"
+      ],
+      "rationale": "The observed vLLM campaign extends the older concurrency1/32-token smoke without changing public admission. All16 process windows retain null remote kernel seconds; cancellation ceilings and observer overhead remain explicit, so no release-cost or paired-engine claim follows."
+    },
+    {
+      "id": "I2.adapter",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/runtime-recovery/smoke.json",
+        "artifacts/verification/structured-runtime/summary.json"
+      ],
+      "rationale": "Historical pinned SGLang27B normalization/usage/stream/cancel contracts remain accepted. Fresh same-image recovery smoke and exact private structured-protocol probes extend actual runtime evidence; they do not enable public structured guarantees or qualify representative quality."
+    },
+    {
+      "id": "I2.runtime",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "The recorded same-ID/image/configuration restoration and authenticated readiness pass, followed by bounded real public text/research smoke. Sustained deployment health, failure behavior and representative release quality/load remain separate.",
+      "next_action": "Retain exact restored pins and bounded smoke; qualify sustained health/failure and representative workload under a separately reserved campaign.",
+      "evidence": [
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/runtime-recovery/recovery.json",
+        "artifacts/verification/runtime-recovery/smoke.json"
+      ],
+      "rationale": "Recovery restored all10 canonical cells without image/configuration substitution. Fresh text completed and research produced its expected explicitly partial source-bound report; historical stopped status is not the current recovery result."
+    },
+    {
+      "id": "I2.smoke9b",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/runtime-recovery/recovery.json",
+        "artifacts/verification/runtime-recovery/smoke.json"
+      ],
+      "rationale": "The historical matched9B BF16 smoke is preserved. New same-image restoration and bounded web text/research jobs are separate evidence on current9B/27B profiles, not a fresh matched-engine comparison."
+    },
+    {
+      "id": "I2.profiles",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "SGLang retains actual bounded32K/research and small concurrency1 smoke plus5 curated schema-valid outputs on the pinned27B engine. The newer16-request concurrency1/2 campaign is vLLM-only. Different9B/27B checkpoints, tiny cohorts and cancellation censoring do not prove paired-engine superiority or representative P95/quality/cost.",
+      "next_action": "Run a separately approved representative SGLang and matched-checkpoint comparison with complete attempt/usage, tail and hardware-cost denominators.",
+      "evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/text-load-bounded/summary.json",
+        "docs/dev/text-cache-local-proof.md",
+        "artifacts/verification/gpu-attribution/text-load-summary.json",
+        "artifacts/verification/structured-runtime/summary.json"
+      ],
+      "rationale": "Current actual schema compatibility adds engine evidence without relabeling vLLM load as SGLang load. Canonical public capacity and parser settings remain unchanged; representative paired release qualification is still open."
+    },
+    {
+      "id": "I2.cache",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "The former dedicated-cache implementation/isolation gap is closed for the exact signed profiles. Shared canonical profiles remain cache-disabled; no reuse/quality/SLO claim for other profiles is inferred.",
+      "next_action": "Retain exact-profile reuse/isolation/reset/deletion/replacement regression; allocate a drained exclusive GPU before new cache qualification.",
+      "evidence": [
+        "artifacts/verification/text-cache/vllm-current-qualified.json",
+        "artifacts/verification/text-cache/sglang-qualified.json",
+        "artifacts/verification/text-cache/isolation-attestation.json",
+        "artifacts/verification/web-backend/cache-real.json",
+        "artifacts/verification/text-cache/web-lifecycle.json"
+      ],
+      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded."
+    },
+    {
+      "id": "I2.structured",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "qualification"
+      ],
+      "remaining_detail": "Actual unchanged vLLM9B and SGLang27B private protocols each pass5 curated shallow JSON schemas; the16-request denominator separately retains2 malformed rejections,2 unusable truncations and2 cancellations with unknown final usage. Public parser profiles remain empty; arbitrary schemas, tools/reasoning and99.5% statistical validity are unqualified.",
+      "next_action": "Bind an approved exact tokenizer/template/parser/tool profile, complete unsupported-schema/tool authority integration and run a representative schema/quality/latency corpus before public activation.",
+      "evidence": [
+        "artifacts/verification/final-campaign/focused-run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/structured-runtime/summary.json",
+        "artifacts/verification/structured-runtime/actual-20261120.json",
+        "artifacts/verification/structured-runtime/protocol-discovery.json",
+        "artifacts/verification/structured-runtime/checks.json"
+      ],
+      "rationale": "Ten actual positive outputs and twelve authoritative HTTP200 bodies were independently revalidated against captured bytes. The captured execution harness and later deadline-guard CPU follow-up are separately hashed; compatibility probes do not complete a deployed structured/tool mode."
+    },
+    {
+      "id": "I2.benchmark",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "SGLang retains actual bounded32K/research and small concurrency1 smoke plus5 curated schema-valid outputs on the pinned27B engine. The newer16-request concurrency1/2 campaign is vLLM-only. Different9B/27B checkpoints, tiny cohorts and cancellation censoring do not prove paired-engine superiority or representative P95/quality/cost.",
+      "next_action": "Run a separately approved representative SGLang and matched-checkpoint comparison with complete attempt/usage, tail and hardware-cost denominators.",
+      "evidence": [
+        "artifacts/verification/final-campaign/offline-tools-run.json",
+        "infra/gpu/evidence/vllm-qwen35-9b/result.json",
+        "infra/gpu/evidence/sglang-qwen35-9b/result.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/text-load-bounded/summary.json",
+        "docs/dev/text-cache-local-proof.md",
+        "artifacts/verification/gpu-attribution/text-load-summary.json",
+        "artifacts/verification/structured-runtime/summary.json"
+      ],
+      "rationale": "Current actual schema compatibility adds engine evidence without relabeling vLLM load as SGLang load. Canonical public capacity and parser settings remain unchanged; representative paired release qualification is still open."
+    },
+    {
+      "id": "I1.retrieval-models",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Actual pinned CPU embedding/reranker/Whisper adapters and research integration pass. Representative relevance/recall,ASR locale/WER and sustained resource/load remain separate.",
+      "next_action": "Run approved relevance/recall and per-locale ASR/WER with resource measurements.",
+      "evidence": [
+        "artifacts/verification/q21/run.json",
+        "services/workers/retrieval/evidence/cpu-smoke.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/runtime-recovery/smoke.json"
+      ],
+      "rationale": "Existing pinned CPU embedding/reranker/Whisper evidence is retained. Fresh restored research smoke used the real bounded retrieval stack and returned an expected partial report; representative relevance/recall and independent ASR locale/WER acceptance remain separate."
+    },
+    {
+      "id": "I2.research27b",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "qualification"
+      ],
+      "remaining_detail": "Canonical27B BF16/32K recovery and bounded research pass; historical private BF16/64K mechanics remain separate from disabled public64K. Three completed FP8 recovery/diagnostic candidates reached authenticated health but yielded no verified terminal text/usage: the earlier60s OpenAI and120s native requests, then one instrumented26-input/32-output-ceiling native request timing out120.102s. FP8 serving and representative32K/64K quality/concurrency remain unqualified.",
+      "next_action": "Keep publicFP8/64K disabled. Review the exact installed scheduler/first-forward boundary with a separately approved bounded diagnostic that can observe the missing scheduler state; change cache size or kernels only after demonstrating a cause, then require one complete metered stream before broader qualification.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "services/workers/text-evidence/research-64k/bf16-64k/result.json",
+        "services/workers/text-evidence/research-64k/result.json",
+        "services/workers/text-evidence/research-64k-marlin-eager/result.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/runtime-recovery/recovery.json",
+        "artifacts/verification/runtime-recovery/smoke.json",
+        "artifacts/verification/fp8-recovery/20261120-skipwarmup-8k/result.json",
+        "artifacts/verification/fp8-recovery/20261120-skipwarmup-8k-native/result.json",
+        "artifacts/verification/fp8-recovery/forensics.json",
+        "artifacts/verification/fp8-stacks/summary.json",
+        "artifacts/verification/fp8-stacks/admission-analysis.json",
+        "artifacts/verification/fp8-stacks/checks.json",
+        "artifacts/verification/fp8-stacks/actual-20261120/result.json"
+      ],
+      "rationale": "The final instrumented candidate became ready in76.170s, then produced no terminal output; its300.379s maintenance window restored exact BF16/configuration/controls in95.750s and removed candidate/network. Sixteen isolation checks pass. Three of four registered processes produced stack files; the inferred scheduler trace is missing. Exact CPU source predicates provide one usable Mamba slot and do not establish a mandatory second slot, OOM or another root cause. Failed/unknown attempts are preserved without retry or public activation."
+    },
+    {
+      "id": "I3.codec",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "services/workers/media/native/evidence/conditioned-wan/fixed-mux-canonical-output.json",
+        "artifacts/verification/media-envelopes/summary.json",
+        "artifacts/verification/media-envelopes/campaign-independent.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json"
+      ],
+      "rationale": "Strict pinned isolated full decode additionally verifies two60s and two120s PCM16 stereo48kHz files and all200 warm-cohort60s files. These technical duration/frame/hash checks do not evaluate perceived quality, lyrics or semantic synchronization."
+    },
+    {
+      "id": "I3.songs",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Actual standard60s instrumental/lyrical outputs, a predeclared200/200 technically valid warm sequential60s cohort and two fixed 120s engineering outputs now pass full decode/playback/hash and one-attempt settlement. The120s route is explicit,100 engineering credits and qualified:false. Human lyric ordering/intelligibility, Bengali, representative yield/P95, kernel time, landed cost and production acceptance remain unqualified.",
+      "next_action": "Retain exact60s/120s profile pins and finite-cohort denominators; collect independent human/locale labels and representative cold/warm/failure workloads before release-quality, yield or cost claims.",
+      "evidence": [
+        "artifacts/verification/q22/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/media-envelopes/summary.json",
+        "artifacts/verification/media-envelopes/campaign.json",
+        "artifacts/verification/media-envelopes/campaign-independent.json",
+        "artifacts/verification/media-envelopes/campaign-qualification.json",
+        "artifacts/verification/media-envelopes/campaign-final-cleanup.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json",
+        "artifacts/verification/media-envelopes/music120/editor-reuse.json"
+      ],
+      "rationale": "Independent audit confirms100 instrumental+100 original-CC0 lyric cases with200 unique hashes, observed warm-cohort clientP95 4.4477s and all200 purges done. The Wilson98.1155% lower bound is conditional on an unestablished IID/binomial model. Two actual120.000s files use unchanged8 denoiser steps in a separate immutable image; neither duration nor samples establish human quality. A separate CPU editor proof reuses the23MB120s master for one exact5s clip with zero additional model calls; it is not model conditioning."
+    },
+    {
+      "id": "I3.tts",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Actual stock English voice output now includes the declared1000-character/60-second-maximum point:57.520s mono24kHz PCM16 with full playback/hash/decode. It does not prove full spoken-prompt completion, cloning/reference voices, Bengali, WER/human quality or representative yield/load.",
+      "next_action": "Qualify approved longer stock-voice envelopes and independent locale/WER/listening before expanding advertised support.",
+      "evidence": [
+        "artifacts/verification/q18/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/runtime-recovery/smoke.json",
+        "artifacts/verification/media-envelopes/summary.json"
+      ],
+      "rationale": "The restored short TTS smoke and one actual maximum-input point extend earlier short clips. The quoted duration remains a maximum and the native wall time93.641s is distinct from waveform duration or GPU kernel time."
+    },
+    {
+      "id": "I3.sfx",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Bounded real native MOSS outputs decode/play/hash correctly. Representative semantic quality,safety,duration/locale envelopes and production yield/load remain unqualified.",
+      "next_action": "Evaluate approved representative effects and exact-duration/load profiles with independent listening.",
+      "evidence": [
+        "artifacts/verification/q22/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/runtime-recovery/recovery.json",
+        "artifacts/verification/runtime-recovery/smoke.json"
+      ],
+      "rationale": "Fresh restored MOSS output passed ordinary public web playback/hash/decode and one settlement on the unchanged image. This bounded technical proof leaves semantic safety/quality, locale and representative duration/load gates open."
+    },
+    {
+      "id": "I3.av",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Actual SD/conditioned routes and one explicit upscaled720 main web profile pass. The new fixed five-second/121-frame route generates 768\u00d7432, applies 2\u00d7 SR to 1536\u00d7864 and CPU downsamples to 1280\u00d7720 with base-generated audio. Native 720p,6-second/1080p profiles, human synchronization/quality and representative latency/yield remain unqualified; posthoc master mux remains distinct from model conditioning.",
+      "next_action": "Retain the exact default-off/explicit upscaled720 engineering profile and its pins. Run representative cold/warm latency,yield,cost and approved human audiovisual evaluations; qualify a separately supported architecture before native 720p,6s or 1080p claims.",
+      "evidence": [
+        "artifacts/verification/q22/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/web-backend/conditioned-isolated-real.json",
+        "artifacts/verification/web-backend/native-audio-budget-real.json",
+        "artifacts/verification/runtime-recovery/recovery.json",
+        "artifacts/verification/runtime-recovery/smoke.json",
+        "artifacts/verification/video-sr/actual-20261120/result.json",
+        "artifacts/verification/video-sr/allocator-20261120/result.json",
+        "artifacts/verification/video720/build.json",
+        "artifacts/verification/video720/startup.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
+        "docs/dev/upscaled720.md"
+      ],
+      "rationale": "The original SR resource-cap failure is preserved; a separately versioned allocator-only qualification succeeds, followed by one actual main225-credit v5 Create. All36 canonical checks pass: exact base/SR/image/source pins, 10 base plus 12 SR evaluations,121-frame full decode,normal playback/download,one settlement and native purge,all eleven existing cells unchanged. Its 265.826-second chain / 285.858-second child are single-output timings, not P95 or quality qualification."
+    },
+    {
+      "id": "I3.audio-video",
+      "implementation_state": "partial",
+      "verification_state": "blocked",
+      "remaining_kinds": [
+        "permissioned_model",
+        "engineering",
+        "qualification"
+      ],
+      "remaining_detail": "LTX2.5 adapter boundary and disabled/consent negatives exist. Gated/custom-license approval,selected exact weights/components,compatible isolated runtime and actual public conditioned/master-preservation proof remain unavailable. Actual Kandinsky audio conditioning is separate and cannot satisfy the LTX target.",
+      "next_action": "Supply approved LTX access/license and component manifest,build its isolated runtime,and execute a bounded source-bound public output before broader qualification.",
+      "evidence": [
+        "artifacts/verification/q22/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "services/workers/media/native/CONDITIONING.md",
+        "docs/dev/decisions/0007-web-backend-native-conditioning.md",
+        "artifacts/verification/web-backend/native-audio-budget-real.json"
+      ],
+      "rationale": "Guarded source adapters do not complete an operational permissioned LTX route. Later native Kandinsky audio proof is recorded separately,not substituted."
+    },
+    {
+      "id": "I3.performer",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Permission-bound Wan5s route now completes unchanged40 steps/80 forwards and publishes80frames/16fps/1024\u00d7704 with playback/hash,lineage and one 225-credit settlement. About45-minute completion does not satisfy fast5s720p P95<5min; fictional-manikin/tone inputs do not qualify human lip-sync,quality or broader rights cases.",
+      "next_action": "Retain the successful immutable engineering profile; evaluate approved performer/voice rights,human lip-sync and representative quality/performance before wider activation.",
+      "evidence": [
+        "artifacts/verification/web-backend/native-wan-real.json",
+        "services/workers/media/native/evidence/conditioned-wan/fixed-mux-canonical-output.json",
+        "artifacts/verification/web-backend/wan-failed-history.json",
+        "infra/evidence/backend-web/wan-fixed-mux-settlement.json",
+        "artifacts/verification/runtime-recovery/recovery.json"
+      ],
+      "rationale": "The prior real40-step/80-forward Wan output and its failed/refunded history remain unchanged. Recovery checks the same loaded container/pins only; it does not repeat performer generation or qualify human lip-sync and fast720p P95."
+    },
+    {
+      "id": "I3.locales",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Signed locale/reviewer machinery and original English/Bengali fixtures exist. New60s/120s English music outputs and the200-case technical warm cohort have no independent lyric-order/intelligibility or native-speaker labels. Supported Bengali model output, per-locale WER/lip-sync and representative human acceptance remain unqualified.",
+      "next_action": "Collect exact approved model outputs and independent native-speaker observations; execute signed locale lyric/WER/lip-sync acceptance with stated samples.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "services/workers/media/evaluation/fixtures.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/media-envelopes/summary.json",
+        "artifacts/verification/media-envelopes/campaign-independent.json",
+        "artifacts/verification/media-envelopes/music120/actual-web.json"
+      ],
+      "rationale": "Longer English waveforms and technical decode/yield evidence do not substitute for the named independent human/native-language assessment; the full locale requirement remains partial."
+    },
+    {
+      "id": "I3.sandbox",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification",
+        "platform_deployment"
+      ],
+      "remaining_detail": "Actual confined no-egress decoder/broker cells and isolated model layers pass bounded resource/auth/device checks. Representative hostile exhaustion and deployed multi-stage failure remain separate.",
+      "next_action": "Run approved adversarial resource/exhaustion and deployed broker/failure corpus under pinned constraints.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/resident-hardening/live/summary.json",
+        "artifacts/verification/backend-web-runtime/gpu1-after-mux.json",
+        "artifacts/verification/media-envelopes/music120/isolation.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json"
+      ],
+      "rationale": "Existing no-egress decoder/broker and namespace-private CPU isolation evidence is retained. The source-only upscaled720 cell has scoped models/state/broker/device custody, a CPU parent and one bounded child; independent lifecycle tests cover death/fence cleanup. Actual main output passes separate confined full decode after exact native pins/drain. Representative hostile exhaustion and deployed failure remain separate."
+    },
+    {
+      "id": "I4.frozen",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/general-web/browser.json"
+      ],
+      "rationale": "Historical bounded frozen/Wikipedia profiles are preserved. The new approved-web browser campaign is separately scoped to injected original synthetic sources; it does not replace frozen-corpus provenance or imply live search qualification."
+    },
+    {
+      "id": "I4.budget",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/final-campaign/focused-run.json",
+        "services/research/evidence/approved-web-offline.json",
+        "artifacts/verification/general-web/browser.json"
+      ],
+      "rationale": "Current approved-web code and three-engine PostgreSQL/API checks reserve failed search/page/evidence-unit attempts durably, retain frozen profile/pipeline pins and reject withdrawal before a hold. Evidence units are whitespace units, not model tokens; the report is bounded to120,000 UTF8JSON bytes with exact-prefix rehashing on output exhaustion."
+    },
+    {
+      "id": "I4.search",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "A default-off operator-reviewed SearXNG general-web adapter is implemented beyond the preserved Wikipedia profile, with a512-character question bound, frozen profile/pipeline hashes and declared query-recipient/terms/retention policy. All three desktop browsers pass injected search/page cases; no approved actual SearXNG deployment or live general-web qualification is supplied.",
+      "next_action": "Supply and approve an actual no-paid-upstream SearXNG endpoint and upstream/source terms, then run bounded live multi-host positive/negative, expiry and reliability cases without changing accepted policy pins.",
+      "evidence": [
+        "artifacts/verification/q17/run.json",
+        "artifacts/verification/q17/public-wikipedia.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "services/research/evidence/approved-web-offline.json",
+        "artifacts/verification/general-web/browser.json",
+        "services/research/WEB_PROFILES.md"
+      ],
+      "rationale": "Nine actual browser/API cases verify Brief/Deep captured evidence, canonical charges and policy-withdrawal rejection using synthetic transports. They establish real web integration of the new code, not actual live search or independent-source corroboration."
+    },
+    {
+      "id": "I4.fetch",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "policy_decision",
+        "external_service",
+        "qualification"
+      ],
+      "remaining_detail": "General-web host/path/license policies, public-DNS-pinned TLS, redirect and robots/retention guards, bounded inert page capture, deduplication and provenance are implemented and exercised with adversarial synthetic transports. Actual broader-source approval and live capture/reliability remain unqualified; arbitrary URLs and search snippets are not evidence.",
+      "next_action": "Approve exact source hosts/path boundaries/licenses and capture retention; exercise real multi-host DNS/redirect/robots/content/withdrawal cases through the frozen profile before activation.",
+      "evidence": [
+        "artifacts/verification/q21/run.json",
+        "artifacts/verification/q17/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "services/research/evidence/approved-web-offline.json",
+        "artifacts/verification/general-web/browser.json",
+        "services/research/WEB_PROFILES.md"
+      ],
+      "rationale": "The former missing general-web capture code is closed. Current browser reports preserve exact captured passages/hashes and source licenses while server publication rechecks expiry, accepted pins, attempt/output budgets and held-report release. Synthetic pages are not relabeled live-source proof."
+    },
+    {
+      "id": "I4.ranking",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Actual lexical/Qwen-embedding/reranker and scoped versioned index pass. Representative relevance/recall,resource/load and index migration qualification remain separate.",
+      "next_action": "Run approved representative relevance/recall,index migration and resource campaigns.",
+      "evidence": [
+        "artifacts/verification/q21/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json"
+      ],
+      "rationale": "Actual lexical+Qwenembedding+reranker pipeline and request-local tenant/version scoped index are integrated; independent alias/version/deletion and response-pin negatives pass."
+    },
+    {
+      "id": "I4.synthesis",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Existing27B/Wikipedia planning and quoted comparisons remain bounded. The new broader-host route constructs an explicitly partial extractive report from captured page passages with exact hashes/source relations and bounded JSON output, without LLM synthesis. General-web full-report reasoning, semantic entailment/contradiction and independent corroboration remain unimplemented or unqualified.",
+      "next_action": "After actual source approval, implement an approved full-report reasoning profile and independently evaluate material coverage, semantic support and contradictory independent sources under fixed budgets.",
+      "evidence": [
+        "artifacts/verification/final-campaign/focused-run.json",
+        "artifacts/verification/final-live-v2/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/general-web/browser.json"
+      ],
+      "rationale": "The broader-source extractive report/UI/export is implemented and tested across three browsers. Exact source quotations and deduplicated multi-host relations do not establish a full synthesized report, independent corroboration or human semantic support."
+    },
+    {
+      "id": "I4.documents",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification",
+        "native_client"
+      ],
+      "remaining_detail": "Desktop web HTML/Markdown/PDF retains sources/revisions/digests and completion reasons. Large reports,human assistive reading order and native-device rendering/sharing remain unqualified.",
+      "next_action": "Run representative large-report and assistive reading-order acceptance; keep native rendering in separate client scope.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/general-web/browser.json"
+      ],
+      "rationale": "Existing source-bound HTML/Markdown/PDF mechanics remain accepted. New three-engine approved-web cases additionally export the exact JSON evidence report and inspect captured-source passages; large-report assistive reading order and native sharing are still separate."
+    },
+    {
+      "id": "I4.audit",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Hash-bound corpus/reviewer machinery and actual provenance exist. Independent release labels/representative corpus have not established95% support,90% material coverage,zero fabricated URLs or20-page P95/full-report targets.",
+      "next_action": "Collect independent labels; report support/coverage/URL checks,full-partial denominators,timings,cost and samples.",
+      "evidence": [
+        "artifacts/verification/final-campaign/focused-run.json",
+        "artifacts/verification/final-live-v2/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/general-web/browser.json"
+      ],
+      "rationale": "Current approved-web fixtures add exact passage SHA/source-policy/retention audit and an explicit120,000-byte output envelope. Nine synthetic-source browser cases do not supply independent95% support/90% material-coverage labels, live URL reliability or full-report P95 qualification."
+    },
+    {
+      "id": "I5.protocol",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/backend-web-provider/canonical-owner.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Actual pinned MCP handshake/auth/list/call transport proof remains; later canonical worker uses real typed in-process five-tool handlers. No HTTP handshake per job or real supplier transport is claimed."
+    },
+    {
+      "id": "I5.simulator",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/backend-web-provider/canonical-owner.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Durable deterministic fake protocols remain separate from canonical real-protocol MockTransport cases. Neither is supplier execution; canonical uncertainty/cancel/terminal projection now has independent public API/concurrency proof."
+    },
+    {
+      "id": "I5.transport-lifecycle",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Actual pinned MCP cleanup/protocol/auth pass; sustained session churn,disconnect and concurrency on deployed SDK/shim remain unqualified.",
+      "next_action": "Run bounded sustained SDK/session churn/disconnect/load with resource measurements.",
+      "evidence": [
+        "artifacts/verification/q23/run.json",
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/backend-web-provider/canonical-owner.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Pinned instance-local transport shutdown ordering fixes the reproducedClosedResourceError; independent actualMCP handshake/schema/auth tests pass without the prior error."
+    },
+    {
+      "id": "I5.video-vendor",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Disabled reviewed RunwayGen4.5/VertexLyria002 profiles connect public paid quote/admission to typed MCP,strict encrypted publication,reconciliation/cancel and purge. Supplier HTTP is mocked. Accounts,processor/resale/region/retention terms,current rates,scoped credentials,execution authorization and authentic canary/invoices remain absent.",
+      "next_action": "Supply approved supplier/profile/terms/rate/credential prerequisites and bounded execution authorization; qualify authentic original-attempt behavior and invoices.",
+      "evidence": [
+        "artifacts/verification/q23/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/backend-web-provider/canonical-owner.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Later77 owner integration cases,24 independent draft/provider cases and six browser cases close canonical integration with actual protocol shapes. No real supplier call/financial outcome occurred."
+    },
+    {
+      "id": "I5.audio-vendor",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Disabled reviewed RunwayGen4.5/VertexLyria002 profiles connect public paid quote/admission to typed MCP,strict encrypted publication,reconciliation/cancel and purge. Supplier HTTP is mocked. Accounts,processor/resale/region/retention terms,current rates,scoped credentials,execution authorization and authentic canary/invoices remain absent.",
+      "next_action": "Supply approved supplier/profile/terms/rate/credential prerequisites and bounded execution authorization; qualify authentic original-attempt behavior and invoices.",
+      "evidence": [
+        "artifacts/verification/q23/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/backend-web-provider/canonical-owner.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Later77 owner integration cases,24 independent draft/provider cases and six browser cases close canonical integration with actual protocol shapes. No real supplier call/financial outcome occurred."
+    },
+    {
+      "id": "I5.asset-ingress",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Canonical mocked vendor outputs pass bounded allowed-host download,strict sandbox decode,metadata stripping,encrypted publication and purge. Authentic output-host/retention/metering terms and permitted canary bytes remain unqualified.",
+      "next_action": "Review exact supplier output/retention/metering terms and qualify authenticated bytes through unchanged strict custody.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/backend-web-provider/canonical-owner.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Earlier isolated ingress plus later canonical paid MCP/public job playback/hash proves local custody. Supplier/CDN transport stays synthetic."
+    },
+    {
+      "id": "I5.invoices",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "external_service",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Synthetic authenticated account/operation/currency lines and read-only reconciliation exist; unknown fiat stays unknown. Authentic invoices and independent finance reconciliation remain absent.",
+      "next_action": "Reconcile permitted authentic charge/credit statements against original identities,units,rate and immutable credit journal.",
+      "evidence": [
+        "artifacts/verification/q23/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/backend-web-provider/canonical-owner.json",
+        "artifacts/verification/web-backend/provider-protocol-web.json"
+      ],
+      "rationale": "Authenticated exact operation/account/currency invoice charge/credit lines accumulate idempotently; unallocated/estimated costs stay unknown and overcap opens a circuit."
+    },
+    {
+      "id": "I6.cpu-lora",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/training-web.json",
+        "artifacts/verification/private-adapter/cpu-20261120-072056/result.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+      ],
+      "rationale": "Existing actual bounded optimizer/resume and staff training lifecycle remain accepted. Later three-engine and main private CPU serving proofs deploy the original public CC0-trained adapter with no private-corpus training; main Alice output/purge uses one completed durable Staff receipt."
+    },
+    {
+      "id": "I6.rights",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/training-web.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+      ],
+      "rationale": "Final three-engine withdrawal tests and actual main qualification keep original public training provenance separate from namespace/owner deployment rights. Main Staff derives current owner user_alice and retains user_operator as audit actor, then leaves the valid one-day deployment available after one 20-credit job. Main source/account rights are not withdrawn; disposable withdrawal/orphan proofs remain separately scoped."
+    },
+    {
+      "id": "I6.registry",
+      "implementation_state": "implemented",
+      "verification_state": "local_pass",
+      "remaining_kinds": [],
+      "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
+      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "evidence": [
+        "artifacts/verification/q0/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/training-web.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+      ],
+      "rationale": "The signed registry and exact completed PostgreSQL approval gate serving and orphan protection. Final concurrent three-engine cleanup preserves live leases, source/account peers and replaced networks. The real main Staff/Alice journey confirms durable receipt/release/checkpoint linkage and retains its valid signed warm deployment; generic imports remain quarantined."
+    },
+    {
+      "id": "I6.pretrained",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Actual licensed SmolLM2-135M LoRA,optimizer/RNG/cursor resume and independently recomputed held-out evaluation pass. Representative response/task/locale quality,safety,cost and target deployment remain unqualified.",
+      "next_action": "Run representative paired task/locale/safety/cost evaluation before promotion beyond the engineering proof.",
+      "evidence": [
+        "artifacts/verification/q20/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/training-web.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/private-adapter/cpu-20261120-072056/result.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+      ],
+      "rationale": "Original independently evaluated CC0 SmolLM2-135M training remains the source. Final three-engine and actual main private deployment preserve that training digest separately from a one-day namespace/owner grant, explicitly private_training_performed:false. Representative model/locale/safety quality remains unqualified."
+    },
+    {
+      "id": "I6.media-training",
+      "implementation_state": "partial",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "permissioned_model",
+        "human_review",
+        "qualification"
+      ],
+      "remaining_detail": "Exactly two CC0 ACE rank2 steps and hashed adapter exist; private serving/promotion remains disabled and selected upstream full-state resume is unsupported. Other modality paths need compatible licensed trainer/base/runtime; selected Kandinsky pair is unsupported,LTX is permission-gated.",
+      "next_action": "Implement only an approved supported trainer/base/runtime with functional resume/serving where promised,then independently evaluate quality/safety/generalization.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "services/workers/media/native/evidence/training/gpu-smoke.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/training-web.json",
+        "artifacts/verification/web-backend/music-training-real.json"
+      ],
+      "rationale": "Control source/two music mechanics steps do not complete functional approved media training/serving. Unsupported pairings stay unavailable rather than using substitutes or synthetic training."
+    },
+    {
+      "id": "I6.api-release",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "fleet_capacity",
+        "qualification"
+      ],
+      "remaining_detail": "Signed public CPU recovery and namespace-private fixture serving pass exact pins,completed Staff approval,current owner/source rights and one settlement. Final main Alice canary leaves the one-day engineering deployment usable. Representative paired quality/cost/shadow traffic and multi-node rollout remain unqualified.",
+      "next_action": "Run approved representative paired evaluation/shadow/canary and multi-node rollback preserving accepted pins.",
+      "evidence": [
+        "artifacts/verification/q20/run.json",
+        "ml/evidence/cold-recovery.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/training-web.json",
+        "artifacts/verification/web-backend/native-real.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+      ],
+      "rationale": "Final Chromium/Firefox/WebKit serving records 259 concurrent hook passes and 93 pre-warm live-lease protections; each real six-token job charges 20 once before disposable withdrawal/offline purge. The separate actual main Staff/Alice canary reuses one durable qualification,creates one six-token job,settles 20,purges native payload and retains the valid deployment. A read-only follow-up confirms retention after the isolated withdrawal campaign."
+    },
+    {
+      "id": "I6.private-adapters",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "engineering",
+        "policy_decision",
+        "qualification"
+      ],
+      "remaining_detail": "Encrypted/rank/base/supply-chain quarantine is preserved. The default-off original-CC0 SmolLM2-135M fixture has actual three-engine and main Staff/Alice namespace-private CPU serving, foreign denial, exact pins,one settlement and purge. Main leaves the valid one-day deployment available. Interrupted pre-warm/post-ML-pre-DB cleanup preserves exact live leases/completed approvals,scoped offline purge and a 20-live-owned-cell bound. No private-corpus training occurs; generic imports remain serve_enabled:false and arbitrary/private-trained adapters remain unqualified.",
+      "next_action": "Retain the exact fixture rights/receipt/isolation regressions. For another approved adapter, supply independent compatible evaluation, exact component/runtime and namespace deployment rights, then implement and qualify that reviewed profile before enabling generic import serving.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/training-web.json",
+        "artifacts/verification/private-adapter/cpu-20261120-072056/result.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "docs/dev/private-adapter.md",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+      ],
+      "rationale": "The compatible serving slice includes concurrent final-UI browser cleanup,independent77-case crash/ownership/approval/purge review and a real main canary. Immutable nonroot cells retain own keys/state and frozen CODE; exact signed deployment grants bind namespace/current owner separately from training provenance. Main source/account rights are unchanged,with one 20-credit job and a valid retained one-day model. This does not establish generic imports or private-corpus training."
+    },
+    {
+      "id": "I6.withdrawal",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "policy_decision",
+        "external_service",
+        "platform_deployment"
+      ],
+      "remaining_detail": "Durable source\u2192sample\u2192dataset\u2192release withdrawal and immediate pending-or-done serving denial pass locally. Real-corpus rights,legal holds and distributed backup/deletion obligations remain external/policy work.",
+      "next_action": "Apply approved corpus/legal-hold and distributed backup/provider deletion obligations,then record evidence.",
+      "evidence": [
+        "artifacts/verification/final-campaign/run.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/training-web.json",
+        "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
+        "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
+        "artifacts/verification/private-adapter/orphan-independent.json",
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json"
+      ],
+      "rationale": "Final disposable three-engine withdrawal rejects admission before a hold and acknowledges scoped offline purge after exact container/network removal. Main canary intentionally leaves its valid deployment and source/account rights unchanged. Independent tests retain lost-lease/approval,disabled warm preservation,crash retry and foreign-row/path denial coverage. Legal,backup and supplier deletion obligations remain separate."
+    },
+    {
+      "id": "XIMAGE.catalog",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client"
+      ],
+      "remaining_detail": "Actual web Images task,compatible Auto/manual selection,difficulty and no Review action pass. Native image/accessibility remains excluded acceptance.",
+      "next_action": "Retain simple web composer/routing; run native image/accessibility in separate client scope.",
+      "evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/native-real.json"
+      ],
+      "rationale": "Images is the fifth option,Auto/manual/difficulty bind the server catalog,noReview,unavailable candidate remains disabled."
+    },
+    {
+      "id": "XIMAGE.inference",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "human_review",
+        "qualification",
+        "engineering"
+      ],
+      "remaining_detail": "Actual FLUX2Klein4B A100 PNG and public web delivery pass. Representative quality,safety,load/pricing remain unqualified; optional second candidate Z-Image stays unavailable until its exact runtime/output proof.",
+      "next_action": "Qualify FLUX quality/safety/load/cost; add another compatible candidate only under its own approved profile.",
+      "evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "artifacts/verification/q10/gpu-review.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/native-real.json"
+      ],
+      "rationale": "One real compatible image model satisfies bounded Images creation; unavailable optional candidates are not silently selected or represented as proven."
+    },
+    {
+      "id": "XIMAGE.publication",
+      "implementation_state": "implemented",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "native_client"
+      ],
+      "remaining_detail": "Actual web PNG preview/download hash,signed manifest,tenant scope and one-job settlement pass. Native preview/share/lifecycle remains excluded acceptance.",
+      "next_action": "Retain web publication regression; complete native lifecycle separately.",
+      "evidence": [
+        "artifacts/verification/q10/run.json",
+        "artifacts/verification/q10/integrated-api.xml",
+        "artifacts/verification/q10/browser.json",
+        "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/web-backend/native-real.json"
+      ],
+      "rationale": "Actual PNG job/manifest/signeddownload decode+pinnedprovenance,unsupported/cross-tenant references,onejob retry and390px/axe browser checks."
+    }
+  ]
+}

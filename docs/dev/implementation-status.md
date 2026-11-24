@@ -1,13 +1,32 @@
 # Implementation status
 
+## November 23 current backend/web status
 
-Current deployment update, November23: the user now limits Tulshe to **two A100s**.
-All12 canonical GPU runtime profiles are configured on physical0/4 with explicit
-cold switching; their old stopped containers remain preserved. Model starts are
-blocked while the separate `ragbench_engine` allocation occupies the cards.
-Historical November20 output/availability counts below are dated evidence, not
-current two-device model qualification. See [two-A100 configuration](two-a100.md),
-[GitHub publication](github-publication.md) and [push CI](github-ci.md).
+The [recursive execution report](recursive-execution-20261123.md) records three
+new source fixes: project asset pagination/older clip and master hydration,
+GPU0 dedicated-cache provisioning/proof/registration, and a staff read-only
+GPU snapshot through the web BFF. The controller additionally rejects unreadable
+fault directories. Current web build/unit checks pass 323 tests; the report links
+separate API/browser/cache/controller/authority and portable-contract evidence.
+Overlapping packets are not added.
+
+The private GitHub repository and account authentication now work, and an actual
+hosted [Push CI run passed on c02cdc4](https://github.com/arupcsedu/tulshe/actions/runs/45321175863).
+The report's GitHub section tracks the separate integrated-source outcome.
+Only physical A100 0/4 are permitted; the retained unrelated allocation still
+blocks fresh model startup. Saved Staff snapshots show observation age and
+blocking conditions, not authenticated model readiness.
+
+The [current 193-row matrix](../../artifacts/verification/requirements/current-requirements.md)
+retains 145 implemented / 47 partial / one superseded; the 47 partial rows are
+32 base requirements plus 15 dependent scenarios. Remaining source includes
+public JSON/tools, full general-web synthesis/semantic verification, FP8/public
+64K, additional video/LTX presets, broader adapter/media training and per-attempt
+GPU-time/cost integration. External accounts, approved policy, human/fleet
+qualification and excluded iOS/Android acceptance remain separate. No production
+eligibility is inferred.
+
+## Historical implementation checkpoints
 
 The active instruction is **backend functionality implemented and verified through
 the web client**, excluding work dependent on an iOS/Android client. The sections

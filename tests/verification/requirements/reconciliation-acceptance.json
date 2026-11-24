@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "reviewed_at": "2026-11-23",
-  "scope": "Whole-brief acceptance classification remains unchanged at145 implemented/47partial/1superseded. November20 real output and portable evidence retain their original source/denominators; November23 two-A1000/4 configuration and source tests do not grant new GPU, external service, native-client, human or production qualification. Scenario rollups overlap base rows.",
+  "scope": "Whole-brief acceptance remains 145 implemented / 47 partial / 1 superseded; source improvements and dated engineering evidence do not promote full human, hardware, native-client or production qualification. November23 cc648ca adds project pagination/older source restoration, Staff GPU web observations and GPU0 cache control. Scenario rollups overlap base rows.",
   "rows": [
     {
       "id": "UX.01",
@@ -133,9 +133,13 @@
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
         "apps/ios/evidence/lifecycle.json",
-        "apps/android/evidence/lifecycle.json"
+        "apps/android/evidence/lifecycle.json",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts"
       ],
-      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface."
+      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface. Current paginated project assets and direct retained timeline/master hydration are independently verified through real API/Chromium beyond 100 assets; native-format/OS sharing and broad media quality remain separate."
     },
     {
       "id": "UX.08",

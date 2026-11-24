@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-11-23",
+  "audited_commit": "bf2e27f32b374571f20cdd7b4ca55a68953ed159",
+  "source": "docs/tulshe-dev.md",
+  "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
+  "preserved_inputs": {
+    "artifacts/verification/requirements/remaining-requirements.json": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae",
+    "artifacts/verification/requirements/remaining-requirements.md": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba",
+    "artifacts/verification/requirements/checkpoint-risks.md": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b",
+    "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
+  },
+  "runtime_observation": {
+    "observed_at": "2026-11-24T02:16:20.366619+00:00",
+    "client_as_of": "2026-11-23",
+    "client_timezone": "America/New_York",
+    "authority": "Authenticated dated read-only Docker/configuration, HTTP and PostgreSQL observation at product bf2e27f. Collector creates one local development session and performs no generation. Current two-A100 cold configuration and prior four-GPU output campaigns retain separate scope.",
+    "snapshot_evidence": "artifacts/verification/two-a100/20261123/current-state.json",
+    "collector_path": "tests/verification/two_a100/current_state.py",
+    "collector_sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
+    "web_and_api_http": 200,
+    "managed_processes_running": 15,
+    "gpu_model_containers_stopped": 12,
+    "gpu_model_containers_running": 0,
+    "original_backups_preserved": 12,
+    "gpu_profile": "two-a100",
+    "allowed_devices": [
+      0,
+      4
+    ],
+    "maximum_a100_devices": 2,
+    "runtime_mode": "exclusive-cold-profiles",
+    "maximum_running_cells_per_device": 1,
+    "automatic_model_start": false,
+    "gpu_activation_blocked": true,
+    "foreign_allocations_by_allowed_device": {
+      "0": [
+        "ragbench_engine"
+      ],
+      "4": [
+        "ragbench_engine"
+      ]
+    },
+    "all_tulshe_gpu_containers": {
+      "gpu_request_container_count": 45,
+      "running_count": 0,
+      "restart_disabled_count": 45
+    },
+    "available_native_profiles": 0,
+    "physical_gpu_capabilities": 15,
+    "available_capabilities": 13,
+    "available_by_environment": {
+      "cpu-dev": 10,
+      "live-read-only": 2,
+      "cpu-pretrained-staging": 1
+    },
+    "known_blocked_native_profiles": [
+      "text-qwen35-9b",
+      "research-model-brief",
+      "research-model-deep",
+      "speech-qwen3-06b",
+      "song-acestep15",
+      "video-kandinsky6-lite",
+      "effects-moss",
+      "song-acestep15-120",
+      "video-kandinsky720",
+      "video-kandinsky6-image",
+      "video-kandinsky6-audio",
+      "video-wan22-performer",
+      "video-ltx25-audio",
+      "image-flux-klein",
+      "image-z-turbo"
+    ],
+    "nonterminal_jobs": 0,
+    "active_execution_leases": 0,
+    "held_credits": 0,
+    "financial": {
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "runtime_purge_pending": 0,
+      "deletion_backlog": 0
+    },
+    "gpu_indices": [
+      0,
+      4
+    ],
+    "display_gpu_excluded": 3,
+    "model_starts": 0,
+    "generation_jobs_submitted": 0,
+    "live_two_a100_output_qualification": false,
+    "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
+    "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
+    "qualification_effect": "All twelve configured runtime profiles are stopped cold variants assigned only to A100 0/4, at most one loaded runtime per physical device. Twelve old containers are preserved as stopped backups; all 45 Tulshe GPU-request containers have restart disabled. The unrelated ragbench_engine allocation currently blocks activation on both allowed cards and is retained. All 15 native/GPU capabilities are unavailable; healthy CPU services do not imply native readiness. November20 four-device outputs remain historical and are not new two-device qualification. After sufficient memory is available, select one cold profile per device through the guarded controller; never restore all historical cells concurrently."
+  }
+}

@@ -1,15 +1,38 @@
 # Publish Tulshe to GitHub and check every push
 
-Use `arupcsedu/tulshe` as a private repository. The project already has a local
-Git history on `main`; keep that history. Commit the workflow before the first
-push so that the first publication also triggers CI.
+The repository is now private at [arupcsedu/tulshe](https://github.com/arupcsedu/tulshe),
+with `origin` configured on local `main` and GitHub authentication working as
+`arupcsedu`. The first hosted **Push CI / Backend and web (CPU)** run
+[passed on c02cdc4](https://github.com/arupcsedu/tulshe/actions/runs/45321175863);
+its [receipt](../../artifacts/verification/github-ci/hosted-c02cdc4.json) records
+the actual hosted Python 3.12.12 result. [The current execution report](recursive-execution-20261123.md)
+tracks the latest integrated source and its separate hosted outcome.
 
-The November 23 publication preflight found no configured remote and no GitHub
-CLI login on this server. Publication has therefore not been performed. The
-read-only [preflight receipt](../../artifacts/verification/github-publication/preflight-20261123.json)
-records the audited commit, complete-history size and credential-pattern scan.
+## Push subsequent reviewed changes
 
-## Authenticate on the server
+```sh
+cd /raid/arup/tulshe
+git status --short
+git log -1 --oneline
+git push
+gh run list --repo arupcsedu/tulshe --event push --commit "$(git rev-parse HEAD)" --limit 5
+gh run watch --repo arupcsedu/tulshe --exit-status
+```
+
+Select the push run for that exact commit. The workflow applies to all push refs
+and pull requests without path filters or cancellation. Keep source changes
+committed before pushing. Local scoped tests and an older green run do not
+establish the new head's hosted outcome.
+
+## Dated first-publication preflight
+
+The initial November 23 [preflight](../../artifacts/verification/github-publication/preflight-20261123.json)
+and [final-candidate supplement](../../artifacts/verification/github-publication/preflight-final-20261123.json)
+record the earlier state before account authentication/publication, along with
+history size and bounded credential-pattern review. Their no-remote/no-login
+observations remain dated history; private publication was subsequently completed.
+
+## Authenticate another checkout when needed
 
 Run these commands in your SSH terminal, completing the device/browser flow as
 `arupcsedu`. The `workflow` scope permits pushing the workflow file. GitHub CLI
@@ -26,7 +49,11 @@ gh api user --jq .login
 The last command should print `arupcsedu`. Authentication belongs in GitHub CLI's
 credential storage, outside this repository.
 
-## Create the private repository and push
+## First publication from an unconfigured checkout
+
+This step is complete for the current repository. The commands below preserve
+the original process for a new empty target; later changes use the existing
+remote and the push procedure above.
 
 Check the final local commit and remote state, then publish:
 

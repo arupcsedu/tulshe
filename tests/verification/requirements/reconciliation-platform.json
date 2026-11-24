@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "scope": "Full-brief platform/serving reconciliation updated 2026-11-23 against product bf2e27f. Current local deployment is explicitly two-A100 cold profiles (0/4), with authenticated current-state evidence separate from preserved November20 four-GPU outputs. Foreign GPU occupancy prevents current model activation; no new model output or hosted GitHub execution is claimed. Local source/controller checks and the hosted CPU test definition are separate from physical GPU, external service, human and production qualification.",
+  "scope": "Full-brief platform/serving reconciliation updated 2026-11-23 against product cc648ca. Current local deployment remains two-A100 cold profiles (0/4) with foreign GPU occupancy. This execution implements paged project assets/older source hydration, GPU0 cache provisioning/qualification control and dated Staff GPU observations, with separate actual web and synthetic/disposable-service proofs. Actual hosted c02 CI is preserved; the new integrated source push remains pending until its own receipt. Source implementation, current availability and hardware/provider/human/fleet/native-device/production qualification remain separate.",
   "historical_reference_gaps": [
     {
       "id": "P1.linking",
@@ -55,9 +55,17 @@
         "artifacts/verification/recursive-20261120/contracts-v4.json",
         "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/run.json",
         "artifacts/verification/recursive-20261120/contracts-v4-admin.json",
-        "artifacts/verification/recursive-20261120/contracts-v5.json"
+        "artifacts/verification/recursive-20261120/contracts-v5.json",
+        "artifacts/verification/recursive-20261123/contracts.json",
+        "artifacts/verification/recursive-20261123/migrations.json",
+        "artifacts/verification/recursive-20261123/web.json",
+        "docs/dev/recursive-execution-20261123.md",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts"
       ],
-      "rationale": "Current v5 OpenAPI and generated TS/Kotlin/Swift contracts pass 267 schema-validated portable roundtrips, including namespace-private release scope, private.verify_fixture staff action and the fixed 225-credit upscaled720 envelope. Earlier v4 receipts retain their original scope. This does not qualify native applications or production deployment."
+      "rationale": "Current public contracts validate 98 schemas and 282 portable roundtrips with 94 current/85 previous-consumer snapshots per language. Asset pagination adds optional scope-bound cursor/limit parameters to the existing AssetList shape, preserving older consumers; the new optional Staff GPU overview uses sanitized typed DTOs. Native SDK/device and production acceptance remain separate."
     },
     {
       "id": "F0.fixtures",
@@ -80,9 +88,14 @@
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "artifacts/verification/github-ci/accepted-source.json"
+        "artifacts/verification/github-ci/accepted-source.json",
+        "artifacts/verification/recursive-20261123/contracts.json",
+        "artifacts/verification/recursive-20261123/migrations.json",
+        "artifacts/verification/recursive-20261123/web.json",
+        "docs/dev/recursive-execution-20261123.md",
+        "artifacts/verification/gpu-deployment-web/browser-20261124T042249Z-c0feef.json"
       ],
-      "rationale": "Current v5 portable evidence has 89 typed snapshots and 85 previous-consumer snapshots per language. Separate browser receipts identify synthetic approved-web transport, real original-CC0 private CPU output, fixed 120s music and one actual upscaled720 video; their point/fixture scopes remain explicit. The November23 accepted-source isolated CPU workflow also passes 305 web unit cases and 2 actual Chromium cases against its disposable API, with synthetic text explicitly identified and no native-model inference."
+      "rationale": "Current 94-snapshot portable vectors include observed/unavailable GPU observations and bounded staff actions; 323 complete web unit cases/build pass. Actual disposable-API Chromium proves 237 asset metadata rows and an older timeline/master, plus a separate Staff authorization/recovery/status journey. Synthetic metadata/collector fixtures do not claim original byte or GPU qualification; the actual main Staff observation is separate."
     },
     {
       "id": "F0.roundtrip",
@@ -177,9 +190,11 @@
         "contracts/checks/evidence/migrations.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/recursive-20261120/ci-8e9f04ba83c8-20261120T124045Z/run.json",
-        "artifacts/verification/github-ci/accepted-source.json"
+        "artifacts/verification/github-ci/accepted-source.json",
+        "artifacts/verification/recursive-20261123/migrations.json",
+        "services/api/migrations/034_project_asset_pagination.sql"
       ],
-      "rationale": "The retained five-prefix disposable PostgreSQL upgrade-to033 evidence is unchanged; the current isolated web CI also passes. Deployed old-binary rollback, backups and writer fencing still require their own rehearsal. The November23 accepted-source clean checkout independently passes all 5 disposable migration prefixes; this remains local execution, with no hosted GitHub run yet."
+      "rationale": "Six disposable PostgreSQL prior-schema prefixes upgrade concurrently through additive migration 034 with old read/write rollback semantics and invariant checks intact. The new index supports workspace/project chronological asset pagination. Actual main API reload applies034; no customer ledger or asset payload migration is involved."
     },
     {
       "id": "F0.governance",
@@ -187,7 +202,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Authenticate the arupcsedu GitHub account locally, publish the private repository using the documented commands, then verify the exact pushed SHA and hosted Push CI result. Preserve separate physical GPU qualification.",
+      "next_action": "Push the new integrated product plus refreshed audit metadata normally, verify that exact head in hosted Push CI, and preserve separate actual two-A100 model qualification.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -209,9 +224,15 @@
         "artifacts/verification/github-ci/accepted-source.json",
         "artifacts/verification/github-ci/local-browser-prerequisites.json",
         "artifacts/verification/github-ci/setup-and-isolation-history.json",
-        "artifacts/verification/github-publication/preflight-final-20261123.json"
+        "artifacts/verification/github-publication/preflight-final-20261123.json",
+        "artifacts/verification/recursive-20261123/contracts.json",
+        "artifacts/verification/recursive-20261123/migrations.json",
+        "artifacts/verification/recursive-20261123/web.json",
+        "docs/dev/recursive-execution-20261123.md",
+        "artifacts/verification/github-ci/hosted-c02cdc4.json",
+        "artifacts/verification/github-ci/push-postgres-coverage.json"
       ],
-      "rationale": "The November23 user constraint supersedes the local four-GPU deployment: default physical devices are only A100 0/4, with exclusive cold profiles. The SHA-pinned GitHub workflow declares unfiltered push/PR CPU backend/web checks. Its complete clean local execution at 20a261e passes 2027 Python tests, 305 web tests, 22 public journeys, 2 Chromium cases, contracts/build, 5 migration prefixes and 53 offline audit checks, with source unchanged and owned teardown confirmed. Local Python is 3.12.3; the hosted 3.12.12 execution remains unobserved because GitHub publication/authentication is pending. Setup failures, model/live exclusions and overlapping denominators are preserved; no fresh model or production qualification is inferred."
+      "rationale": "The private arupcsedu/tulshe repository is authenticated and published. Actual unfiltered hosted Push CI passes at c02cdc4 with Python 3.12.12, 2026 Python passes/18 skips/7 deselections, 22 public journeys, 305 web units and 2 Chromium cases. The isolated push PostgreSQL binding closes 11 skipped backend cases and passes 38 focused tests. Product cc648ca adds the new bounded backend/web features and retains only A100 0/4; its own integrated push status remains pending. Historical/local/model and hosted evidence are not relabelled across sources."
     },
     {
       "id": "P1.oidc",
@@ -401,9 +422,14 @@
         "artifacts/verification/final-campaign/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts",
+        "artifacts/verification/recursive-20261123/deployment.json"
       ],
-      "rationale": "Historical Q25 branch/remapping/rollback evidence remains scoped. The new actual main editor reuse saves revision 2 of the existing upscaled-video project, freezes one 1000ms-offset/2000ms clip in the export quote and retains the immutable source asset/checksum and source-bound expiry. It is a separate single-clip point proof, not another branch campaign."
+      "rationale": "Historical Q25 branch/remapping/rollback evidence remains scoped. The new actual main editor reuse saves revision 2 of the existing upscaled-video project, freezes one 1000ms-offset/2000ms clip in the export quote and retains the immutable source asset/checksum and source-bound expiry. It is a separate single-clip point proof, not another branch campaign. Product cc648ca fixes the bug that hid files after the first 100 with scope-bound stable cursor pagination, Load older files controls, conditioning source pages and direct authorized hydration of saved/historical clip/master references. Independent tests pass 17 real PostgreSQL/API cases and a Chromium journey with 237 assets and a timeline save without generation/holds. Existing original-byte, master preservation and human/native/format qualifications retain their dated separate scope."
     },
     {
       "id": "P2.single-upload",
@@ -470,9 +496,14 @@
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts",
+        "artifacts/verification/recursive-20261123/deployment.json"
       ],
-      "rationale": "Historical scoped immutable-manifest delivery/revocation checks are retained. The actual main upscaled720 and two-second CPU editor canaries complete normal-speed playback, canonical download checksums and confined full audiovisual decode. Authenticated original-source downloads before/after editor reuse match exactly; native scratch purge does not remove the retained project artifact."
+      "rationale": "Historical scoped immutable-manifest delivery/revocation checks are retained. The actual main upscaled720 and two-second CPU editor canaries complete normal-speed playback, canonical download checksums and confined full audiovisual decode. Authenticated original-source downloads before/after editor reuse match exactly; native scratch purge does not remove the retained project artifact. Product cc648ca fixes the bug that hid files after the first 100 with scope-bound stable cursor pagination, Load older files controls, conditioning source pages and direct authorized hydration of saved/historical clip/master references. Independent tests pass 17 real PostgreSQL/API cases and a Chromium journey with 237 assets and a timeline save without generation/holds. Existing original-byte, master preservation and human/native/format qualifications retain their dated separate scope."
     },
     {
       "id": "P2.cleanup",
@@ -506,9 +537,14 @@
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/media-envelopes/music120/editor-reuse.json",
-        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts",
+        "artifacts/verification/recursive-20261123/deployment.json"
       ],
-      "rationale": "Existing desktop editor controls and the real 23MB/120s audio-master reuse remain bounded evidence. The new main video proof trims an existing generated source at 1000ms for exactly 2000ms, saves revision 2 and exports one 48-frame MP4 for five credits. Playback/full decode/lineage pass with zero uploads or new inference intents; broader compositions, human assistive and native-device acceptance remain separate."
+      "rationale": "Existing desktop editor controls and the real 23MB/120s audio-master reuse remain bounded evidence. The new main video proof trims an existing generated source at 1000ms for exactly 2000ms, saves revision 2 and exports one 48-frame MP4 for five credits. Playback/full decode/lineage pass with zero uploads or new inference intents; broader compositions, human assistive and native-device acceptance remain separate. Product cc648ca fixes the bug that hid files after the first 100 with scope-bound stable cursor pagination, Load older files controls, conditioning source pages and direct authorized hydration of saved/historical clip/master references. Independent tests pass 17 real PostgreSQL/API cases and a Chromium journey with 237 assets and a timeline save without generation/holds. Existing original-byte, master preservation and human/native/format qualifications retain their dated separate scope."
     },
     {
       "id": "P2.exports",
@@ -550,9 +586,14 @@
         "artifacts/verification/web-backend/native-audio-budget-real.json",
         "artifacts/verification/web-backend/native-wan-real.json",
         "artifacts/verification/media-envelopes/music120/editor-reuse.json",
-        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json",
+        "artifacts/verification/project-asset-pagination/independent.json",
+        "services/api/asset_cursor.py",
+        "services/api/migrations/034_project_asset_pagination.sql",
+        "apps/web/src/project/assets.ts",
+        "artifacts/verification/recursive-20261123/deployment.json"
       ],
-      "rationale": "The retained real audio-master proof preserves an exact five-second PCM excerpt from a 23MB generated120s WAV. New video reuse separately confirms immutable original bytes/manifest and retained trim lineage through a two-second compressed MP4 export with no reupload or inference. Compressed video/audio export is not asserted bit-identical to decoded source samples, nor is CPU composition native conditioning or LTX qualification."
+      "rationale": "The retained real audio-master proof preserves an exact five-second PCM excerpt from a 23MB generated120s WAV. New video reuse separately confirms immutable original bytes/manifest and retained trim lineage through a two-second compressed MP4 export with no reupload or inference. Compressed video/audio export is not asserted bit-identical to decoded source samples, nor is CPU composition native conditioning or LTX qualification. Product cc648ca fixes the bug that hid files after the first 100 with scope-bound stable cursor pagination, Load older files controls, conditioning source pages and direct authorized hydration of saved/historical clip/master references. Independent tests pass 17 real PostgreSQL/API cases and a Chromium journey with 237 assets and a timeline save without generation/holds. Existing original-byte, master preservation and human/native/format qualifications retain their dated separate scope."
     },
     {
       "id": "P2.retention",
@@ -1064,9 +1105,24 @@
         "artifacts/verification/two-a100/20261123/independent-configuration.json",
         "artifacts/verification/two-a100/legacy-launch-guards.json",
         "artifacts/verification/two-a100/20261123/current-state.json",
-        "tests/verification/two_a100/current_state.py"
+        "tests/verification/two_a100/current_state.py",
+        "services/workers/gpu_snapshot.py",
+        "apps/web/src/admin/GPUDeployment.tsx",
+        "artifacts/verification/gpu-deployment-web/independent-api.json",
+        "artifacts/verification/gpu-deployment-web/browser-20261124T042249Z-c0feef.json",
+        "artifacts/verification/gpu-deployment-web/main-live.json",
+        "infra/gpu/cache_window.py",
+        "infra/gpu/qualify_cache.py",
+        "infra/gpu/cache_proof.py",
+        "infra/gpu/register_cache.py",
+        "docs/dev/runbooks/dedicated-text-cache.md",
+        "artifacts/verification/two-a100-cache/provisioning-20261123.json",
+        "artifacts/verification/two-a100-cache/independent-final.json",
+        "artifacts/verification/two-a100-cache/controller-regression.json",
+        "artifacts/verification/recursive-20261123/deployment.json",
+        "artifacts/verification/recursive-20261123/current-state.json"
       ],
-      "rationale": "Current deployed configuration is only A100 0/4 with one cold runtime per physical device, explicit Docker requests and no auto-start. Twelve exact original backups and foreign ragbench are preserved. Independent controller tests 45, broader policy/capacity checks 204 with 3 skips, and legacy/cache guards 420 pass under their separate scopes; all 45 Tulshe GPU-request containers are stopped with restart disabled. Live startup safely rejects foreign occupancy before model starts, so prior four-GPU outputs do not qualify new two-GPU runtime output."
+      "rationale": "Current default remains A100 0/4 only, one cold runtime per device, no automatic model start, with 12 exact old backups and all 45 Tulshe GPU-request containers stopped. New current GPU 0 cache provisioning rejects bad prerequisites before owned peer eviction, proves ownership through uncertain acknowledgments and preserves faults. Cache owner 515/independent 52 cases and controller 45 regressions pass with overlapping scopes. Staff can collect dated sanitized GET-only deployment observations through durable authorized actions; independent API 47, fixture Chromium and actual main web observation pass. Fault-directory checks now fail closed when unreadable/symlinked/oversized. Foreign occupancy still prevents fresh native activation or GPU 0 cache/output qualification."
     },
     {
       "id": "P5.tracing",
@@ -1307,18 +1363,28 @@
     {
       "id": "I1.cache",
       "implementation_state": "implemented",
-      "verification_state": "local_pass",
-      "remaining_kinds": [],
-      "remaining_detail": "The former dedicated-cache implementation/isolation gap is closed for the exact signed profiles. Shared canonical profiles remain cache-disabled; no reuse/quality/SLO claim for other profiles is inferred.",
-      "next_action": "Retain exact-profile reuse/isolation/reset/deletion/replacement regression; allocate a drained exclusive GPU before new cache qualification.",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Historical same-A100 cache reuse/reset/destruction proofs remain preserved, but current two-A100 GPU 0 provisioning/wrapper/registration has only CPU/fake-Docker verification while foreign GPU occupancy blocks fresh model execution. No new cache profile was registered or enabled.",
+      "next_action": "When A100 0 is free, use the current guarded provisioning and proof/registration runbook to collect actual same-workspace reuse, foreign denial, reset and exact destruction evidence. Never activate from historical GPU 1 proof alone.",
       "evidence": [
         "artifacts/verification/text-cache/vllm-current-qualified.json",
         "artifacts/verification/text-cache/sglang-qualified.json",
         "artifacts/verification/text-cache/isolation-attestation.json",
         "artifacts/verification/web-backend/cache-real.json",
-        "artifacts/verification/text-cache/web-lifecycle.json"
+        "artifacts/verification/text-cache/web-lifecycle.json",
+        "infra/gpu/cache_window.py",
+        "infra/gpu/qualify_cache.py",
+        "infra/gpu/cache_proof.py",
+        "infra/gpu/register_cache.py",
+        "docs/dev/runbooks/dedicated-text-cache.md",
+        "artifacts/verification/two-a100-cache/provisioning-20261123.json",
+        "artifacts/verification/two-a100-cache/independent-final.json",
+        "artifacts/verification/two-a100-cache/controller-regression.json"
       ],
-      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded."
+      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded. The new two-A100 default uses GPU 0 only for text caches; its provisioning, current wrapper proof, signed registration and scoped cleanup are implemented and CPU/fake-Docker verified. Historical GPU 1 cache reuse/reset proofs retain their original source/hardware; a fresh real GPU 0 proof is still required before enabling a new qualified cache profile."
     },
     {
       "id": "I1.structured",
@@ -1439,18 +1505,28 @@
     {
       "id": "I2.cache",
       "implementation_state": "implemented",
-      "verification_state": "local_pass",
-      "remaining_kinds": [],
-      "remaining_detail": "The former dedicated-cache implementation/isolation gap is closed for the exact signed profiles. Shared canonical profiles remain cache-disabled; no reuse/quality/SLO claim for other profiles is inferred.",
-      "next_action": "Retain exact-profile reuse/isolation/reset/deletion/replacement regression; allocate a drained exclusive GPU before new cache qualification.",
+      "verification_state": "bounded_pass",
+      "remaining_kinds": [
+        "qualification"
+      ],
+      "remaining_detail": "Historical same-A100 cache reuse/reset/destruction proofs remain preserved, but current two-A100 GPU 0 provisioning/wrapper/registration has only CPU/fake-Docker verification while foreign GPU occupancy blocks fresh model execution. No new cache profile was registered or enabled.",
+      "next_action": "When A100 0 is free, use the current guarded provisioning and proof/registration runbook to collect actual same-workspace reuse, foreign denial, reset and exact destruction evidence. Never activate from historical GPU 1 proof alone.",
       "evidence": [
         "artifacts/verification/text-cache/vllm-current-qualified.json",
         "artifacts/verification/text-cache/sglang-qualified.json",
         "artifacts/verification/text-cache/isolation-attestation.json",
         "artifacts/verification/web-backend/cache-real.json",
-        "artifacts/verification/text-cache/web-lifecycle.json"
+        "artifacts/verification/text-cache/web-lifecycle.json",
+        "infra/gpu/cache_window.py",
+        "infra/gpu/qualify_cache.py",
+        "infra/gpu/cache_proof.py",
+        "infra/gpu/register_cache.py",
+        "docs/dev/runbooks/dedicated-text-cache.md",
+        "artifacts/verification/two-a100-cache/provisioning-20261123.json",
+        "artifacts/verification/two-a100-cache/independent-final.json",
+        "artifacts/verification/two-a100-cache/controller-regression.json"
       ],
-      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded."
+      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded. The new two-A100 default uses GPU 0 only for text caches; its provisioning, current wrapper proof, signed registration and scoped cleanup are implemented and CPU/fake-Docker verified. Historical GPU 1 cache reuse/reset proofs retain their original source/hardware; a fresh real GPU 0 proof is still required before enabling a new qualified cache profile."
     },
     {
       "id": "I2.structured",

@@ -1,32 +1,33 @@
 # Local development and testing
 
-The source brief is `docs/tulshe-dev.md`; the design PDF and its numerical
-conflicts are recorded under `docs/dev/decisions/`. Development uses local Git
-`main` in `/raid/arup/tulshe`. No remote or public release is configured.
+The source brief is `docs/tulshe-dev.md`; design conflicts are recorded under
+`docs/dev/decisions/`. Development uses local Git `main` in `/raid/arup/tulshe`
+and the private [arupcsedu/tulshe](https://github.com/arupcsedu/tulshe) remote.
 
-## Current deployment and GitHub
+## Current backend/web execution
 
-The [November23 implementation and verification report](two-a100-github-20261123.md)
-records the actual migration, 212/212 independent configuration checks and the
-completed clean-checkout local CI on `20a261e`: 2027 Python passes, 17 skips,
-7 deselections, 22 public journeys, 305 web units/build and 2 Chromium checks, plus
-contracts, migrations and requirements. Its [source-bound receipt](../../artifacts/verification/github-ci/accepted-source.json)
-confirms all 1559 source hashes unchanged and owned-service cleanup. Local Python
-was 3.12.3; the workflow's hosted 3.12.12 runtime has not been run. GitHub publication
-and its first remote Actions result remain pending; later changes are docs/evidence only.
+The [November 23 recursive report](recursive-execution-20261123.md) records
+project pagination beyond 100 assets with older timeline/master hydration,
+current GPU0 dedicated-cache provisioning and the staff read-only GPU deployment
+panel. The new source has scoped API, Chromium, cache/controller and authority
+checks, plus a 323-test web build/unit pass and current portable contracts.
+The first hosted [Push CI run passed](https://github.com/arupcsedu/tulshe/actions/runs/45321175863)
+on earlier source `c02cdc4`; the report's GitHub section records the separate
+latest integrated outcome. [Publication/push instructions](github-publication.md)
+and [CI scope](github-ci.md) describe the working remote and checks.
 
-The November23 configuration uses **A100 0 and A100 4 only**, with one explicit
-cold runtime profile per device. The twelve canonical model containers have been
-reconfigured and are stopped while the separate `ragbench_engine` allocation
-occupies the available GPU memory. Follow [two-A100 activation](two-a100.md)
-after those cards are free. Model availability follows actual runtime health.
-The November20 output receipts remain historical engineering evidence.
+Only **A100 0 and A100 4** are configured, with one loaded cold profile per
+device. Model activation remains blocked by the retained unrelated benchmark.
+Follow [the controller runbook](two-a100.md) when its prerequisites are met.
+Staff → GPU deployment shows a dated observation with age/staleness, rather than
+model readiness or inference quality. The current [cache runbook](runbooks/dedicated-text-cache.md)
+uses physical GPU0 and requires fresh real cache proofs before registration.
 
-[GitHub publication](github-publication.md) gives the account sign-in and private
-repository creation/first-push commands. The committed **Push CI** workflow runs
-on every push and pull request; [CI scope and reproduction](github-ci.md) explains
-the isolated test environment. Its hosted CPU checks use fresh isolated services;
-physical models and credentials-dependent qualification remain separate.
+The report inventories remaining source features as well as external, policy,
+human and fleet qualifications. The current 193-row classification remains
+145 implemented / 47 partial / one superseded, with native-client-dependent
+acceptance excluded and no production promotion. November 20 model outputs
+retain their original historical source/profile scope.
 
 ## Test from your own machine
 

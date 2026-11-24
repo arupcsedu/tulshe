@@ -2,34 +2,27 @@
 
 ## Current next actions as of November 23
 
-The [two-A100 and GitHub report](two-a100-github-20261123.md) records the current
-accepted `20a261e` CI source and actual stopped-container migration. Twelve canonical
-cold profiles now use physical A100 0/4 only; twelve original backups are retained.
-All 45 reviewed Tulshe GPU containers are stopped with automatic restart disabled.
-The unrelated `ragbench_engine` allocation is unchanged and currently prevents
-fresh model startup. Independent configuration review passes 212/212 checks;
-the separate 204-pass/3-skip policy packet and 420-pass legacy/cache packet retain
-their own overlapping scopes.
+The [recursive execution report](recursive-execution-20261123.md) records completed
+project pagination/older-source hydration, current GPU0 cache provisioning and the
+staff read-only GPU deployment view, plus controller fault hardening. Scoped
+verification and current contracts/migrations/web checks pass. Authentication,
+private publication and the first hosted Push CI run are complete; the report's
+GitHub section tracks each later integrated source's separate outcome.
 
-Complete local CI has passed on exact candidate
-`20a261e138107b71391859d2a1c109db01a0457f`: 2027 controlled Python passes,
-17 skips/7 deselections, 22 public journeys, 305 web units/build, 2 Chromium checks,
-contracts, five migration prefixes and 53 requirement checks. All 1559 source
-hashes were unchanged and all owned services/resources were removed; see the
-[accepted-source receipt](../../artifacts/verification/github-ci/accepted-source.json).
-The local run used Python 3.12.3; the hosted 3.12.12 runtime remains unexecuted.
-Subsequent changes are documentation/evidence only.
-
-| Priority | Next action | Exact prerequisite / current state |
+| Priority | Next action | Boundary / prerequisite |
 | --- | --- | --- |
-| 1 | Publish existing history privately under `arupcsedu/tulshe` and observe the first push check | GitHub CLI account authentication is missing and no remote exists; [exact publication process](github-publication.md) is ready |
-| 1 | Activate the required two-A100 cold profiles and verify real model outputs through web | A100 0/4 must have sufficient free memory; unrelated benchmark remains under its current ownership; use [the controller runbook](two-a100.md) |
-| 2 | Continue the remaining qualification packets below | Retain their exact external, model, human and fleet prerequisites; native mobile acceptance remains excluded |
+| 1 | Verify each integrated push and preserve its exact hosted Push CI receipt | A green run applies to its exact source. [Push process](github-publication.md) uses the existing authenticated private remote; current outcome is in the report. |
+| 1 | Continue public JSON/schema/tool integration (I1.structured/I2.structured) | The private parser exists; public quote/capability, full-request tokenizer, durable output and web wiring remain incomplete. Keep unqualified profiles unavailable while source fixtures progress. |
+| 1 | Complete per-attempt GPU-time/cost integration (EXECUTION.gpu-reservation/SCENARIO.ECON-01) | Existing process samples are not remote per-request kernel attribution. Actual measurements and rates remain separate prerequisites. |
+| 1 | Activate and qualify required cold/cache profiles when allowed cards are free | Use only A100 0/4; retain the unrelated allocation, drain active work and preserve faults. [Controller](two-a100.md) and [GPU0 cache](runbooks/dedicated-text-cache.md) runbooks apply. |
+| 2 | Continue full general-web reasoning, FP8/public64K, supported video/LTX and broader adapter/media-training work | Exact source/runtime/access/rights requirements and independent quality/semantic evaluation are listed in the report; these remain source/engineering gaps as well as qualification work. |
+| 2 | Execute external, policy, human, deployment and fleet gates when prerequisites exist | No policy, credentials, human observations or physical fleet are invented. iOS/Android-dependent acceptance remains excluded. |
 
-The committed **Push CI / Backend and web (CPU)** workflow applies to every push
-and pull request without repository-side filters or cancellation. Its isolated
-services, exact exclusions and reproduction steps are in [the CI guide](github-ci.md).
-No remote Actions result or fresh two-A100 model qualification is claimed yet.
+The current 193-row matrix remains 145 implemented / 47 partial / one superseded.
+The 47 partial rows are 32 base requirements and 15 dependent scenarios, not 47
+independent missing backend endpoints. A Staff GPU snapshot is a dated read-only
+observation and never a model-readiness or quality certificate. The older queues
+below retain their historical scope.
 
 ## Historical next actions as of November 20
 

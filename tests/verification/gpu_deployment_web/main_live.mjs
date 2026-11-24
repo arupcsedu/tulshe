@@ -1,0 +1,40 @@
+import {createRequire} from 'node:module';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+const root=process.cwd(),require=createRequire(root+'/apps/web/package.json');
+const {chromium,expect}=require('@playwright/test');
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext();const page=await context.newPage();let jobSubmissions=0;
+page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname==='/v1/jobs')jobSubmissions++;});
+const checks=[];const startedAt=new Date().toISOString();
+try{
+ await page.goto('http://127.0.0.1:5173');
+ await page.getByRole('button',{name:'Connect workspace',exact:true}).first().click();
+ await page.getByRole('button',{name:/^Local operator /}).click();
+ await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Staff',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Staff workspace',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Verify local staff identity',exact:true}).click();
+ const panel=page.getByRole('region',{name:'GPU deployment',exact:true});await expect(panel).toBeVisible();checks.push('staff-step-up-through-web');
+ const responsePromise=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/admin/actions'&&response.request().method()==='POST');
+ await panel.getByRole('button',{name:'Refresh GPU status',exact:true}).click();const accepted=await responsePromise;
+ expect(accepted.status()).toBe(202);const action=await accepted.json();expect(action.kind).toBe('operations.gpu_snapshot');expect(action.parameters).toEqual({});checks.push('whitelisted-empty-parameter-action');
+ let completed;
+ await expect.poll(async()=>{const response=await page.request.get('http://127.0.0.1:8000/v1/admin/actions/'+action.id);expect(response.status()).toBe(200);completed=await response.json();return completed.state;},{timeout:45000}).toBe('completed');
+ expect(completed.result.controller_state).toBe('observed');expect(completed.result.allowed_devices).toEqual([0,4]);
+ expect(completed.result.model_health_checked).toBe(false);expect(completed.result.live_model_qualification).toBe(false);
+ for(const row of completed.result.devices){expect(row.running_profiles).toEqual([]);expect(row.foreign_allocation_count).toBeGreaterThan(0);expect(row.blocked_reasons).toContain('foreign_allocation');}
+ checks.push('actual-get-only-worker-observes-two-device-foreign-blocking');
+ await page.getByRole('button',{name:'Refresh staff status',exact:true}).click();
+ await expect(panel.getByRole('heading',{name:'A100 device 0',exact:true})).toBeVisible();
+ await expect(panel.getByRole('heading',{name:'A100 device 4',exact:true})).toBeVisible();
+ await expect(panel).toContainText('Running profiles at observation: None; stopped');
+ await expect(panel).toContainText('Foreign workload allocation blocks activation');
+ await expect(panel.locator('time')).toHaveAttribute('datetime',completed.result.observed_at);
+ const text=await panel.innerText();for(const denied of ['/var/run/docker.sock','docker start','Authorization','ragbench_engine'])expect(text).not.toContain(denied);
+ expect(jobSubmissions).toBe(0);checks.push('dated-sanitized-web-display-zero-generation');
+ const receipt={schema_version:'1.0.0',client_as_of:'2026-11-23',started_at:startedAt,completed_at:new Date().toISOString(),source_commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),scope:'Actual configured private-server Staff web sign-in, step-up and read-only GPU observation through existing privileged worker. One development session, one staff step-up and one audited observation action; no generation, inference, model/container mutations or foreign-workload changes.',passed:true,checks,action_id:action.id,result:completed.result,generation_jobs_submitted:jobSubmissions,model_starts:0};
+ writeFileSync(root+'/artifacts/verification/gpu-deployment-web/main-live.json',JSON.stringify(receipt,null,2)+'\n');
+ console.log(JSON.stringify({passed:true,checks:checks.length,observed_at:completed.result.observed_at,allowed_devices:completed.result.allowed_devices,foreign_blocking:true,generation_jobs:0}));
+}finally{await context.close();await browser.close();}
