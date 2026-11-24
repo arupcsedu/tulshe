@@ -1,0 +1,36 @@
+{
+  "preserved_source_commit": "cda32e4f7c2599e0feb23180042c39b5c33be588",
+  "scope": "Previous namespace-isolation audit preserved verbatim before bounded pinned CI tool acquisition repair. Original brief and accepted inputs remain unchanged.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archive_path": "artifacts/verification/requirements/history/cda32e4/current-baseline.json",
+      "sha256": "3208ba68b918e1dc233091c4e501be6d169ed1c6ae4a5c401b973823e9c8b5c5"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archive_path": "artifacts/verification/requirements/history/cda32e4/reconciliation-platform.json",
+      "sha256": "1fe5a6ba96a7b186f2546fbeb25de8a861bf8e601c190feb679ef43640e58970"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archive_path": "artifacts/verification/requirements/history/cda32e4/reconciliation-acceptance.json",
+      "sha256": "3d8be687185bf9c3e711ea7b611f0db9e70b77558efc919dc820a34225913221"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archive_path": "artifacts/verification/requirements/history/cda32e4/current-requirements.json",
+      "sha256": "b4e151d706f7fac9f0953e50ad90ade179808181fd91bc1f218fc13080553d7c"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archive_path": "artifacts/verification/requirements/history/cda32e4/current-requirements.md",
+      "sha256": "54279b1e532ca6823ed22d96079ded1fb11fa344b6c60d6f43ede832199f749e"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archive_path": "artifacts/verification/requirements/history/cda32e4/current-audit-check.json",
+      "sha256": "3ca0162f0ea3c95e63230679efa425fcee6daaa2b00309a513f5d62205a1e104"
+    }
+  ]
+}

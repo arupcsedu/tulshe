@@ -1,0 +1,172 @@
+{
+  "schema": "tulshe.github-hosted-cpu-ci.receipt.v1",
+  "status": "failed",
+  "candidate_commit": "dd9fa6cd1931060a6323bea60878f758ed0fbc96",
+  "observed_at": "2026-11-24T19:43:52.970495+00:00",
+  "private_only_final_proof": true,
+  "workflow": {
+    "name": "Push CI",
+    "run_id": 45468236525,
+    "run_attempt": 1,
+    "event": "push",
+    "head_branch": "main",
+    "url": "https://github.com/arupcsedu/tulshe/actions/runs/45468236525",
+    "job_url": "https://github.com/arupcsedu/tulshe/actions/runs/45468236525/job/138708819127",
+    "status": "completed",
+    "conclusion": "failure",
+    "retry_or_dispatch_by_observer": false,
+    "created_at": "2026-11-24T19:15:15Z",
+    "completed_at": "2026-11-24T19:40:24Z"
+  },
+  "results": {
+    "controlled_python": {
+      "tests": 3514,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 7,
+      "passed": 3506,
+      "deselected": 7,
+      "duration_seconds": 1340.65,
+      "collected_before_deselection": 3521
+    },
+    "focused_ci_cases_passed": {
+      "base": 171,
+      "browser_diagnostics": 17,
+      "mcp_sessions": 60,
+      "contract_collection": 1
+    },
+    "focused_ci_total_passed": 249,
+    "public_contract_guards_passed": {
+      "calculator": 30,
+      "admin_actions": 2,
+      "progress": 10
+    },
+    "public_contract_total_passed": 42,
+    "mcp_cases_passed": {
+      "owner": 44,
+      "independent_api": 4,
+      "independent_transport": 33
+    },
+    "provider_gateway_namespace_passed": 96,
+    "legacy_gateway_cases_passed": 52,
+    "contracts_generator_validation": "passed",
+    "contracts": {
+      "schemas": 116,
+      "canonical_fixtures": 12,
+      "shared_snapshots": 128,
+      "invalid_shared_snapshots": 8,
+      "exact_price_vectors": 4
+    },
+    "actual_pg_sdk_dispatch_regression": "failed_negative_control_default_namespace_isolation",
+    "stages_not_reached": [
+      "web-build",
+      "web-unit",
+      "migrations",
+      "requirements",
+      "public-journeys",
+      "browser",
+      "fixed-json-browser",
+      "sglang-browser",
+      "execution-leases-browser",
+      "outline-json-browser",
+      "calculator-browser",
+      "mcp-sessions-browser"
+    ],
+    "chromium_tests_executed": 0,
+    "browser_diagnostic_capture": "not_reached",
+    "reported_step_logs_verified": 4,
+    "counting_note": "Focused module counts overlap the Python total; no web, separate migration, audit, public journey or browser stage pass is claimed for this run."
+  },
+  "failure": {
+    "stage": "python",
+    "nodeid": "tests.verification.calculator_tools.test_browser_dispatch::test_admission_after_remap_waits_for_its_owned_queue_and_old_unfiltered_relay_fails",
+    "message": "assert not True\n +  where True = any(<generator object test_admission_after_remap_waits_for_its_owned_queue_and_old_unfiltered_relay_fails.<locals>.exercise.<locals>.history_queue.<locals>.<genexpr> at 0x7fbbf2ce39f0>)",
+    "assertion": "history_queue(second) asserted no EVENT_TYPE_ACTIVITY_TASK_SCHEDULED, but actual default-namespace old-path workflow history contained that event.",
+    "source_location": "tests/verification/calculator_tools/test_browser_dispatch.py:59",
+    "calling_location": "tests/verification/calculator_tools/test_browser_dispatch.py:84",
+    "recorded_actual_legacy_properties": {
+      "scope": "Actual PG/API admission and actual SDK workflow queue history only; no worker/inference or fabricated refund.",
+      "fixed_workflow": {
+        "job_id": "job_5e101b7c19ab48849554e6dcc47f4c2c",
+        "task_queue": "tulshe-qa-calculator-browser-58cd9e34d4ec4df99a3e8cdf",
+        "waited_until_next_remap": true
+      },
+      "exact_owned_workflows_closed": true,
+      "disposable_schema_removed": true
+    },
+    "property_boundary": "Only four emitted legacy properties are recorded. Old-path success, private namespace, active-default-poller isolation and unreached inference/settlement/held assertions are not invented.",
+    "followup_namespace_fix_qualified": false,
+    "followup_namespace_commit_observed": "cda32e4f7c2599e0feb23180042c39b5c33be588"
+  },
+  "cleanup": {
+    "owned_docker_teardown_reported": true,
+    "exact_owned_dispatch_workflows_closed_property": true,
+    "dispatch_schema_removed_property": true,
+    "cleanup_log_sha256": "1307f914e71417b082db03bcfad69eb4404c607ca2ce129566e345afdb9a6b33",
+    "boundary": "Dispatch fixture finalization properties and CI Docker down passed. Browser campaign cleanup was not exercised because Python failed."
+  },
+  "source_custody": {
+    "file_count": 1894,
+    "manifest_sha256": "6f65217faee3583396692bef5eae34d537641422fcb7b1760fb2b47bc474ac5c",
+    "before_after_equal": true,
+    "exact_observer_checkout_verified": true,
+    "expected_manifest_matches": true,
+    "full_report_sha256": "1c055013e9fb3372f4c4a8480cf75a54ea59bf56b82794235f5af4fdcfca5e1d",
+    "workflow_sha256": "fe7c68c1a5ccf8d9314a04917c86c23075f5e144db1380c72be5cf9b1a33ca35",
+    "current_main_head_observed": "cda32e4f7c2599e0feb23180042c39b5c33be588",
+    "current_main_tracked_clean": true,
+    "main_head_boundary": "Main may advance to the separately observed namespace-repair source; this failed proof qualifies only dd9fa6c."
+  },
+  "runtime_custody": {
+    "configuration_root": "/home/runner/work/tulshe/tulshe",
+    "data_root": "/home/runner/work/tulshe/tulshe/.data/ci/runtime/data",
+    "postgres_port": 15432,
+    "isolated_configuration_asserted_before_db_calls": true
+  },
+  "artifact": {
+    "id": 14958560916,
+    "name": "cpu-ci-45468236525-1",
+    "size_in_bytes": 270300,
+    "server_digest": "sha256:1849c3d64447a470e145e5670b7820125efd03d5cda706b6b3f15a132c190bb0",
+    "downloaded_zip_sha256": "1849c3d64447a470e145e5670b7820125efd03d5cda706b6b3f15a132c190bb0",
+    "downloaded_server_digest_verified": true,
+    "reported_step_log_hashes_all_match": true,
+    "python_log_sha256": "ae5c90957b3327823855eac3eb9cf440d44bdb62e6d9e16bda91fa1f3c5d6c64",
+    "python_junit_sha256": "1ba4f3f811ae98a7704a76fa26ec10cc84c85b2219dea04087a54aaa2c439b5f",
+    "full_job_log_sha256": "377215c42e940564665d2b3498ee4f7080ea03599a4aa927ec3d8d54c9e7a3bc",
+    "failed_job_log_sha256": "62c073e03b82d1c9c9fb0fa0aa17337db559bcc2f2c2e9c08ca9ef5c7d1d24ff",
+    "private_local_archive": "/raid/arup/tulshe-ci-hosted-20261123/.data/hosted-ci/run-45468236525"
+  },
+  "steps": [
+    {
+      "name": "dependencies",
+      "exit_code": 0,
+      "log_sha256": "3141e96222fc8c3505d875599fe64aa4421a24b2cac07692fc08b757f0c6b2bc"
+    },
+    {
+      "name": "contracts",
+      "exit_code": 0,
+      "log_sha256": "78bc7edbd61c5a848f17bf8ea9b09a6e1f0f917c3699f4fa75f64dba460c7ee5"
+    },
+    {
+      "name": "dependency-logs",
+      "exit_code": 0,
+      "log_sha256": "eb6c8609c2fb026f46a29f0d6ad0638bf68f9320d1fafe0868b3b0fa1d153aca"
+    },
+    {
+      "name": "cleanup",
+      "exit_code": 0,
+      "log_sha256": "1307f914e71417b082db03bcfad69eb4404c607ca2ce129566e345afdb9a6b33"
+    }
+  ],
+  "historical_proofs_preserved_sha256": {
+    "failed_8c": "2879b5b8c5145877fa583723f0150514113cb8eb82b762860896ce12b9d5aa1e",
+    "prior_calculator": "16d3c0dc08433006f61c8cf4be85ef4994c19b956b153d90ddabc47e98f40523"
+  },
+  "qualification_boundaries": {
+    "forthcoming_namespace_isolation_fix": "not_qualified_by_this_head",
+    "app_fixture_browser_acceptance": "not_run_after_python_failure",
+    "physical_gpu_native_provider_mobile": "not_run",
+    "browser_diagnostics_end_to_end": "not_exercised_on_this_failed_head"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "7c518d698416e9cf465053937f180dc8a0b5098c",
+  "audited_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
@@ -119,23 +119,25 @@
       "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
       "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "The dispatch regression namespace follow-up7c518d6 passes committed-source local acceptance with an active default poller. Its exact full Push CI follows this dated metadata snapshot; prior heads remain separate.",
+      "new_product_integrated_push_verification": "The bounded pinned bootstrap repair aa61d41 passes 343 local CI/contract cases and actual scratch network/cache CLI. The exact following metadata push requires its own full hosted result; prior heads remain separate.",
       "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
       "latest_observed_attempt": {
-        "source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45457601893",
+        "source_commit": "cda32e4f7c2599e0feb23180042c39b5c33be588",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45471588578",
         "status": "failed",
-        "evidence": "artifacts/verification/github-ci/hosted-8c388cd.json",
-        "backend_python_passed": 3486,
-        "mcp_browser_reached": false
+        "evidence": "artifacts/verification/github-ci/hosted-cda32e4.json",
+        "backend_web_browser_reached": false,
+        "failure_phase": "Install CPU tooling: upstream download connection timeout"
       },
-      "pending_observed_attempt": {
+      "previous_repair_attempt": {
         "source_commit": "dd9fa6cd1931060a6323bea60878f758ed0fbc96",
         "run": "https://github.com/arupcsedu/tulshe/actions/runs/45468236525",
-        "status": "in_progress",
-        "conclusion": "",
-        "observed_at": "2026-11-24T19:32:45.303277+00:00",
-        "scope": "This older head does not qualify the forthcoming namespace isolation source; its actual result is preserved separately."
+        "status": "failed",
+        "evidence": "artifacts/verification/github-ci/hosted-dd9fa6c.json",
+        "python_passed": 3506,
+        "python_failed": 1,
+        "web_browser_reached": false,
+        "failure_scope": "Default-namespace old-path control; namespace isolation fix independently verified locally."
       }
     },
     "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
@@ -144,7 +146,7 @@
     "main_discovery_evidence": "artifacts/verification/mcp-sessions/main-api.json",
     "repair_verification": {
       "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
-      "scope": "Only fixture, diagnostic uploader and tests changed. Production source is byte-identical to deployed108a137; the prior dated main observation remains authoritative without a new restart or invented fresh observation.",
+      "scope": "Only fixture, diagnostic uploader and tests changed. Production source is byte-identical to deployed 108a137; the prior dated main observation remains authoritative without a new restart or invented fresh observation.",
       "evidence": "artifacts/verification/calculator-ci-repair/integration.json",
       "owned_dependency_cleanup": "artifacts/verification/calculator-ci-repair/cleanup.json",
       "native_or_supplier_qualification_issued": false
@@ -154,6 +156,13 @@
       "scope": "Only the regression test changes. Both clients and exact-ID disposal use a unique registered namespace; a strong active default poller remains separate. The prior dated production observation remains unchanged, without a new restart or invented fresh observation.",
       "evidence": "artifacts/verification/calculator-namespace-repair/integration.json",
       "owned_cleanup_evidence": "artifacts/verification/calculator-namespace-repair/cleanup.json",
+      "native_or_supplier_qualification_issued": false
+    },
+    "bootstrap_repair_verification": {
+      "source_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+      "scope": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged.",
+      "evidence": "artifacts/verification/ci-bootstrap-repair/integration.json",
+      "main_restart_required": false,
       "native_or_supplier_qualification_issued": false
     }
   },
@@ -192,7 +201,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "3208ba68b918e1dc233091c4e501be6d169ed1c6ae4a5c401b973823e9c8b5c5"
+      "sha256": "8d9d8f737b6e0052436ec81e0239bc58acae5223138e50d54047b0a6427b7f85"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -200,11 +209,11 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "3d8be687185bf9c3e711ea7b611f0db9e70b77558efc919dc820a34225913221"
+      "sha256": "2c0a5193b183e4e529902d12abea6ef66131e47cf591ee754d1bc786ea37bc45"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "1fe5a6ba96a7b186f2546fbeb25de8a861bf8e601c190feb679ef43640e58970"
+      "sha256": "08e8349c26307a8c6e160ec3cefb9f0b85237bf278dcff6e86e7e91ce09f5938"
     }
   ],
   "evidence_inventory": [
@@ -499,6 +508,46 @@
       "size_bytes": 6810
     },
     {
+      "path": "artifacts/verification/ci-bootstrap-repair/combined-verifier.json",
+      "sha256": "f706366eda79719986ffaf694549596390668588482747b63560f19087a215b6",
+      "size_bytes": 3642
+    },
+    {
+      "path": "artifacts/verification/ci-bootstrap-repair/independent-verifier.json",
+      "sha256": "a1ef043f3a640a28d12d5d7dccab98cde5c68c7a05fe35b89acaa0e1e6100140",
+      "size_bytes": 1947
+    },
+    {
+      "path": "artifacts/verification/ci-bootstrap-repair/integration.json",
+      "sha256": "125fe4d2b0a09de6f1e78496851c60bd7d4d3bb7068af8fbb2f88f30b145ae46",
+      "size_bytes": 2100
+    },
+    {
+      "path": "artifacts/verification/ci-bootstrap-repair/mirror-download.json",
+      "sha256": "b195e672a06eca65566015cb7e802136361f5bff8ecc97c50ef5703a7e85968f",
+      "size_bytes": 677
+    },
+    {
+      "path": "artifacts/verification/ci-bootstrap-repair/network-cli.json",
+      "sha256": "8cba9129513c56be49c861dc547ad0ba45b862df9bae1c51340d6249d6bdf895",
+      "size_bytes": 4791
+    },
+    {
+      "path": "artifacts/verification/ci-bootstrap-repair/owner-verifier.json",
+      "sha256": "87e71d370905fad0d5fd614f9919d8542af101716f8e36fd84373ac432988891",
+      "size_bytes": 1999
+    },
+    {
+      "path": "artifacts/verification/ci-bootstrap-repair/scratch-installs.json",
+      "sha256": "d0138551814e9fa117224ea42da32df71b0195246a735faff60205792131b688",
+      "size_bytes": 8193
+    },
+    {
+      "path": "artifacts/verification/ci-bootstrap-repair/verification-history.json",
+      "sha256": "5e846878148f3ded6b54735b8d0de1c3526a6201fbccc9a33542788ce36c42f6",
+      "size_bytes": 6471
+    },
+    {
       "path": "artifacts/verification/execution-leases/api-20261124T143209Z-53891e.json",
       "sha256": "fb052be0badcc3583be48937e0814524b6ac1dcd571693a75bdbe955175d5454",
       "size_bytes": 428306
@@ -717,6 +766,16 @@
       "path": "artifacts/verification/github-ci/hosted-c1b99af.json",
       "sha256": "1fd489ae97a780bf2b2dfec75f4dab16c4c8ce94cb542cf4be4b49ba7e710242",
       "size_bytes": 11320
+    },
+    {
+      "path": "artifacts/verification/github-ci/hosted-cda32e4.json",
+      "sha256": "1600ed1d355080346ba29da504b5edd2ce8ef2ba6734302a7bfe13c6c4b80bff",
+      "size_bytes": 10882
+    },
+    {
+      "path": "artifacts/verification/github-ci/hosted-dd9fa6c.json",
+      "sha256": "accc285528d36231b9d640ddb5c98a937b84905c5710995cab9afa54a308e245",
+      "size_bytes": 7477
     },
     {
       "path": "artifacts/verification/github-ci/local-browser-prerequisites.json",
@@ -1479,6 +1538,11 @@
       "size_bytes": 11070
     },
     {
+      "path": "docs/dev/ci-bootstrap-repair-20261124.md",
+      "sha256": "c31343c430ec9497852cfddd351acfb3bb9cd726deeff894da086a9d5ec173b1",
+      "size_bytes": 3254
+    },
+    {
       "path": "docs/dev/decisions/0003-one-action-composer-and-routing.md",
       "sha256": "bfe0391edd4daebba7a0279ef36abc56a9d7d2d47be58f5583ed7965731b8545",
       "size_bytes": 4060
@@ -1505,8 +1569,8 @@
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "b8f900f741a0b459ecc9a069e0040912989c02bb612060d2e681d20e74503442",
-      "size_bytes": 21257
+      "sha256": "9ff2741eae6b48e135fd1ffb5f347241facd9aa37b2796f7356ea999361f3cbd",
+      "size_bytes": 22560
     },
     {
       "path": "docs/dev/fixed-json-20261124.md",
@@ -1515,8 +1579,8 @@
     },
     {
       "path": "docs/dev/github-ci.md",
-      "sha256": "c9dde3e5cda90785094e0a454057f4e84dea83c803abebec4c6421f180c56e47",
-      "size_bytes": 16843
+      "sha256": "96024fa19a4202a95445a2e9bac5caa17ae1c5998e9ebf24d2493ab3d2495554",
+      "size_bytes": 17416
     },
     {
       "path": "docs/dev/github-publication.md",
@@ -1530,8 +1594,8 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "5c1fd91dcdef9a6dca43af0d9b786f34578cee7862326ddc7ece61b5100cceb0",
-      "size_bytes": 22948
+      "sha256": "0279e8ba942b93d7a2987460023dc1544b488a2a9df154aa588c8e06e9ef0fba",
+      "size_bytes": 23521
     },
     {
       "path": "docs/dev/mcp-sessions-20261124.md",
@@ -2331,7 +2395,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Push the reviewed namespace isolation and refreshed metadata, verify that exact new head, and retain source/log/artifact/cleanup proof. Keep all prior push outcomes source-specific; continue genuine prerequisite gates after the check passes.",
+      "next_action": "Verify the exact bounded-bootstrap repair push through complete backend/web/Chromium CI and retain source/log/artifact/Temporal/accounting/cleanup proof. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and measured kernel/fiat prerequisites without inferred qualification.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -2441,9 +2505,20 @@
         "artifacts/verification/calculator-namespace-repair/independent-control.json",
         "artifacts/verification/calculator-namespace-repair/integration.json",
         "artifacts/verification/calculator-namespace-repair/namespace-regression.json",
-        "artifacts/verification/calculator-namespace-repair/verification-history.json"
+        "artifacts/verification/calculator-namespace-repair/verification-history.json",
+        "docs/dev/ci-bootstrap-repair-20261124.md",
+        "artifacts/verification/github-ci/hosted-dd9fa6c.json",
+        "artifacts/verification/github-ci/hosted-cda32e4.json",
+        "artifacts/verification/ci-bootstrap-repair/combined-verifier.json",
+        "artifacts/verification/ci-bootstrap-repair/independent-verifier.json",
+        "artifacts/verification/ci-bootstrap-repair/integration.json",
+        "artifacts/verification/ci-bootstrap-repair/mirror-download.json",
+        "artifacts/verification/ci-bootstrap-repair/network-cli.json",
+        "artifacts/verification/ci-bootstrap-repair/owner-verifier.json",
+        "artifacts/verification/ci-bootstrap-repair/scratch-installs.json",
+        "artifacts/verification/ci-bootstrap-repair/verification-history.json"
       ],
-      "rationale": "The dispatch regression now registers and uses a unique Temporal namespace for both the corrected path and old-path negative control. Hosted CI starts an interactive worker in the default namespace, so queue isolation alone was insufficient for the control. One committed-source actual PG/API/SDK test passes with a real active default poller: both private histories contain zero activities/inference/settlements, the default probe completes one harmless activity, and its counter stays at one. Independent histories/poller observations and exact-ID cleanup corroborate the result. Production app/MCP, browser fixtures, diagnostic uploader, contracts/SDKs, migrations, prices and runtime configuration are unchanged. Existing 17 calculator/14 MCP wrapper outcomes and 291 CI/contract safeguards remain bound to their unchanged implementations; no repeat or new native qualification is invented. The dd9fa6c push is observed separately, and the next namespace-fix head still requires its own full hosted result. The original8c388cd failure is retained, and no unobserved outcome is assigned to dd9fa6c.",
+      "rationale": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7694,8 +7769,8 @@
         "qualification",
         "fleet_capacity"
       ],
-      "remaining_detail": "The dispatch regression now registers and uses a unique Temporal namespace for both the corrected path and old-path negative control. Hosted CI starts an interactive worker in the default namespace, so queue isolation alone was insufficient for the control. One committed-source actual PG/API/SDK test passes with a real active default poller: both private histories contain zero activities/inference/settlements, the default probe completes one harmless activity, and its counter stays at one. Independent histories/poller observations and exact-ID cleanup corroborate the result. Production app/MCP, browser fixtures, diagnostic uploader, contracts/SDKs, migrations, prices and runtime configuration are unchanged. Existing 17 calculator/14 MCP wrapper outcomes and 291 CI/contract safeguards remain bound to their unchanged implementations; no repeat or new native qualification is invented. The dd9fa6c push is observed separately, and the next namespace-fix head still requires its own full hosted result. Native models, authentic external services, human/platform/fleet and economics acceptance remain open; iOS/Android-dependent acceptance remains excluded.",
-      "next_action": "Verify the exact namespace-isolated regression push through the complete backend/web workflow and retained diagnostics. Preserve native/external/policy/human/platform/fleet prerequisites; do not infer eligibility, credentials, human labels, costs or capacity from CPU fixtures.",
+      "remaining_detail": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged. Native/external/policy/human/platform/fleet/economics acceptance remains open; iOS/Android-dependent acceptance excluded.",
+      "next_action": "Verify the exact bounded-bootstrap repair push through complete backend/web/Chromium CI and retain source/log/artifact/Temporal/accounting/cleanup proof. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and measured kernel/fiat prerequisites without inferred qualification.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
@@ -7778,9 +7853,20 @@
         "artifacts/verification/calculator-namespace-repair/independent-control.json",
         "artifacts/verification/calculator-namespace-repair/integration.json",
         "artifacts/verification/calculator-namespace-repair/namespace-regression.json",
-        "artifacts/verification/calculator-namespace-repair/verification-history.json"
+        "artifacts/verification/calculator-namespace-repair/verification-history.json",
+        "docs/dev/ci-bootstrap-repair-20261124.md",
+        "artifacts/verification/github-ci/hosted-dd9fa6c.json",
+        "artifacts/verification/github-ci/hosted-cda32e4.json",
+        "artifacts/verification/ci-bootstrap-repair/combined-verifier.json",
+        "artifacts/verification/ci-bootstrap-repair/independent-verifier.json",
+        "artifacts/verification/ci-bootstrap-repair/integration.json",
+        "artifacts/verification/ci-bootstrap-repair/mirror-download.json",
+        "artifacts/verification/ci-bootstrap-repair/network-cli.json",
+        "artifacts/verification/ci-bootstrap-repair/owner-verifier.json",
+        "artifacts/verification/ci-bootstrap-repair/scratch-installs.json",
+        "artifacts/verification/ci-bootstrap-repair/verification-history.json"
       ],
-      "rationale": "Production source remains identical to deployed108a137 and requires no restart or GPU action. The dispatch regression now registers and uses a unique Temporal namespace for both the corrected path and old-path negative control. Hosted CI starts an interactive worker in the default namespace, so queue isolation alone was insufficient for the control. One committed-source actual PG/API/SDK test passes with a real active default poller: both private histories contain zero activities/inference/settlements, the default probe completes one harmless activity, and its counter stays at one. Independent histories/poller observations and exact-ID cleanup corroborate the result. Production app/MCP, browser fixtures, diagnostic uploader, contracts/SDKs, migrations, prices and runtime configuration are unchanged. Existing 17 calculator/14 MCP wrapper outcomes and 291 CI/contract safeguards remain bound to their unchanged implementations; no repeat or new native qualification is invented. The dd9fa6c push is observed separately, and the next namespace-fix head still requires its own full hosted result.",
+      "rationale": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },

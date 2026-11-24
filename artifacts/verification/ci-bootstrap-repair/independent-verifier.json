@@ -1,0 +1,41 @@
+{
+  "binding_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+  "counts": {
+    "errors": 0,
+    "failures": 0,
+    "passed": 21,
+    "pytest_elapsed_seconds": 0.188,
+    "skipped": 0,
+    "tests": 21
+  },
+  "counts_overlap_combined": true,
+  "execution_binding": "Run preceded commits and used the same frozen helper/bootstrap/reviewer bytes. The later combined run executes these cases on the committed head.",
+  "junit": {
+    "path": ".data/ci-bootstrap-repair/reviewer-first.xml",
+    "sha256": "cbd9d176f4ead5e7f59f5fac59f5fba0161dcbf11898620174a0d33c76671376"
+  },
+  "log": {
+    "path": ".data/ci-bootstrap-repair/reviewer-first.log",
+    "sha256": "b81a79e493e728660f5f31c770ae2d1ad49f5ab34ba4a9ab8ad97b7eb0cedd05"
+  },
+  "original_private_receipt": {
+    "path": ".data/ci-bootstrap-repair/reviewer-first.json",
+    "sha256": "b0107bef07f37ec88b1462d87c8adb5372dd181f948129bb8691b15c4449a99d"
+  },
+  "passed": true,
+  "published_at": "2026-11-24T20:07:30.254230+00:00",
+  "schema_version": "1.0.0",
+  "scope": "21 independent bounded cache/FIFO/archive/path/no-replace/curl-budget tests using explicit tiny trusted archive fixtures, no actual network or main tool mutations.",
+  "source_after": {
+    "tests/verification/ci/test_ffmpeg_bootstrap_review.py": "201217e8b8937a54035ea21103cbe96931ac3e063f93f8566c2d7a2bc2a15e80",
+    "tools/ci/bootstrap.sh": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1",
+    "tools/ci/ffmpeg.py": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930"
+  },
+  "source_before": {
+    "tests/verification/ci/test_ffmpeg_bootstrap_review.py": "201217e8b8937a54035ea21103cbe96931ac3e063f93f8566c2d7a2bc2a15e80",
+    "tools/ci/bootstrap.sh": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1",
+    "tools/ci/ffmpeg.py": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930"
+  },
+  "source_matches_integration": true,
+  "source_unchanged": true
+}

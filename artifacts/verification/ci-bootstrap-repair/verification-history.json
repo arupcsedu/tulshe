@@ -1,0 +1,132 @@
+{
+  "actual_archives": "artifacts/verification/ci-bootstrap-repair/scratch-installs.json",
+  "actual_network": "artifacts/verification/ci-bootstrap-repair/network-cli.json",
+  "binding_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+  "combined": "artifacts/verification/ci-bootstrap-repair/combined-verifier.json",
+  "combined_log_boundary": "No raw combined log exists; exact XML hash/count retained and no log hash invented.",
+  "fifo_review": "Read-only review identified opening a FIFO before fstat could block. Final helper uses O_NOFOLLOW|O_NONBLOCK and both owner/independent tests verify prompt rejection; no failed dynamic test count is fabricated.",
+  "independent": "artifacts/verification/ci-bootstrap-repair/independent-verifier.json",
+  "owner_final": "artifacts/verification/ci-bootstrap-repair/owner-verifier.json",
+  "owner_initial": {
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "passed": 29,
+      "pytest_elapsed_seconds": 0.324,
+      "skipped": 0,
+      "tests": 29
+    },
+    "junit": {
+      "path": ".data/ci-bootstrap-repair/owner/initial.xml",
+      "sha256": "bbb007656ab8d524043f0a9a4bd7d6452c5028e8323f4174d1ca5fc88ea7e205"
+    },
+    "log": {
+      "path": ".data/ci-bootstrap-repair/owner/initial.log",
+      "sha256": "709bba19aae3c737a346f6dbe16b9acbe3fadf27827373b91a75da1abe604f7b"
+    },
+    "status": "Earlier passing owner subset, superseded by final36-case receipt."
+  },
+  "preceding_network_wrapper_note": "The earlier wrapper did not publish a result: its cache_state expectation was verified instead of the production valid value. Empty logs alone were not accepted as success; this verifier preserves both raw receipts before assertions.",
+  "private_evidence_inventory": [
+    {
+      "path": ".data/ci-bootstrap-repair/owner/initial.xml",
+      "sha256": "bbb007656ab8d524043f0a9a4bd7d6452c5028e8323f4174d1ca5fc88ea7e205"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/owner/initial.log",
+      "sha256": "709bba19aae3c737a346f6dbe16b9acbe3fadf27827373b91a75da1abe604f7b"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/owner/final.json",
+      "sha256": "d14faaa64fcf7e2514ec26c3615f9409ce94e78980bdffb084deb30d129842df"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/owner/final.xml",
+      "sha256": "d40fdc4e71169f40b29fffef9ea68c0ba471fdff3bea40e79948ef4f3ca08678"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/owner/final.log",
+      "sha256": "0f4391f3518ae35bba77c750f88be5f18a50d4615af17af21186299eb70990cb"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/owner/real-install.json",
+      "sha256": "e7961351f60cae2b280285c540406e86150bbd8366eba8d8fa76814b0ce12359"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/owner/real-install.log",
+      "sha256": "fef0c772ef79027c5b21cc233e5068d868e6ada39eff863f0e6110740d8d15e1"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/reviewer-first.json",
+      "sha256": "b0107bef07f37ec88b1462d87c8adb5372dd181f948129bb8691b15c4449a99d"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/reviewer-first.xml",
+      "sha256": "cbd9d176f4ead5e7f59f5fac59f5fba0161dcbf11898620174a0d33c76671376"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/reviewer-first.log",
+      "sha256": "b81a79e493e728660f5f31c770ae2d1ad49f5ab34ba4a9ab8ad97b7eb0cedd05"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/reviewer-actual.json",
+      "sha256": "ff81b6e0587431531685aa5a1b5018eb5d99b9f7d5585202768b34bb4d4127d3"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/combined-final.xml",
+      "sha256": "9f9736633b20ecbd8dfd70581022b9d7cb40489329a52fd79b0c69231dda9265"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/mirror-download.json",
+      "sha256": "b195e672a06eca65566015cb7e802136361f5bff8ecc97c50ef5703a7e85968f"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/network-cli-final.json",
+      "sha256": "f34e0f1c62463f79988f32dc551a8cd366611034d17a5781932e0e8530643655"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/network-cli-final-0.json",
+      "sha256": "d41f8023ed9f98bc2bc4173e85366f79bc77bc38841c605d2d7abc59950a1bd2"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/network-cli-final-1.json",
+      "sha256": "25fabb39c9f479a5ec67ec98530007e0b1928cb34f1cacd26fa1cc2b282474d4"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/network-cli-final-0.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/network-cli-final-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/network-cli-0.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/network-cli-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".data/ci-bootstrap-repair/network_cli_verify.py",
+      "sha256": "ce628f2fa77c95f3a70b4870470a057c042606c4a68e38516e51e4e2757de017"
+    }
+  ],
+  "published_at": "2026-11-24T20:07:30.254230+00:00",
+  "read_only_review_concerns": "No remaining concrete source blocker after the FIFO fix. Availability of either HTTPS host is external; acquisition now has closed fallback and bounded retry/time/size checks, while checksum failures remain closed.",
+  "retained_proofs_not_repeated": "Application/browser17/MCP14/namespace/PG/Temporal/migration/portable/native campaigns were not rerun for this dependency-only change; their original receipts remain bound to their own source commits.",
+  "schema_version": "1.0.0",
+  "scope": "Bounded local bootstrap acquisition/verifier history; raw ignored evidence remains intact. Repeated/overlapping test counts are not summed as unique application coverage. Publication runs no tests or services.",
+  "trigger": {
+    "reported_failure": "Dependency bootstrap stopped before tests after four johnvansickle.com443 timeouts/curl28. Root owns preservation of the exact hosted failure receipt; this local packet does not reconstruct it.",
+    "reported_hosted_run_id": 45471588578,
+    "reported_hosted_source": "cda32e4f7c2599e0feb23180042c39b5c33be588"
+  },
+  "unclaimed": [
+    "Complete new hosted workflow success",
+    "New application or main-runtime observation",
+    "New SDK/compiler/migration campaign",
+    "Model/native/GPU/supplier/fleet/performance qualification"
+  ]
+}

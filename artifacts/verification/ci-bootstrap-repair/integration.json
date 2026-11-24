@@ -1,0 +1,50 @@
+{
+  "application_restart_performed": false,
+  "application_restart_required": false,
+  "bootstrap_base_commit": "cda32e4f7c2599e0feb23180042c39b5c33be588",
+  "bootstrap_helper_and_test_changes_only": true,
+  "deployed_application_source": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "main_tools_unchanged_by_actual_checks": true,
+  "new_exact_hosted_bootstrap_push": "Not claimed; a subsequent normal push and exact observed hosted receipt must verify the integrated checkout.",
+  "new_main_observation_performed": false,
+  "new_native_or_supplier_qualification": false,
+  "normalized_at": "2026-11-24T20:07:30.254230+00:00",
+  "passed": true,
+  "prior_deployment_evidence": {
+    "path": "artifacts/verification/mcp-sessions/deployment.json",
+    "sha256": "2f7d41841b979fdf41963977b5937c913451e0c083c5d7fe30a10835f5aac00d"
+  },
+  "prior_runtime_source": "Historical deployed108a observation, not a newly repeated main observation.",
+  "product_changes_since_deployment": [],
+  "reviewed_bootstrap_changes": [
+    {
+      "path": "tests/verification/ci/test_ffmpeg_bootstrap.py",
+      "sha256": "aaa618d8895aaaad749ddb425e9432284f04ffc205ce2ae87dcaf409cab8b2c3"
+    },
+    {
+      "path": "tests/verification/ci/test_ffmpeg_bootstrap_review.py",
+      "sha256": "201217e8b8937a54035ea21103cbe96931ac3e063f93f8566c2d7a2bc2a15e80"
+    },
+    {
+      "path": "tools/ci/bootstrap.sh",
+      "sha256": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1"
+    },
+    {
+      "path": "tools/ci/ffmpeg.py",
+      "sha256": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930"
+    }
+  ],
+  "runtime_env_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+  "runtime_env_unchanged": true,
+  "schema_version": "1.0.0",
+  "scope": "Read-only Git content and private runtime-config digest comparison. No new main API/DB/Docker/service/GPU observation or application restart.",
+  "source_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+  "unchanged_product_scopes": [
+    "services",
+    "apps",
+    "ml",
+    "infra",
+    "contracts",
+    "sdk"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "bash_syntax_check": "passed",
+  "binding_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+  "counts": {
+    "errors": 0,
+    "failures": 0,
+    "passed": 36,
+    "pytest_elapsed_seconds": 0.36,
+    "skipped": 0,
+    "tests": 36
+  },
+  "counts_overlap_combined": true,
+  "execution_binding": "The original run preceded commit; its exact frozen source hashes match this integration. It is not relabeled as an execution at a later HEAD.",
+  "existing_bootstrap_guard_cases": 5,
+  "git_diff_check": "passed",
+  "junit": {
+    "path": ".data/ci-bootstrap-repair/owner/final.xml",
+    "sha256": "d40fdc4e71169f40b29fffef9ea68c0ba471fdff3bea40e79948ef4f3ca08678"
+  },
+  "log": {
+    "path": ".data/ci-bootstrap-repair/owner/final.log",
+    "sha256": "0f4391f3518ae35bba77c750f88be5f18a50d4615af17af21186299eb70990cb"
+  },
+  "new_owner_cases": 31,
+  "original_private_receipt": {
+    "path": ".data/ci-bootstrap-repair/owner/final.json",
+    "sha256": "d14faaa64fcf7e2514ec26c3615f9409ce94e78980bdffb084deb30d129842df"
+  },
+  "passed": true,
+  "published_at": "2026-11-24T20:07:30.254230+00:00",
+  "schema_version": "1.0.0",
+  "scope": "Focused CPU-only FFmpeg acquisition and previous clean-checkout bootstrap guards; no pip/Docker/runtime/model calls.",
+  "source_after": {
+    "tests/verification/ci/test_ffmpeg_bootstrap.py": "aaa618d8895aaaad749ddb425e9432284f04ffc205ce2ae87dcaf409cab8b2c3",
+    "tools/ci/bootstrap.sh": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1",
+    "tools/ci/ffmpeg.py": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930"
+  },
+  "source_before": {
+    "tests/verification/ci/test_ffmpeg_bootstrap.py": "aaa618d8895aaaad749ddb425e9432284f04ffc205ce2ae87dcaf409cab8b2c3",
+    "tools/ci/bootstrap.sh": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1",
+    "tools/ci/ffmpeg.py": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930"
+  },
+  "source_matches_integration": true,
+  "source_unchanged": true
+}

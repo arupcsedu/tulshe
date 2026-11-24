@@ -1,0 +1,254 @@
+{
+  "schema": "tulshe.github-hosted-cpu-ci.receipt.v1",
+  "status": "failed",
+  "observed_at": "2026-11-24T19:47:25.992114+00:00",
+  "candidate_commit": "cda32e4f7c2599e0feb23180042c39b5c33be588",
+  "private_only_final_proof": true,
+  "repository": {
+    "name": "arupcsedu/tulshe",
+    "url": "https://github.com/arupcsedu/tulshe",
+    "private": true,
+    "default_branch": "main"
+  },
+  "workflow": {
+    "name": "Push CI",
+    "file": ".github/workflows/push-ci.yml",
+    "job": "Backend and web (CPU)",
+    "run_id": 45471588578,
+    "run_attempt": 1,
+    "event": "push",
+    "head_branch": "main",
+    "url": "https://github.com/arupcsedu/tulshe/actions/runs/45471588578",
+    "job_url": "https://github.com/arupcsedu/tulshe/actions/runs/45471588578/job/138720663244",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-11-24T19:34:09Z",
+    "job_completed_at": "2026-11-24T19:44:15Z",
+    "retry_or_dispatch_by_observer": false,
+    "steps": [
+      {
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Check out source (checkout 6.0.2)",
+        "number": 2,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Set up Python 3.12",
+        "number": 3,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Set up Node 22",
+        "number": 4,
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "name": "Install CPU tooling",
+        "number": 5,
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Install Chromium and its system dependencies",
+        "number": 6,
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Run disposable backend and web checks",
+        "number": 7,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Upload scoped test reports",
+        "number": 8,
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Post Set up Node 22",
+        "number": 14,
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Post Set up Python 3.12",
+        "number": 15,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Post Check out source (checkout 6.0.2)",
+        "number": 16,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 17,
+        "status": "completed"
+      }
+    ]
+  },
+  "failure": {
+    "phase": "Install CPU tooling",
+    "kind": "external_bootstrap_download_connectivity",
+    "exit_code": 28,
+    "operation": "Pinned FFmpeg 7.0.2 static archive download",
+    "url": "https://johnvansickle.com/ffmpeg/releases/ffmpeg-7.0.2-amd64-static.tar.xz",
+    "curl_error": "Failed to connect to johnvansickle.com port 443; Could not connect to server",
+    "observed_curl_connect_timeout_lines": [
+      "Backend and web (CPU)\tInstall CPU tooling\t2026-11-24T19:37:23.5747198Z curl: (28) Failed to connect to johnvansickle.com port 443 after 136450 ms: Couldn't connect to server",
+      "Backend and web (CPU)\tInstall CPU tooling\t2026-11-24T19:39:38.7427339Z curl: (28) Failed to connect to johnvansickle.com port 443 after 134167 ms: Couldn't connect to server",
+      "Backend and web (CPU)\tInstall CPU tooling\t2026-11-24T19:41:53.9107356Z curl: (28) Failed to connect to johnvansickle.com port 443 after 133158 ms: Couldn't connect to server",
+      "Backend and web (CPU)\tInstall CPU tooling\t2026-11-24T19:44:13.1757945Z curl: (28) Failed to connect to johnvansickle.com port 443 after 135255 ms: Couldn't connect to server"
+    ],
+    "bootstrap_network_attempts_observed": 4,
+    "observer_workflow_retries": 0,
+    "source_bootstrap_sha256": "66a89444754b784196bc19df611a5b867099656777a8ef2c628efa0f0d69dd7a",
+    "python_dependency_install": "completed_before_failure",
+    "npm_ci": "completed_before_failure"
+  },
+  "results": {
+    "controlled_python": "not_run",
+    "actual_junit_totals": null,
+    "focused_ci_guards": "not_run",
+    "public_contract_pytest_guards": "not_run",
+    "namespace_dispatch_regression": "not_run_on_this_hosted_head",
+    "web_build": "not_run",
+    "web_unit": "not_run",
+    "public_journeys": "not_run",
+    "chromium": "not_run",
+    "browser_campaigns": "not_run",
+    "calculator_temporal_history_verification": "not_run",
+    "mcp_sdk_browser_verification": "not_run",
+    "browser_diagnostics": "not_produced",
+    "counting_note": "The main verification step was skipped after bootstrap failed. No hosted test, guard, browser or milestone counts are inferred or imported from older commits or local tests."
+  },
+  "source_custody": {
+    "candidate_commit_verified_in_run_api_and_job_view": true,
+    "exact_candidate_checkout_recorded_in_github_log": true,
+    "local_detached_source_worktree": "/raid/arup/tulshe-ci-namespace-20261124",
+    "local_checkout_clean": true,
+    "main_checkout_clean_at_same_head": true,
+    "local_file_count": 1908,
+    "local_manifest_sha256": "6d924a60ec3e2b4ee2d22b87895178645c9f88b7a23578488db47a838fbfcccd",
+    "local_snapshot_before_after_observer_equal": true,
+    "local_expected_source_file_sha256": "9ff7392c080a8962da7e652311213db37ee88bd872aeffbbe0374270930c9961",
+    "hosted_source_before_after_manifest": "not_produced_main_verifier_not_started",
+    "hosted_source_unchanged": null,
+    "workflow_sha256": "fe7c68c1a5ccf8d9314a04917c86c23075f5e144db1380c72be5cf9b1a33ca35"
+  },
+  "artifact": {
+    "expected_name": "cpu-ci-45471588578-1",
+    "total_count": 0,
+    "status": "not_uploaded_no_report_files",
+    "api_sha256": "f7417e1fb877d3f5934f143cc38ad9e2905476e8f5ac6776507d09441efcd6f6",
+    "report_zip_sha256": null,
+    "server_report_digest": null,
+    "report_digest_verification": "unavailable_no_report_artifact",
+    "report_step_log_hash_verification": "unavailable_no_report_artifact"
+  },
+  "github_logs": {
+    "full_cli_log_sha256": "70115ba5895f0b9b5c8e94481b05ef06538b0302a4002f30bc01c5cd6c365fac",
+    "downloaded_full_logs_zip_sha256": "59b2c70b66da0d811f4b0418655db05b0468f3897910acce93bbe9ecf1b3b9d7",
+    "downloaded_full_logs_zip_size_bytes": 29904,
+    "zip_crc_integrity_checked": true,
+    "server_logs_zip_digest": "not_provided_not_claimed",
+    "extracted_files": [
+      {
+        "file": "0_Backend and web (CPU).txt",
+        "size_bytes": 57548,
+        "sha256": "664585b64029349cc4177a17c435d5281d374ce56490c56ca5c0ed189fb6024e"
+      },
+      {
+        "file": "Backend and web (CPU)/16_Post Check out source (checkout 6.0.2).txt",
+        "size_bytes": 1739,
+        "sha256": "cf7a1a1adc24096bad8da8ad716bf12f7feb4fb7e40bc0246fe4cf71ba7e92fa"
+      },
+      {
+        "file": "Backend and web (CPU)/17_Complete job.txt",
+        "size_bytes": 61,
+        "sha256": "c4ca6fb2f342df3b0183d0f8baa0df391a08aadbb53b117a8c02a7db817663e9"
+      },
+      {
+        "file": "Backend and web (CPU)/1_Set up job.txt",
+        "size_bytes": 2447,
+        "sha256": "5aecc1e229210bc65ad61bfab4767c7cd0deca3e1a030ecf5d48d47a77251779"
+      },
+      {
+        "file": "Backend and web (CPU)/2_Check out source (checkout 6.0.2).txt",
+        "size_bytes": 10863,
+        "sha256": "bb9ca824b1ea8229f38b2702daccc3f4a1bc358e28901bba0d54f09e0d5c6627"
+      },
+      {
+        "file": "Backend and web (CPU)/3_Set up Python 3.12.txt",
+        "size_bytes": 3908,
+        "sha256": "8729b2a5413ddc7e2d14b67873101e36586de1e464e35c07c69419c26f4abc5a"
+      },
+      {
+        "file": "Backend and web (CPU)/4_Set up Node 22.txt",
+        "size_bytes": 2848,
+        "sha256": "def686b0d1f8a1d11d1ee16353b54beb0eba91ee0f034a5833305ab91613d7ca"
+      },
+      {
+        "file": "Backend and web (CPU)/5_Install CPU tooling.txt",
+        "size_bytes": 34312,
+        "sha256": "6d779da4fe712d4981166a346f6a378623c08466c4119aad66ba40a01a59573f"
+      },
+      {
+        "file": "Backend and web (CPU)/8_Upload scoped test reports.txt",
+        "size_bytes": 1391,
+        "sha256": "42307c81aa6575db596de12937323d9f9dde3d199ac235ebc96feb63a76b0d78"
+      },
+      {
+        "file": "Backend and web (CPU)/system.txt",
+        "size_bytes": 575,
+        "sha256": "f5a052ded2c1b00b6d3e666d8bacdd90f5b27323602544ac2b3c33206304ced8"
+      }
+    ],
+    "hash_boundary": "Local hashes of the completed GitHub logs and its downloaded full ZIP; no absent runner report-step hash or artifact-server digest is claimed."
+  },
+  "cleanup": {
+    "disposable_ci_runner": "not_started_workflow_step_skipped",
+    "owned_compose_up": "not_reached_by_main_ci_command",
+    "schema_process_port_and_docker_teardown_receipts": "not_produced_main_verifier_not_started",
+    "hosted_cleanup_boundary": "GitHub Complete job log records orphan-process cleanup. No disposable-check cleanup success or independent post-VM inspection is claimed."
+  },
+  "observer": {
+    "actions": "GitHub GET/run view/log reads, exact-source Git reads and creation of a separate detached source worktree, ignored evidence writes and offline parser checks only",
+    "services_started": false,
+    "containers_started": false,
+    "temporal_calls": false,
+    "model_provider_paid_or_gpu_calls": false,
+    "source_changes": false,
+    "commits_pushes_workflow_dispatch_retries_or_cancellations": false,
+    "private_local_archive": "/raid/arup/tulshe-ci-namespace-20261124/.data/hosted-ci/run-45471588578",
+    "script_sha256": {
+      "observe_run.py": "217e9645974f0a3a1fb39f97a4b4afb3a4e73791c2909e39eb8572324658ec06",
+      "verify_run.py": "41f1a951ba29c62a42c7478a6ae939e342db5f24567ea97c16b480d05dd6ec77",
+      "browser_diagnostic_receipt.py": "c9e097ec0bcfbb250a80755469dd92f2ddb77e9244656020d640f3c4a7823f49",
+      "mcp_receipt.py": "6cd2a21fe31809502e3b37c210b316e77439c03099ba2ddfab2f52f157be779b"
+    }
+  },
+  "historical_receipts_preserved_sha256": {
+    ".data/mcp-sessions/final-ci-status.json": "2879b5b8c5145877fa583723f0150514113cb8eb82b762860896ce12b9d5aa1e",
+    ".data/calculator/final-ci-status.json": "16d3c0dc08433006f61c8cf4be85ef4994c19b956b153d90ddabc47e98f40523"
+  },
+  "qualification_boundaries": {
+    "current_head_complete_hosted_cpu_workflow": "not_qualified_bootstrap_failed",
+    "current_head_namespace_isolation_hosted_regression": "not_run_local_evidence_not_imported",
+    "native_model_gpu_vendor_or_mobile_qualification": "not_claimed"
+  },
+  "evidence_boundary": "This is the exact cda32e4 push-event attempt-1 bootstrap failure. It neither claims execution of the namespace isolation fix nor imports test outcomes from older dd9, failed 8c, prior calculator proof or local controls."
+}

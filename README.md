@@ -1,5 +1,7 @@
 # Tulshe
 
+The [pinned CI tool repair](docs/dev/ci-bootstrap-repair-20261124.md), source `aa61d41`, passes 343 local CI/contract safeguards and an actual clean-checkout download/cache check. The namespace push failed during upstream FFmpeg download before tests; the prior calculator repair failed one default-namespace regression control, now isolated. Both completed failures are preserved. The next exact push requires full hosted verification. Application/MCP bytes and the two-A100 policy remain unchanged; earlier notices are dated snapshots.
+
 The [dispatch namespace follow-up](docs/dev/calculator-namespace-isolation-20261124.md)
 is locally verified with an active default worker and isolated actual SDK histories.
 The next exact pushed head still needs hosted CI. Production app/MCP code and

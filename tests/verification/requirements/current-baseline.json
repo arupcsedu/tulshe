@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "7c518d698416e9cf465053937f180dc8a0b5098c",
+  "audited_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -102,23 +102,25 @@
       "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
       "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "The dispatch regression namespace follow-up7c518d6 passes committed-source local acceptance with an active default poller. Its exact full Push CI follows this dated metadata snapshot; prior heads remain separate.",
+      "new_product_integrated_push_verification": "The bounded pinned bootstrap repair aa61d41 passes 343 local CI/contract cases and actual scratch network/cache CLI. The exact following metadata push requires its own full hosted result; prior heads remain separate.",
       "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
       "latest_observed_attempt": {
-        "source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45457601893",
+        "source_commit": "cda32e4f7c2599e0feb23180042c39b5c33be588",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45471588578",
         "status": "failed",
-        "evidence": "artifacts/verification/github-ci/hosted-8c388cd.json",
-        "backend_python_passed": 3486,
-        "mcp_browser_reached": false
+        "evidence": "artifacts/verification/github-ci/hosted-cda32e4.json",
+        "backend_web_browser_reached": false,
+        "failure_phase": "Install CPU tooling: upstream download connection timeout"
       },
-      "pending_observed_attempt": {
+      "previous_repair_attempt": {
         "source_commit": "dd9fa6cd1931060a6323bea60878f758ed0fbc96",
         "run": "https://github.com/arupcsedu/tulshe/actions/runs/45468236525",
-        "status": "in_progress",
-        "conclusion": "",
-        "observed_at": "2026-11-24T19:32:45.303277+00:00",
-        "scope": "This older head does not qualify the forthcoming namespace isolation source; its actual result is preserved separately."
+        "status": "failed",
+        "evidence": "artifacts/verification/github-ci/hosted-dd9fa6c.json",
+        "python_passed": 3506,
+        "python_failed": 1,
+        "web_browser_reached": false,
+        "failure_scope": "Default-namespace old-path control; namespace isolation fix independently verified locally."
       }
     },
     "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
@@ -127,7 +129,7 @@
     "main_discovery_evidence": "artifacts/verification/mcp-sessions/main-api.json",
     "repair_verification": {
       "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
-      "scope": "Only fixture, diagnostic uploader and tests changed. Production source is byte-identical to deployed108a137; the prior dated main observation remains authoritative without a new restart or invented fresh observation.",
+      "scope": "Only fixture, diagnostic uploader and tests changed. Production source is byte-identical to deployed 108a137; the prior dated main observation remains authoritative without a new restart or invented fresh observation.",
       "evidence": "artifacts/verification/calculator-ci-repair/integration.json",
       "owned_dependency_cleanup": "artifacts/verification/calculator-ci-repair/cleanup.json",
       "native_or_supplier_qualification_issued": false
@@ -137,6 +139,13 @@
       "scope": "Only the regression test changes. Both clients and exact-ID disposal use a unique registered namespace; a strong active default poller remains separate. The prior dated production observation remains unchanged, without a new restart or invented fresh observation.",
       "evidence": "artifacts/verification/calculator-namespace-repair/integration.json",
       "owned_cleanup_evidence": "artifacts/verification/calculator-namespace-repair/cleanup.json",
+      "native_or_supplier_qualification_issued": false
+    },
+    "bootstrap_repair_verification": {
+      "source_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+      "scope": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged.",
+      "evidence": "artifacts/verification/ci-bootstrap-repair/integration.json",
+      "main_restart_required": false,
       "native_or_supplier_qualification_issued": false
     }
   }

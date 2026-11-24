@@ -1,0 +1,58 @@
+{
+  "actual_xml_class_counts": {
+    "contracts.checks.test_admin_actions": 2,
+    "contracts.checks.test_calculator_tools": 30,
+    "contracts.checks.test_progress": 10,
+    "tests.verification.ci.test_browser_diagnostics": 17,
+    "tests.verification.ci.test_contract_collection": 1,
+    "tests.verification.ci.test_ffmpeg_bootstrap": 31,
+    "tests.verification.ci.test_ffmpeg_bootstrap_review": 21,
+    "tests.verification.ci.test_mcp_sessions_ci": 60,
+    "tests.verification.ci.test_push_ci": 171
+  },
+  "breakdown": {
+    "contract_guards": 42,
+    "new_independent_checks": 21,
+    "new_owner_checks": 31,
+    "prior_ci_checks": 249
+  },
+  "counting_note": "Owner36 and reviewer21 overlap these343 cases and are not added to them as unique coverage.",
+  "counts": {
+    "errors": 0,
+    "failures": 0,
+    "passed": 343,
+    "pytest_elapsed_seconds": 10.157,
+    "skipped": 0,
+    "tests": 343
+  },
+  "input_sha256_at_normalization": {
+    "contracts/checks/test_admin_actions.py": "262d97da74b5358a397a815eb4017bd15f4a6a1b03ed5142937373c3f9ec6c33",
+    "contracts/checks/test_calculator_tools.py": "e2033e5506295d8f28a1f2b7aba05ce414c8d56f0fed567d5e26c14c21a683b2",
+    "contracts/checks/test_progress.py": "a5db314df174596c68321cf5f19911b064275f478aba352e7782151d87d49118",
+    "contracts/openapi.json": "426769293e490b0c66357778a884a20f383eca5bb66072262a1ae704d087c0a7",
+    "pyproject.toml": "69b71c172e5d1c50ce97dcb249ab7031afd0c40cab39494e0b6bdad6e02d5704",
+    "tests/verification/ci/test_browser_diagnostics.py": "e9cfd4be9444b53151a96da4eb964c49c2b470e764a29ef84e5818b2b2a97c5d",
+    "tests/verification/ci/test_contract_collection.py": "0b1f2aee4c79a50ddbb6878e27b04d5d53b04e181f94a341edd5b326119cf6f7",
+    "tests/verification/ci/test_ffmpeg_bootstrap.py": "aaa618d8895aaaad749ddb425e9432284f04ffc205ce2ae87dcaf409cab8b2c3",
+    "tests/verification/ci/test_ffmpeg_bootstrap_review.py": "201217e8b8937a54035ea21103cbe96931ac3e063f93f8566c2d7a2bc2a15e80",
+    "tests/verification/ci/test_mcp_sessions_ci.py": "cfc9de50e3f923e8bad3184353f17d0a47e7c4405df90e6e5178048475a4f481",
+    "tests/verification/ci/test_push_ci.py": "e9ff60954272d002603895885ee28384aac378fc6fb34427f12e32f98774c683",
+    "tools/ci/bootstrap.sh": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1",
+    "tools/ci/browser_diagnostics.py": "a91def57eb5cb707051745c3b201d0420e16a5361a18a0e6d8e358f3af408946",
+    "tools/ci/ffmpeg.py": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930",
+    "tools/ci/mcp_sessions.py": "6a279d4d2de5344e9fd3e202d87307168cd16702088f5e6711f4cd1041dae78c",
+    "tools/ci/run.py": "81b86b823942dec44fe054ad83bf9eb8639b25fd2b1c5afaf3c782515717713a"
+  },
+  "junit": {
+    "path": ".data/ci-bootstrap-repair/combined-final.xml",
+    "sha256": "9f9736633b20ecbd8dfd70581022b9d7cb40489329a52fd79b0c69231dda9265"
+  },
+  "log": null,
+  "log_retention_boundary": "Combined stdout was direct exec output and no raw combined log was retained. No log digest is invented; XML10.157seconds is authoritative. No rerun was performed to reconstruct it.",
+  "passed": true,
+  "published_at": "2026-11-24T20:07:30.254230+00:00",
+  "schema_version": "1.0.0",
+  "scope": "Actual focused CI safeguard plus contract pytest run reported by root on the committed head; not a full hosted/application/browser/native campaign.",
+  "source_binding": "Relevant committed input bytes verified while normalizing; combined XML has no full before/after source manifest. Original owner/reviewer receipts separately preserve their exact before/after input hashes.",
+  "source_commit": "aa61d41c7b54117b6286de70ed83297100b191d3"
+}

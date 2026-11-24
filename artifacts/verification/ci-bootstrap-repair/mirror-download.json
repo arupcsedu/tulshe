@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "observed_at": "2026-11-24T19:48:15.405668+00:00",
+  "source": "https://github.com/publicala/ffmpeg-static/releases/tag/v7.0.2",
+  "release_id": 335134762,
+  "asset_id": 439590537,
+  "immutable": true,
+  "url": "https://github.com/publicala/ffmpeg-static/releases/download/v7.0.2/ffmpeg-7.0.2-amd64-static.tar.xz",
+  "size_bytes": 41888096,
+  "sha256": "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67",
+  "download_elapsed_seconds": 0.764,
+  "same_existing_frozen_archive_hash": true,
+  "scope": "Actual bounded download of byte-identical public dependency archive. No app/tool/model version change, extraction or runtime activation."
+}

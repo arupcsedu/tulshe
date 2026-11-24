@@ -1,5 +1,14 @@
 # Remaining implementation execution queue
 
+## Current next actions after CI bootstrap repair — November 24
+
+The [pinned CI tool repair](ci-bootstrap-repair-20261124.md), source `aa61d41`, passes 343 local CI/contract safeguards and an actual clean-checkout download/cache check. The namespace push failed during upstream FFmpeg download before tests; the prior calculator repair failed one default-namespace regression control, now isolated. Both completed failures are preserved. The next exact push requires full hosted verification. Application/MCP bytes and the two-A100 policy remain unchanged; earlier notices are dated snapshots.
+
+1. Push the bounded acquisition repair and refreshed evidence; verify the exact new head through the complete backend, web and eight Chromium tests. Preserve downloaded source, artifact, log, Temporal, accounting and cleanup proof.
+2. Continue the genuine native, research-source, media/training, policy, human, platform, fleet and economics prerequisites. Only physical A100s 0 and 4 are permitted; unrelated allocations remain untouched. No additional prerequisite-free product gap was confirmed in the full-brief review.
+
+The matrix remains 193 rows: 145 implemented, 47 partial and one superseded. iOS/Android-dependent acceptance remains excluded. Earlier queues preserve their dated snapshot scope.
+
 ## Current next actions after namespace isolation — November 24
 
 The [dispatch regression](calculator-namespace-isolation-20261124.md), source

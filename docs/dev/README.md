@@ -1,5 +1,9 @@
 # Local development and testing
 
+## November 24 pinned CI tool acquisition
+
+The [pinned CI tool repair](ci-bootstrap-repair-20261124.md), source `aa61d41`, passes 343 local CI/contract safeguards and an actual clean-checkout download/cache check. The namespace push failed during upstream FFmpeg download before tests; the prior calculator repair failed one default-namespace regression control, now isolated. Both completed failures are preserved. The next exact push requires full hosted verification. Application/MCP bytes and the two-A100 policy remain unchanged; earlier notices are dated snapshots.
+
 ## November 24 dispatch regression namespace isolation
 
 The [namespace follow-up](calculator-namespace-isolation-20261124.md), source

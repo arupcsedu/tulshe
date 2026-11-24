@@ -1,0 +1,159 @@
+{
+  "archive": {
+    "bytes": 41888096,
+    "sha256": "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67"
+  },
+  "binary_sha256": {
+    "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+    "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+  },
+  "binding_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+  "independent": {
+    "binding_note": "All three original helper/bootstrap/reviewer input hashes match committed integration. Actual ffmpeg/ffprobe -version ran only inside owned scratch.",
+    "original_private_receipt": {
+      "path": ".data/ci-bootstrap-repair/reviewer-actual.json",
+      "sha256": "ff81b6e0587431531685aa5a1b5018eb5d99b9f7d5585202768b34bb4d4127d3"
+    },
+    "receipt": {
+      "actual_version_stdout": {
+        "ffmpeg": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers",
+        "ffprobe": "ffprobe version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2007-2024 the FFmpeg developers"
+      },
+      "archive_sha256": "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67",
+      "archive_size_bytes": 41888096,
+      "binary_sha256": {
+        "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+        "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+      },
+      "cache_unchanged": true,
+      "elapsed_seconds": 6.952,
+      "installation_observation": {
+        "archive_sha256": "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67",
+        "attempts": [
+          {
+            "fetch_state": "fetched",
+            "url": "https://github.com/publicala/ffmpeg-static/releases/download/v7.0.2/ffmpeg-7.0.2-amd64-static.tar.xz"
+          }
+        ],
+        "binary_sha256": {
+          "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+          "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+        },
+        "cache_state": "absent"
+      },
+      "local_transport_calls": [
+        "https://github.com/publicala/ffmpeg-static/releases/download/v7.0.2/ffmpeg-7.0.2-amd64-static.tar.xz"
+      ],
+      "main_tools_after": {
+        "ffmpeg": {
+          "inode": 209273049,
+          "mode": 33261,
+          "mtime_ns": 1724453208000000000,
+          "sha256": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99"
+        },
+        "ffprobe": {
+          "inode": 209271439,
+          "mode": 33261,
+          "mtime_ns": 1724453208000000000,
+          "sha256": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+        }
+      },
+      "main_tools_before": {
+        "ffmpeg": {
+          "inode": 209273049,
+          "mode": 33261,
+          "mtime_ns": 1724453208000000000,
+          "sha256": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99"
+        },
+        "ffprobe": {
+          "inode": 209271439,
+          "mode": 33261,
+          "mtime_ns": 1724453208000000000,
+          "sha256": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+        }
+      },
+      "main_tools_unchanged": true,
+      "passed": true,
+      "real_network_fetches": 0,
+      "scope": "Independent actual retained41,888,096-byte archive scratch install through production ensure_ffmpeg CLOSEDPINS. Only acquisition transport is local file copy; no network/PIP/Docker/GPU/model or main .tools mutation.",
+      "scratch": ".data/ci-bootstrap-repair/reviewer-scratch-20261124T195517Z-1797aa",
+      "source_after": {
+        "tests/verification/ci/test_ffmpeg_bootstrap_review.py": "201217e8b8937a54035ea21103cbe96931ac3e063f93f8566c2d7a2bc2a15e80",
+        "tools/ci/bootstrap.sh": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1",
+        "tools/ci/ffmpeg.py": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930"
+      },
+      "source_before": {
+        "tests/verification/ci/test_ffmpeg_bootstrap_review.py": "201217e8b8937a54035ea21103cbe96931ac3e063f93f8566c2d7a2bc2a15e80",
+        "tools/ci/bootstrap.sh": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1",
+        "tools/ci/ffmpeg.py": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930"
+      },
+      "source_commit_at_run": "cda32e4f7c2599e0feb23180042c39b5c33be588",
+      "source_state": "Provisional source hashes; owner code not yet committed/finalfreeze.",
+      "source_unchanged": true,
+      "temporary_staging_removed": true,
+      "valid_cache_observation": {
+        "archive_sha256": null,
+        "attempts": [],
+        "binary_sha256": {
+          "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+          "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+        },
+        "cache_state": "valid"
+      }
+    }
+  },
+  "owner": {
+    "binding_note": "Helper/bootstrap bytes match final integration; owner test module later gained two receipt cases, so its earlier source hash is retained honestly.",
+    "original_private_receipt": {
+      "path": ".data/ci-bootstrap-repair/owner/real-install.json",
+      "sha256": "e7961351f60cae2b280285c540406e86150bbd8366eba8d8fa76814b0ce12359"
+    },
+    "receipt": {
+      "archive_bytes": 41888096,
+      "archive_sha256": "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67",
+      "binary_sha256": {
+        "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+        "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+      },
+      "cache_reuse_network_attempts": 0,
+      "cli_success_receipt": {
+        "archive_sha256": null,
+        "attempts": [],
+        "binary_sha256": {
+          "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+          "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+        },
+        "cache_state": "valid",
+        "expected_sha256": {
+          "archive": "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67",
+          "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+          "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+        },
+        "passed": true,
+        "schema_version": 1
+      },
+      "completed_at": "2026-11-24T19:54:56.072507+00:00",
+      "elapsed_seconds": 6.371648964006454,
+      "mirror_attempts": 1,
+      "passed": true,
+      "scope": "Actual immutable archive copied read-only into fresh private scratch; real archive/binary checksums, safe extraction, no-fetch cache reuse and CLI success receipt verified. No main.tools, Docker, pip, ffmpeg execution, model or network calls.",
+      "source_after": {
+        "tests/verification/ci/test_ffmpeg_bootstrap.py": "7735fb316456a0e881257c35355d5b2921869a4d8874e78156d2c4952f271376",
+        "tools/ci/bootstrap.sh": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1",
+        "tools/ci/ffmpeg.py": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930"
+      },
+      "source_before": {
+        "tests/verification/ci/test_ffmpeg_bootstrap.py": "7735fb316456a0e881257c35355d5b2921869a4d8874e78156d2c4952f271376",
+        "tools/ci/bootstrap.sh": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1",
+        "tools/ci/ffmpeg.py": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930"
+      },
+      "source_unchanged": true,
+      "temporary_scratch_removed": true
+    }
+  },
+  "passed": true,
+  "qualification_boundary": "No new model/native/GPU/provider, portable SDK, migration or performance qualification.",
+  "schema_version": "1.0.0",
+  "scope": "Two actual retained-archive installs into private scratch using frozen production archive/binary pins. Local file-copy acquisition transports are explicitly substituted; these are not additional network downloads.",
+  "scratch_boundary": "Owner temporary scratch was removed. Independent acquisition staging was removed and its verified installed scratch is retained privately for inspection. Main .tools binaries were unchanged."
+}
