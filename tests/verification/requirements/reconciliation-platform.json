@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "scope": "Whole-brief193-row reconciliation remains145 implemented/47 partial/one superseded with unchanged verification states. The exact MCP push8c388cd failed in calculator Chromium after3,486 Python tests,428 web tests/build,42 contract guards,229 CI guards,contracts,migrations,audit,22 public journeys and six earlier Chromium cases passed. The uploaded artifact did not retain the exact assertion; MCP Chromium was not reached. Local unchanged-source replay and actual PG/Temporal histories then proved a fixture queue-routing race: an admission between remap and unfiltered relay could dispatch to an unpolled default queue. Source5bb9d6a fixes only fixture/CI/test behavior, retains exact remapped IDs, and has a deterministic actual PG/SDK positive/old-path negative regression,17 calculator and14 MCP browser milestones,291focused guards and actual CI wrappers with bounded diagnostics. Original failed proofs and cleanup=false observations remain preserved. The next exact repair head still needs hosted CI; no whole-run success is inferred from the3486 backend passes. Application/MCP source, public contracts, SDKs, prices, migrations and runtime configuration are unchanged; native, external, human, platform, fleet and actual kernel/fiat qualification remain separate.",
+  "scope": "Whole-brief reconciliation remains 193 rows: 145 implemented, 47 partial and one superseded, with unchanged verification states. The dispatch regression now registers and uses a unique Temporal namespace for both the corrected path and old-path negative control. Hosted CI starts an interactive worker in the default namespace, so queue isolation alone was insufficient for the control. One committed-source actual PG/API/SDK test passes with a real active default poller: both private histories contain zero activities/inference/settlements, the default probe completes one harmless activity, and its counter stays at one. Independent histories/poller observations and exact-ID cleanup corroborate the result. Production app/MCP, browser fixtures, diagnostic uploader, contracts/SDKs, migrations, prices and runtime configuration are unchanged. Existing 17 calculator/14 MCP wrapper outcomes and 291 CI/contract safeguards remain bound to their unchanged implementations; no repeat or new native qualification is invented. The dd9fa6c push is observed separately, and the next namespace-fix head still requires its own full hosted result. Earlier failed8c388cd and source-bound repair evidence remain preserved; native, external, policy, human, platform, fleet and actual kernel/fiat acceptance stay separate.",
   "historical_reference_gaps": [
     {
       "id": "P1.linking",
@@ -306,7 +306,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Push the reviewed calculator queue-fixture and diagnostic repair with refreshed audit, then verify that exact new head and retain complete source/log/artifact/cleanup evidence. Continue only genuine remaining prerequisite gates after the check passes.",
+      "next_action": "Push the reviewed namespace isolation and refreshed metadata, verify that exact new head, and retain source/log/artifact/cleanup proof. Keep all prior push outcomes source-specific; continue genuine prerequisite gates after the check passes.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -409,9 +409,16 @@
         "artifacts/verification/calculator-ci-repair/verification-history.json",
         "artifacts/verification/calculator-tools/browser-20261124T185433Z-2ae0ff.json",
         "artifacts/verification/calculator-tools/browser-20261124T185848Z-9544ba.json",
-        "artifacts/verification/calculator-tools/browser-20261124T190527Z-3a0969.json"
+        "artifacts/verification/calculator-tools/browser-20261124T190527Z-3a0969.json",
+        "docs/dev/calculator-namespace-isolation-20261124.md",
+        "artifacts/verification/calculator-namespace-repair/cleanup.json",
+        "artifacts/verification/calculator-namespace-repair/default-probe.json",
+        "artifacts/verification/calculator-namespace-repair/independent-control.json",
+        "artifacts/verification/calculator-namespace-repair/integration.json",
+        "artifacts/verification/calculator-namespace-repair/namespace-regression.json",
+        "artifacts/verification/calculator-namespace-repair/verification-history.json"
       ],
-      "rationale": "The exact MCP push8c388cd failed in calculator Chromium after3,486 Python tests,428 web tests/build,42 contract guards,229 CI guards,contracts,migrations,audit,22 public journeys and six earlier Chromium cases passed. The uploaded artifact did not retain the exact assertion; MCP Chromium was not reached. Local unchanged-source replay and actual PG/Temporal histories then proved a fixture queue-routing race: an admission between remap and unfiltered relay could dispatch to an unpolled default queue. Source5bb9d6a fixes only fixture/CI/test behavior, retains exact remapped IDs, and has a deterministic actual PG/SDK positive/old-path negative regression,17 calculator and14 MCP browser milestones,291focused guards and actual CI wrappers with bounded diagnostics. Original failed proofs and cleanup=false observations remain preserved. The next exact repair head still needs hosted CI; no whole-run success is inferred from the3486 backend passes. The earlier exact calculator4dbfbe6 and other retained hosted successes remain dated separate evidence. Every normal push/PR still runs unfiltered CPU/backend/web CI."
+      "rationale": "The dispatch regression now registers and uses a unique Temporal namespace for both the corrected path and old-path negative control. Hosted CI starts an interactive worker in the default namespace, so queue isolation alone was insufficient for the control. One committed-source actual PG/API/SDK test passes with a real active default poller: both private histories contain zero activities/inference/settlements, the default probe completes one harmless activity, and its counter stays at one. Independent histories/poller observations and exact-ID cleanup corroborate the result. Production app/MCP, browser fixtures, diagnostic uploader, contracts/SDKs, migrations, prices and runtime configuration are unchanged. Existing 17 calculator/14 MCP wrapper outcomes and 291 CI/contract safeguards remain bound to their unchanged implementations; no repeat or new native qualification is invented. The dd9fa6c push is observed separately, and the next namespace-fix head still requires its own full hosted result. The original8c388cd failure is retained, and no unobserved outcome is assigned to dd9fa6c."
     },
     {
       "id": "P1.oidc",

@@ -1,0 +1,78 @@
+{
+  "all_receipt_samples_counter1_and_poller_live": true,
+  "baseline_proof_sha256": "d23dfc4e78ec39cdba9841bf04cfc7e43c9c25e12708b77ab736897c3241444f",
+  "counter_file": {
+    "path": ".data/calculator-namespace-repair/default-poller-calls.jsonl",
+    "sha256": "8f6241b0d17dd7ee3c79cbfac42b013be29fe3c788ed9c983e74f8f9abacfa73"
+  },
+  "counter_observation_samples_at_independent_receipt": 387,
+  "counter_observations": {
+    "path": ".data/calculator-namespace-repair/counter-observations.jsonl",
+    "sha256": "2d50bd6cae6e6f29d324ecf2f66bf6cb3fad5e1a57d3f30c6ea2ec698a9c6bf7"
+  },
+  "default_namespace_control": {
+    "activity_scheduled_count": 1,
+    "counter_after": 1,
+    "counter_before": 1,
+    "counter_job_ids": [
+      "namespace-control-850a0e15b9e4dd88b5e10e1a"
+    ],
+    "live_poller_independently_verified": true,
+    "private_workflows_reached_default_poller": 0,
+    "run_id": "01a20eff-5685-7188-8dca-bd69c20178e4",
+    "status": "COMPLETED",
+    "workflow_id": "tulshe-namespace-control-850a0e15b9e4dd88b5e10e1a"
+  },
+  "namespace": "qa-calculator-dispatch-f9b9b21432f84ed38ef351c3e9fc06cb",
+  "observed_at": "2026-11-24T19:26:33.355706+00:00",
+  "original_private_receipt": {
+    "path": ".data/calculator-namespace-repair/namespace-final-independent.json",
+    "sha256": "3d2af26e5a7a97483dee3544416eb7904ac38defb8d97d37b94d26d42d890c4d"
+  },
+  "passed": true,
+  "private_namespace_open_workflows": 0,
+  "published_at": "2026-11-24T19:30:22.778864+00:00",
+  "qa_receipt_sha256": "2fb4003538b9005514b9830501ec2fc89c32d98a8da957e381555ccb6cc55beb",
+  "retained_counter_observation_boundary": "One additional unchanged counter=1/poller-live sample was written after the independent receipt timestamp and before the observer joined. The original 387-sample receipt and full 388-row log are both retained.",
+  "retained_counter_observation_rows": 388,
+  "sanitization": "Poller PID and process identity omitted; exact synthetic workflow/run IDs, namespace, queues, history hashes and measured counters retained.",
+  "schema_version": "1.0.0",
+  "scope": "Independent read-only private-namespace isolation check with real owned default-namespace worker active; no application or model calls.",
+  "source_commit": "7c518d698416e9cf465053937f180dc8a0b5098c",
+  "workflows": [
+    {
+      "activity_scheduled_count": 0,
+      "history_event_types": [
+        "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED",
+        "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+        "EVENT_TYPE_WORKFLOW_EXECUTION_TERMINATED"
+      ],
+      "history_sha256": "53bc6942ba3f848bc06760361f48efd94c2b035a2ef3acceef5b7b0aff7b06ec",
+      "private_history": {
+        "path": ".data/calculator-namespace-repair/tulshe-job_9d225a5273fb48cea3229dee362a8e76-namespace-history.bin",
+        "sha256": "53bc6942ba3f848bc06760361f48efd94c2b035a2ef3acceef5b7b0aff7b06ec"
+      },
+      "run_id": "01a20f05-d265-7662-a5c7-f950f97582f2",
+      "status": "TERMINATED",
+      "task_queue": "tulshe-qa-calculator-browser-fba4d6f4951d46aea417764a",
+      "workflow_id": "tulshe-job_9d225a5273fb48cea3229dee362a8e76"
+    },
+    {
+      "activity_scheduled_count": 0,
+      "history_event_types": [
+        "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED",
+        "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+        "EVENT_TYPE_WORKFLOW_EXECUTION_TERMINATED"
+      ],
+      "history_sha256": "1d519a1250c7b425c8b852cd2366bc63576ad8bf444d7a5a7a9f8979321c7fc5",
+      "private_history": {
+        "path": ".data/calculator-namespace-repair/tulshe-job_17f5b77bb91944c28dbf7cd3c3872712-namespace-history.bin",
+        "sha256": "1d519a1250c7b425c8b852cd2366bc63576ad8bf444d7a5a7a9f8979321c7fc5"
+      },
+      "run_id": "01a20f05-d2fa-75d6-b7a5-0b3a84a1795e",
+      "status": "TERMINATED",
+      "task_queue": "tulshe-interactive",
+      "workflow_id": "tulshe-job_17f5b77bb91944c28dbf7cd3c3872712"
+    }
+  ]
+}

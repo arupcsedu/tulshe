@@ -1,0 +1,234 @@
+{
+  "committed": {
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 1
+    },
+    "default_counter_after": 1,
+    "default_counter_before": 1,
+    "elapsed_seconds": 2.707,
+    "junit": {
+      "path": ".data/calculator-namespace-repair/namespace-final.xml",
+      "sha256": "a7d67863cfe0209961854ac0dd67486576975d172109a9a19622c9d1c67310fb"
+    },
+    "log": {
+      "path": ".data/calculator-namespace-repair/namespace-final.log",
+      "sha256": "767e75e413196194094d7ce70cc2f4f0c7a90de1786b8007eda56dece7022499"
+    },
+    "observations": {
+      "disposable_schema_removed": true,
+      "exact_owned_workflows_closed": true,
+      "fixed_workflow": {
+        "job_id": "job_9d225a5273fb48cea3229dee362a8e76",
+        "namespace": "qa-calculator-dispatch-f9b9b21432f84ed38ef351c3e9fc06cb",
+        "task_queue": "tulshe-qa-calculator-browser-fba4d6f4951d46aea417764a",
+        "waited_until_next_remap": true,
+        "workflow_id": "tulshe-job_9d225a5273fb48cea3229dee362a8e76"
+      },
+      "held_before_disposable_schema_removal": 40,
+      "inference_attempts": 0,
+      "namespace_registration_verified": true,
+      "old_unfiltered_workflow": {
+        "job_id": "job_17f5b77bb91944c28dbf7cd3c3872712",
+        "namespace": "qa-calculator-dispatch-f9b9b21432f84ed38ef351c3e9fc06cb",
+        "owned_queue_contract_rejected": true,
+        "task_queue": "tulshe-interactive",
+        "workflow_id": "tulshe-job_17f5b77bb91944c28dbf7cd3c3872712"
+      },
+      "scope": "Actual PG/API admission and actual SDK workflow queue history only; no worker/inference or fabricated refund.",
+      "settlements": 0,
+      "temporal_namespace": "qa-calculator-dispatch-f9b9b21432f84ed38ef351c3e9fc06cb"
+    },
+    "receipt": {
+      "path": ".data/calculator-namespace-repair/namespace-final.json",
+      "sha256": "2fb4003538b9005514b9830501ec2fc89c32d98a8da957e381555ccb6cc55beb"
+    },
+    "scope": "Passed on exact 7c518d6; 2.707 seconds. 1894 full source hashes and 3 installed SDK hashes stayed equal.",
+    "source_unchanged": true
+  },
+  "final_independent": {
+    "default_counter_after": 1,
+    "default_counter_before": 1,
+    "private_activities": 0,
+    "receipt": {
+      "path": ".data/calculator-namespace-repair/namespace-final-independent.json",
+      "sha256": "3d2af26e5a7a97483dee3544416eb7904ac38defb8d97d37b94d26d42d890c4d"
+    },
+    "samples_at_receipt": 387
+  },
+  "finding": "The existing dispatch regression used the default namespace. CI starts an interactive worker there before Python tests, so the deliberate old unfiltered negative-control workflow could be consumed. A unique queue cannot isolate that control because its purpose is to demonstrate wrong interactive routing.",
+  "hosted_dd9_boundary": "The dd9fa6c hosted run remains pending as reported for this packet. No hosted failure or success is inferred from the discovered isolation issue. A later exact observed hosted receipt must state its actual outcome.",
+  "installed_sdk_provenance": {
+    "files": {
+      ".venv/lib/python3.12/site-packages/temporalio/api/workflowservice/v1/request_response_pb2.pyi": "eb018e96e3921ec41a4fd6df3db234d2f6ff29914d4325feeeeefedd496a5e68",
+      ".venv/lib/python3.12/site-packages/temporalio/bridge/services_generated.py": "2b522bb754d9b2ab1ac01deef6a070eae93d3206c46e49c4797c59898278d623",
+      ".venv/lib/python3.12/site-packages/temporalio/client.py": "1a1fe1e6af59d14a3bcb68885401998d527827854bb5175ef3be67d00dc508a9"
+    },
+    "verified_interfaces": [
+      "RegisterNamespaceRequest.namespace",
+      "RegisterNamespaceRequest.workflow_execution_retention_period",
+      "Client.connect(namespace=...)",
+      "WorkflowService.register_namespace"
+    ]
+  },
+  "private_evidence_inventory": [
+    {
+      "path": ".data/calculator-namespace-repair/namespace-final.json",
+      "sha256": "2fb4003538b9005514b9830501ec2fc89c32d98a8da957e381555ccb6cc55beb"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/namespace-final.xml",
+      "sha256": "a7d67863cfe0209961854ac0dd67486576975d172109a9a19622c9d1c67310fb"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/namespace-final.log",
+      "sha256": "767e75e413196194094d7ce70cc2f4f0c7a90de1786b8007eda56dece7022499"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/namespace-final-independent.json",
+      "sha256": "3d2af26e5a7a97483dee3544416eb7904ac38defb8d97d37b94d26d42d890c4d"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/namespace-regression.json",
+      "sha256": "4c08862b895542a0b2ceeb2a6f41613e37cf2057245f62aeeed1b23f1e9f9c3d"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/namespace-regression.xml",
+      "sha256": "b4f6506bbee054996f2ddc24f717027f1b1085587d613a2af40112e8930be0c4"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/namespace-regression.log",
+      "sha256": "57b699d2257a673a70fcbcca75ddbf830aa0b186e6063f50ba409ddecdc80675"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/namespace-isolation-independent.json",
+      "sha256": "94024153b7b152b05968af08c61a56338c56112e6165327f66919de4614a7b85"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/default-probe-baseline.json",
+      "sha256": "d23dfc4e78ec39cdba9841bf04cfc7e43c9c25e12708b77ab736897c3241444f"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/default-probe-history.bin",
+      "sha256": "652a45fefbf3b10e7e4e7cd120442e83fa53cc1e0d49f1c190b53943141388c3"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/default-poller-ready.json",
+      "sha256": "9d599a5851d36c0c64bb21849642a9e29beef5496098e67fcca36cec29c13775"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/default-poller-owned.json",
+      "sha256": "39c47f6d5a753a03ceb61c61b0400f15fb5a248213f94b8d128b7396f837be65"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/default-poller-calls.jsonl",
+      "sha256": "8f6241b0d17dd7ee3c79cbfac42b013be29fe3c788ed9c983e74f8f9abacfa73"
+    },
+    {
+      "path": ".data/calculator-namespace-repair/counter-observations.jsonl",
+      "sha256": "2d50bd6cae6e6f29d324ecf2f66bf6cb3fad5e1a57d3f30c6ea2ec698a9c6bf7"
+    }
+  ],
+  "provisional": {
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 1
+    },
+    "default_counter_after": 1,
+    "default_counter_before": 1,
+    "elapsed_seconds": 2.55,
+    "junit": {
+      "path": ".data/calculator-namespace-repair/namespace-regression.xml",
+      "sha256": "b4f6506bbee054996f2ddc24f717027f1b1085587d613a2af40112e8930be0c4"
+    },
+    "log": {
+      "path": ".data/calculator-namespace-repair/namespace-regression.log",
+      "sha256": "57b699d2257a673a70fcbcca75ddbf830aa0b186e6063f50ba409ddecdc80675"
+    },
+    "observations": {
+      "disposable_schema_removed": true,
+      "exact_owned_workflows_closed": true,
+      "fixed_workflow": {
+        "job_id": "job_c4b42326a013446c989a4869b0f1d977",
+        "namespace": "qa-calculator-dispatch-236c46041d1d4aaaadda7df22abb35c5",
+        "task_queue": "tulshe-qa-calculator-browser-d1d7cc3df9e240f399211e74",
+        "waited_until_next_remap": true,
+        "workflow_id": "tulshe-job_c4b42326a013446c989a4869b0f1d977"
+      },
+      "held_before_disposable_schema_removal": 40,
+      "inference_attempts": 0,
+      "namespace_registration_verified": true,
+      "old_unfiltered_workflow": {
+        "job_id": "job_b891156e456d42319056c21a3e2f3bc2",
+        "namespace": "qa-calculator-dispatch-236c46041d1d4aaaadda7df22abb35c5",
+        "owned_queue_contract_rejected": true,
+        "task_queue": "tulshe-interactive",
+        "workflow_id": "tulshe-job_b891156e456d42319056c21a3e2f3bc2"
+      },
+      "scope": "Actual PG/API admission and actual SDK workflow queue history only; no worker/inference or fabricated refund.",
+      "settlements": 0,
+      "temporal_namespace": "qa-calculator-dispatch-236c46041d1d4aaaadda7df22abb35c5"
+    },
+    "receipt": {
+      "path": ".data/calculator-namespace-repair/namespace-regression.json",
+      "sha256": "4c08862b895542a0b2ceeb2a6f41613e37cf2057245f62aeeed1b23f1e9f9c3d"
+    },
+    "scope": "Passed on dd9 base with the authorized one-file patch before commit; 2.55 seconds. Four relevant source/SDK hashes stayed equal.",
+    "source_unchanged": true
+  },
+  "provisional_independent": {
+    "default_counter_after": 1,
+    "default_counter_before": 1,
+    "private_activities": 0,
+    "receipt": {
+      "path": ".data/calculator-namespace-repair/namespace-isolation-independent.json",
+      "sha256": "94024153b7b152b05968af08c61a56338c56112e6165327f66919de4614a7b85"
+    },
+    "samples_at_receipt": 280
+  },
+  "published_at": "2026-11-24T19:30:22.778864+00:00",
+  "repair": "Register and verify a unique owned namespace through the installed SDK proto API, then bind both positive/negative workflows to it. Preserve zero-activity, real admission, queue history, exact-ID disposal and zero-inference/settlement assertions.",
+  "retained_unchanged_proofs": [
+    {
+      "checks": 17,
+      "new_repeat_run": false,
+      "receipt": {
+        "path": "artifacts/verification/calculator-ci-repair/calculator-ci-stage.json",
+        "sha256": "071f4cd308fc5f52a7756bd73ac34be9f5465c2f9a5fb40538a13951b1f8b3f0"
+      },
+      "scope": "calculator actual browser wrapper"
+    },
+    {
+      "checks": 14,
+      "new_repeat_run": false,
+      "receipt": {
+        "path": "artifacts/verification/calculator-ci-repair/mcp-ci-stage.json",
+        "sha256": "dbd8a4c80573ce9e25cd8bcad37aee258a9835f39b264395eacf8b3c0ab60890"
+      },
+      "scope": "MCP actual browser wrapper"
+    },
+    {
+      "checks": 291,
+      "new_repeat_run": false,
+      "receipt": {
+        "path": "artifacts/verification/calculator-ci-repair/ci-guards.json",
+        "sha256": "a9a24c515e1030544fa7853f306411a3865c6564624e4206b29008673f7e95be"
+      },
+      "scope": "focused CI/contract guards"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "scope": "One-file test isolation repair; provisional/final cases overlap and are not summed as unique application coverage. This evidence index executes no tests/services.",
+  "source_commit": "7c518d698416e9cf465053937f180dc8a0b5098c",
+  "unchanged_scope": "Application, calculator/MCP browser fixtures and CI uploader/safeguard implementation bytes are unchanged from existing 5bb proofs. Their 17/14/291 receipts remain preserved without new repeats; each original full source snapshot stays bound to its recorded commit.",
+  "unclaimed": [
+    "Failure or success of the pending dd9 hosted run",
+    "New browser17/MCP14/CI291 repeats",
+    "New portable SDK compiler or migration campaign",
+    "Native/model/GPU/supplier/fleet qualification"
+  ]
+}

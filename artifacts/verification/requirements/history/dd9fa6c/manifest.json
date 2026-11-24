@@ -1,0 +1,36 @@
+{
+  "preserved_source_commit": "dd9fa6cd1931060a6323bea60878f758ed0fbc96",
+  "scope": "Previous calculator queue/diagnostic repair audit preserved verbatim before private-namespace isolation of its regression test. Original brief and immutable accepted inputs remain unchanged.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archive_path": "artifacts/verification/requirements/history/dd9fa6c/current-baseline.json",
+      "sha256": "f014c598aa3fcc20278975ca0c6ed67ff2e2c702e45deeae6a7f311096478d13"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archive_path": "artifacts/verification/requirements/history/dd9fa6c/reconciliation-platform.json",
+      "sha256": "6e569aabf45b6e33fbbe196d5f6e88f26156755362fe9d0bebf6180d63a2b5bd"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archive_path": "artifacts/verification/requirements/history/dd9fa6c/reconciliation-acceptance.json",
+      "sha256": "408f869ff7ce99489ced2510894ed632aa8647ecd4eab1c94b9c7bc0a975e424"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archive_path": "artifacts/verification/requirements/history/dd9fa6c/current-requirements.json",
+      "sha256": "29e6202d82f162d9fc8fe10eceaa9e3b7a16c32cb4d8d12482d8817e9c4da2f7"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archive_path": "artifacts/verification/requirements/history/dd9fa6c/current-requirements.md",
+      "sha256": "a475ce404bbc81144db3afc9595ada4bd6a6dccc2d926207e6991a141a0aa69a"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archive_path": "artifacts/verification/requirements/history/dd9fa6c/current-audit-check.json",
+      "sha256": "5377d40aed33c231cbc8ba658f52e07512ff5b88daea31410d6ca41ddfe84fc0"
+    }
+  ]
+}

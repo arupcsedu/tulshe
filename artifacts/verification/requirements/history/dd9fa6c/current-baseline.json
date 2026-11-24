@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-11-24",
+  "audited_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+  "source": "docs/tulshe-dev.md",
+  "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
+  "preserved_inputs": {
+    "artifacts/verification/requirements/remaining-requirements.json": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae",
+    "artifacts/verification/requirements/remaining-requirements.md": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba",
+    "artifacts/verification/requirements/checkpoint-risks.md": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b",
+    "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
+  },
+  "runtime_observation": {
+    "observed_at": "2026-11-24T18:05:59.526238+00:00",
+    "client_as_of": "2026-11-24",
+    "client_timezone": "America/New_York",
+    "authority": "Authenticated read-only Docker/config/HTTP/PostgreSQL observation after MCP source reload at zero active work. Only observer/development sessions write auth state; main smoke revokes its session. No GPU/model lifecycle, customer quote/job/lease/credit mutation or qualification. Independent actual SDK HTTP/CPU/API/Chromium evidence uses synthetic supplier transports separately.",
+    "snapshot_evidence": "artifacts/verification/mcp-sessions/current-state.json",
+    "collector_path": "tests/verification/two_a100/current_state.py",
+    "collector_sha256": "cd064c16398e32af90ed7208969087d67dd34639033a8b6caaea349f4f2cdbc0",
+    "web_and_api_http": 200,
+    "managed_processes_running": 15,
+    "gpu_model_containers_stopped": 12,
+    "gpu_model_containers_running": 0,
+    "original_backups_preserved": 12,
+    "gpu_profile": "two-a100",
+    "allowed_devices": [
+      0,
+      4
+    ],
+    "maximum_a100_devices": 2,
+    "runtime_mode": "exclusive-cold-profiles",
+    "maximum_running_cells_per_device": 1,
+    "automatic_model_start": false,
+    "gpu_activation_blocked": true,
+    "foreign_allocations_by_allowed_device": {
+      "0": [
+        "ragbench_engine"
+      ],
+      "4": [
+        "ragbench_engine"
+      ]
+    },
+    "all_tulshe_gpu_containers": {
+      "gpu_request_container_count": 45,
+      "running_count": 0,
+      "restart_disabled_count": 45
+    },
+    "available_native_profiles": 0,
+    "physical_gpu_capabilities": 16,
+    "available_capabilities": 13,
+    "available_by_environment": {
+      "cpu-dev": 10,
+      "live-read-only": 2,
+      "cpu-pretrained-staging": 1
+    },
+    "known_blocked_native_profiles": [
+      "text-qwen35-9b",
+      "text-qwen38-27b",
+      "research-model-brief",
+      "research-model-deep",
+      "speech-qwen3-06b",
+      "song-acestep15",
+      "video-kandinsky6-lite",
+      "effects-moss",
+      "song-acestep15-120",
+      "video-kandinsky720",
+      "video-kandinsky6-image",
+      "video-kandinsky6-audio",
+      "video-wan22-performer",
+      "video-ltx25-audio",
+      "image-flux-klein",
+      "image-z-turbo"
+    ],
+    "nonterminal_jobs": 0,
+    "active_execution_leases": 0,
+    "held_credits": 0,
+    "financial": {
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "runtime_purge_pending": 0,
+      "deletion_backlog": 0
+    },
+    "gpu_indices": [
+      0,
+      4
+    ],
+    "display_gpu_excluded": 3,
+    "model_starts": 0,
+    "generation_jobs_submitted": 0,
+    "live_two_a100_output_qualification": false,
+    "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
+    "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
+    "qualification_effect": "Private HTTP MCP resource lifetime now has instance-owned server-only admission/idle bounds and actual SDK/PG/Chromium recovery/cancellation proof; canonical production Runtime.call stays in-process, provider/native activation remains off. CPU fixtures issue no supplier/model/native eligibility or representative performance qualification. Source108a137 reloaded at zero work with15 healthy services, only A1000/4 cold layout, all12 original backups and unrelated allocations unchanged. All16 physical GPU capabilities unavailable; broader source/policy/rights/human/platform/fleet and actual kernel/fiat gates remain open.",
+    "deployment_evidence": "artifacts/verification/mcp-sessions/deployment.json",
+    "staff_gpu_web_evidence": "artifacts/verification/gpu-deployment-web/main-live.json",
+    "github_publication": {
+      "repository": "https://github.com/arupcsedu/tulshe",
+      "visibility": "private",
+      "authenticated_account": "arupcsedu",
+      "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
+      "observed_hosted_status": "success",
+      "new_product_integrated_push_verification": "MCP8c388cd failed its calculator browser stage; fixture/diagnostics repair5bb9d6a passes local source-bound acceptance. Exact repair-head Push CI follows this dated metadata snapshot.",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
+      "latest_observed_attempt": {
+        "source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45457601893",
+        "status": "failed",
+        "evidence": "artifacts/verification/github-ci/hosted-8c388cd.json",
+        "backend_python_passed": 3486,
+        "mcp_browser_reached": false
+      }
+    },
+    "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
+    "outline_discovery_main_evidence": "artifacts/verification/outline-json/main-api.json",
+    "original_backups_evidence": "artifacts/verification/mcp-sessions/rollback-backups.json",
+    "main_discovery_evidence": "artifacts/verification/mcp-sessions/main-api.json",
+    "repair_verification": {
+      "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+      "scope": "Only fixture, diagnostic uploader and tests changed. Production source is byte-identical to deployed108a137; the prior dated main observation remains authoritative without a new restart or invented fresh observation.",
+      "evidence": "artifacts/verification/calculator-ci-repair/integration.json",
+      "owned_dependency_cleanup": "artifacts/verification/calculator-ci-repair/cleanup.json",
+      "native_or_supplier_qualification_issued": false
+    }
+  }
+}

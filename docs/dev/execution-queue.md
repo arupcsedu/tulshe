@@ -1,6 +1,26 @@
 # Remaining implementation execution queue
 
-## Current next actions after calculator CI repair — November 24
+## Current next actions after namespace isolation — November 24
+
+The [dispatch regression](calculator-namespace-isolation-20261124.md), source
+`7c518d6`, now uses a unique Temporal namespace for both controls. One real
+PG/API/SDK case and an independent active-default-poller check pass. The prior
+17 calculator/14 MCP wrappers and 291 safeguards cover unchanged implementations;
+application/MCP source remains at deployed `108a137`.
+
+1. Push the namespace follow-up and metadata, verify that exact hosted head, and
+   preserve its source/log/artifact/cleanup proof. Keep the actual `dd9fa6c` run
+   separate; neither that head nor older outcomes qualify the new source.
+2. Continue genuine native, source-policy, external, media/training, human,
+   platform, fleet and economics prerequisites. Only physical A100s 0 and 4 are
+   permitted; unrelated allocations and disabled native/provider flags remain
+   preserved. Actual kernel time and fiat economics are still unqualified.
+
+The 193-row matrix remains 145 implemented, 47 partial and one superseded.
+iOS/Android-dependent acceptance stays excluded. Earlier sections retain their
+historical scope.
+
+## Historical calculator CI repair actions — November 24
 
 The [repair](calculator-ci-repair-20261124.md) fixes a reproduced fixture queue
 race after the failed MCP metadata push. One deterministic real PG/Temporal SDK

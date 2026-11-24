@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+  "audited_commit": "7c518d698416e9cf465053937f180dc8a0b5098c",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -102,7 +102,7 @@
       "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
       "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "MCP8c388cd failed its calculator browser stage; fixture/diagnostics repair5bb9d6a passes local source-bound acceptance. Exact repair-head Push CI follows this dated metadata snapshot.",
+      "new_product_integrated_push_verification": "The dispatch regression namespace follow-up7c518d6 passes committed-source local acceptance with an active default poller. Its exact full Push CI follows this dated metadata snapshot; prior heads remain separate.",
       "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
       "latest_observed_attempt": {
         "source_commit": "8c388cd35e9f02343f4ab6aca0b87d64ac03c13a",
@@ -111,6 +111,14 @@
         "evidence": "artifacts/verification/github-ci/hosted-8c388cd.json",
         "backend_python_passed": 3486,
         "mcp_browser_reached": false
+      },
+      "pending_observed_attempt": {
+        "source_commit": "dd9fa6cd1931060a6323bea60878f758ed0fbc96",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45468236525",
+        "status": "in_progress",
+        "conclusion": "",
+        "observed_at": "2026-11-24T19:32:45.303277+00:00",
+        "scope": "This older head does not qualify the forthcoming namespace isolation source; its actual result is preserved separately."
       }
     },
     "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
@@ -122,6 +130,13 @@
       "scope": "Only fixture, diagnostic uploader and tests changed. Production source is byte-identical to deployed108a137; the prior dated main observation remains authoritative without a new restart or invented fresh observation.",
       "evidence": "artifacts/verification/calculator-ci-repair/integration.json",
       "owned_dependency_cleanup": "artifacts/verification/calculator-ci-repair/cleanup.json",
+      "native_or_supplier_qualification_issued": false
+    },
+    "namespace_isolation_verification": {
+      "source_commit": "7c518d698416e9cf465053937f180dc8a0b5098c",
+      "scope": "Only the regression test changes. Both clients and exact-ID disposal use a unique registered namespace; a strong active default poller remains separate. The prior dated production observation remains unchanged, without a new restart or invented fresh observation.",
+      "evidence": "artifacts/verification/calculator-namespace-repair/integration.json",
+      "owned_cleanup_evidence": "artifacts/verification/calculator-namespace-repair/cleanup.json",
       "native_or_supplier_qualification_issued": false
     }
   }

@@ -1,6 +1,15 @@
 # Verification and qualification
 
-## November 24 calculator CI repair
+## November 24 dispatch regression namespace isolation
+
+The [namespace follow-up](calculator-namespace-isolation-20261124.md), source
+`7c518d6`, isolates both dispatch controls from CI's existing default Temporal
+worker. One real PG/SDK case passes with an active default poller; independent
+histories show zero private activities and an unchanged default counter. App,
+MCP, browser and uploader code remain unchanged. The next exact source still
+requires its own hosted result; earlier push outcomes stay separate.
+
+## Historical calculator CI repair snapshot — November 24
 
 Hosted `8c388cd` [failed](https://github.com/arupcsedu/tulshe/actions/runs/45457601893)
 after 3,486 Python passes, web build/428 tests, contracts, seven migration

@@ -1,0 +1,51 @@
+{
+  "final_independent_counter_after": 1,
+  "final_independent_counter_before": 1,
+  "independent_control": "artifacts/verification/calculator-namespace-repair/independent-control.json",
+  "original_private_receipt": {
+    "path": ".data/calculator-namespace-repair/default-probe-baseline.json",
+    "sha256": "d23dfc4e78ec39cdba9841bf04cfc7e43c9c25e12708b77ab736897c3241444f"
+  },
+  "passed": true,
+  "poller_configuration": {
+    "handler": "one harmless private counter activity; zero app/DB/model calls",
+    "namespace": "default",
+    "no_gpu_access": true,
+    "owner_scope": "calculator-namespace-repair-20261124-3f0163d8",
+    "signature": [
+      "job_id",
+      "max_execution_seconds=600",
+      "native_no_retry=False",
+      "calculator_recovery=False"
+    ],
+    "task_queue": "tulshe-interactive",
+    "workflow_type": "TulsheJob"
+  },
+  "poller_script": {
+    "path": "/raid/arup/tulshe/.data/calculator-namespace-repair/default_poller.py",
+    "sha256": "f719c8fe75807c90f65484c63ef4292cbfba13896a6da9e18475ebd322594e03"
+  },
+  "private_workflows_consumed": 0,
+  "probe": {
+    "activity_scheduled_count": 1,
+    "counter_baseline": 1,
+    "counter_job_ids": [
+      "namespace-control-850a0e15b9e4dd88b5e10e1a"
+    ],
+    "history_sha256": "652a45fefbf3b10e7e4e7cd120442e83fa53cc1e0d49f1c190b53943141388c3",
+    "namespace": "default",
+    "no_app_db_model_activity": true,
+    "passed": true,
+    "run_id": "01a20eff-5685-7188-8dca-bd69c20178e4",
+    "status": "COMPLETED",
+    "workflow_id": "tulshe-namespace-control-850a0e15b9e4dd88b5e10e1a"
+  },
+  "published_at": "2026-11-24T19:30:22.778864+00:00",
+  "qualification_boundary": "No application DB, model, GPU, paid provider or native qualification activity.",
+  "raw_private_history": {
+    "path": ".data/calculator-namespace-repair/default-probe-history.bin",
+    "sha256": "652a45fefbf3b10e7e4e7cd120442e83fa53cc1e0d49f1c190b53943141388c3"
+  },
+  "schema_version": "1.0.0",
+  "scope": "Actual owned Temporal default-namespace tulshe-interactive poller with matching four-argument TulsheJob, executing one harmless private counter activity. It is a control of real activity consumption, not an application/model worker."
+}

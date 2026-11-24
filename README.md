@@ -1,5 +1,10 @@
 # Tulshe
 
+The [dispatch namespace follow-up](docs/dev/calculator-namespace-isolation-20261124.md)
+is locally verified with an active default worker and isolated actual SDK histories.
+The next exact pushed head still needs hosted CI. Production app/MCP code and
+the two-A100 policy remain unchanged. Earlier notices below are dated snapshots.
+
 The [calculator CI repair](docs/dev/calculator-ci-repair-20261124.md) fixes an
 isolated browser fixture queue race and retains bounded diagnostics. The MCP
 push failed at calculator after passing earlier backend/web stages; its original

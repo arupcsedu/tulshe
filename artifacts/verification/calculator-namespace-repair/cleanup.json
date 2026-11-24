@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "completed_at": "2026-11-24T19:28:54.923328+00:00",
+  "scope": "Stopped only exact owned default probe process and removed only fresh CPU calculator-namespace-repair PostgreSQL/Temporal containers, two disk volumes and dedicated network.",
+  "owned_resource_scope": "calculator-namespace-repair-20261124-3f0163d8",
+  "before_removal": {
+    "qa_schema_count": 0,
+    "other_database_client_count": 0,
+    "open_workflow_count_default_and_two_private_namespaces": 0,
+    "other_owned_fixture_process_count": 0,
+    "counter_before": 1,
+    "counter_after": 1,
+    "counter_observation_samples": 388,
+    "exact_identity_labels_gpu_isolation_verified": true
+  },
+  "workflow_accounting": {
+    "default_completed_probe": {
+      "namespace": "default",
+      "workflow_id": "tulshe-namespace-control-850a0e15b9e4dd88b5e10e1a",
+      "run_id": "01a20eff-5685-7188-8dca-bd69c20178e4",
+      "status": "COMPLETED",
+      "activity_scheduled_count": 1
+    },
+    "private_terminated_controls": [
+      {
+        "namespace": "qa-calculator-dispatch-236c46041d1d4aaaadda7df22abb35c5",
+        "workflow_id": "tulshe-job_c4b42326a013446c989a4869b0f1d977",
+        "run_id": "01a20f04-15c4-70e1-829b-38cf5a5edd1f",
+        "status": "TERMINATED",
+        "activity_scheduled_count": 0
+      },
+      {
+        "namespace": "qa-calculator-dispatch-236c46041d1d4aaaadda7df22abb35c5",
+        "workflow_id": "tulshe-job_b891156e456d42319056c21a3e2f3bc2",
+        "run_id": "01a20f04-165b-763f-942b-dfdafbeef42f",
+        "status": "TERMINATED",
+        "activity_scheduled_count": 0
+      },
+      {
+        "namespace": "qa-calculator-dispatch-f9b9b21432f84ed38ef351c3e9fc06cb",
+        "workflow_id": "tulshe-job_9d225a5273fb48cea3229dee362a8e76",
+        "run_id": "01a20f05-d265-7662-a5c7-f950f97582f2",
+        "status": "TERMINATED",
+        "activity_scheduled_count": 0
+      },
+      {
+        "namespace": "qa-calculator-dispatch-f9b9b21432f84ed38ef351c3e9fc06cb",
+        "workflow_id": "tulshe-job_17f5b77bb91944c28dbf7cd3c3872712",
+        "run_id": "01a20f05-d2fa-75d6-b7a5-0b3a84a1795e",
+        "status": "TERMINATED",
+        "activity_scheduled_count": 0
+      }
+    ],
+    "default_probe_activity_scheduled_count": 1,
+    "private_control_activity_scheduled_count": 0,
+    "workflows_terminated_by_cleanup": 0
+  },
+  "process_cleanup": {
+    "pid": 1347304,
+    "start_ticks": "381993322",
+    "exact_identity_verified_before_signal": true,
+    "signal": "SIGTERM",
+    "stopped": true,
+    "final_proc_state": null,
+    "observer_already_completed": true
+  },
+  "containers": [
+    {
+      "name": "tulshe-calculator-namespace-repair-20261124-3f0163d8-temporal",
+      "id": "3db3d2013808cee449367e8bc3d46b392116dcc4b20e34ca54ce8c125dd9ebaa",
+      "removed": true
+    },
+    {
+      "name": "tulshe-calculator-namespace-repair-20261124-3f0163d8-pg",
+      "id": "1e77b5ab76ba38816ec1fb01c2bf8777ca62fbce5bb5136142b212d5518e0289",
+      "removed": true
+    }
+  ],
+  "volumes_removed": [
+    "tulshe-calculator-namespace-repair-20261124-3f0163d8-pg-data",
+    "tulshe-calculator-namespace-repair-20261124-3f0163d8-temporal-data"
+  ],
+  "dedicated_network_removed": "tulshe-calculator-namespace-repair-20261124-3f0163d8-network",
+  "after_removal": {
+    "containers_absent": true,
+    "volumes_absent": true,
+    "network_absent": true,
+    "ports": [
+      {
+        "port": 26376,
+        "not_listening": true,
+        "rebindable": true
+      },
+      {
+        "port": 26377,
+        "not_listening": true,
+        "rebindable": true
+      }
+    ]
+  },
+  "preserved": {
+    "private_logs": true,
+    "namespace_histories": true,
+    "failure_proofs": true,
+    "keyrings": true,
+    "worktrees": true,
+    "counter_file_unchanged": true
+  },
+  "untouched": {
+    "main_database55432": true,
+    "main_temporal7233": true,
+    "real_app_workers": true,
+    "gpus": true,
+    "git_index": true,
+    "default_bridge": true
+  },
+  "private_preflight_path": ".data/calculator-namespace-repair/cleanup/preflight.json",
+  "private_preflight_sha256": "2e379519f9f61a3bea6abba7a030c4b68c4e45a8751f9f8ac87529021f6ed463"
+}
