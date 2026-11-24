@@ -86,6 +86,15 @@ def preflight(value, prompt, parameters, *, workspace_id):
     """Native full-request tokenization; fixture counts only a synthetic byte envelope."""
     if parameters.get('output_preset') != protocol.PRESET_ID:
         raise protocol.FixedJSONError('OUTPUT_PRESET_UNSUPPORTED')
+    accepted = value.get('limits', {})
+    input_limit = accepted.get('max_input_tokens')
+    output_limit = accepted.get('max_output_tokens')
+    requested_output = parameters.get('max_output_tokens', output_limit)
+    if (type(input_limit) is not int or input_limit < 1
+            or type(output_limit) is not int or output_limit < 1
+            or type(requested_output) is not int or not 1 <= requested_output <= output_limit):
+        raise protocol.FixedJSONError('TOKEN_LIMIT')
+    limits = {'input_tokens': input_limit, 'output_tokens': requested_output}
     profile = value['output_profile']
     if profile['synthetic']:
         if not fixture_enabled() or not _fixture(value):
@@ -93,16 +102,13 @@ def preflight(value, prompt, parameters, *, workspace_id):
         # This explicit fixture has no native tokenizer or token-usage claim.
         size = len(json.dumps(protocol.messages(prompt), ensure_ascii=False,
                               separators=(',', ':')).encode())
-        ceiling = parameters.get('max_output_tokens', value['limits']['max_output_tokens'])
-        if type(ceiling) is not int or not 1 <= ceiling <= value['limits']['max_output_tokens']:
-            raise protocol.FixedJSONError('TOKEN_LIMIT')
-        if size > value['limits']['max_input_tokens']:
+        if size > input_limit:
             raise protocol.FixedJSONError('TOKEN_LIMIT')
         return {'input_tokens': size, 'output_profile': deepcopy(profile),
                 'scope': 'synthetic UTF-8 fixture envelope; no native tokenization'}
     from services.workers.text_client import preflight_fixed_json
     return preflight_fixed_json(prompt, parameters, workspace_id=workspace_id,
-                                output_profile=profile, runtime_profile='interactive')
+                                output_profile=profile, runtime_profile='interactive', limits=limits)
 
 
 def bind(capability, prompt, parameters, *, workspace_id):

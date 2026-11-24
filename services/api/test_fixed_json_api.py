@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 
+import httpx
 import pytest
 
 from . import catalog, config, fixed_json, jobs, safety, worker
@@ -223,15 +224,17 @@ def native_studio(studio, monkeypatch):
                 checkpoint_digest=cfg['checkpoint_digest'], runtime_image_digest=cfg['image_digest'],
                 tokenizer_digest=cfg['tokenizer_digest'], template_digest=cfg['template_digest'],
                 upstream_revision=cfg['upstream_revision'])
-    observed = {'preflight': [], 'generate': []}
+    observed = {'preflight': [], 'generate': [], 'limits': [],
+                'real_preflight': text_client.preflight_fixed_json}
     monkeypatch.setenv('TULSHE_TEXT_ENABLED', '1')
     monkeypatch.setattr(text_registry, 'configuration', lambda profile='interactive': deepcopy(cfg))
     monkeypatch.setattr(jobs, 'capabilities', lambda *_a, **_k: {
         'capabilities': [fixed_json.decorate(base)]})
-    def preflight(prompt, parameters, *, workspace_id, output_profile, runtime_profile):
+    def preflight(prompt, parameters, *, workspace_id, output_profile, runtime_profile, limits):
         assert runtime_profile == 'interactive'
         protocol.assert_output_profile(cfg, output_profile)
         observed['preflight'].append(deepcopy(output_profile))
+        observed['limits'].append(deepcopy(limits))
         return {'input_tokens': 128, 'output_tokens': parameters.get('max_output_tokens', 512),
                 'context_window': cfg['context_window'], 'request_sha256': 'a' * 64,
                 'output_profile': deepcopy(output_profile)}
@@ -393,3 +396,98 @@ def test_native_profile_withdrawal_during_capacity_wait_creates_no_job_or_hold(n
     studio, cfg, _cap, _observed = native_studio
     _assert_withdrawal_during_capacity_wait(studio, monkeypatch,
         lambda: cfg['fixed_json_profile'].update(enabled=False))
+
+
+@pytest.fixture
+def native_tokenizer(studio, native_studio, monkeypatch):
+    """Real bridge/normalizer with a full-schema CPU tokenizer transport."""
+    current, cfg, _cap, observed = native_studio
+    cfg['max_input_tokens'] = 9000
+    cfg['fixed_json_profile']['runtime_settings_sha256'] = protocol.digest(protocol.runtime_settings(cfg))
+    monkeypatch.setattr(text_client, 'preflight_fixed_json', observed['real_preflight'])
+    monkeypatch.setattr(text_registry, 'token', lambda profile='interactive': 'synthetic-private-service-' * 3)
+    original_client = httpx.Client
+    requests = []
+    extra = [0]
+    def tokenize(request):
+        assert request.url.path == '/tokenize/fixed-json'
+        body = json.loads(request.content)
+        protocol.validate_tokenizer_request(body['request'], cfg, body['output_profile'])
+        messages = body['request']['messages']
+        assert messages == protocol.messages(messages[1]['content'])
+        requests.append(body['request'])
+        count = 5 + sum(len(row['content'].encode()) for row in messages) + extra[0]
+        return httpx.Response(200, json={
+            'tokens': list(range(count)), 'count': count, 'max_model_len': cfg['context_window'],
+            'request_sha256': protocol.digest(body['request']), 'output_profile': body['output_profile']})
+    monkeypatch.setattr(httpx, 'Client', lambda **kwargs:
+        original_client(**kwargs, transport=httpx.MockTransport(tokenize)))
+    return current, cfg, observed, requests, extra
+
+
+def _prompt_with_full_json_token_count(count):
+    overhead = 5 + len(protocol.SYSTEM_INSTRUCTION.encode())
+    return 'x' * (count - overhead)
+
+
+def test_native_schema_overhead_respects_public_input_cap_before_quote_or_hold(native_tokenizer):
+    studio, _cfg, observed, requests, _extra = native_tokenizer
+    _client, workspace, quote, _admit = studio
+    prompt = _prompt_with_full_json_token_count(8001)
+    assert len(prompt) < 8000
+    response = quote(prompt=prompt)
+    assert response.status_code == 422, response.text
+    assert response.json()['error']['details']['reason_code'] == 'TOKEN_LIMIT'
+    assert len(requests) == 1 and not observed['generate']
+    with transaction() as conn:
+        assert conn.execute('SELECT count(*) n FROM quotes').fetchone()['n'] == 0
+        assert conn.execute('SELECT count(*) n FROM jobs').fetchone()['n'] == 0
+        assert conn.execute('SELECT sum(held) n FROM credit_lots WHERE workspace_id=%s', (workspace,)).fetchone()['n'] == 0
+
+
+@pytest.mark.parametrize('boundary', ['admission', 'attempt'])
+def test_native_accepted_input_cap_is_rechecked_after_quote(native_tokenizer, boundary):
+    studio, _cfg, observed, requests, extra = native_tokenizer
+    _client, workspace, quote, admit = studio
+    quoted = quote(prompt=_prompt_with_full_json_token_count(8000))
+    assert quoted.status_code == 201, quoted.text
+    if boundary == 'admission':
+        extra[0] = 1
+        response = admit(quoted.json())
+        assert response.status_code == 409 and response.json()['error']['code'] == 'release_withdrawn'
+        with transaction() as conn:
+            assert conn.execute('SELECT count(*) n FROM jobs').fetchone()['n'] == 0
+            assert conn.execute('SELECT sum(held) n FROM credit_lots WHERE workspace_id=%s', (workspace,)).fetchone()['n'] == 0
+    else:
+        admitted = admit(quoted.json());assert admitted.status_code == 202, admitted.text
+        job = admitted.json();claimed = worker.claim(job_id=job['id'])
+        extra[0] = 1
+        worker.execute(claimed)
+        assert_no_publication(studio, job['id'], attempts=0)
+    assert len(requests) == (2 if boundary == 'admission' else 3) and not observed['generate']
+
+
+def test_native_omitted_output_limit_uses_public_ceiling_in_the_exact_request(native_tokenizer):
+    studio, cfg, _observed, requests, _extra = native_tokenizer
+    _client, _workspace, quote, admit = studio
+    cfg.update(max_output_tokens=2500, context_window=12000)
+    cfg['fixed_json_profile']['runtime_settings_sha256'] = protocol.digest(protocol.runtime_settings(cfg))
+    quoted = quote({'output_preset': protocol.PRESET_ID}, prompt=_prompt_with_full_json_token_count(8000))
+    assert quoted.status_code == 201, quoted.text
+    assert requests[0]['max_tokens'] == quoted.json()['limits']['max_output_tokens'] == 2000
+    admitted = admit(quoted.json());assert admitted.status_code == 202, admitted.text
+    assert len(requests) == 2 and requests[0] == requests[1]
+
+
+@pytest.mark.parametrize('requested', [2001, True, 2000.0])
+def test_native_public_output_cap_rejects_before_tokenization_or_hold(native_tokenizer, requested):
+    studio, cfg, observed, requests, _extra = native_tokenizer
+    _client, workspace, quote, _admit = studio
+    cfg.update(max_output_tokens=2500, context_window=12000)
+    cfg['fixed_json_profile']['runtime_settings_sha256'] = protocol.digest(protocol.runtime_settings(cfg))
+    response = quote({'output_preset': protocol.PRESET_ID, 'max_output_tokens': requested})
+    assert response.status_code == 422, response.text
+    assert not requests and not observed['generate']
+    with transaction() as conn:
+        assert conn.execute('SELECT count(*) n FROM quotes').fetchone()['n'] == 0
+        assert conn.execute('SELECT sum(held) n FROM credit_lots WHERE workspace_id=%s', (workspace,)).fetchone()['n'] == 0

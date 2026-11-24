@@ -196,6 +196,55 @@ def test_exact_preflight_counts_schema_messages_without_attempt_or_engine_call(b
     assert not bridge.engine_requests and not bridge.journal.exists()
 
 
+@pytest.mark.parametrize('full_tokens,accepted',[(8000,True),(8001,False)])
+def test_preflight_counts_schema_overhead_against_accepted_input_limit(bridge,full_tokens,accepted):
+    # The qualified synthetic runtime permits9000 input tokens, but the public
+    # accepted envelope permits8000. The user prompt alone fits both limits.
+    bridge.cfg['max_input_tokens']=9000
+    bridge.cfg['fixed_json_profile']['runtime_settings_sha256']=fixed.digest(fixed.runtime_settings(bridge.cfg))
+    prompt='x'*(full_tokens-5-len(fixed.SYSTEM_INSTRUCTION.encode()))
+    assert len(prompt.encode())<8000
+    options={'output_preset':fixed.PRESET_ID,'max_output_tokens':512}
+    limits={'input_tokens':8000,'output_tokens':512}
+    if accepted:
+        value=text_client.preflight_fixed_json(prompt,options,workspace_id='fixture_workspace',
+            output_profile=bridge.profile(),limits=limits)
+        assert value['input_tokens']==8000 and value['output_tokens']==512
+    else:
+        with pytest.raises(TextAdapterError) as error:
+            text_client.preflight_fixed_json(prompt,options,workspace_id='fixture_workspace',
+                output_profile=bridge.profile(),limits=limits)
+        assert error.value.code=='TOKEN_LIMIT'
+    assert len(bridge.tokenizer_requests)==1
+    assert len(tokens(bridge.tokenizer_requests[0]['request']))==full_tokens
+    assert not bridge.engine_requests and not bridge.journal.exists()
+
+
+def test_preflight_rejects_output_exceeding_accepted_limit_before_tokenization(bridge):
+    with pytest.raises(TextAdapterError) as error:
+        text_client.preflight_fixed_json('Original public question',
+            {'output_preset':fixed.PRESET_ID,'max_output_tokens':513},
+            workspace_id='fixture_workspace',output_profile=bridge.profile(),
+            limits={'input_tokens':8000,'output_tokens':512})
+    assert error.value.code=='TOKEN_LIMIT'
+    assert not bridge.tokenizer_requests and not bridge.engine_requests and not bridge.journal.exists()
+
+
+def test_preflight_and_dispatch_share_stricter_accepted_default_output_limit(bridge):
+    parameters={'output_preset':fixed.PRESET_ID}
+    limits={'input_tokens':8000,'output_tokens':17}
+    preflight=text_client.preflight_fixed_json('Original public question',parameters,
+        workspace_id='fixture_workspace',output_profile=bridge.profile(),limits=limits)
+    assert preflight['output_tokens']==17
+    assert not bridge.journal.exists() and not bridge.engine_requests
+    result=text_client.generate_text('Original public question',parameters,job_id='json_accepted_limit_job',
+        workspace_id='fixture_workspace',output_profile=bridge.profile(),limits=limits)
+    assert len(bridge.engine_requests)==1 and len(bridge.tokenizer_requests)==2
+    assert bridge.engine_requests[0]==bridge.tokenizer_requests[0]['request']==bridge.tokenizer_requests[1]['request']
+    assert bridge.engine_requests[0]['max_tokens']==17
+    assert result['usage']['input_tokens']==preflight['input_tokens'] and result['usage']['output_tokens']==5
+
+
 def test_schema_overhead_and_changed_tokenizer_receipt_reject_before_model_dispatch(bridge):
     with pytest.raises(TextAdapterError) as error:generate(bridge,limits={'input_tokens':30,'output_tokens':32})
     assert error.value.code=='TOKEN_LIMIT' and not bridge.engine_requests

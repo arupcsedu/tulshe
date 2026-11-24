@@ -46,8 +46,8 @@ def _fixed_envelope(prompt,parameters,runtime,workspace_id,request_id,limits=Non
   'deadline':(datetime.now(timezone.utc)+timedelta(seconds=180)).isoformat(),'lease_id':request_id+':lease',
   'tenant_cache_namespace':workspace_id}
 
-def preflight_fixed_json(prompt,parameters,*,workspace_id,output_profile,runtime_profile='interactive'):
- """Exact tokenizer-only preflight; creates no attempt and never calls inference."""
+def preflight_fixed_json(prompt,parameters,*,workspace_id,output_profile,runtime_profile='interactive',limits=None):
+ """Enforce the accepted envelope with exact tokenization, without inference."""
  parameters=_parameters(parameters)
  if parameters.get('output_preset')!=fixed_json.PRESET_ID or runtime_profile not in {'interactive','research'}:raise TextAdapterError('UNSUPPORTED_PROFILE','Choose the fixed native JSON profile')
  cfg=text_registry.configuration(runtime_profile);secret=text_registry.token(runtime_profile)
@@ -61,7 +61,7 @@ def preflight_fixed_json(prompt,parameters,*,workspace_id,output_profile,runtime
   return _fixed_tokenize(cfg,secret,body,profile,workspace_id)
  adapter=TextAdapter(runtime,lambda _messages:[],service_token=secret,tokenize_request=tokenize_request)
  try:
-  _body,_deadline,input_count,output_count,_parser=adapter._normalize(_fixed_envelope(prompt,parameters,runtime,workspace_id,'fixed-json-preflight'))
+  _body,_deadline,input_count,output_count,_parser=adapter._normalize(_fixed_envelope(prompt,parameters,runtime,workspace_id,'fixed-json-preflight',limits=limits))
   _fixed_profile(text_registry.configuration(runtime_profile),profile)
   return {'input_tokens':input_count,'output_tokens':output_count,'context_window':runtime.context_window,
           'request_sha256':counted['request_sha256'],'output_profile':profile}

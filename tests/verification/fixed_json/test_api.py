@@ -144,6 +144,54 @@ def test_schema_system_overhead_is_bounded_before_quote_or_hold(owner):
     assert counts(owner)=={'quotes':1,'jobs':0,'reservations':0,'attempts':0,'held':0}
 
 
+def test_native_full_request_count_uses_public_accepted_cap_before_quote_or_hold(owner,monkeypatch):
+    """Real preflight/normalizer, injected tokenizer; no model/engine requests."""
+    from types import SimpleNamespace
+    import httpx
+    from services.api import catalog,jobs,fixed_json
+    from services.workers import text_registry,text_client
+    from services.workers.test_fixed_json import native_fixture
+    cfg=native_fixture();cfg['max_input_tokens']=9000
+    cfg['fixed_json_profile']['runtime_settings_sha256']=fixed_json.protocol.digest(fixed_json.protocol.runtime_settings(cfg))
+    cap=deepcopy(next(c for c in catalog.capabilities('creator')['capabilities'] if c['id']=='text-standard'))
+    cap.update(model_id=cfg['model_id'],release_id=cfg['release_id'],route='native-vllm-text',
+        environment_profile='gpu-staging',checkpoint_digest=cfg['checkpoint_digest'],runtime_image_digest=cfg['image_digest'],
+        tokenizer_digest=cfg['tokenizer_digest'],template_digest=cfg['template_digest'],upstream_revision=cfg['upstream_revision'])
+    cap['limits'].update(max_input_tokens=8000,max_output_tokens=512)
+    monkeypatch.setenv('TULSHE_TEXT_ENABLED','1')
+    monkeypatch.setattr(text_registry,'configuration',lambda profile='interactive':deepcopy(cfg))
+    monkeypatch.setattr(text_registry,'token',lambda profile='interactive':'synthetic-only-test-token-'*3)
+    monkeypatch.setattr(jobs,'capabilities',lambda *args,**kwargs:{'capabilities':[fixed_json.decorate(cap)]})
+    token_count=[8000];requests=[];engine=[]
+    def tokenize(request):
+        assert request.url.path=='/tokenize/fixed-json'
+        value=json.loads(request.content);requests.append(value)
+        fixed_json.protocol.validate_tokenizer_request(value['request'],cfg,value['output_profile'])
+        return httpx.Response(200,json={'tokens':[7]*token_count[0],'count':token_count[0],
+            'max_model_len':10000,'request_sha256':fixed_json.protocol.digest(value['request']),
+            'output_profile':value['output_profile']})
+    monkeypatch.setattr(text_client,'httpx',SimpleNamespace(Client=lambda **kwargs:httpx.Client(**kwargs,transport=httpx.MockTransport(tokenize))))
+    def forbidden(*args,**kwargs):engine.append(True);raise AssertionError('No inference is permitted in preflight.')
+    monkeypatch.setattr(text_client,'generate_text',forbidden)
+    accepted=quote(owner,prompt='A short prompt with injected full request tokenization.')
+    assert accepted.status_code==201,accepted.text
+    with owner['db'].transaction() as conn:ledger_before=conn.execute('SELECT count(*) n FROM journals').fetchone()['n']
+    token_count[0]=8001
+    admission=submit(owner,accepted.json())
+    assert admission.status_code==409,admission.text
+    assert admission.json()['error']['code']=='release_withdrawn'
+    response=quote(owner,prompt='A short prompt with injected full request tokenization.')
+    assert response.status_code==422,response.text
+    assert response.json()['error']['code']=='output_preset_unavailable'
+    assert response.json()['error']['details']['reason_code']=='TOKEN_LIMIT'
+    assert len(requests)==3 and not engine
+    assert all(row['request']['max_tokens']==512 for row in requests)
+    assert counts(owner)=={'quotes':1,'jobs':0,'reservations':0,'attempts':0,'held':0}
+    with owner['db'].transaction() as conn:
+        assert conn.execute('SELECT count(*) n FROM journals').fetchone()['n']==ledger_before
+        assert conn.execute("SELECT sum(available) n FROM credit_lots WHERE workspace_id='json_workspace'").fetchone()['n']==1000
+
+
 def test_profile_drift_rejects_admission_before_any_hold_or_attempt(owner,monkeypatch):
     value=quote(owner).json();assert value['output_profile']['schema_sha256']==SCHEMA_DIGEST
     from services.api import fixed_json
