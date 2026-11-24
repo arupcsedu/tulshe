@@ -411,6 +411,8 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
         elif state=='completed':fixed_json.validate_publication(job['payload'],result)
     billing.settle(conn,job,charged)
     conn.execute("UPDATE jobs SET state=%s,result=%s,error=%s,reconciling=false,updated_at=now() WHERE id=%s",(state,jsonb(result) if result is not None else None,jsonb(error) if error else None,ident))
+    from .execution_accounting import close as close_lease
+    close_lease(conn,ident,state)
     conn.execute("UPDATE outbox SET done=true,lease_until=NULL,lease_token=NULL WHERE job_id=%s",(ident,))
     from .capacity import release
     release(conn,ident)

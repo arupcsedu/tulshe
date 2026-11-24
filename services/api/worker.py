@@ -88,7 +88,7 @@ def attempt_folder(job):
 def _owns(conn,job):
     token=job.get('_lease_token')
     if not token:return True # Direct, explicitly controlled owner tests.
-    return bool(conn.execute('SELECT 1 FROM outbox WHERE job_id=%s AND lease_token=%s AND done=false AND lease_until>now()',(job['id'],token)).fetchone())
+    return bool(conn.execute('SELECT 1 FROM outbox WHERE job_id=%s AND lease_token=%s AND done=false AND lease_until>clock_timestamp()',(job['id'],token)).fetchone())
 
 def claim(queue=None,job_id=None,*,start_before=None):
     if start_before is not None:
@@ -103,7 +103,7 @@ def _claim(queue,job_id,start_before):
         assert_writer(conn)
         # The generic dispatcher must inspect the full bounded admission set:
         # a saturated pool cannot hide another pool behind its first50 rows.
-        candidates=conn.execute("SELECT o.job_id,j.workspace_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND (o.workflow_id IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.task_queue=%s) AND (o.lease_until IS NULL OR o.lease_until<now()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.virtual_finish,o.attempts,o.created_at LIMIT %s",(job_id,job_id,job_id,queue,queue,capacity.MAX_ADMITTED_JOBS)).fetchall()
+        candidates=conn.execute("SELECT o.job_id,j.workspace_id FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND (o.workflow_id IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.job_id=%s) AND (%s::text IS NULL OR o.task_queue=%s) AND (o.lease_until IS NULL OR o.lease_until<=clock_timestamp()) AND j.state NOT IN ('completed','partial','failed','cancelled') ORDER BY o.virtual_finish,o.attempts,o.created_at LIMIT %s",(job_id,job_id,job_id,queue,queue,capacity.MAX_ADMITTED_JOBS)).fetchall()
         for item in candidates:
             # Match admission/cancel/settlement order. Locking outbox before job
             # can deadlock a queued cancellation which already owns the job.
@@ -111,11 +111,12 @@ def _claim(queue,job_id,start_before):
             if not workspace:continue
             job=conn.execute("SELECT * FROM jobs WHERE id=%s FOR UPDATE",(item["job_id"],)).fetchone()
             outbox=conn.execute("SELECT * FROM outbox WHERE job_id=%s FOR UPDATE",(item["job_id"],)).fetchone()
-            if job["state"] in config.TERMINAL or outbox["done"] or (outbox["workflow_id"] is not None and job_id!=job['id']) or (outbox["lease_until"] is not None and outbox["lease_until"]>now()):continue
+            from . import execution_accounting
+            instant=execution_accounting.db_clock(conn)
+            if job["state"] in config.TERMINAL or outbox["done"] or (outbox["workflow_id"] is not None and job_id!=job['id']) or (outbox["lease_until"] is not None and outbox["lease_until"]>instant):continue
             if start_before is not None and not conn.execute('SELECT clock_timestamp()<%s AS open',(start_before,)).fetchone()['open']:raise _ClaimWindowClosed()
             if not capacity.claimable(conn,job,outbox):continue
-            token=uid('lease')
-            updated=conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds',lease_token=%s,attempts=attempts+1 WHERE job_id=%s AND (%s::timestamptz IS NULL OR clock_timestamp()<%s::timestamptz) RETURNING job_id",(token,item["job_id"],start_before,start_before)).fetchone()
+            updated=execution_accounting.grant(conn,job,outbox,start_before=start_before)
             # claimable advances the fair-share clock and may lazily create a
             # capacity row. Crossing the cutoff must roll those changes back,
             # not merely skip the processing transition below.
@@ -123,7 +124,7 @@ def _claim(queue,job_id,start_before):
             if job["state"]=="queued":
                 conn.execute("UPDATE jobs SET state='processing' WHERE id=%s",(job["id"],))
                 jobs.emit(conn,job["id"],"state",{"state":"processing","step":"Starting the pinned worker"})
-            job['_lease_token']=token
+            job['_lease_token']=updated['lease_token']
             return job
         return None
 
@@ -174,7 +175,8 @@ def execute(job):
                 with transaction() as conn:
                     from .operations import assert_writer
                     assert_writer(conn)
-                    updated=conn.execute("UPDATE outbox SET lease_until=now()+interval '120 seconds' WHERE job_id=%s AND lease_token=%s AND lease_until>now() AND done=false RETURNING job_id",(job['id'],job.get('_lease_token'))).fetchone()
+                    from .execution_accounting import renew as renew_lease
+                    updated=renew_lease(conn,job['id'],job.get('_lease_token'))
                 if not updated:lost.set();return
             except Exception:lost.set();return
     heartbeat=threading.Thread(target=renew,daemon=True)
@@ -453,6 +455,8 @@ def _hold_result(conn,job,result,decision,asset_id=None):
     sealed=crypto.seal_json(result,context='quarantined-job:'+job['workspace_id']+':'+job['id'])
     conn.execute('INSERT INTO quarantined_results(job_id,asset_id,result_ciphertext) VALUES(%s,%s,%s) ON CONFLICT(job_id) DO NOTHING',(job['id'],asset_id,jsonb(sealed)))
     conn.execute("UPDATE jobs SET state='validating',result=NULL,output_text='',error=%s,updated_at=now() WHERE id=%s",(jsonb({'code':'safety_review_required','message':'The result is held for a safety decision.','details':decision.public()}),job['id']))
+    from .execution_accounting import close as close_lease
+    close_lease(conn,job['id'],'safety_hold',expected_token=job.get('_lease_token'))
     conn.execute('UPDATE outbox SET done=true,lease_until=NULL,lease_token=NULL WHERE job_id=%s',(job['id'],))
     from .runtime_cleanup import enqueue
     enqueue(conn,job)

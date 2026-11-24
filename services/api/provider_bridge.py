@@ -18,7 +18,9 @@ def defer(job,code='provider_reconciling'):
         if current['state'] in config.TERMINAL or not _owns(conn,job):return
         conn.execute("UPDATE jobs SET reconciling=true,error=%s WHERE id=%s",(jsonb({'code':code,'message':'Waiting for the original provider operation. Your reservation remains held; no generation was resubmitted.'}),job['id']))
         jobs.emit(conn,job['id'],'state',{'state':current['state'],'reconciling':True,'step':'Reconciling the original provider operation'})
-        conn.execute("UPDATE outbox SET lease_token=NULL,lease_until=now()+interval '5 seconds' WHERE job_id=%s",(job['id'],))
+        from .execution_accounting import close as close_lease
+        close_lease(conn,job['id'],'provider_deferred',expected_token=job.get('_lease_token'))
+        conn.execute("UPDATE outbox SET lease_token=NULL,lease_until=clock_timestamp()+interval '5 seconds' WHERE job_id=%s",(job['id'],))
 
 def run_live_provider(job,cancelled):
     """Route all supplier actions through the frozen five-tool MCP handlers."""

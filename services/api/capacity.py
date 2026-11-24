@@ -152,7 +152,7 @@ def claimable(conn,job,outbox):
     if not policy:return False
     live=live_reservations(conn)
     rows=[row for row in live if row['pool_id']==req['pool_id']]
-    clock=conn.execute('SELECT now() n').fetchone()['n']
+    clock=conn.execute('SELECT clock_timestamp() n').fetchone()['n']
     running=[row for row in rows if not row['done'] and row['lease_until'] is not None and row['lease_until']>clock and row['id']!=job['id']]
     if device is not None:
         # The transaction-wide capacity lock fences races between independent
