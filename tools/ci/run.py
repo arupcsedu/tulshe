@@ -167,16 +167,119 @@ def wait_dependencies():
             time.sleep(.2)
 
 
-def run(args, env, name, *, cwd=ROOT, timeout=1800):
+def run(args, env, name, *, cwd=ROOT, timeout=1800, graceful_timeout=False):
     print('CI step: ' + name, flush=True)
     path = REPORTS / (name + '.log')
     with path.open('w') as stream:
-        result = subprocess.run(args, cwd=cwd, env=env, stdout=stream,
-                                stderr=subprocess.STDOUT, timeout=timeout)
+        if graceful_timeout:
+            # The isolated campaign owns child process groups and a schema.
+            # Let its finally block clean them up before a forced timeout.
+            result = subprocess.Popen(args, cwd=cwd, env=env, stdout=stream,
+                stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+            try: result.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                result.send_signal(signal.SIGINT)
+                try: result.wait(timeout=60)
+                except subprocess.TimeoutExpired:
+                    result.kill(); result.wait(timeout=10)
+                raise
+        else:
+            result = subprocess.run(args, cwd=cwd, env=env, stdout=stream,
+                                    stderr=subprocess.STDOUT, timeout=timeout)
     if result.returncode:
         print(path.read_text(errors='replace')[-16000:], flush=True)
         raise RuntimeError(f'CI step failed: {name} (exit {result.returncode})')
     return {'name': name, 'exit_code': 0, 'log_sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def confirm_fixed_json_cleanup(receipt, env):
+    import psycopg
+    schema = receipt['schema']
+    if not isinstance(schema,str) or not re.fullmatch(r'qa_json_browser_[0-9a-f]{24}',schema):
+        raise ValueError('Unexpected fixed JSON campaign schema')
+    ports = receipt['ports']
+    if not isinstance(ports,dict) or set(ports)!={'api','web'} or len(set(ports.values()))!=2:
+        raise ValueError('Unexpected fixed JSON campaign ports')
+    if any(type(port) is not int or not 1024<=port<=65535 or port in APPLICATION_PORTS for port in ports.values()):
+        raise ValueError('Unexpected fixed JSON campaign port')
+    with psycopg.connect(env['DATABASE_URL'],connect_timeout=5) as conn:
+        if conn.execute('SELECT to_regnamespace(%s)',(schema,)).fetchone()[0] is not None:
+            raise RuntimeError('Fixed JSON campaign schema still exists')
+    for port in ports.values():
+        with socket.socket() as stream:
+            stream.settimeout(1)
+            if stream.connect_ex(('127.0.0.1',port))==0:
+                raise RuntimeError('Fixed JSON campaign listener still exists')
+        with socket.socket() as stream:
+            stream.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+            stream.bind(('127.0.0.1',port))
+    return {'schema_absent':True,'owned_ports_released':True}
+
+
+def fixed_json_browser(env, config):
+    assert_configured_custody(config,env)
+    if env.get('TULSHE_VERIFY_DATABASE_URL')!=env['DATABASE_URL']:
+        raise ValueError('Fixed JSON campaign must use the guarded CI database')
+    folder=ROOT/'artifacts/verification/fixed-json'
+    original=set(folder.glob('browser-*.json'))
+    before=source_snapshot()
+    commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    failure=None;step=None
+    try:
+        step=run([sys.executable,'tests/verification/fixed_json/browser.py','run'],env,
+            'fixed-json-browser',timeout=300,graceful_timeout=True)
+    except BaseException as error:failure=error
+    new=set(folder.glob('browser-*.json'))-original
+    if len(new)!=1:
+        # No receipt means no authority to adopt a schema/PID. Fail explicitly;
+        # never infer cleanup or inspect/kill unrelated application processes.
+        (REPORTS/'fixed-json-browser.json').write_text(json.dumps({'passed':False,
+            'ci_validation':{'passed':False,'owned_cleanup_verified':False,
+                'error_class':'MissingOrAmbiguousCampaignReceipt','new_receipt_count':len(new)}} ,indent=2)+'\n')
+        raise RuntimeError('Fixed JSON campaign must produce exactly one new receipt') from failure
+    path=new.pop()
+    if path.is_symlink() or not re.fullmatch(r'browser-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}\.json',path.name):
+        raise RuntimeError('Unexpected fixed JSON campaign receipt') from failure
+    raw=path.read_bytes();target=REPORTS/'fixed-json-browser.json'
+    target.write_bytes(raw)
+    # This is the one artifact created by this invocation, already preserved in
+    # the uploaded report directory. Historical source receipts remain intact.
+    path.unlink()
+    receipt=json.loads(raw)
+    validation={'passed':False,'original_receipt_sha256':hashlib.sha256(raw).hexdigest()}
+    receipt['ci_validation']=validation
+    try:
+        if any(receipt.get(key) is not True for key in ('passed','disposable_schema_removed','owned_processes_stopped','source_unchanged')):
+            raise RuntimeError('Fixed JSON campaign or owned cleanup failed')
+        if receipt.get('main_application_rows_modified') is not False or receipt.get('browser_exit_code')!=0:
+            raise RuntimeError('Fixed JSON campaign isolation failed')
+        if receipt.get('source_commit')!=commit or receipt.get('source_before')!=before or receipt.get('source_after')!=before:
+            raise RuntimeError('Fixed JSON campaign source custody failed')
+        if receipt.get('browser_stats')!={'expected':1,'unexpected':0,'skipped':0,'flaky':0}:
+            raise RuntimeError('Fixed JSON Chromium journey did not pass completely')
+        checks=receipt.get('checks',[])
+        if len(checks)!=5 or any(check.get('passed') is not True for check in checks):
+            raise RuntimeError('Fixed JSON campaign acceptance checks failed')
+        canonical=receipt.get('canonical',{})
+        if any(canonical.get(key)!=value for key,value in {'held_credits':0,'result_events':1,'token_events':0,
+                'fixture_calls':3,'fixture_returns':3,'native_calls':0,'external_commands':0}.items()):
+            raise RuntimeError('Fixed JSON campaign publication or synthetic boundary failed')
+        validation.update(confirm_fixed_json_cleanup(receipt,env))
+        if failure is not None:raise failure
+        validation['passed']=True
+    except BaseException as error:
+        validation['error_class']=type(error).__name__
+        raise
+    finally:target.write_text(json.dumps(receipt,indent=2)+'\n')
+    return {**step,'receipt_sha256':hashlib.sha256(target.read_bytes()).hexdigest()}
+
+
+def browser_checks(env, config, *, no_browser):
+    if no_browser:return
+    browser_env=browser_actor(env)
+    yield run(['npx','playwright','test','--config','playwright.ci.config.ts'],
+              browser_env,'browser',cwd=ROOT/'apps/web',timeout=300)
+    yield fixed_json_browser(env,config)
 
 
 def compose(env, *args):
@@ -323,10 +426,7 @@ def main():
             report['steps'].append(run([sys.executable,'-m','pytest','-q',*PUBLIC_JOURNEYS,
                 '--junitxml='+str(REPORTS/'public-journeys.xml')],env,'public-journeys',timeout=600))
             report['public_journey_suites']=[dict(suite.attrib) for suite in ET.parse(REPORTS/'public-journeys.xml').getroot().iter('testsuite')]
-            if not args.no_browser:
-                browser_env=browser_actor(env)
-                report['steps'].append(run(['npx', 'playwright', 'test', '--config', 'playwright.ci.config.ts'],
-                                          browser_env, 'browser', cwd=ROOT / 'apps/web', timeout=300))
+            report['steps'].extend(browser_checks(env,config,no_browser=args.no_browser))
         report['passed'] = True
     except BaseException as error:
         report['error_class'] = type(error).__name__

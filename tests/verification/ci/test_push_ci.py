@@ -131,3 +131,123 @@ def test_diagnostic_failure_cannot_prevent_owned_compose_teardown(monkeypatch):
     assert [name for _args,name in calls]==['dependency-logs','cleanup']
     assert calls[1][0][-5:]==['down','--volumes','--remove-orphans','--timeout','10']
     assert report['docker_cleanup'] is True and report['diagnostic_error_class']=='TimeoutError'
+
+
+@pytest.fixture
+def fixed_json_campaign(tmp_path,monkeypatch):
+    monkeypatch.setattr(ci,'ROOT',tmp_path)
+    monkeypatch.setattr(ci,'REPORTS',tmp_path/'.data/ci/reports')
+    ci.REPORTS.mkdir(parents=True)
+    folder=tmp_path/'artifacts/verification/fixed-json';folder.mkdir(parents=True)
+    historical=folder/'browser-20260101T000000Z-000000.json';historical.write_text('{"historical":true}\n')
+    before={'source.py':'a'*64}
+    monkeypatch.setattr(ci,'source_snapshot',lambda:before)
+    monkeypatch.setattr(ci.subprocess,'check_output',lambda *args,**kwargs:'b'*40+'\n')
+    env=ci.environment({'PATH':'/usr/bin'},ci.port_settings({}),'tulshe-ci-fake-123')
+    config=SimpleNamespace(DATABASE_URL=env['DATABASE_URL'],DATA_ROOT=ci.RUNTIME/'data',ROOT=tmp_path)
+    receipt={'passed':True,'disposable_schema_removed':True,'owned_processes_stopped':True,
+        'source_unchanged':True,'main_application_rows_modified':False,'browser_exit_code':0,
+        'source_commit':'b'*40,'source_before':before,'source_after':before,
+        'browser_stats':{'expected':1,'unexpected':0,'skipped':0,'flaky':0},
+        'checks':[{'passed':True} for _ in range(5)],
+        'canonical':{'held_credits':0,'result_events':1,'token_events':0,'fixture_calls':3,
+                     'fixture_returns':3,'native_calls':0,'external_commands':0},
+        'schema':'qa_json_browser_'+'a'*24,'ports':{'api':40001,'web':40002}}
+    calls=[]
+    def run(args,child_env,name,**kwargs):
+        calls.append((args,child_env,name,kwargs))
+        (folder/'browser-20260102T000000Z-111111.json').write_text(json.dumps(receipt))
+        return {'name':name,'exit_code':0,'log_sha256':'c'*64}
+    monkeypatch.setattr(ci,'run',run)
+    monkeypatch.setattr(ci,'confirm_fixed_json_cleanup',lambda value,child_env:{'schema_absent':True,'owned_ports_released':True})
+    return SimpleNamespace(env=env,config=config,receipt=receipt,folder=folder,historical=historical,calls=calls)
+
+
+def test_new_json_browser_receipt_is_uploaded_without_changing_source_history(fixed_json_campaign):
+    case=fixed_json_campaign
+    result=ci.fixed_json_browser(case.env,case.config)
+    assert result['name']=='fixed-json-browser' and re.fullmatch('[a-f0-9]{64}',result['receipt_sha256'])
+    report=json.loads((ci.REPORTS/'fixed-json-browser.json').read_text())
+    assert report['ci_validation']['passed'] is True
+    assert report['ci_validation']['schema_absent'] is True and report['ci_validation']['owned_ports_released'] is True
+    assert list(case.folder.iterdir())==[case.historical]
+    assert case.historical.read_text()=='{"historical":true}\n'
+    args,env,name,options=case.calls[0]
+    assert args==[ci.sys.executable,'tests/verification/fixed_json/browser.py','run']
+    assert env is case.env and name=='fixed-json-browser'
+    assert options=={'timeout':300,'graceful_timeout':True}
+
+
+@pytest.mark.parametrize('field,value',[
+    ('passed',False),('owned_processes_stopped',False),('disposable_schema_removed',False),
+    ('source_unchanged',False),('source_commit','wrong'),('source_after',{'changed':'d'*64}),
+    ('main_application_rows_modified',True),('browser_exit_code',1),
+    ('browser_stats',{'expected':0,'unexpected':0,'skipped':1,'flaky':0}),
+    ('checks',[{'passed':True}]*4),('canonical',{'native_calls':1}),
+])
+def test_json_campaign_failure_or_missing_cleanup_cannot_be_accepted(fixed_json_campaign,field,value):
+    case=fixed_json_campaign;case.receipt[field]=value
+    with pytest.raises(RuntimeError):ci.fixed_json_browser(case.env,case.config)
+    report=json.loads((ci.REPORTS/'fixed-json-browser.json').read_text())
+    assert report['ci_validation']['passed'] is False
+    assert list(case.folder.iterdir())==[case.historical]
+
+
+@pytest.mark.parametrize('number',[0,2])
+def test_json_campaign_requires_exactly_one_new_receipt(fixed_json_campaign,monkeypatch,number):
+    case=fixed_json_campaign
+    def run(*args,**kwargs):
+        for n in range(number):(case.folder/f'browser-20260102T000000Z-{n:06x}.json').write_text(json.dumps(case.receipt))
+        return {'name':'fixed-json-browser','exit_code':0}
+    monkeypatch.setattr(ci,'run',run)
+    with pytest.raises(RuntimeError,match='exactly one'):ci.fixed_json_browser(case.env,case.config)
+    assert case.historical.exists()
+    report=json.loads((ci.REPORTS/'fixed-json-browser.json').read_text())
+    assert report['passed'] is False and report['ci_validation']['owned_cleanup_verified'] is False
+
+
+def test_json_campaign_cannot_use_an_inherited_verification_database(fixed_json_campaign):
+    case=fixed_json_campaign;case.env['TULSHE_VERIFY_DATABASE_URL']='private-database'
+    with pytest.raises(ValueError,match='guarded CI database'):ci.fixed_json_browser(case.env,case.config)
+    assert case.calls==[]
+
+
+def test_failed_json_campaign_retains_its_new_diagnostic_receipt(fixed_json_campaign,monkeypatch):
+    case=fixed_json_campaign;original=ci.run
+    def run(*args,**kwargs):
+        original(*args,**kwargs)
+        raise TimeoutError('Synthetic campaign timeout after cleanup')
+    monkeypatch.setattr(ci,'run',run)
+    with pytest.raises(TimeoutError):ci.fixed_json_browser(case.env,case.config)
+    report=json.loads((ci.REPORTS/'fixed-json-browser.json').read_text())
+    assert report['ci_validation']=={'passed':False,'original_receipt_sha256':report['ci_validation']['original_receipt_sha256'],
+        'schema_absent':True,'owned_ports_released':True,'error_class':'TimeoutError'}
+    assert list(case.folder.iterdir())==[case.historical]
+
+
+@pytest.mark.parametrize('no_browser',[True,False])
+def test_browser_lane_keeps_existing_two_journeys_and_adds_json_only_when_enabled(monkeypatch,no_browser):
+    calls=[]
+    monkeypatch.setattr(ci,'browser_actor',lambda env:calls.append('actor') or {'actor':'fixture'})
+    monkeypatch.setattr(ci,'run',lambda args,env,name,**kwargs:calls.append((name,args,env)) or {'name':name})
+    monkeypatch.setattr(ci,'fixed_json_browser',lambda env,config:calls.append(('json',env,config)) or {'name':'fixed-json-browser'})
+    env={'DATABASE_URL':'guarded'};config=object()
+    steps=list(ci.browser_checks(env,config,no_browser=no_browser))
+    if no_browser:assert steps==[] and calls==[]
+    else:
+        assert [step['name'] for step in steps]==['browser','fixed-json-browser']
+        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config)]
+
+
+def test_json_timeout_interrupts_campaign_before_forced_kill(tmp_path,monkeypatch):
+    monkeypatch.setattr(ci,'REPORTS',tmp_path);events=[]
+    class Process:
+        returncode=0
+        def wait(self,timeout):
+            events.append(('wait',timeout))
+            if len(events)==1:raise ci.subprocess.TimeoutExpired(['fixture'],300)
+        def send_signal(self,value):events.append(('signal',value))
+        def kill(self):events.append(('kill',))
+    monkeypatch.setattr(ci.subprocess,'Popen',lambda *args,**kwargs:Process())
+    with pytest.raises(ci.subprocess.TimeoutExpired):ci.run(['fixture'],{},'fixed-json-browser',timeout=300,graceful_timeout=True)
+    assert events==[('wait',300),('signal',ci.signal.SIGINT),('wait',60)]
