@@ -1016,9 +1016,12 @@
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "services/api/test_video720_api.py"
+        "services/api/test_video720_api.py",
+        "artifacts/verification/execution-leases/api-20261124T143209Z-53891e.json",
+        "artifacts/verification/execution-leases/browser-20261124T143140Z-fb6fc5.json",
+        "artifacts/verification/execution-leases/producer.json"
       ],
-      "rationale": "Retained bounded-native orchestration evidence covers queue waiting before claim, cutoff, fenced leases and no inference replay. The new actual main upscaled720 job has exactly one durable intent, one outbox attempt and one settled terminal result; the 900-second native-no-retry Temporal policy is separately CPU-verified, not claimed as a fresh long-duration Temporal campaign."
+      "rationale": "Retained bounded-native orchestration evidence covers queue waiting before claim, cutoff, fenced leases and no inference replay. The new actual main upscaled720 job has exactly one durable intent, one outbox attempt and one settled terminal result; the 900-second native-no-retry Temporal policy is separately CPU-verified, not claimed as a fresh long-duration Temporal campaign. November24 adds immutable per-claim allocation receipts with after-lock database clocks, stale-token renewal/closure fences and explicit terminal/hold/deferral closure. Independent76-case PostgreSQL/API and12-check real CPU Chromium evidence does not qualify multi-host failover or native kernel cost."
     },
     {
       "id": "P4.temporal",
@@ -1125,9 +1128,12 @@
         "artifacts/verification/public-sglang/api-corrected.json",
         "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
         "artifacts/verification/public-sglang/owner-api.json",
-        "docs/dev/public-sglang-20261124.md"
+        "docs/dev/public-sglang-20261124.md",
+        "artifacts/verification/execution-leases/api-20261124T143209Z-53891e.json",
+        "artifacts/verification/execution-leases/browser-20261124T143140Z-fb6fc5.json",
+        "artifacts/verification/execution-leases/producer.json"
       ],
-      "rationale": "Existing canonical cancellation/failure/partial-result rules are retained. The actual new video result settles225 credits once after validation and native drain; malformed/missing component metadata, changed pins, cancelled and uncertain native attempts are CPU negatives that refund without automatic inference replay. Fixed-JSON cancellation and legacy stop publish no partial value, release the hold once and discard valid late results; malformed/truncated or withdrawn output fails without charge. Complete JSON publication rechecks the accepted profile under the terminal fence, including later safety release, and a savepoint rolls back result writes if the profile changes before settlement. These new boundaries are CPU/disposable-database evidence, not real engine-failure qualification. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. SGLang Plain Stop saves only a currently eligible prefix and charges zero without authoritative terminal usage; Cancel discards pending output. Withdrawn or invalid JSON never saves a partial, and profile withdrawal during output/safety release rolls back publication before full release. Independent browser outcomes cover two completed 20-credit jobs and five noncharged partial/cancelled/failed jobs with zero held credits; no second uncertain inference occurs."
+      "rationale": "Existing canonical cancellation/failure/partial-result rules are retained. The actual new video result settles225 credits once after validation and native drain; malformed/missing component metadata, changed pins, cancelled and uncertain native attempts are CPU negatives that refund without automatic inference replay. Fixed-JSON cancellation and legacy stop publish no partial value, release the hold once and discard valid late results; malformed/truncated or withdrawn output fails without charge. Complete JSON publication rechecks the accepted profile under the terminal fence, including later safety release, and a savepoint rolls back result writes if the profile changes before settlement. These new boundaries are CPU/disposable-database evidence, not real engine-failure qualification. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. SGLang Plain Stop saves only a currently eligible prefix and charges zero without authoritative terminal usage; Cancel discards pending output. Withdrawn or invalid JSON never saves a partial, and profile withdrawal during output/safety release rolls back publication before full release. Independent browser outcomes cover two completed 20-credit jobs and five noncharged partial/cancelled/failed jobs with zero held credits; no second uncertain inference occurs. November24 adds immutable per-claim allocation receipts with after-lock database clocks, stale-token renewal/closure fences and explicit terminal/hold/deferral closure. Independent76-case PostgreSQL/API and12-check real CPU Chromium evidence does not qualify multi-host failover or native kernel cost."
     },
     {
       "id": "P4.routing",
@@ -1278,9 +1284,12 @@
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "artifacts/verification/video720/independent-lifecycle.json"
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "artifacts/verification/execution-leases/api-20261124T143209Z-53891e.json",
+        "artifacts/verification/execution-leases/browser-20261124T143140Z-fb6fc5.json",
+        "artifacts/verification/execution-leases/producer.json"
       ],
-      "rationale": "Independent77-case private recovery retains pre-warm/post-ML-pre-DB crash, current lease/approval and exact-network replacement coverage. Final three-engine private serving observes 259 hook passes and 93 pre-warm live-lease protections before exact cleanup/offline purge. The separate upscaled720 lifecycle review proves inherited child lock/owner-fence behavior; its main point output has one reaped/drained child and one native intent, without qualifying multi-host recovery."
+      "rationale": "Independent77-case private recovery retains pre-warm/post-ML-pre-DB crash, current lease/approval and exact-network replacement coverage. Final three-engine private serving observes 259 hook passes and 93 pre-warm live-lease protections before exact cleanup/offline purge. The separate upscaled720 lifecycle review proves inherited child lock/owner-fence behavior; its main point output has one reaped/drained child and one native intent, without qualifying multi-host recovery. November24 adds immutable per-claim allocation receipts with after-lock database clocks, stale-token renewal/closure fences and explicit terminal/hold/deferral closure. Independent76-case PostgreSQL/API and12-check real CPU Chromium evidence does not qualify multi-host failover or native kernel cost."
     },
     {
       "id": "P5.cpu-env",
@@ -1608,7 +1617,7 @@
         "artifacts/verification/two-a100-cache/independent-final.json",
         "artifacts/verification/two-a100-cache/controller-regression.json"
       ],
-      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded. The new two-A100 default uses GPU 0 only for text caches; its provisioning, current wrapper proof, signed registration and scoped cleanup are implemented and CPU/fake-Docker verified. Historical GPU 1 cache reuse/reset proofs retain their original source/hardware; a fresh real GPU 0 proof is still required before enabling a new qualified cache profile."
+      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0→528 and SGLang0→768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero→positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded. The new two-A100 default uses GPU 0 only for text caches; its provisioning, current wrapper proof, signed registration and scoped cleanup are implemented and CPU/fake-Docker verified. Historical GPU 1 cache reuse/reset proofs retain their original source/hardware; a fresh real GPU 0 proof is still required before enabling a new qualified cache profile."
     },
     {
       "id": "I1.structured",
@@ -1828,7 +1837,7 @@
         "artifacts/verification/two-a100-cache/independent-final.json",
         "artifacts/verification/two-a100-cache/controller-regression.json"
       ],
-      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded. The new two-A100 default uses GPU 0 only for text caches; its provisioning, current wrapper proof, signed registration and scoped cleanup are implemented and CPU/fake-Docker verified. Historical GPU 1 cache reuse/reset proofs retain their original source/hardware; a fresh real GPU 0 proof is still required before enabling a new qualified cache profile."
+      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0→528 and SGLang0→768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero→positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded. The new two-A100 default uses GPU 0 only for text caches; its provisioning, current wrapper proof, signed registration and scoped cleanup are implemented and CPU/fake-Docker verified. Historical GPU 1 cache reuse/reset proofs retain their original source/hardware; a fresh real GPU 0 proof is still required before enabling a new qualified cache profile."
     },
     {
       "id": "I2.structured",
@@ -2058,7 +2067,7 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Actual SD/conditioned routes and one explicit upscaled720 main web profile pass. The new fixed five-second/121-frame route generates 768\u00d7432, applies 2\u00d7 SR to 1536\u00d7864 and CPU downsamples to 1280\u00d7720 with base-generated audio. Native 720p,6-second/1080p profiles, human synchronization/quality and representative latency/yield remain unqualified; posthoc master mux remains distinct from model conditioning.",
+      "remaining_detail": "Actual SD/conditioned routes and one explicit upscaled720 main web profile pass. The new fixed five-second/121-frame route generates 768×432, applies 2× SR to 1536×864 and CPU downsamples to 1280×720 with base-generated audio. Native 720p,6-second/1080p profiles, human synchronization/quality and representative latency/yield remain unqualified; posthoc master mux remains distinct from model conditioning.",
       "next_action": "Retain the exact default-off/explicit upscaled720 engineering profile and its pins. Run representative cold/warm latency,yield,cost and approved human audiovisual evaluations; qualify a separately supported architecture before native 720p,6s or 1080p claims.",
       "evidence": [
         "artifacts/verification/q22/run.json",
@@ -2105,7 +2114,7 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Permission-bound Wan5s route now completes unchanged40 steps/80 forwards and publishes80frames/16fps/1024\u00d7704 with playback/hash,lineage and one 225-credit settlement. About45-minute completion does not satisfy fast5s720p P95<5min; fictional-manikin/tone inputs do not qualify human lip-sync,quality or broader rights cases.",
+      "remaining_detail": "Permission-bound Wan5s route now completes unchanged40 steps/80 forwards and publishes80frames/16fps/1024×704 with playback/hash,lineage and one 225-credit settlement. About45-minute completion does not satisfy fast5s720p P95<5min; fictional-manikin/tone inputs do not qualify human lip-sync,quality or broader rights cases.",
       "next_action": "Retain the successful immutable engineering profile; evaluate approved performer/voice rights,human lip-sync and representative quality/performance before wider activation.",
       "evidence": [
         "artifacts/verification/web-backend/native-wan-real.json",
@@ -2609,7 +2618,7 @@
         "external_service",
         "platform_deployment"
       ],
-      "remaining_detail": "Durable source\u2192sample\u2192dataset\u2192release withdrawal and immediate pending-or-done serving denial pass locally. Real-corpus rights,legal holds and distributed backup/deletion obligations remain external/policy work.",
+      "remaining_detail": "Durable source→sample→dataset→release withdrawal and immediate pending-or-done serving denial pass locally. Real-corpus rights,legal holds and distributed backup/deletion obligations remain external/policy work.",
       "next_action": "Apply approved corpus/legal-hold and distributed backup/provider deletion obligations,then record evidence.",
       "evidence": [
         "artifacts/verification/final-campaign/run.json",

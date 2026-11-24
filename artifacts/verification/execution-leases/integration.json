@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "observed_at": "2026-11-24T14:37:28.989584+00:00",
+  "main_commit": "dbb448e756cdcc8fe44110f41014588d47e19a8b",
+  "isolated_commit": "dbb448e756cdcc8fe44110f41014588d47e19a8b",
+  "tree_sha256": "2968e2d314cdf620d79f9c6a55bb231336acc7413560ccd255d7d0d83f212f91",
+  "all_committed_trees_identical": true,
+  "scope": "Main fast-forwarded to exactly the independent API/Chromium/CI-stage tested committed source. Later verification metadata does not change application/contract/CI/test bytes. Native activation remains off."
+}

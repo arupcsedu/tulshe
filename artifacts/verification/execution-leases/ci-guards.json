@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "source_commit": "dbb448e756cdcc8fe44110f41014588d47e19a8b",
+  "tests_passed": 90,
+  "exit_code": 0,
+  "elapsed_seconds": 0.638,
+  "source_before": {
+    "tools/ci/run.py": "64b495849f76d195e20b1e6223e95631e76f99a32055a262c58a7f21ae5efce4",
+    "tests/verification/ci/test_push_ci.py": "487e2f495799020c6c1da2cc072714c72626778fe911f8b50ff1e8f859c6d673"
+  },
+  "source_after": {
+    "tools/ci/run.py": "64b495849f76d195e20b1e6223e95631e76f99a32055a262c58a7f21ae5efce4",
+    "tests/verification/ci/test_push_ci.py": "487e2f495799020c6c1da2cc072714c72626778fe911f8b50ff1e8f859c6d673"
+  },
+  "source_unchanged": true,
+  "log_sha256": "dd7de77187e5a771926613eba18803636bf40d599cd574d5f9d04920a389dcdc",
+  "scope": "90 pure CI safety/custody and campaign-boundary checks. No services/models/GPU/paid calls."
+}

@@ -56,6 +56,13 @@ credits delivered and zero held, research credentials only, no JSON fragments,
 no interactive fallback or retrieval/provider/model calls. Every normal push
 runs this campaign after the original Chromium and fixed-JSON campaigns.
 
+The [execution lease report campaign](execution-leases-20261124.md) follows
+SGLang on every normal push. It creates seven actual CPU jobs and closed leases,
+then verifies one recoverable six-row frozen staff report, real Next/Previous
+pages and JSON download, unchanged credits, current staff step-up and complete
+owned schema/process/two-port cleanup. The wrapper validates all12 milestone
+checks and the exact canonical counts; GPU/model/egress/command calls stay zero.
+
 The runner records exact test counts, exclusions, configuration custody,
 before/after source hashes, step-log hashes and service teardown in
 `.data/ci/reports/result.json`. JUnit, build and scoped service logs are uploaded

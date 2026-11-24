@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "scope": "Dedicated CPU verification PostgreSQL container and labeled disposable volume only; no main or foreign resources touched.",
+  "container_identity_sha256": "e0b1d8f86f6eebb1137358ffa96ef73ba95fa1538d847c862c716282fa0f52c5",
+  "no_gpu_device_requests": true,
+  "all_test_schemas_removed": true,
+  "all_disposable_migration_databases_removed": true,
+  "container_removed": true,
+  "volume_removed": true,
+  "owned_plaintext_scratch_removed": {
+    "/dev/shm/tulshe-lease-decode-20261124": true,
+    "/dev/shm/tulshe-lease-plain-20261124": true
+  },
+  "source_and_main_rows_modified": false
+}

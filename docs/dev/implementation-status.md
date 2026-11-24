@@ -1,5 +1,14 @@
 # Implementation status
 
+## November 24 execution lease accounting
+
+The [lease/report packet](execution-leases-20261124.md) adds durable fenced claim
+intervals and a Staff allocation report with frozen pages/export, current
+authorization and bounded retention. Independent API76 and Chromium12 checks
+pass; web367/build, portable330 and seven migration prefixes pass. All14 backend
+services are refreshed; actual kernel time and fiat cost remain unknown.
+SGLang push240d211 passed hosted CI; the new lease/report push is the next gate.
+
 ## November 24 public SGLang continuation
 
 The [public SGLang report](public-sglang-20261124.md) records an explicit text/JSON

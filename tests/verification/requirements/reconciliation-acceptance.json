@@ -855,7 +855,7 @@
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT\u22642.5s,\u226599% completion or\u226599.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence. The fixed answer-json-v1 integration on both public text routes passes synthetic CPU/API/Chromium boundaries, but has no new genuine native parser/tokenizer/model campaign and does not satisfy the statistical release targets.",
+      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT≤2.5s,≥99% completion or≥99.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence. The fixed answer-json-v1 integration on both public text routes passes synthetic CPU/API/Chromium boundaries, but has no new genuine native parser/tokenizer/model campaign and does not satisfy the statistical release targets.",
       "next_action": "Run frozen representative workloads, full structured/tool/locale cases and matched quality/usage/cost campaigns; retain the recorded FP8 dispatch failures until new compatibility evidence exists.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
@@ -900,7 +900,7 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Guarded general-web source/policy/budget/publication paths now pass injected transports and real API/PostgreSQL/browser custody. Reviewed actual search/source service, independent\u226595% support/\u226590% coverage and20-pageP95<7min remain unqualified.",
+      "remaining_detail": "Guarded general-web source/policy/budget/publication paths now pass injected transports and real API/PostgreSQL/browser custody. Reviewed actual search/source service, independent≥95% support/≥90% coverage and20-pageP95<7min remain unqualified.",
       "next_action": "Configure the reviewed actual no-paid search/source profile and execute independent report-support, coverage, freshness and representative timing campaigns.",
       "evidence": [
         "artifacts/verification/web-backend/native-real.json",
@@ -921,7 +921,7 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Full60-second native instrumental/original-lyric outputs and two fixed120-second web outputs pass packaging, playback, settlement and purge. Production\u226598% validity,\u226590% lyric order, localeWER and representative60s-songP95<100s remain unqualified; Bengali listening evidence is absent.",
+      "remaining_detail": "Full60-second native instrumental/original-lyric outputs and two fixed120-second web outputs pass packaging, playback, settlement and purge. Production≥98% validity,≥90% lyric order, localeWER and representative60s-songP95<100s remain unqualified; Bengali listening evidence is absent.",
       "next_action": "Execute independent listening/lyric-order/Bengali/WER evaluation and representative frozen cold/warm duration, failure, latency and cost cohorts.",
       "evidence": [
         "artifacts/verification/web-backend/native-real.json",
@@ -943,7 +943,7 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Actual main web upscaled720 engineering video passes fixed5s/121frames, generated audio, decode/playback,225-credit settlement and purge. Native720 generation, fast5s720pP95<5min, representative\u226598% yield,1080p quality and annotated human dialogue lip-sync tails remain unqualified.",
+      "remaining_detail": "Actual main web upscaled720 engineering video passes fixed5s/121frames, generated audio, decode/playback,225-credit settlement and purge. Native720 generation, fast5s720pP95<5min, representative≥98% yield,1080p quality and annotated human dialogue lip-sync tails remain unqualified.",
       "next_action": "Retain the explicit upscaled profile; qualify representative latency/yield and human visual/dialogue timing with independent reviewers, and implement a separately supported1080p preset before enabling it.",
       "evidence": [
         "artifacts/verification/web-backend/native-isolated-real.json",
@@ -965,7 +965,7 @@
         "external_service",
         "qualification"
       ],
-      "remaining_detail": "Canonical provider/ledger/recovery tests use mocked supplier HTTP. Authentic events/invoices and sustained campaigns do not establishP95\u226460sstatus or\u226599.9%settlement\u22645min.",
+      "remaining_detail": "Canonical provider/ledger/recovery tests use mocked supplier HTTP. Authentic events/invoices and sustained campaigns do not establishP95≤60sstatus or≥99.9%settlement≤5min.",
       "next_action": "Supply reviewed payment/provider settings and run authentic bounded lifecycle,reconciliation and sustained settlement/failure campaigns.",
       "evidence": [
         "artifacts/verification/q16/run.json",
@@ -1062,14 +1062,19 @@
         "engineering",
         "qualification"
       ],
-      "remaining_detail": "Physical admission,isolation,mutexes and bounded VRAM/wall-time evidence exist. Full per-output kernel/processGPU-seconds and delivered-cost attribution are not measured; device-total VRAM is not that measurement.",
-      "next_action": "Add/qualify per-attempt GPU-time attribution on shared devices and report successful/failed cost,yield,VRAM,TTFT and elapsed time.",
+      "remaining_detail": "Durable per-claim control-plane intervals, physical-device unions, frozen Staff reports and optional declared-rate allocation estimates are implemented and CPU/API/web verified. Missing history remains unknown. Actual per-request kernel time, CUDA release, representative success yield, authentic fiat rates and fleet/vendor delivered economics remain unmeasured.",
+      "next_action": "Wire independently validated per-attempt engine kernel receipts where supported; execute representative successful/failed/cancelled workloads on free allowed A1000/4, with authentic rates and fleet/vendor measurements. Keep allocation estimates separate from kernel time and actual fiat.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "artifacts/verification/resident-hardening/live/summary.json",
-        "infra/evidence/backend-web/wan-fixed-mux-resources.json"
+        "infra/evidence/backend-web/wan-fixed-mux-resources.json",
+        "artifacts/verification/execution-leases/api-20261124T143209Z-53891e.json",
+        "artifacts/verification/execution-leases/browser-20261124T143140Z-fb6fc5.json",
+        "artifacts/verification/execution-leases/reports-owned.json",
+        "artifacts/verification/execution-leases/ci-stage.json",
+        "artifacts/verification/execution-leases/main-api.json"
       ],
-      "rationale": "The historical implemented label exceeded evidence: kernel_gpu_seconds:null for text and device-total rather than per-process resource accounting for Wan."
+      "rationale": "The historical implemented label exceeded evidence: kernel_gpu_seconds:null for text and device-total rather than per-process resource accounting for Wan. November24 lease/report evidence verifies control-plane allocation estimates only; native_kernel_seconds and actual_fiat_usd remain null. It cannot close actual-GPU or production economics acceptance."
     },
     {
       "id": "EXECUTION.integration",
@@ -1584,7 +1589,7 @@
         "docs/dev/upscaled720.md",
         "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
       ],
-      "rationale": "The new main Chromium job produces121 frames at1280\u00d7720 with generated AAC stereo via768\u00d7432 base,1536\u00d7864 SR and CPU downsampling. One completed output with one225-credit settlement does not replace broader performance, rights, human quality or permissioned-model acceptance. A separate2s CPU editor export passes29 checks and5-credit settlement with unchanged source/lineage and zero uploads or new inference intents."
+      "rationale": "The new main Chromium job produces121 frames at1280×720 with generated AAC stereo via768×432 base,1536×864 SR and CPU downsampling. One completed output with one225-credit settlement does not replace broader performance, rights, human quality or permissioned-model acceptance. A separate2s CPU editor export passes29 checks and5-credit settlement with unchanged source/lineage and zero uploads or new inference intents."
     },
     {
       "id": "SCENARIO.RESEARCH-01",
@@ -1835,14 +1840,19 @@
         "external_service",
         "qualification"
       ],
-      "remaining_detail": "No measured20,000-account fleet with per-outputGPU cost,yield,utilization and authentic vendor rates establishes production economics. Text load has no kernelGPU-seconds.",
-      "next_action": "Complete per-attempt attribution and representative fleet/overflow/vendor measurements,then evaluate concentration and price drift.",
+      "remaining_detail": "Durable per-claim control-plane intervals, physical-device unions, frozen Staff reports and optional declared-rate allocation estimates are implemented and CPU/API/web verified. Missing history remains unknown. Actual per-request kernel time, CUDA release, representative success yield, authentic fiat rates and fleet/vendor delivered economics remain unmeasured.",
+      "next_action": "Wire independently validated per-attempt engine kernel receipts where supported; execute representative successful/failed/cancelled workloads on free allowed A1000/4, with authentic rates and fleet/vendor measurements. Keep allocation estimates separate from kernel time and actual fiat.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "docs/dev/resource-admission.md",
-        "docs/dev/model-compatibility.md"
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/execution-leases/api-20261124T143209Z-53891e.json",
+        "artifacts/verification/execution-leases/browser-20261124T143140Z-fb6fc5.json",
+        "artifacts/verification/execution-leases/reports-owned.json",
+        "artifacts/verification/execution-leases/ci-stage.json",
+        "artifacts/verification/execution-leases/main-api.json"
       ],
-      "rationale": "Planning/replay and engineering credits are not measured landed production unit cost."
+      "rationale": "Planning/replay and engineering credits are not measured landed production unit cost. November24 lease/report evidence verifies control-plane allocation estimates only; native_kernel_seconds and actual_fiat_usd remain null. It cannot close actual-GPU or production economics acceptance."
     }
   ]
 }

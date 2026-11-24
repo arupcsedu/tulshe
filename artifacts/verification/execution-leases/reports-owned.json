@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "scope": "58 actual PostgreSQL report/admin/retention checks, including isolated no-network CPU decoder for the existing rekey path. Exact four tested source hashes match this integration.",
+  "integration_commit": "dbb448e756cdcc8fe44110f41014588d47e19a8b",
+  "owned_sources_match_committed_integration": true,
+  "owner_receipt_sha256": "5e90bb40b24601945cd042115a4ae3846af20e0ce5878efb5612d36708fd756c",
+  "owner_receipt": {
+    "command": "python -m pytest -q services/api/test_execution_reports_owned.py services/api/test_admin.py services/api/test_gpu_snapshot_admin.py services/api/test_retention.py",
+    "exit_code": 0,
+    "counts": {
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "elapsed_seconds": 53.972,
+    "source_before": {
+      "services/api/admin.py": "4b7341f0b2bec412b214d9bce13b9b938ddeb4f8e92b718eb9f321f1af32021e",
+      "services/api/execution_reports.py": "85b6ee35bf17e7512efc06237e654ba4ff50fe91b58b7c15a8fe0cddb0cd99d5",
+      "services/api/retention.py": "084a26a313dcb411d236c68da1db3d97e027a80d849a0450e4480e7507d9c055",
+      "services/api/test_execution_reports_owned.py": "27b8d56b90c4ce4687f81855300725ea8594f2195a5b66c0bf56de3bb2e3121e"
+    },
+    "source_after": {
+      "services/api/admin.py": "4b7341f0b2bec412b214d9bce13b9b938ddeb4f8e92b718eb9f321f1af32021e",
+      "services/api/execution_reports.py": "85b6ee35bf17e7512efc06237e654ba4ff50fe91b58b7c15a8fe0cddb0cd99d5",
+      "services/api/retention.py": "084a26a313dcb411d236c68da1db3d97e027a80d849a0450e4480e7507d9c055",
+      "services/api/test_execution_reports_owned.py": "27b8d56b90c4ce4687f81855300725ea8594f2195a5b66c0bf56de3bb2e3121e"
+    },
+    "log": ".data/execution-leases/report-final-58.log",
+    "junit": ".data/execution-leases/report-final-58.xml",
+    "scope": "Disposable PostgreSQL UUID schemas and isolated no-network CPU decoder. No GPU/model/main database calls.",
+    "history": [
+      "report-first.xml:26 preliminary pass",
+      "report-second.xml:25 pass19 setup errors from disposable tmpfs capacity; replacement disposable DB provided",
+      "report-final.json:56 pass1 decoder-prerequisite retention failure; sandbox absent => rejected asset, no rekey rows; diagnostic receipts retained",
+      "report-accepted.json:57 pass0 skip with isolated CPU decoder; before final missing-outbox unknown-history guard"
+    ]
+  }
+}

@@ -24,18 +24,20 @@ GitHub section tracks each later integrated source's separate outcome.
 | 2 | Continue full general-web reasoning, FP8/public64K, supported video/LTX and broader adapter/media-training work | Exact source/runtime/access/rights requirements and independent quality/semantic evaluation are listed in the report; these remain source/engineering gaps as well as qualification work. |
 | 2 | Execute external, policy, human, deployment and fleet gates when prerequisites exist | No policy, credentials, human observations or physical fleet are invented. iOS/Android-dependent acceptance remains excluded. |
 
-The public SGLang source packet has completed local API/web/contract verification;
-its exact integrated push remains the final check before the next source packet.
-Native activation still needs genuine public-text and fixed-JSON attestations,
-private tokenizer/runtime evidence and free allowed A1000/4 hardware.
+The public SGLang integrated push240d211 passed hosted CI. The
+[execution lease/report packet](execution-leases-20261124.md) now implements
+durable claim/renew/close intervals, unknown historical coverage and frozen
+Staff allocation-estimate pages/export. Local source/API/Chromium/contract/CI-stage
+checks pass; its exact integrated push remains the next gate. Actual native
+kernel/fiat/fleet attribution is still open, and native activation still needs
+genuine qualification and free permitted A1000/4 hardware.
 
-Next, implement durable lease intervals and a staff allocation-estimate report.
-Use database time after locks, preserve immutable claim identities and explicit
-close reasons, fence stale workers and keep historical missing data unknown.
-Union shared-device windows without charging overlap twice. Kernel time, CUDA
-release confirmation and actual fiat stay unknown until real engine-side
-attribution and authentic rates exist. Customer credits do not change. This is
-another bounded three-to-five-hour implementation/verification packet.
+After that push passes, implement a bounded server-owned JSON preset registry
+and outline-json-v1. Preserve answer-json-v1 identities and require independent
+parser/tokenizer/runtime attestations per schema. The source packet can be
+verified using isolated PostgreSQL and explicit CPU private transports. Next
+consider one named read-only tool round trip with scoped execution and durable
+stages; arbitrary tools/reasoning exposure is not implemented by a parser alone.
 
 The current 193-row matrix remains 145 implemented / 47 partial / one superseded.
 The 47 partial rows are 32 base requirements and 15 dependent scenarios, not 47

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Earlier verification failures are retained, not counted as final passes. No product defect was found in these failures.",
+  "cases": [
+    {
+      "lane": "producer first",
+      "reason": "Owner provider fixture reserved text context against zero-context external-provider pool; corrected to video fixture. Original private log/XML retained."
+    },
+    {
+      "lane": "parallel producer/report",
+      "reason": "Root undersized dedicated PostgreSQL PGDATA tmpfs at512MiB; DiskFull during migration tests. Only owned disposable DB replaced with disk-backed labeled volume; full original logs/receipts retained."
+    },
+    {
+      "lane": "report retention regression",
+      "reason": "Existing rekey test uploaded a rejected asset because isolated decoder pin was absent. Root verified exact three source hashes and cached no-network CPU image, configured own decoder; unchanged retention suite then passed."
+    },
+    {
+      "lane": "independent API",
+      "reason": "Initial quote fixture expected200 rather than established201; one cursor test incorrectly expected identical HMAC expiry bytes across seconds. Corrected test assumptions only; source/API behaviors unchanged."
+    },
+    {
+      "lane": "web units",
+      "reason": "Initial assertion forbade any device-specific subtotal when overall missing-history total is unknown. Restricted assertion to the overall unknown aggregate; no product change. Original log retained."
+    },
+    {
+      "lane": "Chromium first",
+      "receipt": "artifacts/verification/execution-leases/browser-20261124T142542Z-ae525a.json",
+      "reason": "Five milestones passed, then exact wrapping-label locator timed out; unrelated decoder readiness attempts were blocked. Prefix locator and explicit disabled text-only decoder fixed harness; source/process/schema/port cleanup verified."
+    },
+    {
+      "lane": "main API smoke first",
+      "reason": "All report checks passed before harness expected204 logout; established logout returns200 signed_out:true and already revoked the session. Same action key reused after fixture correction; no additional report or product change."
+    }
+  ]
+}

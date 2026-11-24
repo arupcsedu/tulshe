@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "scope": "179 actual PostgreSQL/CPU producer and existing publication/fencing regressions. Owner baseline SHA is historical; exact seven tested input hashes match this integration. No kernel/model/cost qualification.",
+  "integration_commit": "dbb448e756cdcc8fe44110f41014588d47e19a8b",
+  "owned_sources_match_committed_integration": true,
+  "owner_receipt_sha256": "20fe54d0bcadbff0f2fde1332cf68652fd21bbe0217ed499e405c48553afc8a7",
+  "owner_receipt": {
+    "schema_version": "1.0.0",
+    "started_at_utc": "2026-11-24T14:19:09.596295+00:00",
+    "source_before": {
+      "services/api/migrations/035_execution_leases.sql": "e7bcb207a372623b988e71a1a222e1041562ce95b3ddd057f0579d0e66f39eab",
+      "services/api/execution_accounting.py": "1ea34a7b61572fe0b6a3d031dcf0e038641c1a2eb1f80b576fd4468ee697dca5",
+      "services/api/worker.py": "a7093aafba2729ca78d850f98e27ef49954631853070b79c71f3277c8784bfd7",
+      "services/api/jobs.py": "99f2227cc266625701d2627617f361bcdaf45d4913d4ca7d97b5afa28d737704",
+      "services/api/provider_bridge.py": "14e64e53fa19aa0821a80ef6873b9cf89365f96e62e14a6074e9af6ec04acad4",
+      "services/api/capacity.py": "c7014911816f27252b59b7db82a27570ef0d3e064b53f514e8c289e88908d266",
+      "services/api/test_execution_accounting_producer.py": "0c665ca921e95f1a17f81c872f83e252b0dd3690385ce00c65cc396c1fa4970e"
+    },
+    "source_commit": "240d2110201f165075fb644af3ffc0205cdab4c6",
+    "command": ".venv/bin/python -m pytest -q services/api/test_execution_accounting_producer.py services/api/test_capacity.py services/api/test_sglang_capacity.py services/api/test_worker_errors.py services/api/test_sglang_text_api.py services/api/test_fixed_json_api.py services/api/test_publication_safety.py tests/verification/backend_web_longjobs/test_claim_cutoff.py tests/verification/backend_web_longjobs/test_finalizer.py tests/verification/backend_web_longjobs/test_budget_capacity.py --junitxml=.data/execution-leases/producer-final.xml",
+    "scope": "Actual dedicated disposable PostgreSQL UUID schemas, injected CPU engine/tokenizer and clock/fencing/publication checks; no GPU, model, paid provider or main application database writes.",
+    "initial_failure": {
+      "tests": 26,
+      "passed": 25,
+      "failed": 1,
+      "reason": "Owner provider fixture used text context against the zero-context provider pool; corrected fixture only.",
+      "xml_sha256": "6e9eb9b3209206c57f4c417b611b8b253dce9699853dbd507093e6d8c7ccd7a2",
+      "log_sha256": "986bccf5914291553d54628c99dfa3d65fd05a2fea23cb4bf4cda15dca50c92e"
+    },
+    "preserved_broad_failure": {
+      "directory": ".data/execution-leases/history/producer-diskfull-20261124T141744Z",
+      "tests": 179,
+      "failures": 2,
+      "errors": 142,
+      "reason": "Dedicated512MiB tmpfs PostgreSQL ran out of storage; root replaced only that disposable database. One owner direct-requirements assertion omitted capability_id and was corrected without production changes.",
+      "xml_sha256": "8394e897582ff5cb04672a59f68caeb0fdd618f2af2131c45209c92b0b857a5e",
+      "log_sha256": "734a306d95a0b1e58960274a2f09133f2f2151d2671b44011fac5a8fe1104a3b"
+    },
+    "source_after": {
+      "services/api/migrations/035_execution_leases.sql": "e7bcb207a372623b988e71a1a222e1041562ce95b3ddd057f0579d0e66f39eab",
+      "services/api/execution_accounting.py": "1ea34a7b61572fe0b6a3d031dcf0e038641c1a2eb1f80b576fd4468ee697dca5",
+      "services/api/worker.py": "a7093aafba2729ca78d850f98e27ef49954631853070b79c71f3277c8784bfd7",
+      "services/api/jobs.py": "99f2227cc266625701d2627617f361bcdaf45d4913d4ca7d97b5afa28d737704",
+      "services/api/provider_bridge.py": "14e64e53fa19aa0821a80ef6873b9cf89365f96e62e14a6074e9af6ec04acad4",
+      "services/api/capacity.py": "c7014911816f27252b59b7db82a27570ef0d3e064b53f514e8c289e88908d266",
+      "services/api/test_execution_accounting_producer.py": "0c665ca921e95f1a17f81c872f83e252b0dd3690385ce00c65cc396c1fa4970e"
+    },
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-24T14:22:32.537578+00:00",
+    "tests": 179,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 201.72,
+    "source_unchanged": true,
+    "passed": true,
+    "xml_sha256": "d7c670956b6f49595448bccc89a165c5a7612910bdfe2c5dab38c09cdf6a8381",
+    "log_sha256": "4e6f1ec8c5732459d6295b960bb6a20ee015c17b759ea91c69534b29aac30751",
+    "real_model_calls": 0,
+    "gpu_calls": 0,
+    "main_application_rows_modified": false
+  }
+}
