@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-11-24",
+  "audited_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+  "source": "docs/tulshe-dev.md",
+  "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
+  "preserved_inputs": {
+    "artifacts/verification/requirements/remaining-requirements.json": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae",
+    "artifacts/verification/requirements/remaining-requirements.md": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba",
+    "artifacts/verification/requirements/checkpoint-risks.md": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b",
+    "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
+  },
+  "runtime_observation": {
+    "observed_at": "2026-11-24T18:05:59.526238+00:00",
+    "client_as_of": "2026-11-24",
+    "client_timezone": "America/New_York",
+    "authority": "Authenticated read-only Docker/config/HTTP/PostgreSQL observation after MCP source reload at zero active work. Only observer/development sessions write auth state; main smoke revokes its session. No GPU/model lifecycle, customer quote/job/lease/credit mutation or qualification. Independent actual SDK HTTP/CPU/API/Chromium evidence uses synthetic supplier transports separately.",
+    "snapshot_evidence": "artifacts/verification/mcp-sessions/current-state.json",
+    "collector_path": "tests/verification/two_a100/current_state.py",
+    "collector_sha256": "cd064c16398e32af90ed7208969087d67dd34639033a8b6caaea349f4f2cdbc0",
+    "web_and_api_http": 200,
+    "managed_processes_running": 15,
+    "gpu_model_containers_stopped": 12,
+    "gpu_model_containers_running": 0,
+    "original_backups_preserved": 12,
+    "gpu_profile": "two-a100",
+    "allowed_devices": [
+      0,
+      4
+    ],
+    "maximum_a100_devices": 2,
+    "runtime_mode": "exclusive-cold-profiles",
+    "maximum_running_cells_per_device": 1,
+    "automatic_model_start": false,
+    "gpu_activation_blocked": true,
+    "foreign_allocations_by_allowed_device": {
+      "0": [
+        "ragbench_engine"
+      ],
+      "4": [
+        "ragbench_engine"
+      ]
+    },
+    "all_tulshe_gpu_containers": {
+      "gpu_request_container_count": 45,
+      "running_count": 0,
+      "restart_disabled_count": 45
+    },
+    "available_native_profiles": 0,
+    "physical_gpu_capabilities": 16,
+    "available_capabilities": 13,
+    "available_by_environment": {
+      "cpu-dev": 10,
+      "live-read-only": 2,
+      "cpu-pretrained-staging": 1
+    },
+    "known_blocked_native_profiles": [
+      "text-qwen35-9b",
+      "text-qwen38-27b",
+      "research-model-brief",
+      "research-model-deep",
+      "speech-qwen3-06b",
+      "song-acestep15",
+      "video-kandinsky6-lite",
+      "effects-moss",
+      "song-acestep15-120",
+      "video-kandinsky720",
+      "video-kandinsky6-image",
+      "video-kandinsky6-audio",
+      "video-wan22-performer",
+      "video-ltx25-audio",
+      "image-flux-klein",
+      "image-z-turbo"
+    ],
+    "nonterminal_jobs": 0,
+    "active_execution_leases": 0,
+    "held_credits": 0,
+    "financial": {
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "runtime_purge_pending": 0,
+      "deletion_backlog": 0
+    },
+    "gpu_indices": [
+      0,
+      4
+    ],
+    "display_gpu_excluded": 3,
+    "model_starts": 0,
+    "generation_jobs_submitted": 0,
+    "live_two_a100_output_qualification": false,
+    "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
+    "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
+    "qualification_effect": "Private HTTP MCP resource lifetime now has instance-owned server-only admission/idle bounds and actual SDK/PG/Chromium recovery/cancellation proof; canonical production Runtime.call stays in-process, provider/native activation remains off. CPU fixtures issue no supplier/model/native eligibility or representative performance qualification. Source108a137 reloaded at zero work with15 healthy services, only A1000/4 cold layout, all12 original backups and unrelated allocations unchanged. All16 physical GPU capabilities unavailable; broader source/policy/rights/human/platform/fleet and actual kernel/fiat gates remain open.",
+    "deployment_evidence": "artifacts/verification/mcp-sessions/deployment.json",
+    "staff_gpu_web_evidence": "artifacts/verification/gpu-deployment-web/main-live.json",
+    "github_publication": {
+      "repository": "https://github.com/arupcsedu/tulshe",
+      "visibility": "private",
+      "authenticated_account": "arupcsedu",
+      "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
+      "observed_hosted_status": "success",
+      "new_product_integrated_push_verification": "The bounded pinned bootstrap repair aa61d41 passes 343 local CI/contract cases and actual scratch network/cache CLI. The exact following metadata push requires its own full hosted result; prior heads remain separate.",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
+      "latest_observed_attempt": {
+        "source_commit": "cda32e4f7c2599e0feb23180042c39b5c33be588",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45471588578",
+        "status": "failed",
+        "evidence": "artifacts/verification/github-ci/hosted-cda32e4.json",
+        "backend_web_browser_reached": false,
+        "failure_phase": "Install CPU tooling: upstream download connection timeout"
+      },
+      "previous_repair_attempt": {
+        "source_commit": "dd9fa6cd1931060a6323bea60878f758ed0fbc96",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45468236525",
+        "status": "failed",
+        "evidence": "artifacts/verification/github-ci/hosted-dd9fa6c.json",
+        "python_passed": 3506,
+        "python_failed": 1,
+        "web_browser_reached": false,
+        "failure_scope": "Default-namespace old-path control; namespace isolation fix independently verified locally."
+      }
+    },
+    "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
+    "outline_discovery_main_evidence": "artifacts/verification/outline-json/main-api.json",
+    "original_backups_evidence": "artifacts/verification/mcp-sessions/rollback-backups.json",
+    "main_discovery_evidence": "artifacts/verification/mcp-sessions/main-api.json",
+    "repair_verification": {
+      "source_commit": "5bb9d6afff311d12f54a6af5a92e239e6b464701",
+      "scope": "Only fixture, diagnostic uploader and tests changed. Production source is byte-identical to deployed 108a137; the prior dated main observation remains authoritative without a new restart or invented fresh observation.",
+      "evidence": "artifacts/verification/calculator-ci-repair/integration.json",
+      "owned_dependency_cleanup": "artifacts/verification/calculator-ci-repair/cleanup.json",
+      "native_or_supplier_qualification_issued": false
+    },
+    "namespace_isolation_verification": {
+      "source_commit": "7c518d698416e9cf465053937f180dc8a0b5098c",
+      "scope": "Only the regression test changes. Both clients and exact-ID disposal use a unique registered namespace; a strong active default poller remains separate. The prior dated production observation remains unchanged, without a new restart or invented fresh observation.",
+      "evidence": "artifacts/verification/calculator-namespace-repair/integration.json",
+      "owned_cleanup_evidence": "artifacts/verification/calculator-namespace-repair/cleanup.json",
+      "native_or_supplier_qualification_issued": false
+    },
+    "bootstrap_repair_verification": {
+      "source_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+      "scope": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged.",
+      "evidence": "artifacts/verification/ci-bootstrap-repair/integration.json",
+      "main_restart_required": false,
+      "native_or_supplier_qualification_issued": false
+    }
+  }
+}

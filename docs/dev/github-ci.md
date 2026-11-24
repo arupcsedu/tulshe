@@ -1,5 +1,9 @@
 # GitHub push verification
 
+## November 24 MCP browser Node resolution
+
+The [MCP browser Node repair](ci-node-runtime-repair-20261124.md), source `88278aa`, uses the pinned Node runtime from PATH with an existing local fallback. The previous push passed 3,559 Python cases, 428 web tests, seven Chromium cases and calculator histories, then failed before MCP browser startup on its checkout-only Node path. The corrected local MCP wrapper and 357 CI/contract safeguards pass. The next exact pushed head still requires full hosted verification. Application/MCP service code and the two-A100 policy are unchanged; earlier notices are dated snapshots.
+
 ## November 24 pinned CI tool acquisition
 
 The [pinned CI tool repair](ci-bootstrap-repair-20261124.md), source `aa61d41`, passes 343 local CI/contract safeguards and an actual clean-checkout download/cache check. The namespace push failed during upstream FFmpeg download before tests; the prior calculator repair failed one default-namespace regression control, now isolated. Both completed failures are preserved. The next exact push requires full hosted verification. Application/MCP bytes and the two-A100 policy remain unchanged; earlier notices are dated snapshots.

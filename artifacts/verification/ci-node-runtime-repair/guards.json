@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "source_commit": "88278aa2013b26b11750f7f1c900f80eb5e24532",
+  "completed_at": "2026-11-24T20:46:56.363781+00:00",
+  "elapsed_seconds": 10.953,
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/ci",
+    "contracts/checks",
+    "--junitxml=/raid/arup/tulshe/.data/ci-node-runtime-repair/combined.xml"
+  ],
+  "counts": {
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "tests": 357,
+    "passed": 357
+  },
+  "source_file_count": 1930,
+  "source_unchanged": true,
+  "xml_sha256": "4467410dce2018aa4bc4844c8bded2779a7791b655968e6e7ff1710158807bc7",
+  "log_sha256": "ff7ada664f23e4fa4f7adfc273bcc6b40123839f3a0703ac226dfd18415a9934",
+  "scope": "CPU-only CI and contract safeguards; isolated data root and blackhole database; no application services or model calls.",
+  "source_manifest_sha256": "b0765d73807af92a2fdc152c9d47da8950cef2a890d546c3faff033faee8a46c",
+  "breakdown": {
+    "ci": 315,
+    "contracts": 42,
+    "new_node_cases": 14
+  },
+  "counting_note": "Owner16 overlaps these357 cases; they are not added together.",
+  "private_receipt_sha256": "7a75cd9c145c662d84c9ca332721e5d3ef61d916b96ca97136d817d8515734c3"
+}

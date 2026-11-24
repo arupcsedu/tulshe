@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "observed_at": "2026-11-24T20:55:27.633518+00:00",
+  "scope": "Only exact owned label+CID/volume/network disposed. Main services/other containers/GPU-model resources untouched.",
+  "owned_resource_ids": {
+    "container": "0e9d25d6ab55c2b209379ebae618f67c5fd802d4dd123efa788824d144031edb",
+    "volume": "tulshe-mcp-node-20261124-data",
+    "network": "tulshe-mcp-node-20261124-net"
+  },
+  "absent": {
+    "container": true,
+    "volume": true,
+    "network": true
+  },
+  "postgres_port": 26378,
+  "port_not_listening": true,
+  "port_rebindable": true,
+  "main_counts_before": {
+    "jobs": 873,
+    "quotes": 1239,
+    "intents": 36,
+    "execution_leases": 0,
+    "journals": 3871,
+    "held_credits": 0
+  },
+  "main_counts_after": {
+    "jobs": 873,
+    "quotes": 1239,
+    "intents": 36,
+    "execution_leases": 0,
+    "journals": 3871,
+    "held_credits": 0
+  },
+  "main_counts_preserved": true,
+  "runtime_env_before_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+  "runtime_env_after_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+  "runtime_env_preserved": true,
+  "campaign_exit_code": 0,
+  "total_wrapper_and_cleanup_elapsed_seconds": 28.642
+}

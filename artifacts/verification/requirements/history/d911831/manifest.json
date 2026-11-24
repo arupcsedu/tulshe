@@ -1,0 +1,36 @@
+{
+  "preserved_source_commit": "d911831ae3fee9e01f53493494ca8888fe840013",
+  "scope": "Previous pinned-bootstrap audit preserved verbatim before the MCP browser PATH Node repair. Original brief and accepted inputs remain unchanged.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archive_path": "artifacts/verification/requirements/history/d911831/current-baseline.json",
+      "sha256": "8d9d8f737b6e0052436ec81e0239bc58acae5223138e50d54047b0a6427b7f85"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archive_path": "artifacts/verification/requirements/history/d911831/reconciliation-platform.json",
+      "sha256": "08e8349c26307a8c6e160ec3cefb9f0b85237bf278dcff6e86e7e91ce09f5938"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archive_path": "artifacts/verification/requirements/history/d911831/reconciliation-acceptance.json",
+      "sha256": "2c0a5193b183e4e529902d12abea6ef66131e47cf591ee754d1bc786ea37bc45"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archive_path": "artifacts/verification/requirements/history/d911831/current-requirements.json",
+      "sha256": "8b484f045cd61252d716d1d1aeb2f945afef16121066fddefbca73cb08db5961"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archive_path": "artifacts/verification/requirements/history/d911831/current-requirements.md",
+      "sha256": "cccb3d85f192ac585fc88f9b68cdbb3580f45bff97f5fba0e6204846ff617a66"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archive_path": "artifacts/verification/requirements/history/d911831/current-audit-check.json",
+      "sha256": "92ad306361779188b1786075bd72177d98b7feff8ab25e4c0aa79ab93447cc5c"
+    }
+  ]
+}

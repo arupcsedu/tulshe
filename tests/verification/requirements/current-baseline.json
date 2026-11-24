@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+  "audited_commit": "88278aa2013b26b11750f7f1c900f80eb5e24532",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -102,15 +102,20 @@
       "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
       "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "The bounded pinned bootstrap repair aa61d41 passes 343 local CI/contract cases and actual scratch network/cache CLI. The exact following metadata push requires its own full hosted result; prior heads remain separate.",
+      "new_product_integrated_push_verification": "The MCP browser PATH Node repair 88278aa passes 357 local safeguards and the original 14-milestone actual isolated MCP wrapper. The exact following metadata push requires its own complete hosted result; prior failed and successful heads remain separate.",
       "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
       "latest_observed_attempt": {
-        "source_commit": "cda32e4f7c2599e0feb23180042c39b5c33be588",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45471588578",
+        "source_commit": "d911831ae3fee9e01f53493494ca8888fe840013",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45477573836",
         "status": "failed",
-        "evidence": "artifacts/verification/github-ci/hosted-cda32e4.json",
-        "backend_web_browser_reached": false,
-        "failure_phase": "Install CPU tooling: upstream download connection timeout"
+        "evidence": "artifacts/verification/github-ci/hosted-d911831.json",
+        "python_passed": 3559,
+        "python_skipped": 7,
+        "python_deselected": 7,
+        "web_tests_passed": 428,
+        "chromium_passed": 7,
+        "mcp_browser_started": false,
+        "failure_phase": "MCP browser checkout-only Node path assertion before startup"
       },
       "previous_repair_attempt": {
         "source_commit": "dd9fa6cd1931060a6323bea60878f758ed0fbc96",
@@ -121,6 +126,14 @@
         "python_failed": 1,
         "web_browser_reached": false,
         "failure_scope": "Default-namespace old-path control; namespace isolation fix independently verified locally."
+      },
+      "bootstrap_previous_failed_attempt": {
+        "source_commit": "cda32e4f7c2599e0feb23180042c39b5c33be588",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45471588578",
+        "status": "failed",
+        "evidence": "artifacts/verification/github-ci/hosted-cda32e4.json",
+        "backend_web_browser_reached": false,
+        "failure_phase": "Install CPU tooling: upstream download connection timeout"
       }
     },
     "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
@@ -145,6 +158,13 @@
       "source_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
       "scope": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged.",
       "evidence": "artifacts/verification/ci-bootstrap-repair/integration.json",
+      "main_restart_required": false,
+      "native_or_supplier_qualification_issued": false
+    },
+    "node_runtime_repair_verification": {
+      "source_commit": "88278aa2013b26b11750f7f1c900f80eb5e24532",
+      "scope": "The MCP browser now resolves PATH Node first, falls back only to the existing checkout pin when absent, requires executable exact v22.23.5 with a five-second version check, and validates before creating fixture resources. Source-bound local safeguards pass 357 cases (315 CI and 42 contracts), including 14 new resolver cases; the actual isolated MCP wrapper passes its original 14 milestones with accounting and cleanup evidence. Hosted d911831 passed 3,559 Python cases, 428 web tests, seven Chromium cases, calculator 17 milestones/seven actual closed histories and exact FFmpeg mirror pins, then failed before MCP startup on its hardcoded local Node path. Its original failure is preserved. Production app/MCP service, web product, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact following push requires full hosted verification; the prior dated runtime observation remains unchanged.",
+      "evidence": "artifacts/verification/ci-node-runtime-repair/integration.json",
       "main_restart_required": false,
       "native_or_supplier_qualification_issued": false
     }

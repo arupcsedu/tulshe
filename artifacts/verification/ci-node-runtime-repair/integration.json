@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "observed_at": "2026-11-24T20:57:13.599629+00:00",
+  "source_commit": "88278aa2013b26b11750f7f1c900f80eb5e24532",
+  "reviewed_changes": [
+    {
+      "path": "tests/verification/ci/test_mcp_node_runtime.py",
+      "sha256": "29974c6c2db90be2ac5916af68c91de47b728a6216f0fdc8d48be66bdf0db2b0"
+    },
+    {
+      "path": "tests/verification/mcp_sessions/browser.py",
+      "sha256": "fafc3c4c1a282aac7cb54bdb2eb26add1732b8f5367495893d536ed90ae3ca19"
+    }
+  ],
+  "deployed_application_source": "108a137542009d33abed0d1a5807bfdd19abe99d",
+  "production_changes_since_deployment": [],
+  "scope": "Only the MCP browser Node resolver and its14 focused cases changed. Actual wrapper/cleanup and357 safeguard results are source-bound; production services/UI/contracts/SDKs/migrations/prices and configuration remain unchanged. Prior main runtime observation remains dated, without a new main restart or GPU qualification.",
+  "actual_ci_wrapper_checks": 14,
+  "actual_ci_wrapper_elapsed_seconds": 27.546,
+  "stable_source_files": 1930,
+  "guard_passes": 357,
+  "main_counts_preserved": true,
+  "runtime_env_unchanged": true,
+  "runtime_env_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+  "application_restart_performed": false,
+  "model_starts": 0,
+  "gpu_calls": 0,
+  "paid_calls": 0,
+  "new_native_or_vendor_qualification": false,
+  "new_exact_hosted_head_status": "Not claimed; next normal metadata push requires full hosted verification.",
+  "prior_main_snapshot": "artifacts/verification/mcp-sessions/current-state.json",
+  "stage_evidence": "artifacts/verification/ci-node-runtime-repair/ci-stage.json",
+  "cleanup_evidence": "artifacts/verification/ci-node-runtime-repair/cleanup.json"
+}

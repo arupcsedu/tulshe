@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Preserve failed prerequisites and exact failed hosted head separately from the one completed local MCP acceptance campaign.",
+  "prior_hosted": {
+    "commit": "d911831ae3fee9e01f53493494ca8888fe840013",
+    "run": "https://github.com/arupcsedu/tulshe/actions/runs/45477573836",
+    "status": "failed",
+    "private_receipt": ".data/ci-bootstrap-repair/final-ci-status.json",
+    "sha256": "6db8782791a6ce4abb7d9a3b30f1eef8a4b24278a486c9ba921cf87be97a5d21",
+    "python_passed": 3559,
+    "python_skipped": 7,
+    "python_deselected": 7,
+    "web_tests_passed": 428,
+    "chromium_passed": 7,
+    "mcp_started": false,
+    "failure": "Checkout-only Node path; fixture now resolves PATH with exact version."
+  },
+  "local_preparations": [
+    {
+      "status": "failed_before_campaign",
+      "reason": "Owned PostgreSQL healthy, but internal bridge did not expose requested loopback port. Recreated only owned fixture bridge.",
+      "private_receipt": ".data/mcp-node-runtime-repair/setup-first.json",
+      "sha256": "5677ee0efb2c62775ac21f7a91b0923a70a67c5f7899d48fa94833df3af42873"
+    },
+    {
+      "status": "failed_before_campaign",
+      "reason": "Private absolute orchestration script lacked project import root: ModuleNotFoundError tools, before CI/config import. Corrected only ignored script; own cleanup/main preservation passed.",
+      "private_log": ".data/mcp-node-runtime-repair/first-preparation/ci-stage.log",
+      "log_sha256": "aa3229d615057986868d3bbb62e937ec9556aaa033e200146c74b9eebf109081",
+      "cleanup_sha256": "a6661a973571406728f641c9deb9fe00c818e7328ffbd82ef2c2cabfdd8a6d67"
+    }
+  ],
+  "actual_local_acceptance_campaigns": 1,
+  "actual_local_acceptance_passed": true,
+  "actual_local_acceptance_source": "88278aa2013b26b11750f7f1c900f80eb5e24532",
+  "actual_local_wrapper_sha256": "27b28665fa518947ddb5365c15c18cbd15d51635853f2342fb5d1aa4273ca9bb",
+  "all_failed_inputs_preserved": true,
+  "native_model_or_public_profile_activation": false
+}

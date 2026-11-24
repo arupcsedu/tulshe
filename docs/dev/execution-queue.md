@@ -1,5 +1,14 @@
 # Remaining implementation execution queue
 
+## Current next actions after MCP browser Node repair — November 24
+
+The [MCP browser Node repair](ci-node-runtime-repair-20261124.md), source `88278aa`, uses the pinned Node runtime from PATH with an existing local fallback. The previous push passed 3,559 Python cases, 428 web tests, seven Chromium cases and calculator histories, then failed before MCP browser startup on its checkout-only Node path. The corrected local MCP wrapper and 357 CI/contract safeguards pass. The next exact pushed head still requires full hosted verification. Application/MCP service code and the two-A100 policy are unchanged; earlier notices are dated snapshots.
+
+1. Push the reviewed Node repair and evidence; verify the exact new head through all backend, web and eight Chromium tests. Preserve artifact, log, source, actual Temporal/accounting and cleanup proof.
+2. Continue the next bounded native fixed-JSON component check only with a fresh free GPU0 check and the existing admission/fault guards; only physical A100s 0 and 4 are allowed. Keep approved research-source, media/training, policy, human, platform, fleet and genuine kernel/fiat prerequisites separate.
+
+The matrix remains 193 rows: 145 implemented, 47 partial and one superseded. iOS/Android-dependent acceptance stays excluded. Earlier queues preserve dated snapshot scope.
+
 ## Current next actions after CI bootstrap repair — November 24
 
 The [pinned CI tool repair](ci-bootstrap-repair-20261124.md), source `aa61d41`, passes 343 local CI/contract safeguards and an actual clean-checkout download/cache check. The namespace push failed during upstream FFmpeg download before tests; the prior calculator repair failed one default-namespace regression control, now isolated. Both completed failures are preserved. The next exact push requires full hosted verification. Application/MCP bytes and the two-A100 policy remain unchanged; earlier notices are dated snapshots.

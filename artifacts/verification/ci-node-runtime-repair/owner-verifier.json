@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "completed_at": "2026-11-24T20:45:48.369957+00:00",
+  "scope": "CPU-only Node resolver/exact-version/path/error regressions using owned executable fixtures and existing browser-lane delegation guards; no application services, database, GPU/model, download or system PATH changes.",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/ci/test_mcp_node_runtime.py",
+    "tests/verification/ci/test_push_ci.py::test_browser_lane_keeps_existing_checks_and_adds_mcp_only_when_enabled",
+    "--junitxml=/raid/arup/tulshe/.data/mcp-node-repair/owner-final.xml"
+  ],
+  "counts": {
+    "tests": 16,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "elapsed_seconds": 0.14,
+  "source_before": {
+    "tests/verification/mcp_sessions/browser.py": "fafc3c4c1a282aac7cb54bdb2eb26add1732b8f5367495893d536ed90ae3ca19",
+    "tests/verification/ci/test_mcp_node_runtime.py": "29974c6c2db90be2ac5916af68c91de47b728a6216f0fdc8d48be66bdf0db2b0"
+  },
+  "source_after": {
+    "tests/verification/mcp_sessions/browser.py": "fafc3c4c1a282aac7cb54bdb2eb26add1732b8f5367495893d536ed90ae3ca19",
+    "tests/verification/ci/test_mcp_node_runtime.py": "29974c6c2db90be2ac5916af68c91de47b728a6216f0fdc8d48be66bdf0db2b0"
+  },
+  "source_unchanged": true,
+  "diff_check": "passed",
+  "native_plan_edited": false,
+  "outputs": {
+    "xml_sha256": "fb108d03710f353398285b092859e94f808191f15e88ebfdbf0201d1cadc34a6",
+    "log_sha256": "e2406addfc2bd3e31bf1539ab0d692be6cb0019647c1bebce4d4e034e267d82f"
+  }
+}

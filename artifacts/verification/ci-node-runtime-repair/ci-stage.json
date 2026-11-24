@@ -1,0 +1,226 @@
+{
+  "passed": true,
+  "source_commit": "88278aa2013b26b11750f7f1c900f80eb5e24532",
+  "started_at": "2026-11-24T20:54:59.227364+00:00",
+  "scope": "Actual MCP14 CI wrapper on own CPU PostgreSQL with real Node selected through private PATH-only symlink; supplier HTTP/downloads mocked, no main/Temporal/GPU/model/paid calls.",
+  "node_selection": {
+    "path_lookup": "/raid/arup/tulshe/.data/mcp-node-runtime-repair/path-only-bin/node",
+    "resolved_executable": "/raid/arup/tulshe/.tools/node-v22.23.5-linux-x64/bin/node",
+    "exact_version_verified": "v22.23.5",
+    "local_node_cache_directory_in_PATH": false
+  },
+  "private_harness_sha256": "c85e9ae9c58539a84147412b908ade1671c755c7e43ec7e932aff7049c08e902",
+  "step": {
+    "name": "mcp-sessions-browser",
+    "exit_code": 0,
+    "log_sha256": "e077a5e81726e0fd775d8a540c212851bb83af284eadcca8e1b7e4b0326872c0",
+    "receipt_sha256": "0f675cc08b2e80f3bbe86696d1efa878384a8f9193295c73b45e4a7264795700"
+  },
+  "checks": 14,
+  "private_receipt": ".data/mcp-node-runtime-repair/reports/mcp-sessions-browser.json",
+  "receipt_sha256": "0f675cc08b2e80f3bbe86696d1efa878384a8f9193295c73b45e4a7264795700",
+  "ci_validation": {
+    "passed": true,
+    "original_receipt_sha256": "3e88a5bb276029bf8a4155c2bb2f099b7408f02bcd7658affd8a1ed027b60088",
+    "diagnostics": {
+      "available": true,
+      "scope": "Only this invocation's whitelisted fixture diagnostics; large files are marked bounded previews. Keys, profiles, control and runtime data are excluded.",
+      "source_directory": ".data/mcp-sessions-browser/20261124T205459Z-dd9915",
+      "directory": "mcp-sessions-browser-diagnostics",
+      "files": [
+        {
+          "source_name": "report.json",
+          "file": "report.json",
+          "source_size_bytes": 3977,
+          "captured_size_bytes": 3977,
+          "truncated": false,
+          "sha256": "18b119396df909ef654549f5844b274432ce27b49096382eb05aa53d43532cf9"
+        },
+        {
+          "source_name": "checks.json",
+          "file": "checks.json",
+          "source_size_bytes": 1178,
+          "captured_size_bytes": 1178,
+          "truncated": false,
+          "sha256": "e5e32e21e74118be3842c05205ae9c5b73db3a5cde31d0f44a42f987d3638323"
+        },
+        {
+          "source_name": "api.log",
+          "file": "api.log",
+          "source_size_bytes": 186,
+          "captured_size_bytes": 186,
+          "truncated": false,
+          "sha256": "814bb9026de569a47e49d5f0261c4dc3a936a0b0ef9422ff6ca41a3703fcf27c"
+        },
+        {
+          "source_name": "worker.log",
+          "file": "worker.log",
+          "source_size_bytes": 0,
+          "captured_size_bytes": 0,
+          "truncated": false,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "source_name": "web.log",
+          "file": "web.log",
+          "source_size_bytes": 4716,
+          "captured_size_bytes": 4716,
+          "truncated": false,
+          "sha256": "9d0572e4ac175039b54db4bf519b23ebd5aefe8eda32aec0ac9798b336e2c867"
+        },
+        {
+          "source_name": "browser.log",
+          "file": "browser.log",
+          "source_size_bytes": 208,
+          "captured_size_bytes": 208,
+          "truncated": false,
+          "sha256": "b32bc7d0ae4fc7894269505de6229143f7f5abcef576e4ea267ae5905d0feff0"
+        }
+      ]
+    },
+    "schema_absent": true,
+    "owned_ports_released": true,
+    "gateway_shutdown_verified": true,
+    "owned_clients_reaped": true
+  },
+  "completed_at": "2026-11-24T20:55:26.773070+00:00",
+  "elapsed_seconds": 27.546,
+  "source_files": 1930,
+  "source_unchanged": true,
+  "canonical": {
+    "held_credits": 0,
+    "inference_intents": 2,
+    "settlements": 2,
+    "result_events": 1,
+    "token_events": 0,
+    "output_assets": 1,
+    "total_charge": 124,
+    "total_released": 124,
+    "completed_jobs": 1,
+    "cancelled_jobs": 1,
+    "mock_vendor_submit_calls": 2,
+    "mock_vendor_cancel_calls": 1,
+    "real_vendor_http_calls": 0,
+    "unexpected_commands": 0,
+    "paid_calls": 0,
+    "model_starts": 0,
+    "gpu_calls": 0,
+    "temporal_calls": 0,
+    "cpu_media": {
+      "fixture": "predetermined2s1280x72024fpsH264blueMP4",
+      "model_generated": false,
+      "fixture_sha256": "639eb3d172d6f46dbf2b4a618d40e57d33f4859c3e8802e0014c91a8d14ad731",
+      "published_asset_sha256": "ba489e3b5e1d2b530192a430d210ab7c9cc4bf8b1ef354d9e0b6ff798fa53861",
+      "full_decode": true,
+      "canonical_sanitized": true,
+      "fixture_codec_commands": 1,
+      "decoder_commands": 6,
+      "sandbox_network": "none"
+    }
+  },
+  "job_outcomes": [
+    {
+      "id": "job_976a3013c4c94443a4e852bd2dc646ea",
+      "quote_id": "quote_64197db001b94f61bf278fe78534eddb",
+      "state": "completed",
+      "charged_credits": 124,
+      "released_credits": 0
+    },
+    {
+      "id": "job_ac04c231b184412c88a955ac891b5e75",
+      "quote_id": "quote_e3749c4918bc4678b276eddf9c4741d7",
+      "state": "cancelled",
+      "charged_credits": 0,
+      "released_credits": 124
+    }
+  ],
+  "mcp": {
+    "used": true,
+    "sdk_version": "1.21.0",
+    "transport": "streamable-http",
+    "factory": "live-mcp",
+    "policy_scope": "explicit isolated fixture override",
+    "policy": {
+      "max_sessions": 2,
+      "idle_timeout_seconds": 1,
+      "sweep_interval_seconds": 0.25
+    },
+    "session_initializations": 8,
+    "session_expirations": 2,
+    "active_disconnects": 1,
+    "new_sessions_after_expiry": 2,
+    "local_journal_fallback_reads": 2,
+    "operations": [
+      {
+        "job_id": "job_976a3013c4c94443a4e852bd2dc646ea",
+        "request_id": "job_976a3013c4c94443a4e852bd2dc646ea_provider",
+        "attempt_id": "job_976a3013c4c94443a4e852bd2dc646ea_attempt1",
+        "original_remote_id": "50207de2-deec-4666-9c75-11d37131b90b",
+        "recovered_remote_id": "50207de2-deec-4666-9c75-11d37131b90b",
+        "cancel_remote_id": null,
+        "original_session_sha256": "0e52b6f37b1c7efde1a0d3084102137de2bfdf0bd726f6fc89d4bb3b317aed39",
+        "recovery_session_sha256": "691796904a9991a46c6362b5996b357a777d718b4e70cbc6599f38d2608e30aa",
+        "mock_vendor_submit_calls": 1,
+        "mock_vendor_poll_calls": 1,
+        "mock_vendor_cancel_calls": 0,
+        "supplier_fiat_minor": null,
+        "state": "completed"
+      },
+      {
+        "job_id": "job_ac04c231b184412c88a955ac891b5e75",
+        "request_id": "job_ac04c231b184412c88a955ac891b5e75_provider",
+        "attempt_id": "job_ac04c231b184412c88a955ac891b5e75_attempt1",
+        "original_remote_id": "8c8a3d58-0396-46bd-beb7-9b81bf4dfffd",
+        "recovered_remote_id": "8c8a3d58-0396-46bd-beb7-9b81bf4dfffd",
+        "cancel_remote_id": "8c8a3d58-0396-46bd-beb7-9b81bf4dfffd",
+        "original_session_sha256": "53c020bcff062b32609ec3370b199bf772ccf6ecb5bdfe2fdb3a41d2ca38a540",
+        "recovery_session_sha256": "ec758e681f77bf0c816a1639b74adecbe723cc0c36afd231a8a7f93eea844746",
+        "mock_vendor_submit_calls": 1,
+        "mock_vendor_poll_calls": 0,
+        "mock_vendor_cancel_calls": 1,
+        "supplier_fiat_minor": null,
+        "state": "cancelled"
+      }
+    ],
+    "client_losses": [
+      {
+        "job_id": "job_976a3013c4c94443a4e852bd2dc646ea",
+        "session_sha256": "0e52b6f37b1c7efde1a0d3084102137de2bfdf0bd726f6fc89d4bb3b317aed39",
+        "expired_status": 404,
+        "logical_active_at_loss": 1,
+        "http_active_at_loss": 1
+      },
+      {
+        "job_id": "job_ac04c231b184412c88a955ac891b5e75",
+        "session_sha256": "53c020bcff062b32609ec3370b199bf772ccf6ecb5bdfe2fdb3a41d2ca38a540",
+        "expired_status": 404,
+        "logical_active_at_loss": 0,
+        "http_active_at_loss": 0
+      }
+    ],
+    "expiry_effects": [
+      {
+        "customer_settlement_delta": 0,
+        "job_id": "job_976a3013c4c94443a4e852bd2dc646ea",
+        "mock_vendor_cancel_delta": 0,
+        "mock_vendor_submit_delta": 0
+      },
+      {
+        "customer_settlement_delta": 0,
+        "job_id": "job_ac04c231b184412c88a955ac891b5e75",
+        "mock_vendor_cancel_delta": 0,
+        "mock_vendor_submit_delta": 0
+      }
+    ],
+    "tool_counts": {
+      "model.capabilities.v1": 0,
+      "generation.submit.v1": 2,
+      "generation.status.v1": 4,
+      "generation.cancel.v1": 1,
+      "usage.reconcile.v1": 1
+    }
+  },
+  "private_full_receipt_sha256": "27b28665fa518947ddb5365c15c18cbd15d51635853f2342fb5d1aa4273ca9bb",
+  "source_manifest_sha256": "b0765d73807af92a2fdc152c9d47da8950cef2a890d546c3faff033faee8a46c",
+  "qualification_boundary": "Actual isolated SDK/PG/worker/Chromium and CPU synthetic media only. Supplier transport mocked; no native, real vendor, per-session memory ceiling or production qualification. Full raw resource observations remain in the hashed private report."
+}

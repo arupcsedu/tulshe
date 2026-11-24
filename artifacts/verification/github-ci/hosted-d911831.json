@@ -1,0 +1,1279 @@
+{
+  "schema": "tulshe.github-hosted-cpu-ci.receipt.v1",
+  "status": "failed",
+  "observed_at": "2026-11-24T20:45:24.166321+00:00",
+  "candidate_commit": "d911831ae3fee9e01f53493494ca8888fe840013",
+  "repository": {
+    "name": "arupcsedu/tulshe",
+    "url": "https://github.com/arupcsedu/tulshe",
+    "private": true,
+    "default_branch": "main"
+  },
+  "workflow": {
+    "name": "Push CI",
+    "file": ".github/workflows/push-ci.yml",
+    "job": "Backend and web (CPU)",
+    "run_id": 45477573836,
+    "run_attempt": 1,
+    "event": "push",
+    "head_branch": "main",
+    "url": "https://github.com/arupcsedu/tulshe/actions/runs/45477573836",
+    "job_url": "https://github.com/arupcsedu/tulshe/actions/runs/45477573836/job/138741752505",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-11-24T20:08:11Z",
+    "completed_at": "2026-11-24T20:41:47Z",
+    "retry_or_dispatch_by_observer": false
+  },
+  "hosted_runtime": {
+    "image": "ubuntu-24.04",
+    "python": "3.12.12",
+    "node": "22.23.5",
+    "chromium_system_dependency_install": "passed",
+    "application_or_browser_library_overlay": false
+  },
+  "scope": "Exact GitHub-hosted CPU push attempt with successful pinned FFmpeg bootstrap, controlled Python, web, contracts, public journeys and seven Chromium cases through calculator. The overall workflow failed before MCP browser startup because its fixture required a missing local Node path. No complete-workflow or MCP browser acceptance is claimed.",
+  "results": {
+    "controlled_python": {
+      "tests": 3566,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 7,
+      "passed": 3559,
+      "duration_seconds": 1546.909,
+      "deselected": 7,
+      "selected": 3566,
+      "collected_before_deselection": 3573
+    },
+    "public_async_editor_refund_journeys": {
+      "tests": 22,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 22
+    },
+    "push_postgresql_cases_passed": 11,
+    "independent_fixed_json_api_cases_passed": 25,
+    "ci_guard_cases_passed": 171,
+    "web_unit_passed": 428,
+    "web_build": "passed",
+    "chromium_existing": {
+      "tests": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2
+    },
+    "chromium_fixed_json": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 5,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "contracts": {
+      "schemas": 116,
+      "canonical_fixtures": 12,
+      "shared_snapshots": 128,
+      "exact_price_vectors": 4,
+      "invalid_shared_snapshots": 8
+    },
+    "migration_prior_schema_prefixes": 7,
+    "requirements_checks_passed": 53,
+    "counting_note": "Focused API/CI cases overlap the controlled Python total; public journeys are deferred out of that phase.",
+    "independent_public_sglang_api_cases_passed": 41,
+    "owner_public_sglang_api_cases_passed": 55,
+    "chromium_public_sglang": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 12,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "owner_execution_lease_producer_cases_passed": 29,
+    "owner_execution_report_cases_passed": 43,
+    "independent_execution_lease_api_cases_passed": 76,
+    "independent_execution_lease_api_modules": {
+      "tests.verification.execution_leases.test_producer": 29,
+      "tests.verification.execution_leases.test_reports": 47
+    },
+    "chromium_execution_leases": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 12,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "migration_heads": [
+      "035_execution_leases.sql"
+    ],
+    "owner_outline_engine_cases_passed": 63,
+    "owner_outline_api_cases_passed": 49,
+    "independent_outline_api_cases_passed": 60,
+    "independent_outline_protocol_cases_passed": 26,
+    "chromium_outline_json": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 13,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "calculator_python_cases_passed": {
+      "engine": 97,
+      "owner_api": 50,
+      "independent_api": 112,
+      "protocol": 24,
+      "owner_temporal": 23,
+      "independent_temporal": 29,
+      "public_contract": 30
+    },
+    "chromium_calculator": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 17,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "mcp_session_cases_passed": {
+      "owner": 44,
+      "independent_transport": 33,
+      "independent_api": 4,
+      "independent_total": 37,
+      "provider_gateway_namespace_total": 96,
+      "legacy_provider_gateway_cases": 52
+    },
+    "provider_gateway_python_modules_passed": {
+      "services.provider_gateway.test_envelope_contract": 9,
+      "services.provider_gateway.test_gateway.GatewayTests": 7,
+      "services.provider_gateway.test_ingest.IngestTests": 6,
+      "services.provider_gateway.test_ingest.QualifiedExecutionTests": 2,
+      "services.provider_gateway.test_live.LiveTests": 20,
+      "services.provider_gateway.test_live_mcp.LiveMCPTests": 2,
+      "services.provider_gateway.test_mcp_server.MCPTests": 3,
+      "services.provider_gateway.test_mcp_sessions_owned": 44,
+      "services.provider_gateway.test_reporting.ReportingTests": 3
+    },
+    "mcp_ci_cases_passed": 60,
+    "behavioral_contract_collection_ci_cases_passed": 1,
+    "focused_ci_cases_passed": 301,
+    "public_contract_pytest_guards_passed": {
+      "calculator": 30,
+      "admin_actions": 2,
+      "progress": 10,
+      "total": 42
+    },
+    "chromium_mcp_sessions": {
+      "status": "not_started",
+      "acceptance": "not_qualified",
+      "test_totals": null,
+      "checks": null
+    },
+    "actual_pg_sdk_browser_dispatch_regression_cases_passed": 1,
+    "browser_diagnostic_ci_cases_passed": 17,
+    "browser_diagnostic_campaign_count": 5,
+    "focused_ci_case_breakdown": {
+      "base": 171,
+      "browser_diagnostics": 17,
+      "mcp_sessions": 60,
+      "real_contract_collection": 1
+    },
+    "verified_step_log_count": 16,
+    "total_chromium_tests": 7,
+    "focused_ci_prior_cases_passed": 249,
+    "ffmpeg_bootstrap_cases_passed": {
+      "owner": 31,
+      "independent_review": 21,
+      "total": 52
+    },
+    "all_reported_steps_exit_zero": true,
+    "all_workflow_steps_passed": false,
+    "required_total_chromium_tests": 8,
+    "full_eight_test_campaign_acceptance": false
+  },
+  "source_custody": {
+    "file_count": 1929,
+    "before_after_equal": true,
+    "exact_checkout_match_verified": true,
+    "manifest_sha256": "9a8ac5dfed4bbfd37cd925f8b07d809eac4b95f40cb300b6b14eee3fa9f43752",
+    "full_report_sha256": "6db9ce0b4882e38cb4cc8414035ac51fe940b4b85ce8e974d74839628000a269",
+    "workflow_sha256": "fe7c68c1a5ccf8d9314a04917c86c23075f5e144db1380c72be5cf9b1a33ca35"
+  },
+  "runtime_custody": {
+    "configuration_root": "/home/runner/work/tulshe/tulshe",
+    "data_root": "/home/runner/work/tulshe/tulshe/.data/ci/runtime/data",
+    "postgres_port": 15432,
+    "isolated_configuration_asserted_before_db_calls": true
+  },
+  "fixed_json_browser": {
+    "report_sha256": "bd741cde86fc4b5dc159f0d6fb9fa679d9abbf1dad020ca86ddeb1176cf325c5",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "main_application_rows_modified": false,
+    "fixture_calls": 3,
+    "native_calls": 0,
+    "external_commands": 0,
+    "result_events": 1,
+    "token_events": 0,
+    "held_credits": 0,
+    "synthetic": true
+  },
+  "cleanup": {
+    "owned_docker_teardown_reported": true,
+    "owned_service_process_context_completed": true,
+    "cleanup_log_sha256": "226a955915d19095e837770b496e714c9e4e980a56d7282f84153f61de784afb",
+    "verification_boundary": "Verified runner context, campaign live cleanup checks, Docker down log and result. Hosted VM not independently inspected afterward; forced campaign timeout/no receipt fails cleanup explicitly.",
+    "mcp_campaign_owned_cleanup": "not_verified_missing_campaign_receipt"
+  },
+  "steps": [
+    {
+      "name": "dependencies",
+      "exit_code": 0,
+      "log_sha256": "e902ae3ba1b1e687c1dcd06b4061a92040c5b41f43c536fe8c26cf8ccca11e0a"
+    },
+    {
+      "name": "contracts",
+      "exit_code": 0,
+      "log_sha256": "78bc7edbd61c5a848f17bf8ea9b09a6e1f0f917c3699f4fa75f64dba460c7ee5"
+    },
+    {
+      "name": "python",
+      "exit_code": 0,
+      "log_sha256": "c724fef0558805cb42bd02377b6318fcd90063e4bfe3e6581474e151cf063122"
+    },
+    {
+      "name": "web-build",
+      "exit_code": 0,
+      "log_sha256": "4879b776ea555453e32c089bfe71d04055ef8b70b585365fb6ecbb26bfcacd6d"
+    },
+    {
+      "name": "web-unit",
+      "exit_code": 0,
+      "log_sha256": "a0cf0e0a9043c8ec6e836afdb5606275929b13e7a97aad0a92829e42cff50602"
+    },
+    {
+      "name": "migrations",
+      "exit_code": 0,
+      "log_sha256": "1722e6a749e55cd052b6cfc2f86338372ea81d0311bdaf35d2cd659456964f3e"
+    },
+    {
+      "name": "requirements",
+      "exit_code": 0,
+      "log_sha256": "61cee1b2735fd38e357b7898584559e786502aefe421a609c2d38015a15cfd3d"
+    },
+    {
+      "name": "public-journeys",
+      "exit_code": 0,
+      "log_sha256": "5fb4529197740fdd437d2a7eee0c5444b6573fefdcc93dfc75614f19193f5f64"
+    },
+    {
+      "name": "browser",
+      "exit_code": 0,
+      "log_sha256": "ba4a74dc226f783426f735570a50e597d27d11a4a0161b0d94c9a9f434d37c27"
+    },
+    {
+      "name": "fixed-json-browser",
+      "exit_code": 0,
+      "log_sha256": "38006c9ae7d72c8abfa0b4b6bebfa8244e9fe766fdb88501f618c3e68e51c635",
+      "receipt_sha256": "bd741cde86fc4b5dc159f0d6fb9fa679d9abbf1dad020ca86ddeb1176cf325c5"
+    },
+    {
+      "name": "sglang-browser",
+      "exit_code": 0,
+      "log_sha256": "edcf9b209ee6015b9b221685d6a7fa3447abfdaf13c0c0cce91a217dc0e9433e",
+      "receipt_sha256": "cdd93de8a1db7e174f59a3a5aa72edae466314388faccd191a4e4d457339c758"
+    },
+    {
+      "name": "execution-leases-browser",
+      "exit_code": 0,
+      "log_sha256": "f68c14d72b591739612b1a010cdabd3aad1cad8648390a2cc94cf2b26838e8a0",
+      "receipt_sha256": "63a8a3da56cd76adbf5b700b0f44293773da220e4d3bff606df81fbc0f3e491a"
+    },
+    {
+      "name": "outline-json-browser",
+      "exit_code": 0,
+      "log_sha256": "fe8a87fbeb79a34ca43cb8db919e4bef856341958f7779409b4275fe308c2c14",
+      "receipt_sha256": "ce97dcc227020b1b65c7fe2e2fa65135222a3aa39f9a91d4bb131d4cac08a7de"
+    },
+    {
+      "name": "calculator-browser",
+      "exit_code": 0,
+      "log_sha256": "21c0889489c37da1bcaf9f1f416d5b52994574d13e11fd483d14de1a7e4576ab",
+      "receipt_sha256": "953cb59a1b854028f742d403b905197650e24430222f0916ae73b57408b59000"
+    },
+    {
+      "name": "dependency-logs",
+      "exit_code": 0,
+      "log_sha256": "01a31a6bea3bbd6511ac8f126f55ef0ae8a5ac4ed0e0310da3832859cc80cd20"
+    },
+    {
+      "name": "cleanup",
+      "exit_code": 0,
+      "log_sha256": "226a955915d19095e837770b496e714c9e4e980a56d7282f84153f61de784afb"
+    }
+  ],
+  "skipped_cases": [
+    {
+      "node": "tests.verification.q17.test_live_research::test_one_actual_bounded_wikipedia_job_retains_exact_evidence_scope_and_one_charge",
+      "reason": "Explicit bounded live Wikipedia execution profile required"
+    },
+    {
+      "node": "tests.verification.q18.test_speech_smoke::test_one_actual_pinned_english_stock_voice_wav_publication",
+      "reason": "Explicit bounded native speech GPU reservation required"
+    },
+    {
+      "node": "tests.verification.q21.test_public_model_research::test_public_model_research_retains_exact_sources_pins_usage_and_durable_attempt_budget",
+      "reason": "Explicit bounded approved public Wikipedia/local-model execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[song-acestep15-music-song-An original gentle acoustic guitar instrumental with warm piano and a steady beat, no vocals.-parameters0]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[effects-moss-music-effects-Soft rain falling on a wooden roof, gentle ambience, no music or speech.-parameters1]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[video-kandinsky6-lite-video-video-A small red paper boat floating slowly on calm water, gentle water sounds, no text or speech.-parameters2]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "services.workers.media.native.test_conditioned_wan_mux::test_runtime_ffmpeg_shortest_truncates_aac_but_exact_bound_preserves_sync",
+      "reason": "Exact locally staged FFmpeg4.4 CPU runtime image is required; no pull or GPU permitted"
+    }
+  ],
+  "excluded_model_fixture_files": {
+    "tests/verification/q10/test_image_api.py": "Requires the healthy pinned native image worker even for non-generating quote/admission cases.",
+    "tests/verification/q15/test_native_text.py": "Requires the healthy pinned Qwen worker/tokenizer even for admission and host-loss cases.",
+    "tests/verification/q20/test_pretrained_release.py": "Requires the original evaluated adapter, tokenizer and signed warm CPU releases outside Git.",
+    "tests/verification/q22/test_native_artifact_evidence.py": "Requires the five original retained GPU-generated audio/video files outside Git."
+  },
+  "excluded_live_registry_cases": [
+    "tests/verification/q26/test_rights_and_imports.py::test_pending_source_withdrawal_masks_history_idempotent_retry_and_new_admission_before_file_consumer",
+    "tests/verification/q26/test_rights_and_imports.py::test_deleted_account_dependency_is_blocked_even_before_registry_retry",
+    "tests/verification/q26/test_rights_and_imports.py::test_admission_rechecks_withdrawal_of_the_accepted_release_after_catalog_promotion",
+    "tests/verification/q26/test_rights_and_imports.py::test_registry_failure_keeps_tombstone_and_database_retry_without_exposing_exception_text"
+  ],
+  "excluded_live_source_profile_cases": [
+    "tests/verification/q17/test_live_research.py::test_catalog_keeps_live_external_transfer_explicit_and_quote_copies_terms",
+    "tests/verification/q17/test_live_research.py::test_workspace_file_and_unsupported_options_are_rejected_before_live_dispatch"
+  ],
+  "artifact": {
+    "id": 14962113523,
+    "name": "cpu-ci-45477573836-1",
+    "size_in_bytes": 1205261,
+    "digest": "sha256:274e3f0941e1d7f442b0e38f83294874750490c8a7e617344260bed7eecfd50c",
+    "downloaded_zip_sha256": "274e3f0941e1d7f442b0e38f83294874750490c8a7e617344260bed7eecfd50c",
+    "downloaded_digest_matches_server": true,
+    "report_step_log_hashes_all_match": true,
+    "github_log_sha256": "f34e61ee3f2fa2deb53f4e07ee29548ad784bb241d41d8bad6a344c2cceb7517",
+    "retention_days": 7,
+    "private_local_archive": "/raid/arup/tulshe-ci-bootstrap-20261124/.data/hosted-ci/run-45477573836"
+  },
+  "qualification_boundaries": {
+    "physical_gpu_inference": "not_run",
+    "native_json_qualification": "default_off_not_run",
+    "public_sglang_native_qualification": "default_off_not_run",
+    "external_provider_delivery": "not_run",
+    "ios_android_clients": "not_run",
+    "native_quality_latency_fleet_acceptance": "not_claimed",
+    "actual_fiat_or_kernel_attribution": "not_claimed",
+    "native_outline_qualification": "default_off_not_run",
+    "native_calculator_qualification": "default_off_not_run",
+    "complete_current_head_cpu_workflow": "failed_before_mcp_browser_acceptance",
+    "mcp_session_browser_acceptance": "not_run_missing_node_fixture_path"
+  },
+  "public_sglang_browser": {
+    "report_sha256": "cdd93de8a1db7e174f59a3a5aa72edae466314388faccd191a4e4d457339c758",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "jobs": 7,
+    "total_charge": 40,
+    "held_credits": 0,
+    "engine_requests": 7,
+    "research_profile_only": true,
+    "interactive_requests": 0,
+    "forbidden_http": 0,
+    "external_commands": 0,
+    "json_token_events": 0,
+    "qualification_facts": "Injected CPU-only synthetic test authority; no actual model/tokenizer/GPU qualification."
+  },
+  "execution_leases_browser": {
+    "report_sha256": "63a8a3da56cd76adbf5b700b0f44293773da220e4d3bff606df81fbc0f3e491a",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "canonical": {
+      "jobs": 7,
+      "completed_jobs": 7,
+      "charged_credits": 140,
+      "held_credits": 0,
+      "execution_leases": 7,
+      "closed_execution_leases": 7,
+      "open_execution_leases": 0,
+      "report_actions": 1,
+      "completed_report_actions": 1,
+      "snapshot_rows": 6,
+      "snapshot_unchanged_after_new_job": true,
+      "credits_unchanged_by_reporting": true,
+      "kernel_gpu_seconds": null,
+      "actual_fiat_usd": null,
+      "rate_statuses": [
+        "not_applicable"
+      ],
+      "external_commands": 0,
+      "external_http": 0,
+      "model_starts": 0,
+      "gpu_calls": 0
+    },
+    "qualification_boundary": "CPU control-plane allocation intervals, never native kernel/GPU work or actual fiat."
+  },
+  "outline_json_browser": {
+    "report_sha256": "ce97dcc227020b1b65c7fe2e2fa65135222a3aa39f9a91d4bb131d4cac08a7de",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "job_outcomes": [
+      {
+        "preset_id": "answer-json-v1",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0
+      },
+      {
+        "preset_id": "outline-json-v1",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0
+      },
+      {
+        "preset_id": "outline-json-v1",
+        "state": "cancelled",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "outline-json-v1",
+        "state": "failed",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "outline-json-v1",
+        "state": "failed",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "answer-json-v1",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0
+      },
+      {
+        "preset_id": "plain",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0
+      }
+    ],
+    "canonical": {
+      "held_credits": 0,
+      "total_charge": 80,
+      "total_released": 60,
+      "result_events": 4,
+      "structured_result_events": 3,
+      "structured_token_events": 0,
+      "fixture_calls": 6,
+      "fixture_closed": 6,
+      "native_calls": 0,
+      "provider_calls": 0,
+      "external_http": 0,
+      "external_commands": 0,
+      "gpu_calls": 0,
+      "model_starts": 0
+    },
+    "qualification_boundary": "Independent synthetic CPU outputs and per-preset authority only; no native model/tokenizer qualification."
+  },
+  "calculator_browser": {
+    "report_sha256": "953cb59a1b854028f742d403b905197650e24430222f0916ae73b57408b59000",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "global_intents_and_settlements_verified": true,
+    "phase_request_hashes_verified": true,
+    "exact_fraction_results_independently_verified": true,
+    "temporal_workflows_closed": true,
+    "temporal_history_independently_verified_by_runner": true,
+    "temporal_evidence_boundary": "Actual owned server histories were independently fetched and compared by the CI cleanup verifier; downloaded receipt records each run ID, status, history digest and activity/timer counts. Raw history binaries remain ephemeral browser-private artifacts. User API cancellation completes its workflow normally; SDK workflow cancellation is verified separately by the real-server independent Python cases.",
+    "job_outcomes": [
+      {
+        "preset_id": "calculator-v1",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0
+      },
+      {
+        "preset_id": "calculator-v1",
+        "state": "cancelled",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "calculator-v1",
+        "state": "failed",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "calculator-v1",
+        "state": "failed",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "calculator-v1",
+        "state": "failed",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "calculator-v1",
+        "state": "failed",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "calculator-v1",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0
+      }
+    ],
+    "canonical": {
+      "held_credits": 0,
+      "total_charge": 40,
+      "total_released": 100,
+      "result_events": 2,
+      "token_events": 0,
+      "inference_intents": 7,
+      "settlements": 7,
+      "model_phase_rows": 10,
+      "fixture_model_calls": 10,
+      "native_calls": 0,
+      "provider_calls": 0,
+      "external_http": 0,
+      "external_commands": 0,
+      "gpu_calls": 0,
+      "model_starts": 0,
+      "outbox": [
+        {
+          "job_id": "job_a199337a10854f078fdefbe2ec8b9593",
+          "workflow_id": "tulshe-job_a199337a10854f078fdefbe2ec8b9593",
+          "task_queue": "qa-calculator-browser-2c297841d7bdccc9b0530275",
+          "done": true,
+          "attempts": 1,
+          "lease_until": null,
+          "dispatched_at": "2026-11-24T20:41:01.711345+00:00"
+        },
+        {
+          "job_id": "job_8be0ac3e924041a5997ed960c7838b11",
+          "workflow_id": "tulshe-job_8be0ac3e924041a5997ed960c7838b11",
+          "task_queue": "qa-calculator-browser-2c297841d7bdccc9b0530275",
+          "done": true,
+          "attempts": 1,
+          "lease_until": null,
+          "dispatched_at": "2026-11-24T20:41:07.333378+00:00"
+        },
+        {
+          "job_id": "job_ec132667d70c47c2b286b9645f663e43",
+          "workflow_id": "tulshe-job_ec132667d70c47c2b286b9645f663e43",
+          "task_queue": "qa-calculator-browser-2c297841d7bdccc9b0530275",
+          "done": true,
+          "attempts": 1,
+          "lease_until": null,
+          "dispatched_at": "2026-11-24T20:41:09.373706+00:00"
+        },
+        {
+          "job_id": "job_9fc5751443f44cf2bdadd42db4d40ee6",
+          "workflow_id": "tulshe-job_9fc5751443f44cf2bdadd42db4d40ee6",
+          "task_queue": "qa-calculator-browser-2c297841d7bdccc9b0530275",
+          "done": true,
+          "attempts": 1,
+          "lease_until": null,
+          "dispatched_at": "2026-11-24T20:41:11.176581+00:00"
+        },
+        {
+          "job_id": "job_e1f1ae9cbf974ef392b52866d180805e",
+          "workflow_id": "tulshe-job_e1f1ae9cbf974ef392b52866d180805e",
+          "task_queue": "qa-calculator-browser-2c297841d7bdccc9b0530275",
+          "done": true,
+          "attempts": 1,
+          "lease_until": null,
+          "dispatched_at": "2026-11-24T20:41:12.563849+00:00"
+        },
+        {
+          "job_id": "job_289481076e99450c955a2e29cbb6a1b0",
+          "workflow_id": "tulshe-job_289481076e99450c955a2e29cbb6a1b0",
+          "task_queue": "qa-calculator-browser-2c297841d7bdccc9b0530275",
+          "done": true,
+          "attempts": 1,
+          "lease_until": null,
+          "dispatched_at": "2026-11-24T20:41:14.391843+00:00"
+        },
+        {
+          "job_id": "job_46d8ba63d4b84a818a75876bc4664205",
+          "workflow_id": "tulshe-job_46d8ba63d4b84a818a75876bc4664205",
+          "task_queue": "qa-calculator-browser-2c297841d7bdccc9b0530275",
+          "done": true,
+          "attempts": 2,
+          "lease_until": null,
+          "dispatched_at": "2026-11-24T20:41:17.373908+00:00"
+        }
+      ],
+      "temporal": {
+        "used": true,
+        "workflow_count": 7,
+        "closed_workflow_count": 7,
+        "open_workflow_count": 0,
+        "recovery_timer_count": 1,
+        "execution_activity_count": 8,
+        "workflows": [
+          {
+            "job_id": "job_a199337a10854f078fdefbe2ec8b9593",
+            "workflow_id": "tulshe-job_a199337a10854f078fdefbe2ec8b9593",
+            "run_id": "01a20f4a-5df0-7ee2-9af1-661557ed6925",
+            "status": "COMPLETED",
+            "closed": true,
+            "task_queue": "tulshe-qa-calculator-browser-2c297841d7bdccc9b0530275",
+            "recovery_timer_count": 0,
+            "execution_activity_count": 1,
+            "finalization_activity_count": 0,
+            "history_event_count": 11,
+            "history_sha256": "6f3b4e5301a8844696c818b8e693422472ed98123d28f5d096463e96e177bced"
+          },
+          {
+            "job_id": "job_8be0ac3e924041a5997ed960c7838b11",
+            "workflow_id": "tulshe-job_8be0ac3e924041a5997ed960c7838b11",
+            "run_id": "01a20f4a-73c8-7eea-9520-4ae2ec3f943f",
+            "status": "COMPLETED",
+            "closed": true,
+            "task_queue": "tulshe-qa-calculator-browser-2c297841d7bdccc9b0530275",
+            "recovery_timer_count": 0,
+            "execution_activity_count": 1,
+            "finalization_activity_count": 0,
+            "history_event_count": 11,
+            "history_sha256": "be5fe02f3fb249ba37d136507ca80ead1fbec9c6c5f372cb2d94f7c6cd37c387"
+          },
+          {
+            "job_id": "job_ec132667d70c47c2b286b9645f663e43",
+            "workflow_id": "tulshe-job_ec132667d70c47c2b286b9645f663e43",
+            "run_id": "01a20f4a-7bd8-7a3d-b648-e518163db685",
+            "status": "COMPLETED",
+            "closed": true,
+            "task_queue": "tulshe-qa-calculator-browser-2c297841d7bdccc9b0530275",
+            "recovery_timer_count": 0,
+            "execution_activity_count": 1,
+            "finalization_activity_count": 0,
+            "history_event_count": 11,
+            "history_sha256": "704e5ddef5e9970a2fb6b247f7ed38b7ea93e5cc89626d954810706bd0d07a4a"
+          },
+          {
+            "job_id": "job_9fc5751443f44cf2bdadd42db4d40ee6",
+            "workflow_id": "tulshe-job_9fc5751443f44cf2bdadd42db4d40ee6",
+            "run_id": "01a20f4a-82e7-79a2-9fce-e8449362b1a1",
+            "status": "COMPLETED",
+            "closed": true,
+            "task_queue": "tulshe-qa-calculator-browser-2c297841d7bdccc9b0530275",
+            "recovery_timer_count": 0,
+            "execution_activity_count": 1,
+            "finalization_activity_count": 0,
+            "history_event_count": 11,
+            "history_sha256": "3d831daf887215fcdb327f9e8274634fad7ddc0abf61b005510242f2ca309a29"
+          },
+          {
+            "job_id": "job_e1f1ae9cbf974ef392b52866d180805e",
+            "workflow_id": "tulshe-job_e1f1ae9cbf974ef392b52866d180805e",
+            "run_id": "01a20f4a-884d-7735-add3-3c47af25596a",
+            "status": "COMPLETED",
+            "closed": true,
+            "task_queue": "tulshe-qa-calculator-browser-2c297841d7bdccc9b0530275",
+            "recovery_timer_count": 0,
+            "execution_activity_count": 1,
+            "finalization_activity_count": 0,
+            "history_event_count": 11,
+            "history_sha256": "f50e0242e6eb7deb3bc40afb27b21bfa707fe00ad0b7e82ea15930c75fc6164c"
+          },
+          {
+            "job_id": "job_289481076e99450c955a2e29cbb6a1b0",
+            "workflow_id": "tulshe-job_289481076e99450c955a2e29cbb6a1b0",
+            "run_id": "01a20f4a-8f50-7522-ab93-213db89a46ca",
+            "status": "COMPLETED",
+            "closed": true,
+            "task_queue": "tulshe-qa-calculator-browser-2c297841d7bdccc9b0530275",
+            "recovery_timer_count": 0,
+            "execution_activity_count": 1,
+            "finalization_activity_count": 0,
+            "history_event_count": 11,
+            "history_sha256": "e274126178fb3f48918d2ac8cb21dc853f30bcc6f7eec744aa04f2fc748e7e97"
+          },
+          {
+            "job_id": "job_46d8ba63d4b84a818a75876bc4664205",
+            "workflow_id": "tulshe-job_46d8ba63d4b84a818a75876bc4664205",
+            "run_id": "01a20f4a-9b0e-78ed-945a-ed8bc76ec4e5",
+            "status": "COMPLETED",
+            "closed": true,
+            "task_queue": "tulshe-qa-calculator-browser-2c297841d7bdccc9b0530275",
+            "recovery_timer_count": 1,
+            "execution_activity_count": 2,
+            "finalization_activity_count": 0,
+            "history_event_count": 22,
+            "history_sha256": "836381d5012eec12507e8b7827732a9cc57fd23d3968c5089d263ca7acc715ae"
+          }
+        ]
+      }
+    },
+    "qualification_boundary": "Actual owned Temporal control plane with CPU synthetic two-phase model outputs and pure exact integer arithmetic only; no native tool/model/tokenizer qualification."
+  },
+  "mcp_sessions_browser": {
+    "status": "failed_before_campaign_receipt_or_browser",
+    "failure_receipt_sha256": "2e0bec68970f801759d8c42e188e71491fba811229b1d28f9d9ced642e9352e1",
+    "ci_validation": {
+      "passed": false,
+      "owned_cleanup_verified": false,
+      "error_class": "MissingOrAmbiguousCampaignReceipt",
+      "new_receipt_count": 0
+    },
+    "browser_and_canonical_sdk_measurements": "not_produced",
+    "owned_campaign_cleanup": "not_verified",
+    "boundary": "The MCP preflight created its invocation directory and selected free port numbers, then asserted before profile/video creation, schema creation, service/browser startup and its cleanup try/finally. Missing private campaign proof is not counted as MCP browser acceptance or cleanup success."
+  },
+  "actual_pg_sdk_namespace_dispatch_regression": {
+    "case_count": 1,
+    "skipped": 0,
+    "junit_evidence": {
+      "scope": "Actual PG/API admission and actual SDK workflow queue history only; no worker/inference or fabricated refund.",
+      "temporal_namespace": "qa-calculator-dispatch-94596f98bef7432cb83985debd3f9c04",
+      "namespace_registration_verified": true,
+      "fixed_workflow": {
+        "job_id": "job_0dfc82224a74426db0ac4bf1f1de15b8",
+        "namespace": "qa-calculator-dispatch-94596f98bef7432cb83985debd3f9c04",
+        "task_queue": "tulshe-qa-calculator-browser-8ae428590272492d9086fe66",
+        "waited_until_next_remap": true,
+        "workflow_id": "tulshe-job_0dfc82224a74426db0ac4bf1f1de15b8"
+      },
+      "old_unfiltered_workflow": {
+        "job_id": "job_85647a210cbe4119ac6f18ddcc9b0654",
+        "namespace": "qa-calculator-dispatch-94596f98bef7432cb83985debd3f9c04",
+        "owned_queue_contract_rejected": true,
+        "task_queue": "tulshe-interactive",
+        "workflow_id": "tulshe-job_85647a210cbe4119ac6f18ddcc9b0654"
+      },
+      "exact_owned_workflows_closed": true,
+      "inference_attempts": 0,
+      "settlements": 0,
+      "held_before_disposable_schema_removal": 40,
+      "disposable_schema_removed": true
+    },
+    "source_namespace_registration_and_client_assertions_verified": true,
+    "boundary": "Hosted pytest properties prove the executed namespace checks and exact owned workflow closure; the observer makes no Temporal calls."
+  },
+  "browser_diagnostics": {
+    "campaigns": [
+      {
+        "campaign": "fixed-json-browser",
+        "directory": "fixed-json-browser-diagnostics",
+        "source_directory": ".data/fixed-json-browser/20261124T203907Z-a13939",
+        "manifest_sha256": "2d5f944b12ae3a9932cc141f1516cee5fdf6ee42c8540baa619ea6a79895c210",
+        "files": [
+          {
+            "source_name": "report.json",
+            "file": "report.json",
+            "source_size_bytes": 4114,
+            "captured_size_bytes": 4114,
+            "truncated": false,
+            "sha256": "1565e1baef22cc3e708058f9cee427c8b018de4e799197fd8f0a851aeba78a72",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "checks.json",
+            "file": "checks.json",
+            "source_size_bytes": 607,
+            "captured_size_bytes": 607,
+            "truncated": false,
+            "sha256": "fee2c2f4e78e69092e48eff5c016d4c45f3d7bcc44fc69f699ef8b5e81d76a3a",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "api.log",
+            "file": "api.log",
+            "source_size_bytes": 182,
+            "captured_size_bytes": 182,
+            "truncated": false,
+            "sha256": "3d24e127a7f73004e63332500d6a7274a8626a3f87969f1541efc3c553062e8a",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "worker.log",
+            "file": "worker.log",
+            "source_size_bytes": 0,
+            "captured_size_bytes": 0,
+            "truncated": false,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "web.log",
+            "file": "web.log",
+            "source_size_bytes": 4716,
+            "captured_size_bytes": 4716,
+            "truncated": false,
+            "sha256": "995896ac9ae4eae25202832bb57802cc4290bb4e55673c1e5046f38627e27c2d",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "browser.log",
+            "file": "browser.log",
+            "source_size_bytes": 248,
+            "captured_size_bytes": 248,
+            "truncated": false,
+            "sha256": "aadaa76a4718ca919e432ee7a8a83aa1feca48706f3af43012371044f0a60d0b",
+            "copied_hash_verified": true
+          }
+        ],
+        "only_whitelisted_files": true,
+        "invocation_bound": true,
+        "private_report_hash_key": "private_report_sha256",
+        "private_checks_filename": "checks.json",
+        "checks_alias_copied": true,
+        "bounded_preview_count": 0,
+        "preview_boundary": "Preview hashes cover retained head/marker/tail bytes; omitted original bytes are not reconstructed or claimed."
+      },
+      {
+        "campaign": "sglang-browser",
+        "directory": "sglang-browser-diagnostics",
+        "source_directory": ".data/public-sglang-browser/20261124T203923Z-c6f946",
+        "manifest_sha256": "240dc46f0cd461ebfe2229f0075ab624fc34ea1c80d4bd2199b7f18499bd821d",
+        "files": [
+          {
+            "source_name": "report.json",
+            "file": "report.json",
+            "source_size_bytes": 4143,
+            "captured_size_bytes": 4143,
+            "truncated": false,
+            "sha256": "f024498a28ccd53cb1494304dc654525edfb6dbed9bae751b6326c3ba1daedb5",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "checks.json",
+            "file": "checks.json",
+            "source_size_bytes": 1265,
+            "captured_size_bytes": 1265,
+            "truncated": false,
+            "sha256": "716771092e4cc88f6ce65306f8a82a2e1131cb786f6815d45a2e3dbf33f10bbf",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "api.log",
+            "file": "api.log",
+            "source_size_bytes": 182,
+            "captured_size_bytes": 182,
+            "truncated": false,
+            "sha256": "8ffd9adcb400cc0763e91c467622a9e3739ad62dddf85761b4800278046ee70f",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "worker.log",
+            "file": "worker.log",
+            "source_size_bytes": 0,
+            "captured_size_bytes": 0,
+            "truncated": false,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "web.log",
+            "file": "web.log",
+            "source_size_bytes": 4716,
+            "captured_size_bytes": 4716,
+            "truncated": false,
+            "sha256": "22f28159d926f427fa28e5bf56880b31602643dd4bbc3c7aa902f2beacbd1166",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "browser.log",
+            "file": "browser.log",
+            "source_size_bytes": 253,
+            "captured_size_bytes": 253,
+            "truncated": false,
+            "sha256": "83fdf5a721a100bd63d28d57fee698ed86fa3e4b0e0992dc1b41cd15b2cd1dd5",
+            "copied_hash_verified": true
+          }
+        ],
+        "only_whitelisted_files": true,
+        "invocation_bound": true,
+        "private_report_hash_key": "private_report_sha256",
+        "private_checks_filename": "checks.json",
+        "checks_alias_copied": true,
+        "bounded_preview_count": 0,
+        "preview_boundary": "Preview hashes cover retained head/marker/tail bytes; omitted original bytes are not reconstructed or claimed."
+      },
+      {
+        "campaign": "execution-leases-browser",
+        "directory": "execution-leases-browser-diagnostics",
+        "source_directory": ".data/execution-leases-browser/20261124T203951Z-4d86f1",
+        "manifest_sha256": "48aa3c94430426ea4f7b06f8643ddb69e015cad1de16adc4e204c09d48d37791",
+        "files": [
+          {
+            "source_name": "report.json",
+            "file": "report.json",
+            "source_size_bytes": 4280,
+            "captured_size_bytes": 4280,
+            "truncated": false,
+            "sha256": "8aa328dc91a1d8802ae37382c11ee1e994071814ac02894209f351c5b815d171",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "api.log",
+            "file": "api.log",
+            "source_size_bytes": 182,
+            "captured_size_bytes": 182,
+            "truncated": false,
+            "sha256": "016e03a8e08825a26106d74249314d34a75fa45aa39deeb22e81c776294e0665",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "worker.log",
+            "file": "worker.log",
+            "source_size_bytes": 0,
+            "captured_size_bytes": 0,
+            "truncated": false,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "web.log",
+            "file": "web.log",
+            "source_size_bytes": 4716,
+            "captured_size_bytes": 4716,
+            "truncated": false,
+            "sha256": "a4462066440be78d3234384adb7e3bcfe5ab9e7ced76a9aa59f7fdc5010f4574",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "browser.log",
+            "file": "browser.log",
+            "source_size_bytes": 250,
+            "captured_size_bytes": 250,
+            "truncated": false,
+            "sha256": "4706b52b2e30fdf72a7a1a5d36a647f0ec2eecf158d5e0f58bff5252eee9ae3a",
+            "copied_hash_verified": true
+          }
+        ],
+        "only_whitelisted_files": true,
+        "invocation_bound": true,
+        "private_report_hash_key": "private_browser_report_sha256",
+        "private_checks_filename": "browser-checks.json",
+        "checks_alias_copied": false,
+        "bounded_preview_count": 0,
+        "preview_boundary": "Preview hashes cover retained head/marker/tail bytes; omitted original bytes are not reconstructed or claimed."
+      },
+      {
+        "campaign": "outline-json-browser",
+        "directory": "outline-json-browser-diagnostics",
+        "source_directory": ".data/outline-json-browser/20261124T204029Z-590e03",
+        "manifest_sha256": "b987cf1025e18f1a90b8fa7ad35609ddc5dfe4215ce7460be6ce657268d7de57",
+        "files": [
+          {
+            "source_name": "report.json",
+            "file": "report.json",
+            "source_size_bytes": 4214,
+            "captured_size_bytes": 4214,
+            "truncated": false,
+            "sha256": "06a28fdfb687ef20d751e8e963b49083e560a2b89c3638755f535579db1995ca",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "checks.json",
+            "file": "checks.json",
+            "source_size_bytes": 1433,
+            "captured_size_bytes": 1433,
+            "truncated": false,
+            "sha256": "b0a7c3dccb95e59b21462586b25f10ed570245b596ef5a20d436316cac9013db",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "api.log",
+            "file": "api.log",
+            "source_size_bytes": 182,
+            "captured_size_bytes": 182,
+            "truncated": false,
+            "sha256": "b7ef018c266e8b561946aab69a2dcf5629e13402292137bfd28fa3b73c53d341",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "worker.log",
+            "file": "worker.log",
+            "source_size_bytes": 0,
+            "captured_size_bytes": 0,
+            "truncated": false,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "web.log",
+            "file": "web.log",
+            "source_size_bytes": 4716,
+            "captured_size_bytes": 4716,
+            "truncated": false,
+            "sha256": "560eabe6f249d802b11fc0fbbdfa1f6bd910ece5d162581f0cfc94a341d3b1db",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "browser.log",
+            "file": "browser.log",
+            "source_size_bytes": 261,
+            "captured_size_bytes": 261,
+            "truncated": false,
+            "sha256": "69445c60cb700ec03ac84135ddd6890ff0b07db3b7a36a25e14abe22df921c87",
+            "copied_hash_verified": true
+          }
+        ],
+        "only_whitelisted_files": true,
+        "invocation_bound": true,
+        "private_report_hash_key": "private_report_sha256",
+        "private_checks_filename": "checks.json",
+        "checks_alias_copied": true,
+        "bounded_preview_count": 0,
+        "preview_boundary": "Preview hashes cover retained head/marker/tail bytes; omitted original bytes are not reconstructed or claimed."
+      },
+      {
+        "campaign": "calculator-browser",
+        "directory": "calculator-browser-diagnostics",
+        "source_directory": ".data/calculator-browser/20261124T204051Z-6e19ea",
+        "manifest_sha256": "1cea834daa6fa19d28ce538d6fc9e7eb627bf30c31c9b7cd9faa3337a1eb7181",
+        "files": [
+          {
+            "source_name": "report.json",
+            "file": "report.json",
+            "source_size_bytes": 4208,
+            "captured_size_bytes": 4208,
+            "truncated": false,
+            "sha256": "0e4d4cb2b9c0dfc7def2d80820c2fab31fb162796d093213dcab8a8931834c60",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "checks.json",
+            "file": "checks.json",
+            "source_size_bytes": 1949,
+            "captured_size_bytes": 1949,
+            "truncated": false,
+            "sha256": "1381f2a30c73e302cf5cdfdeb45046c9e515794fa21eeff535d40a08b8bf2ff6",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "diagnostics.json",
+            "file": "diagnostics.json",
+            "source_size_bytes": 14816,
+            "captured_size_bytes": 14816,
+            "truncated": false,
+            "sha256": "20def4b4e362a6ac379dc6696d5016a20d320d5284552f8f6a6d0333c38dcc5d",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "api.log",
+            "file": "api.log",
+            "source_size_bytes": 182,
+            "captured_size_bytes": 182,
+            "truncated": false,
+            "sha256": "e735b31d30252ecd0fba93ad9a8b548c73ebd41ff7fd8d924727d93daa90650b",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "worker.log",
+            "file": "worker.log",
+            "source_size_bytes": 3939,
+            "captured_size_bytes": 3939,
+            "truncated": false,
+            "sha256": "592375c3bf28a768a296b04a3bc26a1994b950336da04760847fca6e2ff2a64a",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "web.log",
+            "file": "web.log",
+            "source_size_bytes": 4716,
+            "captured_size_bytes": 4716,
+            "truncated": false,
+            "sha256": "6c28f54a7f9a70e5a9982d0ca6924304f728be472ae4b33cb215abe21acf4dd9",
+            "copied_hash_verified": true
+          },
+          {
+            "source_name": "browser.log",
+            "file": "browser.log",
+            "source_size_bytes": 252,
+            "captured_size_bytes": 252,
+            "truncated": false,
+            "sha256": "a5133919138ed9fb541d3ef235a4c895a0d2afdfd6a4e8b4dfa8a1d280a567e6",
+            "copied_hash_verified": true
+          }
+        ],
+        "only_whitelisted_files": true,
+        "invocation_bound": true,
+        "private_report_hash_key": "private_report_sha256",
+        "private_checks_filename": "checks.json",
+        "checks_alias_copied": true,
+        "bounded_preview_count": 0,
+        "preview_boundary": "Preview hashes cover retained head/marker/tail bytes; omitted original bytes are not reconstructed or claimed."
+      }
+    ],
+    "all_manifest_and_copied_hashes_verified": true,
+    "only_exact_invocation_whitelisted_files": true,
+    "bounded_previews_explicitly_marked": true,
+    "excluded_private_material": "Keys, profiles, controls and other runtime data are not accepted as diagnostic filenames.",
+    "qualification_boundary": "Captured full files or explicit bounded head/tail previews only; no reconstruction or full-content claim for omitted preview bytes."
+  },
+  "historical_receipts_preserved_sha256": {
+    "mcp_sessions_failed_8c": "2879b5b8c5145877fa583723f0150514113cb8eb82b762860896ce12b9d5aa1e",
+    "calculator_prior_success": "16d3c0dc08433006f61c8cf4be85ef4994c19b956b153d90ddabc47e98f40523",
+    "namespace_cda_bootstrap_failure": "1600ed1d355080346ba29da504b5edd2ce8ef2ba6734302a7bfe13c6c4b80bff",
+    "dispatch_dd9_regression_failure": "accc285528d36231b9d640ddb5c98a937b84905c5710995cab9afa54a308e245"
+  },
+  "private_only_final_proof": true,
+  "evidence_boundary": "Actual exact d911831 push attempt 1. Completed-stage passes and actual JUnit totals were verified from this run only. The overall result remains failed because the MCP fixture asserted a missing Node path before emitting its private receipt. All four historical proofs remain byte for byte unchanged; no rerun, dispatch, cancellation, source edit or service action was initiated by the observer.",
+  "ffmpeg_bootstrap": {
+    "available": true,
+    "status": "passed",
+    "report_sha256": "d41f8023ed9f98bc2bc4173e85366f79bc77bc38841c605d2d7abc59950a1bd2",
+    "closed_source_identity": {
+      "directory": "ffmpeg-7.0.2-amd64-static",
+      "source_order": [
+        "https://github.com/publicala/ffmpeg-static/releases/download/v7.0.2/ffmpeg-7.0.2-amd64-static.tar.xz",
+        "https://johnvansickle.com/ffmpeg/releases/ffmpeg-7.0.2-amd64-static.tar.xz"
+      ],
+      "expected_sha256": {
+        "archive": "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67",
+        "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+        "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+      },
+      "helper_source_sha256": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930",
+      "bootstrap_source_sha256": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1"
+    },
+    "cache_state": "absent",
+    "attempts": [
+      {
+        "fetch_state": "fetched",
+        "url": "https://github.com/publicala/ffmpeg-static/releases/download/v7.0.2/ffmpeg-7.0.2-amd64-static.tar.xz"
+      }
+    ],
+    "archive_sha256": "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67",
+    "binary_sha256": {
+      "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+      "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+    },
+    "boundary": "Uploaded helper measurements are bound to the exact source and archive/tool pins. The observer makes no dependency download or tool activation."
+  },
+  "github_logs": {
+    "full_cli_log_sha256": "f34e61ee3f2fa2deb53f4e07ee29548ad784bb241d41d8bad6a344c2cceb7517",
+    "full_logs_zip_sha256": "8213bb3c3d456f2d8d9a8a4b75260af75b33ef16bab6ba365b6844ffb619aef2",
+    "full_logs_zip_size_bytes": 45879,
+    "zip_crc_integrity_checked": true,
+    "server_logs_zip_digest": "not_provided_not_claimed",
+    "files": [
+      {
+        "file": "0_Backend and web (CPU).txt",
+        "size_bytes": 93554,
+        "sha256": "3272d0abb1a80f2c28bb6114818751e41289eb2ac2218bd3f3790004accbe32c"
+      },
+      {
+        "file": "Backend and web (CPU)/16_Post Check out source (checkout 6.0.2).txt",
+        "size_bytes": 1739,
+        "sha256": "bd5696209aedee901443d613141784ff4d5e260efec987e94a785bea9d2c62d9"
+      },
+      {
+        "file": "Backend and web (CPU)/17_Complete job.txt",
+        "size_bytes": 61,
+        "sha256": "1a0c46980066c3480eaaa825946c1acdb50380044a0bdf88565082dfe4637882"
+      },
+      {
+        "file": "Backend and web (CPU)/1_Set up job.txt",
+        "size_bytes": 2448,
+        "sha256": "d34914c5a3e8da4893c768f69aba617dc297deb3c2a9ed1305dfc20b0dd2c8ec"
+      },
+      {
+        "file": "Backend and web (CPU)/2_Check out source (checkout 6.0.2).txt",
+        "size_bytes": 10863,
+        "sha256": "c22dd43e2b4b9f1b40515e6b48e62665aeb08e52dedb270719f491394d3475e0"
+      },
+      {
+        "file": "Backend and web (CPU)/3_Set up Python 3.12.txt",
+        "size_bytes": 3979,
+        "sha256": "056ec52c3ec9dcc05b25ddbb2517509e963b1fb7b3571626370a054a89240684"
+      },
+      {
+        "file": "Backend and web (CPU)/4_Set up Node 22.txt",
+        "size_bytes": 2928,
+        "sha256": "a8a802908cddef27806f8afa734bb751c92431bac231589c86f088c5dad4dd55"
+      },
+      {
+        "file": "Backend and web (CPU)/5_Install CPU tooling.txt",
+        "size_bytes": 40872,
+        "sha256": "dd136d7657795dd41212407d3aa143199f0999508eff2211097e2571ca5999b3"
+      },
+      {
+        "file": "Backend and web (CPU)/6_Install Chromium and its system dependencies.txt",
+        "size_bytes": 23424,
+        "sha256": "ed32e6de61672a37ccbce3ede42188c0f68fb33f000648fc15423a7cd5c492c9"
+      },
+      {
+        "file": "Backend and web (CPU)/7_Run disposable backend and web checks.txt",
+        "size_bytes": 5011,
+        "sha256": "d0bb909df76610dd8556ef2e777adcfa8eac5738c62cc4acfbff476b64e3339d"
+      },
+      {
+        "file": "Backend and web (CPU)/8_Upload scoped test reports.txt",
+        "size_bytes": 2256,
+        "sha256": "b2a8e1bf003616b77e9353d8c3911d9507851a8afb02fc41f0dbdab1c0bc9d21"
+      },
+      {
+        "file": "Backend and web (CPU)/system.txt",
+        "size_bytes": 575,
+        "sha256": "e6c7a120f49d6da09e558f2992d52c34c3bea65d96e2848916f015adc104da2c"
+      }
+    ]
+  },
+  "observer_script_sha256": {
+    "observe_run.py": "055b490fb97aa59ab7f44f9c4f189f0266f75895b70719aaae298d676e86003a",
+    "verify_run.py": "1cec3d02055af3574cb6e02f2c5b4f2a92846fd13ca7ad8880ee9136afe1bba3",
+    "browser_diagnostic_receipt.py": "c9e097ec0bcfbb250a80755469dd92f2ddb77e9244656020d640f3c4a7823f49",
+    "mcp_receipt.py": "6cd2a21fe31809502e3b37c210b316e77439c03099ba2ddfab2f52f157be779b",
+    "junit_receipt.py": "96cbc4e4a0e13fabed6f0df7dbceb4d877b73d7a851496553c167f3376cea9f2",
+    "ffmpeg_receipt.py": "109c81bb2c0b661310ca81da39257b6904bdc9efe3fbf50569fb0b635072dc55",
+    "verify_failed_run.py": "5f0e3452ac6274d248957dffe5eaa150f29d987c365c4374094fad65822f9a80"
+  },
+  "failure": {
+    "phase": "mcp-sessions-browser",
+    "kind": "missing_hardcoded_node_runtime_path",
+    "source_file": "tests/verification/mcp_sessions/browser.py",
+    "source_line": 262,
+    "expected_fixture_path": ".tools/node-v22.23.5-linux-x64/bin/node",
+    "source_assertion": "node=ROOT/'.tools/node-v22.23.5-linux-x64/bin/node';assert node.is_file()",
+    "campaign_exit_code": 1,
+    "top_level_error_class": "RuntimeError",
+    "campaign_log_sha256": "30cde55139bfd25a311b632e1ff76e9154476b23f65664572b9d2cee47b5d4a9",
+    "campaign_receipt_count": 0,
+    "mcp_browser_acceptance": "not_run",
+    "failed_campaign_step_missing_from_reported_steps": true,
+    "boundary": "The failing command log and completed GitHub log prove exit 1. The runner records the missing-receipt refusal separately; no successful MCP receipt is invented."
+  }
+}

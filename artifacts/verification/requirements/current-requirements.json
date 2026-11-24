@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
+  "audited_commit": "88278aa2013b26b11750f7f1c900f80eb5e24532",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
@@ -119,15 +119,20 @@
       "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
       "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "The bounded pinned bootstrap repair aa61d41 passes 343 local CI/contract cases and actual scratch network/cache CLI. The exact following metadata push requires its own full hosted result; prior heads remain separate.",
+      "new_product_integrated_push_verification": "The MCP browser PATH Node repair 88278aa passes 357 local safeguards and the original 14-milestone actual isolated MCP wrapper. The exact following metadata push requires its own complete hosted result; prior failed and successful heads remain separate.",
       "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
       "latest_observed_attempt": {
-        "source_commit": "cda32e4f7c2599e0feb23180042c39b5c33be588",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45471588578",
+        "source_commit": "d911831ae3fee9e01f53493494ca8888fe840013",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45477573836",
         "status": "failed",
-        "evidence": "artifacts/verification/github-ci/hosted-cda32e4.json",
-        "backend_web_browser_reached": false,
-        "failure_phase": "Install CPU tooling: upstream download connection timeout"
+        "evidence": "artifacts/verification/github-ci/hosted-d911831.json",
+        "python_passed": 3559,
+        "python_skipped": 7,
+        "python_deselected": 7,
+        "web_tests_passed": 428,
+        "chromium_passed": 7,
+        "mcp_browser_started": false,
+        "failure_phase": "MCP browser checkout-only Node path assertion before startup"
       },
       "previous_repair_attempt": {
         "source_commit": "dd9fa6cd1931060a6323bea60878f758ed0fbc96",
@@ -138,6 +143,14 @@
         "python_failed": 1,
         "web_browser_reached": false,
         "failure_scope": "Default-namespace old-path control; namespace isolation fix independently verified locally."
+      },
+      "bootstrap_previous_failed_attempt": {
+        "source_commit": "cda32e4f7c2599e0feb23180042c39b5c33be588",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45471588578",
+        "status": "failed",
+        "evidence": "artifacts/verification/github-ci/hosted-cda32e4.json",
+        "backend_web_browser_reached": false,
+        "failure_phase": "Install CPU tooling: upstream download connection timeout"
       }
     },
     "execution_report_main_evidence": "artifacts/verification/execution-leases/main-api.json",
@@ -162,6 +175,13 @@
       "source_commit": "aa61d41c7b54117b6286de70ed83297100b191d3",
       "scope": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged.",
       "evidence": "artifacts/verification/ci-bootstrap-repair/integration.json",
+      "main_restart_required": false,
+      "native_or_supplier_qualification_issued": false
+    },
+    "node_runtime_repair_verification": {
+      "source_commit": "88278aa2013b26b11750f7f1c900f80eb5e24532",
+      "scope": "The MCP browser now resolves PATH Node first, falls back only to the existing checkout pin when absent, requires executable exact v22.23.5 with a five-second version check, and validates before creating fixture resources. Source-bound local safeguards pass 357 cases (315 CI and 42 contracts), including 14 new resolver cases; the actual isolated MCP wrapper passes its original 14 milestones with accounting and cleanup evidence. Hosted d911831 passed 3,559 Python cases, 428 web tests, seven Chromium cases, calculator 17 milestones/seven actual closed histories and exact FFmpeg mirror pins, then failed before MCP startup on its hardcoded local Node path. Its original failure is preserved. Production app/MCP service, web product, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact following push requires full hosted verification; the prior dated runtime observation remains unchanged.",
+      "evidence": "artifacts/verification/ci-node-runtime-repair/integration.json",
       "main_restart_required": false,
       "native_or_supplier_qualification_issued": false
     }
@@ -201,7 +221,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "8d9d8f737b6e0052436ec81e0239bc58acae5223138e50d54047b0a6427b7f85"
+      "sha256": "504c3ed1a34d8c69b8056cfb6ca4298f99adc796be0401593a128367e622dd8a"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -209,11 +229,11 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "2c0a5193b183e4e529902d12abea6ef66131e47cf591ee754d1bc786ea37bc45"
+      "sha256": "f87c21a6c7f7ccf63a87b90959bc93bba37e78197214583682b73cc0c8712768"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "08e8349c26307a8c6e160ec3cefb9f0b85237bf278dcff6e86e7e91ce09f5938"
+      "sha256": "7db6bb4e820620fb060a8982a1c80211475145a5ab366ffb904dd25ab68639bf"
     }
   ],
   "evidence_inventory": [
@@ -548,6 +568,36 @@
       "size_bytes": 6471
     },
     {
+      "path": "artifacts/verification/ci-node-runtime-repair/ci-stage.json",
+      "sha256": "e24f82cb66f92ad38d8f61206ae98030f63f3ca7c69389542d7069e056c0862e",
+      "size_bytes": 8781
+    },
+    {
+      "path": "artifacts/verification/ci-node-runtime-repair/cleanup.json",
+      "sha256": "e1385460754cef6d5e3023554c0ee2e5ca27bdde51b591647c8e7005ec4fb1cf",
+      "size_bytes": 1236
+    },
+    {
+      "path": "artifacts/verification/ci-node-runtime-repair/guards.json",
+      "sha256": "92314572efcd47712048e7221206014a19d43f9e6f151a9b26220db629ca0d03",
+      "size_bytes": 1220
+    },
+    {
+      "path": "artifacts/verification/ci-node-runtime-repair/integration.json",
+      "sha256": "bed3ffb66deb7ef638e50da3d1cc675679fbce914f29aaaeb4d83113c61321bb",
+      "size_bytes": 1768
+    },
+    {
+      "path": "artifacts/verification/ci-node-runtime-repair/owner-verifier.json",
+      "sha256": "2d3f00ca1780d963418a2dd9cf59860312bd509658d6275f00c352bb4a8542d7",
+      "size_bytes": 1566
+    },
+    {
+      "path": "artifacts/verification/ci-node-runtime-repair/verification-history.json",
+      "sha256": "8f5e60e99539b7ea3e2f33c785877f100b456f1693efc74493c0c37357a11cc0",
+      "size_bytes": 2024
+    },
+    {
       "path": "artifacts/verification/execution-leases/api-20261124T143209Z-53891e.json",
       "sha256": "fb052be0badcc3583be48937e0814524b6ac1dcd571693a75bdbe955175d5454",
       "size_bytes": 428306
@@ -771,6 +821,11 @@
       "path": "artifacts/verification/github-ci/hosted-cda32e4.json",
       "sha256": "1600ed1d355080346ba29da504b5edd2ce8ef2ba6734302a7bfe13c6c4b80bff",
       "size_bytes": 10882
+    },
+    {
+      "path": "artifacts/verification/github-ci/hosted-d911831.json",
+      "sha256": "6db8782791a6ce4abb7d9a3b30f1eef8a4b24278a486c9ba921cf87be97a5d21",
+      "size_bytes": 52850
     },
     {
       "path": "artifacts/verification/github-ci/hosted-dd9fa6c.json",
@@ -1543,6 +1598,11 @@
       "size_bytes": 3254
     },
     {
+      "path": "docs/dev/ci-node-runtime-repair-20261124.md",
+      "sha256": "19da4490fbaecddd7e13c1ac10f4960b9facd86141f886b6a66219e6d78c3b1a",
+      "size_bytes": 4198
+    },
+    {
       "path": "docs/dev/decisions/0003-one-action-composer-and-routing.md",
       "sha256": "bfe0391edd4daebba7a0279ef36abc56a9d7d2d47be58f5583ed7965731b8545",
       "size_bytes": 4060
@@ -1569,8 +1629,8 @@
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "9ff2741eae6b48e135fd1ffb5f347241facd9aa37b2796f7356ea999361f3cbd",
-      "size_bytes": 22560
+      "sha256": "2b5008b1790481f2511bffb25daa2313d6ed2c2574a14d959aad501326403b67",
+      "size_bytes": 23890
     },
     {
       "path": "docs/dev/fixed-json-20261124.md",
@@ -1579,8 +1639,8 @@
     },
     {
       "path": "docs/dev/github-ci.md",
-      "sha256": "96024fa19a4202a95445a2e9bac5caa17ae1c5998e9ebf24d2493ab3d2495554",
-      "size_bytes": 17416
+      "sha256": "5f8de992e58bdb736b3500dd9ef1ddb52ba2732673bb64d619f11ba0f56ca719",
+      "size_bytes": 18038
     },
     {
       "path": "docs/dev/github-publication.md",
@@ -1594,8 +1654,8 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "0279e8ba942b93d7a2987460023dc1544b488a2a9df154aa588c8e06e9ef0fba",
-      "size_bytes": 23521
+      "sha256": "32bfe1f929ec478e720a6e68cbe161d8844f6c5d23c41c5a5409af90c821568f",
+      "size_bytes": 24143
     },
     {
       "path": "docs/dev/mcp-sessions-20261124.md",
@@ -2395,7 +2455,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Verify the exact bounded-bootstrap repair push through complete backend/web/Chromium CI and retain source/log/artifact/Temporal/accounting/cleanup proof. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and measured kernel/fiat prerequisites without inferred qualification.",
+      "next_action": "Verify the exact Node-fixture repair push through full backend/web/eight-browser CI and retained artifact/source/log/Temporal/accounting/cleanup proof. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and measured kernel/fiat prerequisites without inferred qualification.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -2516,9 +2576,17 @@
         "artifacts/verification/ci-bootstrap-repair/network-cli.json",
         "artifacts/verification/ci-bootstrap-repair/owner-verifier.json",
         "artifacts/verification/ci-bootstrap-repair/scratch-installs.json",
-        "artifacts/verification/ci-bootstrap-repair/verification-history.json"
+        "artifacts/verification/ci-bootstrap-repair/verification-history.json",
+        "docs/dev/ci-node-runtime-repair-20261124.md",
+        "artifacts/verification/github-ci/hosted-d911831.json",
+        "artifacts/verification/ci-node-runtime-repair/ci-stage.json",
+        "artifacts/verification/ci-node-runtime-repair/cleanup.json",
+        "artifacts/verification/ci-node-runtime-repair/guards.json",
+        "artifacts/verification/ci-node-runtime-repair/integration.json",
+        "artifacts/verification/ci-node-runtime-repair/owner-verifier.json",
+        "artifacts/verification/ci-node-runtime-repair/verification-history.json"
       ],
-      "rationale": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged.",
+      "rationale": "The MCP browser now resolves PATH Node first, falls back only to the existing checkout pin when absent, requires executable exact v22.23.5 with a five-second version check, and validates before creating fixture resources. Source-bound local safeguards pass 357 cases (315 CI and 42 contracts), including 14 new resolver cases; the actual isolated MCP wrapper passes its original 14 milestones with accounting and cleanup evidence. Hosted d911831 passed 3,559 Python cases, 428 web tests, seven Chromium cases, calculator 17 milestones/seven actual closed histories and exact FFmpeg mirror pins, then failed before MCP startup on its hardcoded local Node path. Its original failure is preserved. Production app/MCP service, web product, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact following push requires full hosted verification; the prior dated runtime observation remains unchanged.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7769,8 +7837,8 @@
         "qualification",
         "fleet_capacity"
       ],
-      "remaining_detail": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged. Native/external/policy/human/platform/fleet/economics acceptance remains open; iOS/Android-dependent acceptance excluded.",
-      "next_action": "Verify the exact bounded-bootstrap repair push through complete backend/web/Chromium CI and retain source/log/artifact/Temporal/accounting/cleanup proof. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and measured kernel/fiat prerequisites without inferred qualification.",
+      "remaining_detail": "The MCP browser now resolves PATH Node first, falls back only to the existing checkout pin when absent, requires executable exact v22.23.5 with a five-second version check, and validates before creating fixture resources. Source-bound local safeguards pass 357 cases (315 CI and 42 contracts), including 14 new resolver cases; the actual isolated MCP wrapper passes its original 14 milestones with accounting and cleanup evidence. Hosted d911831 passed 3,559 Python cases, 428 web tests, seven Chromium cases, calculator 17 milestones/seven actual closed histories and exact FFmpeg mirror pins, then failed before MCP startup on its hardcoded local Node path. Its original failure is preserved. Production app/MCP service, web product, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact following push requires full hosted verification; the prior dated runtime observation remains unchanged. Native/external/policy/human/platform/fleet/economics acceptance remains open; iOS/Android-dependent acceptance excluded.",
+      "next_action": "Verify the exact Node-fixture repair push through full backend/web/eight-browser CI and retained artifact/source/log/Temporal/accounting/cleanup proof. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and measured kernel/fiat prerequisites without inferred qualification.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
@@ -7864,9 +7932,17 @@
         "artifacts/verification/ci-bootstrap-repair/network-cli.json",
         "artifacts/verification/ci-bootstrap-repair/owner-verifier.json",
         "artifacts/verification/ci-bootstrap-repair/scratch-installs.json",
-        "artifacts/verification/ci-bootstrap-repair/verification-history.json"
+        "artifacts/verification/ci-bootstrap-repair/verification-history.json",
+        "docs/dev/ci-node-runtime-repair-20261124.md",
+        "artifacts/verification/github-ci/hosted-d911831.json",
+        "artifacts/verification/ci-node-runtime-repair/ci-stage.json",
+        "artifacts/verification/ci-node-runtime-repair/cleanup.json",
+        "artifacts/verification/ci-node-runtime-repair/guards.json",
+        "artifacts/verification/ci-node-runtime-repair/integration.json",
+        "artifacts/verification/ci-node-runtime-repair/owner-verifier.json",
+        "artifacts/verification/ci-node-runtime-repair/verification-history.json"
       ],
-      "rationale": "Pinned CI FFmpeg acquisition now uses a byte-identical immutable mirror, bounded fallback, unchanged archive/executable pins, validated temporary staging and safe receipts. Local 343 safeguards pass (301 CI and 42 contracts), including 31 owner/21 independent acquisition cases; actual clean-checkout network CLI install and cache reuse pass without changing main tools. The cda32e4 namespace push failed at tooling download before tests; dd9fa6c failed one default-namespace control after 3,506 passes, fixed by unique registered namespace in 7c518d6. Both original failed receipts remain preserved. Production app/MCP, web flows, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact next pushed head still requires full hosted verification; the dated runtime observation remains unchanged.",
+      "rationale": "The MCP browser now resolves PATH Node first, falls back only to the existing checkout pin when absent, requires executable exact v22.23.5 with a five-second version check, and validates before creating fixture resources. Source-bound local safeguards pass 357 cases (315 CI and 42 contracts), including 14 new resolver cases; the actual isolated MCP wrapper passes its original 14 milestones with accounting and cleanup evidence. Hosted d911831 passed 3,559 Python cases, 428 web tests, seven Chromium cases, calculator 17 milestones/seven actual closed histories and exact FFmpeg mirror pins, then failed before MCP startup on its hardcoded local Node path. Its original failure is preserved. Production app/MCP service, web product, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact following push requires full hosted verification; the prior dated runtime observation remains unchanged.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
