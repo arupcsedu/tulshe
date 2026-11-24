@@ -10,6 +10,7 @@ import sqlite3
 import subprocess
 import threading
 import time
+from fastapi import Request
 
 from .support import (ADAPTER, BASE, BASE_DIGEST, DATASET, EXPERIMENT, ROOT,
                       PRIVATE_NEW, child_custody, digest, file_hash, released, utc, write_json)
@@ -20,7 +21,7 @@ def api(folder, port):
     released()
     folder = Path(folder).resolve()
     child_custody(folder)
-    from fastapi import HTTPException, Request
+    from fastapi import HTTPException
     from contextlib import asynccontextmanager
     from services.api import admin, billing, crypto, db, private_adapter, rights, runtime_cleanup, worker
     from ml.pretrained_registry import Registry
