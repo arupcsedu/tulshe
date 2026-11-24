@@ -50,9 +50,23 @@ def test_admission_after_remap_waits_for_its_owned_queue_and_old_unfiltered_rela
                 assert job.status_code==202,job.text
                 return job.json()['id']
             async def exercise():
+                from google.protobuf.duration_pb2 import Duration
                 from temporalio.client import Client
                 from temporalio.api.enums.v1 import EventType
-                client=await Client.connect(temporal_address());owned=[]
+                from temporalio.api.workflowservice.v1 import RegisterNamespaceRequest,DescribeNamespaceRequest
+                # CI also runs a default-namespace interactive worker. The
+                # former unfiltered relay is deliberately exercised below, so
+                # unique queues alone cannot isolate its negative control.
+                namespace='qa-calculator-dispatch-'+uuid4().hex
+                control=await Client.connect(temporal_address())
+                await control.workflow_service.register_namespace(RegisterNamespaceRequest(
+                    namespace=namespace,workflow_execution_retention_period=Duration(seconds=86400)))
+                description=await control.workflow_service.describe_namespace(DescribeNamespaceRequest(namespace=namespace))
+                assert description.namespace_info.name==namespace
+                client=await Client.connect(temporal_address(),namespace=namespace);owned=[]
+                assert client.namespace==namespace and client.namespace!='default'
+                evidence['temporal_namespace']=namespace
+                evidence['namespace_registration_verified']=True
                 queue='qa-calculator-browser-'+uuid4().hex[:24]
                 async def history_queue(ident):
                     history=await client.get_workflow_handle('tulshe-'+ident).fetch_history()
@@ -72,19 +86,23 @@ def test_admission_after_remap_waits_for_its_owned_queue_and_old_unfiltered_rela
                     owned.append(first)
                     assert await relay_fixture_once(client,queue)==first
                     actual=await history_queue(first);assert actual=='tulshe-'+queue
-                    evidence['fixed_workflow']={'job_id':first,'task_queue':actual,'waited_until_next_remap':True}
+                    evidence['fixed_workflow']={'job_id':first,'workflow_id':'tulshe-'+first,
+                        'namespace':namespace,'task_queue':actual,'waited_until_next_remap':True}
 
                     # Negative control executes the former unrestricted relay
                     # across the same real admission boundary. Its SDK history
-                    # violates the owned-queue contract, without any worker.
+                    # violates the owned-queue contract. Both workflows remain
+                    # in the private namespace, where no worker can consume it.
                     with db.transaction() as conn:
                         conn.execute('UPDATE outbox SET task_queue=%s WHERE workflow_id IS NULL AND done=false',(queue,))
                     second=admit();owned.append(second)
                     assert await temporal_worker.relay_once(client)
                     old=await history_queue(second);assert old=='tulshe-interactive'
                     with pytest.raises(AssertionError):assert old=='tulshe-'+queue
-                    evidence['old_unfiltered_workflow']={'job_id':second,'task_queue':old,'owned_queue_contract_rejected':True}
+                    evidence['old_unfiltered_workflow']={'job_id':second,'workflow_id':'tulshe-'+second,
+                        'namespace':namespace,'task_queue':old,'owned_queue_contract_rejected':True}
                 finally:
+                    assert client.namespace==namespace and namespace.startswith('qa-calculator-dispatch-')
                     for ident in owned:
                         handle=client.get_workflow_handle('tulshe-'+ident)
                         if (await handle.describe()).close_time is None:
