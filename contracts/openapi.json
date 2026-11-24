@@ -1184,6 +1184,13 @@
             },
             "type": "array"
           },
+          "output_presets": {
+            "items": {
+              "$ref": "#/components/schemas/StructuredOutputPreset"
+            },
+            "maxItems": 1,
+            "type": "array"
+          },
           "outputs": {
             "items": {
               "type": "string"
@@ -2054,6 +2061,136 @@
         ],
         "type": "object"
       },
+      "FixedJSONOutputProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "checkpoint_digest": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "engine": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "image_digest": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "model_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "parser_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "parser_profile_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "parser_profile_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "preset_id": {
+            "enum": [
+              "answer-json-v1"
+            ],
+            "type": "string"
+          },
+          "release_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "runtime_settings_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "schema_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "template_digest": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tokenizer_digest": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tokenizer_evidence_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "tokenizer_policy_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "tokenizer_protocol": {
+            "enum": [
+              "fixed-json-request-v1",
+              "fixed-json-fixture-v1"
+            ],
+            "type": "string"
+          },
+          "upstream_revision": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "version": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "synthetic",
+          "preset_id",
+          "schema_sha256",
+          "parser_id",
+          "parser_profile_id",
+          "parser_profile_sha256",
+          "runtime_settings_sha256",
+          "tokenizer_protocol",
+          "tokenizer_policy_sha256",
+          "tokenizer_evidence_sha256",
+          "engine",
+          "model_id",
+          "release_id",
+          "checkpoint_digest",
+          "tokenizer_digest",
+          "template_digest",
+          "image_digest",
+          "upstream_revision"
+        ],
+        "type": "object"
+      },
+      "FixedJSONValue": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "maxLength": 4096,
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "type": "object"
+      },
       "GPUDeploymentOverview": {
         "additionalProperties": false,
         "properties": {
@@ -2420,6 +2557,9 @@
           },
           "model_id": {
             "type": "string"
+          },
+          "output_profile": {
+            "$ref": "#/components/schemas/FixedJSONOutputProfile"
           },
           "output_text": {
             "type": "string"
@@ -2804,6 +2944,9 @@
           },
           "report": {
             "$ref": "#/components/schemas/ResearchReport"
+          },
+          "structured_output": {
+            "$ref": "#/components/schemas/StructuredOutput"
           },
           "text": {
             "type": "string"
@@ -3775,6 +3918,9 @@
           "model_id": {
             "type": "string"
           },
+          "output_profile": {
+            "$ref": "#/components/schemas/FixedJSONOutputProfile"
+          },
           "parameters": {
             "additionalProperties": true,
             "type": "object"
@@ -4321,6 +4467,56 @@
           "retrieved_at",
           "passage",
           "digest"
+        ],
+        "type": "object"
+      },
+      "StructuredOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "output_profile": {
+            "$ref": "#/components/schemas/FixedJSONOutputProfile"
+          },
+          "value": {
+            "$ref": "#/components/schemas/FixedJSONValue"
+          }
+        },
+        "required": [
+          "value",
+          "output_profile"
+        ],
+        "type": "object"
+      },
+      "StructuredOutputPreset": {
+        "additionalProperties": false,
+        "properties": {
+          "cancel_terms": {
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "partial_terms": {
+            "type": "string"
+          },
+          "preset_id": {
+            "enum": [
+              "answer-json-v1"
+            ],
+            "type": "string"
+          },
+          "schema_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "preset_id",
+          "label",
+          "schema_sha256",
+          "cancel_terms",
+          "partial_terms"
         ],
         "type": "object"
       },

@@ -147,6 +147,25 @@ schemas["Capability"]["properties"].update({"cache_qualified":B,"auto_eligible":
 for item in ["Project", "Workspace", "Job", "Asset", "CreditTransaction", "Purchase"]:
     schemas[f"{item}List"] = listof(item)
 
+fixed_json_digest={"type":"string","pattern":"^[a-f0-9]{64}$"}
+fixed_json_pin={"type":"string","minLength":1,"maxLength":512}
+fixed_json_fields={"version":{"type":"integer","const":1},"synthetic":B,
+    "preset_id":enum(["answer-json-v1"]),"schema_sha256":fixed_json_digest,
+    "parser_id":fixed_json_pin,"parser_profile_id":fixed_json_pin,
+    "parser_profile_sha256":fixed_json_digest,"runtime_settings_sha256":fixed_json_digest,
+    "tokenizer_protocol":enum(["fixed-json-request-v1","fixed-json-fixture-v1"]),
+    "tokenizer_policy_sha256":fixed_json_digest,"tokenizer_evidence_sha256":fixed_json_digest,
+    **{key:fixed_json_pin for key in ["engine","model_id","release_id","checkpoint_digest",
+        "tokenizer_digest","template_digest","image_digest","upstream_revision"]}}
+schemas["FixedJSONOutputProfile"]=obj(fixed_json_fields,list(fixed_json_fields),additionalProperties=False)
+schemas["FixedJSONValue"]=obj({"answer":{"type":"string","maxLength":4096}},["answer"],additionalProperties=False)
+schemas["StructuredOutput"]=obj({"value":ref("FixedJSONValue"),"output_profile":ref("FixedJSONOutputProfile")},["value","output_profile"],additionalProperties=False)
+schemas["StructuredOutputPreset"]=obj({"preset_id":enum(["answer-json-v1"]),"label":{"type":"string","minLength":1,"maxLength":128},"schema_sha256":fixed_json_digest,"cancel_terms":S,"partial_terms":S},["preset_id","label","schema_sha256","cancel_terms","partial_terms"],additionalProperties=False)
+schemas["Capability"]["properties"]["output_presets"]={"type":"array","items":ref("StructuredOutputPreset"),"maxItems":1}
+for item in ["Quote","Job"]:
+    schemas[item]["properties"]["output_profile"]=ref("FixedJSONOutputProfile")
+schemas["JobResult"]["properties"]["structured_output"]=ref("StructuredOutput")
+
 ADMIN_KINDS=["training.verify","training.music_verify","training.register","private.verify_fixture","registry.warm","registry.pause","registry.resume","registry.promote","registry.rollback","cache.invalidate","operations.backup_verify","operations.registry_backup_verify","operations.key_inventory","operations.gpu_snapshot"]
 schemas["AdminActionCreate"]=obj({"kind":enum(ADMIN_KINDS),"parameters":ANY},["kind"],additionalProperties=False)
 schemas["AdminActionDTO"]=obj({"id":S,"kind":enum(ADMIN_KINDS),"parameters":ANY,"state":enum(["queued","running","completed","failed","cancelled"]),"cancellable":B,"cancel_requested":B,"result":nullable(ANY),"error_code":nullable(S),"created_at":DT,"updated_at":DT},["id","kind","parameters","state","cancellable","cancel_requested","result","error_code","created_at","updated_at"])

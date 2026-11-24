@@ -47,6 +47,7 @@ class RuntimeConfig:
     deployment_cell_id:str|None=None
     parser_profile:dict=field(default_factory=dict)
     parser_settings:dict=field(default_factory=dict)
+    fixed_json_profile:dict=field(default_factory=dict)
     chat_template_kwargs:dict=field(default_factory=dict)
     health_path:str="/health"
     idle_timeout_seconds:float=30

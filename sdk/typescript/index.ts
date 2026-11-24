@@ -109,6 +109,7 @@ export interface Capability {
   resource_pool_id?: string;
   cache_qualified?: boolean;
   auto_eligible?: boolean;
+  output_presets?: Array<StructuredOutputPreset>;
 }
 export interface DifficultyLevel {
   id: "simple" | "standard" | "advanced";
@@ -256,6 +257,7 @@ export interface Quote {
   cache_profile_digest?: string;
   deployment_cell_id?: string;
   resource_pool_id?: string;
+  output_profile?: FixedJSONOutputProfile;
 }
 export interface TimelineClip {
   asset_id: string;
@@ -409,6 +411,7 @@ export interface JobResult {
   report?: ResearchReport;
   provenance?: Record<string, unknown>;
   usage?: JobUsage;
+  structured_output?: StructuredOutput;
 }
 export interface Job {
   conditioning?: ConditioningRequirements;
@@ -439,6 +442,7 @@ export interface Job {
   routing?: RoutingResolution;
   progress?: JobProgress;
   parent_job_id?: string;
+  output_profile?: FixedJSONOutputProfile;
 }
 export interface JobEvent {
   id: string;
@@ -796,6 +800,41 @@ export interface CreditTransactionList {
 export interface PurchaseList {
   items: Array<Purchase>;
   next_cursor: string | null;
+}
+export interface FixedJSONOutputProfile {
+  version: number;
+  synthetic: boolean;
+  preset_id: "answer-json-v1";
+  schema_sha256: string;
+  parser_id: string;
+  parser_profile_id: string;
+  parser_profile_sha256: string;
+  runtime_settings_sha256: string;
+  tokenizer_protocol: "fixed-json-request-v1" | "fixed-json-fixture-v1";
+  tokenizer_policy_sha256: string;
+  tokenizer_evidence_sha256: string;
+  engine: string;
+  model_id: string;
+  release_id: string;
+  checkpoint_digest: string;
+  tokenizer_digest: string;
+  template_digest: string;
+  image_digest: string;
+  upstream_revision: string;
+}
+export interface FixedJSONValue {
+  answer: string;
+}
+export interface StructuredOutput {
+  value: FixedJSONValue;
+  output_profile: FixedJSONOutputProfile;
+}
+export interface StructuredOutputPreset {
+  preset_id: "answer-json-v1";
+  label: string;
+  schema_sha256: string;
+  cancel_terms: string;
+  partial_terms: string;
 }
 export interface AdminActionCreate {
   kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot";

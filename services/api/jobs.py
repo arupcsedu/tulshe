@@ -34,6 +34,7 @@ def public_job(row,*,conn=None):
     result.update({k:quote[k] for k in ("capability_id","mode","model_id","route","release_id","price_version","limits")})
     if "routing" in quote: result["routing"]=quote["routing"]
     if quote.get('parent_job_id'):result['parent_job_id']=quote['parent_job_id']
+    if quote.get('output_profile') is not None:result['output_profile']=deepcopy(quote['output_profile'])
     result["event_cursor"]=f"{row['id']}:{row['event_cursor']}"
     from .retention import expired
     if quote.get('content_removed') or expired(row):
@@ -97,7 +98,7 @@ def input_draft(conn,workspace,ident):
     group='text' if q['mode']=='text' else 'research'
     return {'schema_version':'1.0.0','parent_job_id':parent['id'],'project_id':parent['project_id'],'capability_id':q['capability_id'],'mode':q['mode'],'model_id':q['model_id'],'release_id':q['release_id'],'input':deepcopy(q['input']),'parameters':deepcopy(q.get('parameters',{})),'selection':'explicit','difficulty':route.get('difficulty') if route.get('difficulty') in {'simple','standard','advanced'} else 'standard','mode_group':group,'task_type':group}
 
-def validate_quote(conn,workspace,body,*,with_routing=False):
+def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_profile=None):
     project(conn,workspace["id"],body["project_id"])
     parent=body.get('parent_job_id')
     if parent:draft_parent(conn,workspace['id'],parent,body['project_id'])
@@ -110,6 +111,9 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         return (cap,resolution) if with_routing else cap
     from .operations import filter_capabilities,assert_route
     cap,resolution=routing.resolve(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))["capabilities"],body)
+    if ('output_preset' in body.get('parameters', {})
+            and (cap['mode'] != 'text' or cap['route'] not in {'native-vllm-text', 'fixture-vllm'})):
+        fail(422,'output_preset_unavailable','The selected route does not support this fixed JSON preset.')
     if parent and cap['mode'] not in {'text','research_brief','deep_research'}:fail(422,'unsupported_parent','Only text and research jobs can carry input lineage.')
     assert_route(conn,cap)
     from .provider_runtime import is_live,validate_quote as validate_provider_quote
@@ -157,6 +161,17 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if inputs.get("master_asset_id"):
         fail(422,"unsupported_conditioning","Master-driven model generation has not been qualified; use the export editor for composition.")
     params=body.get("parameters",{})
+    if 'output_preset' in params:
+        from . import fixed_json
+        try:
+            cap=fixed_json.bind(cap,prompt,params,workspace_id=workspace['id'])
+            if accepted_output_profile is not None and fixed_json.protocol.digest(cap['output_profile'])!=fixed_json.protocol.digest(accepted_output_profile):
+                raise fixed_json.protocol.FixedJSONError('OUTPUT_PROFILE_MISMATCH')
+        except fixed_json.JSON_ERRORS as error:
+            fail(409 if accepted_output_profile is not None else 422,
+                 'release_withdrawn' if accepted_output_profile is not None else 'output_preset_unavailable',
+                 'The fixed JSON output profile is unavailable or changed. Request a fresh quote.',
+                 reason_code=getattr(error,'code','OUTPUT_PROFILE_UNAVAILABLE'))
     if cap['route'] in {'native-acestep-music','native-kandinsky6-video','native-moss-effects'}:
         from services.workers.media.native.validation import MediaError
         if inputs.get('asset_ids') or inputs.get('master_asset_id') or inputs.get('master_offset_ms'):fail(422,'unsupported_conditioning','This native profile has no approved reference or master-audio conditioning.')
@@ -189,6 +204,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
         except ImageError as exc:fail(422,exc.code.lower(),str(exc))
         return (cap,resolution) if with_routing else cap
     allowed={"max_output_tokens","duration_seconds","language","voice","instrumental","aspect_ratio","resolution","max_searches","max_pages"}
+    if cap.get('output_profile') is not None:allowed.add('output_preset')
     if set(params)-allowed: fail(422,"unsupported_parameter","This route does not support one or more selected options.",parameters=sorted(set(params)-allowed))
     numeric_limits={"max_output_tokens":cap["limits"].get("max_output_tokens",2000),"duration_seconds":cap["limits"].get("max_duration_seconds",0),"max_searches":cap["limits"].get("max_searches",0),"max_pages":cap["limits"].get("max_pages",0)}
     for key,limit in numeric_limits.items():
@@ -199,7 +215,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False):
     if params.get("aspect_ratio","16:9") not in {"16:9","9:16","1:1"}: fail(422,"invalid_parameter","Choose an admitted aspect ratio.")
     if "resolution" in params and params["resolution"]!=cap["limits"].get("resolution"):
         fail(422,"invalid_parameter","Resolution does not match the selected preset.")
-    if cap['route'] in {'native-vllm-text','native-dedicated-text'}:
+    if cap['route'] in {'native-vllm-text','native-dedicated-text'} and cap.get('output_profile') is None:
         from services.workers.text_preflight import input_tokens
         from services.workers.text_adapter import TextAdapterError
         try:input_tokens(prompt,cap,params,workspace_id=workspace['id'])
@@ -227,7 +243,7 @@ def quote(conn,workspace,user,body):
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'],cap.get('retention_days') or payload['retention_days'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
-    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest'):
+    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile'):
         if cap.get(key) is not None:payload[key]=cap[key]
     if is_live(cap):payload['region']=cap['provider_details']['region']
     if cap['route']=='native-conditioned-video':
@@ -260,6 +276,11 @@ def admit(conn,workspace,user,quote_id,key):
     if not row: fail(404,"not_found","Quote is unavailable.")
     if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
     q=row["payload"]
+    from . import fixed_json
+    if fixed_json.selected(q):
+        try:fixed_json.assert_current(q)
+        except fixed_json.JSON_ERRORS:
+            fail(409,'release_withdrawn','The accepted JSON output profile changed. Request a fresh quote.')
     if q.get('parent_job_id'):draft_parent(conn,workspace['id'],q['parent_job_id'],q['project_id'])
     from .operations import assert_route
     assert_route(conn,q)
@@ -278,9 +299,9 @@ def admit(conn,workspace,user,quote_id,key):
     if q.get('parent_job_id'):immutable['parent_job_id']=q['parent_job_id']
     for field in ('provider_profile_id','provider_profile_digest'):
         if q.get(field):immutable[field]=q[field]
-    cap=validate_quote(conn,workspace,immutable)
+    cap=validate_quote(conn,workspace,immutable,accepted_output_profile=q.get('output_profile'))
     if q['route']!='trained-smollm-cpu':
-        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','workspace_namespace','adapter_digest'):
+        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','workspace_namespace','adapter_digest','output_profile'):
             if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
     from .provider_runtime import is_live,is_external,validate_accepted as validate_provider_accepted
     if is_live(q):validate_provider_accepted(conn,workspace,q,cap)
@@ -311,6 +332,12 @@ def admit(conn,workspace,user,quote_id,key):
     if q['consent'] and q['consent'].get('provider') not in workspace['provider_allowlist']:fail(403,'provider_not_allowed','This provider is disabled by the workspace administrator.')
     from . import capacity
     resource,policy=capacity.check(conn,q)
+    # Capacity arbitration can wait for another transaction. Qualification may
+    # be withdrawn during that wait, before this transaction creates any hold.
+    if fixed_json.selected(q):
+        try:fixed_json.assert_current(q)
+        except fixed_json.JSON_ERRORS:
+            fail(409,'release_withdrawn','The accepted JSON output profile changed. Request a fresh quote.')
     ident=uid("job")
     conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
     billing.reserve(conn,workspace["id"],ident,q["max_credits"],is_external(q))
@@ -328,6 +355,13 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
     from .operations import assert_writer
     assert_writer(conn)
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
+    from . import fixed_json
+    if fixed_json.selected(job['payload']):
+        if state=='partial':state='cancelled'
+        if state in {'failed','cancelled'}:
+            charged=0;result=None
+            conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
+        elif state=='completed':fixed_json.validate_publication(job['payload'],result)
     billing.settle(conn,job,charged)
     conn.execute("UPDATE jobs SET state=%s,result=%s,error=%s,reconciling=false,updated_at=now() WHERE id=%s",(state,jsonb(result) if result is not None else None,jsonb(error) if error else None,ident))
     conn.execute("UPDATE outbox SET done=true,lease_until=NULL,lease_token=NULL WHERE job_id=%s",(ident,))

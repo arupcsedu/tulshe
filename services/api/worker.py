@@ -50,6 +50,26 @@ def failure_details(error):
         details['reason_code']=error.code
     return details
 
+def _text_intent(job, *, structured=False):
+    """Freeze the accepted profile into the existing no-repeat inference intent."""
+    q=job['payload']
+    with transaction() as conn:
+        conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(job['workspace_id'],))
+        current=jobs.internal_job(conn,job['workspace_id'],job['id'],True)
+        if not _owns(conn,job):raise LeaseLost('Text dispatch lease was superseded')
+        request_hash=q['input_digest']
+        if structured:
+            from . import fixed_json
+            if current['state'] in config.TERMINAL or current['cancel_requested']:raise InterruptedError('JSON work was cancelled before dispatch')
+            fixed_json.assert_current(current['payload'])
+            if (fixed_json.protocol.digest(current['payload'].get('output_profile'))!=fixed_json.protocol.digest(q.get('output_profile'))
+                    or current['payload']['input_digest']!=q['input_digest']):
+                raise fixed_json.protocol.FixedJSONError('OUTPUT_PROFILE_MISMATCH')
+            from .db import digest
+            request_hash=digest({'input_digest':q['input_digest'],'output_profile':q['output_profile']})
+        inserted=conn.execute("INSERT INTO inference_attempts(job_id,workspace_id,route,request_hash,lease_token) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING job_id",(job['id'],job['workspace_id'],q['route'],request_hash,job.get('_lease_token'))).fetchone()
+        if not inserted:raise ValueError('A durable inference intent already exists; never dispatch a second inference after lease failover')
+
 def attempt_folder(job):
     return config.DATA_ROOT/'scratch'/job['id']/job.get('_lease_token','controlled-direct')
 
@@ -153,6 +173,9 @@ def execute(job):
 
 def _execute(job,lost):
     ident=job["id"];workspace=job["workspace_id"];q=job["payload"]
+    from . import fixed_json
+    structured=fixed_json.selected(q)
+    if structured:job['_hold_text']=True
     from .provider_runtime import is_live
     live_provider=is_live(q) and q['environment_profile']=='provider-staging'
     def interrupted():return lost.is_set() or cancelled(ident)
@@ -178,6 +201,9 @@ def _execute(job,lost):
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
         if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if structured:
+            fixed_json.assert_current(q)
+            fixed_json.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
         if live_provider:
             from .provider_bridge import run_live_provider,ProviderPending,defer
             def provider_cancelled():
@@ -195,12 +221,7 @@ def _execute(job,lost):
             return
         if native_text:
             from services.workers.text_client import generate_text
-            with transaction() as conn:
-                conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
-                jobs.internal_job(conn,workspace,ident,True)
-                if not _owns(conn,job):raise LeaseLost('Text dispatch lease was superseded')
-                inserted=conn.execute("INSERT INTO inference_attempts(job_id,workspace_id,route,request_hash,lease_token) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING job_id",(ident,workspace,q['route'],q['input_digest'],job.get('_lease_token'))).fetchone()
-                if not inserted:raise ValueError('A durable inference intent already exists; never dispatch a second inference after lease failover')
+            _text_intent(job,structured=structured)
             if trained_text or private_text:
                 if private_text:from ml.private_client import generate
                 else:from ml.pretrained_client import generate
@@ -208,6 +229,7 @@ def _execute(job,lost):
             else:
                 cache_args={key:q[key] for key in ('cache_profile_id','cache_profile_digest','deployment_cell_id') if q.get(key)}
                 if q['route']=='native-dedicated-text':cache_args['runtime_profile']='dedicated'
+                if structured:cache_args['output_profile']=q['output_profile']
                 result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),tokenizer_digest=q.get('tokenizer_digest'),template_digest=q.get('template_digest'),upstream_revision=q.get('upstream_revision'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])},**cache_args))
         elif native_conditioned:
             from .conditioning import local_sources
@@ -269,6 +291,11 @@ def _execute(job,lost):
             _publish(job,result,path,mime,metadata)
             return
         elif q["mode"]=="text":
+            if structured:
+                _text_intent(job,structured=True)
+                result.update(fixed_json.fixture_result(q))
+                with transaction() as conn:_finish(conn,job,result)
+                return
             text="Welcome to Tulshe. This deterministic local response proves streaming, durable job history, and credit settlement. Your project is ready for a connected, qualified model.\n\nPrompt: "+q["input"]["prompt"]
             text=text[:q["parameters"].get("max_output_tokens",2000)]
             # The persisted prefix makes activity redelivery resume without duplicate text.
@@ -337,7 +364,7 @@ def _execute(job,lost):
             current=jobs.internal_job(conn,workspace,ident,True)
             if _owns(conn,job):
                 error={"code":"worker_failed","message":"The worker could not validate a complete result. Your hold was released.","details":failure_details(exc)}
-                if native_text and current['output_text']:jobs.terminal(conn,workspace,ident,'partial',0,{'text':current['output_text'],'provenance':result['provenance'],'notice':'Saved partial text; no automatic inference replay or charge without final usage.'},error)
+                if native_text and not structured and current['output_text']:jobs.terminal(conn,workspace,ident,'partial',0,{'text':current['output_text'],'provenance':result['provenance'],'notice':'Saved partial text; no automatic inference replay or charge without final usage.'},error)
                 else:jobs.terminal(conn,workspace,ident,"failed",error=error)
 
 def _publish(job,result,path,mime,metadata):
@@ -413,6 +440,14 @@ def _finish(conn,job,result,*,safety_decision=None):
     if current["state"] in config.TERMINAL:return
     if current['cancel_requested']:
         jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled');return
+    from . import fixed_json
+    structured=fixed_json.selected(current['payload'])
+    if structured:
+        try:fixed_json.validate_publication(current['payload'],result)
+        except fixed_json.JSON_ERRORS:
+            _invalid_json(conn,job);return
+    elif 'structured_output' in result:
+        raise ValueError('An undeclared structured output cannot be published')
     if current['payload']['route']=='native-dedicated-text':
         # A source deletion/retirement may fence the namespace after the bridge
         # completed its stream. Recheck immutable scope before final settlement.
@@ -445,7 +480,28 @@ def _finish(conn,job,result,*,safety_decision=None):
             return
     if current['payload'].get('route')=='trained-private-smollm-cpu' and not publishable(conn,current):return
     result.setdefault('provenance',{})['safety']=decision.public()
-    if job.get('_hold_text') and result.get('text'):
+    if structured:
+        try:
+            # A later profile withdrawal must roll back even result/event writes
+            # before the final settlement guard observes it.
+            with conn.transaction():
+                fixed_json.validate_publication(current['payload'],result)
+                if not _owns(conn,job):raise LeaseLost('JSON publication lease was superseded')
+                _complete_text_result(conn,job,current,result,structured=True)
+        except fixed_json.JSON_ERRORS:_invalid_json(conn,job)
+        return
+    _complete_text_result(conn,job,current,result)
+
+def _invalid_json(conn,job):
+    jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
+        'code':'structured_output_invalid',
+        'message':'A complete JSON result could not be validated. Your hold was released.',
+        'details':{}})
+
+def _complete_text_result(conn,job,current,result,*,structured=False):
+    if structured:
+        conn.execute('UPDATE jobs SET output_text=%s WHERE id=%s',(result['text'],job['id']))
+    elif job.get('_hold_text') and result.get('text'):
         conn.execute('UPDATE jobs SET output_text=%s WHERE id=%s',(result['text'],job['id']))
         jobs.emit(conn,job['id'],'token',{'text':result['text']})
     conn.execute("UPDATE jobs SET state='validating' WHERE id=%s",(job["id"],))

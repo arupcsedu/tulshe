@@ -137,6 +137,7 @@ data class Capability(
     val `resource_pool_id`: String? = null,
     val `cache_qualified`: Boolean? = null,
     val `auto_eligible`: Boolean? = null,
+    val `output_presets`: List<StructuredOutputPreset>? = null,
 )
 @Serializable
 data class DifficultyLevel(
@@ -298,6 +299,7 @@ data class Quote(
     val `cache_profile_digest`: String? = null,
     val `deployment_cell_id`: String? = null,
     val `resource_pool_id`: String? = null,
+    val `output_profile`: FixedJSONOutputProfile? = null,
 )
 @Serializable
 data class TimelineClip(
@@ -465,6 +467,7 @@ data class JobResult(
     val `report`: ResearchReport? = null,
     val `provenance`: Map<String, JsonElement>? = null,
     val `usage`: JobUsage? = null,
+    val `structured_output`: StructuredOutput? = null,
 )
 @Serializable
 data class Job(
@@ -496,6 +499,7 @@ data class Job(
     val `routing`: RoutingResolution? = null,
     val `progress`: JobProgress? = null,
     val `parent_job_id`: String? = null,
+    val `output_profile`: FixedJSONOutputProfile? = null,
 )
 @Serializable
 data class JobEvent(
@@ -899,6 +903,45 @@ data class CreditTransactionList(
 data class PurchaseList(
     val `items`: List<Purchase>,
     val `next_cursor`: String?,
+)
+@Serializable
+data class FixedJSONOutputProfile(
+    val `version`: Long,
+    val `synthetic`: Boolean,
+    val `preset_id`: String,
+    val `schema_sha256`: String,
+    val `parser_id`: String,
+    val `parser_profile_id`: String,
+    val `parser_profile_sha256`: String,
+    val `runtime_settings_sha256`: String,
+    val `tokenizer_protocol`: String,
+    val `tokenizer_policy_sha256`: String,
+    val `tokenizer_evidence_sha256`: String,
+    val `engine`: String,
+    val `model_id`: String,
+    val `release_id`: String,
+    val `checkpoint_digest`: String,
+    val `tokenizer_digest`: String,
+    val `template_digest`: String,
+    val `image_digest`: String,
+    val `upstream_revision`: String,
+)
+@Serializable
+data class FixedJSONValue(
+    val `answer`: String,
+)
+@Serializable
+data class StructuredOutput(
+    val `value`: FixedJSONValue,
+    val `output_profile`: FixedJSONOutputProfile,
+)
+@Serializable
+data class StructuredOutputPreset(
+    val `preset_id`: String,
+    val `label`: String,
+    val `schema_sha256`: String,
+    val `cancel_terms`: String,
+    val `partial_terms`: String,
 )
 @Serializable
 data class AdminActionCreate(

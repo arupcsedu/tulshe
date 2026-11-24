@@ -19,6 +19,8 @@ class ContractVectorsTest {
         "AdminActionDTO" -> cycle<AdminActionDTO>(value)
         "GPUDeploymentSnapshot" -> cycle<GPUDeploymentSnapshot>(value)
         "GPUDeploymentOverview" -> cycle<GPUDeploymentOverview>(value)
+        "FixedJSONValue" -> cycle<FixedJSONValue>(value)
+        "FixedJSONOutputProfile" -> cycle<FixedJSONOutputProfile>(value)
         "ArtifactManifest" -> cycle<ArtifactManifest>(value)
         "Asset" -> cycle<Asset>(value)
         "Capabilities" -> cycle<Capabilities>(value)

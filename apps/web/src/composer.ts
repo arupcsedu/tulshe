@@ -27,14 +27,22 @@ function canonicalValue(value:unknown):unknown {
 export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVersion?: string,routingVersion?:string): boolean {
   const sourcePins = ['pipeline_release_id','pipeline_digest','profile_id','profile_sha256','verifier','source_relation_policy'] as const;
   const sameSourcePolicy = sourcePins.every(key => quote.research_web_pins?.[key] === capability.research_web_pins?.[key]);
+  const outputProfile=quote.output_profile;
+  if(quote.parameters?.output_preset!==undefined&&(!outputProfile||quote.parameters.output_preset!==outputProfile.preset_id))return false;
+  if(outputProfile&&quote.parameters?.output_preset!==outputProfile.preset_id)return false;
+  if(outputProfile&&(outputProfile.model_id!==quote.model_id||outputProfile.release_id!==quote.release_id))return false;
+  const outputPreset=outputProfile?capability.output_presets?.find(preset=>preset.preset_id===outputProfile.preset_id&&preset.schema_sha256===outputProfile.schema_sha256):undefined;
+  if(outputProfile&&!outputPreset)return false;
+  const cancelTerms=outputPreset?.cancel_terms??capability.cancel_terms;
+  const partialTerms=outputPreset?.partial_terms??capability.partial_terms;
   return quote.capability_id === capability.id && quote.model_id === capability.model_id &&
     quote.route === capability.route && quote.release_id === capability.release_id &&
     JSON.stringify(canonicalValue(quote.limits??{}))===JSON.stringify(canonicalValue(capability.limits??{})) &&
     (quote.conditioning_adapter_digest??'')===(capability.conditioning_adapter_digest??capability.conditioning?.adapter_digest??'') &&
     ['cache_profile_id','cache_profile_digest','deployment_cell_id'].every(key=>(quote[key as keyof Quote]??'')===(capability[key as keyof Capability]??'')) &&
     sameSourcePolicy && quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
-    (!capability.cancel_terms || quote.cancel_terms === capability.cancel_terms) &&
-    (!capability.partial_terms || quote.partial_terms === capability.partial_terms) && (quote.data_handling_terms??'')===(capability.data_handling_terms??'') && (!routingVersion || quote.routing?.version === routingVersion);
+    (!cancelTerms || quote.cancel_terms === cancelTerms) &&
+    (!partialTerms || quote.partial_terms === partialTerms) && (quote.data_handling_terms??'')===(capability.data_handling_terms??'') && (!routingVersion || quote.routing?.version === routingVersion);
 }
 
 export interface PreparedCreation {
@@ -65,6 +73,7 @@ export function promptFileError(capability:Capability|undefined,assets:unknown[]
 export function validateCreationParameters(capability: Capability | undefined, parameters: Record<string,unknown>): string | null {
   if (!capability) return 'Choose an available model.';
   for (const [key,value] of Object.entries(parameters)) {
+    if(key==='output_preset'&&!capability.output_presets?.some(preset=>preset.preset_id===value))return 'This output preset is no longer available. Choose plain text or another compatible model.';
     const spec=capability.parameters[key] as Record<string,unknown>|undefined;
     if (!spec) return `The selected model does not support ${key.replaceAll('_',' ')}.`;
     const title=String(spec.title??key.replaceAll('_',' '));

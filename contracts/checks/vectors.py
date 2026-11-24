@@ -5,6 +5,7 @@ boundary/compatibility examples, not randomly generated schema instances.
 """
 from copy import deepcopy
 import hashlib
+import json
 
 VERSION = "contract-vectors-v1"
 SAFE_INTEGER = 9007199254740991
@@ -167,6 +168,35 @@ def build_vectors(fixtures):
         "created_at":job["created_at"],"updated_at":job["created_at"]}
     add("gpu-staff-completed", "AdminActionDTO", gpu_action)
     add("gpu-deployment-overview", "GPUDeploymentOverview", {"latest_action":gpu_action,"snapshot":gpu_snapshot})
+    # Synthetic wire examples exercise codecs, never tokenizer/model authority.
+    json_profile={"version":1,"synthetic":True,"preset_id":"answer-json-v1",
+        "schema_sha256":"3d2d881ceee329e1ebde091027eb7aecd874f2446b5fc7e3bc822d21377d15cc",
+        "parser_id":"fixed-json-fixture-v1","parser_profile_id":"synthetic_answer_json_v1",
+        "parser_profile_sha256":"a"*64,"runtime_settings_sha256":"b"*64,
+        "tokenizer_protocol":"fixed-json-fixture-v1","tokenizer_policy_sha256":"c"*64,
+        "tokenizer_evidence_sha256":"d"*64,"engine":"fixture-vllm","model_id":"text-standard",
+        "release_id":"fixture-text-v1","checkpoint_digest":"e"*64,"tokenizer_digest":"f"*64,
+        "template_digest":"1"*64,"image_digest":"sha256:"+"2"*64,"upstream_revision":"3"*40}
+    json_value={"answer":"বাংলা · Café · 🎵 · literal <script>text</script>"}
+    json_text=json.dumps(json_value,sort_keys=True,separators=(',',':'),ensure_ascii=False)
+    json_cancel_terms="Cancellation before a complete validated JSON result releases the hold; incomplete JSON is never delivered."
+    json_partial_terms="Only a complete validated JSON object is delivered and charged within the quoted maximum. Malformed, truncated or incomplete JSON is not a usable partial result."
+    add("fixed-json-value", "FixedJSONValue", json_value)
+    add("fixed-json-profile", "FixedJSONOutputProfile", json_profile)
+    add("job-fixed-json", "Job", dict(job,capability_id="text-standard",mode="text",
+        model_id="text-standard",route="fixture-vllm",release_id="fixture-text-v1",
+        state="completed",charge_state="settled",charged_credits=20,released_credits=0,
+        output_text=json_text,output_profile=json_profile,
+        result={"text":json_text,"structured_output":{"value":json_value,"output_profile":json_profile}}))
+    add("quote-fixed-json", "Quote", dict(quote,capability_id="text-standard",model_id="text-standard",
+        route="fixture-vllm",release_id="fixture-text-v1",parameters={"output_preset":"answer-json-v1"},
+        output_profile=json_profile,cancel_terms=json_cancel_terms,partial_terms=json_partial_terms))
+    json_catalog=deepcopy(fixtures["capabilities"][1])
+    json_capability=next(row for row in json_catalog["capabilities"] if row["id"]=="text-standard")
+    json_capability["output_presets"]=[{"preset_id":"answer-json-v1","label":"Answer JSON · synthetic fixture",
+        "schema_sha256":json_profile["schema_sha256"],
+        "cancel_terms":json_cancel_terms,"partial_terms":json_partial_terms}]
+    add("capabilities-fixed-json", "Capabilities", json_catalog)
     invalid = [
         {"id":"missing-required-nullable", "schema":"CreditLot", "value":{k:v for k,v in credits["lots"][1].items() if k!="expires_at"}},
         {"id":"missing-required-job-id", "schema":"Job", "value":{k:v for k,v in job.items() if k!="id"}},
