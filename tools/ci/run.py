@@ -86,6 +86,7 @@ def environment(base, ports, project):
         TULSHE_PROFILE='cpu-dev', TULSHE_DATA_ROOT=str(RUNTIME / 'data'),
         TULSHE_API_URL=api, TULSHE_S3_API_URL=f"http://127.0.0.1:{ports['S3_API']}",
         TULSHE_TEMPORAL_ADDRESS=f"127.0.0.1:{ports['TEMPORAL']}",
+        TULSHE_VERIFY_TEMPORAL_ADDRESS=f"127.0.0.1:{ports['TEMPORAL']}",
         TEMPORAL_ADDRESS=f"127.0.0.1:{ports['TEMPORAL']}",
         TULSHE_WEB_ORIGIN=f"http://localhost:{ports['WEB']}",
         TULSHE_CRYPTO_KEYRING_FILE=str(RUNTIME / 'object-keyring.json'),
@@ -233,7 +234,30 @@ def confirm_outline_cleanup(receipt, env):
 
 
 def confirm_calculator_cleanup(receipt, env):
-    return _confirm_browser_cleanup(receipt, env, r'qa_calculator_browser_[0-9a-f]{24}', {'api','web'})
+    address=calculator_temporal_address(env)
+    result=_confirm_browser_cleanup(receipt, env, r'qa_calculator_browser_[0-9a-f]{24}', {'api','web'})
+    async def verify_history():
+        from temporalio.client import Client
+        from temporalio.api.enums.v1 import EventType
+        client=await Client.connect(address)
+        for row in receipt['canonical']['temporal']['workflows']:
+            handle=client.get_workflow_handle(row['workflow_id'])
+            description=await handle.describe()
+            if description.close_time is None or description.status.name!='COMPLETED' or description.run_id!=row['run_id']:
+                raise RuntimeError('Calculator workflow did not close as recorded')
+            history=await handle.fetch_history()
+            chunks=[event.SerializeToString(deterministic=True) for event in history.events]
+            raw=b''.join(len(chunk).to_bytes(8,'big')+chunk for chunk in chunks)
+            activities=[event.activity_task_scheduled_event_attributes.activity_type.name for event in history.events
+                if event.event_type==EventType.EVENT_TYPE_ACTIVITY_TASK_SCHEDULED]
+            observed={'history_sha256':hashlib.sha256(raw).hexdigest(),'history_event_count':len(history.events),
+                'recovery_timer_count':sum(event.event_type==EventType.EVENT_TYPE_TIMER_STARTED for event in history.events),
+                'execution_activity_count':activities.count('execute_existing_job'),
+                'finalization_activity_count':activities.count('finalize_calculator_job')}
+            if any(row.get(key)!=value for key,value in observed.items()):
+                raise RuntimeError('Calculator workflow history differs from recorded proof')
+    asyncio.run(asyncio.wait_for(verify_history(),timeout=30))
+    return {**result,'temporal_workflows_closed':True,'temporal_history_independently_verified':True}
 
 
 def _fixed_json_result(receipt):
@@ -348,6 +372,25 @@ def _calculator_result(receipt):
     if len({job['id'] for job in jobs})!=7 or Counter((job.get('preset_id'),job.get('state')) for job in jobs)!={
             ('calculator-v1','completed'):2,('calculator-v1','cancelled'):1,('calculator-v1','failed'):4}:
         raise RuntimeError('Calculator campaign outcomes changed')
+    temporal=canonical.get('temporal',{})
+    if any(type(temporal.get(key)) is not type(value) or temporal[key]!=value for key,value in
+            {'used':True,'workflow_count':7,'closed_workflow_count':7,'open_workflow_count':0}.items()):
+        raise RuntimeError('Calculator campaign must use seven closed real Temporal workflows')
+    workflows=temporal.get('workflows',[])
+    if (not isinstance(workflows,list) or len(workflows)!=7
+            or {row.get('job_id') for row in workflows}!={job['id'] for job in jobs}
+            or len({row.get('run_id') for row in workflows})!=7):
+        raise RuntimeError('Calculator workflow identities are missing or duplicated')
+    for row in workflows:
+        if (row.get('workflow_id')!='tulshe-'+row['job_id'] or row.get('status')!='COMPLETED' or row.get('closed') is not True
+                or not isinstance(row.get('run_id'),str) or not re.fullmatch(r'[a-f0-9-]{36}',row['run_id'])
+                or not isinstance(row.get('history_sha256'),str) or not re.fullmatch(r'[a-f0-9]{64}',row['history_sha256'])
+                or any(type(row.get(key)) is not int or row[key]<minimum for key,minimum in
+                    [('recovery_timer_count',0),('execution_activity_count',1),('finalization_activity_count',0),('history_event_count',1)])):
+            raise RuntimeError('Calculator workflow history proof is invalid')
+    for key,minimum in [('recovery_timer_count',1),('execution_activity_count',8)]:
+        if type(temporal.get(key)) is not int or temporal[key]<minimum or temporal[key]!=sum(row[key] for row in workflows):
+            raise RuntimeError('Calculator durable recovery timer/activity evidence is missing')
     for job in jobs:
         charge=20 if job['state']=='completed' else 0
         if any(type(job.get(key)) is not int or job[key]!=value for key,value in [('charged_credits',charge),('released_credits',20-charge)]):
@@ -378,8 +421,18 @@ def _calculator_result(receipt):
 
 
 def calculator_browser(env, config):
+    calculator_temporal_address(env)
     return _verified_browser_campaign(env,config,name='calculator-browser',directory='calculator-tools',
         script='calculator_tools',validate_result=_calculator_result,confirm_cleanup=confirm_calculator_cleanup)
+
+
+def calculator_temporal_address(env):
+    address=env.get('TULSHE_VERIFY_TEMPORAL_ADDRESS')
+    match=re.fullmatch(r'127\.0\.0\.1:([0-9]{1,5})',address or '') if isinstance(address,str) else None
+    if (not match or not 1024<=int(match[1])<=65535 or int(match[1]) in APPLICATION_PORTS
+            or env.get('TULSHE_TEMPORAL_ADDRESS')!=address or env.get('TEMPORAL_ADDRESS')!=address):
+        raise ValueError('Calculator verification requires the explicit owned Temporal address; application Temporal is forbidden')
+    return address
 
 
 def _verified_browser_campaign(env, config, *, name, directory, script, validate_result, confirm_cleanup):

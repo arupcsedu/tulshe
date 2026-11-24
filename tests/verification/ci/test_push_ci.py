@@ -44,6 +44,7 @@ def test_host_tokens_live_flags_and_service_paths_do_not_cross_ci_boundary():
             'TULSHE_PRIVATE_REGISTRY_ROOT':'/private/app/models','TULSHE_PROVIDER_TOKEN':'private-token',
             'AWS_SESSION_TOKEN':'private-session','S3_BUCKET':'private-bucket','DATABASE_URL':'private-database',
             'PUSH_TEST_DATABASE_URL':'private-push-database',
+            'TULSHE_VERIFY_TEMPORAL_ADDRESS':'127.0.0.1:7233',
             'OPENAI_API_KEY':'private-key','HF_TOKEN':'private-hub-token','PYTHONPATH':'/private/app',
             'TULSHE_SGLANG_TEXT_ENABLED':'1','TULSHE_RESEARCH_RUNTIME_FILE':'/private/research.json',
             'TULSHE_FIXED_JSON_FIXTURE_ENABLED':'1','TULSHE_CALCULATOR_FIXTURE_ENABLED':'1'}
@@ -57,6 +58,7 @@ def test_host_tokens_live_flags_and_service_paths_do_not_cross_ci_boundary():
     assert env['DATABASE_URL'].startswith('postgresql://tulshe:tulshe_ci_only@127.0.0.1:15432/')
     assert env['S3_BUCKET']=='tulshe-ci'
     assert env['NVIDIA_VISIBLE_DEVICES']=='void' and env['CUDA_VISIBLE_DEVICES']==''
+    assert env['TULSHE_VERIFY_TEMPORAL_ADDRESS']==env['TULSHE_TEMPORAL_ADDRESS']==env['TEMPORAL_ADDRESS']=='127.0.0.1:17233'
 
 
 @pytest.mark.parametrize('project',['tulshe','production','tulshe-ci-','tulshe-ci-foreign;exit','../tulshe-ci-owned'])
@@ -476,10 +478,16 @@ def calculator_campaign(fixed_json_campaign,monkeypatch):
         'output_text':'complete' if state=='completed' else '',
         'result':{'text':'complete','tool_result':json.loads(json.dumps(tool))} if state=='completed' else None,
         'tool_profile_sha256':'e'*64} for n,state in enumerate(states)]
+    workflows=[{'job_id':job['id'],'workflow_id':'tulshe-'+job['id'],
+        'run_id':f'00000000-0000-4000-8000-{n:012x}','status':'COMPLETED','closed':True,
+        'recovery_timer_count':int(n==6),'execution_activity_count':2 if n==6 else 1,
+        'finalization_activity_count':0,'history_event_count':20,'history_sha256':'c'*64} for n,job in enumerate(jobs)]
     case.receipt.update(schema='qa_calculator_browser_'+'a'*24,ports={'api':40001,'web':40002},
         checks=[{'passed':True} for _ in range(14)],canonical={'total_charge':40,'total_released':100,'held_credits':0,
             'token_events':0,'result_events':2,'inference_intents':7,'settlements':7,'fixture_model_calls':10,'model_phase_rows':10,
-            'native_calls':0,'provider_calls':0,'external_http':0,'external_commands':0,'gpu_calls':0,'model_starts':0,'jobs':jobs})
+            'native_calls':0,'provider_calls':0,'external_http':0,'external_commands':0,'gpu_calls':0,'model_starts':0,'jobs':jobs,
+            'temporal':{'used':True,'workflow_count':7,'closed_workflow_count':7,'open_workflow_count':0,
+                'recovery_timer_count':1,'execution_activity_count':8,'workflows':workflows}})
     calls=[]
     def run(args,env,name,**options):
         calls.append((args,env,name,options));(folder/'browser-20260102T000000Z-111111.json').write_text(json.dumps(case.receipt))
@@ -535,4 +543,59 @@ def test_calculator_campaign_requires_exact_bound_complete_receipts(calculator_c
 def test_calculator_cleanup_rejects_foreign_resources_before_connect(monkeypatch,receipt):
     import psycopg
     monkeypatch.setattr(psycopg,'connect',lambda *args,**kwargs:pytest.fail('No database access before scope validation'))
-    with pytest.raises(ValueError):ci.confirm_calculator_cleanup(receipt,{'DATABASE_URL':'not-authorized'})
+    env={'DATABASE_URL':'not-authorized',**{key:'127.0.0.1:17233' for key in
+        ['TULSHE_VERIFY_TEMPORAL_ADDRESS','TULSHE_TEMPORAL_ADDRESS','TEMPORAL_ADDRESS']}}
+    with pytest.raises(ValueError):ci.confirm_calculator_cleanup(receipt,env)
+
+
+@pytest.mark.parametrize('addresses',[
+    {},{'TULSHE_VERIFY_TEMPORAL_ADDRESS':'127.0.0.1:7233'},
+    {key:'127.0.0.1:7233' for key in ['TULSHE_VERIFY_TEMPORAL_ADDRESS','TULSHE_TEMPORAL_ADDRESS','TEMPORAL_ADDRESS']},
+    {key:'8.8.8.8:17233' for key in ['TULSHE_VERIFY_TEMPORAL_ADDRESS','TULSHE_TEMPORAL_ADDRESS','TEMPORAL_ADDRESS']},
+    {key:'127.0.0.1:65536' for key in ['TULSHE_VERIFY_TEMPORAL_ADDRESS','TULSHE_TEMPORAL_ADDRESS','TEMPORAL_ADDRESS']},
+    {'TULSHE_VERIFY_TEMPORAL_ADDRESS':'127.0.0.1:17233','TULSHE_TEMPORAL_ADDRESS':'127.0.0.1:7233','TEMPORAL_ADDRESS':'127.0.0.1:17233'},
+])
+def test_calculator_browser_cannot_fall_back_to_main_temporal(monkeypatch,addresses):
+    monkeypatch.setattr(ci,'_verified_browser_campaign',lambda *args,**kwargs:pytest.fail('No campaign starts before Temporal custody'))
+    with pytest.raises(ValueError):ci.calculator_browser(addresses,object())
+
+
+@pytest.mark.parametrize('change',['missing','no_real_server','open_workflow','no_recovery','wrong_job','duplicate_run','unclosed','wrong_history','missing_activity'])
+def test_calculator_campaign_requires_closed_real_workflows_and_recovery(calculator_campaign,change):
+    value=calculator_campaign.receipt['canonical']['temporal']
+    if change=='missing':del calculator_campaign.receipt['canonical']['temporal']
+    elif change=='no_real_server':value['used']=False
+    elif change=='open_workflow':value['open_workflow_count']=1
+    elif change=='no_recovery':value['recovery_timer_count']=0
+    elif change=='wrong_job':value['workflows'][0]['job_id']='foreign'
+    elif change=='duplicate_run':value['workflows'][1]['run_id']=value['workflows'][0]['run_id']
+    elif change=='unclosed':value['workflows'][0]['closed']=False
+    elif change=='wrong_history':value['workflows'][0]['history_sha256']='invalid'
+    else:value['workflows'][0]['execution_activity_count']=0
+    with pytest.raises(RuntimeError):ci.calculator_browser(calculator_campaign.env,calculator_campaign.config)
+
+
+@pytest.mark.parametrize('change',['valid','digest','run','open','activity_count'])
+def test_calculator_cleanup_independently_checks_server_history(monkeypatch,change):
+    from temporalio.client import Client
+    monkeypatch.setattr(ci,'_confirm_browser_cleanup',lambda *args,**kwargs:{'schema_absent':True,'owned_ports_released':True})
+    row={'workflow_id':'tulshe-job_scoped','run_id':'00000000-0000-4000-8000-000000000001',
+        'history_sha256':ci.hashlib.sha256(b'').hexdigest(),'history_event_count':0,
+        'recovery_timer_count':0,'execution_activity_count':0,'finalization_activity_count':0}
+    description=SimpleNamespace(close_time=object(),status=SimpleNamespace(name='COMPLETED'),run_id=row['run_id'])
+    if change=='digest':row['history_sha256']='a'*64
+    elif change=='run':description.run_id='different'
+    elif change=='open':description.close_time=None
+    elif change=='activity_count':row['execution_activity_count']=1
+    class Handle:
+        async def describe(self):return description
+        async def fetch_history(self):return SimpleNamespace(events=[])
+    class FakeClient:
+        def get_workflow_handle(self,identifier):assert identifier==row['workflow_id'];return Handle()
+    async def connect(address):assert address=='127.0.0.1:17233';return FakeClient()
+    monkeypatch.setattr(Client,'connect',connect)
+    env={key:'127.0.0.1:17233' for key in ['TULSHE_VERIFY_TEMPORAL_ADDRESS','TULSHE_TEMPORAL_ADDRESS','TEMPORAL_ADDRESS']}
+    receipt={'canonical':{'temporal':{'workflows':[row]}}}
+    if change=='valid':assert ci.confirm_calculator_cleanup(receipt,env)['temporal_history_independently_verified'] is True
+    else:
+        with pytest.raises(RuntimeError):ci.confirm_calculator_cleanup(receipt,env)
