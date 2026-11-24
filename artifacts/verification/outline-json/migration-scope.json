@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "new_migrations": 0,
+  "schema_and_migration_checker_changes_since_verified_lease_packet": [],
+  "prior_evidence": "artifacts/verification/execution-leases/migrations.json",
+  "scope": "No SQL or migration-checker changes; prior seven-prefix035 proof retained. Hosted Push CI will rerun compatibility for this exact integrated push; no new local migration rerun inferred."
+}

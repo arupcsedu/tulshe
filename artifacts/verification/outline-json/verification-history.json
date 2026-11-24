@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Earlier fixture/environment/probe failures remain retained and are not counted as final passes. No candidate product defect was found in these runs.",
+  "cases": [
+    {
+      "lane": "planning Swift probe",
+      "reason": "Adding optional let fields would break old answer-only memberwise construction. Private prototype failed as expected, then an overload prototype passed; generated overload plus actual Swift/JVM old-constructor assertions now pass in354 portable roundtrips."
+    },
+    {
+      "lane": "web build first",
+      "reason": "Root initially supplied relative Node PATH that became invalid in npm childcwd; corrected absolute tool path, no source change."
+    },
+    {
+      "lane": "web units first",
+      "reason": "New capability vector retained old canonical fixture modelID, mismatching its profile/quote. Corrected only the new vector tuple; all390 web checks then passed."
+    },
+    {
+      "lane": "independent API first",
+      "reason": "Two attempted quote mutations were correctly denied by the append-only trigger. Tests now assert rejection and unchanged quote rather than bypass it; original82PASS/2failure log/XML retained."
+    },
+    {
+      "lane": "browser first",
+      "reason": "History navigation checked the prior outline before asynchronous answer detail arrived. Test now waits for the expected parsed JSON shape before copy; first failure/cleanup and corrected provisional pass retained."
+    }
+  ]
+}

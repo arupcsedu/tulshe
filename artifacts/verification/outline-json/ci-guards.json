@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "source_commit": "2171a046f661358a0c8614a21a9d7bdbb171d25c",
+  "tests_passed": 114,
+  "exit_code": 0,
+  "elapsed_seconds": 0.69,
+  "source_before": {
+    "tools/ci/run.py": "f204781262aaa98064514e219a2bf235e6dae1ce6ec101a7ebb4849aefb7876d",
+    "tests/verification/ci/test_push_ci.py": "0836a6bbbfa3602913f44fa1a08eb89e6b28b506130f694423ab8432758d1e33"
+  },
+  "source_after": {
+    "tools/ci/run.py": "f204781262aaa98064514e219a2bf235e6dae1ce6ec101a7ebb4849aefb7876d",
+    "tests/verification/ci/test_push_ci.py": "0836a6bbbfa3602913f44fa1a08eb89e6b28b506130f694423ab8432758d1e33"
+  },
+  "source_unchanged": true,
+  "log_sha256": "bd3aaf19e44ba69abbbc8cb16c9bfd93904d653d0ab08720a24666d2f0cbe6d5",
+  "scope": "Pure CI safety/custody and exact per-preset outcome/fragment/accounting/CPU boundary checks; no service/model calls."
+}

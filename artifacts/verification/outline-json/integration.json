@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "observed_at": "2026-11-24T15:29:23.535748+00:00",
+  "main_commit": "2171a046f661358a0c8614a21a9d7bdbb171d25c",
+  "isolated_commit": "2171a046f661358a0c8614a21a9d7bdbb171d25c",
+  "all_committed_trees_identical": true,
+  "tree_manifest_sha256": "eadf5b0dd670c8870f75aa98bed0bd920a93f73fdeb6d34f5938177603f055e0",
+  "scope": "Main fast-forwarded to the exact independent API/Chromium/CI-stage source. Native flags/qualification unchanged; later metadata changes no application/test/SDK/CI bytes."
+}

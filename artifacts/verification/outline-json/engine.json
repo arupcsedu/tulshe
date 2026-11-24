@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "scope": "241 CPU worker/parser/client/tokenizer/registry/cache checks, including63 new outline cases; exact seven tested input hashes match committed integration. Legacy answer constants/profiles preserved; no model qualification.",
+  "integration_commit": "2171a046f661358a0c8614a21a9d7bdbb171d25c",
+  "owned_sources_match_committed_integration": true,
+  "owner_receipt_sha256": "b61e50d5c0e6accf1ab375883a1c9b5148fdc8b7d0ad78c15ffca7da4be8302a",
+  "owner_receipt": {
+    "schema_version": "1.0.0",
+    "started_at_utc": "2026-11-24T15:09:12.634075+00:00",
+    "source_before": {
+      "services/workers/json_presets.py": "c8873bea4f626d8ecd61c92374db80b10991e2203015c71df0534c802ae4bc64",
+      "services/workers/fixed_json.py": "e595a18abe7651f0c9337969fdb1803afee8f5706afa1a220636eeb8fe009c07",
+      "services/workers/text_adapter.py": "f6f922151f315fd281f619b70f690e183cc2e9b4dac92ef6cb01543faca668b2",
+      "services/workers/text_client.py": "1019476c676073d05b4e5f541981ff428c4fba318a2aae511ab7aaf64db8c8e5",
+      "services/workers/text_registry.py": "a7bae9c6125cd3ebbb6d8fdd59f0908e9d718f23b157af9af699f2e5f4799d7d",
+      "services/workers/text_tokenizer.py": "cf99a45d40e59ca8be7692efc12855098485a671accce94769e9cea229e1101b",
+      "services/workers/test_outline_json_workers.py": "7e79d464cbd65cdb0e29017d27dc6c78bdf773b0ac54c6e7264dd5d216dc27b0"
+    },
+    "source_commit": "2b3e5cf2b8f310e450e5233f92e1d5e2f1005406",
+    "command": ".venv/bin/python -m pytest -q services/workers/test_outline_json_workers.py services/workers/test_fixed_json.py services/workers/test_sglang_text.py services/workers/test_text_adapter.py services/workers/test_text_parsing.py services/workers/test_text_client.py services/workers/test_text_preflight.py services/workers/test_text_registry.py services/workers/test_text_cache.py services/workers/test_text_cache_gpu_policy.py --junitxml=.data/outline-json/engine-final.xml",
+    "scope": "Server-owned JSON presets through CPU-injected tokenizer/engine, parser, cache and profile mechanics only; no native models, GPU operations, paid calls or deployment qualification.",
+    "legacy_baseline_sha256": "1151b9558c34a5933f2bad61aae163df430fb4c1542714b2551bd2216aef5cf4",
+    "literal_interface_sha256": "2d1db1485d7e40b00de71d7f109ff69feee7ade718879ef99b460bdc1aa7a7d9",
+    "source_after": {
+      "services/workers/json_presets.py": "c8873bea4f626d8ecd61c92374db80b10991e2203015c71df0534c802ae4bc64",
+      "services/workers/fixed_json.py": "e595a18abe7651f0c9337969fdb1803afee8f5706afa1a220636eeb8fe009c07",
+      "services/workers/text_adapter.py": "f6f922151f315fd281f619b70f690e183cc2e9b4dac92ef6cb01543faca668b2",
+      "services/workers/text_client.py": "1019476c676073d05b4e5f541981ff428c4fba318a2aae511ab7aaf64db8c8e5",
+      "services/workers/text_registry.py": "a7bae9c6125cd3ebbb6d8fdd59f0908e9d718f23b157af9af699f2e5f4799d7d",
+      "services/workers/text_tokenizer.py": "cf99a45d40e59ca8be7692efc12855098485a671accce94769e9cea229e1101b",
+      "services/workers/test_outline_json_workers.py": "7e79d464cbd65cdb0e29017d27dc6c78bdf773b0ac54c6e7264dd5d216dc27b0"
+    },
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-24T15:09:15.214818+00:00",
+    "tests": 241,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 2.128,
+    "source_unchanged": true,
+    "passed": true,
+    "xml_sha256": "738ddac2be6bab1e3428f23d55cb949e003f08e4936a1e7fcf042c492519c918",
+    "log_sha256": "29cd7924f9543b32ad4209b2d667e06bb69811631fbf7c669a2e217f4bc00fb4",
+    "real_model_calls": 0,
+    "gpu_calls": 0,
+    "native_profile_created": false
+  }
+}

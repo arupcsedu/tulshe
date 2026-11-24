@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "scope": "Only owned CPU outline verification database, labeled volume and empty plaintext scratch; no main or foreign resources changed.",
+  "container_identity_sha256": "9548ea632d5adbd19f38adad43c6c51334bc378cc1e0ce3d461fa0d51f65dd23",
+  "no_gpu_device_requests": true,
+  "all_test_schemas_removed": true,
+  "container_removed": true,
+  "volume_removed": true,
+  "owned_plaintext_scratch_removed": {
+    "/dev/shm/tulshe-outline-decode-20261124": true,
+    "/dev/shm/tulshe-outline-plain-20261124": true
+  },
+  "source_and_main_rows_modified": false
+}

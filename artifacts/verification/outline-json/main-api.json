@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "source_commit": "2171a046f661358a0c8614a21a9d7bdbb171d25c",
+  "started_at": "2026-11-24T15:28:17.269491+00:00",
+  "completed_at": "2026-11-24T15:28:22.752202+00:00",
+  "scope": "Authenticated existing-main discovery against new full shared schema, available ordinary text, no unqualified JSON/native exposure, logout denial. Actual two-format generation/whole-result settlement/history/copy/withdrawal verified separately in disposable CPU/private-HTTP API and Chromium campaigns.",
+  "catalog_schema_valid": true,
+  "catalog_capabilities": 31,
+  "unqualified_json_presets_advertised": 0,
+  "ordinary_text_available": true,
+  "native_activation": false,
+  "native_qualification_issued": false,
+  "runtime_env_unchanged": true,
+  "canonical_before": {
+    "jobs": 873,
+    "quotes": 1239,
+    "execution_leases": 0,
+    "postings": 7908,
+    "held_credits": 0,
+    "available_credits": 1656222
+  },
+  "canonical_after": {
+    "jobs": 873,
+    "quotes": 1239,
+    "execution_leases": 0,
+    "postings": 7908,
+    "held_credits": 0,
+    "available_credits": 1656222
+  },
+  "customer_jobs_quotes_leases_and_credits_unchanged": true,
+  "development_session_created_and_revoked": true,
+  "model_starts": 0,
+  "generation_jobs": 0,
+  "private_harness_sha256": "52fff32a3657b7868334f5f3aad637b42b85724c8831c6d83a0254053549f91d"
+}

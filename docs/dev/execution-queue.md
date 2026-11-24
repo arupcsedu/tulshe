@@ -24,20 +24,23 @@ GitHub section tracks each later integrated source's separate outcome.
 | 2 | Continue full general-web reasoning, FP8/public64K, supported video/LTX and broader adapter/media-training work | Exact source/runtime/access/rights requirements and independent quality/semantic evaluation are listed in the report; these remain source/engineering gaps as well as qualification work. |
 | 2 | Execute external, policy, human, deployment and fleet gates when prerequisites exist | No policy, credentials, human observations or physical fleet are invented. iOS/Android-dependent acceptance remains excluded. |
 
-The public SGLang integrated push240d211 passed hosted CI. The
-[execution lease/report packet](execution-leases-20261124.md) now implements
-durable claim/renew/close intervals, unknown historical coverage and frozen
-Staff allocation-estimate pages/export. Local source/API/Chromium/contract/CI-stage
-checks pass; its exact integrated push remains the next gate. Actual native
-kernel/fiat/fleet attribution is still open, and native activation still needs
-genuine qualification and free permitted A1000/4 hardware.
+The public SGLang push240d211 and execution lease/report push2b3e5cf passed
+hosted CI. The [versioned JSON registry](outline-json-20261124.md) now adds
+outline-json-v1 with an independently qualified profile, legacy answer
+compatibility, complete-result web delivery and exact paired schemas. Local
+engine/API/Chromium/portable/CI-stage checks pass; its integrated push is next.
+Native activation and actual kernel/fiat/fleet attribution still need genuine
+evidence and free permitted A1000/4 hardware.
 
-After that push passes, implement a bounded server-owned JSON preset registry
-and outline-json-v1. Preserve answer-json-v1 identities and require independent
-parser/tokenizer/runtime attestations per schema. The source packet can be
-verified using isolated PostgreSQL and explicit CPU private transports. Next
-consider one named read-only tool round trip with scoped execution and durable
-stages; arbitrary tools/reasoning exposure is not implemented by a parser alone.
+After this push passes, implement one fixed local calculator tool round trip.
+Use only a server-owned typed call, deterministic exact result and bounded final
+answer, with two model phases max, encrypted namespaced checkpoints, one global
+intent and distinct phase journals. Unknown acceptance never permits another
+inference. Enforce the shared accepted8k/2k budget, complete-only publication,
+Stop-as-cancel and one existing reservation/maximum; no provider-generation
+authority or new pricing policy. Public/native tool exposure requires its own
+exact parser/tokenizer/runtime qualification. Broader reasoning and real model,
+rights, human, platform and fleet gates remain separate.
 
 The current 193-row matrix remains 145 implemented / 47 partial / one superseded.
 The 47 partial rows are 32 base requirements and 15 dependent scenarios, not 47

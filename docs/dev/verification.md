@@ -1,5 +1,15 @@
 # Verification and qualification
 
+## November 24 versioned JSON presets
+
+The [outline JSON packet](outline-json-20261124.md) adds a server-owned two-preset
+registry and outline-json-v1 with independent qualification, complete-only
+publication and strict value/profile/schema pairing. Legacy answer behavior is
+preserved. Independent86 API/protocol and13 browser checks pass, alongside
+390 web tests/build and354 portable round trips. Main remains unqualified for
+native JSON; no formats are exposed without their exact authority. The lease
+push2b3e5cf passed hosted CI; this integrated preset push is the next gate.
+
 ## November 24 execution lease accounting
 
 The [lease/report packet](execution-leases-20261124.md) adds durable fenced claim

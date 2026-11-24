@@ -63,6 +63,14 @@ pages and JSON download, unchanged credits, current staff step-up and complete
 owned schema/process/two-port cleanup. The wrapper validates all12 milestone
 checks and the exact canonical counts; GPU/model/egress/command calls stay zero.
 
+The [outline JSON campaign](outline-json-20261124.md) follows the lease report
+on every push. Its seven-job Chromium journey exercises both formats, lost-ack
+recovery, copy/history, cancellation, invalid output and outline-only withdrawal
+while answer/plain remain usable. The wrapper enforces four completed, one
+cancelled and two failed jobs,80 charged/60 released/0 held, no JSON fragments
+and no native/provider/egress/command/GPU/model calls. It independently verifies
+source custody and released schema/process/two-port resources.
+
 The runner records exact test counts, exclusions, configuration custody,
 before/after source hashes, step-log hashes and service teardown in
 `.data/ci/reports/result.json`. JUnit, build and scoped service logs are uploaded
