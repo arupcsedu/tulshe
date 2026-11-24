@@ -5,6 +5,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from .pipeline import TrainingError,check_dataset,digest,file_digest,packed,write_json
 from .pretrained import MODEL,REVISION,BASE_DIGEST
+from .serving_http import PUBLIC_SOURCES,source_hashes
 
 class Registry:
     def __init__(self,root):
@@ -35,6 +36,10 @@ class Registry:
         except Exception:raise TrainingError('BAD_SIGNATURE','Pretrained release signature verification failed') from None
         if manifest['release_id']!=ident or manifest['base_checkpoint_digest']!=BASE_DIGEST or manifest['model_id']!=MODEL:raise TrainingError('BASE_INCOMPATIBLE','Registered release pins changed')
         if file_digest(path/'adapter.safetensors')!=manifest['adapter_sha256']:raise TrainingError('CORRUPT_ARTIFACT','Registered adapter bytes changed')
+        if manifest.get('runtime_code_digest'):
+            try:actual=digest(source_hashes(path/'code/ml',closed=True))
+            except (OSError,ValueError):raise TrainingError('CORRUPT_ARTIFACT','Signed serving-code snapshot is unavailable') from None
+            if actual!=manifest['runtime_code_digest']:raise TrainingError('CORRUPT_ARTIFACT','Signed serving-code snapshot changed')
         if not allow_retired and ident in self.state()['retired']:raise TrainingError('RELEASE_RETIRED','This adapter was withdrawn and cannot serve new or in-flight work')
         return manifest
     def register(self,experiment):
@@ -51,7 +56,7 @@ class Registry:
         if evaluated['adapter_sha256']!=adapter_sha or evaluated['checkpoint_digest']!=checkpoint['checkpoint_digest'] or evaluated['dataset_digest']!=digest(data):raise TrainingError('EVALUATION_MISMATCH','Independent evaluation does not bind the candidate artifacts')
         if not math.isclose(metrics['after']['loss'],evaluated['after']['loss'],rel_tol=1e-6,abs_tol=1e-6):raise TrainingError('EVALUATION_MISMATCH','Claimed loss differs from recomputed held-out evaluation')
         if not 0<evaluated['after']['loss']<=evaluated['before']['loss']:raise TrainingError('EVALUATION_REGRESSION','Recomputed held-out evaluation regressed against the frozen pretrained base')
-        runtime_code_digest=digest({name:file_digest(Path(__file__).with_name(name)) for name in ['serve_pretrained.py','pretrained.py','pipeline.py']})
+        runtime_code_digest=digest(source_hashes(Path(__file__).parent))
         ident='pretrained-release-'+digest({'adapter':adapter_sha,'config':config,'runtime_code_digest':runtime_code_digest,'evaluation_profile':'independent-base-adapter-v2'})[:16];path=self.path(ident)
         manifest={'schema_version':'1.0.0','release_id':ident,'model_id':MODEL,'upstream_revision':REVISION,'base_checkpoint_digest':BASE_DIGEST,'adapter_sha256':adapter_sha,'checkpoint_digest':checkpoint['checkpoint_digest'],'dataset_digest':digest(data),'dataset_id':data['dataset_id'],'workspace_namespace':'public-synthetic','rank':config['rank'],'targets':config['targets'],'tokenizer_digest':BASE_DIGEST,'template_digest':digest('plain-causal-eos-v1'),'license':'Apache-2.0','dataset_license':data['license'],'runtime_image_digest':'sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833','runtime':'torch2.10.0+transformers5.5.0','cell':'isolated-cpu-pretrained','quality_qualified':False,'production_eligible':False,'evaluation':{'before':evaluated['before'],'after':evaluated['after'],'samples':evaluated['after']['sequences'],'independently_recomputed':True}}
         manifest['runtime_code_digest']=runtime_code_digest
@@ -61,8 +66,8 @@ class Registry:
                 temporary=self.root/('candidate-'+os.urandom(8).hex());temporary.mkdir()
                 shutil.copyfile(experiment/'adapter.safetensors',temporary/'adapter.safetensors')
                 code=temporary/'code'/'ml';code.mkdir(parents=True)
-                for name in ['serve_pretrained.py','pretrained.py','pipeline.py','__init__.py']:shutil.copyfile(Path(__file__).with_name(name),code/name)
-                if digest({name:file_digest(code/name) for name in ['serve_pretrained.py','pretrained.py','pipeline.py']})!=runtime_code_digest:raise TrainingError('CORRUPT_ARTIFACT','Serving code changed during immutable candidate registration')
+                for name in PUBLIC_SOURCES:shutil.copyfile(Path(__file__).with_name(name),code/name)
+                if digest(source_hashes(code,closed=True))!=runtime_code_digest:raise TrainingError('CORRUPT_ARTIFACT','Serving code changed during immutable candidate registration')
                 write_json(temporary/'manifest.json',{'manifest':manifest,'signature':base64.b64encode(self.key.sign(packed(manifest))).decode(),'algorithm':'Ed25519'})
                 os.replace(temporary,path)
         return manifest

@@ -48,6 +48,37 @@ def test_scanned_source_stays_encrypted_and_training_namespace_is_not_rewritten(
  assert build.call_count==1
  with pytest.raises(LineageError):lineage.promote_private(m['import_id'],'workspace_one',approved=True)
 
+@pytest.mark.parametrize('legacy',[False,True])
+def test_signed_private_snapshot_binds_legacy_six_or_current_seven_without_downgrade(world,legacy):
+ from .private_registry import signed,code_digest
+ from .serving_http import source_hashes
+ from .pipeline import packed
+ registry,_,_,_=world;m=create(world);folder=registry.path(m['release_id']);code=folder/'code/ml'
+ if legacy:
+  (code/'serving_http.py').unlink()
+  m['private_runtime_code_digest']=code_digest(code)
+  from .serving_http import LEGACY_PUBLIC_SOURCES
+  from .pipeline import file_digest
+  m['runtime_code_digest']=digest({name:file_digest(code/name) for name in LEGACY_PUBLIC_SOURCES})
+  m['checkpoint_digest']=digest({key:value for key,value in m.items() if key!='checkpoint_digest'})
+  (folder/'manifest.json').write_bytes(packed(signed(registry.key,m)))
+ assert registry.read(m['release_id'],'workspace_one')==m
+ initializer=code/'__init__.py';original=initializer.read_bytes()
+ initializer.write_bytes(original+b'\nraise RuntimeError("unbound initializer")\n')
+ with pytest.raises(TrainingError):registry.read(m['release_id'],'workspace_one')
+ initializer.write_bytes(original)
+ if legacy:(code/'serving_http.py').write_text('unbound helper')
+ else:(code/'serving_http.py').unlink()
+ with pytest.raises(TrainingError):registry.read(m['release_id'],'workspace_one')
+
+def test_new_private_core_digest_comes_from_the_copied_snapshot(world):
+ from .serving_http import source_hashes,PRIVATE_SOURCES
+ registry,_,_,build=world;m=create(world);code=registry.path(m['release_id'])/'code/ml'
+ assert set(path.name for path in code.iterdir())==set(PRIVATE_SOURCES)
+ assert m['runtime_code_digest']==digest(source_hashes(code))
+ assert m['private_runtime_code_digest']==digest(source_hashes(code,private=True))
+ assert build.call_args.args[1]==m['private_runtime_code_digest']
+
 def test_event_replay_is_idempotent_but_changed_namespace_or_actor_conflicts(world):
  first=create(world);second=create(world)
  assert first==second and world[3].call_count==1

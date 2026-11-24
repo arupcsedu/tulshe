@@ -16,15 +16,18 @@ from .lineage import LineageStore, _atomic, _initialize_key, _id, scan_safetenso
 
 IMAGE='sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833'
 PROFILE='cc0-smollm-private-deployment-v1'
-CODE=['serve_private.py','serve_pretrained.py','pretrained.py','pipeline.py','lineage.py','__init__.py']
-CORE=['serve_pretrained.py','pretrained.py','pipeline.py']
+from .serving_http import PRIVATE_SOURCES,PUBLIC_SOURCES,LEGACY_PUBLIC_SOURCES,LEGACY_PRIVATE_SOURCES,source_files,source_hashes
+CODE=list(PRIVATE_SOURCES)
+CORE=list(PUBLIC_SOURCES)
 ROOT=Path(__file__).resolve().parents[1]
 
 def require(value,code):
  if not value:raise TrainingError(code,'The private adapter deployment did not satisfy its bounded namespace policy.')
 def enabled():return os.getenv('TULSHE_PRIVATE_ADAPTER_FIXTURE_ENABLED')=='1'
 def identifier(value):return isinstance(value,str) and re.fullmatch(r'private-release-[a-f0-9]{24}',value) is not None
-def code_digest(folder):return digest({name:file_digest(Path(folder)/name) for name in CODE})
+def code_digest(folder,*,closed=False):
+ try:return digest(source_hashes(folder,private=True,closed=closed))
+ except (OSError,ValueError):raise TrainingError('SERVING_CODE_CHANGED','Signed private serving-code snapshot is unavailable') from None
 def signed(key,value):return {'algorithm':'Ed25519','manifest':value,'signature':base64.b64encode(key.sign(packed(value))).decode()}
 def verify(public,value):
  try:
@@ -60,7 +63,8 @@ class PrivateRegistry:
   require(manifest['release_id']==release and manifest['workspace_namespace']==namespace,'TENANT_DENIED')
   require(manifest['profile']==PROFILE and manifest['model_id']==MODEL and manifest['base_checkpoint_digest']==BASE_DIGEST
           and manifest['base_runtime_image_digest']==IMAGE and re.fullmatch(r'sha256:[a-f0-9]{64}',manifest['runtime_image_digest'])
-          and manifest['private_runtime_code_digest']==code_digest(folder/'code/ml'),'PRIVATE_COMPONENT_MISMATCH')
+          and manifest['private_runtime_code_digest']==code_digest(folder/'code/ml',closed=True)
+          and manifest['runtime_code_digest']==digest({name:file_digest(folder/'code/ml'/name) for name in (LEGACY_PUBLIC_SOURCES if source_files(folder/'code/ml',private=True)==LEGACY_PRIVATE_SOURCES else PUBLIC_SOURCES)}),'PRIVATE_COMPONENT_MISMATCH')
   require(manifest['checkpoint_digest']==digest({k:v for k,v in manifest.items() if k!='checkpoint_digest'}),'PRIVATE_COMPONENT_MISMATCH')
   require(file_digest(folder/'adapter.encrypted')==manifest['adapter_ciphertext_sha256'],'CORRUPT_ARTIFACT')
   if not allow_retired:
@@ -128,16 +132,17 @@ class PrivateRegistry:
      encrypted=nonce+AESGCM(key).encrypt(nonce,raw,aad(base))
      code=temporary/'code/ml';code.mkdir(parents=True)
      for name in CODE:shutil.copyfile(Path(__file__).with_name(name),code/name)
-     require(code_digest(code)==private_code,'SERVING_CODE_CHANGED')
+     require(code_digest(code,closed=True)==private_code,'SERVING_CODE_CHANGED')
      from .launch_private import build_image
      runtime_image=(self.image_builder or build_image)(code,private_code)
      require(isinstance(runtime_image,str) and re.fullmatch(r'sha256:[a-f0-9]{64}',runtime_image),'UNPINNED_PRIVATE_IMAGE')
+     require(code_digest(code,closed=True)==private_code,'SERVING_CODE_CHANGED')
      manifest={**base,'schema_version':'1.0.0','profile':PROFILE,'model_id':MODEL,'upstream_revision':REVISION,
       'base_checkpoint_digest':BASE_DIGEST,'source_release_id':source_release_id,'training_checkpoint_digest':source['checkpoint_digest'],
       'training_dataset_digest':source['dataset_digest'],'training_workspace_namespace':'public-synthetic',
       'deployment_rights_dataset_digest':grant_digest,'dataset_digest':grant_digest,'import_id':record['import_id'],
       'private_training_performed':False,'rank':scan['rank'],'targets':scan['targets'],'license':'Apache-2.0','dataset_license':'CC0-1.0',
-      'base_runtime_image_digest':IMAGE,'runtime_image_digest':runtime_image,'runtime_code_digest':digest({name:file_digest(Path(__file__).with_name(name)) for name in CORE}),
+      'base_runtime_image_digest':IMAGE,'runtime_image_digest':runtime_image,'runtime_code_digest':digest(source_hashes(code)),
       'private_runtime_code_digest':private_code,'adapter_ciphertext_sha256':hashlib.sha256(encrypted).hexdigest(),
       'evaluation':source['evaluation'],'quality_qualified':False,'production_eligible':False}
      manifest['checkpoint_digest']=digest(manifest)

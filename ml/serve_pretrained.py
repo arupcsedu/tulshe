@@ -1,6 +1,6 @@
 """Private warmed CPU cell for one signed LoRA release; no registry write key."""
 import argparse,base64,hashlib,hmac,json,os,sqlite3,threading,time,re
-from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from .serving_http import BoundedHandler,BoundedHTTPServer,CellBusy,InputTimeout,source_hashes
 from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from .pipeline import packed,file_digest,TrainingError,digest
@@ -8,16 +8,16 @@ from .pretrained import MODEL,BASE_DIGEST,snapshot
 
 class Cell:
     def __init__(self,base,release,public_key,token_file,state_dir):
-        import torch
-        from transformers import AutoTokenizer,AutoModelForCausalLM
-        from safetensors.torch import load_file
         self.token=Path(token_file).read_text().strip()
         if len(self.token)<32:raise ValueError('Private cell credential is required')
         signed=json.loads((Path(release)/'manifest.json').read_text());self.manifest=signed['manifest']
         public=serialization.load_pem_public_key(Path(public_key).read_bytes());public.verify(base64.b64decode(signed['signature'],validate=True),packed(self.manifest))
-        runtime_digest=digest({name:file_digest(Path(__file__).with_name(name)) for name in ['serve_pretrained.py','pretrained.py','pipeline.py']})
+        runtime_digest=digest(source_hashes(Path(__file__).parent))
         if self.manifest.get('runtime_code_digest')!=runtime_digest:raise TrainingError('CORRUPT_ARTIFACT','Serving code differs from the signed release')
         if self.manifest['model_id']!=MODEL or self.manifest['base_checkpoint_digest']!=BASE_DIGEST or file_digest(Path(release)/'adapter.safetensors')!=self.manifest['adapter_sha256']:raise TrainingError('CORRUPT_ARTIFACT','Warm release artifact pin mismatch')
+        import torch
+        from transformers import AutoTokenizer,AutoModelForCausalLM
+        from safetensors.torch import load_file
         snapshot(base);torch.set_num_threads(2);torch.manual_seed(31)
         self.tokenizer=AutoTokenizer.from_pretrained(base,local_files_only=True,trust_remote_code=False)
         self.model=AutoModelForCausalLM.from_pretrained(base,local_files_only=True,trust_remote_code=False,dtype=torch.float32,attn_implementation='eager')
@@ -73,8 +73,8 @@ class Cell:
             else:db.execute("INSERT INTO attempts VALUES(?,?,?,'purged',NULL,?)",(request_id,workspace_id,'purged-before-dispatch',time.time()))
         return {'purged':True,'request_id':request_id}
 
-def serve(cell,port):
-    class Handler(BaseHTTPRequestHandler):
+def build_server(cell,port,*,host='0.0.0.0',policy=None):
+    class Handler(BoundedHandler):
         def log_message(self,*args):pass
         def send_json(self,status,value):
             raw=json.dumps(value).encode();self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(raw)
@@ -87,17 +87,21 @@ def serve(cell,port):
             if not self.authorized():return self.send_json(401,{'error':'private_service_auth'})
             if self.path!='/generate':return self.send_json(404,{'error':'not_found'})
             try:
-                size=int(self.headers.get('Content-Length','0'))
-                if not 1<=size<=16384:raise ValueError('Bounded JSON body required')
-                body=json.loads(self.rfile.read(size));result=cell.generate(body)
+                body=json.loads(self.read_body());result=self.call_cell(cell.generate,body)
                 return self.send_json(200,result)
+            except CellBusy:return self.send_json(429,{'error':'cell_busy'})
+            except InputTimeout:return self.send_json(408,{'error':'request_timeout'})
             except Exception:return self.send_json(422,{'error':'invalid_or_recorded_inference'})
         def do_DELETE(self):
             if not self.authorized():return self.send_json(401,{'error':'private_service_auth'})
             if not self.path.startswith('/v1/attempts/'):return self.send_json(404,{'error':'not_found'})
-            try:return self.send_json(200,cell.purge(self.path.removeprefix('/v1/attempts/'),self.headers.get('X-Workspace-ID','')))
+            try:return self.send_json(200,self.call_cell(cell.purge,self.path.removeprefix('/v1/attempts/'),self.headers.get('X-Workspace-ID','')))
+            except CellBusy:return self.send_json(429,{'error':'cell_busy'})
             except Exception:return self.send_json(404,{'error':'attempt_unavailable'})
-    ThreadingHTTPServer(('0.0.0.0',port),Handler).serve_forever()
+    return BoundedHTTPServer((host,port),Handler,policy=policy)
+
+def serve(cell,port):
+    with build_server(cell,port) as server:server.serve_forever()
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--base',required=True);parser.add_argument('--release',required=True);parser.add_argument('--public-key',required=True);parser.add_argument('--token-file',required=True);parser.add_argument('--state',required=True);parser.add_argument('--port',type=int,default=18200);a=parser.parse_args()
     serve(Cell(a.base,a.release,a.public_key,a.token_file,a.state),a.port)

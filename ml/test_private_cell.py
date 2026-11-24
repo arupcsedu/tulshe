@@ -52,8 +52,11 @@ def test_container_absence_is_distinct_from_daemon_or_authorization_failure(monk
 
 def test_source_image_is_readable_by_nonroot_even_under_private_host_umask(tmp_path,monkeypatch):
  from pathlib import Path
+ import shutil
  from .private_registry import CODE,code_digest
- source=Path(__file__).parent;expected=code_digest(source);image='sha256:'+'c'*64
+ source=tmp_path/'closed-code';source.mkdir()
+ for name in CODE:shutil.copyfile(Path(__file__).with_name(name),source/name)
+ expected=code_digest(source);image='sha256:'+'c'*64
  def docker(args,timeout=30):
   if args[0]=='build':
    context=Path(args[-1]);directory=context/'ml'
@@ -65,6 +68,24 @@ def test_source_image_is_readable_by_nonroot_even_under_private_host_umask(tmp_p
  previous=os.umask(0o077)
  try:assert launch_private.build_image(source,expected)==image
  finally:os.umask(previous)
+
+@pytest.mark.parametrize('current',[False,True])
+def test_source_image_copies_the_exact_verified_legacy_or_current_format(tmp_path,monkeypatch,current):
+ from .private_registry import code_digest
+ from .serving_http import PRIVATE_SOURCES,LEGACY_PRIVATE_SOURCES
+ source=tmp_path/'source';source.mkdir();names=PRIVATE_SOURCES if current else LEGACY_PRIVATE_SOURCES
+ for name in names:(source/name).write_text('frozen '+name)
+ expected=code_digest(source);image='sha256:'+'d'*64
+ def docker(args,timeout=30):
+  if args[0]=='build':
+   context=Path(args[-1]);target=context/'ml'
+   assert set(path.name for path in target.iterdir())==set(names)
+   assert code_digest(target)==expected
+   Path(args[args.index('--iidfile')+1]).write_text(image);return ''
+  return json.dumps([{'Config':{'Labels':{'com.tulshe.private-code':expected}}}])
+ from pathlib import Path
+ monkeypatch.setattr(launch_private,'docker',docker)
+ assert launch_private.build_image(source,expected)==image
 
 @pytest.mark.parametrize('message',['Error response from daemon: network absent not found\n','Error: No such network: absent\n'])
 def test_network_absence_does_not_mask_daemon_or_authorization_failure(monkeypatch,message):

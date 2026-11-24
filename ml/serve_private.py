@@ -1,14 +1,14 @@
 """One namespace-private CPU LoRA cell with encrypted receipts and live policy."""
 import argparse, base64, hashlib, hmac, json, os, re, sqlite3, tempfile, time
 from datetime import datetime, timezone
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from .serving_http import BoundedHandler,BoundedHTTPServer,CellBusy,InputTimeout,PRIVATE_SOURCES,source_hashes
 from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from .pipeline import packed, digest, file_digest
 from .serve_pretrained import Cell as PublicCell
 
-CODE=['serve_private.py','serve_pretrained.py','pretrained.py','pipeline.py','lineage.py','__init__.py']
+CODE=list(PRIVATE_SOURCES)
 
 def verify(public,value):
  if value.get('algorithm')!='Ed25519':raise ValueError('Private signature required')
@@ -26,7 +26,7 @@ class Cell(PublicCell):
   release=Path(release);self.public=serialization.load_pem_public_key(Path(public_key).read_bytes())
   signed=json.loads((release/'manifest.json').read_text());manifest=verify(self.public,signed)
   if manifest.get('workspace_namespace') in {None,'public-synthetic'}:raise ValueError('Private namespace required')
-  actual=digest({name:file_digest(Path(__file__).with_name(name)) for name in CODE})
+  actual=digest(source_hashes(Path(__file__).parent,private=True,closed=True))
   if manifest.get('private_runtime_code_digest')!=actual:raise ValueError('Private serving code changed')
   self.namespace=manifest['workspace_namespace'];self.release_id=manifest['release_id'];self.checkpoint=manifest['checkpoint_digest'];self.policy_dir=Path(policy_dir)
   self.policy_check()
@@ -93,8 +93,8 @@ class Cell(PublicCell):
   if workspace_id!=self.namespace:raise ValueError('Private namespace mismatch')
   return super().purge(request_id,workspace_id)
 
-def serve(cell,port):
- class Handler(BaseHTTPRequestHandler):
+def build_server(cell,port,*,host='0.0.0.0',policy=None):
+ class Handler(BoundedHandler):
   def log_message(self,*args):pass
   def send_json(self,status,value):
    raw=packed(value);self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(raw)
@@ -109,16 +109,21 @@ def serve(cell,port):
    if not self.authorized():return self.send_json(401,{'error':'private_service_auth'})
    if self.path!='/generate':return self.send_json(404,{'error':'not_found'})
    try:
-    size=int(self.headers.get('Content-Length','0'))
-    if not 1<=size<=16384:raise ValueError('Bounded body required')
-    result=cell.generate(json.loads(self.rfile.read(size),object_pairs_hook=pairs));return self.send_json(200,result)
+    body=json.loads(self.read_body(),object_pairs_hook=pairs)
+    result=self.call_cell(cell.generate,body);return self.send_json(200,result)
+   except CellBusy:return self.send_json(429,{'error':'cell_busy'})
+   except InputTimeout:return self.send_json(408,{'error':'request_timeout'})
    except Exception:return self.send_json(422,{'error':'private_policy_or_recorded_attempt'})
   def do_DELETE(self):
    if not self.authorized():return self.send_json(401,{'error':'private_service_auth'})
    if not self.path.startswith('/v1/attempts/'):return self.send_json(404,{'error':'not_found'})
-   try:return self.send_json(200,cell.purge(self.path.removeprefix('/v1/attempts/'),self.headers.get('X-Workspace-ID','')))
+   try:return self.send_json(200,self.call_cell(cell.purge,self.path.removeprefix('/v1/attempts/'),self.headers.get('X-Workspace-ID','')))
+   except CellBusy:return self.send_json(429,{'error':'cell_busy'})
    except Exception:return self.send_json(404,{'error':'private_attempt_unavailable'})
- ThreadingHTTPServer(('0.0.0.0',port),Handler).serve_forever()
+ return BoundedHTTPServer((host,port),Handler,policy=policy)
+
+def serve(cell,port):
+ with build_server(cell,port) as server:server.serve_forever()
 
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--base',required=True);p.add_argument('--release',required=True);p.add_argument('--public-key',required=True);p.add_argument('--token-file',required=True);p.add_argument('--state',required=True);p.add_argument('--policy',required=True);p.add_argument('--port',type=int,required=True);a=p.parse_args()

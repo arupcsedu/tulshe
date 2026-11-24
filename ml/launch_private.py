@@ -3,6 +3,7 @@ import hashlib,json,os,re,shutil,subprocess,tempfile,time
 from pathlib import Path
 from .private_registry import configured,require,IMAGE,CODE,code_digest
 from .pretrained import snapshot
+from .serving_http import source_files
 
 LABEL='com.tulshe.private-adapter'
 BASE_IMAGE='vllm/vllm-openai@'+IMAGE
@@ -95,12 +96,13 @@ def orphan_stopped(registry,manifest,record):
  return bool(named and named['Id']==ident and attest_owned(registry,manifest,row) and row['State']['Running'] is False)
 def build_image(code,expected_digest):
  """An offline CPU build copies only the frozen reviewed Python source."""
- require(code_digest(code)==expected_digest,'SERVING_CODE_CHANGED')
+ require(code_digest(code,closed=True)==expected_digest,'SERVING_CODE_CHANGED')
  docker(['image','inspect',BASE_IMAGE],timeout=10)
  with tempfile.TemporaryDirectory(prefix='private-source-build-') as name:
   context=Path(name);target=context/'ml';target.mkdir();target.chmod(0o755)
-  for file in CODE:
+  for file in source_files(code,private=True):
    destination=target/file;shutil.copyfile(Path(code)/file,destination);destination.chmod(0o644)
+  require(code_digest(target,closed=True)==expected_digest,'SERVING_CODE_CHANGED')
   (context/'Dockerfile').write_text('FROM '+BASE_IMAGE+'\nCOPY ml /opt/private/ml\nENV PYTHONPATH=/opt/private PYTHONDONTWRITEBYTECODE=1\nLABEL com.tulshe.private-code="'+expected_digest+'"\n')
   receipt=context/'image.id'
   docker(['build','--network','none','--pull=false','--iidfile',str(receipt),str(context)],timeout=90)
