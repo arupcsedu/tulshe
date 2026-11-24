@@ -111,6 +111,12 @@ def pytest_arguments():
             *[f'--deselect={name}' for name in [*DESELECTIONS,*LIVE_PROFILE_DESELECTIONS]]]
 
 
+def python_command(*,junit=REPORTS/'python.xml'):
+    return [sys.executable,'-m','pytest','-q','tests','services','ml','infra','contracts/checks',
+        *pytest_arguments(),'--ignore='+PUBLIC_JOURNEYS[0],'--deselect='+PUBLIC_JOURNEYS[1],
+        *(['--junitxml='+str(junit)] if junit is not None else [])]
+
+
 def assert_configured_custody(config, env):
     if config.DATABASE_URL != env['DATABASE_URL'] or config.DATA_ROOT != RUNTIME / 'data' or config.ROOT != ROOT:
         raise ValueError('Application configuration was imported before the isolated CI environment')
@@ -231,6 +237,13 @@ def confirm_execution_cleanup(receipt, env):
 
 def confirm_outline_cleanup(receipt, env):
     return _confirm_browser_cleanup(receipt, env, r'qa_outline_browser_[0-9a-f]{24}', {'api','web'})
+
+
+def confirm_mcp_sessions_cleanup(receipt, env):
+    result=_confirm_browser_cleanup(receipt,env,r'qa_mcp_sessions_browser_[0-9a-f]{24}',{'api','web','gateway'})
+    if any(receipt.get(key) is not True for key in ('gateway_shutdown_verified','owned_clients_reaped')):
+        raise RuntimeError('MCP gateway or SDK clients did not shut down')
+    return {**result,'gateway_shutdown_verified':True,'owned_clients_reaped':True}
 
 
 def confirm_calculator_cleanup(receipt, env):
@@ -435,6 +448,12 @@ def calculator_temporal_address(env):
     return address
 
 
+def mcp_sessions_browser(env, config):
+    from tools.ci.mcp_sessions import validate
+    return _verified_browser_campaign(env,config,name='mcp-sessions-browser',directory='mcp-sessions',
+        script='mcp_sessions',validate_result=validate,confirm_cleanup=confirm_mcp_sessions_cleanup)
+
+
 def _verified_browser_campaign(env, config, *, name, directory, script, validate_result, confirm_cleanup):
     assert_configured_custody(config,env)
     if env.get('TULSHE_VERIFY_DATABASE_URL')!=env['DATABASE_URL']:
@@ -497,6 +516,7 @@ def browser_checks(env, config, *, no_browser):
     yield execution_browser(env,config)
     yield outline_browser(env,config)
     yield calculator_browser(env,config)
+    yield mcp_sessions_browser(env,config)
 
 
 def compose(env, *args):
@@ -623,9 +643,7 @@ def main():
         seed()
         with services(env, ports) as processes:
             report['steps'].append(run([sys.executable, 'tools/contracts.py', '--check', '--validate'], env, 'contracts'))
-            report['steps'].append(run([sys.executable, '-m', 'pytest', '-q', 'tests','services','ml','infra', *pytest_arguments(),
-                '--ignore='+PUBLIC_JOURNEYS[0],'--deselect='+PUBLIC_JOURNEYS[1],
-                '--junitxml=' + str(REPORTS / 'python.xml')], env, 'python', timeout=2400))
+            report['steps'].append(run(python_command(),env,'python',timeout=2400))
             counts = ET.parse(REPORTS / 'python.xml').getroot()
             report['python_suites'] = [dict(suite.attrib) for suite in counts.iter('testsuite')]
             report['steps'].append(run(['npm', 'run', 'build'], env, 'web-build', cwd=ROOT / 'apps/web'))

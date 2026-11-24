@@ -19,6 +19,6 @@ push = ["httpx[http2]==0.28.1", "h2==4.4.1"]
 include = ["services*", "ml*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "services", "ml"]
+testpaths = ["tests", "services", "ml", "contracts/checks"]
 pythonpath = ["."]
 asyncio_mode = "auto"

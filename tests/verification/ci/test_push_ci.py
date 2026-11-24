@@ -231,7 +231,7 @@ def test_failed_json_campaign_retains_its_new_diagnostic_receipt(fixed_json_camp
 
 
 @pytest.mark.parametrize('no_browser',[True,False])
-def test_browser_lane_keeps_existing_checks_and_adds_calculator_only_when_enabled(monkeypatch,no_browser):
+def test_browser_lane_keeps_existing_checks_and_adds_mcp_only_when_enabled(monkeypatch,no_browser):
     calls=[]
     monkeypatch.setattr(ci,'browser_actor',lambda env:calls.append('actor') or {'actor':'fixture'})
     monkeypatch.setattr(ci,'run',lambda args,env,name,**kwargs:calls.append((name,args,env)) or {'name':name})
@@ -240,12 +240,13 @@ def test_browser_lane_keeps_existing_checks_and_adds_calculator_only_when_enable
     monkeypatch.setattr(ci,'execution_browser',lambda env,config:calls.append(('execution',env,config)) or {'name':'execution-leases-browser'})
     monkeypatch.setattr(ci,'outline_browser',lambda env,config:calls.append(('outline',env,config)) or {'name':'outline-json-browser'})
     monkeypatch.setattr(ci,'calculator_browser',lambda env,config:calls.append(('calculator',env,config)) or {'name':'calculator-browser'})
+    monkeypatch.setattr(ci,'mcp_sessions_browser',lambda env,config:calls.append(('mcp',env,config)) or {'name':'mcp-sessions-browser'})
     env={'DATABASE_URL':'guarded'};config=object()
     steps=list(ci.browser_checks(env,config,no_browser=no_browser))
     if no_browser:assert steps==[] and calls==[]
     else:
-        assert [step['name'] for step in steps]==['browser','fixed-json-browser','sglang-browser','execution-leases-browser','outline-json-browser','calculator-browser']
-        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config),('sglang',env,config),('execution',env,config),('outline',env,config),('calculator',env,config)]
+        assert [step['name'] for step in steps]==['browser','fixed-json-browser','sglang-browser','execution-leases-browser','outline-json-browser','calculator-browser','mcp-sessions-browser']
+        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config),('sglang',env,config),('execution',env,config),('outline',env,config),('calculator',env,config),('mcp',env,config)]
 
 
 def test_json_timeout_interrupts_campaign_before_forced_kill(tmp_path,monkeypatch):
