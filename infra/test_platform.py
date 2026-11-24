@@ -1,5 +1,7 @@
 import json
 from pathlib import Path
+import subprocess
+import sys
 import pytest
 from observability.alerts import alerts
 from .fleet_replay import replay
@@ -39,6 +41,104 @@ def test_rendered_staging_has_pins_identities_private_admin_tmpfs_and_no_secret_
 def test_staging_refuses_mutable_images_or_unbounded_deployment_ids():
     arguments={'image':'registry.example/tulshe:latest','namespace':'tulshe','region':'us-east-1','storage_class':'encrypted','writer_cell':'a','writer_epoch':1,'vault_address':'https://vault.internal'}
     with pytest.raises(ValueError):render(**arguments)
+
+def _staging(**overrides):
+    arguments={'image':'registry.example/tulshe@sha256:'+'a'*64,'namespace':'tulshe-staging','region':'us-east-1','storage_class':'encrypted','writer_cell':'cell-a','writer_epoch':1,'vault_address':'https://vault.internal'}
+    return render(**{**arguments,**overrides})
+
+@pytest.mark.parametrize('namespace',['a','0','9-staging','a'*63,'a'+'-'*61+'z'])
+def test_staging_accepts_complete_dns_namespace_label_boundaries(namespace):
+    value=_staging(namespace=namespace)
+    assert value['items'][0]['metadata']['name']==namespace
+    assert all(item['metadata']['namespace']==namespace for item in value['items'][1:])
+
+@pytest.mark.parametrize('namespace',['','a'*64,'-a','a-','a.','a.b','a_b','A','a\n',None,1])
+def test_staging_rejects_invalid_namespace_labels(namespace):
+    with pytest.raises(ValueError,match='Kubernetes namespace'):
+        _staging(namespace=namespace)
+
+def test_namespace_rules_do_not_restrict_other_dotted_deployment_identities():
+    value=_staging(region='us.east-1',storage_class='encrypted.storage',writer_cell='cell.a')
+    assert value['items'][0]['metadata']['labels']['tulshe-region']=='us.east-1'
+    claim=next(item for item in value['items'] if item['kind']=='PersistentVolumeClaim')
+    assert claim['spec']['storageClassName']=='encrypted.storage'
+    for item in value['items']:
+        if item['kind']=='Deployment':
+            env=item['spec']['template']['spec']['containers'][0]['env']
+            assert next(row['value'] for row in env if row['name']=='TULSHE_WRITER_CELL')=='cell.a'
+
+@pytest.mark.parametrize('region',['a','9','us.east-1','a'*63,'us..east'])
+def test_staging_preserves_valid_region_label_values(region):
+    assert _staging(region=region)['items'][0]['metadata']['labels']['tulshe-region']==region
+
+@pytest.mark.parametrize('region',['us-east-','us-east.','','a'*64])
+def test_staging_rejects_invalid_region_label_ends_and_length(region):
+    with pytest.raises(ValueError,match='region label'):
+        _staging(region=region)
+
+@pytest.mark.parametrize('storage_class',['a','0','fast.ssd','a'*63,'a'*31+'.'+'b'*31])
+def test_staging_preserves_valid_storage_class_dns_subdomains(storage_class):
+    value=_staging(storage_class=storage_class)
+    claim=next(item for item in value['items'] if item['kind']=='PersistentVolumeClaim')
+    assert claim['spec']['storageClassName']==storage_class
+
+@pytest.mark.parametrize('storage_class',[
+    'encrypted-','fast..ssd','fast.','.fast','-fast.ssd','fast.-ssd','fast.ssd-','','a'*64,
+])
+def test_staging_rejects_malformed_storage_class_dns_subdomains(storage_class):
+    with pytest.raises(ValueError,match='storage class'):
+        _staging(storage_class=storage_class)
+
+@pytest.mark.parametrize('writer_cell',['cell.','cell-'])
+def test_writer_cell_retains_its_existing_environment_id_grammar(writer_cell):
+    value=_staging(writer_cell=writer_cell)
+    api=next(item for item in value['items'] if item['kind']=='Deployment' and item['metadata']['name']=='tulshe-api')
+    env=api['spec']['template']['spec']['containers'][0]['env']
+    assert next(row['value'] for row in env if row['name']=='TULSHE_WRITER_CELL')==writer_cell
+
+@pytest.mark.parametrize('address',[
+    'https://vault.internal','https://vault.internal/','https://vault.internal:8200',
+    'https://vault.internal:1','https://vault.internal:65535/','https://vault.internal:08200',
+    'https://localhost:8200','HTTPS://VAULT.INTERNAL:8200','https://[::1]',
+    'https://[2001:db8::1]:8200/','https://[fe80::1%25eth0]:8200',
+])
+def test_staging_preserves_valid_https_vault_origins_and_ipv6(address):
+    value=_staging(vault_address=address)
+    providers=[item for item in value['items'] if item['kind']=='SecretProviderClass']
+    assert len(providers)==9
+    assert all(item['spec']['parameters']['vaultAddress']==address for item in providers)
+
+@pytest.mark.parametrize('address',[
+    'http://vault.internal','https://','https://:8200','https://vault.internal:',
+    'https://vault.internal:not-a-port','https://vault.internal:-1','https://vault.internal:0',
+    'https://vault.internal:65536','https://vault.internal:8200:443',
+    'https://[::1]extra','https://[::1]:','https://[::1]:no','https://[::1]:0',
+    'https://[::1]:65536','https://[::1','https://user:password@vault.internal',
+    'https://@vault.internal','https://:@vault.internal','https://vault.internal/path',
+    'https://vault.internal?query=1','https://vault.internal?','https://vault.internal#fragment',
+    'https://vault.internal#','https://vault.internal\\other',' https://vault.internal',
+    'https://vault.internal ','https://va\nult.internal','https://\tvault.internal',
+    '\x00https://vault.internal','https://vault.internal\x7f',None,1,
+])
+def test_staging_rejects_malformed_or_nonorigin_vault_authorities(address):
+    with pytest.raises(ValueError,match='HTTPS secret-manager origin'):
+        _staging(vault_address=address)
+
+@pytest.mark.parametrize('option,value',[
+    ('--namespace','tulshe-'),('--vault-address','https://vault.internal:not-a-port'),
+])
+@pytest.mark.parametrize('existing_output',[False,True])
+def test_staging_cli_rejects_invalid_inputs_before_output_write(tmp_path,option,value,existing_output):
+    target=tmp_path/'rendered.json'
+    if existing_output:target.write_text('preserve existing deployment\n')
+    before=target.read_bytes() if existing_output else None
+    command=[sys.executable,str(Path(__file__).with_name('render_staging.py')),
+        '--image','registry.example/tulshe@sha256:'+'a'*64,'--storage-class','encrypted',
+        '--writer-cell','cell-a','--writer-epoch','1','--vault-address','https://vault.internal',
+        '--output',str(target),option,value]
+    result=subprocess.run(command,capture_output=True,text=True,timeout=5)
+    assert result.returncode!=0 and 'ValueError' in result.stderr
+    assert target.read_bytes()==before if existing_output else not target.exists()
 
 def test_replay_is_reproducible_blocks_unmeasured_lanes_and_models_drain():
     measured={'text':{'samples_seconds':[1,2],'qualified':False},'image':{'samples_seconds':[1],'qualified':False},'song':{'samples_seconds':[2],'qualified':False},'speech':{'samples_seconds':[3],'qualified':False}}

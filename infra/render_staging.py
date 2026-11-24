@@ -5,13 +5,41 @@ from urllib.parse import urlsplit
 
 COLLECTOR='otel/opentelemetry-collector-contrib:0.165.0@sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea'
 PROMETHEUS='prom/prometheus:v3.7.3@sha256:49214755b6153f90a597adcbff0252cc61069f8ab69ce8411285cd4a560e8038'
+_DNS_LABEL=r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
+
+def _validate_vault_address(address):
+    message='An approved HTTPS secret-manager origin is required'
+    if not isinstance(address,str) or not address or any(ord(char)<33 or ord(char)==127 or char.isspace() for char in address) or '\\' in address:
+        raise ValueError(message)
+    try:
+        vault=urlsplit(address)
+        host=vault.hostname
+        port=vault.port  # urlsplit alone does not validate the port.
+    except ValueError:
+        raise ValueError(message) from None
+    if (vault.scheme!='https' or not host or vault.username is not None or vault.password is not None
+            or vault.path not in {'','/'} or '?' in address or '#' in address):
+        raise ValueError(message)
+    if vault.netloc.startswith('['):
+        # urlsplit validates bracketed literals; keep valid IPv6 authorities.
+        suffix=vault.netloc[vault.netloc.index(']')+1:]
+    else:
+        _,separator,raw_port=vault.netloc.partition(':')
+        suffix=':'+raw_port if separator else ''
+    if (suffix and not re.fullmatch(r':[0-9]+',suffix)) or (port is not None and not 1<=port<=65535):
+        raise ValueError(message)
 
 def render(*,image,namespace,region,storage_class,writer_cell,writer_epoch,vault_address):
     if not re.fullmatch(r'[a-zA-Z0-9./_:-]+@sha256:[0-9a-f]{64}',image):raise ValueError('The application image must be immutable and digest-pinned')
-    for value in (namespace,region,storage_class,writer_cell):
-        if not re.fullmatch('[a-z0-9][a-z0-9.-]{0,62}',value):raise ValueError('Invalid staging deployment identity')
-    vault=urlsplit(vault_address)
-    if not isinstance(writer_epoch,int) or isinstance(writer_epoch,bool) or writer_epoch<1 or vault.scheme!='https' or not vault.hostname or vault.username or vault.password or vault.path not in {'','/'} or vault.query or vault.fragment:raise ValueError('A positive writer epoch and approved HTTPS secret-manager origin are required')
+    if not isinstance(namespace,str) or not re.fullmatch(_DNS_LABEL,namespace):
+        raise ValueError('The Kubernetes namespace must be a DNS label of 1 to 63 characters')
+    if not isinstance(region,str) or not re.fullmatch(r'[a-z0-9](?:[a-z0-9.-]{0,61}[a-z0-9])?',region):
+        raise ValueError('Invalid staging region label')
+    if not isinstance(storage_class,str) or not 1<=len(storage_class)<=63 or not re.fullmatch(_DNS_LABEL+r'(?:\.'+_DNS_LABEL+r')*',storage_class):
+        raise ValueError('Invalid staging storage class')
+    if not re.fullmatch('[a-z0-9][a-z0-9.-]{0,62}',writer_cell):raise ValueError('Invalid staging deployment identity')
+    if not isinstance(writer_epoch,int) or isinstance(writer_epoch,bool) or writer_epoch<1:raise ValueError('A positive writer epoch is required')
+    _validate_vault_address(vault_address)
     objects=[]
     def add(kind,name,spec=None,**extra):
         value={'apiVersion':'apps/v1' if kind=='Deployment' else 'networking.k8s.io/v1' if kind=='NetworkPolicy' else 'secrets-store.csi.x-k8s.io/v1' if kind=='SecretProviderClass' else 'v1','kind':kind,'metadata':{'name':name,'namespace':namespace},**extra}
