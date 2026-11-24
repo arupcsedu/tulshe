@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at_utc": "2026-11-24T03:53:02.869596+00:00",
+  "passed": false,
+  "scope": "Actual Chromium, isolated API and disposable PostgreSQL using 237 synthetic ready metadata rows. No uploaded-byte/decode, model, supplier or production qualification claimed.",
+  "source_commit": "c02cdc476218354ccf11abda2c3789f1668b7e87",
+  "product_source_before": {
+    "services/api/editing.py": "d045018435e4e271561cfb2bc645d900d83b0d1625c9fdcbe3e633ee8b36d7c8",
+    "services/api/asset_cursor.py": "2e451a340611bcc5e86109ee6b2636364ffa67154c2449f99cd436cb641f6e79",
+    "services/api/migrations/034_project_asset_pagination.sql": "0717422d325041f297cbb0fe704b0aa1a08d6f2e715cad8d96a75eec182c06bc",
+    "apps/web/src/project/ProjectDetail.tsx": "eee7f759cfcb0281792529eed34ea42f7be98bacaa3b18f386630516866e994b",
+    "apps/web/src/App.tsx": "4b771bd1ff4e17a62bcb28a1b0c706f47e1548d0eb504c71a9534d00e604e74a",
+    "apps/web/src/project/assets.ts": "2e64368d838394368f437267042085169c26da815fea1bd9df8e79e44d2e4508",
+    "tools/contracts.py": "cf04217bcde5bbadbfcb773857b5d7db96b485c4358f4831ead0160d2dbd757a",
+    "contracts/openapi.json": "530f0f3e39dc6afdc2f641a8081cce63e7bdd4f282eaf3a7b041335c1f011ed8"
+  },
+  "product_source_after": {
+    "services/api/editing.py": "d045018435e4e271561cfb2bc645d900d83b0d1625c9fdcbe3e633ee8b36d7c8",
+    "services/api/asset_cursor.py": "2e451a340611bcc5e86109ee6b2636364ffa67154c2449f99cd436cb641f6e79",
+    "services/api/migrations/034_project_asset_pagination.sql": "0717422d325041f297cbb0fe704b0aa1a08d6f2e715cad8d96a75eec182c06bc",
+    "apps/web/src/project/ProjectDetail.tsx": "eee7f759cfcb0281792529eed34ea42f7be98bacaa3b18f386630516866e994b",
+    "apps/web/src/App.tsx": "4b771bd1ff4e17a62bcb28a1b0c706f47e1548d0eb504c71a9534d00e604e74a",
+    "apps/web/src/project/assets.ts": "2e64368d838394368f437267042085169c26da815fea1bd9df8e79e44d2e4508",
+    "tools/contracts.py": "cf04217bcde5bbadbfcb773857b5d7db96b485c4358f4831ead0160d2dbd757a",
+    "contracts/openapi.json": "530f0f3e39dc6afdc2f641a8081cce63e7bdd4f282eaf3a7b041335c1f011ed8"
+  },
+  "product_source_unchanged": true,
+  "fixture_asset_count": 237,
+  "canonical": {
+    "jobs": 0,
+    "reservations": 0,
+    "held_credits": 0,
+    "project_assets": 237
+  },
+  "browser_exit_code": 1,
+  "browser_stats": {
+    "expected": 0,
+    "unexpected": 1,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "private_browser_report_sha256": "6f651d8f785997f96de53f7214833c2d7eab6f8dbbd9571f1c3171cf9ac8d584",
+  "collector_path": "tests/verification/project_asset_pagination/browser.py",
+  "collector_sha256": "92cecf4ceff179238d04c2206f44d624e1720cc905acdf33f68ab2f5946aaf81",
+  "browser_spec_sha256": "ebba5c981bc957d72f861e526ada676647c3874808027e832d52fc898c1917df",
+  "model_starts": 0,
+  "generation_jobs": 0,
+  "gpu_calls": 0,
+  "main_application_rows_modified": false,
+  "disposable_schema_removed": true,
+  "owned_processes_stopped": true
+}

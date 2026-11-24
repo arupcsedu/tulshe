@@ -489,6 +489,25 @@ def start_proxy(docker,key,row):
             'address':address,'port':cell.port})
 
 
+def assert_fault_controls_clear(base):
+    """An unreadable, replaced or unbounded fault directory cannot grant a start."""
+    try:
+        descriptor=os.open(base,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    except FileNotFoundError:
+        return
+    except OSError:
+        require(False,'The GPU fault-control directory cannot be verified.')
+    try:
+        with os.scandir(descriptor) as entries:
+            for index,entry in enumerate(entries):
+                require(index<256,'The GPU fault-control inventory exceeds its bound.')
+                require(not entry.name.endswith('.poison'),'A GPU fault fence requires investigation; it is never cleared automatically.')
+    except OSError:
+        require(False,'The GPU fault-control directory cannot be read.')
+    finally:
+        os.close(descriptor)
+
+
 def activate(docker,key):
     status(docker)
     deployment=applied(docker);cell=CELLS[key];require_device(cell.device,DEFAULT_PROFILE)
@@ -496,7 +515,7 @@ def activate(docker,key):
     blocked=foreign_allocations(docker,cell.device,owned)
     require(not blocked,'Foreign GPU allocation blocks activation: '+', '.join(blocked))
     for base in (STATE/'devices'/str(cell.device),ROOT/'.data/media-gpu4',ROOT/'.data/gpu1-shared',ROOT/'.data/resident-hardening/devices'):
-        require(not list(base.glob('*.poison')) if base.exists() else True,'A GPU fault fence requires investigation; it is never cleared automatically.')
+        assert_fault_controls_clear(base)
     with admission_maintenance(cell.device):return activate_owned(docker,key,deployment)
 
 

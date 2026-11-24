@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "finding": "Unreadable retained fault-control directory was treated as clear because pathlib.glob suppresses permission errors.",
+  "status": "reproduced_before_fix",
+  "case": "tests/verification/two_a100_cache_independent/test_custody.py::test_unreadable_legacy_fault_directory_fails_closed_before_peer_eviction",
+  "command": ".venv/bin/python -m pytest -q tests/verification/two_a100_cache_independent/test_custody.py::test_unreadable_legacy_fault_directory_fails_closed_before_peer_eviction --junitxml=.data/cache-independent-unreadable.xml",
+  "expected": "Refuse before healthy GPU0 text is stopped.",
+  "actual": "CPU/fake launch did not raise; hidden historical poison was bypassed.",
+  "affected_source_sha256": "a3c1f4c0d4b4f94a4e927d071db6ec83a82d77b0e2a9206586be523fc071df58",
+  "initial_xml_sha256": "6fed210d24fbb1ac9dbfeeb675a69cc86b1c8556206cbe3bd201584d0ee909c3",
+  "initial_private_log_sha256": "fe4f7136df648bf7f1ad5deab73d8d41323e7caf3b4959ab27467406ecb5134c",
+  "scope": "Synthetic Docker records, temporary filesystem permissions; no actual Docker/nvidia/model/GPU/mainDB effects."
+}

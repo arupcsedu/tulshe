@@ -144,6 +144,29 @@ def build_vectors(fixtures):
     relation_report["claims"] = [{"id":"claim_relation","text":facts[0]["quote"],"source_ids":[facts[0]["source_id"]],"supported":True,"conflict":True}]
     relation_report["evidence_relations"] = [{"id":"relation_fixture","kind":"possible_conflict","method":"explicit-source-facts-v1","entity":"synthetic observatory","attribute":"opened","unit":"year","as_of":None,"evidence":facts,"independent":False,"status":"unresolved"}]
     add("additive-report-evidence-relations", "ResearchReport", relation_report, additive=True)
+    gpu_snapshot = {
+        "schema_version":"1.0.0","observed_at":job["created_at"],"profile":"two-a100",
+        "allowed_devices":[0,4],"maximum_a100_devices":2,"runtime_mode":"exclusive-cold-profiles",
+        "controller_state":"observed","reason_code":None,
+        "devices":[
+            {"device":0,"cold_profiles":["text","research","image"],"running_profiles":[],
+             "maintenance":False,"fault":False,"foreign_allocation_count":1,"blocked_reasons":["foreign_allocation"]},
+            {"device":4,"cold_profiles":["speech","music","music120","video","video720","effects","conditioned-image","conditioned-audio","wan"],
+             "running_profiles":[],"maintenance":False,"fault":False,"foreign_allocation_count":1,"blocked_reasons":["foreign_allocation"]},
+        ],"model_health_checked":False,"live_model_qualification":False,
+    }
+    add("gpu-deployment-observed", "GPUDeploymentSnapshot", gpu_snapshot)
+    unavailable = deepcopy(gpu_snapshot)
+    unavailable.update(controller_state="unavailable",reason_code="observation_failed")
+    for device in unavailable["devices"]:
+        device.update(running_profiles=None,maintenance=None,fault=None,foreign_allocation_count=None,blocked_reasons=["observation_failed"])
+    add("gpu-deployment-unavailable", "GPUDeploymentSnapshot", unavailable)
+    add("gpu-staff-create", "AdminActionCreate", {"kind":"operations.gpu_snapshot","parameters":{}})
+    gpu_action = {"id":"admin_"+"c"*32,"kind":"operations.gpu_snapshot","parameters":{},"state":"completed",
+        "cancellable":False,"cancel_requested":False,"result":gpu_snapshot,"error_code":None,
+        "created_at":job["created_at"],"updated_at":job["created_at"]}
+    add("gpu-staff-completed", "AdminActionDTO", gpu_action)
+    add("gpu-deployment-overview", "GPUDeploymentOverview", {"latest_action":gpu_action,"snapshot":gpu_snapshot})
     invalid = [
         {"id":"missing-required-nullable", "schema":"CreditLot", "value":{k:v for k,v in credits["lots"][1].items() if k!="expires_at"}},
         {"id":"missing-required-job-id", "schema":"Job", "value":{k:v for k,v in job.items() if k!="id"}},

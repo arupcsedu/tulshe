@@ -798,12 +798,12 @@ export interface PurchaseList {
   next_cursor: string | null;
 }
 export interface AdminActionCreate {
-  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory";
+  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot";
   parameters?: Record<string, unknown>;
 }
 export interface AdminActionDTO {
   id: string;
-  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory";
+  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot";
   parameters: Record<string, unknown>;
   state: "queued" | "running" | "completed" | "failed" | "cancelled";
   cancellable: boolean;
@@ -824,6 +824,33 @@ export interface AdminOverview {
   training: AdminTrainingSnapshot;
   cache: Record<string, unknown>;
   provider_reconciliation_configured: boolean;
+  gpu_deployment?: GPUDeploymentOverview;
+}
+export interface GPUDeviceSnapshot {
+  device: 0 | 4;
+  cold_profiles: Array<"text" | "research" | "image" | "speech" | "music" | "music120" | "video" | "video720" | "effects" | "conditioned-image" | "conditioned-audio" | "wan">;
+  running_profiles: Array<"text" | "research" | "image" | "speech" | "music" | "music120" | "video" | "video720" | "effects" | "conditioned-image" | "conditioned-audio" | "wan"> | null;
+  maintenance: boolean | null;
+  fault: boolean | null;
+  foreign_allocation_count: number | null;
+  blocked_reasons: Array<"maintenance" | "fault" | "foreign_allocation" | "unconfigured" | "observation_failed">;
+}
+export interface GPUDeploymentSnapshot {
+  schema_version: string;
+  observed_at: string;
+  profile: string;
+  allowed_devices: Array<0 | 4>;
+  maximum_a100_devices: number;
+  runtime_mode: string;
+  controller_state: "observed" | "unconfigured" | "unavailable";
+  reason_code: "not_applied" | "profile_mismatch" | "configuration_invalid" | "observation_failed" | null;
+  devices: Array<GPUDeviceSnapshot>;
+  model_health_checked: boolean;
+  live_model_qualification: boolean;
+}
+export interface GPUDeploymentOverview {
+  latest_action: AdminActionDTO | null;
+  snapshot: GPUDeploymentSnapshot | null;
 }
 export interface AdminTrainingSnapshot {
   available: boolean;

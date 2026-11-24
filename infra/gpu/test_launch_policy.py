@@ -120,7 +120,7 @@ def test_default_image_and_cache_maintenance_fail_before_files_or_device_queries
     with pytest.raises(GPUProfileError):
         image_runtime.launch()
     with pytest.raises(GPUProfileError):
-        qualify_cache.launch('vllm', 'cache-test', 'workspace', 18320)
+        qualify_cache.launch('vllm', 'cache-test', 'workspace', 18320, gpu=1)
     assert not state.exists()
 
 

@@ -7,7 +7,7 @@ production launch approval or vendor spending authority.
 import argparse,json,os,re,secrets,subprocess,threading,time
 from pathlib import Path
 from typing import Literal
-from fastapi import APIRouter,Depends,Request
+from fastapi import APIRouter,Depends,Request,HTTPException
 from pydantic import BaseModel,ConfigDict,Field
 from . import config,identity,operations
 from .db import transaction,uid,digest,jsonb,audit,now
@@ -21,11 +21,28 @@ router=APIRouter(prefix='/v1/admin',dependencies=[Depends(authorize)])
 
 class ActionCreate(BaseModel):
     model_config=ConfigDict(extra='forbid')
-    kind:Literal['training.verify','training.music_verify','training.register','private.verify_fixture','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate','operations.backup_verify','operations.registry_backup_verify','operations.key_inventory']
+    kind:Literal['training.verify','training.music_verify','training.register','private.verify_fixture','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate','operations.backup_verify','operations.registry_backup_verify','operations.key_inventory','operations.gpu_snapshot']
     parameters:dict=Field(default_factory=dict)
 
 def public_action(row):
-    return {key:row[key] for key in ('id','kind','parameters','state','cancellable','cancel_requested','result','error_code','created_at','updated_at')}
+    value={key:row[key] for key in ('id','kind','parameters','state','cancellable','cancel_requested','result','error_code','created_at','updated_at')}
+    if value['kind']=='operations.gpu_snapshot':
+        value['parameters']={}
+        if value['error_code'] not in {None,'authorization_changed','gpu_snapshot_failed','invalid_gpu_snapshot','interrupted_unknown'}:
+            value['error_code']='gpu_snapshot_failed'
+        if value['result'] is not None:
+            from services.workers.gpu_snapshot import sanitize_snapshot
+            try:value['result']=sanitize_snapshot(value['result'])
+            except (ValueError,TypeError,KeyError):
+                value.update(result=None,error_code='invalid_gpu_snapshot')
+    return value
+
+def gpu_deployment_overview(conn):
+    """Only read durable sanitized observations; API processes never inspect GPUs."""
+    latest=conn.execute("SELECT * FROM admin_actions WHERE kind='operations.gpu_snapshot' ORDER BY created_at DESC,id DESC LIMIT 1").fetchone()
+    completed=conn.execute("SELECT * FROM admin_actions WHERE kind='operations.gpu_snapshot' AND state='completed' AND result IS NOT NULL ORDER BY updated_at DESC,id DESC LIMIT 1").fetchone()
+    return {'latest_action':public_action(latest) if latest else None,
+            'snapshot':public_action(completed)['result'] if completed else None}
 
 def training_snapshot():
     from ml.pretrained_registry import configured
@@ -58,8 +75,9 @@ def overview(request:Request):
         workspaces=conn.execute('SELECT id,name,plan FROM workspaces ORDER BY id LIMIT 200').fetchall()
         actions=conn.execute('SELECT * FROM admin_actions ORDER BY created_at DESC LIMIT 100').fetchall()
         metrics=operations.database_metrics(conn)
+        gpu=gpu_deployment_overview(conn)
         audit(conn,None,user['user_id'],'admin.overview_read')
-    return {'schema_version':'1.0.0','readiness':operations.readiness(),'metrics':metrics,'controls':controls,'safety_cases':cases,'workspaces':workspaces,'actions':[public_action(row) for row in actions],'training':training_snapshot(),'cache':cache_snapshot(),'provider_reconciliation_configured':bool(os.getenv('TULSHE_PROVIDER_EVIDENCE_DB'))}
+    return {'schema_version':'1.0.0','readiness':operations.readiness(),'metrics':metrics,'controls':controls,'safety_cases':cases,'workspaces':workspaces,'actions':[public_action(row) for row in actions],'training':training_snapshot(),'cache':cache_snapshot(),'gpu_deployment':gpu,'provider_reconciliation_configured':bool(os.getenv('TULSHE_PROVIDER_EVIDENCE_DB'))}
 
 @router.put('/controls')
 def controls(body:operations.ControlUpdate,request:Request):
@@ -124,7 +142,7 @@ def writer_promote(body:operations.WriterPromotion,request:Request):
 
 def validate_action(body):
     p=body.parameters;kind=body.kind
-    allowed={'training.verify':set(),'training.music_verify':set(),'training.register':{'source_action_id'},'private.verify_fixture':{'workspace_id','source_release_id'},'registry.warm':{'release_id','port'},'registry.pause':set(),'registry.resume':set(),'registry.promote':{'release_id','percentage'},'registry.rollback':set(),'cache.invalidate':{'workspace_id','release_id','reason'},'operations.backup_verify':set(),'operations.registry_backup_verify':set(),'operations.key_inventory':set()}
+    allowed={'training.verify':set(),'training.music_verify':set(),'training.register':{'source_action_id'},'private.verify_fixture':{'workspace_id','source_release_id'},'registry.warm':{'release_id','port'},'registry.pause':set(),'registry.resume':set(),'registry.promote':{'release_id','percentage'},'registry.rollback':set(),'cache.invalidate':{'workspace_id','release_id','reason'},'operations.backup_verify':set(),'operations.registry_backup_verify':set(),'operations.key_inventory':set(),'operations.gpu_snapshot':set()}
     if set(p)-allowed[kind]:fail(422,'invalid_action','This action contains unsupported parameters.')
     if kind=='training.register' and (not isinstance(p.get('source_action_id'),str) or not re.fullmatch(r'admin_[a-f0-9]{32}',p['source_action_id'])):fail(422,'invalid_action','Choose a completed training action.')
     if kind=='private.verify_fixture':
@@ -192,6 +210,10 @@ def verify_private_fixture(row,lost):
         if manifest:retire_private_fixture(registry,manifest,row['id'])
         raise
 
+def gpu_snapshot_authority(conn,row,lost,*,hold=False):
+    try:private_action_authority(conn,row,lost,hold=hold)
+    except HTTPException:fail(409,'authorization_changed','The GPU observation action lost its execution authority.')
+
 @router.post('/actions',status_code=202)
 def action_create(body:ActionCreate,request:Request):
     if config.PROFILE!='cpu-dev':fail(503,'local_actions_disabled','Local training and release actions are disabled in this deployment.')
@@ -248,7 +270,7 @@ def claim():
         if not authorized:
             conn.execute("UPDATE admin_actions SET state='cancelled',error_code='authorization_changed',updated_at=now() WHERE id=%s",(row['id'],));return None
         token=secrets.token_hex(20)
-        conn.execute("UPDATE admin_actions SET state='running',cancellable=%s,lease_token=%s,lease_until=now()+interval '120 seconds',updated_at=now() WHERE id=%s",(row['kind'] in {'training.verify','training.music_verify'},token,row['id']))
+        conn.execute("UPDATE admin_actions SET state='running',cancellable=%s,lease_token=%s,lease_until=now()+interval '120 seconds',updated_at=now() WHERE id=%s",(row['kind'] in {'training.verify','training.music_verify','operations.gpu_snapshot'},token,row['id']))
         return {**row,'lease_token':token}
 
 def run_once():
@@ -267,9 +289,11 @@ def run_once():
             except Exception:lost.set();return
     thread=threading.Thread(target=heartbeat,daemon=True);thread.start();result=None;error=None
     try:
-        from ml.pretrained_registry import configured
-        from ml.pipeline import TrainingError
-        registry=configured();p=row['parameters'];kind=row['kind']
+        p=row['parameters'];kind=row['kind']
+        registry=None
+        if kind!='operations.gpu_snapshot':
+            from ml.pretrained_registry import configured
+            registry=configured()
         validate_action(ActionCreate(kind=kind,parameters=p))
         if kind.startswith('registry.'):
             from .cache_lifecycle import enqueue
@@ -277,7 +301,11 @@ def run_once():
             releases={value for value in [state.get('current'),state.get('previous'),state.get('canary'),p.get('release_id'),*state.get('warm',{})] if value}
             with transaction() as conn:
                 for release in releases:enqueue(conn,release_id=release,event_key=row['id']+':'+release,reason='registry_change')
-        if kind=='training.verify':
+        if kind=='operations.gpu_snapshot':
+            with transaction() as conn:gpu_snapshot_authority(conn,row,lost)
+            from services.workers.gpu_snapshot import collect_snapshot,sanitize_snapshot
+            result=sanitize_snapshot(collect_snapshot(data_root=config.DATA_ROOT))
+        elif kind=='training.verify':
             from ml.experiment import verify
             value=verify(row['id'])
             result={'checks_passed':value['checks_passed'],'before':value['full']['before'],'after':value['full']['after'],'adapter_sha256':value['full']['adapter_sha256'],'quality_qualified':False,'production_eligible':False}
@@ -302,6 +330,9 @@ def run_once():
         else:raise ValueError('Unsupported staff action')
     except Exception as exc:
         error=type(exc).__name__
+        if row['kind']=='operations.gpu_snapshot':
+            detail=getattr(exc,'detail',None)
+            error='authorization_changed' if isinstance(detail,dict) and detail.get('code')=='authorization_changed' else 'gpu_snapshot_failed'
         if row['kind']=='private.verify_fixture':
             detail=getattr(exc,'detail',None);code=getattr(exc,'code',None) or (detail.get('code') if isinstance(detail,dict) else None)
             if isinstance(code,str) and re.fullmatch(r'[A-Za-z0-9_]{1,80}',code):error=code
@@ -309,6 +340,9 @@ def run_once():
         stop.set();thread.join(timeout=1)
     with transaction() as conn:
         current=conn.execute('SELECT * FROM admin_actions WHERE id=%s FOR UPDATE',(row['id'],)).fetchone()
+        if row['kind']=='operations.gpu_snapshot' and result is not None:
+            try:gpu_snapshot_authority(conn,row,lost,hold=True)
+            except Exception:error='authorization_changed'
         if row['kind']=='private.verify_fixture' and result:
             try:private_action_authority(conn,row,lost,hold=True)
             except Exception:

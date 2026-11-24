@@ -17,6 +17,8 @@ class ContractVectorsTest {
     private fun typed(schema: String, value: JsonElement): JsonElement = when (schema) {
         "AdminActionCreate" -> cycle<AdminActionCreate>(value)
         "AdminActionDTO" -> cycle<AdminActionDTO>(value)
+        "GPUDeploymentSnapshot" -> cycle<GPUDeploymentSnapshot>(value)
+        "GPUDeploymentOverview" -> cycle<GPUDeploymentOverview>(value)
         "ArtifactManifest" -> cycle<ArtifactManifest>(value)
         "Asset" -> cycle<Asset>(value)
         "Capabilities" -> cycle<Capabilities>(value)

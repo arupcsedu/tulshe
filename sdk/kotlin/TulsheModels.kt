@@ -930,6 +930,36 @@ data class AdminOverview(
     val `training`: AdminTrainingSnapshot,
     val `cache`: Map<String, JsonElement>,
     val `provider_reconciliation_configured`: Boolean,
+    val `gpu_deployment`: GPUDeploymentOverview? = null,
+)
+@Serializable
+data class GPUDeviceSnapshot(
+    val `device`: Long,
+    val `cold_profiles`: List<String>,
+    val `running_profiles`: List<String>?,
+    val `maintenance`: Boolean?,
+    val `fault`: Boolean?,
+    val `foreign_allocation_count`: Long?,
+    val `blocked_reasons`: List<String>,
+)
+@Serializable
+data class GPUDeploymentSnapshot(
+    val `schema_version`: String,
+    val `observed_at`: String,
+    val `profile`: String,
+    val `allowed_devices`: List<Long>,
+    val `maximum_a100_devices`: Long,
+    val `runtime_mode`: String,
+    val `controller_state`: String,
+    val `reason_code`: String?,
+    val `devices`: List<GPUDeviceSnapshot>,
+    val `model_health_checked`: Boolean,
+    val `live_model_qualification`: Boolean,
+)
+@Serializable
+data class GPUDeploymentOverview(
+    val `latest_action`: AdminActionDTO?,
+    val `snapshot`: GPUDeploymentSnapshot?,
 )
 @Serializable
 data class AdminTrainingSnapshot(

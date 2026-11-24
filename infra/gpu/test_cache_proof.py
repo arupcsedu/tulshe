@@ -19,6 +19,11 @@ class ProofTests(unittest.TestCase):
   self.assertFalse(proof.combine(first,first,False)['checks']['destroyed_cell_absent'])
   warm=copy.deepcopy(first);warm['usage'][0]['cached_tokens']=2;self.assertFalse(proof.combine(first,warm,True)['checks']['replacement_zero_cached'])
   broken=copy.deepcopy(first);broken['http_statuses']['native_reset_verified']=False;self.assertFalse(proof.combine(broken,first,True)['checks']['native_reset_verified'])
+  changed=copy.deepcopy(first);changed['limits']={'context_window':999}
+  with self.assertRaises(ValueError):proof.combine(changed,first,True)
+  current=copy.deepcopy(first);current['physical_profile']={'device':0,'policy':'current','wrapper_sha256':'a'*64}
+  other=copy.deepcopy(current);other['physical_profile']['device']=4
+  with self.assertRaises(ValueError):proof.combine(current,other,True)
  def test_launcher_rejects_unassigned_geometry_before_docker(self):
   with patch.object(launcher,'run') as run:
    for cell,workspace,port,gpu in [('cache-../../escape','workspace',18320,1),('cache-good','bad/workspace',18320,1),('cache-good','workspace',18000,1),('cache-good','workspace',18320,3)]:

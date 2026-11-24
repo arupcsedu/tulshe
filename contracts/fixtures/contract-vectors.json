@@ -6464,6 +6464,319 @@
           "Who funded the observatory?"
         ]
       }
+    },
+    {
+      "id": "gpu-deployment-observed",
+      "schema": "GPUDeploymentSnapshot",
+      "value": {
+        "allowed_devices": [
+          0,
+          4
+        ],
+        "controller_state": "observed",
+        "devices": [
+          {
+            "blocked_reasons": [
+              "foreign_allocation"
+            ],
+            "cold_profiles": [
+              "text",
+              "research",
+              "image"
+            ],
+            "device": 0,
+            "fault": false,
+            "foreign_allocation_count": 1,
+            "maintenance": false,
+            "running_profiles": []
+          },
+          {
+            "blocked_reasons": [
+              "foreign_allocation"
+            ],
+            "cold_profiles": [
+              "speech",
+              "music",
+              "music120",
+              "video",
+              "video720",
+              "effects",
+              "conditioned-image",
+              "conditioned-audio",
+              "wan"
+            ],
+            "device": 4,
+            "fault": false,
+            "foreign_allocation_count": 1,
+            "maintenance": false,
+            "running_profiles": []
+          }
+        ],
+        "live_model_qualification": false,
+        "maximum_a100_devices": 2,
+        "model_health_checked": false,
+        "observed_at": "2026-11-14T20:00:00Z",
+        "profile": "two-a100",
+        "reason_code": null,
+        "runtime_mode": "exclusive-cold-profiles",
+        "schema_version": "1.0.0"
+      }
+    },
+    {
+      "id": "gpu-deployment-unavailable",
+      "schema": "GPUDeploymentSnapshot",
+      "value": {
+        "allowed_devices": [
+          0,
+          4
+        ],
+        "controller_state": "unavailable",
+        "devices": [
+          {
+            "blocked_reasons": [
+              "observation_failed"
+            ],
+            "cold_profiles": [
+              "text",
+              "research",
+              "image"
+            ],
+            "device": 0,
+            "fault": null,
+            "foreign_allocation_count": null,
+            "maintenance": null,
+            "running_profiles": null
+          },
+          {
+            "blocked_reasons": [
+              "observation_failed"
+            ],
+            "cold_profiles": [
+              "speech",
+              "music",
+              "music120",
+              "video",
+              "video720",
+              "effects",
+              "conditioned-image",
+              "conditioned-audio",
+              "wan"
+            ],
+            "device": 4,
+            "fault": null,
+            "foreign_allocation_count": null,
+            "maintenance": null,
+            "running_profiles": null
+          }
+        ],
+        "live_model_qualification": false,
+        "maximum_a100_devices": 2,
+        "model_health_checked": false,
+        "observed_at": "2026-11-14T20:00:00Z",
+        "profile": "two-a100",
+        "reason_code": "observation_failed",
+        "runtime_mode": "exclusive-cold-profiles",
+        "schema_version": "1.0.0"
+      }
+    },
+    {
+      "id": "gpu-staff-create",
+      "schema": "AdminActionCreate",
+      "value": {
+        "kind": "operations.gpu_snapshot",
+        "parameters": {}
+      }
+    },
+    {
+      "id": "gpu-staff-completed",
+      "schema": "AdminActionDTO",
+      "value": {
+        "cancel_requested": false,
+        "cancellable": false,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error_code": null,
+        "id": "admin_cccccccccccccccccccccccccccccccc",
+        "kind": "operations.gpu_snapshot",
+        "parameters": {},
+        "result": {
+          "allowed_devices": [
+            0,
+            4
+          ],
+          "controller_state": "observed",
+          "devices": [
+            {
+              "blocked_reasons": [
+                "foreign_allocation"
+              ],
+              "cold_profiles": [
+                "text",
+                "research",
+                "image"
+              ],
+              "device": 0,
+              "fault": false,
+              "foreign_allocation_count": 1,
+              "maintenance": false,
+              "running_profiles": []
+            },
+            {
+              "blocked_reasons": [
+                "foreign_allocation"
+              ],
+              "cold_profiles": [
+                "speech",
+                "music",
+                "music120",
+                "video",
+                "video720",
+                "effects",
+                "conditioned-image",
+                "conditioned-audio",
+                "wan"
+              ],
+              "device": 4,
+              "fault": false,
+              "foreign_allocation_count": 1,
+              "maintenance": false,
+              "running_profiles": []
+            }
+          ],
+          "live_model_qualification": false,
+          "maximum_a100_devices": 2,
+          "model_health_checked": false,
+          "observed_at": "2026-11-14T20:00:00Z",
+          "profile": "two-a100",
+          "reason_code": null,
+          "runtime_mode": "exclusive-cold-profiles",
+          "schema_version": "1.0.0"
+        },
+        "state": "completed",
+        "updated_at": "2026-11-14T20:00:00Z"
+      }
+    },
+    {
+      "id": "gpu-deployment-overview",
+      "schema": "GPUDeploymentOverview",
+      "value": {
+        "latest_action": {
+          "cancel_requested": false,
+          "cancellable": false,
+          "created_at": "2026-11-14T20:00:00Z",
+          "error_code": null,
+          "id": "admin_cccccccccccccccccccccccccccccccc",
+          "kind": "operations.gpu_snapshot",
+          "parameters": {},
+          "result": {
+            "allowed_devices": [
+              0,
+              4
+            ],
+            "controller_state": "observed",
+            "devices": [
+              {
+                "blocked_reasons": [
+                  "foreign_allocation"
+                ],
+                "cold_profiles": [
+                  "text",
+                  "research",
+                  "image"
+                ],
+                "device": 0,
+                "fault": false,
+                "foreign_allocation_count": 1,
+                "maintenance": false,
+                "running_profiles": []
+              },
+              {
+                "blocked_reasons": [
+                  "foreign_allocation"
+                ],
+                "cold_profiles": [
+                  "speech",
+                  "music",
+                  "music120",
+                  "video",
+                  "video720",
+                  "effects",
+                  "conditioned-image",
+                  "conditioned-audio",
+                  "wan"
+                ],
+                "device": 4,
+                "fault": false,
+                "foreign_allocation_count": 1,
+                "maintenance": false,
+                "running_profiles": []
+              }
+            ],
+            "live_model_qualification": false,
+            "maximum_a100_devices": 2,
+            "model_health_checked": false,
+            "observed_at": "2026-11-14T20:00:00Z",
+            "profile": "two-a100",
+            "reason_code": null,
+            "runtime_mode": "exclusive-cold-profiles",
+            "schema_version": "1.0.0"
+          },
+          "state": "completed",
+          "updated_at": "2026-11-14T20:00:00Z"
+        },
+        "snapshot": {
+          "allowed_devices": [
+            0,
+            4
+          ],
+          "controller_state": "observed",
+          "devices": [
+            {
+              "blocked_reasons": [
+                "foreign_allocation"
+              ],
+              "cold_profiles": [
+                "text",
+                "research",
+                "image"
+              ],
+              "device": 0,
+              "fault": false,
+              "foreign_allocation_count": 1,
+              "maintenance": false,
+              "running_profiles": []
+            },
+            {
+              "blocked_reasons": [
+                "foreign_allocation"
+              ],
+              "cold_profiles": [
+                "speech",
+                "music",
+                "music120",
+                "video",
+                "video720",
+                "effects",
+                "conditioned-image",
+                "conditioned-audio",
+                "wan"
+              ],
+              "device": 4,
+              "fault": false,
+              "foreign_allocation_count": 1,
+              "maintenance": false,
+              "running_profiles": []
+            }
+          ],
+          "live_model_qualification": false,
+          "maximum_a100_devices": 2,
+          "model_health_checked": false,
+          "observed_at": "2026-11-14T20:00:00Z",
+          "profile": "two-a100",
+          "reason_code": null,
+          "runtime_mode": "exclusive-cold-profiles",
+          "schema_version": "1.0.0"
+        }
+      }
     }
   ],
   "version": "contract-vectors-v1"

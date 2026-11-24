@@ -138,16 +138,16 @@ def main():
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     paths=sorted(MIGRATIONS.glob("*.sql"))
-    assert paths[-1].name=="033_long_native_capacity.sql", "Review and explicitly extend compatibility head before claiming new migrations"
+    assert paths[-1].name=="034_project_asset_pagination.sql", "Review and explicitly extend compatibility head before claiming new migrations"
     with psycopg.connect(config.DATABASE_URL) as connection:
         server_version=connection.execute("SHOW server_version").fetchone()[0]
-    rows=[check_prefix(config.DATABASE_URL,prefix,paths) for prefix in ["001_control_plane.sql","014_scheduler_lanes.sql","030_push.sql","031_resource_admission.sql","032_admin_actions.sql"]]
+    rows=[check_prefix(config.DATABASE_URL,prefix,paths) for prefix in ["001_control_plane.sql","014_scheduler_lanes.sql","030_push.sql","031_resource_admission.sql","032_admin_actions.sql","033_long_native_capacity.sql"]]
     result={"status":"passed","postgresql":"actual disposable databases","postgresql_version":server_version,"cases":rows,
         "migration_sha256":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
         "fixture_sha256":hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
         "rollback_scope":"Prior explicit SQL projections/inserts/updates remain compatible with additive head. This does not qualify an old application binary to enforce the new operational resource policy. Pause admissions/drain new-policy queues before an application rollback; never destructively down-migrate financial/canonical data."}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
-    print("PASS: 5 real PostgreSQL prefixes →033; concurrent upgrade, prior reader/writer rollback, financial/admin/cache/capacity invariants, idempotent re-upgrade; disposable databases dropped")
+    print("PASS: 6 real PostgreSQL prefixes →034; concurrent upgrade, prior reader/writer rollback, financial/admin/cache/capacity invariants, idempotent re-upgrade; disposable databases dropped")
 
 if __name__=="__main__": main()

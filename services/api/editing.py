@@ -1,6 +1,6 @@
 """Versioned editorial snapshots and bounded, server-authored export quotes."""
 from typing import Literal
-from fastapi import APIRouter,Request
+from fastapi import APIRouter,Request,Query
 from pydantic import BaseModel,ConfigDict,Field
 from . import config,identity,jobs
 from .db import transaction,jsonb,audit
@@ -8,15 +8,22 @@ from .errors import fail
 
 router=APIRouter()
 @router.get('/v1/projects/{ident}/assets')
-def project_assets(ident:str,request:Request,include_unready:bool=False):
+def project_assets(ident:str,request:Request,include_unready:bool=False,cursor:str|None=None,limit:int=Query(100,ge=1,le=100)):
     from .assets import public_asset,assert_safe
+    from . import asset_cursor
     from fastapi import HTTPException
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
         jobs.project(conn,workspace['id'],ident)
-        rows=conn.execute("SELECT * FROM assets WHERE workspace_id=%s AND project_id=%s AND (status='ready' OR (%s AND status IN ('uploading','scanning','rejected'))) AND expires_at>now() ORDER BY created_at DESC,id LIMIT 100",(workspace['id'],ident,include_unready)).fetchall()
+        position=asset_cursor.decode(cursor,workspace['id'],ident,include_unready) if cursor is not None else None
+        boundary=" AND (created_at<%s OR (created_at=%s AND id>%s))" if position else ""
+        parameters=[workspace['id'],ident,include_unready]
+        if position:parameters.extend([position[0],position[0],position[1]])
+        parameters.append(limit+1)
+        rows=conn.execute("SELECT * FROM assets WHERE workspace_id=%s AND project_id=%s AND (status='ready' OR (%s AND status IN ('uploading','scanning','rejected'))) AND expires_at>now()"+boundary+" ORDER BY created_at DESC,id ASC LIMIT %s",parameters).fetchall()
         visible=[]
-        for row in rows:
+        scanned=rows[:limit]
+        for row in scanned:
             if row['status']!='ready':
                 visible.append(public_asset(row));continue
             try:assert_safe(conn,row)
@@ -24,7 +31,7 @@ def project_assets(ident:str,request:Request,include_unready:bool=False):
                 if isinstance(error.detail,dict) and error.detail.get('code')=='route_suspended':continue
                 raise
             visible.append(public_asset(row))
-        return {'items':visible,'next_cursor':None}
+        return {'items':visible,'next_cursor':asset_cursor.encode(workspace['id'],ident,include_unready,scanned[-1]) if len(rows)>limit else None}
 
 class Strict(BaseModel):
     model_config=ConfigDict(extra='forbid')

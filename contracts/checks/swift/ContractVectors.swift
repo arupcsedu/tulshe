@@ -18,6 +18,8 @@ struct ContractVectors {
             switch schema {
             case "AdminActionCreate": return try roundtrip(AdminActionCreate.self, value)
             case "AdminActionDTO": return try roundtrip(AdminActionDTO.self, value)
+            case "GPUDeploymentSnapshot": return try roundtrip(GPUDeploymentSnapshot.self, value)
+            case "GPUDeploymentOverview": return try roundtrip(GPUDeploymentOverview.self, value)
             case "ArtifactManifest": return try roundtrip(ArtifactManifest.self, value)
             case "Asset": return try roundtrip(Asset.self, value)
             case "Capabilities": return try roundtrip(Capabilities.self, value)

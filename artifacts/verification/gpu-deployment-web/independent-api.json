@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "started_at": "2026-11-24T04:08:53.807750+00:00",
+  "completed_at": "2026-11-24T04:09:12.929447+00:00",
+  "elapsed_seconds": 19.122,
+  "scope": "Independent real isolated-PostgreSQL staff authorization/publication races, result sanitization and GET-only Docker transport; owner collector/admin regressions included separately in the command. No real Docker/GPU/model operations or configured database changes.",
+  "source_state": "Uncommitted product candidate on d750d07, exact file hashes below; final integrated commit/CI recorded separately.",
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/verification/gpu_deployment_web/test_authority.py",
+    "services/api/test_admin.py",
+    "services/api/test_gpu_snapshot_admin.py",
+    "services/workers/test_gpu_snapshot.py",
+    "--junitxml=.data/gpu-deployment-independent-final.xml"
+  ],
+  "exit_code": 0,
+  "counts": {
+    "passed": 47
+  },
+  "source_before": {
+    "services/workers/gpu_snapshot.py": "923e9b792e107adada5ce5997777b7269761be1b42c7723024e55694603d84f3",
+    "services/api/admin.py": "ee50e931d1315b8d301931d86f1e9108d36aa984293421258a3452e7505a18ad",
+    "apps/web/src/admin/GPUDeployment.tsx": "4dc2235c614ff7ac68e5790d3675e58b1d475d8da0ebe5502d1f6d7fe53f0206",
+    "apps/web/src/admin/StaffWorkspace.tsx": "7b13164da6066aa6b1f9dfed8c0443e90453cffbe47a7c9258794fafb63535e1",
+    "tools/contracts.py": "de134dc58fdbe1cf0a657514b9d940e4a6cbbda2763f3b753e264fe2f92433bb",
+    "contracts/openapi.json": "2b727d3b5f2390047a6f8874bae12530f33fd045878763535271f86c0de22fff",
+    "sdk/typescript/index.ts": "22eb150bb11872aa088493c5a3fe3e8796679905590041db3f58c9e2abbdcb31",
+    "sdk/kotlin/TulsheModels.kt": "d5b4130686562c9b25b22713d83900c16484e4f54673922976f4b005179db57a",
+    "sdk/swift/TulsheModels.swift": "9fa0fe8b8eb7b17929d55b5bb2c87c58c21cf7227e8ab58bbe4df9fa614a85b4",
+    "tests/verification/gpu_deployment_web/test_authority.py": "5601ab4c8a31a48bce30c8a46a9afaf8c69b9b47bf06c85c3e7fea4c49f49301"
+  },
+  "source_after": {
+    "services/workers/gpu_snapshot.py": "923e9b792e107adada5ce5997777b7269761be1b42c7723024e55694603d84f3",
+    "services/api/admin.py": "ee50e931d1315b8d301931d86f1e9108d36aa984293421258a3452e7505a18ad",
+    "apps/web/src/admin/GPUDeployment.tsx": "4dc2235c614ff7ac68e5790d3675e58b1d475d8da0ebe5502d1f6d7fe53f0206",
+    "apps/web/src/admin/StaffWorkspace.tsx": "7b13164da6066aa6b1f9dfed8c0443e90453cffbe47a7c9258794fafb63535e1",
+    "tools/contracts.py": "de134dc58fdbe1cf0a657514b9d940e4a6cbbda2763f3b753e264fe2f92433bb",
+    "contracts/openapi.json": "2b727d3b5f2390047a6f8874bae12530f33fd045878763535271f86c0de22fff",
+    "sdk/typescript/index.ts": "22eb150bb11872aa088493c5a3fe3e8796679905590041db3f58c9e2abbdcb31",
+    "sdk/kotlin/TulsheModels.kt": "d5b4130686562c9b25b22713d83900c16484e4f54673922976f4b005179db57a",
+    "sdk/swift/TulsheModels.swift": "9fa0fe8b8eb7b17929d55b5bb2c87c58c21cf7227e8ab58bbe4df9fa614a85b4",
+    "tests/verification/gpu_deployment_web/test_authority.py": "5601ab4c8a31a48bce30c8a46a9afaf8c69b9b47bf06c85c3e7fea4c49f49301"
+  },
+  "source_unchanged": true,
+  "log": ".data/gpu-deployment-independent-final.log",
+  "log_sha256": "5c04f0812c10483717414c3c1b3bd2fd070e0a7521086a6c6cd70b58a0fae3ea",
+  "junit": ".data/gpu-deployment-independent-final.xml",
+  "junit_sha256": "b3d0a0faaf742a6cc2e6dff9eacc336a83bfe5d418294dc9251f2b44e8972ec1",
+  "no_main_database_changes": true,
+  "real_gpu_or_docker_mutations": 0,
+  "original_failure": {
+    "result": "11 passed,1 failed",
+    "finding": "New read-only observation inherited non-cancellable running-action policy. Fixed claim to permit cancellation until publication; independent cancellation race now included.",
+    "junit": ".data/gpu-deployment-independent-first-failure.xml"
+  },
+  "setup_correction": "One subsequent command named test_gpu_snapshot.py instead of test_gpu_snapshot_admin.py and collected no tests; corrected command above."
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "scope": "Independent API and actual Chromium acceptance for project pagination and older saved source hydration; synthetic metadata, no uploaded-byte/model qualification.",
+  "api": {
+    "path": "artifacts/verification/project-asset-pagination/api-final-2.json",
+    "sha256": "b81e9fbd7101999d5e667ec54d9952b63bf9cdaf823fc3e1b87deb35d89a3529",
+    "cases": 17,
+    "seconds": 17.074
+  },
+  "browser": {
+    "path": "artifacts/verification/project-asset-pagination/browser-20261124T035452Z-31647b.json",
+    "sha256": "441ad69332c72510803942142d26095722dca0ae634769fab645352d771f0804",
+    "cases": {
+      "expected": 1,
+      "unexpected": 0,
+      "skipped": 0,
+      "flaky": 0
+    },
+    "product_source_unchanged": true,
+    "canonical": {
+      "jobs": 0,
+      "reservations": 0,
+      "held_credits": 0,
+      "project_assets": 237
+    }
+  },
+  "api_and_browser_product_sources_match": true,
+  "fixture_schema_leftovers": 0,
+  "development_browser_harness_history": [
+    {
+      "path": "artifacts/verification/project-asset-pagination/browser-20261124T035301Z-a62766.json",
+      "outcome": "Verifier exact getByLabel selector did not match wrapping select; corrected to accessible combobox role. Older master/clip already hydrated; no product defect."
+    },
+    {
+      "path": "artifacts/verification/project-asset-pagination/browser-20261124T035402Z-2c377c.json",
+      "outcome": "Verifier counted React StrictMode duplicate initial GET twice. Corrected transport accounting by requested cursor and independently asserted237 rendered asset cards. No product defect."
+    }
+  ],
+  "main_application_rows_modified": false,
+  "model_or_gpu_calls": 0,
+  "generation_jobs": 0,
+  "disposable_schema_removed": true,
+  "owned_processes_stopped": true
+}

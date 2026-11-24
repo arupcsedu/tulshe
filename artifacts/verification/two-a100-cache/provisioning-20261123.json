@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-24T04:14:34.852896+00:00",
+  "scope": "Current two-A100 dedicated-cache provisioning/retirement source and CPU/fake-Docker/temp-SQLite verification only. No live model startup, cache registration, GPU query, Docker mutation or main-database write performed by this packet.",
+  "baseline_commit": "d750d071cb21541e9a678e9198fd7dea50edc479",
+  "status": "passed",
+  "default_cache_physical_device": 0,
+  "disallowed_current_cache_devices": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "source_sha256": {
+    "infra/gpu/cache_window.py": "cdc9e42370ce83004991f200616b04e931f960328468eb3d779a31ee97cad430",
+    "infra/gpu/qualify_cache.py": "d37c838966a27cc3e0ebb02524cbb54f4a230dfeab7a492795a65f7bd0b163d6",
+    "infra/gpu/cache_proof.py": "cc5ffd9a74a30d9cda3c343bbf26f07f98c1a2c6f2c4d4953800f5d379b3554d",
+    "infra/gpu/register_cache.py": "b2d3cc53b5a9c4e27965fff549bc6e066b25b0d723cc77324a1ab119de32e2c5",
+    "services/workers/text_cache_entrypoint.py": "de859027c918f1703abe34fc42f48d635e4bb78a6f5ae2fdb9b341a8e2ffa28d",
+    "infra/gpu/test_two_a100_cache.py": "962e11b7b95d14518609ce812b7628af0ee6eff47589d011542f3845d36065ec",
+    "infra/gpu/test_cache_proof.py": "95354c92f1781b3d23747bd23c0bd72ace14551c3d3a165961ec800b38e9026a",
+    "infra/gpu/test_launch_policy.py": "935785db37c1ac06cac8b39b2d13ba79653b58e2a3dc4fafd6814b37e90cf38b",
+    "docs/dev/runbooks/dedicated-text-cache.md": "189651fb309596f662c7b21353a49e7a37d41d4d0f631aa0ae128fd61f2f7af4"
+  },
+  "protected_source_unchanged": {
+    "services/workers/text_cache_runtime.py": true,
+    "services/workers/text_cache.py": true,
+    "services/workers/text_registry.py": true,
+    "services/workers/gpu_device.py": true,
+    "services/workers/isolated_entrypoint.py": true,
+    "infra/gpu/launch_policy.py": true
+  },
+  "control_runtime_sha256": "cceb65927d0ceff1e22b22545c0a1efc4700481b0ae84a12a21ddea3c47df8a5",
+  "verification": {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "infra/gpu",
+      "services/workers/test_text_cache.py",
+      "services/workers/test_text_cache_gpu_policy.py",
+      "services/workers/test_text_client.py",
+      "services/workers/test_text_registry.py",
+      "services/api/test_cache_lifecycle.py",
+      "tests/verification/video_sr",
+      "tests/verification/backend_web_review/test_image_runtime_review.py",
+      "--junitxml=.data/two-a100-cache-provisioning-final.xml"
+    ],
+    "suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "515",
+        "time": "9.565",
+        "timestamp": "2026-11-23T23:12:53.089319-05:00",
+        "hostname": "GCF-DGX"
+      }
+    ],
+    "new_cache_transition_cases": 41,
+    "log_sha256": "cd545862b3b545628dd1980eec2a4b747e8dfcfb120d08626b89dcbd1cf7d227",
+    "junit_sha256": "2b342231159bf8009a78c8e7f8ad80aa74b4b35146ba35d3f779c63da015dd3d",
+    "counting_note": "The broad total includes controller, legacy launch, prior cache and API/client regressions; it overlaps earlier packets and independent review and is not added to them.",
+    "hardware_and_main_runtime": "Not used. All Docker/GPU/nvidia/engine probes in new tests are injected fakes. Existing API cache tests use isolated test schemas."
+  },
+  "verified_boundaries": [
+    "Default GPU0 only, explicit GPU4/wrong-device rejection before control or file preparation.",
+    "Read-only directory/name/port/model/image/wrapper/private-network preparation precedes fencing and owned peer eviction.",
+    "Controller lock, atomic admission maintenance, existing cache/lease dependencies, foreign allocations and persistent faults fence provisioning.",
+    "Only attested canonical GPU0 peers can stop; GPU4 and foreign allocations remain owned by their existing actors.",
+    "Cache engine creates then starts with physical0, nonroot isolation, private credentials, no restart and lifetime GPU0 mutex; SGLang tokenizer has no GPU request.",
+    "Lost create/start/remove acknowledgements reconcile exact ownership or absence without automatic generation retry.",
+    "Fresh aggregate qualification binds physical0 policy, wrapper hash, exact matching pins/limits and unchanged control-runtime digest before serialized registration.",
+    "Cleanup retires registered state before native reset/exact destruction and confirms drain when an actual GPU cell was removed.",
+    "Existing faults do not prevent own-cell destruction; markers are retained. Uncertain drain/removal persists a fault.",
+    "Idempotent cleanup of absent exact cells preserves a later canonical runtime; purge acknowledgement remains honest/pending for the existing maintenance consumer."
+  ],
+  "current_prerequisites": [
+    "Applied two-A100 canonical layout and available A1000 memory.",
+    "Reusable internal tulshe-cache-private network; fresh-host CPU-only setup is in the runbook.",
+    "No active GPU0 jobs/cache leases, no other active cache registration, and no foreign allocation.",
+    "Fresh real alpha/replacement reuse/reset/destruction proof before actual workspace exposure."
+  ],
+  "historical_scope": "Historical GPU1 runbook text and captured proof files are preserved. Explicit legacy library fixture scope remains separate; current CLIs enforce two-a100/GPU0.",
+  "not_claimed": [
+    "Fresh GPU0 model output or reuse qualification",
+    "Quality/SLO/cost acceptance",
+    "Multi-host cache coordination",
+    "External supplier, native iOS/Android or fleet acceptance"
+  ],
+  "review_corrections": [
+    {
+      "finding": "Feasible preparation failures could evict healthy canonical text before rejecting duplicate directories or invalid bytes/image/network.",
+      "correction": "Read-only directory/Docker-name/port/model/image/wrapper/network validation precedes fencing and eviction."
+    },
+    {
+      "finding": "Lost DELETE acknowledgement was treated as unconfirmed cleanup even when exact absence was observable.",
+      "correction": "One exact inspect reconciles absence without repeating DELETE; retained/unknown state stays faulted."
+    },
+    {
+      "finding": "Independent permission regression showed Path.glob silently returning no poison entries for an unreadable legacy fault directory.",
+      "correction": "lstat and bounded os.scandir now reject unreadable, aliased, nondirectory and oversized controls before provisioning."
+    }
+  ],
+  "preserved_independent_initial_failure": {
+    "private_junit_path": ".data/cache-independent-unreadable.xml",
+    "sha256": "6fed210d24fbb1ac9dbfeeb675a69cc86b1c8556206cbe3bd201584d0ee909c3",
+    "scope": "One temp-directory permission regression before correction; no live runtime/model operation. Final independent report has its own denominator."
+  }
+}

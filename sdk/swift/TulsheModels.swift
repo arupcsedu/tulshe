@@ -3629,6 +3629,7 @@ public struct AdminOverview: Codable, Sendable {
     public let `training`: AdminTrainingSnapshot
     public let `cache`: [String: JSONValue]
     public let `provider_reconciliation_configured`: Bool
+    public let `gpu_deployment`: GPUDeploymentOverview?
 }
 extension AdminOverview {
     private enum CodingKeys: String, CodingKey {
@@ -3642,6 +3643,7 @@ extension AdminOverview {
         case `training`
         case `cache`
         case `provider_reconciliation_configured`
+        case `gpu_deployment`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -3655,6 +3657,7 @@ extension AdminOverview {
         self.`training` = try c.decode(AdminTrainingSnapshot.self, forKey: .`training`)
         self.`cache` = try c.decode([String: JSONValue].self, forKey: .`cache`)
         self.`provider_reconciliation_configured` = try c.decode(Bool.self, forKey: .`provider_reconciliation_configured`)
+        self.`gpu_deployment` = try c.decodeIfPresent(GPUDeploymentOverview.self, forKey: .`gpu_deployment`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -3668,6 +3671,123 @@ extension AdminOverview {
         try c.encode(self.`training`, forKey: .`training`)
         try c.encode(self.`cache`, forKey: .`cache`)
         try c.encode(self.`provider_reconciliation_configured`, forKey: .`provider_reconciliation_configured`)
+        try c.encodeIfPresent(self.`gpu_deployment`, forKey: .`gpu_deployment`)
+    }
+}
+public struct GPUDeviceSnapshot: Codable, Sendable {
+    public let `device`: Int64
+    public let `cold_profiles`: [String]
+    public let `running_profiles`: [String]?
+    public let `maintenance`: Bool?
+    public let `fault`: Bool?
+    public let `foreign_allocation_count`: Int64?
+    public let `blocked_reasons`: [String]
+}
+extension GPUDeviceSnapshot {
+    private enum CodingKeys: String, CodingKey {
+        case `device`
+        case `cold_profiles`
+        case `running_profiles`
+        case `maintenance`
+        case `fault`
+        case `foreign_allocation_count`
+        case `blocked_reasons`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`device` = try c.decode(Int64.self, forKey: .`device`)
+        self.`cold_profiles` = try c.decode([String].self, forKey: .`cold_profiles`)
+        self.`running_profiles` = try c.decode([String]?.self, forKey: .`running_profiles`)
+        self.`maintenance` = try c.decode(Bool?.self, forKey: .`maintenance`)
+        self.`fault` = try c.decode(Bool?.self, forKey: .`fault`)
+        self.`foreign_allocation_count` = try c.decode(Int64?.self, forKey: .`foreign_allocation_count`)
+        self.`blocked_reasons` = try c.decode([String].self, forKey: .`blocked_reasons`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`device`, forKey: .`device`)
+        try c.encode(self.`cold_profiles`, forKey: .`cold_profiles`)
+        try c.encode(self.`running_profiles`, forKey: .`running_profiles`)
+        try c.encode(self.`maintenance`, forKey: .`maintenance`)
+        try c.encode(self.`fault`, forKey: .`fault`)
+        try c.encode(self.`foreign_allocation_count`, forKey: .`foreign_allocation_count`)
+        try c.encode(self.`blocked_reasons`, forKey: .`blocked_reasons`)
+    }
+}
+public struct GPUDeploymentSnapshot: Codable, Sendable {
+    public let `schema_version`: String
+    public let `observed_at`: String
+    public let `profile`: String
+    public let `allowed_devices`: [Int64]
+    public let `maximum_a100_devices`: Int64
+    public let `runtime_mode`: String
+    public let `controller_state`: String
+    public let `reason_code`: String?
+    public let `devices`: [GPUDeviceSnapshot]
+    public let `model_health_checked`: Bool
+    public let `live_model_qualification`: Bool
+}
+extension GPUDeploymentSnapshot {
+    private enum CodingKeys: String, CodingKey {
+        case `schema_version`
+        case `observed_at`
+        case `profile`
+        case `allowed_devices`
+        case `maximum_a100_devices`
+        case `runtime_mode`
+        case `controller_state`
+        case `reason_code`
+        case `devices`
+        case `model_health_checked`
+        case `live_model_qualification`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`observed_at` = try c.decode(String.self, forKey: .`observed_at`)
+        self.`profile` = try c.decode(String.self, forKey: .`profile`)
+        self.`allowed_devices` = try c.decode([Int64].self, forKey: .`allowed_devices`)
+        self.`maximum_a100_devices` = try c.decode(Int64.self, forKey: .`maximum_a100_devices`)
+        self.`runtime_mode` = try c.decode(String.self, forKey: .`runtime_mode`)
+        self.`controller_state` = try c.decode(String.self, forKey: .`controller_state`)
+        self.`reason_code` = try c.decode(String?.self, forKey: .`reason_code`)
+        self.`devices` = try c.decode([GPUDeviceSnapshot].self, forKey: .`devices`)
+        self.`model_health_checked` = try c.decode(Bool.self, forKey: .`model_health_checked`)
+        self.`live_model_qualification` = try c.decode(Bool.self, forKey: .`live_model_qualification`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`observed_at`, forKey: .`observed_at`)
+        try c.encode(self.`profile`, forKey: .`profile`)
+        try c.encode(self.`allowed_devices`, forKey: .`allowed_devices`)
+        try c.encode(self.`maximum_a100_devices`, forKey: .`maximum_a100_devices`)
+        try c.encode(self.`runtime_mode`, forKey: .`runtime_mode`)
+        try c.encode(self.`controller_state`, forKey: .`controller_state`)
+        try c.encode(self.`reason_code`, forKey: .`reason_code`)
+        try c.encode(self.`devices`, forKey: .`devices`)
+        try c.encode(self.`model_health_checked`, forKey: .`model_health_checked`)
+        try c.encode(self.`live_model_qualification`, forKey: .`live_model_qualification`)
+    }
+}
+public struct GPUDeploymentOverview: Codable, Sendable {
+    public let `latest_action`: AdminActionDTO?
+    public let `snapshot`: GPUDeploymentSnapshot?
+}
+extension GPUDeploymentOverview {
+    private enum CodingKeys: String, CodingKey {
+        case `latest_action`
+        case `snapshot`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`latest_action` = try c.decode(AdminActionDTO?.self, forKey: .`latest_action`)
+        self.`snapshot` = try c.decode(GPUDeploymentSnapshot?.self, forKey: .`snapshot`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`latest_action`, forKey: .`latest_action`)
+        try c.encode(self.`snapshot`, forKey: .`snapshot`)
     }
 }
 public struct AdminTrainingSnapshot: Codable, Sendable {

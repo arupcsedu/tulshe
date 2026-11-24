@@ -169,7 +169,8 @@
               "cache.invalidate",
               "operations.backup_verify",
               "operations.registry_backup_verify",
-              "operations.key_inventory"
+              "operations.key_inventory",
+              "operations.gpu_snapshot"
             ],
             "type": "string"
           },
@@ -223,7 +224,8 @@
               "cache.invalidate",
               "operations.backup_verify",
               "operations.registry_backup_verify",
-              "operations.key_inventory"
+              "operations.key_inventory",
+              "operations.gpu_snapshot"
             ],
             "type": "string"
           },
@@ -361,6 +363,9 @@
               "type": "object"
             },
             "type": "array"
+          },
+          "gpu_deployment": {
+            "$ref": "#/components/schemas/GPUDeploymentOverview"
           },
           "metrics": {
             "additionalProperties": true,
@@ -2086,6 +2091,247 @@
           "type",
           "data",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "GPUDeploymentOverview": {
+        "additionalProperties": false,
+        "properties": {
+          "latest_action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminActionDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GPUDeploymentSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "latest_action",
+          "snapshot"
+        ],
+        "type": "object"
+      },
+      "GPUDeploymentSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_devices": {
+            "items": {
+              "enum": [
+                0,
+                4
+              ],
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "controller_state": {
+            "enum": [
+              "observed",
+              "unconfigured",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/GPUDeviceSnapshot"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "live_model_qualification": {
+            "const": false,
+            "type": "boolean"
+          },
+          "maximum_a100_devices": {
+            "const": 2,
+            "type": "integer"
+          },
+          "model_health_checked": {
+            "const": false,
+            "type": "boolean"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "profile": {
+            "const": "two-a100",
+            "type": "string"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_applied",
+                  "profile_mismatch",
+                  "configuration_invalid",
+                  "observation_failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runtime_mode": {
+            "const": "exclusive-cold-profiles",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "1.0.0",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "observed_at",
+          "profile",
+          "allowed_devices",
+          "maximum_a100_devices",
+          "runtime_mode",
+          "controller_state",
+          "reason_code",
+          "devices",
+          "model_health_checked",
+          "live_model_qualification"
+        ],
+        "type": "object"
+      },
+      "GPUDeviceSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "blocked_reasons": {
+            "items": {
+              "enum": [
+                "maintenance",
+                "fault",
+                "foreign_allocation",
+                "unconfigured",
+                "observation_failed"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "cold_profiles": {
+            "items": {
+              "enum": [
+                "text",
+                "research",
+                "image",
+                "speech",
+                "music",
+                "music120",
+                "video",
+                "video720",
+                "effects",
+                "conditioned-image",
+                "conditioned-audio",
+                "wan"
+              ],
+              "type": "string"
+            },
+            "maxItems": 12,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "device": {
+            "enum": [
+              0,
+              4
+            ],
+            "type": "integer"
+          },
+          "fault": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "foreign_allocation_count": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maintenance": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "running_profiles": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "text",
+                    "research",
+                    "image",
+                    "speech",
+                    "music",
+                    "music120",
+                    "video",
+                    "video720",
+                    "effects",
+                    "conditioned-image",
+                    "conditioned-audio",
+                    "wan"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "type": "array",
+                "uniqueItems": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "device",
+          "cold_profiles",
+          "running_profiles",
+          "maintenance",
+          "fault",
+          "foreign_allocation_count",
+          "blocked_reasons"
         ],
         "type": "object"
       },
