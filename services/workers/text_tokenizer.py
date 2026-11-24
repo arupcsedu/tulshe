@@ -5,7 +5,7 @@ from fastapi import FastAPI,HTTPException,Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel,ConfigDict,Field
 
-from . import fixed_json
+from . import fixed_json, fixed_tools
 from .text_parsing import strict_json
 
 MAX_FIXED_REQUEST_BYTES=262144
@@ -15,7 +15,7 @@ class FixedBodyLimit:
  """Bound the complete JSON request before FastAPI/Pydantic parses it."""
  def __init__(self,app):self.app=app
  async def __call__(self,scope,receive,send):
-  if scope['type']!='http' or scope.get('path')!='/tokenize/fixed-json':
+  if scope['type']!='http' or scope.get('path') not in {'/tokenize/fixed-json','/tokenize/fixed-tool'}:
    await self.app(scope,receive,send);return
   payload=bytearray()
   while True:
@@ -36,7 +36,7 @@ class FixedBodyLimit:
   await self.app(scope,replay,send)
 
 
-def build_app(tokenizer,token,*,model_id,context_window=10000,max_message_characters=32000,fixed_json_configuration=None):
+def build_app(tokenizer,token,*,model_id,context_window=10000,max_message_characters=32000,fixed_json_configuration=None,fixed_tool_configuration=None):
  """Inject an exact local tokenizer; an absent JSON profile stays unavailable."""
  app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
  app.add_middleware(FixedBodyLimit)
@@ -51,10 +51,15 @@ def build_app(tokenizer,token,*,model_id,context_window=10000,max_message_charac
   model_config=ConfigDict(extra='forbid',strict=True)
   request:dict=Field(max_length=16)
   output_profile:dict=Field(max_length=32)
+ class ToolTokenize(BaseModel):
+  model_config=ConfigDict(extra='forbid',strict=True)
+  request:dict=Field(max_length=16)
+  tool_profile:dict=Field(max_length=32)
+  stage:str=Field(max_length=32)
  def auth(request):
   if not hmac.compare_digest(request.headers.get('authorization',''),'Bearer '+token):raise HTTPException(401,'Private tokenizer identity required')
- def render(messages):
-  tokens=tokenizer.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,enable_thinking=False,return_dict=False)
+ def render(messages,tools=None):
+  tokens=tokenizer.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,enable_thinking=False,return_dict=False,**({'tools':tools} if tools is not None else {}))
   if not isinstance(tokens,list) or len(tokens)>131072 or any(type(value) is not int or value<0 for value in tokens):raise HTTPException(503,'Exact tokenizer did not return bounded token IDs')
   return tokens
  @app.get('/health')
@@ -82,6 +87,21 @@ def build_app(tokenizer,token,*,model_id,context_window=10000,max_message_charac
   except (OSError,ValueError,TypeError,KeyError,AttributeError):
    raise HTTPException(503,'The fixed JSON tokenizer configuration is unavailable') from None
   return {'count':len(tokens),'tokens':tokens,'max_model_len':context_window,'request_sha256':request_hash,'output_profile':profile}
+ @app.post('/tokenize/fixed-tool')
+ def tokenize_tool(body:ToolTokenize,request:Request):
+  auth(request)
+  if fixed_tool_configuration is None:raise HTTPException(503,'The fixed tool tokenizer profile is unavailable')
+  try:
+   config=fixed_tool_configuration()
+   rows,profile,request_hash=fixed_tools.validate_tokenizer_request(body.request,config,body.tool_profile,body.stage)
+   if config.get('model_id')!=model_id or config.get('context_window',10000)!=context_window:raise fixed_tools.FixedToolError('TOOL_PROFILE_MISMATCH')
+   if any(isinstance(row.get('content'),str) and len(row['content'])>max_message_characters for row in rows):raise fixed_tools.FixedToolError('INVALID_INPUT')
+   tokens=render(rows,body.request.get('tools'))
+   fixed_tools.assert_tool_profile(fixed_tool_configuration(),profile)
+  except fixed_tools.FixedToolError as error:
+   raise HTTPException(503 if error.code in {'TOOL_PROFILE_UNAVAILABLE','TOOL_PROFILE_MISMATCH'} else 422,'The fixed tool tokenizer profile rejected this request') from None
+  except (OSError,ValueError,TypeError,KeyError,AttributeError):raise HTTPException(503,'The fixed tool tokenizer configuration is unavailable') from None
+  return {'count':len(tokens),'tokens':tokens,'max_model_len':context_window,'request_sha256':request_hash,'tool_profile':profile,'stage':body.stage}
  return app
 
 
@@ -103,10 +123,10 @@ def _fixed_configuration(path):
 def main():
  import uvicorn
  from transformers import AutoTokenizer
- p=argparse.ArgumentParser();p.add_argument('--model-path',required=True);p.add_argument('--port',type=int,default=18002);p.add_argument('--model-id',default='Qwen/Qwen3.5-9B');p.add_argument('--context-window',type=int,default=10000);p.add_argument('--max-message-characters',type=int,default=32000);p.add_argument('--fixed-json-config',type=Path);args=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--model-path',required=True);p.add_argument('--port',type=int,default=18002);p.add_argument('--model-id',default='Qwen/Qwen3.5-9B');p.add_argument('--context-window',type=int,default=10000);p.add_argument('--max-message-characters',type=int,default=32000);p.add_argument('--fixed-json-config',type=Path);p.add_argument('--fixed-tool-config',type=Path);args=p.parse_args()
  tokenizer=AutoTokenizer.from_pretrained(args.model_path,local_files_only=True,trust_remote_code=False);token=Path(os.environ['TULSHE_TOKENIZER_TOKEN_FILE']).read_text().strip()
  app=build_app(tokenizer,token,model_id=args.model_id,context_window=args.context_window,
-               max_message_characters=args.max_message_characters,fixed_json_configuration=_fixed_configuration(args.fixed_json_config))
+               max_message_characters=args.max_message_characters,fixed_json_configuration=_fixed_configuration(args.fixed_json_config),fixed_tool_configuration=_fixed_configuration(args.fixed_tool_config))
  if os.getenv('TULSHE_CACHE_CELL_CONFIG_FILE'):
   from .text_cache_runtime import Guard
   async def no_reset():return False

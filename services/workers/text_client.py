@@ -7,6 +7,7 @@ import httpx
 from .text_adapter import RuntimeConfig,TextAdapter,TextAdapterError
 from . import text_registry
 from . import fixed_json
+from . import fixed_tools
 
 def _parameters(parameters):
  parameters={} if parameters is None else parameters
@@ -186,3 +187,150 @@ def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,o
  try:return asyncio.run(execute())
  except InterruptedError:record('cancelled');raise
  except BaseException as error:record('failed',error=error.code if isinstance(error,TextAdapterError) else type(error).__name__);raise
+
+
+def _calculator_configuration(runtime_profile,profile,text_profile_sha256=None,tool_profile_sha256=None):
+ if os.getenv('TULSHE_CALCULATOR_ENABLED')!='1' or runtime_profile not in {'interactive','research'}:
+  raise fixed_tools.FixedToolError('TOOL_PROFILE_UNAVAILABLE')
+ if os.getenv('TULSHE_SGLANG_TEXT_ENABLED' if runtime_profile=='research' else 'TULSHE_TEXT_ENABLED')!='1':
+  raise fixed_tools.FixedToolError('TOOL_PROFILE_UNAVAILABLE')
+ if tool_profile_sha256 is not None and tool_profile_sha256!=fixed_tools.digest(profile):raise fixed_tools.FixedToolError('TOOL_PROFILE_MISMATCH')
+ cfg=_public_text_configuration(runtime_profile,text_profile_sha256)
+ if cfg is None:cfg=text_registry.configuration(runtime_profile)
+ fixed_tools.assert_tool_profile(cfg,profile)
+ secret=text_registry.token(runtime_profile)
+ if len(secret)<32:raise TextAdapterError('TEXT_RUNTIME_UNAVAILABLE','The private calculator runtime is unavailable')
+ cfg={**cfg,'base_url':text_registry.private_origin(cfg.get('base_url'))}
+ if cfg.get('tokenizer_base_url'):cfg['tokenizer_base_url']=text_registry.private_origin(cfg['tokenizer_base_url'])
+ return cfg,secret
+
+def _calculator_tokenize(cfg,secret,body,profile,stage):
+ _,_,request_hash=fixed_tools.validate_tokenizer_request(body,cfg,profile,stage)
+ origin=cfg.get('tokenizer_base_url',cfg['base_url'])
+ try:
+  with httpx.Client(base_url=origin,timeout=10,trust_env=False,follow_redirects=False) as client:
+   with client.stream('POST','/tokenize/fixed-tool',headers={'Authorization':'Bearer '+secret},json={'request':body,'tool_profile':profile,'stage':stage}) as response:
+    if response.status_code!=200:raise ValueError()
+    raw=bytearray()
+    for chunk in response.iter_bytes():
+     raw.extend(chunk)
+     if len(raw)>1048576:raise ValueError()
+  data=json.loads(raw);ids=data['tokens']
+  if (not isinstance(ids,list) or len(ids)>131072 or type(data.get('count')) is not int or data['count']!=len(ids)
+      or any(type(token) is not int or token<0 for token in ids) or data.get('request_sha256')!=request_hash
+      or fixed_tools.digest(data.get('tool_profile'))!=fixed_tools.digest(profile) or data.get('stage')!=stage
+      or type(data.get('max_model_len')) is not int or data['max_model_len']!=cfg.get('context_window',10000)):
+   raise ValueError()
+ except (httpx.HTTPError,ValueError,TypeError,KeyError,AttributeError):raise TextAdapterError('TOKENIZER_FAILED','The calculator tokenizer did not verify the exact request') from None
+ return ids
+
+def _calculator_envelope(prompt,options,cfg,profile,stage,rows,phase_limits,workspace_id,request_id,deadline_at):
+ params={key:value for key,value in options.items() if key in {'temperature','top_p'}}
+ params.update(fixed_tools.parser_parameters(stage));params['max_output_tokens']=phase_limits['output_tokens']
+ return {'schema_version':'1.0.0','request_id':request_id,'attempt_id':request_id+':attempt1','job_id':request_id,
+  'workspace_id':workspace_id,'model_id':cfg['model_id'],'release_id':cfg['release_id'],'checkpoint_digest':cfg['checkpoint_digest'],
+  'input':{'prompt':prompt,'messages':rows},'parameters':params,'limits':phase_limits,
+  'deadline':deadline_at.isoformat(),'lease_id':request_id+':lease','tenant_cache_namespace':workspace_id,
+  'tool_profile':profile,'tool_stage':stage}
+
+def preflight_calculator(prompt,parameters,*,workspace_id,tool_profile,limits=None,runtime_profile='interactive',text_profile_sha256=None,tool_profile_sha256=None):
+ """No intent or inference: enforce the initial3500-token envelope before hold."""
+ accepted=fixed_tools.parameters(parameters,limits)
+ cfg,secret=_calculator_configuration(runtime_profile,tool_profile,text_profile_sha256,tool_profile_sha256)
+ runtime=RuntimeConfig(**{key:value for key,value in cfg.items() if key in RuntimeConfig.__dataclass_fields__})
+ rows=fixed_tools.messages(fixed_tools.CALL_STAGE,prompt,profile=tool_profile)
+ envelope=_calculator_envelope(prompt,parameters,cfg,tool_profile,fixed_tools.CALL_STAGE,rows,
+     {'input_tokens':3500,'output_tokens':256},workspace_id,'calculator-preflight',datetime.now(timezone.utc)+timedelta(seconds=180))
+ counted={}
+ def tokenize(body):
+  counted['request_sha256']=fixed_tools.digest(body)
+  return _calculator_tokenize(cfg,secret,body,tool_profile,fixed_tools.CALL_STAGE)
+ adapter=TextAdapter(runtime,lambda _rows:[],service_token=secret,tokenize_request=tokenize)
+ try:
+  _,_,input_count,_,_=adapter._normalize(envelope)
+  _calculator_configuration(runtime_profile,tool_profile,text_profile_sha256,tool_profile_sha256)
+  return {'input_tokens':input_count,'output_tokens':accepted['output_tokens'],
+      'request_sha256':counted['request_sha256'],'tool_profile':tool_profile}
+ finally:asyncio.run(adapter.close())
+
+def generate_calculator(prompt,parameters,*,job_id,workspace_id,tool_profile,deadline_at,model_intent,model_result,
+                        limits=None,runtime_profile='interactive',text_profile_sha256=None,tool_profile_sha256=None,
+                        cancelled=lambda:False,model_id=None,release_id=None,checkpoint_digest=None,runtime_image_digest=None,
+                        tokenizer_digest=None,template_digest=None,upstream_revision=None):
+ """One real engine attempt per phase, fully buffered and durably checkpointed."""
+ accepted=fixed_tools.parameters(parameters,limits)
+ cfg,secret=_calculator_configuration(runtime_profile,tool_profile,text_profile_sha256,tool_profile_sha256)
+ for key,expected in [('model_id',model_id),('release_id',release_id),('checkpoint_digest',checkpoint_digest),('image_digest',runtime_image_digest),('tokenizer_digest',tokenizer_digest),('template_digest',template_digest),('upstream_revision',upstream_revision)]:
+  if expected is not None and cfg.get(key)!=expected:raise TextAdapterError('RELEASE_MISMATCH','The calculator release differs from its accepted pins')
+ runtime=RuntimeConfig(**{key:value for key,value in cfg.items() if key in RuntimeConfig.__dataclass_fields__})
+ def current():
+  if cancelled():return False
+  _calculator_configuration(runtime_profile,tool_profile,text_profile_sha256,tool_profile_sha256)
+  return True
+ def prepare(stage,rows,phase_limits):
+  if not current():raise InterruptedError('Calculator cancelled before tokenization')
+  suffix='calculator-call-v1' if stage==fixed_tools.CALL_STAGE else 'calculator-final-v1'
+  request_id=job_id+':'+suffix
+  envelope=_calculator_envelope(prompt,parameters,cfg,tool_profile,stage,rows,phase_limits,workspace_id,request_id,deadline_at)
+  counted={}
+  def tokenize(body):
+   if counted:
+    if counted['hash']!=fixed_tools.digest(body):raise fixed_tools.FixedToolError('TOOL_PROFILE_MISMATCH')
+    return counted['tokens']
+   ids=_calculator_tokenize(cfg,secret,body,tool_profile,stage)
+   counted.update(hash=fixed_tools.digest(body),tokens=ids)
+   return ids
+  probe=TextAdapter(runtime,lambda _rows:[],service_token=secret,tokenize_request=tokenize)
+  try:body,_,_,_,_=probe._normalize(envelope)
+  finally:asyncio.run(probe.close())
+  if not current():raise InterruptedError('Calculator cancelled after tokenization')
+  request_hash=fixed_tools.digest({'request':body,'parent_job_id':job_id,'workspace_id':workspace_id,
+      'tool_profile':tool_profile,'limits':accepted,'phase_limits':phase_limits,'deadline_at':deadline_at.isoformat()})
+  def dispatch():
+   if not current():raise InterruptedError('Calculator cancelled before dispatch')
+   with _journal() as db:
+    db.execute('BEGIN IMMEDIATE')
+    old=db.execute('SELECT body_hash FROM attempts WHERE request_id=?',(request_id,)).fetchone()
+    if old:
+     raise TextAdapterError('IDEMPOTENCY_CONFLICT' if old[0]!=request_hash else 'ATTEMPT_REPLAY','A recorded calculator model phase is never inferred again')
+    db.execute("INSERT INTO attempts(request_id,workspace_id,body_hash,state,updated_at) VALUES(?,?,?,'dispatching',?)",(request_id,workspace_id,request_hash,time.time()))
+   async def execute():
+    adapter=TextAdapter(runtime,lambda _rows:[],service_token=secret,tokenize_request=tokenize)
+    usage=terminal=parsed=None
+    try:
+     async for event in adapter.stream(envelope,lease_valid=current):
+      if event['type']=='usage':usage=event['data']
+      elif event['type']=='tool_call':
+       if stage!=fixed_tools.CALL_STAGE or parsed is not None or event['data'].get('name')!=fixed_tools.TOOL_NAME or event['data'].get('schema_sha256')!=fixed_tools.TOOL_SCHEMA_SHA256 or event['data'].get('parser_profile')!=tool_profile['parser_profile_id']:
+        raise fixed_tools.FixedToolError('TOOL_RESULT_INVALID')
+       parsed={'tool_result':fixed_tools.tool_result(event['data']['arguments'],tool_profile)}
+      elif event['type']=='structured_output':
+       if stage!=fixed_tools.FINAL_STAGE or parsed is not None or event['data'].get('schema_sha256')!=fixed_tools.FINAL_SCHEMA_SHA256 or event['data'].get('parser_profile')!=tool_profile['parser_profile_id']:
+        raise fixed_tools.FixedToolError('TOOL_RESULT_INVALID')
+       answer=event['data']['value']
+       fixed_tools.require(isinstance(answer,dict) and set(answer)=={'answer'},'TOOL_RESULT_INVALID')
+       from .text_parsing import strict_json
+       receipt=fixed_tools.tool_result(strict_json(rows[2]['tool_calls'][0]['function']['arguments']),tool_profile)
+       parsed={'answer':answer['answer'],'tool_result_sha256':fixed_tools.digest(receipt)}
+      elif event['type']=='terminal':terminal=event['data']
+      else:raise fixed_tools.FixedToolError('TOOL_RESULT_INVALID')
+    finally:await adapter.close()
+    if not current():raise InterruptedError('Calculator cancelled after model completion')
+    fixed_tools.require(terminal is not None and terminal.get('state')=='completed' and usage is not None and parsed is not None,'TOOL_RESULT_INVALID')
+    return {'value':parsed,'usage':usage}
+   try:
+    value=asyncio.run(execute())
+    with _journal() as db:db.execute("UPDATE attempts SET state='completed',usage_json=?,updated_at=? WHERE request_id=?",(json.dumps(value['usage']),time.time(),request_id))
+    return value
+   except BaseException as error:
+    with _journal() as db:db.execute("UPDATE attempts SET state='failed',error_code=?,updated_at=? WHERE request_id=?",(getattr(error,'code',type(error).__name__),time.time(),request_id))
+    raise
+  return request_hash,dispatch
+ result=fixed_tools.orchestrate_calculator(prompt,parameters,tool_profile=tool_profile,limits=accepted,deadline_at=deadline_at,
+     model_intent=model_intent,model_result=model_result,prepare=prepare,cancelled=cancelled)
+ _calculator_configuration(runtime_profile,tool_profile,text_profile_sha256,tool_profile_sha256)
+ result['provenance']={'environment_profile':'gpu-staging','synthetic':False,'qualified':False,
+     'engine':cfg['engine'],'model_id':cfg['model_id'],'release_id':cfg['release_id'],'checkpoint_digest':cfg['checkpoint_digest'],
+     'runtime_image_digest':cfg['image_digest'],'tokenizer_digest':cfg['tokenizer_digest'],'template_digest':cfg['template_digest'],
+     'upstream_revision':cfg['upstream_revision'],'tool_profile_sha256':fixed_tools.digest(tool_profile)}
+ return result

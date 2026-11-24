@@ -49,6 +49,7 @@ class RuntimeConfig:
     parser_settings:dict=field(default_factory=dict)
     fixed_json_profile:dict=field(default_factory=dict)
     fixed_json_profiles:dict=field(default_factory=dict)
+    fixed_tool_profiles:dict=field(default_factory=dict)
     chat_template_kwargs:dict=field(default_factory=dict)
     health_path:str="/health"
     idle_timeout_seconds:float=30
@@ -124,7 +125,15 @@ class TextAdapter:
         messages=data.get("messages",[{"role":"user","content":data["prompt"]}]);parser=None
         if set(parameters)&{'response_format','tools','tool_choice','parallel_tool_calls'}:
             from .text_parsing import StructuredSession,ParserError
-            try:parser=StructuredSession(self.config,parameters);messages=parser.messages(messages)
+            try:
+                history=None
+                if envelope.get('tool_profile') is not None or envelope.get('tool_stage') is not None:
+                    from . import fixed_tools
+                    fixed_tools.assert_tool_profile(self.config,envelope.get('tool_profile'))
+                    stage=envelope.get('tool_stage')
+                    if stage==fixed_tools.FINAL_STAGE:history={fixed_tools.TOOL_NAME:fixed_tools.TOOL_SCHEMA}
+                    elif stage!=fixed_tools.CALL_STAGE:raise TextAdapterError('TOOL_STAGE_INVALID','Unknown fixed calculator stage')
+                parser=StructuredSession(self.config,parameters,history_tools=history);messages=parser.messages(messages)
             except ParserError as error:raise TextAdapterError(error.code,'The exact structured-output profile did not admit this request') from None
         elif not isinstance(messages,list) or not messages or any(not isinstance(m,dict) or set(m)!={"role","content"} or m["role"] not in ["system","user","assistant"] or not isinstance(m["content"],str) for m in messages):raise TextAdapterError("UNSUPPORTED_INPUT","Only plain authorized text messages are supported")
         limits=envelope["limits"]
@@ -142,6 +151,8 @@ class TextAdapter:
         if self.config.chat_template_kwargs:body["chat_template_kwargs"]=dict(self.config.chat_template_kwargs)
         if parser:
             body.update(parser.options)
+            if envelope.get('tool_profile') is not None:
+                fixed_tools.validate_tokenizer_request(body,self.config,envelope['tool_profile'],envelope.get('tool_stage'))
             if self.tokenize_request is None:raise TextAdapterError('TOKENIZER_PROFILE_REQUIRED','Structured profiles require exact full-request tokenization including schema and tool overhead')
         # A message-only token count cannot admit a request containing tools.
         try:prompt_tokens=self.tokenize_request(body) if parser else self.tokenize_chat(messages)

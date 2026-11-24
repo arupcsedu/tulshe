@@ -60,7 +60,12 @@ def check_schema(schema):
    for name,child in value['properties'].items():require(isinstance(name,str) and re.fullmatch(NAME,name),'SCHEMA_UNSUPPORTED');visit(child,depth+1)
   elif kind=='array':
    require(not set(value)-common-{'items','minItems','maxItems'} and type(value.get('minItems',0)) is int and type(value.get('maxItems')) is int and 0<=value.get('minItems',0)<=value['maxItems']<=64,'SCHEMA_UNSUPPORTED');visit(value.get('items'),depth+1)
-  elif kind=='string':require(not set(value)-common-{'minLength','maxLength'} and type(value.get('minLength',0)) is int and type(value.get('maxLength')) is int and 0<=value.get('minLength',0)<=value['maxLength']<=4096,'SCHEMA_UNSUPPORTED')
+  elif kind=='string':
+   # A finite string enum is already a strict length bound. Preserve the
+   # approved schema bytes instead of injecting a redundant maxLength.
+   bounded_enum=value.get('enum');enum_max=max(map(len,bounded_enum)) if isinstance(bounded_enum,list) and bounded_enum and all(isinstance(part,str) for part in bounded_enum) else None
+   maximum=value.get('maxLength',enum_max)
+   require(not set(value)-common-{'minLength','maxLength'} and type(value.get('minLength',0)) is int and type(maximum) is int and 0<=value.get('minLength',0)<=maximum<=4096,'SCHEMA_UNSUPPORTED')
   elif kind in {'integer','number'}:
    require(not set(value)-common-{'minimum','maximum'},'SCHEMA_UNSUPPORTED')
    for key in ['minimum','maximum']:
@@ -80,14 +85,14 @@ def validate(value,schema):
  elif kind=='array':
   require(schema.get('minItems',0)<=len(value)<=schema['maxItems'])
   for part in value:validate(part,schema['items'])
- elif kind=='string':require(schema.get('minLength',0)<=len(value)<=schema['maxLength'])
+ elif kind=='string':require(schema.get('minLength',0)<=len(value)<=schema.get('maxLength',max((len(part) for part in schema.get('enum',[]) if isinstance(part,str)),default=-1)))
  elif kind in {'integer','number'}:require(math.isfinite(value) and ('minimum' not in schema or value>=schema['minimum']) and ('maximum' not in schema or value<=schema['maximum']))
  return value
 @bounded_errors
 def qualified(config):
  profile=config.parser_profile
  require(isinstance(profile,dict) and set(profile)=={'version','profile_id','parser_id','pins','runtime_settings','enabled','qualified','evidence_sha256','json_schema_digests','tool_schema_digests','parallel_tool_calls'},'UNQUALIFIED_PARSER')
- require(profile['version']==1 and profile['enabled'] is True and profile['qualified'] is True and isinstance(profile['profile_id'],str) and re.fullmatch(NAME,profile['profile_id']) and profile['parser_id']==PARSER,'UNQUALIFIED_PARSER')
+ require(type(profile['version']) is int and profile['version']==1 and profile['enabled'] is True and profile['qualified'] is True and isinstance(profile['profile_id'],str) and re.fullmatch(NAME,profile['profile_id']) and profile['parser_id']==PARSER,'UNQUALIFIED_PARSER')
  require(profile['pins']=={key:getattr(config,key) for key in PINS} and profile['runtime_settings']==config.parser_settings,'PARSER_PROFILE_MISMATCH')
  require(isinstance(profile['evidence_sha256'],str) and re.fullmatch(r'[a-f0-9]{64}',profile['evidence_sha256']) and type(profile['parallel_tool_calls']) is bool,'UNQUALIFIED_PARSER')
  require(isinstance(profile['json_schema_digests'],list) and len(profile['json_schema_digests'])<=32 and isinstance(profile['tool_schema_digests'],dict) and len(profile['tool_schema_digests'])<=8,'UNQUALIFIED_PARSER')
@@ -98,7 +103,7 @@ def qualified(config):
 
 class StructuredSession:
  @bounded_errors
- def __init__(self,config,parameters):
+ def __init__(self,config,parameters,*,history_tools=None):
   self.profile=qualified(config);self.mode=None;self.schema=None;self.tools={};self.calls={};self.text='';self.choice=None;self.parallel=False
   response=parameters.get('response_format');tools=parameters.get('tools')
   require(not (response is not None and tools is not None),'UNSUPPORTED_OPTION')
@@ -121,18 +126,24 @@ class StructuredSession:
    self.parallel=parameters.get('parallel_tool_calls',False);require(type(self.parallel) is bool and (not self.parallel or self.profile['parallel_tool_calls']),'TOOLS_UNSUPPORTED')
    self.mode='tools';self.options={'tools':tools,'tool_choice':self.choice,'parallel_tool_calls':self.parallel}
   else:raise ParserError('UNSUPPORTED_OPTION')
+  self.history_tools={}
+  if history_tools is not None:
+   require(self.mode=='json_schema' and isinstance(history_tools,dict) and 1<=len(history_tools)<=8,'TOOL_UNQUALIFIED')
+   for name,schema in history_tools.items():
+    require(re.fullmatch(NAME,name) and self.profile['tool_schema_digests'].get(name)==schema_digest(check_schema(schema)),'TOOL_UNQUALIFIED')
+    self.history_tools[name]=schema
  @bounded_errors
  def messages(self,messages):
-  require(isinstance(messages,list) and 1<=len(messages)<=100,'UNSUPPORTED_INPUT');pending=set();seen=set()
+  require(isinstance(messages,list) and 1<=len(messages)<=100,'UNSUPPORTED_INPUT');pending=set();seen=set();history=self.tools if self.mode=='tools' else self.history_tools
   for message in messages:
    require(isinstance(message,dict),'UNSUPPORTED_INPUT');role=message.get('role')
    if role=='tool':
-    require(self.mode=='tools' and set(message)=={'role','tool_call_id','content'} and message['tool_call_id'] in pending and isinstance(message['content'],str) and len(message['content'].encode())<=65536,'TOOL_RESULT_INVALID');pending.remove(message['tool_call_id']);continue
+    require(history and set(message)=={'role','tool_call_id','content'} and message['tool_call_id'] in pending and isinstance(message['content'],str) and len(message['content'].encode())<=65536,'TOOL_RESULT_INVALID');pending.remove(message['tool_call_id']);continue
    require(not pending,'TOOL_RESULT_INVALID')
    if role=='assistant' and 'tool_calls' in message:
-    require(self.mode=='tools' and set(message)=={'role','content','tool_calls'} and message['content'] in {None,''} and isinstance(message['tool_calls'],list) and 1<=len(message['tool_calls'])<=4,'TOOL_RESULT_INVALID')
+    require(history and set(message)=={'role','content','tool_calls'} and message['content'] in {None,''} and isinstance(message['tool_calls'],list) and 1<=len(message['tool_calls'])<=4,'TOOL_RESULT_INVALID')
     for call in message['tool_calls']:
-     require(isinstance(call,dict) and set(call)=={'id','type','function'} and call['type']=='function' and re.fullmatch(CALL_ID,str(call['id'])) and call['id'] not in seen and isinstance(call['function'],dict) and set(call['function'])=={'name','arguments'},'TOOL_RESULT_INVALID');function=call['function'];require(function['name'] in self.tools,'TOOL_UNQUALIFIED');validate(strict_json(function['arguments']),self.tools[function['name']]);seen.add(call['id']);pending.add(call['id'])
+     require(isinstance(call,dict) and set(call)=={'id','type','function'} and call['type']=='function' and re.fullmatch(CALL_ID,str(call['id'])) and call['id'] not in seen and isinstance(call['function'],dict) and set(call['function'])=={'name','arguments'},'TOOL_RESULT_INVALID');function=call['function'];require(function['name'] in history,'TOOL_UNQUALIFIED');validate(strict_json(function['arguments']),history[function['name']]);seen.add(call['id']);pending.add(call['id'])
    else:require(set(message)=={'role','content'} and role in {'system','user','assistant'} and isinstance(message['content'],str),'UNSUPPORTED_INPUT')
   require(not pending,'TOOL_RESULT_INVALID');return messages
  @bounded_errors
