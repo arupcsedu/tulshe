@@ -58,6 +58,14 @@ def _text_intent(job, *, structured=False):
         current=jobs.internal_job(conn,job['workspace_id'],job['id'],True)
         if not _owns(conn,job):raise LeaseLost('Text dispatch lease was superseded')
         request_hash=q['input_digest']
+        sglang=q.get('route')=='native-sglang-text'
+        if sglang:
+            from services.workers import sglang_text
+            if current['state'] in config.TERMINAL or current['cancel_requested']:raise InterruptedError('Text work was cancelled before dispatch')
+            sglang_text.assert_current(current['payload'])
+            if (current['payload'].get('text_profile_sha256')!=q.get('text_profile_sha256')
+                    or current['payload']['input_digest']!=q['input_digest']):
+                raise ValueError('The accepted text profile or input changed before dispatch')
         if structured:
             from . import fixed_json
             if current['state'] in config.TERMINAL or current['cancel_requested']:raise InterruptedError('JSON work was cancelled before dispatch')
@@ -67,6 +75,10 @@ def _text_intent(job, *, structured=False):
                 raise fixed_json.protocol.FixedJSONError('OUTPUT_PROFILE_MISMATCH')
             from .db import digest
             request_hash=digest({'input_digest':q['input_digest'],'output_profile':q['output_profile']})
+        if sglang:
+            from .db import digest
+            request_hash=digest({'input_digest':q['input_digest'],'text_profile_sha256':q['text_profile_sha256'],
+                                 **({'output_profile':q['output_profile']} if structured else {})})
         inserted=conn.execute("INSERT INTO inference_attempts(job_id,workspace_id,route,request_hash,lease_token) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING job_id",(job['id'],job['workspace_id'],q['route'],request_hash,job.get('_lease_token'))).fetchone()
         if not inserted:raise ValueError('A durable inference intent already exists; never dispatch a second inference after lease failover')
 
@@ -126,9 +138,13 @@ def _token(ident,piece,job=None):
             if not scope:return False
             workspace=scope['workspace_id']
         conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
-        row=conn.execute("SELECT state FROM jobs WHERE id=%s AND workspace_id=%s FOR UPDATE",(ident,workspace)).fetchone()
+        row=conn.execute("SELECT state,payload FROM jobs WHERE id=%s AND workspace_id=%s FOR UPDATE",(ident,workspace)).fetchone()
         if not row or row["state"] in config.TERMINAL:return False
         if job and not _owns(conn,job):raise LeaseLost('A newer worker owns this attempt')
+        if not jobs.text_profile_current(row['payload']):
+            if job:job['_held_chunks']=[]
+            _withdrawn_text(conn,job or {'id':ident,'workspace_id':workspace})
+            return False
         if job:
             from .operations import control
             from .rights import withdrawn
@@ -182,7 +198,8 @@ def _execute(job,lost):
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
     trained_text=q['mode']=='text' and q['route']=='trained-smollm-cpu' and q['environment_profile']=='cpu-pretrained-staging'
     private_text=q['mode']=='text' and q['route']=='trained-private-smollm-cpu' and q['environment_profile']=='cpu-private-pretrained-staging'
-    native_text=(q['mode']=='text' and (q['route'],q['environment_profile']) in {('native-vllm-text','gpu-staging'),('native-dedicated-text','gpu-dedicated-cache')}) or trained_text or private_text
+    sglang_text=q['route']=='native-sglang-text'
+    native_text=(q['mode']=='text' and (q['route'],q['environment_profile']) in {('native-vllm-text','gpu-staging'),('native-sglang-text','gpu-staging'),('native-dedicated-text','gpu-dedicated-cache')}) or trained_text or private_text
     native_speech=q['mode']=='speech' and q['route']=='native-qwen3-tts' and q['environment_profile']=='gpu-staging'
     native_media=q['environment_profile']=='gpu-staging' and (q['mode'],q['route']) in {('song','native-acestep-music'),('video','native-kandinsky6-video'),('effects','native-moss-effects')}
     native_video720=q['environment_profile']=='gpu-staging' and q['route']=='native-kandinsky-video-720' and q['mode']=='video'
@@ -204,6 +221,12 @@ def _execute(job,lost):
         if structured:
             fixed_json.assert_current(q)
             fixed_json.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
+        if sglang_text:
+            from services.workers.sglang_text import assert_current
+            assert_current(q)
+            if not structured:
+                from services.workers.text_preflight import input_tokens
+                input_tokens(q['input']['prompt'],q,q['parameters'],workspace_id=workspace)
         if live_provider:
             from .provider_bridge import run_live_provider,ProviderPending,defer
             def provider_cancelled():
@@ -229,6 +252,7 @@ def _execute(job,lost):
             else:
                 cache_args={key:q[key] for key in ('cache_profile_id','cache_profile_digest','deployment_cell_id') if q.get(key)}
                 if q['route']=='native-dedicated-text':cache_args['runtime_profile']='dedicated'
+                if sglang_text:cache_args.update(runtime_profile='research',text_profile_sha256=q['text_profile_sha256'])
                 if structured:cache_args['output_profile']=q['output_profile']
                 result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),tokenizer_digest=q.get('tokenizer_digest'),template_digest=q.get('template_digest'),upstream_revision=q.get('upstream_revision'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])},**cache_args))
         elif native_conditioned:
@@ -364,7 +388,8 @@ def _execute(job,lost):
             current=jobs.internal_job(conn,workspace,ident,True)
             if _owns(conn,job):
                 error={"code":"worker_failed","message":"The worker could not validate a complete result. Your hold was released.","details":failure_details(exc)}
-                if native_text and not structured and current['output_text']:jobs.terminal(conn,workspace,ident,'partial',0,{'text':current['output_text'],'provenance':result['provenance'],'notice':'Saved partial text; no automatic inference replay or charge without final usage.'},error)
+                if sglang_text and not jobs.text_profile_current(current['payload']):_withdrawn_text(conn,job)
+                elif native_text and not structured and current['output_text']:jobs.terminal(conn,workspace,ident,'partial',0,{'text':current['output_text'],'provenance':result['provenance'],'notice':'Saved partial text; no automatic inference replay or charge without final usage.'},error)
                 else:jobs.terminal(conn,workspace,ident,"failed",error=error)
 
 def _publish(job,result,path,mime,metadata):
@@ -442,6 +467,8 @@ def _finish(conn,job,result,*,safety_decision=None):
         jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled');return
     from . import fixed_json
     structured=fixed_json.selected(current['payload'])
+    if not jobs.text_profile_current(current['payload']):
+        _withdrawn_text(conn,job);return
     if structured:
         try:fixed_json.validate_publication(current['payload'],result)
         except fixed_json.JSON_ERRORS:
@@ -468,6 +495,8 @@ def _finish(conn,job,result,*,safety_decision=None):
             return
     from . import safety
     decision=safety_decision or safety.check_output(conn,job,text=result.get('text') if 'text' in result else json.dumps(result.get('report',{}),sort_keys=True,ensure_ascii=False))
+    if not jobs.text_profile_current(current['payload']):
+        _withdrawn_text(conn,job);return
     if decision.status=='block':
         jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()});return
     if decision.status!='allow':_hold_result(conn,job,result,decision);return
@@ -480,15 +509,21 @@ def _finish(conn,job,result,*,safety_decision=None):
             return
     if current['payload'].get('route')=='trained-private-smollm-cpu' and not publishable(conn,current):return
     result.setdefault('provenance',{})['safety']=decision.public()
-    if structured:
+    sglang=current['payload'].get('route')=='native-sglang-text'
+    if structured or sglang:
         try:
             # A later profile withdrawal must roll back even result/event writes
             # before the final settlement guard observes it.
             with conn.transaction():
-                fixed_json.validate_publication(current['payload'],result)
+                if structured:fixed_json.validate_publication(current['payload'],result)
+                if sglang:
+                    from services.workers.sglang_text import assert_current
+                    assert_current(current['payload'])
                 if not _owns(conn,job):raise LeaseLost('JSON publication lease was superseded')
-                _complete_text_result(conn,job,current,result,structured=True)
-        except fixed_json.JSON_ERRORS:_invalid_json(conn,job)
+                _complete_text_result(conn,job,current,result,structured=structured)
+        except fixed_json.JSON_ERRORS:
+            if sglang and not jobs.text_profile_current(current['payload']):_withdrawn_text(conn,job)
+            else:_invalid_json(conn,job)
         return
     _complete_text_result(conn,job,current,result)
 
@@ -497,6 +532,10 @@ def _invalid_json(conn,job):
         'code':'structured_output_invalid',
         'message':'A complete JSON result could not be validated. Your hold was released.',
         'details':{}})
+
+def _withdrawn_text(conn,job):
+    jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
+        'code':'text_profile_withdrawn','message':'The accepted text profile changed. Your hold was released.','details':{}})
 
 def _complete_text_result(conn,job,current,result,*,structured=False):
     if structured:

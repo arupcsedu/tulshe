@@ -49,7 +49,7 @@ def physical_device(payload, profile=None):
     route = payload.get('route')
     if route in TEXT_ROUTES:
         device = 0
-    elif route == 'wikipedia-qwen38-research':
+    elif route in {'wikipedia-qwen38-research', 'native-sglang-text'}:
         device = 0 if profile_name(profile) == DEFAULT_PROFILE else 2
     elif route == 'native-diffusers-image':
         device = 0 if profile_name(profile) == DEFAULT_PROFILE else 1

@@ -197,11 +197,31 @@ def build_vectors(fixtures):
         "schema_sha256":json_profile["schema_sha256"],
         "cancel_terms":json_cancel_terms,"partial_terms":json_partial_terms}]
     add("capabilities-fixed-json", "Capabilities", json_catalog)
+    # Portable codec examples only: this fingerprint is no runtime attestation.
+    sg_identity={"capability_id":"text-qwen38-27b","model_id":"Qwen/Qwen3.8-27B",
+        "route":"native-sglang-text","release_id":"qwen38-27b-37561816-sglang-0519",
+        "text_profile_sha256":"8"*64}
+    sg_limits={"max_input_tokens":8000,"max_output_tokens":2000}
+    sg_quote=dict(quote,**sg_identity,limits=sg_limits,parameters={"max_output_tokens":512})
+    add("quote-sglang-text-profile", "Quote", sg_quote)
+    sg_text="Synthetic SGLang contract codec sample; no model inference."
+    add("job-sglang-text-profile", "Job", dict(job,**sg_identity,mode="text",
+        state="completed",limits=sg_limits,output_text=sg_text,
+        result={"text":sg_text,"provenance":{"synthetic":True,"scope":"contract codec only"}}))
+    sg_catalog=deepcopy(fixtures["capabilities"][1])
+    sg_capability=deepcopy(next(row for row in sg_catalog["capabilities"] if row["id"]=="text-standard"))
+    sg_capability.update({key:value for key,value in sg_identity.items() if key!='capability_id'})
+    sg_capability.update(id=sg_identity['capability_id'],name="SGLang · contract codec fixture",
+        limits=sg_limits,available=True,readiness="dev_ready",qualified=False,
+        environment_profile="gpu-staging",auto_eligible=False)
+    sg_catalog["capabilities"].append(sg_capability)
+    add("capabilities-sglang-text-profile", "Capabilities", sg_catalog)
     invalid = [
         {"id":"missing-required-nullable", "schema":"CreditLot", "value":{k:v for k,v in credits["lots"][1].items() if k!="expires_at"}},
         {"id":"missing-required-job-id", "schema":"Job", "value":{k:v for k,v in job.items() if k!="id"}},
         {"id":"wrong-integer-type", "schema":"Credits", "value":dict(credits,held_credits="20")},
         {"id":"null-required-object", "schema":"ErrorResponse", "value":{"error":None}},
+        {"id":"invalid-public-text-profile-digest", "schema":"Quote", "value":dict(sg_quote,text_profile_sha256="g"*64)},
     ]
     expiry = [
         {"id":"one-ms-before","expires_at":"2026-11-14T20:05:00Z","now_ms":1794686699999,"expired":False},

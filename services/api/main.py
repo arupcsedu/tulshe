@@ -422,7 +422,7 @@ def job_stop(ident:str,request:Request):
         if job['payload']['route']=='trained-private-smollm-cpu':
             from .private_adapter import publishable
             if not publishable(conn,job):return jobs.public_job(jobs.internal_job(conn,workspace['id'],ident),conn=conn)
-        native=job['payload']['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'}
+        native=job['payload']['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'}
         charged=max(1,min(job["max_credits"],len(job["output_text"])*job["max_credits"]//400)) if job["output_text"] and not native else 0
         return jobs.terminal(conn,workspace["id"],ident,"partial" if job["output_text"] else "cancelled",charged,{"text":job["output_text"],"provenance":{"synthetic":not native,'environment_profile':job['payload']['environment_profile'],'model_id':job['payload']['model_id'],'release_id':job['payload']['release_id']}})
 
@@ -456,6 +456,7 @@ def events(ident:str,request:Request,follow:bool=True):
                 rows=conn.execute("SELECT * FROM job_events WHERE job_id=%s AND sequence>%s ORDER BY sequence LIMIT 1000",(ident,after)).fetchall()
             for row in rows:
                 after=row["sequence"]
+                if row['type'] in {'token','result'} and not jobs.text_events_allowed(current):continue
                 payload={"id":f"{ident}:{after}","job_id":ident,"sequence":after,"type":row["type"],"data":row["data"],"created_at":row["created_at"].isoformat()}
                 yield f"id: {ident}:{after}\nevent: {row['type']}\ndata: {json.dumps(payload)}\n\n"
             if current["state"] in config.TERMINAL or not follow:return

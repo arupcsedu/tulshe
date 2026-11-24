@@ -32,6 +32,10 @@ def capabilities(plan,workspace_id=None):
     native_text=text_capability(config.PLANS[plan]["retention_days"])
     native_text.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)
     result.append(native_text)
+    from services.workers.sglang_text import capability as sglang_capability
+    native_sglang=sglang_capability(config.PLANS[plan]['retention_days'])
+    native_sglang.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)
+    result.append(native_sglang)
     from services.workers.text_registry import dedicated_capabilities
     for cap in dedicated_capabilities(config.PLANS[plan]['retention_days'],workspace_id):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)

@@ -326,6 +326,7 @@ public struct Capability: Codable, Sendable {
     public let `cache_qualified`: Bool?
     public let `auto_eligible`: Bool?
     public let `output_presets`: [StructuredOutputPreset]?
+    public let `text_profile_sha256`: String?
 }
 extension Capability {
     private enum CodingKeys: String, CodingKey {
@@ -384,6 +385,7 @@ extension Capability {
         case `cache_qualified`
         case `auto_eligible`
         case `output_presets`
+        case `text_profile_sha256`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -442,6 +444,7 @@ extension Capability {
         self.`cache_qualified` = try c.decodeIfPresent(Bool.self, forKey: .`cache_qualified`)
         self.`auto_eligible` = try c.decodeIfPresent(Bool.self, forKey: .`auto_eligible`)
         self.`output_presets` = try c.decodeIfPresent([StructuredOutputPreset].self, forKey: .`output_presets`)
+        self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -500,6 +503,7 @@ extension Capability {
         try c.encodeIfPresent(self.`cache_qualified`, forKey: .`cache_qualified`)
         try c.encodeIfPresent(self.`auto_eligible`, forKey: .`auto_eligible`)
         try c.encodeIfPresent(self.`output_presets`, forKey: .`output_presets`)
+        try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
     }
 }
 public struct DifficultyLevel: Codable, Sendable {
@@ -1016,6 +1020,7 @@ public struct Quote: Codable, Sendable {
     public let `deployment_cell_id`: String?
     public let `resource_pool_id`: String?
     public let `output_profile`: FixedJSONOutputProfile?
+    public let `text_profile_sha256`: String?
 }
 extension Quote {
     private enum CodingKeys: String, CodingKey {
@@ -1060,6 +1065,7 @@ extension Quote {
         case `deployment_cell_id`
         case `resource_pool_id`
         case `output_profile`
+        case `text_profile_sha256`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1104,6 +1110,7 @@ extension Quote {
         self.`deployment_cell_id` = try c.decodeIfPresent(String.self, forKey: .`deployment_cell_id`)
         self.`resource_pool_id` = try c.decodeIfPresent(String.self, forKey: .`resource_pool_id`)
         self.`output_profile` = try c.decodeIfPresent(FixedJSONOutputProfile.self, forKey: .`output_profile`)
+        self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1148,6 +1155,7 @@ extension Quote {
         try c.encodeIfPresent(self.`deployment_cell_id`, forKey: .`deployment_cell_id`)
         try c.encodeIfPresent(self.`resource_pool_id`, forKey: .`resource_pool_id`)
         try c.encodeIfPresent(self.`output_profile`, forKey: .`output_profile`)
+        try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
     }
 }
 public struct TimelineClip: Codable, Sendable {
@@ -1852,6 +1860,7 @@ public struct Job: Codable, Sendable {
     public let `progress`: JobProgress?
     public let `parent_job_id`: String?
     public let `output_profile`: FixedJSONOutputProfile?
+    public let `text_profile_sha256`: String?
 }
 extension Job {
     private enum CodingKeys: String, CodingKey {
@@ -1884,6 +1893,7 @@ extension Job {
         case `progress`
         case `parent_job_id`
         case `output_profile`
+        case `text_profile_sha256`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1916,6 +1926,7 @@ extension Job {
         self.`progress` = try c.decodeIfPresent(JobProgress.self, forKey: .`progress`)
         self.`parent_job_id` = try c.decodeIfPresent(String.self, forKey: .`parent_job_id`)
         self.`output_profile` = try c.decodeIfPresent(FixedJSONOutputProfile.self, forKey: .`output_profile`)
+        self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1948,6 +1959,7 @@ extension Job {
         try c.encodeIfPresent(self.`progress`, forKey: .`progress`)
         try c.encodeIfPresent(self.`parent_job_id`, forKey: .`parent_job_id`)
         try c.encodeIfPresent(self.`output_profile`, forKey: .`output_profile`)
+        try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
     }
 }
 public struct JobEvent: Codable, Sendable {

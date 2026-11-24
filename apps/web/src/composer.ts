@@ -39,7 +39,7 @@ export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVe
     quote.route === capability.route && quote.release_id === capability.release_id &&
     JSON.stringify(canonicalValue(quote.limits??{}))===JSON.stringify(canonicalValue(capability.limits??{})) &&
     (quote.conditioning_adapter_digest??'')===(capability.conditioning_adapter_digest??capability.conditioning?.adapter_digest??'') &&
-    ['cache_profile_id','cache_profile_digest','deployment_cell_id'].every(key=>(quote[key as keyof Quote]??'')===(capability[key as keyof Capability]??'')) &&
+    ['cache_profile_id','cache_profile_digest','deployment_cell_id','text_profile_sha256'].every(key=>(quote[key as keyof Quote]??'')===(capability[key as keyof Capability]??'')) &&
     sameSourcePolicy && quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
     (!cancelTerms || quote.cancel_terms === cancelTerms) &&
     (!partialTerms || quote.partial_terms === partialTerms) && (quote.data_handling_terms??'')===(capability.data_handling_terms??'') && (!routingVersion || quote.routing?.version === routingVersion);

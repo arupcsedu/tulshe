@@ -19,6 +19,21 @@ def _fixed_profile(configuration,accepted):
  try:return fixed_json.assert_output_profile(configuration,accepted)
  except fixed_json.FixedJSONError as error:raise TextAdapterError(error.code,'The accepted fixed JSON profile is unavailable or changed') from None
 
+def _public_text_configuration(runtime_profile,expected):
+ if expected is None:return None
+ from . import sglang_text
+ if runtime_profile!=sglang_text.RUNTIME_PROFILE:raise TextAdapterError('TEXT_PROFILE_MISMATCH','The public text profile requires its exact runtime')
+ return sglang_text.configuration(expected_profile_sha256=expected)
+
+def _public_text_limits(limits):
+ from .sglang_text import LIMITS
+ value={'input_tokens':LIMITS['max_input_tokens'],'output_tokens':LIMITS['max_output_tokens']} if limits is None else limits
+ if (not isinstance(value,dict) or set(value)!={'input_tokens','output_tokens'}
+     or any(type(value[key]) is not int or not 0<value[key]<=LIMITS[cap]
+            for key,cap in [('input_tokens','max_input_tokens'),('output_tokens','max_output_tokens')])):
+  raise TextAdapterError('TOKEN_LIMIT','The request exceeds the accepted public text envelope')
+ return dict(value)
+
 def _fixed_tokenize(configuration,secret,body,profile,workspace_id):
  try:_,_,request_hash=fixed_json.validate_tokenizer_request(body,configuration,profile)
  except fixed_json.FixedJSONError as error:raise TextAdapterError(error.code,'Fixed JSON request tokenization profile differs') from None
@@ -46,11 +61,14 @@ def _fixed_envelope(prompt,parameters,runtime,workspace_id,request_id,limits=Non
   'deadline':(datetime.now(timezone.utc)+timedelta(seconds=180)).isoformat(),'lease_id':request_id+':lease',
   'tenant_cache_namespace':workspace_id}
 
-def preflight_fixed_json(prompt,parameters,*,workspace_id,output_profile,runtime_profile='interactive',limits=None):
+def preflight_fixed_json(prompt,parameters,*,workspace_id,output_profile,runtime_profile='interactive',limits=None,text_profile_sha256=None):
  """Enforce the accepted envelope with exact tokenization, without inference."""
  parameters=_parameters(parameters)
  if parameters.get('output_preset')!=fixed_json.PRESET_ID or runtime_profile not in {'interactive','research'}:raise TextAdapterError('UNSUPPORTED_PROFILE','Choose the fixed native JSON profile')
- cfg=text_registry.configuration(runtime_profile);secret=text_registry.token(runtime_profile)
+ cfg=_public_text_configuration(runtime_profile,text_profile_sha256)
+ if text_profile_sha256 is not None:limits=_public_text_limits(limits)
+ if cfg is None:cfg=text_registry.configuration(runtime_profile)
+ secret=text_registry.token(runtime_profile)
  if not cfg or len(secret)<32:raise TextAdapterError('TEXT_RUNTIME_UNAVAILABLE','The pinned text worker is not configured')
  cfg={**cfg,'base_url':text_registry.private_origin(cfg.get('base_url'))}
  profile=_fixed_profile(cfg,output_profile)
@@ -62,6 +80,7 @@ def preflight_fixed_json(prompt,parameters,*,workspace_id,output_profile,runtime
  adapter=TextAdapter(runtime,lambda _messages:[],service_token=secret,tokenize_request=tokenize_request)
  try:
   _body,_deadline,input_count,output_count,_parser=adapter._normalize(_fixed_envelope(prompt,parameters,runtime,workspace_id,'fixed-json-preflight',limits=limits))
+  _public_text_configuration(runtime_profile,text_profile_sha256)
   _fixed_profile(text_registry.configuration(runtime_profile),profile)
   return {'input_tokens':input_count,'output_tokens':output_count,'context_window':runtime.context_window,
           'request_sha256':counted['request_sha256'],'output_profile':profile}
@@ -75,11 +94,14 @@ def _journal():
   with db:yield db
  finally:db.close()
 
-def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,on_token=lambda text:True,cancelled=lambda:False,model_id=None,release_id=None,checkpoint_digest=None,runtime_image_digest=None,tokenizer_digest=None,template_digest=None,upstream_revision=None,limits=None,runtime_profile="interactive",cache_profile_id=None,cache_profile_digest=None,deployment_cell_id=None,output_profile=None):
+def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,on_token=lambda text:True,cancelled=lambda:False,model_id=None,release_id=None,checkpoint_digest=None,runtime_image_digest=None,tokenizer_digest=None,template_digest=None,upstream_revision=None,limits=None,runtime_profile="interactive",cache_profile_id=None,cache_profile_digest=None,deployment_cell_id=None,output_profile=None,text_profile_sha256=None):
  parameters=_parameters(parameters);json_mode=parameters.get('output_preset')==fixed_json.PRESET_ID
  if not json_mode and output_profile is not None:raise TextAdapterError('OUTPUT_PROFILE_MISMATCH','A fixed JSON profile requires the selected public preset')
  if runtime_profile not in {'interactive','research','dedicated'}:raise TextAdapterError('UNSUPPORTED_PROFILE','Choose a pinned runtime profile')
- if runtime_profile=='dedicated':
+ public_cfg=_public_text_configuration(runtime_profile,text_profile_sha256)
+ if text_profile_sha256 is not None:limits=_public_text_limits(limits)
+ if public_cfg is not None:cfg=public_cfg;secret=text_registry.token(runtime_profile)
+ elif runtime_profile=='dedicated':
   if not all([cache_profile_id,cache_profile_digest,deployment_cell_id]):raise TextAdapterError('CACHE_PROFILE_REQUIRED','The accepted quote must pin its dedicated cache profile')
   cfg=text_registry.dedicated_configuration(workspace_id,cache_profile_id,cache_profile_digest=cache_profile_digest,deployment_cell_id=deployment_cell_id);secret=text_registry.dedicated_token(workspace_id,cache_profile_id)
  else:cfg=text_registry.configuration(runtime_profile);secret=text_registry.token(runtime_profile)
@@ -93,6 +115,7 @@ def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,o
  if json_mode:params.update(fixed_json.parser_parameters())
  immutable={'prompt':prompt,'parameters':params,'model':cfg['model_id'],'release':cfg['release_id'],'workspace':workspace_id}
  if json_mode:immutable.update(output_preset=fixed_json.PRESET_ID,output_profile=profile,limits=limits)
+ if text_profile_sha256 is not None:immutable.update(text_profile_sha256=text_profile_sha256,limits=limits)
  if runtime_profile=='dedicated':immutable.update(cache_profile_id=cache_profile_id,cache_profile_digest=cache_profile_digest,deployment_cell_id=deployment_cell_id)
  body_hash=hashlib.sha256(json.dumps(immutable,sort_keys=True,separators=(',',':')).encode()).hexdigest()
  with _journal() as db:
@@ -113,6 +136,7 @@ def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,o
   if not isinstance(ids,list) or data.get('count')!=len(ids):raise TextAdapterError('TOKENIZER_FAILED','Runtime did not return exact token IDs')
   return ids
  def current_profile_valid():
+  _public_text_configuration(runtime_profile,text_profile_sha256)
   if json_mode:_fixed_profile(text_registry.configuration(runtime_profile),profile)
   return True
  async def execute():
@@ -142,6 +166,7 @@ def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,o
   finally:
    watcher.cancel();await asyncio.gather(watcher,return_exceptions=True);await adapter.close()
   state=terminal.get('state') if terminal else 'cancelled' if cancel_event.is_set() else 'failed'
+  if state=='completed':current_profile_valid()
   if json_mode and state=='completed':
    current_profile_valid()
    if cancelled():record('cancelled',usage);raise InterruptedError('Fixed JSON generation cancelled before publication')
@@ -153,7 +178,7 @@ def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,o
   record(state,usage)
   if state=='cancelled':raise InterruptedError('Native text generation cancelled')
   if state!='completed' or usage is None:raise TextAdapterError('INCOMPLETE_STREAM','Native text did not finish with authoritative usage')
-  return {'text':''.join(text),**({'structured_output':structured} if json_mode else {}),'usage':usage,'finish_reason':terminal['finish_reason'],'time_to_first_token_seconds':terminal['time_to_first_token_seconds'],'completion_seconds':terminal['completion_seconds'],'provenance':{'environment_profile':'gpu-dedicated-cache' if runtime_profile=='dedicated' else 'gpu-staging','synthetic':False,'model_id':cfg['model_id'],'release_id':cfg['release_id'],'engine':cfg['engine'],'upstream_revision':cfg['upstream_revision'],'checkpoint_digest':cfg['checkpoint_digest'],'runtime_image_digest':cfg['image_digest'],'tokenizer_digest':cfg['tokenizer_digest'],'template_digest':cfg['template_digest'],'cache_mode':cfg.get('cache_mode','disabled'),'cache_profile_id':cache_profile_id,'deployment_cell_id':deployment_cell_id,'qualified':False}}
+  return {'text':''.join(text),**({'structured_output':structured} if json_mode else {}),'usage':usage,'finish_reason':terminal['finish_reason'],'time_to_first_token_seconds':terminal['time_to_first_token_seconds'],'completion_seconds':terminal['completion_seconds'],'provenance':{'environment_profile':'gpu-dedicated-cache' if runtime_profile=='dedicated' else 'gpu-staging','synthetic':False,'model_id':cfg['model_id'],'release_id':cfg['release_id'],'engine':cfg['engine'],'upstream_revision':cfg['upstream_revision'],'checkpoint_digest':cfg['checkpoint_digest'],'runtime_image_digest':cfg['image_digest'],'tokenizer_digest':cfg['tokenizer_digest'],'template_digest':cfg['template_digest'],'cache_mode':cfg.get('cache_mode','disabled'),'cache_profile_id':cache_profile_id,'deployment_cell_id':deployment_cell_id,'qualified':False,**({'text_profile_sha256':text_profile_sha256} if text_profile_sha256 is not None else {})}}
  try:return asyncio.run(execute())
  except InterruptedError:record('cancelled');raise
  except BaseException as error:record('failed',error=error.code if isinstance(error,TextAdapterError) else type(error).__name__);raise

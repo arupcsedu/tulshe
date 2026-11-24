@@ -164,6 +164,9 @@ schemas["StructuredOutputPreset"]=obj({"preset_id":enum(["answer-json-v1"]),"lab
 schemas["Capability"]["properties"]["output_presets"]={"type":"array","items":ref("StructuredOutputPreset"),"maxItems":1}
 for item in ["Quote","Job"]:
     schemas[item]["properties"]["output_profile"]=ref("FixedJSONOutputProfile")
+for item in ["Capability","Quote","Job"]:
+    schemas[item]["properties"]["text_profile_sha256"]={**fixed_json_digest,
+        "description":"Server-frozen fingerprint of the approved public text runtime profile; omitted for routes without that profile."}
 schemas["JobResult"]["properties"]["structured_output"]=ref("StructuredOutput")
 
 ADMIN_KINDS=["training.verify","training.music_verify","training.register","private.verify_fixture","registry.warm","registry.pause","registry.resume","registry.promote","registry.rollback","cache.invalidate","operations.backup_verify","operations.registry_backup_verify","operations.key_inventory","operations.gpu_snapshot"]

@@ -4,6 +4,32 @@ from .db import now, uid, jsonb, digest, audit
 from .errors import fail
 from . import config, billing, routing
 from .catalog import capabilities
+from services.workers import sglang_text
+from services.workers.text_adapter import TextAdapterError
+
+TEXT_PROFILE_ERRORS=(TextAdapterError,OSError,ValueError,TypeError,KeyError,AttributeError)
+
+def text_profile_current(accepted):
+    """Fresh operator eligibility only; health never withdraws saved history."""
+    if accepted.get('route')!=sglang_text.ROUTE:return True
+    try:sglang_text.assert_current(accepted);return True
+    except TEXT_PROFILE_ERRORS:return False
+
+def text_events_allowed(row):
+    if row['payload'].get('route')!=sglang_text.ROUTE:return True
+    if row['state'] in {'completed','partial'}:return True # Already validated safe history.
+    if row['state'] in {'failed','cancelled'}:return False
+    return text_profile_current(row['payload'])
+
+def assert_text_quote(capability,expected=None):
+    if capability.get('route')!=sglang_text.ROUTE:return
+    try:
+        sglang_text.assert_current(capability)
+        if expected is not None and capability.get('text_profile_sha256')!=expected:
+            raise TextAdapterError('TEXT_PROFILE_MISMATCH','The accepted text profile changed.')
+    except TEXT_PROFILE_ERRORS:
+        fail(409 if expected is not None else 503,'release_withdrawn' if expected is not None else 'text_profile_unavailable',
+             'The accepted SGLang text profile is unavailable or changed. Request a fresh quote.')
 
 class SafetyInputDenied(Exception):
     def __init__(self,decision):self.decision=decision
@@ -35,10 +61,15 @@ def public_job(row,*,conn=None):
     if "routing" in quote: result["routing"]=quote["routing"]
     if quote.get('parent_job_id'):result['parent_job_id']=quote['parent_job_id']
     if quote.get('output_profile') is not None:result['output_profile']=deepcopy(quote['output_profile'])
+    if quote.get('text_profile_sha256') is not None:result['text_profile_sha256']=quote['text_profile_sha256']
     result["event_cursor"]=f"{row['id']}:{row['event_cursor']}"
     from .retention import expired
     if quote.get('content_removed') or expired(row):
         result.update(result=None,output_text='',error={'code':'job_content_expired','message':'Hosted job content has expired. Charge history remains available.'})
+    elif quote.get('route')==sglang_text.ROUTE and not text_events_allowed(row):
+        result.update(result=None,output_text='')
+        if row['state'] not in config.TERMINAL:
+            result['error']={'code':'text_profile_withdrawn','message':'The accepted text profile is no longer eligible. Pending output is unavailable.'}
     if conn:
         from .operations import control
         from .rights import withdrawn
@@ -98,7 +129,7 @@ def input_draft(conn,workspace,ident):
     group='text' if q['mode']=='text' else 'research'
     return {'schema_version':'1.0.0','parent_job_id':parent['id'],'project_id':parent['project_id'],'capability_id':q['capability_id'],'mode':q['mode'],'model_id':q['model_id'],'release_id':q['release_id'],'input':deepcopy(q['input']),'parameters':deepcopy(q.get('parameters',{})),'selection':'explicit','difficulty':route.get('difficulty') if route.get('difficulty') in {'simple','standard','advanced'} else 'standard','mode_group':group,'task_type':group}
 
-def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_profile=None):
+def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_profile=None,accepted_text_profile_sha256=None):
     project(conn,workspace["id"],body["project_id"])
     parent=body.get('parent_job_id')
     if parent:draft_parent(conn,workspace['id'],parent,body['project_id'])
@@ -111,8 +142,9 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         return (cap,resolution) if with_routing else cap
     from .operations import filter_capabilities,assert_route
     cap,resolution=routing.resolve(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))["capabilities"],body)
+    assert_text_quote(cap,accepted_text_profile_sha256)
     if ('output_preset' in body.get('parameters', {})
-            and (cap['mode'] != 'text' or cap['route'] not in {'native-vllm-text', 'fixture-vllm'})):
+            and (cap['mode'] != 'text' or cap['route'] not in {'native-vllm-text', 'native-sglang-text', 'fixture-vllm'})):
         fail(422,'output_preset_unavailable','The selected route does not support this fixed JSON preset.')
     if parent and cap['mode'] not in {'text','research_brief','deep_research'}:fail(422,'unsupported_parent','Only text and research jobs can carry input lineage.')
     assert_route(conn,cap)
@@ -144,14 +176,14 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     if not isinstance(prompt,str) or not prompt.strip(): fail(422,"invalid_input","Enter a prompt or research question.")
     max_input=cap["limits"].get("max_input_tokens",8000)
     # Conservative UTF-8 byte envelope bounds tokenizer overhead for the fixture profile.
-    if cap['route'] not in {'native-vllm-text','native-dedicated-text'} and len(prompt.encode())>max_input-128: fail(422,"input_limit_exceeded","Prompt exceeds this route's admitted input envelope.")
+    if cap['route'] not in {'native-vllm-text','native-sglang-text','native-dedicated-text'} and len(prompt.encode())>max_input-128: fail(422,"input_limit_exceeded","Prompt exceeds this route's admitted input envelope.")
     if len(prompt.encode())>131072:fail(422,'input_limit_exceeded','Prompt exceeds the bounded transport size.')
     for ident in inputs.get("asset_ids",[]):
         asset=conn.execute("SELECT * FROM assets WHERE id=%s AND workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now()",(ident,workspace["id"],body["project_id"])).fetchone()
         if not asset: fail(422,"asset_not_ready","An attached asset is unavailable or is still being checked.")
     if cap['mode']=='image' and inputs.get('asset_ids') and not cap.get('supports_reference_images',False):
         fail(422,'unsupported_conditioning','This image model currently accepts text prompts only.')
-    if cap['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
+    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
     research_routes={'wikipedia-readonly','wikipedia-qwen38-research','approved-web-readonly'}
     if cap['route'] in research_routes:
         if len(prompt)>512:fail(422,'input_limit_exceeded','The selected research service accepts a question of up to 512 characters.')
@@ -192,7 +224,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         try:settings(prompt,params)
         except MediaError as error:fail(422,error.code.lower(),str(error))
         return (cap,resolution) if with_routing else cap
-    if cap['route'] in {'native-vllm-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'}:
+    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'}:
         if set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the options declared for this text model.')
         if any(inputs.get(key) for key in ('lyrics','style','master_offset_ms')):fail(422,'unsupported_conditioning','This text model accepts a plain text prompt only.')
     if cap['route'] in research_routes and set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the declared bounded research budgets.')
@@ -215,11 +247,12 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     if params.get("aspect_ratio","16:9") not in {"16:9","9:16","1:1"}: fail(422,"invalid_parameter","Choose an admitted aspect ratio.")
     if "resolution" in params and params["resolution"]!=cap["limits"].get("resolution"):
         fail(422,"invalid_parameter","Resolution does not match the selected preset.")
-    if cap['route'] in {'native-vllm-text','native-dedicated-text'} and cap.get('output_profile') is None:
+    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text'} and cap.get('output_profile') is None:
         from services.workers.text_preflight import input_tokens
         from services.workers.text_adapter import TextAdapterError
         try:input_tokens(prompt,cap,params,workspace_id=workspace['id'])
         except TextAdapterError as error:fail(422 if error.code=='TOKEN_LIMIT' else 503,'input_limit_exceeded' if error.code=='TOKEN_LIMIT' else 'tokenizer_unavailable','The exact model input envelope could not be admitted.',reason_code=error.code)
+    assert_text_quote(cap,accepted_text_profile_sha256)
     external=cap["route"].startswith("fixture-provider")
     consent=body.get("consent")
     if external and not (isinstance(consent,dict) and consent.get("accepted") is True and consent.get("provider")=="fixture-provider" and consent.get("region")=="us" and consent.get("policy_version")=="fixture-consent-v1"):
@@ -243,7 +276,7 @@ def quote(conn,workspace,user,body):
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'],cap.get('retention_days') or payload['retention_days'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
-    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile'):
+    for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile','text_profile_sha256'):
         if cap.get(key) is not None:payload[key]=cap[key]
     if is_live(cap):payload['region']=cap['provider_details']['region']
     if cap['route']=='native-conditioned-video':
@@ -252,6 +285,7 @@ def quote(conn,workspace,user,body):
     if cap.get('data_handling_terms'):payload['data_handling_terms']=cap['data_handling_terms']
     if cap.get('research_model_pins'):payload['research_model_pins']=cap['research_model_pins']
     if cap.get('research_web_pins'):payload['research_web_pins']=cap['research_web_pins']
+    assert_text_quote(cap)
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
     return payload
 
@@ -276,6 +310,7 @@ def admit(conn,workspace,user,quote_id,key):
     if not row: fail(404,"not_found","Quote is unavailable.")
     if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
     q=row["payload"]
+    assert_text_quote(q,(q.get('text_profile_sha256') or '') if q.get('route')==sglang_text.ROUTE else None)
     from . import fixed_json
     if fixed_json.selected(q):
         try:fixed_json.assert_current(q)
@@ -299,9 +334,9 @@ def admit(conn,workspace,user,quote_id,key):
     if q.get('parent_job_id'):immutable['parent_job_id']=q['parent_job_id']
     for field in ('provider_profile_id','provider_profile_digest'):
         if q.get(field):immutable[field]=q[field]
-    cap=validate_quote(conn,workspace,immutable,accepted_output_profile=q.get('output_profile'))
+    cap=validate_quote(conn,workspace,immutable,accepted_output_profile=q.get('output_profile'),accepted_text_profile_sha256=q.get('text_profile_sha256'))
     if q['route']!='trained-smollm-cpu':
-        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','workspace_namespace','adapter_digest','output_profile'):
+        for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','workspace_namespace','adapter_digest','output_profile','text_profile_sha256'):
             if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
     from .provider_runtime import is_live,is_external,validate_accepted as validate_provider_accepted
     if is_live(q):validate_provider_accepted(conn,workspace,q,cap)
@@ -332,6 +367,7 @@ def admit(conn,workspace,user,quote_id,key):
     if q['consent'] and q['consent'].get('provider') not in workspace['provider_allowlist']:fail(403,'provider_not_allowed','This provider is disabled by the workspace administrator.')
     from . import capacity
     resource,policy=capacity.check(conn,q)
+    assert_text_quote(q,(q.get('text_profile_sha256') or '') if q.get('route')==sglang_text.ROUTE else None)
     # Capacity arbitration can wait for another transaction. Qualification may
     # be withdrawn during that wait, before this transaction creates any hold.
     if fixed_json.selected(q):
@@ -355,6 +391,17 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None):
     from .operations import assert_writer
     assert_writer(conn)
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
+    if job['payload'].get('route')==sglang_text.ROUTE:
+        if state in {'completed','partial'}:
+            try:sglang_text.assert_current(job['payload'])
+            except TEXT_PROFILE_ERRORS:
+                if state=='completed':raise # Publication savepoint must roll back its events too.
+                state,charged,result='failed',0,None
+                error={'code':'text_profile_withdrawn','message':'The accepted text profile changed. Your hold was released.','details':{}}
+        if state=='partial':
+            charged=0
+            if result is not None:result['provenance']={**result.get('provenance',{}),'synthetic':False,'engine':'sglang'}
+        if state in {'failed','cancelled'}:conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
     from . import fixed_json
     if fixed_json.selected(job['payload']):
         if state=='partial':state='cancelled'

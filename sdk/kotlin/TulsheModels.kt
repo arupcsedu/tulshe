@@ -138,6 +138,7 @@ data class Capability(
     val `cache_qualified`: Boolean? = null,
     val `auto_eligible`: Boolean? = null,
     val `output_presets`: List<StructuredOutputPreset>? = null,
+    val `text_profile_sha256`: String? = null,
 )
 @Serializable
 data class DifficultyLevel(
@@ -300,6 +301,7 @@ data class Quote(
     val `deployment_cell_id`: String? = null,
     val `resource_pool_id`: String? = null,
     val `output_profile`: FixedJSONOutputProfile? = null,
+    val `text_profile_sha256`: String? = null,
 )
 @Serializable
 data class TimelineClip(
@@ -500,6 +502,7 @@ data class Job(
     val `progress`: JobProgress? = null,
     val `parent_job_id`: String? = null,
     val `output_profile`: FixedJSONOutputProfile? = null,
+    val `text_profile_sha256`: String? = null,
 )
 @Serializable
 data class JobEvent(

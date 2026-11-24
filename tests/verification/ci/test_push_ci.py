@@ -44,13 +44,16 @@ def test_host_tokens_live_flags_and_service_paths_do_not_cross_ci_boundary():
             'TULSHE_PRIVATE_REGISTRY_ROOT':'/private/app/models','TULSHE_PROVIDER_TOKEN':'private-token',
             'AWS_SESSION_TOKEN':'private-session','S3_BUCKET':'private-bucket','DATABASE_URL':'private-database',
             'PUSH_TEST_DATABASE_URL':'private-push-database',
-            'OPENAI_API_KEY':'private-key','HF_TOKEN':'private-hub-token','PYTHONPATH':'/private/app'}
+            'OPENAI_API_KEY':'private-key','HF_TOKEN':'private-hub-token','PYTHONPATH':'/private/app',
+            'TULSHE_SGLANG_TEXT_ENABLED':'1','TULSHE_RESEARCH_RUNTIME_FILE':'/private/research.json',
+            'TULSHE_FIXED_JSON_FIXTURE_ENABLED':'1'}
     env=ci.environment(source,ports,'tulshe-ci-fake-123')
     assert 'TULSHE_TEXT_ENABLED' not in env and 'TULSHE_VERIFY_LIVE_NATIVE' not in env
     assert 'TULSHE_PROVIDER_TOKEN' not in env and 'AWS_SESSION_TOKEN' not in env
     assert 'OPENAI_API_KEY' not in env and 'HF_TOKEN' not in env and 'PYTHONPATH' not in env
     assert 'TULSHE_PRIVATE_REGISTRY_ROOT' not in env
     assert 'PUSH_TEST_DATABASE_URL' not in env
+    assert all(key not in env for key in ['TULSHE_SGLANG_TEXT_ENABLED','TULSHE_RESEARCH_RUNTIME_FILE','TULSHE_FIXED_JSON_FIXTURE_ENABLED'])
     assert env['DATABASE_URL'].startswith('postgresql://tulshe:tulshe_ci_only@127.0.0.1:15432/')
     assert env['S3_BUCKET']=='tulshe-ci'
     assert env['NVIDIA_VISIBLE_DEVICES']=='void' and env['CUDA_VISIBLE_DEVICES']==''
@@ -226,17 +229,18 @@ def test_failed_json_campaign_retains_its_new_diagnostic_receipt(fixed_json_camp
 
 
 @pytest.mark.parametrize('no_browser',[True,False])
-def test_browser_lane_keeps_existing_two_journeys_and_adds_json_only_when_enabled(monkeypatch,no_browser):
+def test_browser_lane_keeps_existing_checks_and_adds_sglang_only_when_enabled(monkeypatch,no_browser):
     calls=[]
     monkeypatch.setattr(ci,'browser_actor',lambda env:calls.append('actor') or {'actor':'fixture'})
     monkeypatch.setattr(ci,'run',lambda args,env,name,**kwargs:calls.append((name,args,env)) or {'name':name})
     monkeypatch.setattr(ci,'fixed_json_browser',lambda env,config:calls.append(('json',env,config)) or {'name':'fixed-json-browser'})
+    monkeypatch.setattr(ci,'sglang_browser',lambda env,config:calls.append(('sglang',env,config)) or {'name':'sglang-browser'})
     env={'DATABASE_URL':'guarded'};config=object()
     steps=list(ci.browser_checks(env,config,no_browser=no_browser))
     if no_browser:assert steps==[] and calls==[]
     else:
-        assert [step['name'] for step in steps]==['browser','fixed-json-browser']
-        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config)]
+        assert [step['name'] for step in steps]==['browser','fixed-json-browser','sglang-browser']
+        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config),('sglang',env,config)]
 
 
 def test_json_timeout_interrupts_campaign_before_forced_kill(tmp_path,monkeypatch):
@@ -251,3 +255,68 @@ def test_json_timeout_interrupts_campaign_before_forced_kill(tmp_path,monkeypatc
     monkeypatch.setattr(ci.subprocess,'Popen',lambda *args,**kwargs:Process())
     with pytest.raises(ci.subprocess.TimeoutExpired):ci.run(['fixture'],{},'fixed-json-browser',timeout=300,graceful_timeout=True)
     assert events==[('wait',300),('signal',ci.signal.SIGINT),('wait',60)]
+
+
+@pytest.fixture
+def sglang_campaign(fixed_json_campaign,monkeypatch):
+    case=fixed_json_campaign
+    folder=ci.ROOT/'artifacts/verification/public-sglang';folder.mkdir(parents=True)
+    historical=folder/'browser-20260101T000000Z-000000.json';historical.write_text('{"historical":true}\n')
+    states=['completed','completed','partial','cancelled','cancelled','failed','failed']
+    case.receipt.update(schema='qa_sglang_browser_'+'a'*24,
+        ports={'api':40001,'web':40002,'engine':40003},checks=[{'passed':True} for _ in range(10)],
+        canonical={'held_credits':0,'total_charge':40,'engine_requests':7,'forbidden_http':0,
+            'external_commands':0,'interactive_requests':0,'research_profile_only':True,'json_token_events':0,
+            'jobs':[{'state':state,'charged_credits':20 if state=='completed' else 0,
+                'released_credits':0 if state=='completed' else 20} for state in states]})
+    calls=[]
+    def run(args,env,name,**options):
+        calls.append((args,env,name,options))
+        (folder/'browser-20260102T000000Z-111111.json').write_text(json.dumps(case.receipt))
+        return {'name':name,'exit_code':0,'log_sha256':'c'*64}
+    monkeypatch.setattr(ci,'run',run)
+    monkeypatch.setattr(ci,'confirm_sglang_cleanup',lambda receipt,env:{'schema_absent':True,'owned_ports_released':True})
+    return SimpleNamespace(env=case.env,config=case.config,receipt=case.receipt,folder=folder,historical=historical,calls=calls)
+
+
+def test_sglang_campaign_keeps_source_history_and_uploads_owned_evidence(sglang_campaign):
+    case=sglang_campaign
+    step=ci.sglang_browser(case.env,case.config)
+    assert step['name']=='sglang-browser'
+    report=json.loads((ci.REPORTS/'sglang-browser.json').read_text())
+    assert report['ci_validation']['passed'] is True
+    assert report['ci_validation']['schema_absent'] and report['ci_validation']['owned_ports_released']
+    assert list(case.folder.iterdir())==[case.historical]
+    args,env,name,options=case.calls[0]
+    assert args==[ci.sys.executable,'tests/verification/public_sglang/browser.py','run']
+    assert env is case.env and name=='sglang-browser'
+    assert options=={'timeout':300,'graceful_timeout':True}
+
+
+@pytest.mark.parametrize('key,value',[
+    ('held_credits',1),('total_charge',60),('engine_requests',8),('forbidden_http',1),
+    ('external_commands',1),('interactive_requests',1),('research_profile_only',False),
+    ('json_token_events',1),('interactive_requests',False),('engine_requests',True),('research_profile_only',1),
+    ('jobs',[{'state':'completed','charged_credits':20,'released_credits':0}]*7),
+])
+def test_sglang_inference_accounting_or_profile_escape_fails_ci(sglang_campaign,key,value):
+    case=sglang_campaign;case.receipt['canonical'][key]=value
+    with pytest.raises(RuntimeError):ci.sglang_browser(case.env,case.config)
+    assert json.loads((ci.REPORTS/'sglang-browser.json').read_text())['ci_validation']['passed'] is False
+
+
+def test_sglang_partial_cannot_gain_an_undisclosed_charge(sglang_campaign):
+    case=sglang_campaign;case.receipt['canonical']['jobs'][2].update(charged_credits=20,released_credits=0)
+    with pytest.raises(RuntimeError,match='settlement'):ci.sglang_browser(case.env,case.config)
+
+
+@pytest.mark.parametrize('receipt',[
+    {'schema':'public','ports':{'api':40001,'web':40002,'engine':40003}},
+    {'schema':'qa_sglang_browser_'+'a'*24,'ports':{'api':40001,'web':40002}},
+    {'schema':'qa_sglang_browser_'+'a'*24,'ports':{'api':40001,'web':40002,'engine':8000}},
+    {'schema':'qa_sglang_browser_'+'a'*24,'ports':{'api':40001,'web':40001,'engine':40003}},
+])
+def test_sglang_cleanup_rejects_unknown_scope_before_database_access(monkeypatch,receipt):
+    import psycopg
+    monkeypatch.setattr(psycopg,'connect',lambda *args,**kwargs:pytest.fail('No database access before scope validation'))
+    with pytest.raises(ValueError):ci.confirm_sglang_cleanup(receipt,{'DATABASE_URL':'not-authorized'})

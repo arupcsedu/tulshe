@@ -110,6 +110,7 @@ export interface Capability {
   cache_qualified?: boolean;
   auto_eligible?: boolean;
   output_presets?: Array<StructuredOutputPreset>;
+  text_profile_sha256?: string;
 }
 export interface DifficultyLevel {
   id: "simple" | "standard" | "advanced";
@@ -258,6 +259,7 @@ export interface Quote {
   deployment_cell_id?: string;
   resource_pool_id?: string;
   output_profile?: FixedJSONOutputProfile;
+  text_profile_sha256?: string;
 }
 export interface TimelineClip {
   asset_id: string;
@@ -443,6 +445,7 @@ export interface Job {
   progress?: JobProgress;
   parent_job_id?: string;
   output_profile?: FixedJSONOutputProfile;
+  text_profile_sha256?: string;
 }
 export interface JobEvent {
   id: string;

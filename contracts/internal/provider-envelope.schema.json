@@ -1339,6 +1339,11 @@
               }
             ]
           },
+          "text_profile_sha256": {
+            "description": "Server-frozen fingerprint of the approved public text runtime profile; omitted for routes without that profile.",
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
           "tokenizer_digest": {
             "anyOf": [
               {
@@ -2654,6 +2659,11 @@
               "failed",
               "cancelled"
             ],
+            "type": "string"
+          },
+          "text_profile_sha256": {
+            "description": "Server-frozen fingerprint of the approved public text runtime profile; omitted for routes without that profile.",
+            "pattern": "^[a-f0-9]{64}$",
             "type": "string"
           },
           "updated_at": {
@@ -4018,6 +4028,11 @@
                 "type": "null"
               }
             ]
+          },
+          "text_profile_sha256": {
+            "description": "Server-frozen fingerprint of the approved public text runtime profile; omitted for routes without that profile.",
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
           },
           "tokenizer_digest": {
             "anyOf": [

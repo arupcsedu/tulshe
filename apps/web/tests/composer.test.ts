@@ -53,6 +53,15 @@ describe('task-based creation',()=>{
    {...limits,max_execution_seconds:901},
   ])expect(sameDisplayedTerms({...quote,limits:changed},cap)).toBe(false);
  });
+ it('requires the displayed public text profile to remain bound to the quote',()=>{
+  const base=catalog.capabilities.find(item=>item.id==='text-standard')!;
+  const cap={...base,text_profile_sha256:'a'.repeat(64)};
+  const quote={...quoteFixture,model_id:cap.model_id,cancel_terms:cap.cancel_terms,partial_terms:cap.partial_terms,text_profile_sha256:cap.text_profile_sha256} as Quote;
+  expect(sameDisplayedTerms(quote,cap,quote.price_version)).toBe(true);
+  expect(sameDisplayedTerms({...quote,text_profile_sha256:'b'.repeat(64)},cap)).toBe(false);
+  expect(sameDisplayedTerms({...quote,text_profile_sha256:undefined},cap)).toBe(false);
+  expect(sameDisplayedTerms(quote,{...cap,text_profile_sha256:undefined})).toBe(false);
+ });
  it('blocks prompt files for a declared text-only video while preserving conditioned references and other tasks',()=>{
   const base=catalog.capabilities.find(item=>item.id==='video-draft')!;
   const textOnly={...base,mode:'video' as const,inputs:['text'],conditioning:undefined};

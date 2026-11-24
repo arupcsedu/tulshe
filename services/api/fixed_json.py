@@ -31,6 +31,10 @@ def _fixture(value):
 
 
 def _native_configuration(value):
+    if value.get('route') == 'native-sglang-text':
+        from services.workers.sglang_text import assert_current
+        cfg = assert_current(value)
+        return RuntimeConfig(**{key: part for key, part in cfg.items() if key in RuntimeConfig.__dataclass_fields__})
     if (value.get('route') != NATIVE_ROUTE or value.get('environment_profile') != 'gpu-staging'
             or os.getenv('TULSHE_TEXT_ENABLED') != '1'):
         raise protocol.FixedJSONError('OUTPUT_PROFILE_UNAVAILABLE')
@@ -107,8 +111,10 @@ def preflight(value, prompt, parameters, *, workspace_id):
         return {'input_tokens': size, 'output_profile': deepcopy(profile),
                 'scope': 'synthetic UTF-8 fixture envelope; no native tokenization'}
     from services.workers.text_client import preflight_fixed_json
+    sglang = value.get('route') == 'native-sglang-text'
     return preflight_fixed_json(prompt, parameters, workspace_id=workspace_id,
-                                output_profile=profile, runtime_profile='interactive', limits=limits)
+                                output_profile=profile, runtime_profile='research' if sglang else 'interactive',
+                                limits=limits, **({'text_profile_sha256': value['text_profile_sha256']} if sglang else {}))
 
 
 def bind(capability, prompt, parameters, *, workspace_id):
