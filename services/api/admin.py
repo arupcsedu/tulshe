@@ -21,7 +21,7 @@ router=APIRouter(prefix='/v1/admin',dependencies=[Depends(authorize)])
 
 class ActionCreate(BaseModel):
     model_config=ConfigDict(extra='forbid')
-    kind:Literal['training.verify','training.music_verify','training.register','private.verify_fixture','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate','operations.backup_verify','operations.registry_backup_verify','operations.key_inventory','operations.gpu_snapshot']
+    kind:Literal['training.verify','training.music_verify','training.register','private.verify_fixture','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate','operations.backup_verify','operations.registry_backup_verify','operations.key_inventory','operations.gpu_snapshot','operations.execution_report']
     parameters:dict=Field(default_factory=dict)
 
 def public_action(row):
@@ -35,7 +35,15 @@ def public_action(row):
             try:value['result']=sanitize_snapshot(value['result'])
             except (ValueError,TypeError,KeyError):
                 value.update(result=None,error_code='invalid_gpu_snapshot')
+    if value['kind']=='operations.execution_report':
+        from .execution_reports import description,ERRORS
+        value['result']=description(row)
+        if value['error_code'] not in ERRORS|{None}:value['error_code']='execution_report_failed'
     return value
+
+def action_columns():
+    # List views/status/replay must not transfer copied report rows from PostgreSQL.
+    return "id,operator_id,session_hash,idempotency_key,request_hash,kind,parameters,state,cancellable,cancel_requested,lease_token,lease_until,created_at,updated_at,error_code,CASE WHEN kind='operations.execution_report' AND result ? 'items' THEN jsonb_build_object('descriptor',result-'items') ELSE result END AS result"
 
 def gpu_deployment_overview(conn):
     """Only read durable sanitized observations; API processes never inspect GPUs."""
@@ -73,7 +81,7 @@ def overview(request:Request):
         cases=conn.execute("SELECT id,workspace_id,job_id,asset_id,phase,status,created_at,updated_at,expires_at FROM safety_cases ORDER BY created_at DESC LIMIT100".replace('LIMIT100','LIMIT 100')).fetchall()
         controls=conn.execute('SELECT scope,resource_id,paused,unsafe,reason_code,expires_at,updated_at FROM operations_controls ORDER BY scope,resource_id').fetchall()
         workspaces=conn.execute('SELECT id,name,plan FROM workspaces ORDER BY id LIMIT 200').fetchall()
-        actions=conn.execute('SELECT * FROM admin_actions ORDER BY created_at DESC LIMIT 100').fetchall()
+        actions=conn.execute('SELECT '+action_columns()+' FROM admin_actions ORDER BY created_at DESC LIMIT 100').fetchall()
         metrics=operations.database_metrics(conn)
         gpu=gpu_deployment_overview(conn)
         audit(conn,None,user['user_id'],'admin.overview_read')
@@ -142,7 +150,7 @@ def writer_promote(body:operations.WriterPromotion,request:Request):
 
 def validate_action(body):
     p=body.parameters;kind=body.kind
-    allowed={'training.verify':set(),'training.music_verify':set(),'training.register':{'source_action_id'},'private.verify_fixture':{'workspace_id','source_release_id'},'registry.warm':{'release_id','port'},'registry.pause':set(),'registry.resume':set(),'registry.promote':{'release_id','percentage'},'registry.rollback':set(),'cache.invalidate':{'workspace_id','release_id','reason'},'operations.backup_verify':set(),'operations.registry_backup_verify':set(),'operations.key_inventory':set(),'operations.gpu_snapshot':set()}
+    allowed={'training.verify':set(),'training.music_verify':set(),'training.register':{'source_action_id'},'private.verify_fixture':{'workspace_id','source_release_id'},'registry.warm':{'release_id','port'},'registry.pause':set(),'registry.resume':set(),'registry.promote':{'release_id','percentage'},'registry.rollback':set(),'cache.invalidate':{'workspace_id','release_id','reason'},'operations.backup_verify':set(),'operations.registry_backup_verify':set(),'operations.key_inventory':set(),'operations.gpu_snapshot':set(),'operations.execution_report':{'lookback_hours','workspace_id','pool_id'}}
     if set(p)-allowed[kind]:fail(422,'invalid_action','This action contains unsupported parameters.')
     if kind=='training.register' and (not isinstance(p.get('source_action_id'),str) or not re.fullmatch(r'admin_[a-f0-9]{32}',p['source_action_id'])):fail(422,'invalid_action','Choose a completed training action.')
     if kind=='private.verify_fixture':
@@ -163,6 +171,9 @@ def validate_action(body):
         if not p.get('workspace_id') and not p.get('release_id'):fail(422,'invalid_scope','Choose a workspace or release.')
         if any(not isinstance(p[k],str) or not 1<=len(p[k])<=160 for k in p):fail(422,'invalid_scope','Invalid cache scope or reason.')
         if len(p.get('reason',''))>64:fail(422,'invalid_scope','Cache reasons are limited to64characters.')
+    if kind=='operations.execution_report':
+        from .execution_reports import parameters
+        return parameters(p)
     return p
 
 def private_workspace_owner(conn,workspace_id):
@@ -224,13 +235,16 @@ def action_create(body:ActionCreate,request:Request):
         user=operations.staff_operator(conn,request)
         conn.execute('SELECT id FROM users WHERE id=%s FOR UPDATE',(user['user_id'],))
         user=operations.staff_operator(conn,request)
-        old=conn.execute('SELECT * FROM admin_actions WHERE operator_id=%s AND idempotency_key=%s',(user['user_id'],key)).fetchone()
+        old=conn.execute('SELECT '+action_columns()+' FROM admin_actions WHERE operator_id=%s AND idempotency_key=%s',(user['user_id'],key)).fetchone()
         if old:
             if old['request_hash']!=fingerprint:fail(409,'idempotency_conflict','This action key belongs to different inputs.')
             return public_action(old)
         if body.kind=='private.verify_fixture':private_workspace_owner(conn,p['workspace_id'])
         conn.execute('SELECT pg_advisory_xact_lock(7092124)')
         if conn.execute("SELECT count(*) n FROM admin_actions WHERE state IN ('queued','running')").fetchone()['n']>=4:fail(429,'admin_overloaded','The local staff action queue is full.')
+        if body.kind=='operations.execution_report':
+            from .execution_reports import check_budget
+            check_budget(conn)
         ident=uid('admin')
         row=conn.execute("INSERT INTO admin_actions(id,operator_id,session_hash,idempotency_key,request_hash,kind,parameters,state) VALUES(%s,%s,%s,%s,%s,%s,%s,'queued') RETURNING *",(ident,user['user_id'],user['token_hash'],key,fingerprint,body.kind,jsonb(p))).fetchone()
         audit(conn,None,user['user_id'],'admin.action_queued',ident,{'kind':body.kind})
@@ -240,15 +254,25 @@ def action_create(body:ActionCreate,request:Request):
 def action_status(ident:str,request:Request):
     with transaction() as conn:
         operations.staff_operator(conn,request)
-        row=conn.execute('SELECT * FROM admin_actions WHERE id=%s',(ident,)).fetchone()
+        row=conn.execute('SELECT '+action_columns()+' FROM admin_actions WHERE id=%s',(ident,)).fetchone()
         if not row:fail(404,'not_found','Action is unavailable.')
         return public_action(row)
+
+@router.get('/actions/{ident}/execution-report')
+def execution_report_page(ident:str,request:Request,cursor:str|None=None,limit:int=100):
+    from .execution_reports import report_page
+    return report_page(ident,request,cursor,limit)
+
+@router.get('/actions/{ident}/execution-report/export')
+def execution_report_export(ident:str,request:Request):
+    from .execution_reports import report_export
+    return report_export(ident,request)
 
 @router.post('/actions/{ident}/cancel')
 def cancel(ident:str,request:Request):
     with transaction() as conn:
         user=operations.staff_operator(conn,request)
-        row=conn.execute('SELECT * FROM admin_actions WHERE id=%s FOR UPDATE',(ident,)).fetchone()
+        row=conn.execute('SELECT '+action_columns()+' FROM admin_actions WHERE id=%s FOR UPDATE',(ident,)).fetchone()
         if not row:fail(404,'not_found','Action is unavailable.')
         if row['state'] not in {'queued','running'}:return public_action(row)
         if not row['cancellable']:fail(409,'action_committing','This action has reached its commit point.')
@@ -270,7 +294,7 @@ def claim():
         if not authorized:
             conn.execute("UPDATE admin_actions SET state='cancelled',error_code='authorization_changed',updated_at=now() WHERE id=%s",(row['id'],));return None
         token=secrets.token_hex(20)
-        conn.execute("UPDATE admin_actions SET state='running',cancellable=%s,lease_token=%s,lease_until=now()+interval '120 seconds',updated_at=now() WHERE id=%s",(row['kind'] in {'training.verify','training.music_verify','operations.gpu_snapshot'},token,row['id']))
+        conn.execute("UPDATE admin_actions SET state='running',cancellable=%s,lease_token=%s,lease_until=now()+interval '120 seconds',updated_at=now() WHERE id=%s",(row['kind'] in {'training.verify','training.music_verify','operations.gpu_snapshot','operations.execution_report'},token,row['id']))
         return {**row,'lease_token':token}
 
 def run_once():
@@ -291,7 +315,7 @@ def run_once():
     try:
         p=row['parameters'];kind=row['kind']
         registry=None
-        if kind!='operations.gpu_snapshot':
+        if kind not in {'operations.gpu_snapshot','operations.execution_report'}:
             from ml.pretrained_registry import configured
             registry=configured()
         validate_action(ActionCreate(kind=kind,parameters=p))
@@ -305,6 +329,10 @@ def run_once():
             with transaction() as conn:gpu_snapshot_authority(conn,row,lost)
             from services.workers.gpu_snapshot import collect_snapshot,sanitize_snapshot
             result=sanitize_snapshot(collect_snapshot(data_root=config.DATA_ROOT))
+        elif kind=='operations.execution_report':
+            with transaction() as conn:gpu_snapshot_authority(conn,row,lost)
+            from .execution_reports import capture,validate_snapshot
+            result=validate_snapshot(capture(p))
         elif kind=='training.verify':
             from ml.experiment import verify
             value=verify(row['id'])
@@ -333,6 +361,11 @@ def run_once():
         if row['kind']=='operations.gpu_snapshot':
             detail=getattr(exc,'detail',None)
             error='authorization_changed' if isinstance(detail,dict) and detail.get('code')=='authorization_changed' else 'gpu_snapshot_failed'
+        if row['kind']=='operations.execution_report':
+            from .execution_reports import ERRORS
+            detail=getattr(exc,'detail',None)
+            code=detail.get('code') if isinstance(detail,dict) else None
+            error=code if code in ERRORS else 'execution_report_failed'
         if row['kind']=='private.verify_fixture':
             detail=getattr(exc,'detail',None);code=getattr(exc,'code',None) or (detail.get('code') if isinstance(detail,dict) else None)
             if isinstance(code,str) and re.fullmatch(r'[A-Za-z0-9_]{1,80}',code):error=code
@@ -343,6 +376,18 @@ def run_once():
         if row['kind']=='operations.gpu_snapshot' and result is not None:
             try:gpu_snapshot_authority(conn,row,lost,hold=True)
             except Exception:error='authorization_changed'
+        if row['kind']=='operations.execution_report' and result is not None:
+            try:
+                gpu_snapshot_authority(conn,row,lost,hold=True)
+                from .execution_reports import check_budget,validate_snapshot
+                validate_snapshot(result)
+                check_budget(conn,result=result,exclude_id=row['id'])
+                gpu_snapshot_authority(conn,row,lost,hold=True)
+            except Exception as exc:
+                from .execution_reports import ERRORS
+                detail=getattr(exc,'detail',None)
+                code=detail.get('code') if isinstance(detail,dict) else None
+                error=code if code in ERRORS else 'execution_report_failed'
         if row['kind']=='private.verify_fixture' and result:
             try:private_action_authority(conn,row,lost,hold=True)
             except Exception:

@@ -50,4 +50,6 @@ def cleanup(limit=100):
             metadata={key:value for key,value in asset['metadata'].items() if key in {'storage_backend','encryption','cleaned','deleted_at','upload_link_expires_at','quarantine_key','transport_cleaned'}}
             metadata['content_removed']=True
             conn.execute("UPDATE assets SET filename='Removed asset',metadata=%s WHERE id=%s",(jsonb(metadata),asset['id']))
-    return {'jobs':processed,'quotes':len(quotes),'projects':len(projects),'assets':len(assets)}
+        from .execution_reports import expire
+        reports=expire(conn,limit=limit)
+    return {'execution_reports':reports,'jobs':processed,'quotes':len(quotes),'projects':len(projects),'assets':len(assets)}
