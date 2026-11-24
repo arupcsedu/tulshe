@@ -8,10 +8,13 @@ fixture and prompt-file eligibility corrections. The isolated feature/CI candida
 is `c8ea343c58369f696f786e33b40d9ce6cc642016`; the small dated-collector correction
 is `1c446fe0160eb44d159e6e868b601353d655078f`.
 
-**Hosted CI for the new SGLang head is pending.** The earlier `c1b99af` hosted
-success has its own source scope and cannot qualify this later product. The
-local and independent results below bind their exact commits or source hashes.
-Final integration/deployment receipts are linked below. The new hosted check will be bound to the exact pushed head.
+**Hosted Push CI passed for integrated `240d211`.** The
+[exact run](https://github.com/arupcsedu/tulshe/actions/runs/45407276064) passed
+2,517 Python tests with seven explicit skips, 354 web tests/build and all four
+Chromium tests. The [receipt](../../artifacts/verification/github-ci/hosted-240d211.json)
+binds artifact checksums, source custody and cleanup. The local results below
+retain their own exact source scopes. This hosted success grants no native
+runtime, model quality or GPU-performance qualification.
 
 ## Public behavior and boundaries
 

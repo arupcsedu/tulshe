@@ -1,0 +1,36 @@
+{
+  "preserved_source_commit": "240d2110201f165075fb644af3ffc0205cdab4c6",
+  "scope": "Previous public SGLang requirement metadata preserved verbatim before lease-accounting reconciliation.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archive_path": "artifacts/verification/requirements/history/240d211/current-baseline.json",
+      "sha256": "fb393600295e8548db20bc32130bc33189fd5f4cf648cb7bb37e586b874842e2"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archive_path": "artifacts/verification/requirements/history/240d211/reconciliation-platform.json",
+      "sha256": "eec3a1dd071e9e110061904a96455748cabbf9317ab3d6e4125ef604c41ca53e"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archive_path": "artifacts/verification/requirements/history/240d211/reconciliation-acceptance.json",
+      "sha256": "3352cb302b80d645e7b6961006e5a541773c4bbfb1f153b6b4c0c5d2f72be4ee"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archive_path": "artifacts/verification/requirements/history/240d211/current-requirements.json",
+      "sha256": "c932fee896ee685c9c77abbc1ec9cae684afcf7c05051df698a807f2648a3786"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archive_path": "artifacts/verification/requirements/history/240d211/current-requirements.md",
+      "sha256": "876a62b045f96411ffc825e69eaa5d95a5e316a3ddaee2df130215a6ba76d997"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archive_path": "artifacts/verification/requirements/history/240d211/current-audit-check.json",
+      "sha256": "a3c1b38d3e98c804cc52d0e998fca4eee957eccd2452959867bce052e4ec1fa6"
+    }
+  ]
+}

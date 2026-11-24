@@ -15,6 +15,7 @@ export function ExecutionReportDetails({report}:{report:ExecutionReportPage}){
   <p>Recorded lease rows: {report.row_count}. Distinct completed jobs: {summary.completed_job_count}.</p>
   <p>Declared-rate allocation estimate: {allocationEstimate(summary)}</p>
   <p>Allocation estimate per completed job: {summary.estimated_usd_per_completed_job===null?'Unknown':`USD ${summary.estimated_usd_per_completed_job}`}</p>
+  <p>This ratio uses all distinct completed jobs in the selected cohort, including CPU jobs when unfiltered.</p>
   <p>Native kernel time: Unknown · Actual fiat cost: Unknown</p>
   <p>Open leases: {summary.open_lease_count} · Expired leases: {summary.expired_lease_count} · Missing history: {summary.missing_history_job_count} jobs · Clock anomalies: {summary.anomalous_lease_count}</p>
   <p>Jobs at capture: {summary.active_job_count} active · {summary.held_job_count} held for safety · {summary.never_dispatched_job_count} never dispatched · {summary.partial_job_count} partial · {summary.failed_job_count} failed · {summary.cancelled_job_count} cancelled.</p>
