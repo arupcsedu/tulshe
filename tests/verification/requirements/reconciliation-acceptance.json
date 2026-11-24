@@ -69,9 +69,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface. The new fixed-JSON composer adds an optional advertised Response format while preserving the single Create action and plain-text default; its new browser evidence is Chromium only. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification."
+      "rationale": "Later three-engine asset/editor journeys close local integration gaps; bounded real outputs do not qualify every native format or OS sharing surface. The new fixed-JSON composer adds an optional advertised Response format while preserving the single Create action and plain-text default; its new browser evidence is Chromium only. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "UX.04",
@@ -101,9 +107,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. The fixed-JSON option is capability/qualification-gated and its CPU fixture is labelled synthetic; unsupported or withdrawn formats do not silently reroute. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification."
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. The fixed-JSON option is capability/qualification-gated and its CPU fixture is labelled synthetic; unsupported or withdrawn formats do not silently reroute. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "UX.05",
@@ -133,9 +145,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON quotes display matching preset-specific cancellation/partial terms, bind the immutable output profile and recover lost acknowledgements with the original submission key. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification."
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON quotes display matching preset-specific cancellation/partial terms, bind the immutable output profile and recover lost acknowledgements with the original submission key. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "UX.06",
@@ -165,9 +183,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON jobs display buffered progress and complete canonical JSON; ordinary cancel and legacy stop discard incomplete output and release the hold rather than publishing a saved partial. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification."
+      "rationale": "Later93-case desktop and input-draft evidence extends the original browser coverage without claiming full native acceptance. Fixed-JSON jobs display buffered progress and complete canonical JSON; ordinary cancel and legacy stop discard incomplete output and release the hold rather than publishing a saved partial. Actual Chromium uses synthetic execution and does not establish native client/model or wider browser qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "UX.07",
@@ -542,9 +566,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. The new optional format control is exposed only by compatible capability metadata. Canonical JSON copy/history/reload and HTML-as-data behavior pass one real Chromium journey; existing three-engine evidence is not relabelled as new JSON parity."
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. The new optional format control is exposed only by compatible capability metadata. Canonical JSON copy/history/reload and HTML-as-data behavior pass one real Chromium journey; existing three-engine evidence is not relabelled as new JSON parity. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "C3.draft-recovery",
@@ -568,9 +598,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. New Chromium fixed-JSON submission loses its first acknowledgement, reloads and uses Retry creation with the original key to recover one canonical job/charge. This is synthetic CPU execution and does not extend unrelated native/model acceptance."
+      "rationale": "Later93-case and explicit original-input/research-version evidence extends the earlier browser coverage. New Chromium fixed-JSON submission loses its first acknowledgement, reloads and uses Retry creation with the original key to recover one canonical job/charge. This is synthetic CPU execution and does not extend unrelated native/model acceptance. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "C3.build",
@@ -613,9 +649,15 @@
         "tools/ci/run.py",
         "tests/verification/ci/test_push_ci.py",
         "artifacts/verification/fixed-json/ci-stage-local.json",
-        "artifacts/verification/fixed-json/integration.json"
+        "artifacts/verification/fixed-json/integration.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari. One new actual Chromium fixed-JSON history/reload/copy and same-key acknowledgement-recovery journey passes against the real isolated API/interactive worker with synthetic output. It does not grant mobile Safari or native engine qualification."
+      "rationale": "Later parity,boundary and progress recovery reports close former local browser gaps; desktop WebKit is not actual mobile Safari. One new actual Chromium fixed-JSON history/reload/copy and same-key acknowledgement-recovery journey passes against the real isolated API/interactive worker with synthetic output. It does not grant mobile Safari or native engine qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "C3.commerce",
@@ -748,9 +790,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity. Default-off fixed-preset source and its deterministic evidence close a bounded application integration gap; they cannot replace matched real-engine schema/tool/locale, latency, yield or quality measurements."
+      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity. Default-off fixed-preset source and its deterministic evidence close a bounded application integration gap; they cannot replace matched real-engine schema/tool/locale, latency, yield or quality measurements. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "GATE.research",
@@ -892,9 +940,15 @@
         "tools/ci/run.py",
         "tests/verification/ci/test_push_ci.py",
         "artifacts/verification/fixed-json/ci-stage-local.json",
-        "artifacts/verification/fixed-json/integration.json"
+        "artifacts/verification/fixed-json/integration.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Preserved integrated records support the process requirement without claiming fresh model or production execution. Actual hosted 6e5e392 and the new independent fixed-JSON API/Chromium receipts preserve exact source/profile scope, stable before/after hashes and cleanup. The new JSON candidate remains distinct from that earlier hosted head, with no model/GPU/provider calls or main application rows changed."
+      "rationale": "Preserved integrated records support the process requirement without claiming fresh model or production execution. Actual hosted 6e5e392 and the new independent fixed-JSON API/Chromium receipts preserve exact source/profile scope, stable before/after hashes and cleanup. The new JSON candidate remains distinct from that earlier hosted head, with no model/GPU/provider calls or main application rows changed. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "EXECUTION.gpu-reservation",
@@ -943,9 +997,15 @@
         "tools/ci/run.py",
         "tests/verification/ci/test_push_ci.py",
         "artifacts/verification/fixed-json/ci-stage-local.json",
-        "artifacts/verification/fixed-json/integration.json"
+        "artifacts/verification/fixed-json/integration.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "The hosted 6e5e392 receipt supersedes the previous pending status for the cc648ca product only; it does not cover later JSON source. Source-hashed fixed-JSON CPU/API/browser evidence is recorded separately. Existing historical reports and overlapping denominators are retained without combining totals or converting excluded qualifications into passes."
+      "rationale": "The hosted 6e5e392 receipt supersedes the previous pending status for the cc648ca product only; it does not cover later JSON source. Source-hashed fixed-JSON CPU/API/browser evidence is recorded separately. Existing historical reports and overlapping denominators are retained without combining totals or converting excluded qualifications into passes. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "EXECUTION.resume",
@@ -1156,9 +1216,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification. Independent fixed-JSON API replay and actual Chromium lost-ack/reload/Retry creation recover the original accepted job and one 20-credit settlement; no duplicate inference intent or token fragments appear. The new proof is synthetic CPU execution with disposable PostgreSQL, not a native inference campaign."
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification. Independent fixed-JSON API replay and actual Chromium lost-ack/reload/Retry creation recover the original accepted job and one 20-credit settlement; no duplicate inference intent or token fragments appear. The new proof is synthetic CPU execution with disposable PostgreSQL, not a native inference campaign. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "SCENARIO.LEDGER-03",
@@ -1206,9 +1272,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Independent Temporal/PostgreSQL and typed protocol evidence does not establish an actual vendor call. The fixed-JSON packet separately verifies cancelled and malformed/truncated jobs release all 20 held credits, publish no JSON fragments and discard a valid late result after cancellation. One canonical result and settlement survive completed-job replay. Authentic supplier callback/invoice acceptance remains open. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification."
+      "rationale": "Independent Temporal/PostgreSQL and typed protocol evidence does not establish an actual vendor call. The fixed-JSON packet separately verifies cancelled and malformed/truncated jobs release all 20 held credits, publish no JSON fragments and discard a valid late result after cancellation. One canonical result and settlement survive completed-job replay. Authentic supplier callback/invoice acceptance remains open. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "SCENARIO.LEDGER-05",
@@ -1264,9 +1336,15 @@
         "tools/ci/run.py",
         "tests/verification/ci/test_push_ci.py",
         "artifacts/verification/fixed-json/ci-stage-local.json",
-        "artifacts/verification/fixed-json/integration.json"
+        "artifacts/verification/fixed-json/integration.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification. The new fixed-preset source and synthetic output profile cannot satisfy real two-engine schema/tool parity, statistical validity or representative locale/load acceptance; no native activation occurs. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification."
+      "rationale": "Tiny32-output-token requests on different checkpoints do not establish fair paired engine qualification. The new fixed-preset source and synthetic output profile cannot satisfy real two-engine schema/tool parity, statistical validity or representative locale/load acceptance; no native activation occurs. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "SCENARIO.LLM-02",
@@ -1294,9 +1372,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Local durable recovery and actual progress reconnect do not prove every physical engine-failure path. New synthetic fixed-JSON withdrawal, cancellation, no-repeat intent and lost-ack/reload cases preserve the accepted output profile and publish no fragments or late cancelled result. These are application boundaries; physical engine loss under representative load remains unqualified."
+      "rationale": "Local durable recovery and actual progress reconnect do not prove every physical engine-failure path. New synthetic fixed-JSON withdrawal, cancellation, no-repeat intent and lost-ack/reload cases preserve the accepted output profile and publish no fragments or late cancelled result. These are application boundaries; physical engine loss under representative load remains unqualified. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "SCENARIO.MEDIA-01",

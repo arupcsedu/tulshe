@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "started_at_utc": "2026-11-24T05:23:24.154182+00:00",
+  "source_before": {
+    "services/workers/fixed_json.py": "9c47eaf8eb115436bcdeafd88733879004f913cbc24da27fe0c1cf8ba4d66344",
+    "services/workers/text_client.py": "9ec47b89108f573a0bc9073b643cecf6dccdae2a2e8f3a5b6acfb85c0bd77332",
+    "services/workers/text_tokenizer.py": "cf99a45d40e59ca8be7692efc12855098485a671accce94769e9cea229e1101b",
+    "services/workers/text_adapter.py": "c50d96cbfc773e0058a3a6c239ca425a58b790f305f9b6fc66ea5354d93ac412",
+    "services/workers/text_registry.py": "0a75f7fd398b5262ba0a6b6990e3eeb6312ded846a519fe8cc3f9b2eb7ec23f1",
+    "services/workers/test_fixed_json.py": "5488acafa28ba020d19ea125cc66374d1f34a9f19e60dbb3e40fd956f4b9642d",
+    "services/api/fixed_json.py": "a677a61a01d3bfd35d58ac3f0a46e5aed7a767f570bfed865ee7539b429b85b7",
+    "services/api/catalog.py": "a0d3154631cd04d7c978f0b6c1dd5a42262cd5e11552ac0479bb177dbd8663e3",
+    "services/api/jobs.py": "36ecf4c497abb95a39134b56da9f185843e38d5b3f05b8beebbe1751619a7239",
+    "services/api/worker.py": "661fcb1f4b3a669343c4363b4be2a9ffab5bd17a3027ddb1eac0e2fb9cc06de2",
+    "services/api/test_fixed_json_api.py": "22a1a8056f6997ea8189d28a654c7dea4b10dac8e39a9be10f505012593100ee"
+  },
+  "scope": "Native bridge/private tokenizer/parser and public API regression using only injected CPU tokenizer/engine and disposable PostgreSQL schemas; no real native model or GPU qualification.",
+  "review_finding": {
+    "id": "fixed-json-admission-profile-withdrawal",
+    "stage": "after_capacity_arbitration_before_job_and_hold",
+    "problem": "A JSON qualification withdrawal while capacity admission waited could create a temporary queued job and credit hold. Inference and publication already rejected the withdrawn profile.",
+    "correction": "Revalidate the accepted JSON profile immediately after capacity.check and before inserting the job or reserving credits.",
+    "regressions": [
+      "test_fixture_profile_withdrawal_during_capacity_wait_creates_no_job_or_hold",
+      "test_native_profile_withdrawal_during_capacity_wait_creates_no_job_or_hold"
+    ]
+  },
+  "supersedes": {
+    "tests": 126,
+    "receipt_sha256": "d30af5aaaf5417cf8d0d0d1020f33cd91672879678e3748e28fdbd04cf80cc8d",
+    "preserved_history": ".data/fixed-json-engine/history/pre-admission-fence-20261124T052240Z"
+  },
+  "command": ".venv/bin/python -m pytest -q services/workers/test_fixed_json.py services/workers/test_text_adapter.py services/workers/test_text_parsing.py services/workers/test_text_client.py services/api/test_fixed_json_api.py --junitxml=.data/fixed-json-engine/admission-fence.xml",
+  "finished_at_utc": "2026-11-24T05:24:07.124561+00:00",
+  "source_after": {
+    "services/workers/fixed_json.py": "9c47eaf8eb115436bcdeafd88733879004f913cbc24da27fe0c1cf8ba4d66344",
+    "services/workers/text_client.py": "9ec47b89108f573a0bc9073b643cecf6dccdae2a2e8f3a5b6acfb85c0bd77332",
+    "services/workers/text_tokenizer.py": "cf99a45d40e59ca8be7692efc12855098485a671accce94769e9cea229e1101b",
+    "services/workers/text_adapter.py": "c50d96cbfc773e0058a3a6c239ca425a58b790f305f9b6fc66ea5354d93ac412",
+    "services/workers/text_registry.py": "0a75f7fd398b5262ba0a6b6990e3eeb6312ded846a519fe8cc3f9b2eb7ec23f1",
+    "services/workers/test_fixed_json.py": "5488acafa28ba020d19ea125cc66374d1f34a9f19e60dbb3e40fd956f4b9642d",
+    "services/api/fixed_json.py": "a677a61a01d3bfd35d58ac3f0a46e5aed7a767f570bfed865ee7539b429b85b7",
+    "services/api/catalog.py": "a0d3154631cd04d7c978f0b6c1dd5a42262cd5e11552ac0479bb177dbd8663e3",
+    "services/api/jobs.py": "36ecf4c497abb95a39134b56da9f185843e38d5b3f05b8beebbe1751619a7239",
+    "services/api/worker.py": "661fcb1f4b3a669343c4363b4be2a9ffab5bd17a3027ddb1eac0e2fb9cc06de2",
+    "services/api/test_fixed_json_api.py": "22a1a8056f6997ea8189d28a654c7dea4b10dac8e39a9be10f505012593100ee"
+  },
+  "exit_code": 0,
+  "tests": 128,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 42.368,
+  "source_unchanged": true,
+  "passed": true,
+  "xml_sha256": "59154643c02094e5fff3b2533240186c77bbecba052c642cc42769ee37c47153",
+  "log_sha256": "1d34463136548ba7d1601df1fd4dbaddb6031e70b98c6154512ed92dbe428a83",
+  "model_calls": 0,
+  "gpu_calls": 0,
+  "source_commit": "6e5e3927ba29f41f475f369537cb9250b8d75e2a",
+  "source_state": "Isolated uncommitted candidate bound by source hashes"
+}

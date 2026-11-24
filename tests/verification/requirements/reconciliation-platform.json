@@ -75,9 +75,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "The prior integrated public contracts validate 98 schemas and 282 portable roundtrips with 94 current/85 previous-consumer snapshots per language. Asset pagination adds optional scope-bound cursor/limit parameters to the existing AssetList shape, preserving older consumers; the new optional Staff GPU overview uses sanitized typed DTOs. Native SDK/device and production acceptance remain separate. The new candidate adds optional FixedJSONOutputProfile/StructuredOutput DTOs and preset descriptors without changing plain quote/job payloads; accepted profile authority is server-owned. Independent API and Chromium prove the one synthetic fixed preset, not native schema/tool qualification."
+      "rationale": "The prior integrated public contracts validate 98 schemas and 282 portable roundtrips with 94 current/85 previous-consumer snapshots per language. Asset pagination adds optional scope-bound cursor/limit parameters to the existing AssetList shape, preserving older consumers; the new optional Staff GPU overview uses sanitized typed DTOs. Native SDK/device and production acceptance remain separate. The new candidate adds optional FixedJSONOutputProfile/StructuredOutput DTOs and preset descriptors without changing plain quote/job payloads; accepted profile authority is server-owned. Independent API and Chromium prove the one synthetic fixed preset, not native schema/tool qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "F0.fixtures",
@@ -119,9 +125,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "The prior integrated 94-snapshot portable vectors include observed/unavailable GPU observations and bounded staff actions; 323 complete web unit cases/build pass. Actual disposable-API Chromium proves 237 asset metadata rows and an older timeline/master, plus a separate Staff authorization/recovery/status journey. Synthetic metadata/collector fixtures do not claim original byte or GPU qualification; the actual main Staff observation is separate. The explicitly opted-in fixed-JSON CPU fixture has a distinct synthetic profile; independent public API and one Chromium journey verify complete publication, no invalid/cancelled fragments, canonical Unicode/HTML-safe copy/history and one settlement. The new preset is not enabled by default and supplies no model quality/tokenizer qualification."
+      "rationale": "The prior integrated 94-snapshot portable vectors include observed/unavailable GPU observations and bounded staff actions; 323 complete web unit cases/build pass. Actual disposable-API Chromium proves 237 asset metadata rows and an older timeline/master, plus a separate Staff authorization/recovery/status journey. Synthetic metadata/collector fixtures do not claim original byte or GPU qualification; the actual main Staff observation is separate. The explicitly opted-in fixed-JSON CPU fixture has a distinct synthetic profile; independent public API and one Chromium journey verify complete publication, no invalid/cancelled fragments, canonical Unicode/HTML-safe copy/history and one settlement. The new preset is not enabled by default and supplies no model quality/tokenizer qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "F0.roundtrip",
@@ -184,9 +196,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Current envelopes preserve accepted source-policy hashes, private namespace/release/checkpoint scope and media image/adapter/execution limits. Actual main private and upscaled720 browser proofs verify exact pins, one durable attempt and one settlement. Composite video limits bind both component manifests; changed or missing output component pins are rejected. Host-only orphan cleanup binds live leases/completed approvals to fresh signed registry state without changing accepted runtime CODE. The new fixed-JSON quote/job/attempt binding includes exact schema/parser/tokenizer/runtime-settings/model pins; private native qualification and full-request tokenization are rechecked before holds, dispatch and publication. The synthetic fixture is explicitly separate, and no freeform schema/tool authority is exposed."
+      "rationale": "Current envelopes preserve accepted source-policy hashes, private namespace/release/checkpoint scope and media image/adapter/execution limits. Actual main private and upscaled720 browser proofs verify exact pins, one durable attempt and one settlement. Composite video limits bind both component manifests; changed or missing output component pins are rejected. Host-only orphan cleanup binds live leases/completed approvals to fresh signed registry state without changing accepted runtime CODE. The new fixed-JSON quote/job/attempt binding includes exact schema/parser/tokenizer/runtime-settings/model pins; private native qualification and full-request tokenization are rechecked before holds, dispatch and publication. The synthetic fixture is explicitly separate, and no freeform schema/tool authority is exposed. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "F0.profiles",
@@ -289,9 +307,15 @@
         "tools/ci/run.py",
         "tests/verification/ci/test_push_ci.py",
         "artifacts/verification/fixed-json/ci-stage-local.json",
-        "artifacts/verification/fixed-json/integration.json"
+        "artifacts/verification/fixed-json/integration.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "The private arupcsedu/tulshe repository is authenticated and published. Actual unfiltered hosted Push CI passes at 6e5e3927ba29f41f475f369537cb9250b8d75e2a on Python 3.12.12: 2188 controlled Python passes, 7 skips and 7 deselections; 22 public journeys, all 11 push PostgreSQL cases, 323 web units/build, 2 Chromium checks, 98 schemas, 6 migration prefixes and 53 requirement checks. Source custody verifies 1613 unchanged files against that exact checkout, whose application/CI/contract source matches product cc648ca. The earlier c02 receipt remains historical. New fixed-JSON source has separate API/Chromium evidence; its integrated hosted push is still pending. Overlapping totals are not added and no hardware/native/provider qualification is inferred."
+      "rationale": "The private arupcsedu/tulshe repository is authenticated and published. Actual unfiltered hosted Push CI passes at 6e5e3927ba29f41f475f369537cb9250b8d75e2a on Python 3.12.12: 2188 controlled Python passes, 7 skips and 7 deselections; 22 public journeys, all 11 push PostgreSQL cases, 323 web units/build, 2 Chromium checks, 98 schemas, 6 migration prefixes and 53 requirement checks. Source custody verifies 1613 unchanged files against that exact checkout, whose application/CI/contract source matches product cc648ca. The earlier c02 receipt remains historical. New fixed-JSON source has separate API/Chromium evidence; its integrated hosted push is still pending. Overlapping totals are not added and no hardware/native/provider qualification is inferred. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "P1.oidc",
@@ -990,9 +1014,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Historical implementation and packet evidence are carried forward for Monotonic SSE, reconnect, cursor gap snapshots, heartbeat and polling. The earlier integrated regression is historical; the fixed-JSON candidate has the separate source-bound evidence below. The new answer-json-v1 path uses the existing canonical result event and immutable job output_profile; no new public SSE event type is introduced. Independent PostgreSQL/API/Chromium verifies one complete JSON result, no token fragments, authorized history/reload and zero publication for invalid/cancelled output. Plain streaming retains its existing behavior."
+      "rationale": "Historical implementation and packet evidence are carried forward for Monotonic SSE, reconnect, cursor gap snapshots, heartbeat and polling. The earlier integrated regression is historical; the fixed-JSON candidate has the separate source-bound evidence below. The new answer-json-v1 path uses the existing canonical result event and immutable job output_profile; no new public SSE event type is introduced. Independent PostgreSQL/API/Chromium verifies one complete JSON result, no token fragments, authorized history/reload and zero publication for invalid/cancelled output. Plain streaming retains its existing behavior. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "P4.terminal",
@@ -1021,9 +1051,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Existing canonical cancellation/failure/partial-result rules are retained. The actual new video result settles225 credits once after validation and native drain; malformed/missing component metadata, changed pins, cancelled and uncertain native attempts are CPU negatives that refund without automatic inference replay. Fixed-JSON cancellation and legacy stop publish no partial value, release the hold once and discard valid late results; malformed/truncated or withdrawn output fails without charge. Complete JSON publication rechecks the accepted profile under the terminal fence, including later safety release, and a savepoint rolls back result writes if the profile changes before settlement. These new boundaries are CPU/disposable-database evidence, not real engine-failure qualification. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification."
+      "rationale": "Existing canonical cancellation/failure/partial-result rules are retained. The actual new video result settles225 credits once after validation and native drain; malformed/missing component metadata, changed pins, cancelled and uncertain native attempts are CPU negatives that refund without automatic inference replay. Fixed-JSON cancellation and legacy stop publish no partial value, release the hold once and discard valid late results; malformed/truncated or withdrawn output fails without charge. Complete JSON publication rechecks the accepted profile under the terminal fence, including later safety release, and a savepoint rolls back result writes if the profile changes before settlement. These new boundaries are CPU/disposable-database evidence, not real engine-failure qualification. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "P4.routing",
@@ -1057,9 +1093,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Current two-GPU routing maps text/research/FLUX to physical GPU 0 and native speech/music/video/conditioning to GPU 4. Capabilities are masked when the selected cold runtime is unavailable or the physical device is under maintenance/fault. The simple task/model/difficulty composer and explicit media presets are retained; no GPU output was newly generated for this change. Fixed-JSON capability metadata is advertised only after fresh exact profile resolution; stale preset/json metadata is stripped. The sole synthetic route requires cpu-dev plus explicit fixture opt-in. Only the existing interactive native text route may bind a qualified native preset; dedicated-cache/public research-SGLang JSON and arbitrary schema/tool/reasoning modes remain unavailable."
+      "rationale": "Current two-GPU routing maps text/research/FLUX to physical GPU 0 and native speech/music/video/conditioning to GPU 4. Capabilities are masked when the selected cold runtime is unavailable or the physical device is under maintenance/fault. The simple task/model/difficulty composer and explicit media presets are retained; no GPU output was newly generated for this change. Fixed-JSON capability metadata is advertised only after fresh exact profile resolution; stale preset/json metadata is stripped. The sole synthetic route requires cpu-dev plus explicit fixture opt-in. Only the existing interactive native text route may bind a qualified native preset; dedicated-cache/public research-SGLang JSON and arbitrary schema/tool/reasoning modes remain unavailable. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "P4.fairness",
@@ -1522,9 +1564,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Historical captured native compatibility bytes remain separate from the new default-off public feature. Shared vLLM/SGLang parser/client tests use injected CPU transports; public quote/job/result and actual Chromium verification use an unmistakably synthetic fixture. Accepted output profiles bind schema/parser/tokenizer evidence, settings/ceilings and all engine/model pins, with full-request overhead checks and complete-result-only publication. No native runtime was started or newly qualified, no public tool/reasoning authority is exposed and no production promotion is inferred. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification."
+      "rationale": "Historical captured native compatibility bytes remain separate from the new default-off public feature. Shared vLLM/SGLang parser/client tests use injected CPU transports; public quote/job/result and actual Chromium verification use an unmistakably synthetic fixture. Accepted output profiles bind schema/parser/tokenizer evidence, settings/ceilings and all engine/model pins, with full-request overhead checks and complete-result-only publication. No native runtime was started or newly qualified, no public tool/reasoning authority is exposed and no production promotion is inferred. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "I1.benchmark",
@@ -1686,9 +1734,15 @@
         "artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json",
         "artifacts/verification/fixed-json/web.json",
         "artifacts/verification/fixed-json/contracts.json",
-        "artifacts/verification/fixed-json/deployment.json"
+        "artifacts/verification/fixed-json/deployment.json",
+        "artifacts/verification/fixed-json/api-limits-final.json",
+        "artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json",
+        "artifacts/verification/fixed-json/ci-collection-repair.json",
+        "artifacts/verification/fixed-json/ci-collection-integrated.json",
+        "artifacts/verification/github-ci/hosted-3553403.json",
+        "tests/verification/fixed_json/__init__.py"
       ],
-      "rationale": "Historical captured native compatibility bytes remain separate from the new default-off public feature. Shared vLLM/SGLang parser/client tests use injected CPU transports; public quote/job/result and actual Chromium verification use an unmistakably synthetic fixture. Accepted output profiles bind schema/parser/tokenizer evidence, settings/ceilings and all engine/model pins, with full-request overhead checks and complete-result-only publication. No native runtime was started or newly qualified, no public tool/reasoning authority is exposed and no production promotion is inferred. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 128 source-hashed CPU/engine/API checks pass, including 45 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification."
+      "rationale": "Historical captured native compatibility bytes remain separate from the new default-off public feature. Shared vLLM/SGLang parser/client tests use injected CPU transports; public quote/job/result and actual Chromium verification use an unmistakably synthetic fixture. Accepted output profiles bind schema/parser/tokenizer evidence, settings/ceilings and all engine/model pins, with full-request overhead checks and complete-result-only publication. No native runtime was started or newly qualified, no public tool/reasoning authority is exposed and no production promotion is inferred. The post-review admission fence rechecks profile authority after capacity arbitration and before job/hold creation; 139 source-hashed CPU/engine/API checks pass, including 52 API cases and both fixture/native withdrawal-during-wait regressions. This owner packet overlaps the earlier JSON/API totals and does not establish native qualification. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and exact full-scope collection repair do not substitute for the corrected head's full push check."
     },
     {
       "id": "I2.benchmark",

@@ -3,7 +3,7 @@
 ## November 24 fixed JSON evidence
 
 See the [fixed JSON report](fixed-json-20261124.md) for the exact new source and
-receipts: 128 engine/API regression checks, 24 independent real-PostgreSQL API
+receipts: 139 engine/API regression checks, 25 independent real-PostgreSQL API
 checks, one actual Chromium journey with five acceptance checks, and a production
 web build plus 342 unit tests. Totals overlap and are not added. The native
 parser/tokenizer/model qualification remains blocked/default-off. The earlier

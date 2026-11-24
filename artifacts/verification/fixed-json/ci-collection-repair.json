@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "observed_at": "2026-11-24T05:53:09.206932+00:00",
+  "scope": "Exact hosted controlled-Python and deferred public-journey collection scopes after adding the missing fixed_json test package marker; collect-only, no test execution or model/provider calls.",
+  "base_product_commit": "e45d529081dfeaf36e64e27f7d2099cb70afb731",
+  "repair_path": "tests/verification/fixed_json/__init__.py",
+  "repair_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "repair_bytes": 0,
+  "controlled_collection": {
+    "exit_code": 0,
+    "selected": 2348,
+    "deselected": 7,
+    "total": 2355,
+    "arguments": "-m pytest -q tests services ml infra + ci.pytest_arguments() + --ignore=PUBLIC_JOURNEYS[0] + --deselect=PUBLIC_JOURNEYS[1] + --collect-only",
+    "log_sha256": "d288fac1fac648e0ca2db7a35e60e6d478271aac2792671e39ad81fd66b93cd4"
+  },
+  "deferred_public_collection": {
+    "exit_code": 0,
+    "selected": 22,
+    "arguments": "-m pytest -q *ci.PUBLIC_JOURNEYS --collect-only",
+    "log_sha256": "bece0bb52a29023a2ca7924f263a30b9aac51f96658ed4db077d187ff0ae0cd7"
+  },
+  "executed_test_cases": 0,
+  "main_application_rows_modified": false,
+  "environment": "CI allowlisted environment, cpu-dev, guarded CI DSN; collect-only does not run PG fixtures.",
+  "historical_failed_run": "https://github.com/arupcsedu/tulshe/actions/runs/45334576679",
+  "historical_failed_receipt": "artifacts/verification/github-ci/hosted-3553403.json",
+  "private_logs": "/raid/arup/tulshe-json-20261123/.data/fixed-json-independent"
+}

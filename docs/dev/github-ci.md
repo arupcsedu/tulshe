@@ -164,3 +164,11 @@ See [its receipt](../../artifacts/verification/github-ci/hosted-6e5e392.json).
 The newer [fixed JSON packet](fixed-json-20261124.md) adds the seventh stage above;
 its exact pushed head needs its own hosted check. Historical receipts retain
 their original source and denominators.
+
+
+The first fixed-JSON [3553403 push](https://github.com/arupcsedu/tulshe/actions/runs/45334576679)
+failed during Python collection: two verification files shared the bare module
+name `test_api`. No tests executed in that phase. [The failed receipt](../../artifacts/verification/github-ci/hosted-3553403.json)
+retains exact source, uploaded-log/ZIP hashes and owned cleanup. The package
+marker and full-scope collection checks in the [fixed JSON report](fixed-json-20261124.md)
+resolve that collision; each corrected pushed head receives a fresh full check.

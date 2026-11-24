@@ -7,16 +7,19 @@ properties. Plain text remains the default. The web composer shows an optional
 Response format control only when the selected capability advertises the preset;
 creation uses the existing single action.
 
-Integrated product: `1f29788f1057657c983c7352e3e0092ee21349fc`, cherry-picked
-from isolated candidate `2f6a6a9a0de088ac7c22ef5ffc1639f9cb915580` on baseline
-`6e5e3927ba29f41f475f369537cb9250b8d75e2a`. Candidate receipts bind their exact
-source hashes; the integrated product has identical code. The local backend was
-reloaded at zero active work and all 15 managed services are healthy. Native and
-synthetic JSON remain default-off in the serving configuration. This report
-supersedes the fixed-JSON source gap in [the November 23 inventory](recursive-execution-20261123.md).
-CI integration is `b71c926e34a3ccdb19d590a3d1c95ea50749b683`. The full hosted
-workflow must pass on the exact new pushed source; the prior
-6e5e392 hosted success retains its own scope.
+Application product: `cd904e47d5bb6843e9db0b12543826d1e089d2bc`, from isolated
+candidate `e45d529081dfeaf36e64e27f7d2099cb70afb731`. CI/package integration:
+`62a77e1910ad38c2154dab002cf46672bcfc746c`. The [integration receipt](../../artifacts/verification/fixed-json/integration.json)
+proves application/CI/contract/test source equivalence with isolated code
+`8e5d109e37ab6ee4674d85de6979bc9426dbe394`; metadata/history differ. Baseline was
+`6e5e3927ba29f41f475f369537cb9250b8d75e2a`.
+
+The corrected local backend was reloaded at zero active work and all 15 managed
+services are healthy. Native and synthetic JSON remain default-off in main.
+This report supersedes the fixed-JSON source gap in [the November 23 inventory](recursive-execution-20261123.md).
+Each pushed head's attached GitHub check supplies its hosted outcome; prior
+receipts retain their exact sources. The first JSON head `3553403` failed during
+Python collection, as recorded below, and is not passing integration evidence.
 
 ## Implemented behavior
 
@@ -70,9 +73,9 @@ to [the controller's custody, fault and foreign-allocation checks](two-a100.md).
 
 | Packet | Observed result and scope |
 | --- | --- |
-| Owner engine/API regression | **128 passed**, no skips: 83 worker/parser/client checks and 45 disposable-PostgreSQL/API cases. [The receipt](../../artifacts/verification/fixed-json/engine-api-regression.json) records the exact command and stable 11-file hashes, with private XML/log digests. All tokenizer/engine transports were injected CPU fixtures. |
-| [Independent public API](../../artifacts/verification/fixed-json/api-admission-final.json) | **24 passed**, no skips: discovery/default-off, authority denial, schema overhead, profile withdrawal, replay/one settlement, tenant boundaries, invalid/truncated output, cancellation and Unicode. Disposable schemas were removed; main application rows were not modified. |
-| [Independent browser](../../artifacts/verification/fixed-json/browser-20261124T052702Z-4ae3fb.json) | **One actual Chromium journey with five acceptance checks**, using isolated PostgreSQL/API/web and the interactive worker with synthetic output. Lost-ack retry/reload, JSON copy/history, cancellation, invalid-output suppression and foreign denial passed. Completed/cancelled/failed jobs charged 20/0/0 credits; held credits ended at zero, with one result event and no token fragments. Owned processes/schema were cleaned up. |
+| Owner engine/API regression | **139 passed**, no skips: 87 worker/parser/client checks and 52 disposable-PostgreSQL/API cases. [The receipt](../../artifacts/verification/fixed-json/engine-api-regression.json) records the exact command and stable 11-file hashes, with private XML/log digests. All tokenizer/engine transports were injected CPU fixtures. |
+| [Independent public API](../../artifacts/verification/fixed-json/api-limits-final.json) | **25 passed**, no skips: discovery/default-off, authority denial, schema overhead, profile withdrawal, replay/one settlement, tenant boundaries, invalid/truncated output, cancellation and Unicode. Disposable schemas were removed; main application rows were not modified. |
+| [Independent browser](../../artifacts/verification/fixed-json/browser-20261124T055104Z-e807a6.json) | **One actual Chromium journey with five acceptance checks**, using isolated PostgreSQL/API/web and the interactive worker with synthetic output. Lost-ack retry/reload, JSON copy/history, cancellation, invalid-output suppression and foreign denial passed. Completed/cancelled/failed jobs charged 20/0/0 credits; held credits ended at zero, with one result event and no token fragments. Owned processes/schema were cleaned up. |
 
 [Web checks](../../artifacts/verification/fixed-json/web.json) pass the production
 build and **342 unit tests in 15 files**, with all 81 inputs unchanged.
@@ -104,12 +107,32 @@ These packets overlap and are not added into one test total. The independent
 first attempt is preserved in
 [its receipt](../../artifacts/verification/fixed-json/api-first-candidate.json);
 its sole failure was a verifier input-boundary assumption, corrected before the
-earlier 23-case run. The final 24-case packet adds an independent post-capacity
+earlier 23-case run. The subsequent 24-case packet adds an independent post-capacity
 withdrawal check. A read-only review found that waiting for capacity could admit a
 temporary hold after qualification withdrawal. Rechecking immediately after that
 wait now returns `409 release_withdrawn` before any job, hold or posting; both
 fixture and native-profile regressions pass. The [earlier 126-case receipt](../../artifacts/verification/fixed-json/engine-api-before-admission-review.json)
-is historical evidence before those extra admission checks, not final acceptance. The [independent tests](../../tests/verification/fixed_json/)
+is historical evidence before those extra admission checks, not final acceptance.
+
+A second read-only review found a larger qualified private runtime could admit
+full-schema input above the smaller public quote limit. Preflight now uses the
+same accepted input/output envelope and defaults as dispatch. Input count 8000
+passes and 8001 fails against public 8000 even when runtime permits 9000; omitted
+output uses the public ceiling, and invalid output types/ceilings fail before
+tokenization. The final independent 25-case packet checks quote and admission
+with no job/hold/posting/inference on rejection. The [prior 128-case receipt](../../artifacts/verification/fixed-json/engine-api-before-accepted-limit-review.json)
+retains its earlier source and scope.
+
+The [initial hosted JSON push](../../artifacts/verification/github-ci/hosted-3553403.json)
+failed before execution: duplicate bare `test_api` module names caused one
+collection error. The new package marker fixes that namespace. [Independent
+collection repair](../../artifacts/verification/fixed-json/ci-collection-repair.json)
+and [coordinator integrated collection](../../artifacts/verification/fixed-json/ci-collection-integrated.json)
+pass: 2348 selected plus seven deselected controlled cases; deferred public
+journeys collect 22 cases separately. Collection is not test execution. The
+failed run preserves source/log/ZIP hashes and owned teardown; the corrected
+source needs its own attached push check.
+ The [independent tests](../../tests/verification/fixed_json/)
 and [owner API cases](../../services/api/test_fixed_json_api.py) remain reproducible.
 Native two-engine compatibility, representative schema validity/quality and
 performance campaigns have not run for this new public feature.

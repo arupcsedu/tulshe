@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
   "passed": true,
-  "started_at_utc": "2026-11-24T05:25:28.150909+00:00",
-  "completed_at_utc": "2026-11-24T05:25:42.118588+00:00",
-  "source_commit": "1f29788f1057657c983c7352e3e0092ee21349fc",
+  "started_at_utc": "2026-11-24T05:50:24.279865+00:00",
+  "completed_at_utc": "2026-11-24T05:50:37.997957+00:00",
+  "source_commit": "cd904e47d5bb6843e9db0b12543826d1e089d2bc",
   "scope": "Reload existing local backend and workers at zero active work; web Vite observes source. No GPU lifecycle, native JSON qualification, generation or customer ledger mutation.",
   "command": ".venv/bin/python tools/dev-services.py restart api api-s3 worker worker-media worker-image worker-short-media worker-long-media worker-research worker-provider worker-encoding temporal-interactive temporal-long-media",
   "preflight_work": {

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "b71c926e34a3ccdb19d590a3d1c95ea50749b683",
+  "audited_commit": "62a77e1910ad38c2154dab002cf46672bcfc746c",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -11,10 +11,10 @@
     "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
   },
   "runtime_observation": {
-    "observed_at": "2026-11-24T05:25:42.114074+00:00",
+    "observed_at": "2026-11-24T05:50:37.993322+00:00",
     "client_as_of": "2026-11-23",
     "client_timezone": "America/New_York",
-    "authority": "Authenticated read-only Docker/configuration, HTTP and PostgreSQL observation after fixed JSON product1f29788 API/worker reload at zero active work. One development session is created; no inference, model/container lifecycle or ledger mutation. The default-off public feature has separate explicit synthetic fixture API/browser proof.",
+    "authority": "Authenticated read-only Docker/configuration, HTTP and PostgreSQL observation after corrected accepted-limit productcd904e4 API/worker reload at zero active work. One development session is created; no inference, model/container lifecycle or ledger mutation. Code62a77e1 adds only the verification package marker after that application reload. Explicit synthetic API/browser and full-scope collection evidence remain separate from native qualification.",
     "snapshot_evidence": "artifacts/verification/fixed-json/current-state.json",
     "collector_path": "tests/verification/two_a100/current_state.py",
     "collector_sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
@@ -101,8 +101,15 @@
       "observed_hosted_source": "6e5e3927ba29f41f475f369537cb9250b8d75e2a",
       "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45327227527",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "pending exact fixed-JSON integrated source push",
-      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-6e5e392.json"
+      "new_product_integrated_push_verification": "Required attached exact-head push check; not yet executed at this dated baseline generation.",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-6e5e392.json",
+      "latest_observed_attempt": {
+        "source_commit": "35534032186af75d01681e97fafba9e9a0a338fe",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45334576679",
+        "status": "failure",
+        "reason": "One pytest module-name collision during collection; zero controlled Python tests executed. Package namespace repaired and exact full-scope collection passes on corrected source.",
+        "evidence": "artifacts/verification/github-ci/hosted-3553403.json"
+      }
     }
   }
 }

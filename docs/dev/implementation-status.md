@@ -5,7 +5,7 @@
 The [new source/evidence report](fixed-json-20261124.md) records one default-off
 fixed JSON preset through capability, quote, admission, attempt tokenization,
 whole-result settlement, SSE history and web display/copy. The independent
-24-case API packet and Chromium journey pass; engine/API regressions pass 128
+25-case API packet and Chromium journey pass; engine/API regressions pass 139
 checks and web build/unit checks pass 342 tests. These packets overlap. These checks verify
 synthetic CPU execution; native profiles remain
 disabled. Broader schemas/tools/reasoning and SGLang public integration remain

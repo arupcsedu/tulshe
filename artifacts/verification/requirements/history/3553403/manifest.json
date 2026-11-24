@@ -1,0 +1,36 @@
+{
+  "source_commit": "35534032186af75d01681e97fafba9e9a0a338fe",
+  "scope": "Preserved pre-accepted-limit-review moving audit; not acceptance for the later fix.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archived_path": "artifacts/verification/requirements/history/3553403/current-baseline.json",
+      "sha256": "fc71d29ac4f9f95b8877cfb1cbe9be63351e6a6075c97ef4ec6fabfbfc4d73b8"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archived_path": "artifacts/verification/requirements/history/3553403/reconciliation-platform.json",
+      "sha256": "585b9f7afdedb0ecbea0bb6b3696d6a53120f00c760feb88be7fcf05e1bc8d20"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archived_path": "artifacts/verification/requirements/history/3553403/reconciliation-acceptance.json",
+      "sha256": "f3869c6bdc3567aa4b459a779b23c5e2c4b16aa4607c075fa0499940feabffc9"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archived_path": "artifacts/verification/requirements/history/3553403/current-requirements.json",
+      "sha256": "a294500778ad21d3d79973291a03823acef787f561470157c6ecda4f4fd46978"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archived_path": "artifacts/verification/requirements/history/3553403/current-requirements.md",
+      "sha256": "705a825760e6f38e37c66135fe567882a8102eac12b1de1f3cb8a2f63161bfae"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archived_path": "artifacts/verification/requirements/history/3553403/current-audit-check.json",
+      "sha256": "5ee4f7c65a44ae005a0630946a8034036659ecc8278b6d95664f97eefd2d5758"
+    }
+  ]
+}

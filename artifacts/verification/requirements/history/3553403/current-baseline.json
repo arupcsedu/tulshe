@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-11-24",
+  "audited_commit": "b71c926e34a3ccdb19d590a3d1c95ea50749b683",
+  "source": "docs/tulshe-dev.md",
+  "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
+  "preserved_inputs": {
+    "artifacts/verification/requirements/remaining-requirements.json": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae",
+    "artifacts/verification/requirements/remaining-requirements.md": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba",
+    "artifacts/verification/requirements/checkpoint-risks.md": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b",
+    "tests/verification/requirements/accepted.json": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
+  },
+  "runtime_observation": {
+    "observed_at": "2026-11-24T05:25:42.114074+00:00",
+    "client_as_of": "2026-11-23",
+    "client_timezone": "America/New_York",
+    "authority": "Authenticated read-only Docker/configuration, HTTP and PostgreSQL observation after fixed JSON product1f29788 API/worker reload at zero active work. One development session is created; no inference, model/container lifecycle or ledger mutation. The default-off public feature has separate explicit synthetic fixture API/browser proof.",
+    "snapshot_evidence": "artifacts/verification/fixed-json/current-state.json",
+    "collector_path": "tests/verification/two_a100/current_state.py",
+    "collector_sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
+    "web_and_api_http": 200,
+    "managed_processes_running": 15,
+    "gpu_model_containers_stopped": 12,
+    "gpu_model_containers_running": 0,
+    "original_backups_preserved": 12,
+    "gpu_profile": "two-a100",
+    "allowed_devices": [
+      0,
+      4
+    ],
+    "maximum_a100_devices": 2,
+    "runtime_mode": "exclusive-cold-profiles",
+    "maximum_running_cells_per_device": 1,
+    "automatic_model_start": false,
+    "gpu_activation_blocked": true,
+    "foreign_allocations_by_allowed_device": {
+      "0": [
+        "ragbench_engine"
+      ],
+      "4": [
+        "ragbench_engine"
+      ]
+    },
+    "all_tulshe_gpu_containers": {
+      "gpu_request_container_count": 45,
+      "running_count": 0,
+      "restart_disabled_count": 45
+    },
+    "available_native_profiles": 0,
+    "physical_gpu_capabilities": 15,
+    "available_capabilities": 13,
+    "available_by_environment": {
+      "cpu-dev": 10,
+      "live-read-only": 2,
+      "cpu-pretrained-staging": 1
+    },
+    "known_blocked_native_profiles": [
+      "text-qwen35-9b",
+      "research-model-brief",
+      "research-model-deep",
+      "speech-qwen3-06b",
+      "song-acestep15",
+      "video-kandinsky6-lite",
+      "effects-moss",
+      "song-acestep15-120",
+      "video-kandinsky720",
+      "video-kandinsky6-image",
+      "video-kandinsky6-audio",
+      "video-wan22-performer",
+      "video-ltx25-audio",
+      "image-flux-klein",
+      "image-z-turbo"
+    ],
+    "nonterminal_jobs": 0,
+    "active_execution_leases": 0,
+    "held_credits": 0,
+    "financial": {
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "runtime_purge_pending": 0,
+      "deletion_backlog": 0
+    },
+    "gpu_indices": [
+      0,
+      4
+    ],
+    "display_gpu_excluded": 3,
+    "model_starts": 0,
+    "generation_jobs_submitted": 0,
+    "live_two_a100_output_qualification": false,
+    "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
+    "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
+    "qualification_effect": "Current configuration remains twelve stopped cold variants on A1000/4 only, one loaded runtime per allowed device and twelve original backups preserved. The retained foreign allocation blocks activation; all15 native/GPU capabilities remain unavailable. Prior project paging, Staff GPU observations and current GPU0 cache provisioning retain their separate evidence. One fixed answer-json-v1 public/backend/web path now exists with exact profile/final-publication gates, full-request tokenizer protocol and synthetic CPU/API/Chromium evidence. Both native and synthetic JSON flags remain disabled in main; no native JSON parser/runtime/quality/latency qualification is issued or inferred. Historical November20 four-device outputs/cache proofs retain their original scope.",
+    "deployment_evidence": "artifacts/verification/fixed-json/deployment.json",
+    "staff_gpu_web_evidence": "artifacts/verification/gpu-deployment-web/main-live.json",
+    "github_publication": {
+      "repository": "https://github.com/arupcsedu/tulshe",
+      "visibility": "private",
+      "authenticated_account": "arupcsedu",
+      "observed_hosted_source": "6e5e3927ba29f41f475f369537cb9250b8d75e2a",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45327227527",
+      "observed_hosted_status": "success",
+      "new_product_integrated_push_verification": "pending exact fixed-JSON integrated source push",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-6e5e392.json"
+    }
+  }
+}

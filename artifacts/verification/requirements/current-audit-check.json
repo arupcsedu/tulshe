@@ -1,19 +1,19 @@
 {
   "schema_version": "1.0.0",
   "client_as_of": "2026-11-24",
-  "started_at": "2026-11-24T05:36:35.389588+00:00",
-  "completed_at": "2026-11-24T05:36:38.503232+00:00",
-  "elapsed_seconds": 3.114,
-  "product_baseline_commit": "b71c926e34a3ccdb19d590a3d1c95ea50749b683",
-  "integrated_application_ci_source_commit": "b71c926e34a3ccdb19d590a3d1c95ea50749b683",
+  "started_at": "2026-11-24T05:57:15.067857+00:00",
+  "completed_at": "2026-11-24T05:57:18.258756+00:00",
+  "elapsed_seconds": 3.191,
+  "product_baseline_commit": "62a77e1910ad38c2154dab002cf46672bcfc746c",
+  "integrated_application_ci_source_commit": "62a77e1910ad38c2154dab002cf46672bcfc746c",
   "scope": "Offline193-row reconciliation after fixed JSON backend/web and corrected admission proof, portable codecs and zero-work reload. No GPU/native/provider/platform qualification is inferred.",
   "command": "make requirements-check",
   "exit_code": 0,
   "focused_tests_passed": 53,
-  "focused_pytest_elapsed_seconds": 1.91,
+  "focused_pytest_elapsed_seconds": 1.92,
   "regeneration_and_check_passed": true,
   "historical_inputs_preserved": true,
-  "evidence_file_hashes_verified": 234,
+  "evidence_file_hashes_verified": 240,
   "input_hashes_verified": 9,
   "requirements_summary": {
     "requirements": 193,
@@ -53,7 +53,7 @@
   "product_code_changes_since_baseline": [],
   "services_or_model_calls": 0,
   "log": ".data/fixed-json/requirements-check.log",
-  "log_sha256": "cf9103adc24ce92561a0a06a828ec898c37a280de0d2d673675eca785732508b",
+  "log_sha256": "fac4b42b36f50960e8cebd42024dc76c09017e0ec2567ed75fecc47aa94a90e4",
   "source_and_output_manifest": [
     {
       "path": "Makefile",
@@ -65,11 +65,11 @@
     },
     {
       "path": "artifacts/verification/requirements/current-requirements.json",
-      "sha256": "a294500778ad21d3d79973291a03823acef787f561470157c6ecda4f4fd46978"
+      "sha256": "626cc3ecec16488009c8fb5006764c6bcd95f597167348e87a1f5379d4ef78ae"
     },
     {
       "path": "artifacts/verification/requirements/current-requirements.md",
-      "sha256": "705a825760e6f38e37c66135fe567882a8102eac12b1de1f3cb8a2f63161bfae"
+      "sha256": "41119937fa89efd474217593f82bd3d8e8463d92f2a0a9deb51c27190aa39eaf"
     },
     {
       "path": "artifacts/verification/requirements/remaining-requirements.json",
@@ -85,19 +85,19 @@
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "ca26182b2295a4be9d84191eb599cd8c18b4b3b035eba1048f1e44eab7d7bbb5"
+      "sha256": "ad3d076f9c706311cfc4498dcbebd238450ebcdb64c83dc0313d7aa241d64d00"
     },
     {
       "path": "docs/dev/fixed-json-20261124.md",
-      "sha256": "28ce3812bdfa951e47a9825f9d46d988f333f203015bc86d9bd56f214a4ef59f"
+      "sha256": "b55e070053e4ff05129ecdef461e7446ea1568965c088f3bd7f447b71fbb1676"
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "ca32b51d569571fd6ff430b7b7d3ebdb858e207af58ae89f3ed924113ea36e50"
+      "sha256": "d11ecf2ee23348b96cbb8886a13493134a9ae9753bff7af6e66d4496fbe14b27"
     },
     {
       "path": "docs/dev/verification.md",
-      "sha256": "0e432c1fe914caa7984b9d3a49be783c0126d0c5bb95a8adf004ed3f80c974fd"
+      "sha256": "0086afd7f52f0f5c73cb893f6ef422768f57122076ec8fc51842f38277606c82"
     },
     {
       "path": "docs/tulshe-dev.md",
@@ -109,7 +109,7 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "fc71d29ac4f9f95b8877cfb1cbe9be63351e6a6075c97ef4ec6fabfbfc4d73b8"
+      "sha256": "5a5e04b58f4f9f6486837bcf8147a2fd35bdf9738d7ba03854961e173600bc45"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
@@ -117,11 +117,11 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "f3869c6bdc3567aa4b459a779b23c5e2c4b16aa4607c075fa0499940feabffc9"
+      "sha256": "5f1ef0c31994604b1f0e397ab679408eb4a5df77e2a2e76cd12efba2dd63e80b"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "585b9f7afdedb0ecbea0bb6b3696d6a53120f00c760feb88be7fcf05e1bc8d20"
+      "sha256": "d033d055a5f2fbf87f5f75560a599a8fb4925bff21d9fecda53a26879f2b93f6"
     },
     {
       "path": "tests/verification/requirements/test_current_matrix.py",

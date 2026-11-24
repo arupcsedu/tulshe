@@ -22,6 +22,17 @@ GitHub section tracks each later integrated source's separate outcome.
 | 2 | Continue full general-web reasoning, FP8/public64K, supported video/LTX and broader adapter/media-training work | Exact source/runtime/access/rights requirements and independent quality/semantic evaluation are listed in the report; these remain source/engineering gaps as well as qualification work. |
 | 2 | Execute external, policy, human, deployment and fleet gates when prerequisites exist | No policy, credentials, human observations or physical fleet are invented. iOS/Android-dependent acceptance remains excluded. |
 
+The next bounded source packet is an explicit, default-off SGLang text/fixed-JSON
+route using the existing BF16 research runtime and accepted 8k/2k text envelope.
+It needs trusted route/profile mapping, admission/worker wiring and physical-GPU0
+mutual exclusion with research, plus independent CPU/API/web tests. Native
+activation still needs genuine parser/tokenizer/runtime evidence and free allowed
+hardware. A separate bounded accounting packet can persist lease intervals and
+expose staff allocation estimates; it must retain unknown kernel time/actual cost
+until engine-side attribution and authentic rates exist. Both are source work,
+not completed qualifications, and are scoped for separate three-to-five-hour
+implementation/verification passes.
+
 The current 193-row matrix remains 145 implemented / 47 partial / one superseded.
 The 47 partial rows are 32 base requirements and 15 dependent scenarios, not 47
 independent missing backend endpoints. A Staff GPU snapshot is a dated read-only

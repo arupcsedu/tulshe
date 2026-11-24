@@ -1,0 +1,91 @@
+{
+  "schema": "tulshe.github-hosted-cpu-ci.receipt.v1",
+  "status": "failed",
+  "passed": false,
+  "observed_at": "2026-11-24T05:52:35.499807+00:00",
+  "candidate_commit": "35534032186af75d01681e97fafba9e9a0a338fe",
+  "repository": {
+    "name": "arupcsedu/tulshe",
+    "private": true,
+    "default_branch": "main"
+  },
+  "workflow": {
+    "name": "Push CI",
+    "run_id": 45334576679,
+    "run_attempt": 1,
+    "event": "push",
+    "head_branch": "main",
+    "url": "https://github.com/arupcsedu/tulshe/actions/runs/45334576679",
+    "job_url": "https://github.com/arupcsedu/tulshe/actions/runs/45334576679/job/138243518098",
+    "conclusion": "failure",
+    "retry_or_dispatch_by_observer": false
+  },
+  "hosted_runtime": {
+    "image": "ubuntu-24.04",
+    "python": "3.12.12",
+    "node": "22.23.5",
+    "cpu_tooling_install": "passed",
+    "chromium_system_dependencies_install": "passed"
+  },
+  "failure": {
+    "phase": "controlled Python test collection",
+    "reason": "Both fixed_json/test_api.py and project_asset_pagination/test_api.py were imported as bare test_api because the new fixed_json test directory lacked a package marker.",
+    "pytest_exit_code": 2,
+    "collection_errors": 1,
+    "executed_test_cases": 0,
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "1",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "1",
+        "time": "4.398",
+        "timestamp": "2026-11-24T05:49:59.347671+00:00",
+        "hostname": "ip-10-0-131-225"
+      }
+    ],
+    "safe_fix": "Add tests/verification/fixed_json/__init__.py and check the full CI collection scope before the next normal push."
+  },
+  "results": {
+    "dependencies": "passed",
+    "contracts": "passed",
+    "controlled_python": "collection_failed_no_tests_executed",
+    "web_build": "not_run",
+    "web_unit": "not_run",
+    "public_journeys": "not_run",
+    "chromium_existing": "not_run",
+    "chromium_fixed_json": "not_run",
+    "requirements_audit": "not_run",
+    "migrations": "not_run"
+  },
+  "source_custody": {
+    "file_count": 1644,
+    "source_unchanged": true,
+    "exact_checkout_match_verified": true,
+    "manifest_sha256": "b0ccf1f64f02eecf7c5fb2a41b54d5dba5ec6e5416a56a2464c44978320dfd57",
+    "full_report_sha256": "3ceacd33a457e61daf623fd2ac86313ee97d6aade8a4f265b94090e123cc3020"
+  },
+  "cleanup": {
+    "owned_docker_teardown_reported": true,
+    "service_process_context_completed": true,
+    "cleanup_log_sha256": "de51aa40f0e2eba1435ef49fe9847d62901e7c1ed15dd8b5785ab0d42e7ddc8e",
+    "verification_boundary": "Successful owned service context and Docker cleanup log; ephemeral hosted VM not inspected afterward."
+  },
+  "artifact": {
+    "id": 14893803481,
+    "name": "cpu-ci-45334576679-1",
+    "size_in_bytes": 160906,
+    "digest": "sha256:6d91836b63470e3afa0e02b09c0bb3f2b29b61cf026e33ab183808d932dd32af",
+    "downloaded_zip_sha256": "6d91836b63470e3afa0e02b09c0bb3f2b29b61cf026e33ab183808d932dd32af",
+    "downloaded_digest_matches_server": true,
+    "step_log_hashes_all_match": true,
+    "python_failure_log_sha256": "0f787801db11e21cde9ae51f5eee9305370a602a4e62e4e697f630dcd2eaaabe",
+    "github_log_sha256": "5d96264b415c1c32ffb5694ad721e8d45b26edec703f05cdcb711290d554c00e",
+    "private_local_archive": "/raid/arup/tulshe-ci-hosted-20261123/.data/hosted-ci/run-45334576679"
+  },
+  "qualification_boundaries": {
+    "physical_gpu_native_model_provider_mobile": "not_run",
+    "synthetic_JSON_browser": "not_run_on_this_failed_hosted_candidate"
+  }
+}
