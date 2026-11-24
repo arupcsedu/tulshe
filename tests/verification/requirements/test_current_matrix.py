@@ -249,7 +249,7 @@ def report_fixture(audit, inputs):
     midpoint = len(reviews) // 2
     for name, part in zip(audit.REVIEWS, [reviews[:midpoint], reviews[midpoint:]], strict=True):
         (root / name).write_text(json.dumps({"rows": part}))
-    for task in audit.queue_for([]):
+    for task in audit.queue_for([], baseline["runtime_observation"]):
         path = root / task["runbook"]
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,730 @@
+{
+  "schema_version": "1.0.0",
+  "client_as_of": "2026-11-23",
+  "client_timezone": "America/New_York",
+  "observation_started_at_utc": "2026-11-24T02:16:12.062438+00:00",
+  "observed_at_utc": "2026-11-24T02:16:20.366619+00:00",
+  "database_observed_at_utc": "2026-11-24T02:16:18.173402+00:00",
+  "scope": "Current CPU-service, configured GPU-container, authenticated catalog and financial observation; no model start, inference, release qualification or foreign-workload changes.",
+  "collector_path": "tests/verification/two_a100/current_state.py",
+  "collector_sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
+  "source_commit": "bf2e27f32b374571f20cdd7b4ca55a68953ed159",
+  "gpu_profile_environment": "two-a100",
+  "two_a100_status": {
+    "profile": "two-a100",
+    "allowed_devices": [
+      0,
+      4
+    ],
+    "maximum_a100_devices": 2,
+    "runtime_mode": "exclusive-cold-profiles",
+    "cells": {
+      "conditioned-audio": {
+        "canonical_name": "tulshe-conditioned-audio-gpu1",
+        "container_id": "84f5cab2f62cbf705616a8d7938dae394caa17e20bbefbbf0453a6df0147adff",
+        "image": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+        "device": 4,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          4
+        ],
+        "restart_policy": "no"
+      },
+      "conditioned-image": {
+        "canonical_name": "tulshe-conditioned-image-gpu4",
+        "container_id": "b80d7d8592ffc34890006c36c61b5e968a04947046dc1350c89344969cdd9c1d",
+        "image": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+        "device": 4,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          4
+        ],
+        "restart_policy": "no"
+      },
+      "effects": {
+        "canonical_name": "tulshe-effects-gpu4",
+        "container_id": "b7a390890cc426384c45fc8b69677b3c3eb2d3dbd51ff15bce52211ea66f0a86",
+        "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+        "device": 4,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          4
+        ],
+        "restart_policy": "no"
+      },
+      "image": {
+        "canonical_name": "tulshe-image-gpu1",
+        "container_id": "5f70c68ce37ac6f3a0976e5a301fde23d61205cc06b3a006bb6691e55c29bb11",
+        "image": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+        "device": 0,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          0
+        ],
+        "restart_policy": "no"
+      },
+      "music": {
+        "canonical_name": "tulshe-music-gpu4",
+        "container_id": "25240b679b8857e0554dd95e5e7de3f3c57fb8302224f9ceafcf1bab6a1ec132",
+        "image": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+        "device": 4,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          4
+        ],
+        "restart_policy": "no"
+      },
+      "music120": {
+        "canonical_name": "tulshe-music-120-gpu4",
+        "container_id": "05f2dcdb29b3120d6328f9f4f2388f5e2832138fccd3f75095c33b667e4cd273",
+        "image": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+        "device": 4,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          4
+        ],
+        "restart_policy": "no"
+      },
+      "research": {
+        "canonical_name": "tulshe-research-gpu2",
+        "container_id": "9f663509f8c78290bf52bcfdf88cc7859007abff130f443a72068ff4679ae5e3",
+        "image": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+        "device": 0,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          0
+        ],
+        "restart_policy": "no"
+      },
+      "speech": {
+        "canonical_name": "tulshe-speech-gpu4",
+        "container_id": "4d45169a7ef4309de7682e5139f8eb97a0f44e3fb17b76577ab6ecb4fd704b6b",
+        "image": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+        "device": 4,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          4
+        ],
+        "restart_policy": "no"
+      },
+      "text": {
+        "canonical_name": "tulshe-text-gpu0",
+        "container_id": "c47635770ba093c86844ca0069dc5e6c6a571725329af79aa58ea7d5c1eba1d0",
+        "image": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+        "device": 0,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          0
+        ],
+        "restart_policy": "no"
+      },
+      "video": {
+        "canonical_name": "tulshe-video-gpu4",
+        "container_id": "8731ec1369bb8ecb70f957f48c35c1abd21e4672f1c7cebc5d7d83eec1d0b358",
+        "image": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+        "device": 4,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          4
+        ],
+        "restart_policy": "no"
+      },
+      "video720": {
+        "canonical_name": "tulshe-video-720-gpu4",
+        "container_id": "717aa3caf5c94ddcaee7113cf7ef1f34b7558a4ea5463266576b32da3f94e172",
+        "image": "sha256:e4d14c77bc9d73843618037d4e6bdbc6c4e1837581afbfd48311d11049d78809",
+        "device": 4,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          4
+        ],
+        "restart_policy": "no"
+      },
+      "wan": {
+        "canonical_name": "tulshe-conditioned-wan-gpu1",
+        "container_id": "91de6375f9fe66f7e5fc9038d355cd6e999c34305c5277d5f008c59f35236d98",
+        "image": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+        "device": 4,
+        "running": false,
+        "state": "created",
+        "started_at": "0001-01-01T00:00:00Z",
+        "gpu_device_ids": [
+          4
+        ],
+        "restart_policy": "no"
+      }
+    },
+    "running_profiles": {
+      "0": [],
+      "4": []
+    },
+    "generation_calls": 0,
+    "live_model_qualification": false
+  },
+  "cold_profile_groups": {
+    "0": [
+      "text",
+      "research",
+      "image"
+    ],
+    "4": [
+      "speech",
+      "music",
+      "music120",
+      "video",
+      "video720",
+      "effects",
+      "conditioned-image",
+      "conditioned-audio",
+      "wan"
+    ]
+  },
+  "maximum_running_cells_per_device": 1,
+  "automatic_model_start": false,
+  "all_tulshe_gpu_containers": {
+    "gpu_request_container_count": 45,
+    "running_count": 0,
+    "restart_disabled_count": 45
+  },
+  "foreign_allocations_by_allowed_device": {
+    "0": [
+      "ragbench_engine"
+    ],
+    "4": [
+      "ragbench_engine"
+    ]
+  },
+  "foreign_containers": {
+    "ragbench_engine": {
+      "running": true,
+      "started_at": "2026-11-24T00:25:50.569961594Z",
+      "gpu_device_ids": [
+        "0",
+        "1",
+        "2",
+        "4"
+      ],
+      "all_devices_requested": false,
+      "restart_policy": "no"
+    }
+  },
+  "foreign_allocation_blocks_activation": true,
+  "hardware_a100_inventory": [
+    {
+      "device": 0,
+      "name": "NVIDIA A100-SXM4-80GB",
+      "memory_used_mib": 77203,
+      "memory_free_mib": 3950,
+      "memory_total_mib": 81920
+    },
+    {
+      "device": 1,
+      "name": "NVIDIA A100-SXM4-80GB",
+      "memory_used_mib": 77203,
+      "memory_free_mib": 3950,
+      "memory_total_mib": 81920
+    },
+    {
+      "device": 2,
+      "name": "NVIDIA A100-SXM4-80GB",
+      "memory_used_mib": 77203,
+      "memory_free_mib": 3950,
+      "memory_total_mib": 81920
+    },
+    {
+      "device": 4,
+      "name": "NVIDIA A100-SXM4-80GB",
+      "memory_used_mib": 77203,
+      "memory_free_mib": 3950,
+      "memory_total_mib": 81920
+    }
+  ],
+  "admission_fences": {
+    "0": {
+      "maintenance": false,
+      "unavailable_for_admission": false
+    },
+    "4": {
+      "maintenance": false,
+      "unavailable_for_admission": false
+    }
+  },
+  "http_health": {
+    "api": {
+      "port": 8000,
+      "status_code": 200,
+      "status": "ok",
+      "profile": "cpu-dev",
+      "version": "0.1.0"
+    },
+    "api_s3": {
+      "port": 8001,
+      "status_code": 200,
+      "status": "ok",
+      "profile": "cpu-dev",
+      "version": "0.1.0"
+    },
+    "web": {
+      "port": 5173,
+      "status_code": 200
+    }
+  },
+  "managed_services": {
+    "api": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "api-s3": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "worker": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "worker-media": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "worker-image": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "worker-short-media": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "worker-long-media": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "worker-research": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "worker-provider": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "worker-encoding": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "cleanup": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "admin-worker": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "web": {
+      "alive": true,
+      "gpu_profile": null
+    },
+    "temporal-interactive": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    },
+    "temporal-long-media": {
+      "alive": true,
+      "gpu_profile": "two-a100"
+    }
+  },
+  "managed_services_alive": 15,
+  "managed_services_total": 15,
+  "database": {
+    "nonterminal_jobs": 0,
+    "active_execution_leases": 0,
+    "all_live_execution_leases": 0,
+    "unfinished_outbox": 0,
+    "held_credits": 0,
+    "active_gpu_training": 0
+  },
+  "financial": {
+    "unbalanced_journals": 0,
+    "wallet_projection_drift": 0,
+    "terminal_unsettled": 0,
+    "runtime_purge_pending": 0,
+    "deletion_backlog": 0
+  },
+  "authenticated_catalog": {
+    "status_code": 200,
+    "actor": "Alice development session",
+    "workspace": "workspace_alpha",
+    "price_version": "price_2026_11_v5",
+    "total_capabilities": 30,
+    "available_capabilities": 13,
+    "physical_gpu_capabilities": 15,
+    "available_physical_gpu_capabilities": 0,
+    "native_profiles": 15,
+    "available_native_profiles": 0,
+    "available_by_environment": {
+      "cpu-dev": 10,
+      "live-read-only": 2,
+      "cpu-pretrained-staging": 1
+    },
+    "capabilities": [
+      {
+        "id": "text-standard",
+        "mode": "text",
+        "route": "fixture-vllm",
+        "environment_profile": "cpu-dev",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "research-brief",
+        "mode": "research_brief",
+        "route": "fixture-sglang",
+        "environment_profile": "cpu-dev",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "research-deep",
+        "mode": "deep_research",
+        "route": "fixture-sglang",
+        "environment_profile": "cpu-dev",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "song-standard",
+        "mode": "song",
+        "route": "native-codec-fixture",
+        "environment_profile": "cpu-dev",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "speech-standard",
+        "mode": "speech",
+        "route": "native-codec-fixture",
+        "environment_profile": "cpu-dev",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "effects-standard",
+        "mode": "effects",
+        "route": "native-codec-fixture",
+        "environment_profile": "cpu-dev",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "video-draft",
+        "mode": "video",
+        "route": "native-codec-fixture",
+        "environment_profile": "cpu-dev",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "video-quality",
+        "mode": "video",
+        "route": "native-codec-fixture",
+        "environment_profile": "cpu-dev",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "external-video",
+        "mode": "video",
+        "route": "fixture-provider-video",
+        "environment_profile": "cpu-dev",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "external-audio",
+        "mode": "song",
+        "route": "fixture-provider-audio",
+        "environment_profile": "cpu-dev",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "text-qwen35-9b",
+        "mode": "text",
+        "route": "native-vllm-text",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The pinned local language model is not ready.",
+        "physical_device": 0
+      },
+      {
+        "id": "research-live-brief",
+        "mode": "research_brief",
+        "route": "wikipedia-readonly",
+        "environment_profile": "live-read-only",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "research-live-deep",
+        "mode": "deep_research",
+        "route": "wikipedia-readonly",
+        "environment_profile": "live-read-only",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "research-web-brief",
+        "mode": "research_brief",
+        "route": "approved-web-readonly",
+        "environment_profile": "approved-web-read-only",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The reviewed web search/source profile is disabled or unavailable.",
+        "physical_device": null
+      },
+      {
+        "id": "research-web-deep",
+        "mode": "deep_research",
+        "route": "approved-web-readonly",
+        "environment_profile": "approved-web-read-only",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The reviewed web search/source profile is disabled or unavailable.",
+        "physical_device": null
+      },
+      {
+        "id": "research-model-brief",
+        "mode": "research_brief",
+        "route": "wikipedia-qwen38-research",
+        "environment_profile": "research-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The explicit pinned Wikipedia AI profile is disabled or unhealthy.",
+        "physical_device": 0
+      },
+      {
+        "id": "research-model-deep",
+        "mode": "deep_research",
+        "route": "wikipedia-qwen38-research",
+        "environment_profile": "research-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The explicit pinned Wikipedia AI profile is disabled or unhealthy.",
+        "physical_device": 0
+      },
+      {
+        "id": "speech-qwen3-06b",
+        "mode": "speech",
+        "route": "native-qwen3-tts",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The pinned native stock-voice worker is not ready.",
+        "physical_device": 4
+      },
+      {
+        "id": "song-acestep15",
+        "mode": "song",
+        "route": "native-acestep-music",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The exact native media worker is not ready.",
+        "physical_device": 4
+      },
+      {
+        "id": "video-kandinsky6-lite",
+        "mode": "video",
+        "route": "native-kandinsky6-video",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The exact native media worker is not ready.",
+        "physical_device": 4
+      },
+      {
+        "id": "effects-moss",
+        "mode": "effects",
+        "route": "native-moss-effects",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The pinned native effects worker is not ready.",
+        "physical_device": 4
+      },
+      {
+        "id": "song-acestep15-120",
+        "mode": "song",
+        "route": "native-acestep-music-120",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The exact isolated two-minute native worker is not enabled or healthy.",
+        "physical_device": 4
+      },
+      {
+        "id": "video-kandinsky720",
+        "mode": "video",
+        "route": "native-kandinsky-video-720",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The exact isolated upscaled720 worker is not enabled or healthy.",
+        "physical_device": 4
+      },
+      {
+        "id": "video-kandinsky6-image",
+        "mode": "video",
+        "route": "native-conditioned-video",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The exact image-conditioned private runtime is not enabled or healthy; retained smoke evidence does not bypass readiness.",
+        "physical_device": 4
+      },
+      {
+        "id": "video-kandinsky6-audio",
+        "mode": "video",
+        "route": "native-conditioned-video",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The exact native audio private worker is not enabled or healthy; retained staging evidence does not bypass current readiness.",
+        "physical_device": 4
+      },
+      {
+        "id": "video-wan22-performer",
+        "mode": "video",
+        "route": "native-conditioned-video",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The full exact checkpoint and225-credit engineering profile are staged. The exact native worker must be loaded and healthy before use; scoped performer permission is required.",
+        "physical_device": 4
+      },
+      {
+        "id": "video-ltx25-audio",
+        "mode": "video",
+        "route": "native-conditioned-video",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "Gated weights/custom license acceptance, complete component pins and native runtime/GPU qualification absent.",
+        "physical_device": 4
+      },
+      {
+        "id": "text-trained-smollm",
+        "mode": "text",
+        "route": "trained-smollm-cpu",
+        "environment_profile": "cpu-pretrained-staging",
+        "available": true,
+        "qualified": false,
+        "unavailable_code": null,
+        "unavailable_reason": null,
+        "physical_device": null
+      },
+      {
+        "id": "image-flux-klein",
+        "mode": "image",
+        "route": "native-diffusers-image",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+        "physical_device": 0
+      },
+      {
+        "id": "image-z-turbo",
+        "mode": "image",
+        "route": "native-diffusers-image",
+        "environment_profile": "gpu-staging",
+        "available": false,
+        "qualified": false,
+        "unavailable_code": "route_unavailable",
+        "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted.",
+        "physical_device": 0
+      }
+    ]
+  },
+  "development_sessions_created": 1,
+  "docker_mutations": 0,
+  "model_starts": 0,
+  "generation_jobs_submitted": 0,
+  "model_generation_calls": 0,
+  "live_model_qualification": false,
+  "observation_errors": [],
+  "snapshot_checks_passed": true
+}

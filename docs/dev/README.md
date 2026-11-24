@@ -6,6 +6,10 @@ conflicts are recorded under `docs/dev/decisions/`. Development uses local Git
 
 ## Current deployment and GitHub
 
+The [November23 implementation and verification report](two-a100-github-20261123.md)
+records the actual migration,212/212 independent configuration checks, preserved
+historical evidence and the still-pending final-source CI/publication steps.
+
 The November23 configuration uses **A1000 and A1004 only**, with one explicit
 cold runtime profile per device. The twelve canonical model containers have been
 reconfigured and are stopped while the separate `ragbench_engine` allocation

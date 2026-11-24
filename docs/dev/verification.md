@@ -1,5 +1,17 @@
 # Verification and qualification
 
+## November 23 current notice
+
+The [two-A100 and GitHub report](two-a100-github-20261123.md) records source
+`bf2e27f`, the actual twelve stopped cold-profile replacements on A1000/4,
+212/212 independent configuration checks, the separate204-pass/3-skip policy
+packet and420-pass legacy/cache packet. Their denominators overlap. The unrelated
+four-A100 benchmark is unchanged; no model was started. Final current-source
+clean-checkout CI, GitHub publication and a remote Actions run remain pending.
+The accepted product results below retain their original November20 scope.
+
+## November 20 accepted product reference
+
 
 Latest accepted product source: `6349709`. Independent isolated `make web-ci` passes1400 Python tests/293 explicit skips,305 web tests and production build,95 schemas/89 shared snapshots, five PostgreSQL upgrade prefixes and20 workload-driver checks. Fresh main-service Q0 passes141/141 at the same product source, with generic workers restored. Separate pricev5 portable contracts pass267 roundtrips/89 snapshots per language and85 previous-consumer reads per language. Actual upscaled720 web output passes36/36 canonical checks; private CPU serving,120s music and other engineering campaigns retain their separate source/scopes. Exact receipts and preserved failures are indexed in [the November20 report](recursive-execution-20261120.md). The historical sections below retain their original denominators.
 

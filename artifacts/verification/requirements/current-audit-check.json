@@ -1,16 +1,17 @@
 {
   "schema_version": "1.0.0",
-  "started_at": "2026-11-20T14:57:56.865331+00:00",
-  "completed_at": "2026-11-20T14:58:00.880116+00:00",
-  "elapsed_seconds": 4.022,
-  "product_baseline_commit": "6349709e4c7f43e09db2945979a5458a8f668f30",
-  "scope": "Offline full193-row source/evidence reconciliation and audit-tool integrity. Separate backend/web/model campaigns retain their own actual receipts; this command does not perform model/service/provider calls or grant release qualification.",
+  "client_as_of": "2026-11-23",
+  "completed_at": "2026-11-24T02:18:30.166039+00:00",
+  "product_baseline_commit": "bf2e27f32b374571f20cdd7b4ca55a68953ed159",
+  "scope": "Offline full193-row source/evidence reconciliation and audit-tool integrity, with current two-A100 configuration distinguished from historical four-device model output. No services/models/providers are called and no release qualification is granted.",
   "command": "make requirements-check",
   "exit_code": 0,
-  "focused_tests_passed": 52,
+  "focused_tests_passed": 53,
+  "focused_pytest_elapsed_seconds": 1.94,
+  "verification_output_custody": "Successful command stdout retained in the agent execution record; full clean-checkout CI will retain its independent audit-stage log. No standalone success log is claimed here.",
   "regeneration_and_check_passed": true,
   "historical_inputs_preserved": true,
-  "evidence_file_hashes_verified": 152,
+  "evidence_file_hashes_verified": 173,
   "input_hashes_verified": 9,
   "requirements_summary": {
     "requirements": 193,
@@ -49,8 +50,6 @@
   },
   "product_code_changes_since_baseline": [],
   "services_or_model_calls": 0,
-  "log": ".data/recursive-20261120/requirements-final-check.log",
-  "log_sha256": "9b2517eef501e7c71d53c1dbcc2737b94b89beddd2f2e50ef150ad288090b703",
   "source_and_output_manifest": [
     {
       "path": "Makefile",
@@ -62,11 +61,11 @@
     },
     {
       "path": "artifacts/verification/requirements/current-requirements.json",
-      "sha256": "76586e80eff3dc70b00b71ff348b77e2f0682c6f304db9365d5e8ebd9d0de913"
+      "sha256": "e56dc3e5a0e1f7de11d40b1e51f7c450bdb6909e436b04a63b34041d132aacc2"
     },
     {
       "path": "artifacts/verification/requirements/current-requirements.md",
-      "sha256": "830e7f1138fafcccd7d7074291cbdd9f5c2e66f2c75f0ecb3b4af31b33bba896"
+      "sha256": "2f682f68eda2656ec779c7948dce2478c2f56f6dbddc5eb1f2dc03d86e813f72"
     },
     {
       "path": "artifacts/verification/requirements/remaining-requirements.json",
@@ -78,27 +77,23 @@
     },
     {
       "path": "docs/dev/README.md",
-      "sha256": "f8925d76ee14355b53e74f37145caaa32c3b55378fdb32c4e93936bc9993f07d"
+      "sha256": "673d23f97a933ed68cd7756f337a972ec3ec6be8aae6c3cb51764101afdafa50"
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "63bdae10e6edd0b1ec24523bcbdd33c857fb78ea19b851437a2a085f7cb431de"
+      "sha256": "a52833dd16e8a36ccd0a3c0e7cc6b6743662696023c69458803fd68387f2ee0a"
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "2d40e48291cc6d74f54be029d0d84a9f286fdb9f8665502b3db1128cca5d70bf"
+      "sha256": "a03fae48a9806a10818d321c72064207d3dfaa1331c298af789389a22ee82bdd"
     },
     {
-      "path": "docs/dev/recursive-execution-20261120.md",
-      "sha256": "8064acebed0ccb277a4ab7e0586347b5882776572a04219ac49aa8bc468ea83f"
-    },
-    {
-      "path": "docs/dev/upscaled720.md",
-      "sha256": "dbe7eec9b7ff166436828fc8e9c8eb8b430ccd13a43f7c092288452e47a3d960"
+      "path": "docs/dev/two-a100-github-20261123.md",
+      "sha256": "e08c71f31bb91dfbbc9c2403e610bfb78563a6cc684e36f37a3b7c7a561f8735"
     },
     {
       "path": "docs/dev/verification.md",
-      "sha256": "29608a00d83d9e04059130f7a0fd40fc6a0816588e7079d40831ebebfe208a6e"
+      "sha256": "7fa7ef8e1eea7a0d9d785fee8d6ddd87051cacc781dcc1fe3ef5f5b2484437bf"
     },
     {
       "path": "docs/tulshe-dev.md",
@@ -110,28 +105,31 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "92172339149f906e177eeccc75621b80671f41e16243ac760cdf763025813ebb"
+      "sha256": "0a9915a50aee8c5f8c98728d4442e35aeff578b2941953353d57a54cf2b6f558"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
-      "sha256": "0988cf5c04ed96233f7da9c09f91db31bfce407f2f3b21cc41c28e95a9e6098e"
+      "sha256": "fbd31ab4818229f43bef1841c7e449c8e8c88f1cbcec8e05ac13a48aaef147a8"
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "cf4f064075f39bd3d2eb7be2bd420279b6a25309630f3e0d59ff7ca02a71850c"
+      "sha256": "a2cad0302e1653db0a42eba2583191a5b1c56eb3140a28250de44106a891ac11"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "7544b89b92419779eec5ff3fea1550545eb906ff793b689bc75d9a8c8a607f69"
+      "sha256": "cb0aa055941814534aee6130586b17135383a74be290d514ccbbd1f8c0146aa1"
     },
     {
       "path": "tests/verification/requirements/test_current_matrix.py",
-      "sha256": "b72e165d5993a9ad429239e7b6f631892483643d116b83fedd8f8f38a15cff42"
-    },
-    {
-      "path": "tests/verification/runtime_recovery/q0_main.py",
-      "sha256": "1820aa0cbff514f404b4e915328fb4f216c1a123afe2c016848f21cd5c2d355e"
+      "sha256": "a6ceba429f4a8a9d3a0dc0b3b20fb3a5dff62e1729bf11c00e0c26fab4ce6fd2"
     }
   ],
-  "preserved_prior_audit": "artifacts/verification/requirements/history/20261120T102600Z/current-audit-check.json"
+  "preserved_prior_audit": "artifacts/verification/requirements/history/20261120T145624Z/current-audit-check.json",
+  "preflight_failure": {
+    "scope": "Audit synthetic tree did not include new two-A100 runbook when deriving queue without actual baseline. Fixed fixture to derive the same runtime-specific queue as the report; application source unaffected.",
+    "initial_result": "36 passed,17 fixture errors",
+    "corrected_result": "53 passed",
+    "retained_failure_log": ".data/two-a100/requirements-initial-two-gpu-fixture-failure.log",
+    "failure_log_sha256": "ea927be4fb8b533db24e55984dd4a32b6042b054c8bb72b3e169b9c5ce355793"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "scope": "Platform/serving full-brief reconciliation dated 2026-11-20 against exact evidence from this execution. Product 6349709 includes the bounded original-public-trained private CPU deployment and explicit upscaled720 engineering route; earlier product/source receipts remain dated evidence for their own manifests. Historical reports retain original bytes, dates, denominators and source limitations. This reconciliation itself makes no model, service or external calls. Portable v5 contracts, same-image recovery, bounded media/load/structured, synthetic-transport approved-web, actual main/private CPU and upscaled-video canaries, and isolated no-inference control proofs remain distinct from human, live-search, fleet, native-device and production qualification.",
+  "scope": "Full-brief platform/serving reconciliation updated 2026-11-23 against product bf2e27f. Current local deployment is explicitly two-A100 cold profiles (0/4), with authenticated current-state evidence separate from preserved November20 four-GPU outputs. Foreign GPU occupancy prevents current model activation; no new model output or hosted GitHub execution is claimed. Local source/controller checks and the hosted CPU test definition are separate from physical GPU, external service, human and production qualification.",
   "historical_reference_gaps": [
     {
       "id": "P1.linking",
@@ -135,7 +135,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "next_action": "When physical A1000/4 are free, activate one named cold profile per device with the guarded controller and collect fresh output/readiness evidence. Do not restore all historical cells concurrently or evict foreign workloads.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -152,9 +152,15 @@
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
         "artifacts/verification/video720/startup.json",
-        "artifacts/verification/video720/independent-lifecycle.json"
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "docs/dev/two-a100.md",
+        "infra/gpu/two-a100.json",
+        "artifacts/verification/two-a100/20261123/configuration.json",
+        "artifacts/verification/two-a100/20261123/independent-configuration.json",
+        "artifacts/verification/two-a100/20261123/current-state.json",
+        "tests/verification/two_a100/current_state.py"
       ],
-      "rationale": "Separate dated receipts cover ten-cell same-image restoration, real fixed 120s music, original-public-trained private CPU deployment, synthetic approved-web transports and the new explicit upscaled720 profile. Main private and video canaries use existing Alpha credits and leave their engineering models available; private grant expiry remains one day. New video startup loads no resident model and its one chain preserves all eleven existing cells. Default-off/no-Auto/qualified:false profiles remain distinct from production acceptance."
+      "rationale": "Current configuration creates twelve stopped cold profiles restricted to A1000/4 and preserves the old containers as stopped backups. Independent inspection passes212/212, with the sole additional Docker OOM default normalization explicitly recorded. Previous four-GPU output/profile proofs are historical; the foreign ragbench allocation prevents current two-GPU activation and new output qualification."
     },
     {
       "id": "F0.migrations",
@@ -179,7 +185,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "next_action": "Authenticate the arupcsedu GitHub account locally, publish the private repository using the documented commands, then verify the exact pushed SHA and hosted Push CI result. Preserve separate physical GPU qualification.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -191,9 +197,15 @@
         "docs/dev/private-adapter.md",
         "docs/dev/gpu-attribution.md",
         "docs/dev/upscaled720.md",
-        "artifacts/verification/video720/README.md"
+        "artifacts/verification/video720/README.md",
+        "docs/dev/decisions/0012-two-a100-and-push-ci.md",
+        "docs/dev/github-publication.md",
+        "docs/dev/github-ci.md",
+        ".github/workflows/push-ci.yml",
+        "artifacts/verification/github-publication/preflight-20261123.json",
+        "docs/dev/two-a100-github-20261123.md"
       ],
-      "rationale": "Existing ADRs remain historical. Current source/pin/retention rules distinguish public training from private deployment, explicitly upscaled720 from native 720p/6-second/1080p, and provisional credits/wall or allocator measurements from measured cost, human quality and production gates."
+      "rationale": "The November23 user constraint supersedes the local four-GPU deployment: default physical devices are only A100 0/4, with exclusive cold profiles. The new SHA-pinned GitHub workflow declares unfiltered push/PR CPU backend/web checks; GitHub upload and hosted execution are still pending account authentication. Older output receipts retain their dated scope."
     },
     {
       "id": "P1.oidc",
@@ -897,9 +909,12 @@
         "artifacts/verification/web-backend/branch-web.json",
         "artifacts/verification/video720/actual-web/20261120T143409Z-5f78d3/smoke.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json"
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "services/api/operations.py",
+        "services/workers/gpu_policy.py",
+        "docs/dev/two-a100.md"
       ],
-      "rationale": "The simple task/model/difficulty composer and no Review action remain. Actual main smoke confirms upscaled720 is explicit only, retains its selection across difficulty, shows225-credit/15-minute engineering terms and offers no text-only video attachment control. Full limits/component-pin equality protects displayed quote terms; arbitrary inputs/consent are not reused. Main private serving stays namespace-scoped and explicit."
+      "rationale": "Current two-GPU routing maps text/research/FLUX to physical0 and native speech/music/video/conditioning to4. Capabilities are masked when the selected cold runtime is unavailable or the physical device is under maintenance/fault. The simple task/model/difficulty composer and explicit media presets are retained; no GPU output was newly generated for this change."
     },
     {
       "id": "P4.fairness",
@@ -915,9 +930,13 @@
         "artifacts/verification/final-campaign/focused-run.json",
         "services/api/test_capacity.py",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json"
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "services/workers/gpu_policy.py",
+        "services/api/capacity.py",
+        "services/api/test_two_gpu_capacity.py",
+        "artifacts/verification/two-a100/independent-policy-capacity.json"
       ],
-      "rationale": "Q29 independently proves realPG crossworkspace pool races,typed token/GPU-planning reservations,no-effect429,same-key replay,terminal release,held/legacy accounting,shared-lane live-lease head gating,and25continuously-backlogged4:1Pro/Free service opportunities. PlanningGPUms are not measured usage or customer credits. A later owner liveness regression corrects generic-worker scan beyond50blocked candidates."
+      "rationale": "The current two-GPU admission policy additionally serializes logical pools sharing each physical A100 under real PostgreSQL locks, preserves each pool weighted head and orders eligible heads by enqueue time, blocks claims during maintenance or any physical fault marker, and keeps CPU work independent. Independent policy/capacity/recovery checks pass204 with3 explicit opt-in Temporal skips; this is not representative fleet/SLO qualification."
     },
     {
       "id": "P4.live-dispatch",
@@ -1017,7 +1036,7 @@
         "qualification"
       ],
       "remaining_detail": "Dated recovery restored ten canonical containers with unchanged IDs/pins and seven fresh bounded web outcomes. Later120s and upscaled720 cells have separate startup receipts. New upscaled720 startup loads no resident model; one actual main chain retains all eleven existing model cells. Sustained health/load and production model acceptance remain unqualified.",
-      "next_action": "Retain same-ID/configuration recovery and exact-cell isolation checks; use separately drained, bounded maintenance for further diagnostics and representative failure/load qualification.",
+      "next_action": "When physical A1000/4 are free, activate one named cold profile per device with the guarded controller and collect fresh output/readiness evidence. Do not restore all historical cells concurrently or evict foreign workloads.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -1030,9 +1049,18 @@
         "artifacts/verification/video720/build.json",
         "artifacts/verification/video720/startup.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "artifacts/verification/video720/independent-lifecycle.json"
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "infra/gpu/two_a100.py",
+        "infra/gpu/launch_policy.py",
+        "infra/gpu/test_two_a100.py",
+        "docs/dev/two-a100.md",
+        "artifacts/verification/two-a100/20261123/configuration.json",
+        "artifacts/verification/two-a100/20261123/independent-configuration.json",
+        "artifacts/verification/two-a100/legacy-launch-guards.json",
+        "artifacts/verification/two-a100/20261123/current-state.json",
+        "tests/verification/two_a100/current_state.py"
       ],
-      "rationale": "Historical ten-cell recovery remains time-bound and distinct from FP8 diagnostics. The new source-only upscaled720 sidecar is built/imported without GPU/model work, starts under scoped custody and completes one main web chain while all eleven existing cell IDs/images/configurations and prior controls are preserved."
+      "rationale": "Current deployed configuration is only A1000/4 with one cold runtime per physical device, explicit Docker requests and no auto-start. Twelve exact original backups and foreign ragbench are preserved. Independent controller tests45, broader policy/capacity checks204 with3 skips, and legacy/cache guards420 pass under their separate scopes; all45 Tulshe GPU-request containers are stopped with restart disabled. Live startup safely rejects foreign occupancy before model starts, so prior four-GPU outputs do not qualify new two-GPU runtime output."
     },
     {
       "id": "P5.tracing",
@@ -1284,7 +1312,7 @@
         "artifacts/verification/web-backend/cache-real.json",
         "artifacts/verification/text-cache/web-lifecycle.json"
       ],
-      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0→528 and SGLang0→768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero→positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded."
+      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded."
     },
     {
       "id": "I1.structured",
@@ -1416,7 +1444,7 @@
         "artifacts/verification/web-backend/cache-real.json",
         "artifacts/verification/text-cache/web-lifecycle.json"
       ],
-      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0→528 and SGLang0→768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero→positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded."
+      "rationale": "Actual same-checkpoint/same-A100 probes show vLLM0\u2192528 and SGLang0\u2192768 cached tokens,deny wrong workspace/release,verify reset/destruction and fresh-namespace zero\u2192positive reuse. Actual web deletion additionally retires/purges its cell. Old disabled-cache-only evidence is superseded."
     },
     {
       "id": "I2.structured",
@@ -1599,7 +1627,7 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Actual SD/conditioned routes and one explicit upscaled720 main web profile pass. The new fixed five-second/121-frame route generates 768×432, applies 2× SR to 1536×864 and CPU downsamples to 1280×720 with base-generated audio. Native 720p,6-second/1080p profiles, human synchronization/quality and representative latency/yield remain unqualified; posthoc master mux remains distinct from model conditioning.",
+      "remaining_detail": "Actual SD/conditioned routes and one explicit upscaled720 main web profile pass. The new fixed five-second/121-frame route generates 768\u00d7432, applies 2\u00d7 SR to 1536\u00d7864 and CPU downsamples to 1280\u00d7720 with base-generated audio. Native 720p,6-second/1080p profiles, human synchronization/quality and representative latency/yield remain unqualified; posthoc master mux remains distinct from model conditioning.",
       "next_action": "Retain the exact default-off/explicit upscaled720 engineering profile and its pins. Run representative cold/warm latency,yield,cost and approved human audiovisual evaluations; qualify a separately supported architecture before native 720p,6s or 1080p claims.",
       "evidence": [
         "artifacts/verification/q22/run.json",
@@ -1646,7 +1674,7 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Permission-bound Wan5s route now completes unchanged40 steps/80 forwards and publishes80frames/16fps/1024×704 with playback/hash,lineage and one 225-credit settlement. About45-minute completion does not satisfy fast5s720p P95<5min; fictional-manikin/tone inputs do not qualify human lip-sync,quality or broader rights cases.",
+      "remaining_detail": "Permission-bound Wan5s route now completes unchanged40 steps/80 forwards and publishes80frames/16fps/1024\u00d7704 with playback/hash,lineage and one 225-credit settlement. About45-minute completion does not satisfy fast5s720p P95<5min; fictional-manikin/tone inputs do not qualify human lip-sync,quality or broader rights cases.",
       "next_action": "Retain the successful immutable engineering profile; evaluate approved performer/voice rights,human lip-sync and representative quality/performance before wider activation.",
       "evidence": [
         "artifacts/verification/web-backend/native-wan-real.json",
@@ -2150,7 +2178,7 @@
         "external_service",
         "platform_deployment"
       ],
-      "remaining_detail": "Durable source→sample→dataset→release withdrawal and immediate pending-or-done serving denial pass locally. Real-corpus rights,legal holds and distributed backup/deletion obligations remain external/policy work.",
+      "remaining_detail": "Durable source\u2192sample\u2192dataset\u2192release withdrawal and immediate pending-or-done serving denial pass locally. Real-corpus rights,legal holds and distributed backup/deletion obligations remain external/policy work.",
       "next_action": "Apply approved corpus/legal-hold and distributed backup/provider deletion obligations,then record evidence.",
       "evidence": [
         "artifacts/verification/final-campaign/run.json",

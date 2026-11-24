@@ -1,6 +1,29 @@
 # Remaining implementation execution queue
 
-## Current next actions as of November 20
+## Current next actions as of November 23
+
+The [two-A100 and GitHub report](two-a100-github-20261123.md) records the current
+`bf2e27f` implementation and actual stopped-container migration. Twelve canonical
+cold profiles now use physical A100 0/4 only; twelve original backups are retained.
+All 45 reviewed Tulshe GPU containers are stopped with automatic restart disabled.
+The unrelated `ragbench_engine` allocation is unchanged and currently prevents
+fresh model startup. Independent configuration review passes212/212 checks;
+the separate204-pass/3-skip policy packet and420-pass legacy/cache packet retain
+their own overlapping scopes.
+
+| Priority | Next action | Exact prerequisite / current state |
+| --- | --- | --- |
+| 1 | Finish final-source isolated backend/web CI and retain its complete receipt | Current-source run is pending; the earlier1827-pass/17-skip/7-deselection candidate is preliminary and does not qualify the final source |
+| 1 | Publish existing history privately under `arupcsedu/tulshe` and observe the first push check | GitHub CLI account authentication is missing and no remote exists; [exact publication process](github-publication.md) is ready |
+| 1 | Activate the required two-A100 cold profiles and verify real model outputs through web | A100 0/4 must have sufficient free memory; unrelated benchmark remains under its current ownership; use [the controller runbook](two-a100.md) |
+| 2 | Continue the remaining qualification packets below | Retain their exact external, model, human and fleet prerequisites; native mobile acceptance remains excluded |
+
+The committed **Push CI / Backend and web (CPU)** workflow applies to every push
+and pull request without repository-side filters or cancellation. Its isolated
+services, exact exclusions and reproduction steps are in [the CI guide](github-ci.md).
+No remote Actions result or fresh two-A100 model qualification is claimed yet.
+
+## Historical next actions as of November 20
 
 The [recursive execution report](recursive-execution-20261120.md) records completed
 recovery, guarded research, GPU observations, full media envelopes and the private

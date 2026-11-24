@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
-  "as_of": "2026-11-20",
-  "audited_commit": "6349709e4c7f43e09db2945979a5458a8f668f30",
+  "as_of": "2026-11-23",
+  "audited_commit": "bf2e27f32b374571f20cdd7b4ca55a68953ed159",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
@@ -28,24 +28,66 @@
     "preserved": true
   },
   "runtime_observation": {
-    "observed_at": "2026-11-20T14:56:24.259095+00:00",
-    "authority": "Authenticated dated Docker/configuration, HTTP and PostgreSQL observation at the accepted product source; collector creates one local development session and performs no generation. Separate actual output campaigns retain their own source, denominators and scope.",
-    "snapshot_evidence": "artifacts/verification/recursive-20261120/runtime-20261120T145624Z.json",
-    "collector_path": "tests/verification/runtime_recovery/current_state.py",
-    "collector_sha256": "28f4eda1fbf7515ddb57d9ab56d1609404a6574bef5a422157bf13683fa26a5f",
+    "observed_at": "2026-11-24T02:16:20.366619+00:00",
+    "client_as_of": "2026-11-23",
+    "client_timezone": "America/New_York",
+    "authority": "Authenticated dated read-only Docker/configuration, HTTP and PostgreSQL observation at product bf2e27f. Collector creates one local development session and performs no generation. Current two-A100 cold configuration and prior four-GPU output campaigns retain separate scope.",
+    "snapshot_evidence": "artifacts/verification/two-a100/20261123/current-state.json",
+    "collector_path": "tests/verification/two_a100/current_state.py",
+    "collector_sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
     "web_and_api_http": 200,
     "managed_processes_running": 15,
-    "gpu_model_containers_stopped": 0,
-    "gpu_model_containers_running": 12,
-    "original_canonical_cells_restored_unchanged": 10,
-    "additional_music120_cell": true,
-    "additional_video720_cell": true,
-    "available_native_profiles": 13,
-    "known_blocked_native_profiles": [
-      "image-z-turbo",
-      "video-ltx25-audio"
+    "gpu_model_containers_stopped": 12,
+    "gpu_model_containers_running": 0,
+    "original_backups_preserved": 12,
+    "gpu_profile": "two-a100",
+    "allowed_devices": [
+      0,
+      4
     ],
-    "private_cpu_profile_available": true,
+    "maximum_a100_devices": 2,
+    "runtime_mode": "exclusive-cold-profiles",
+    "maximum_running_cells_per_device": 1,
+    "automatic_model_start": false,
+    "gpu_activation_blocked": true,
+    "foreign_allocations_by_allowed_device": {
+      "0": [
+        "ragbench_engine"
+      ],
+      "4": [
+        "ragbench_engine"
+      ]
+    },
+    "all_tulshe_gpu_containers": {
+      "gpu_request_container_count": 45,
+      "running_count": 0,
+      "restart_disabled_count": 45
+    },
+    "available_native_profiles": 0,
+    "physical_gpu_capabilities": 15,
+    "available_capabilities": 13,
+    "available_by_environment": {
+      "cpu-dev": 10,
+      "live-read-only": 2,
+      "cpu-pretrained-staging": 1
+    },
+    "known_blocked_native_profiles": [
+      "text-qwen35-9b",
+      "research-model-brief",
+      "research-model-deep",
+      "speech-qwen3-06b",
+      "song-acestep15",
+      "video-kandinsky6-lite",
+      "effects-moss",
+      "song-acestep15-120",
+      "video-kandinsky720",
+      "video-kandinsky6-image",
+      "video-kandinsky6-audio",
+      "video-wan22-performer",
+      "video-ltx25-audio",
+      "image-flux-klein",
+      "image-z-turbo"
+    ],
     "nonterminal_jobs": 0,
     "active_execution_leases": 0,
     "held_credits": 0,
@@ -58,14 +100,15 @@
     },
     "gpu_indices": [
       0,
-      1,
-      2,
       4
     ],
     "display_gpu_excluded": 3,
+    "model_starts": 0,
+    "generation_jobs_submitted": 0,
+    "live_two_a100_output_qualification": false,
     "stop_record": "/raid/tmp/dgx31/arup_containers_stopped.txt",
-    "stop_record_role": "Historical external host inventory; canonical cells were restored unchanged. It is not portable qualification evidence or a generator dependency.",
-    "qualification_effect": "All ten original canonical GPU cells are restored with their original IDs/images/configurations, plus separate opt-in music120 and upscaled720 engineering cells. Known blocked LTX and alternate Z-Image profiles remain unavailable. Existing output/quality/fleet limits are retained; availability does not grant production qualification."
+    "stop_record_role": "Historical external host inventory only; not current deployment authority or a portable generator dependency.",
+    "qualification_effect": "All twelve configured runtime profiles are stopped cold variants assigned only to A1000/4, at most one loaded runtime per physical device. Twelve old containers are preserved as stopped backups; all45 Tulshe GPU-request containers have restart disabled. The unrelated ragbench_engine allocation currently blocks activation on both allowed cards and is retained. All15 native/GPU capabilities are unavailable; healthy CPU services do not imply native readiness. November20 four-device outputs remain historical and are not new two-device qualification. After sufficient memory is available, select one cold profile per device through the guarded controller; never restore all historical cells concurrently."
   },
   "historical_reference_issues": [
     {
@@ -102,22 +145,27 @@
     },
     {
       "path": "tests/verification/requirements/current-baseline.json",
-      "sha256": "92172339149f906e177eeccc75621b80671f41e16243ac760cdf763025813ebb"
+      "sha256": "0a9915a50aee8c5f8c98728d4442e35aeff578b2941953353d57a54cf2b6f558"
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
-      "sha256": "0988cf5c04ed96233f7da9c09f91db31bfce407f2f3b21cc41c28e95a9e6098e"
+      "sha256": "fbd31ab4818229f43bef1841c7e449c8e8c88f1cbcec8e05ac13a48aaef147a8"
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "cf4f064075f39bd3d2eb7be2bd420279b6a25309630f3e0d59ff7ca02a71850c"
+      "sha256": "a2cad0302e1653db0a42eba2583191a5b1c56eb3140a28250de44106a891ac11"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "7544b89b92419779eec5ff3fea1550545eb906ff793b689bc75d9a8c8a607f69"
+      "sha256": "cb0aa055941814534aee6130586b17135383a74be290d514ccbbd1f8c0146aa1"
     }
   ],
   "evidence_inventory": [
+    {
+      "path": ".github/workflows/push-ci.yml",
+      "sha256": "fe7c68c1a5ccf8d9314a04917c86c23075f5e144db1380c72be5cf9b1a33ca35",
+      "size_bytes": 2265
+    },
     {
       "path": "apps/android/evidence/device-recovery.json",
       "sha256": "ddfe281cd4cf8a43bf01794174a0bc9da3a4092e92cb71c57690e4575580c91c",
@@ -232,6 +280,11 @@
       "path": "artifacts/verification/general-web/browser.json",
       "sha256": "992cedebc2e17dc2d1b27fd7d6c6e27777e148721ab84360059f5ae2087ca6d2",
       "size_bytes": 69006
+    },
+    {
+      "path": "artifacts/verification/github-publication/preflight-20261123.json",
+      "sha256": "76f3d23ef03cff71449fb5a20715d8877f5f8ce00c9eeb887a3f1a3dfca4981f",
+      "size_bytes": 3155
     },
     {
       "path": "artifacts/verification/gpu-attribution/observer-cancellation-followup.json",
@@ -514,6 +567,31 @@
       "size_bytes": 28280
     },
     {
+      "path": "artifacts/verification/two-a100/20261123/configuration.json",
+      "sha256": "7c7623a8f104d29828bb45cdf79d137a371d7263fc6c67e7c3a745488180d26b",
+      "size_bytes": 8128
+    },
+    {
+      "path": "artifacts/verification/two-a100/20261123/current-state.json",
+      "sha256": "7dfad585561c8c6845b3056f7f25fd1a6ef73489006b88a2f5608fb5a484c2bf",
+      "size_bytes": 22597
+    },
+    {
+      "path": "artifacts/verification/two-a100/20261123/independent-configuration.json",
+      "sha256": "80002a118cd23f5342e19c50d5fe09e3af75c451284bf1caf83f5c973e5cf447",
+      "size_bytes": 20661
+    },
+    {
+      "path": "artifacts/verification/two-a100/independent-policy-capacity.json",
+      "sha256": "37e5e3444b02e3618dc4b31f42c192055030a872f297bf2322aa5c0519d51843",
+      "size_bytes": 4589
+    },
+    {
+      "path": "artifacts/verification/two-a100/legacy-launch-guards.json",
+      "sha256": "90e3c2061cae94207c4169478bea6a24b8819a46d6a00e601c8edc38de268c0c",
+      "size_bytes": 6942
+    },
+    {
       "path": "artifacts/verification/video-sr/actual-20261120/result.json",
       "sha256": "d3d5d56baa3bbba0686968e562cb165ec8a95575df4250d00229fed909749e17",
       "size_bytes": 109967
@@ -674,9 +752,24 @@
       "size_bytes": 2084
     },
     {
+      "path": "docs/dev/decisions/0012-two-a100-and-push-ci.md",
+      "sha256": "ef4f76581ff77ca564d81122ea1bb0711ac76af811c98ce85b324d4d8ec2b5a4",
+      "size_bytes": 2209
+    },
+    {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "63bdae10e6edd0b1ec24523bcbdd33c857fb78ea19b851437a2a085f7cb431de",
-      "size_bytes": 10749
+      "sha256": "a52833dd16e8a36ccd0a3c0e7cc6b6743662696023c69458803fd68387f2ee0a",
+      "size_bytes": 12667
+    },
+    {
+      "path": "docs/dev/github-ci.md",
+      "sha256": "f5edd9ecfa4ee1dad82f9b7ffd1268160df4b74e0ec9271a7ddd1eeec1f77e13",
+      "size_bytes": 7073
+    },
+    {
+      "path": "docs/dev/github-publication.md",
+      "sha256": "6f8d5b08ec77797ac9563f9d3ba9fa994f821deef4cd8f61e4a23394b3186a19",
+      "size_bytes": 4683
     },
     {
       "path": "docs/dev/gpu-attribution.md",
@@ -685,8 +778,8 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "2d40e48291cc6d74f54be029d0d84a9f286fdb9f8665502b3db1128cca5d70bf",
-      "size_bytes": 15058
+      "sha256": "a03fae48a9806a10818d321c72064207d3dfaa1331c298af789389a22ee82bdd",
+      "size_bytes": 15616
     },
     {
       "path": "docs/dev/model-compatibility.md",
@@ -700,8 +793,8 @@
     },
     {
       "path": "docs/dev/resource-admission.md",
-      "sha256": "7aa7bc4a3c26b8e83c1c2c1b03708fb46102bdfe4f7b3dd29ec89025c24b6e4a",
-      "size_bytes": 4429
+      "sha256": "5c6985c8fe4b7ecd599a34ffff299b5c92f5b260097f7056c7b436c4ce5acec2",
+      "size_bytes": 5386
     },
     {
       "path": "docs/dev/runbooks/local-web-identity.md",
@@ -722,6 +815,16 @@
       "path": "docs/dev/text-cache-local-proof.md",
       "sha256": "fe70303fb617ba5525c5e2c69c2eb4a503f9d954318eb508d3f8f58f7dc9a449",
       "size_bytes": 3912
+    },
+    {
+      "path": "docs/dev/two-a100-github-20261123.md",
+      "sha256": "e08c71f31bb91dfbbc9c2403e610bfb78563a6cc684e36f37a3b7c7a561f8735",
+      "size_bytes": 6728
+    },
+    {
+      "path": "docs/dev/two-a100.md",
+      "sha256": "e90e5fe2168e059285e161fa2e5c615aec472f7a39d7ef4ab27fe5edf07d4725",
+      "size_bytes": 4492
     },
     {
       "path": "docs/dev/upscaled720.md",
@@ -804,14 +907,49 @@
       "size_bytes": 4164
     },
     {
+      "path": "infra/gpu/launch_policy.py",
+      "sha256": "6ec25a6207d1f5600807f49c8346d71e17f215d3c4f6b2209d43a4079b9af914",
+      "size_bytes": 8164
+    },
+    {
+      "path": "infra/gpu/test_two_a100.py",
+      "sha256": "d9d8894287becad342740b048c89f4d9444bf5b10bb3cec494bdd1c870f64708",
+      "size_bytes": 20801
+    },
+    {
+      "path": "infra/gpu/two-a100.json",
+      "sha256": "fcade6366b9af0774427233493e5f9bfed3dad5daa2cd061d77c0dc0e5c9c39b",
+      "size_bytes": 481
+    },
+    {
+      "path": "infra/gpu/two_a100.py",
+      "sha256": "81e84b13861b7dbe37f56bcf6428e79f9885be728b3bc3c9f868321c73d85dac",
+      "size_bytes": 30563
+    },
+    {
       "path": "ml/evidence/cold-recovery.json",
       "sha256": "5b8733597667b677f14f54dba0d27b91a1315b1b3e8cecebcfd1e0836d24c29b",
       "size_bytes": 593
     },
     {
+      "path": "services/api/capacity.py",
+      "sha256": "337dbd6bc417440e779dd7e3050c00ddd7a7b3ceefc36c4decd2a82f58798e96",
+      "size_bytes": 14487
+    },
+    {
+      "path": "services/api/operations.py",
+      "sha256": "2cab506c65db4e8bffb1922bf149b2743ac77b2811814a2c83ce9cd4a27dcdbe",
+      "size_bytes": 16981
+    },
+    {
       "path": "services/api/test_capacity.py",
-      "sha256": "b3597561545b700e0e905d118633a061c98c3560f5d3d215bf4c5ded68dd4140",
-      "size_bytes": 11147
+      "sha256": "cbdcc287945d553cd20bd00f65a6b70fa0efeb2769c8a9e77756eeac5381f29a",
+      "size_bytes": 11229
+    },
+    {
+      "path": "services/api/test_two_gpu_capacity.py",
+      "sha256": "523065cf9ee370e40236aaf04182fc2f23b186395d7a1a18bbaa233e111ea233",
+      "size_bytes": 18072
     },
     {
       "path": "services/api/test_video720_api.py",
@@ -832,6 +970,11 @@
       "path": "services/research/web.py",
       "sha256": "faefc842c3121ec77dbf6708c2d138ff3b3f036ffeee65e25e35f0cbf109f333",
       "size_bytes": 28088
+    },
+    {
+      "path": "services/workers/gpu_policy.py",
+      "sha256": "5c73bcf54ee8145f51af461ccb7ed7039942c5c2e5b4e4f6669a9b7744d137ab",
+      "size_bytes": 2911
     },
     {
       "path": "services/workers/media/evaluation/fixtures.json",
@@ -877,6 +1020,11 @@
       "path": "services/workers/text-evidence/research-64k/result.json",
       "sha256": "e14ab8eb99a2c6dc3bbdb36d8af26220b3e69b5a40065b8cf007fbab1b6a4293",
       "size_bytes": 6148
+    },
+    {
+      "path": "tests/verification/two_a100/current_state.py",
+      "sha256": "3fbafa049a30946f6eeedf13d6a0ce38e777edf6d96a4facaa7d7532d4a53493",
+      "size_bytes": 12712
     }
   ],
   "summary": {
@@ -1063,7 +1211,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "next_action": "When physical A1000/4 are free, activate one named cold profile per device with the guarded controller and collect fresh output/readiness evidence. Do not restore all historical cells concurrently or evict foreign workloads.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -1080,9 +1228,15 @@
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
         "artifacts/verification/video720/startup.json",
-        "artifacts/verification/video720/independent-lifecycle.json"
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "docs/dev/two-a100.md",
+        "infra/gpu/two-a100.json",
+        "artifacts/verification/two-a100/20261123/configuration.json",
+        "artifacts/verification/two-a100/20261123/independent-configuration.json",
+        "artifacts/verification/two-a100/20261123/current-state.json",
+        "tests/verification/two_a100/current_state.py"
       ],
-      "rationale": "Separate dated receipts cover ten-cell same-image restoration, real fixed 120s music, original-public-trained private CPU deployment, synthetic approved-web transports and the new explicit upscaled720 profile. Main private and video canaries use existing Alpha credits and leave their engineering models available; private grant expiry remains one day. New video startup loads no resident model and its one chain preserves all eleven existing cells. Default-off/no-Auto/qualified:false profiles remain distinct from production acceptance.",
+      "rationale": "Current configuration creates twelve stopped cold profiles restricted to A1000/4 and preserves the old containers as stopped backups. Independent inspection passes212/212, with the sole additional Docker OOM default normalization explicitly recorded. Previous four-GPU output/profile proofs are historical; the foreign ragbench allocation prevents current two-GPU activation and new output qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -1129,7 +1283,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "next_action": "Authenticate the arupcsedu GitHub account locally, publish the private repository using the documented commands, then verify the exact pushed SHA and hosted Push CI result. Preserve separate physical GPU qualification.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -1141,9 +1295,15 @@
         "docs/dev/private-adapter.md",
         "docs/dev/gpu-attribution.md",
         "docs/dev/upscaled720.md",
-        "artifacts/verification/video720/README.md"
+        "artifacts/verification/video720/README.md",
+        "docs/dev/decisions/0012-two-a100-and-push-ci.md",
+        "docs/dev/github-publication.md",
+        "docs/dev/github-ci.md",
+        ".github/workflows/push-ci.yml",
+        "artifacts/verification/github-publication/preflight-20261123.json",
+        "docs/dev/two-a100-github-20261123.md"
       ],
-      "rationale": "Existing ADRs remain historical. Current source/pin/retention rules distinguish public training from private deployment, explicitly upscaled720 from native 720p/6-second/1080p, and provisional credits/wall or allocator measurements from measured cost, human quality and production gates.",
+      "rationale": "The November23 user constraint supersedes the local four-GPU deployment: default physical devices are only A100 0/4, with exclusive cold profiles. The new SHA-pinned GitHub workflow declares unfiltered push/PR CPU backend/web checks; GitHub upload and hosted execution are still pending account authentication. Older output receipts retain their dated scope.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -2296,9 +2456,12 @@
         "artifacts/verification/web-backend/branch-web.json",
         "artifacts/verification/video720/actual-web/20261120T143409Z-5f78d3/smoke.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json"
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
+        "services/api/operations.py",
+        "services/workers/gpu_policy.py",
+        "docs/dev/two-a100.md"
       ],
-      "rationale": "The simple task/model/difficulty composer and no Review action remain. Actual main smoke confirms upscaled720 is explicit only, retains its selection across difficulty, shows225-credit/15-minute engineering terms and offers no text-only video attachment control. Full limits/component-pin equality protects displayed quote terms; arbitrary inputs/consent are not reused. Main private serving stays namespace-scoped and explicit.",
+      "rationale": "Current two-GPU routing maps text/research/FLUX to physical0 and native speech/music/video/conditioning to4. Capabilities are masked when the selected cold runtime is unavailable or the physical device is under maintenance/fault. The simple task/model/difficulty composer and explicit media presets are retained; no GPU output was newly generated for this change.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -2327,9 +2490,13 @@
         "artifacts/verification/final-campaign/focused-run.json",
         "services/api/test_capacity.py",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json"
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "services/workers/gpu_policy.py",
+        "services/api/capacity.py",
+        "services/api/test_two_gpu_capacity.py",
+        "artifacts/verification/two-a100/independent-policy-capacity.json"
       ],
-      "rationale": "Q29 independently proves realPG crossworkspace pool races,typed token/GPU-planning reservations,no-effect429,same-key replay,terminal release,held/legacy accounting,shared-lane live-lease head gating,and25continuously-backlogged4:1Pro/Free service opportunities. PlanningGPUms are not measured usage or customer credits. A later owner liveness regression corrects generic-worker scan beyond50blocked candidates.",
+      "rationale": "The current two-GPU admission policy additionally serializes logical pools sharing each physical A100 under real PostgreSQL locks, preserves each pool weighted head and orders eligible heads by enqueue time, blocks claims during maintenance or any physical fault marker, and keeps CPU work independent. Independent policy/capacity/recovery checks pass204 with3 explicit opt-in Temporal skips; this is not representative fleet/SLO qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -2485,7 +2652,7 @@
         "qualification"
       ],
       "remaining_detail": "Dated recovery restored ten canonical containers with unchanged IDs/pins and seven fresh bounded web outcomes. Later120s and upscaled720 cells have separate startup receipts. New upscaled720 startup loads no resident model; one actual main chain retains all eleven existing model cells. Sustained health/load and production model acceptance remain unqualified.",
-      "next_action": "Retain same-ID/configuration recovery and exact-cell isolation checks; use separately drained, bounded maintenance for further diagnostics and representative failure/load qualification.",
+      "next_action": "When physical A1000/4 are free, activate one named cold profile per device with the guarded controller and collect fresh output/readiness evidence. Do not restore all historical cells concurrently or evict foreign workloads.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -2498,9 +2665,18 @@
         "artifacts/verification/video720/build.json",
         "artifacts/verification/video720/startup.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "artifacts/verification/video720/independent-lifecycle.json"
+        "artifacts/verification/video720/independent-lifecycle.json",
+        "infra/gpu/two_a100.py",
+        "infra/gpu/launch_policy.py",
+        "infra/gpu/test_two_a100.py",
+        "docs/dev/two-a100.md",
+        "artifacts/verification/two-a100/20261123/configuration.json",
+        "artifacts/verification/two-a100/20261123/independent-configuration.json",
+        "artifacts/verification/two-a100/legacy-launch-guards.json",
+        "artifacts/verification/two-a100/20261123/current-state.json",
+        "tests/verification/two_a100/current_state.py"
       ],
-      "rationale": "Historical ten-cell recovery remains time-bound and distinct from FP8 diagnostics. The new source-only upscaled720 sidecar is built/imported without GPU/model work, starts under scoped custody and completes one main web chain while all eleven existing cell IDs/images/configurations and prior controls are preserved.",
+      "rationale": "Current deployed configuration is only A1000/4 with one cold runtime per physical device, explicit Docker requests and no auto-start. Twelve exact original backups and foreign ragbench are preserved. Independent controller tests45, broader policy/capacity checks204 with3 skips, and legacy/cache guards420 pass under their separate scopes; all45 Tulshe GPU-request containers are stopped with restart disabled. Live startup safely rejects foreign occupancy before model starts, so prior four-GPU outputs do not qualify new two-GPU runtime output.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6790,6 +6966,16 @@
     }
   ],
   "next_actions": [
+    {
+      "id": "activate-two-a100",
+      "priority": 0,
+      "title": "Activate cold profiles on the two allowed A100s",
+      "kind": "operations",
+      "dependency": "Sufficient free memory on A100 0/4; foreign allocations retained, no active jobs or device faults.",
+      "next_action": "Use the two-A100 controller to select one cold profile per physical device; never resume all historical model cells together. Verify exact readiness and new output separately.",
+      "runbook": "docs/dev/two-a100.md",
+      "requirement_ids": []
+    },
     {
       "id": "engineering",
       "priority": 1,
