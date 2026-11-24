@@ -483,7 +483,7 @@ def calculator_campaign(fixed_json_campaign,monkeypatch):
         'recovery_timer_count':int(n==6),'execution_activity_count':2 if n==6 else 1,
         'finalization_activity_count':0,'history_event_count':20,'history_sha256':'c'*64} for n,job in enumerate(jobs)]
     case.receipt.update(schema='qa_calculator_browser_'+'a'*24,ports={'api':40001,'web':40002},
-        checks=[{'passed':True} for _ in range(14)],canonical={'total_charge':40,'total_released':100,'held_credits':0,
+        checks=[{'passed':True} for _ in range(17)],canonical={'total_charge':40,'total_released':100,'held_credits':0,
             'token_events':0,'result_events':2,'inference_intents':7,'settlements':7,'fixture_model_calls':10,'model_phase_rows':10,
             'native_calls':0,'provider_calls':0,'external_http':0,'external_commands':0,'gpu_calls':0,'model_starts':0,'jobs':jobs,
             'temporal':{'used':True,'workflow_count':7,'closed_workflow_count':7,'open_workflow_count':0,
@@ -503,6 +503,11 @@ def test_calculator_campaign_preserves_history_and_uploads_owned_receipt(calcula
     assert json.loads((ci.REPORTS/'calculator-browser.json').read_text())['ci_validation']['passed']
     assert list(case.folder.iterdir())==[case.historical]
     assert case.calls[0][0]==[ci.sys.executable,'tests/verification/calculator_tools/browser.py','run']
+
+
+def test_calculator_campaign_cannot_omit_new_navigation_and_temporal_checks(calculator_campaign):
+    calculator_campaign.receipt['checks']=calculator_campaign.receipt['checks'][:16]
+    with pytest.raises(RuntimeError):ci.calculator_browser(calculator_campaign.env,calculator_campaign.config)
 
 
 @pytest.mark.parametrize('key,value',[

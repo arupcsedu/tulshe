@@ -358,7 +358,7 @@ def _calculator_result(receipt):
     from collections import Counter
     from fractions import Fraction
     checks=receipt.get('checks',[])
-    if len(checks)<14 or any(check.get('passed') is not True for check in checks):
+    if len(checks)<17 or any(check.get('passed') is not True for check in checks):
         raise RuntimeError('Calculator campaign acceptance checks failed')
     canonical=receipt.get('canonical',{})
     expected={'total_charge':40,'total_released':100,'held_credits':0,'token_events':0,'result_events':2,
