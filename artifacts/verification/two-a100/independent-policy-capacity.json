@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "completed_at": "2026-11-24T02:03:58.496472+00:00",
+  "scope": "Independent pure-policy and real isolated-PostgreSQL placement/admission/lease/UI tests, fake-Docker twelve-cell controller transactions, and existing long-job/Temporal regressions. Counts overlap the focused packets and are not summed as separate application cases.",
+  "passed": true,
+  "tests_passed": 204,
+  "tests_skipped": 3,
+  "elapsed_seconds": 91.245,
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "services/workers/test_gpu_policy.py",
+    "services/api/test_two_gpu_capacity.py",
+    "services/api/test_capacity.py",
+    "services/api/test_operations.py",
+    "infra/gpu/test_two_a100.py",
+    "tests/verification/backend_web_longjobs"
+  ],
+  "log": ".data/two-a100-combined-final.log",
+  "log_sha256": "cf0b651ae3e12425506b54dedaa0f5da640e92056d6a4f31022384c053f83e5e",
+  "junit": ".data/two-a100-combined-final.xml",
+  "junit_sha256": "75da1066a93d26bc14ebd0272f645543a870b6e99c76a92890b80947a8c5abf6",
+  "source_hashes_collected_after_run": {
+    "services/workers/gpu_policy.py": "5c73bcf54ee8145f51af461ccb7ed7039942c5c2e5b4e4f6669a9b7744d137ab",
+    "services/workers/test_gpu_policy.py": "28a22b0787a82de74195dbf27750917f565a7d5da4282605a939bce54438b9f5",
+    "services/api/capacity.py": "337dbd6bc417440e779dd7e3050c00ddd7a7b3ceefc36c4decd2a82f58798e96",
+    "services/api/operations.py": "2cab506c65db4e8bffb1922bf149b2743ac77b2811814a2c83ce9cd4a27dcdbe",
+    "services/api/test_capacity.py": "cbdcc287945d553cd20bd00f65a6b70fa0efeb2769c8a9e77756eeac5381f29a",
+    "services/api/test_two_gpu_capacity.py": "523065cf9ee370e40236aaf04182fc2f23b186395d7a1a18bbaa233e111ea233",
+    "infra/gpu/two_a100.py": "1082643c479cf127d8c7978fb03ce8900f0d029e1eb6786456630825b97c4a48",
+    "infra/gpu/two-a100.json": "fcade6366b9af0774427233493e5f9bfed3dad5daa2cd061d77c0dc0e5c9c39b",
+    "infra/gpu/test_two_a100.py": "d9d8894287becad342740b048c89f4d9444bf5b10bb3cec494bdd1c870f64708"
+  },
+  "skips": [
+    {
+      "test": "test_real_temporal_timer_preserves_native_budget_and_executes_at_most_once[release_slot]",
+      "reason": "Explicit local Temporal/disposable-schema synthetic long-job queue lane; no models"
+    },
+    {
+      "test": "test_real_temporal_timer_preserves_native_budget_and_executes_at_most_once[cancel_waiter]",
+      "reason": "Explicit local Temporal/disposable-schema synthetic long-job queue lane; no models"
+    },
+    {
+      "test": "test_real_temporal_timer_preserves_native_budget_and_executes_at_most_once[cancel_workflow]",
+      "reason": "Explicit local Temporal/disposable-schema synthetic long-job queue lane; no models"
+    }
+  ],
+  "default_allowed_a100_indices": [
+    0,
+    4
+  ],
+  "display_device_excluded": 3,
+  "verified_boundaries": [
+    "unmapped GPU routes and unallowlisted device values reject without CUDA discovery",
+    "real cross-pool PostgreSQL lease races permit one job per physical A100 and preserve CPU/other-device independence",
+    "per-logical-pool weighted head order retained; cross-pool heads ordered by durable age rather than incomparable virtual clocks",
+    "old immutable conditioned gpu-image reservations map to physical GPU4 and preserve accepted pins",
+    "global admission advisory lock serializes owner maintenance marker publication before credit holds",
+    "maintenance or any colocated-runtime/controller poison fences admission, existing claims and Auto preview; symlink/unreadable controls fail closed",
+    "stored reservation scans project placement fields only; legacy backfill retains required envelope",
+    "all twelve fake stopped-cell replacements preserve images/model commands/private mounts/isolation and rollback after lost create/rename acknowledgments",
+    "foreign numeric/all/count/UUID allocation blocks activation before DB maintenance or model mutation",
+    "cold switching stops only owned peers on one device; low memory, dirty drain and persistent fences never start another runtime",
+    "real CPU pidfd test refuses changed process identity; unrelated loopback listener remains untouched"
+  ],
+  "model_loads": 0,
+  "model_inferences": 0,
+  "real_docker_mutations": 0,
+  "physical_gpu_calls_by_tests": 0,
+  "database_scope": "Disposable isolated test schemas only; no live deployment data changed.",
+  "live_two_a100_output_qualification": false,
+  "hardware_note": "Current host A100s are allocated to an unrelated tensor-parallel benchmark. Deployment/runtime activation and new-output qualification are separate from these CPU tests."
+}

@@ -6,6 +6,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 import re
 import subprocess
 import sys
@@ -13,8 +16,9 @@ import time
 import urllib.error
 import urllib.request
 ROOT=Path(__file__).resolve().parents[2]
-def run(cmd,**kwargs):return subprocess.run(cmd,check=True,capture_output=True,text=True,**kwargs)
+def run(cmd,**kwargs):guard_docker(cmd);return subprocess.run(cmd,check=True,capture_output=True,text=True,**kwargs)
 def main(args):
+    require_device(args.gpu_index)
     if not re.fullmatch(r'[^\s]+@sha256:[0-9a-f]{64}',args.image):raise ValueError('An immutable image@sha256 digest is required')
     if args.gpu_index not in [0,1,2,4] or not 1<=args.samples<=5 or not 1<=args.startup_timeout<=300:raise ValueError('Explicit bounded A100 staging profile required; display GPU3 is forbidden')
     lock=open(f'/tmp/tulshe-gpu-{args.gpu_index}.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -54,6 +58,7 @@ def main(args):
         else:raise TimeoutError('Runtime startup budget exhausted')
         startup=time.monotonic()-started
         qualification=['docker','run','--rm','--user',f'{os.getuid()}:{os.getgid()}','--gpus',f'device={args.gpu_index}','--network','host','-e','TULSHE_INFERENCE_API_KEY','-v',f'{model}:/models:ro','-v',f'{ROOT}:/workspace:ro','-v',f'{output}:/evidence','--entrypoint','/usr/bin/python3',args.image,'/workspace/infra/gpu/qualify_text.py','--engine',args.engine,'--base-url',f'http://127.0.0.1:{args.port}','--model-path','/models','--model-id',snapshot['model_id'],'--release-id',args.release_id,'--image-digest',args.image.split('@')[1],'--samples',str(args.samples),'--output','/evidence/result.json']
+        guard_docker(qualification)
         completed=subprocess.run(qualification,env=env,capture_output=True,text=True,timeout=180)
         (output/'harness.log').write_text((completed.stdout+completed.stderr).replace(key,'[REDACTED]'))
         if (output/'result.json').exists():

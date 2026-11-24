@@ -1,5 +1,14 @@
 # Implementation status
 
+
+Current deployment update, November23: the user now limits Tulshe to **two A100s**.
+All12 canonical GPU runtime profiles are configured on physical0/4 with explicit
+cold switching; their old stopped containers remain preserved. Model starts are
+blocked while the separate `ragbench_engine` allocation occupies the cards.
+Historical November20 output/availability counts below are dated evidence, not
+current two-device model qualification. See [two-A100 configuration](two-a100.md),
+[GitHub publication](github-publication.md) and [push CI](github-ci.md).
+
 The active instruction is **backend functionality implemented and verified through
 the web client**, excluding work dependent on an iOS/Android client. The sections
 below the current table preserve the earlier whole-product checkpoint; the

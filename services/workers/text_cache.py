@@ -29,6 +29,27 @@ def _atomic(path,data):
  finally:temporary.unlink(missing_ok=True)
 def _token(path):
  path=Path(path);require(not path.is_symlink() and path.stat().st_size<=4096 and not path.stat().st_mode&0o077,'CACHE_AUTH');value=path.read_text().strip();require(32<=len(value)<=4096,'CACHE_AUTH');return value
+def require_cache_device(device):
+ """Dedicated text belongs to GPU0; GPU1 exists only in old CPU proof scope."""
+ from .gpu_policy import DEFAULT_PROFILE,profile_name,require_device
+ try:
+  require_device(device)
+  require(device in ((0,) if profile_name()==DEFAULT_PROFILE else (0,1)),'CACHE_PHYSICAL_DEVICE_POLICY')
+ except CacheError:raise
+ except ValueError:raise CacheError('CACHE_PHYSICAL_DEVICE_POLICY') from None
+ return device
+def require_cache_hardware(observed):
+ """Check the attested primary's physical assignment without starting a cell."""
+ from infra.gpu.launch_policy import require_container_devices
+ try:
+  require(isinstance(observed,dict) and isinstance(observed.get('State'),dict) and observed['State'].get('Running') is True,'CACHE_CELL_NOT_RUNNING')
+  require_container_devices(observed)
+  requests=observed['HostConfig'].get('DeviceRequests') or []
+  require(len(requests)==1 and len(requests[0]['DeviceIDs'])==1,'CACHE_PHYSICAL_DEVICE_POLICY')
+  require_cache_device(int(requests[0]['DeviceIDs'][0]))
+ except CacheError:raise
+ except (ValueError,KeyError,TypeError):raise CacheError('CACHE_PHYSICAL_DEVICE_POLICY') from None
+ return observed
 def validate_profile(config,*,public_key=None):
  try:
   signed=config.cache_profile;require(isinstance(signed,dict) and set(signed)=={'manifest','signature','algorithm'} and signed['algorithm']=='Ed25519','CACHE_ISOLATION')
@@ -88,7 +109,7 @@ class DedicatedCacheStore:
   config={key:value for key,value in raw_config.items() if key in RuntimeConfig.__dataclass_fields__};config.update(cache_mode='dedicated_workspace',workspace_namespace=workspace_id,deployment_cell_id=cell_id,cache_tiers=tiers)
   manifest={'version':1,'profile_id':'cache-profile-'+secrets.token_hex(12),'enabled':True,'qualified':True,'protocol':'verified-engine-cache-v1','usage_meter':'vllm-conditional-details-v1' if pins['engine']=='vllm' else 'sglang-conditional-details-v1','cell_id':cell_id,'workspace_namespace':workspace_id,'pins':pins,'origins':{'inference':config['base_url'],'tokenizer':config.get('tokenizer_base_url')},'limits':{key:config.get(key,getattr(RuntimeConfig,key)) for key in ['max_input_tokens','max_output_tokens','context_window','concurrency']},'cache_tiers':tiers,'expires_at':expires_at,'proof_sha256':hashlib.sha256(proof_path.read_bytes()).hexdigest(),'control_code_sha256':control_code_digest(),'auxiliary_container_ids':auxiliary}
   config['cache_profile']={'algorithm':'Ed25519','manifest':manifest,'signature':base64.b64encode(self.key.sign(packed(manifest))).decode()}
-  observed=(attest or attest_container)({'id':cell_id,'config':json.dumps(config),'container_id':container_id});require(observed is not None and observed['State']['Running'] is True,'CACHE_CELL_NOT_RUNNING')
+  observed=(attest or attest_container)({'id':cell_id,'config':json.dumps(config),'container_id':container_id});require_cache_hardware(observed)
   if attest is None:
    with httpx.Client(base_url=config['base_url'],headers={'Authorization':'Bearer '+_token(control_token_file)},trust_env=False,follow_redirects=False,timeout=2) as client:
     response=client.get('/internal/cache/status');status=response.json();require(response.status_code==200 and status['cell_id']==cell_id and status['workspace_namespace']==workspace_id and status['pins_sha256']==digest(pins) and status['control_code_sha256']==control_code_digest() and status['state']=='active' and status['active']==0,'CACHE_RUNTIME_ATTESTATION')
@@ -107,9 +128,13 @@ class DedicatedCacheStore:
  def resolve(self,workspace_id,profile_id=None):
   with self.connection() as db:
    row=db.execute("SELECT * FROM cells WHERE workspace=? AND state='active' AND expires_at>?"+(' AND profile_id=?' if profile_id else ''),(workspace_id,time.time(),profile_id) if profile_id else (workspace_id,time.time())).fetchone()
-  require(row is not None,'CACHE_CELL_UNAVAILABLE');return dict(row)
+  require(row is not None,'CACHE_CELL_UNAVAILABLE');value=dict(row)
+  require_cache_hardware(attest_container(value));return value
  def acquire(self,config,workspace_id,deadline):
   value=validate_profile(config,public_key=self.key.public_key());require(workspace_id==value['workspace_namespace'],'CACHE_TENANT_DENIED');token=secrets.token_hex(16)
+  # Device identity is immutable for an exact container ID. Perform Docker
+  # attestation outside the SQLite writer lock, then recheck durable state below.
+  self.resolve(workspace_id,value['profile_id'])
   with self.connection() as db:
    db.execute('BEGIN IMMEDIATE');row=db.execute('SELECT * FROM cells WHERE id=?',(value['cell_id'],)).fetchone();require(row and row['state']=='active' and row['expires_at']>time.time() and row['profile_digest']==digest(config.cache_profile),'CACHE_CELL_RETIRED')
    require(db.execute('SELECT count(*) FROM leases WHERE cell_id=? AND expires_at>?',(row['id'],time.time())).fetchone()[0]<config.concurrency,'CACHE_BACKPRESSURE')

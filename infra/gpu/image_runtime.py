@@ -1,6 +1,9 @@
 """Immutable source-only FLUX cell, isolated networking and shared GPU1 mutex."""
 import argparse,hashlib,json,os,shutil,socket,subprocess,sys,time,signal,fcntl
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 import httpx
 ROOT=Path(__file__).resolve().parents[2]
 STATE=ROOT/'.data/image-hardened'
@@ -8,7 +11,7 @@ MODEL=Path('/raid/arup/.cache/tulshe-models/FLUX.2-klein-4B/e7b7dc27f91deacad38e
 BASE='tulshe-image:flux-klein-diffusers037'
 NAME='tulshe-image-gpu1';NETWORK='tulshe-image-private';LABEL='com.tulshe.image-cell'
 
-def command(args,**kwargs):return subprocess.run(args,check=True,capture_output=True,text=True,**kwargs)
+def command(args,**kwargs):guard_docker(args);return subprocess.run(args,check=True,capture_output=True,text=True,**kwargs)
 def inspect(name):
     row=subprocess.run(['docker','container','inspect',name],capture_output=True,text=True)
     return json.loads(row.stdout)[0] if row.returncode==0 else None
@@ -60,6 +63,7 @@ def wait_ready(image):
     raise TimeoutError('Private image startup did not finish')
 
 def launch(replace=False):
+    require_device(1)
     STATE.mkdir(parents=True,exist_ok=True,mode=0o700);STATE.chmod(0o700)
     descriptor=os.open(STATE/'.launch.lock',os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
     with os.fdopen(descriptor,'a') as lock:
@@ -68,6 +72,7 @@ def launch(replace=False):
         return _launch(replace)
 
 def _launch(replace=False):
+    require_device(1)
     STATE.mkdir(parents=True,exist_ok=True,mode=0o700);STATE.chmod(0o700)
     from services.workers.gpu_device import fenced
     device_lock=ROOT/'.data/gpu1-shared/gpu1.lock'

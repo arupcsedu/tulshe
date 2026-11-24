@@ -1,6 +1,9 @@
 """Explicit isolated cache-cell launcher; never modifies canonical runtimes."""
 import argparse,re,concurrent.futures,hashlib,json,os,secrets,subprocess,sys,time
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 import httpx
 from services.workers.text_cache import PINS,digest,control_code_digest
@@ -11,10 +14,11 @@ from services.workers.isolated_entrypoint import THREAD_ENV
 ROOT=Path(__file__).resolve().parents[2]
 MODEL=Path('/raid/arup/.cache/tulshe-models/Qwen3.5-9B/c202236235762e1c871ad0ccb60c8ee5ba337b9a')
 IMAGES={'vllm':'vllm/vllm-openai@sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833','sglang':'lmsysorg/sglang@sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262'}
-def run(command,**kw):return subprocess.run(command,check=True,capture_output=True,text=True,**kw)
+def run(command,**kw):guard_docker(command);return subprocess.run(command,check=True,capture_output=True,text=True,**kw)
 def sha(path):
  with path.open('rb') as source:return hashlib.file_digest(source,'sha256').hexdigest()
 def launch(engine,cell_id,workspace,port,*,gpu=1):
+ require_device(gpu)
  if gpu!=1 or not re.fullmatch(r'cache-[a-z0-9-]{1,64}',cell_id) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}',workspace) or not 18320<=port<=18339:raise ValueError('Only the assigned GPU1 isolated cache window is allowed')
  if fenced(ROOT/'.data/gpu1-shared/gpu1.lock'):raise ValueError('GPU_DEVICE_FENCED')
  assert_empty_device(1)

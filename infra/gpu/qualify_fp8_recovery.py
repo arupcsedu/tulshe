@@ -16,6 +16,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 import re
 import secrets
 import subprocess
@@ -52,6 +55,7 @@ def sha(path):
 
 
 def command(args, timeout=30):
+    guard_docker(args)
     result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
     require(result.returncode == 0, "CONTROL_COMMAND_FAILED")
     return result.stdout
@@ -345,6 +349,7 @@ def main(argv=None):
     parser.add_argument("--native-input-ids", action="store_true", help="One separately versioned native kernel diagnostic; does not retry the prior chat operation")
     args = parser.parse_args(argv)
     require(args.run, "EXPLICIT_RUN_REQUIRED")
+    require_device(2)
     output = args.output_directory.resolve(); output.mkdir(parents=True, exist_ok=False)
     run_id = secrets.token_hex(8); folder = ROOT / ".data/fp8-recovery" / run_id
     folder.mkdir(parents=True, mode=0o700); (folder / "runtime/home").mkdir(parents=True)

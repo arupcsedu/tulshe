@@ -178,7 +178,16 @@ def queue_for(rows: list[dict], runtime: dict | None = None) -> list[dict]:
          "Keep iOS/Android-dependent acceptance excluded from this backend/web pass; do not replace it with portable SDK or desktop evidence.",
          "docs/dev/backend-web-scope.md"),
     ]
-    if runtime is not None and runtime.get("gpu_model_containers_stopped") == 0:
+    if runtime is not None and runtime.get("gpu_profile") == "two-a100":
+        specifications = [item for item in specifications if item[0] != "restore-models"]
+        if runtime.get("gpu_activation_blocked") or runtime.get("gpu_model_containers_running", 0) == 0:
+            specifications.insert(0, (
+                "activate-two-a100", 0, "Activate cold profiles on the two allowed A100s", None,
+                "Sufficient free memory on A100 0/4; foreign allocations retained, no active jobs or device faults.",
+                "Use the two-A100 controller to select one cold profile per physical device; never resume all historical model cells together. Verify exact readiness and new output separately.",
+                "docs/dev/two-a100.md",
+            ))
+    elif runtime is not None and runtime.get("gpu_model_containers_stopped") == 0:
         specifications = [item for item in specifications if item[0] != "restore-models"]
     return [{
         "id": ident, "priority": priority, "title": title,

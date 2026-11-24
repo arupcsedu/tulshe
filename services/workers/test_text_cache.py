@@ -10,12 +10,14 @@ from .test_text_adapter import config,envelope,chunks
 
 class CacheFixture:
  def setup_cache(self):
+  self.hardware_patch=patch('services.workers.text_cache.attest_container',return_value=self.cache_hardware());self.hardware=self.hardware_patch.start()
   self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name);self.env=patch.dict(os.environ,TULSHE_TEXT_CACHE_ROOT=str(self.root/'cache'));self.env.start();self.store=DedicatedCacheStore();self.raw=vars(config()).copy();self.proof=self.root/'proof.json';self.proof.write_text(json.dumps({'pins':{key:self.raw[key] for key in PINS},'limits':{key:self.raw[key] for key in ['max_input_tokens','max_output_tokens','context_window','concurrency']},'checks':{key:True for key in CHECKS},'control_code_sha256':control_code_digest()}))
   self.service=self.root/'inference';self.control=self.root/'control'
   for path in [self.service,self.control]:path.write_text('synthetic-private-'+path.name+'-token-'*3);path.chmod(0o600)
   self.cfg=self.register('cache-alpha','workspace_alpha','a'*64)
- def register(self,ident,workspace,container):return self.store.register(self.raw,cell_id=ident,workspace_id=workspace,container_id=container,service_token_file=self.service,control_token_file=self.control,proof_path=self.proof,expires_at=time.time()+600,attest=lambda row:{'State':{'Running':True}})
- def cleanup_cache(self):self.env.stop();self.temp.cleanup()
+ def cache_hardware(self):return {'State':{'Running':True},'HostConfig':{'DeviceRequests':[{'DeviceIDs':['0'],'Count':0}],'Runtime':'runc','Devices':[],'Privileged':False},'Config':{'Env':[]}}
+ def register(self,ident,workspace,container):return self.store.register(self.raw,cell_id=ident,workspace_id=workspace,container_id=container,service_token_file=self.service,control_token_file=self.control,proof_path=self.proof,expires_at=time.time()+600,attest=lambda row:self.cache_hardware())
+ def cleanup_cache(self):self.hardware_patch.stop();self.env.stop();self.temp.cleanup()
 
 class CacheStoreTests(CacheFixture,unittest.TestCase):
  def setUp(self):self.setup_cache()

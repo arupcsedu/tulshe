@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-11-23",
+  "scope": "Read-only publication readiness of the reachable local Git history before the two-A100 and GitHub-workflow changes. No repository creation, push, remote mutation, credential retrieval or runtime changes were performed.",
+  "audited_commit": "c5f157dd1ee25c56dc5ef3b709360482f26d41d1",
+  "branch": "main",
+  "working_tree_clean_at_start": true,
+  "configured_remotes": [],
+  "gh_version": "2.45.0",
+  "github_cli_authenticated": false,
+  "publication_completed": false,
+  "suggested_repository": "arupcsedu/tulshe",
+  "suggested_visibility": "private",
+  "public_repository_lookup": "Unauthenticated HTTP404 does not distinguish an absent repository from a private repository.",
+  "reachable_objects": 5030,
+  "reachable_blobs_scanned": 2575,
+  "reachable_blob_bytes": 53229687,
+  "largest_blob": {
+    "path": "artifacts/verification/video-sr/allocator-20261120/sample-upscaled720.mp4",
+    "bytes": 1814767,
+    "object": "fa8f3a8ea8930629ca50ba042c1d3cbf65975226"
+  },
+  "blobs_at_least_50MiB": 0,
+  "tracked_sensitive_path_candidates": [],
+  "ignored_local_paths_verified": [
+    ".data/runtime-env.json",
+    ".env",
+    ".venv/bin/python",
+    ".tools/node-v22.23.5-linux-x64/bin/node"
+  ],
+  "credential_pattern_scan": {
+    "scope": "All reachable blobs, including earlier versions; no candidate secret value was printed or saved.",
+    "patterns": [
+      "PEM private keys",
+      "GitHub classic and fine-grained token shapes",
+      "AWS access-key shapes",
+      "JWT shapes",
+      "literal long Bearer credentials",
+      "non-fixture credential JSON values",
+      "signed AWS URL query fields"
+    ],
+    "candidate_findings": 0,
+    "limitation": "A pattern scan is a bounded check and does not establish ownership or licensing rights. No history rewrite was required by this scan.",
+    "additional_broad_scan": {
+      "scope": "Same2575 reachable blobs at the audited commit; general JSON token/secret/API-key/password/private-key/signing-key/encryption-key fields and literal credential assignments.",
+      "fixture_marked_matches": 62,
+      "reviewed_code_match": {
+        "object": "e6d42c485930c078ba897be30dd00daa9a87f846",
+        "path": "services/workers/isolated_entrypoint.py",
+        "classification": "Matcher spanned a source comparison rejecting inline --api-key flags."
+      },
+      "unclassified_candidates_after_review": 0
+    }
+  },
+  "top_level_application_license_found": false,
+  "publication_prerequisite": "Complete GitHub authentication as arupcsedu, then create or select the private target repository and push the final reviewed commit.",
+  "sources": [
+    "https://cli.github.com/manual/gh_auth_login",
+    "https://cli.github.com/manual/gh_repo_create",
+    "https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits",
+    "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository",
+    "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs"
+  ]
+}

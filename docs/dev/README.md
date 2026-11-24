@@ -4,6 +4,21 @@ The source brief is `docs/tulshe-dev.md`; the design PDF and its numerical
 conflicts are recorded under `docs/dev/decisions/`. Development uses local Git
 `main` in `/raid/arup/tulshe`. No remote or public release is configured.
 
+## Current deployment and GitHub
+
+The November23 configuration uses **A1000 and A1004 only**, with one explicit
+cold runtime profile per device. The twelve canonical model containers have been
+reconfigured and are stopped while the separate `ragbench_engine` allocation
+occupies the available GPU memory. Follow [two-A100 activation](two-a100.md)
+after those cards are free. Model availability follows actual runtime health.
+The November20 output receipts remain historical engineering evidence.
+
+[GitHub publication](github-publication.md) gives the account sign-in and private
+repository creation/first-push commands. The committed **Push CI** workflow runs
+on every push and pull request; [CI scope and reproduction](github-ci.md) explains
+the isolated test environment. Its hosted CPU checks use fresh isolated services;
+physical models and credentials-dependent qualification remain separate.
+
 ## Test from your own machine
 
 Forward the private server ports over SSH, using your existing server account:
@@ -16,7 +31,7 @@ Then open **http://localhost:5173** locally. Keep that SSH session open. The Vit
 proxy sends API requests to the server and the second forward supports signed
 artifact URLs. Sign in with the displayed development fixture account. Create has
 Texts, Images, Music, Videos and Research, Auto model selection, difficulty and an
-optional compatible override. Select Images and Create to generate a real PNG.
+optional compatible override. After activating the image cold profile, select Images and Create to generate a real PNG.
 There is no Review button. All prices in this staging instance are provisional
 engineering credits. Do not expose the development fixture login publicly.
 
@@ -26,7 +41,7 @@ identity**, then **Refresh staff status**. Training, registry, cache, route
 controls, local purchase simulation, support access and recovery drills use
 server-authorized staff actions; service credentials stay on the server.
 
-The November 20 local engineering profiles can be tested in the same browser.
+The profiles verified on November20 can be tested in the same browser after their compatible cold runtime is activated.
 Choose **Music**, the song task, then explicitly select **ACE-Step1.5 Turbo ·
 two-minute engineering song**. Its duration is fixed at 120 seconds and its maximum
 is 100 provisional credits; the existing 60-second profile remains 50 credits.
@@ -42,8 +57,9 @@ production quality and latency qualification remain separate. See the
 [upscaled720 runbook](upscaled720.md).
 
 For the private CPU fixture, use **Create → Texts** in Alice’s Alpha workspace
-and explicitly select **Private SmolLM2 adapter · local proof** while its one-day
-deployment remains available (current grant expires November21 at14:06UTC).
+and explicitly select **Private SmolLM2 adapter · local proof** while a one-day
+deployment remains available. The November20 proof grant expired on November21;
+use the existing Staff qualification action to create a new local fixture grant.
 For a missing or expired deployment, open **Staff → Training and releases → Private
 adapter deployment**, select the existing original CC0 source release and choose
 or enter the existing workspace ID, then **Verify private text model**. Wait for

@@ -6,6 +6,11 @@ import pytest
 from infra.gpu import qualify_cache
 from services.workers import text_cache_entrypoint as wrapper
 
+@pytest.fixture(autouse=True)
+def historical_gpu1_fixture(monkeypatch):
+    # This no-GPU suite tests the saved exclusive GPU1 cache protocol.
+    monkeypatch.setenv('TULSHE_GPU_PROFILE', 'legacy-four-a100')
+
 def test_busy_device_refused_before_snapshot_credentials_or_docker(tmp_path,monkeypatch):
     monkeypatch.setattr(qualify_cache,'ROOT',tmp_path)
     with patch.object(wrapper.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout='12345\n')),patch.object(qualify_cache,'run') as docker,pytest.raises(RuntimeError,match='EXCLUSIVE_DRAINED'):

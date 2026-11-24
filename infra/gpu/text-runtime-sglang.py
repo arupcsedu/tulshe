@@ -2,11 +2,16 @@
 """Persistent9B SGLang compatibility cell plus same-build private tokenizer."""
 import hashlib,json,os,subprocess,time,urllib.request,urllib.error
 from pathlib import Path
+import sys
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 ROOT=Path(__file__).resolve().parents[2]
 IMAGE='lmsysorg/sglang@sha256:b2947675b7736f6e51b18d0f1ef248fba904058b3c5340b2cf69db8b60f5a346'
 MODEL=Path('/raid/arup/.cache/tulshe-models/Qwen3.5-9B/c202236235762e1c871ad0ccb60c8ee5ba337b9a')
-def run(cmd,**kwargs):return subprocess.run(cmd,check=True,capture_output=True,text=True,**kwargs)
+def run(cmd,**kwargs):guard_docker(cmd);return subprocess.run(cmd,check=True,capture_output=True,text=True,**kwargs)
 def main():
+ require_device(2)
  memory=int(run(['nvidia-smi','-i','2','--query-gpu=memory.used','--format=csv,noheader,nounits']).stdout.strip())
  if memory>1000:raise ValueError('Reserved GPU2 is not idle')
  snapshot=json.loads((MODEL/'tulshe-snapshot.json').read_text());folder=ROOT/'.data';token_file=folder/'research-runtime.token'

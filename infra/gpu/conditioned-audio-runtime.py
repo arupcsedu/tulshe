@@ -2,13 +2,17 @@
 """Load an exact conditioned GPU1 candidate in an explicitly reserved window."""
 import argparse,fcntl,json,os,secrets,subprocess,sys,time,urllib.request
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT))
 from services.workers.media.native.conditioned_audio_runtime import source_digest
 TARGET='kandinsky6-master-audio';DATA=ROOT/'.data/conditioned-audio';PORT=18109;NETWORK='tulshe-conditioned-private'
 
-def run(command,**kwargs):return subprocess.run(list(map(str,command)),check=True,capture_output=True,text=True,**kwargs)
+def run(command,**kwargs):guard_docker(command);return subprocess.run(list(map(str,command)),check=True,capture_output=True,text=True,**kwargs)
 def save(path,value):path.write_text(json.dumps(value,indent=2)+'\n');path.chmod(0o600)
 def start(gpu):
+ require_device(gpu)
  wan=TARGET=='wan22-performer';cell=f'tulshe-conditioned-{ "wan" if wan else "audio" }-gpu{gpu}'
  if subprocess.run(['docker','inspect',cell],capture_output=True).returncode==0:raise RuntimeError('Candidate already exists; no implicit replace or retry')
  free=int(run(['nvidia-smi','-i',gpu,'--query-gpu=memory.free','--format=csv,noheader,nounits']).stdout.strip())

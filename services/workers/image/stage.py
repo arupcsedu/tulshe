@@ -1,8 +1,10 @@
 """Compatibility entry point for the isolated image runtime; no inference."""
 import argparse,json
 from infra.gpu.image_runtime import launch
+from infra.gpu.launch_policy import require_device
 
 def main(args):
+ require_device(args.gpu)
  if args.gpu!=1:raise ValueError('This staging image worker is reserved for GPU1')
  print(json.dumps(launch(replace=getattr(args,'replace',False)),indent=2))
 

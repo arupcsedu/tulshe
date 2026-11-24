@@ -11,6 +11,13 @@ import pytest
 from infra.gpu import qualify_fp8_recovery as fp8
 
 
+@pytest.fixture(autouse=True)
+def historical_gpu2_fixture(monkeypatch):
+    # These fake Docker/engine proofs describe the preserved GPU2 diagnostic.
+    # The active two-A100 rejection is exercised in test_launch_policy.py.
+    monkeypatch.setenv('TULSHE_GPU_PROFILE', 'legacy-four-a100')
+
+
 def plan(tmp_path):
     return {"cell": fp8.CANONICAL, "plan_id": "a" * 64, "gpu": 2, "target": "sglang", "pool_id": "gpu-research",
             "network": "tulshe-resident-research-gpu2-private", "python": "/opt/sglang/bin/python3", "python_path": "/opt/tulshe",

@@ -1,14 +1,19 @@
 """Explicit pinned27B/BF16/32K compatibility cell; replaces only owned9B GPU2."""
 import hashlib,json,os,subprocess,time,urllib.request,urllib.error
 from pathlib import Path
+import sys
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 ROOT=Path(__file__).resolve().parents[2]
 IMAGE='lmsysorg/sglang@sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262'
 MODEL=Path('/raid/arup/.cache/tulshe-models/Qwen3.8-27B/37561816e66b5b9153b1b64c10968c18c1e6f4a0')
 MODEL_ID='Qwen/Qwen3.8-27B';REVISION='37561816e66b5b9153b1b64c10968c18c1e6f4a0'
-def run(args,**kw):return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
+def run(args,**kw):guard_docker(args);return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
 def sha(path):
  with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def main():
+ require_device(2)
  from services.workers.media.native.pins import verify_snapshot
  manifest=verify_snapshot(MODEL,MODEL_ID,REVISION,'08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566');folder=ROOT/'.data';token_file=folder/'research-runtime.token';token=token_file.read_text().strip()
  versions=json.loads(run(['docker','run','--rm','--entrypoint','/opt/sglang/bin/python3',IMAGE,'-c','import importlib.metadata as m,json; print(json.dumps({n:m.version(n) for n in ["sglang","torch","transformers"]}))'],timeout=60).stdout.strip().splitlines()[-1])

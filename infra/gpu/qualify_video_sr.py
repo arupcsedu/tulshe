@@ -11,6 +11,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 import secrets
 import shutil
 import subprocess
@@ -49,6 +52,7 @@ def require(value, code):
 
 
 def command(arguments, *, timeout=30):
+    guard_docker(arguments)
     result = subprocess.run(arguments, capture_output=True, text=True, timeout=timeout)
     require(result.returncode == 0, 'CONTAINER_CONTROL_FAILED')
     return result.stdout + result.stderr if arguments[:2] == ['docker', 'logs'] else result.stdout

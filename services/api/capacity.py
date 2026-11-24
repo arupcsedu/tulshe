@@ -4,8 +4,11 @@ GPU estimates bound queued work. They are planning ceilings, never measured usag
 or a billing source. Actual execution occupancy is counted from fenced DB leases.
 """
 from decimal import Decimal
+import os
+import stat
 from . import config
 from .errors import fail
+from services.workers.gpu_policy import GPUProfileError,physical_device,require_device
 
 LOCK_ID=7092123
 MAX_ADMITTED_JOBS=1000
@@ -22,6 +25,8 @@ def queue_for(q):
 
 def requirements(q):
     """Reserve the full allowed context, not a byte/token approximation."""
+    try:physical_device(q)
+    except GPUProfileError:fail(503,'capacity_unavailable','This model has no approved physical GPU placement.')
     route=q['route'];mode=q['mode'];limits=q['limits'];params=q.get('parameters',{})
     tokens=0;gpu=0
     if route in {'trained-smollm-cpu','trained-private-smollm-cpu'}:pool='cpu-trained'
@@ -69,9 +74,34 @@ def lock(conn):
 def overload(pool,constraint):
     fail(429,'overloaded','This model queue is at its capacity. Retry shortly.',pool_id=pool,constraint=constraint,retry_after_seconds=2)
 
+def maintenance_path(device):
+    """Owner-controlled marker shared with the cold-profile deployment manager."""
+    return config.DATA_ROOT/'two-a100'/'maintenance'/(str(require_device(device))+'.json')
+
+def in_maintenance(device):
+    path=maintenance_path(device)
+    try:path.lstat()
+    except FileNotFoundError:return False
+    except OSError:return True # An unreadable control directory cannot grant GPU admission.
+    return True
+
+def device_unavailable(device):
+    """A physical fault fences every colocated runtime, including legacy names."""
+    if in_maintenance(device):return True
+    directory=config.DATA_ROOT/'two-a100'/'devices'/str(require_device(device))
+    try:
+        if not stat.S_ISDIR(directory.lstat().st_mode):return True
+        with os.scandir(directory) as entries:
+            return any(entry.name.endswith('.poison') for entry in entries)
+    except FileNotFoundError:return False
+    except OSError:return True
+
 def check(conn,q):
     lock(conn)
     req=requirements(q)
+    device=physical_device(q)
+    if device is not None and device_unavailable(device):
+        fail(503,'capacity_unavailable','This model is temporarily unavailable during maintenance or recovery. No credits were reserved.')
     policy=conn.execute('SELECT * FROM resource_pools WHERE id=%s',(req['pool_id'],)).fetchone()
     if not policy:fail(503,'capacity_unavailable','This model has no deployed capacity policy.')
     # Include legacy jobs created before the migration or by a previous app
@@ -93,7 +123,10 @@ def check(conn,q):
 def live_reservations(conn):
     # This bounded local control plane caps total live work at1000. Terminal
     # rows cannot consume capacity even during an older-writer rollback.
-    rows=conn.execute(f"SELECT j.id,j.workspace_id,CASE WHEN c.job_id IS NULL THEN j.payload END payload,w.plan,o.created_at,o.task_queue,o.virtual_finish,o.lease_until,o.done,c.pool_id,c.capability_id,c.context_tokens,c.estimated_gpu_millis,c.work_units,c.released_at FROM jobs j JOIN workspaces w ON w.id=j.workspace_id JOIN outbox o ON o.job_id=j.id LEFT JOIN job_capacity c ON c.job_id=j.id WHERE j.state NOT IN {TERMINAL_SQL}").fetchall()
+    # Existing reservations need placement only. Do not materialize private
+    # prompts/source pins across every workspace just to arbitrate GPU lanes.
+    # Pre-migration rows still need the full envelope for one bounded backfill.
+    rows=conn.execute(f"SELECT j.id,j.workspace_id,CASE WHEN c.job_id IS NULL THEN j.payload ELSE jsonb_build_object('route',j.payload->'route','environment_profile',j.payload->'environment_profile','resource_pool_id',j.payload->'resource_pool_id') END payload,w.plan,o.created_at,o.task_queue,o.virtual_finish,o.lease_until,o.done,c.pool_id,c.capability_id,c.context_tokens,c.estimated_gpu_millis,c.work_units,c.released_at FROM jobs j JOIN workspaces w ON w.id=j.workspace_id JOIN outbox o ON o.job_id=j.id LEFT JOIN job_capacity c ON c.job_id=j.id WHERE j.state NOT IN {TERMINAL_SQL}").fetchall()
     for row in rows:
         if row['pool_id'] is None:row.update(requirements(row['payload']))
     return rows
@@ -109,14 +142,24 @@ def reserve(conn,job_id,workspace,req,policy):
 def claimable(conn,job,outbox):
     lock(conn)
     req=requirements(job['payload'])
+    device=physical_device(job['payload'])
+    if device is not None and device_unavailable(device):return False
     # Persist old accepted jobs lazily; the accepted route is never changed.
     stored=conn.execute('SELECT * FROM job_capacity WHERE job_id=%s',(job['id'],)).fetchone()
     if stored:req=stored
     policy=conn.execute('SELECT * FROM resource_pools WHERE id=%s',(req['pool_id'],)).fetchone()
     if not policy:return False
-    rows=[row for row in live_reservations(conn) if row['pool_id']==req['pool_id']]
+    live=live_reservations(conn)
+    rows=[row for row in live if row['pool_id']==req['pool_id']]
     clock=conn.execute('SELECT now() n').fetchone()['n']
     running=[row for row in rows if not row['done'] and row['lease_until'] is not None and row['lease_until']>clock and row['id']!=job['id']]
+    if device is not None:
+        # The transaction-wide capacity lock fences races between independent
+        # logical lanes sharing an A100. Expired leases do not occupy a device;
+        # an old lease being reclaimed is the same job, not another inference.
+        physical_running=[row for row in live if not row['done'] and row['lease_until'] is not None
+                          and row['lease_until']>clock and row['id']!=job['id']]
+        if any(physical_device(row['payload'])==device for row in physical_running):return False
     if len(running)>=policy['max_running_jobs']:return False
     if sum(row['context_tokens'] for row in running)+req['context_tokens']>policy['max_running_tokens']:return False
     plan=conn.execute('SELECT plan FROM workspaces WHERE id=%s',(job['workspace_id'],)).fetchone()['plan']
@@ -129,10 +172,37 @@ def claimable(conn,job,outbox):
         return (row['context_tokens']+sum(item['context_tokens'] for item in running)<=policy['max_running_tokens'] and sum(item['workspace_id']==row['workspace_id'] for item in running)<config.PLANS[row['plan']]['active_jobs'])
     waiting=[row for row in waiting if eligible(row)]
     if waiting and min(waiting,key=lambda row:(row['virtual_finish'],row['created_at'],row['id']))['id']!=job['id']:return False
+    if device is not None and not _physical_head(conn,live,job,device,clock):return False
     if not stored:
         conn.execute('INSERT INTO job_capacity(job_id,pool_id,capability_id,task_queue,context_tokens,estimated_gpu_millis,work_units,policy_version) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)',(job['id'],req['pool_id'],req['capability_id'],outbox['task_queue'],req['context_tokens'],req['estimated_gpu_millis'],req['work_units'],policy['policy_version']))
     conn.execute('UPDATE resource_pools SET virtual_time=GREATEST(virtual_time,%s) WHERE id=%s',(outbox['virtual_finish'],req['pool_id']))
     return True
+
+def _physical_head(conn,live,job,device,clock):
+    """Preserve each pool's weighted head, then arbitrate shared devices by age.
+
+    Pool virtual clocks can differ after years of independent use. Comparing
+    their raw values would starve a newly colocated pool. Only eligible local
+    heads compete, using their durable enqueue time across physical lanes.
+    """
+    policies={row['id']:row for row in conn.execute('SELECT * FROM resource_pools').fetchall()}
+    heads={}
+    running=[row for row in live if not row['done'] and row['lease_until'] is not None
+             and row['lease_until']>clock and row['id']!=job['id']]
+    for row in live:
+        if row['done'] or row['lease_until'] is not None and row['lease_until']>clock:continue
+        if physical_device(row['payload'])!=device:continue
+        policy=policies.get(row['pool_id'])
+        if policy is None:continue
+        active=[item for item in running if item['pool_id']==row['pool_id']]
+        if len(active)>=policy['max_running_jobs']:continue
+        if row['context_tokens']+sum(item['context_tokens'] for item in active)>policy['max_running_tokens']:continue
+        if sum(item['workspace_id']==row['workspace_id'] for item in active)>=config.PLANS[row['plan']]['active_jobs']:continue
+        key=(row['virtual_finish'],row['created_at'],row['id'])
+        if row['pool_id'] not in heads or key<heads[row['pool_id']][0]:heads[row['pool_id']]=(key,row)
+    if not heads:return True
+    first=min((item[1] for item in heads.values()),key=lambda row:(row['created_at'],row['id']))
+    return first['id']==job['id']
 
 def release(conn,job_id):
     conn.execute('UPDATE job_capacity SET released_at=COALESCE(released_at,now()) WHERE job_id=%s',(job_id,))

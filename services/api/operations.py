@@ -100,9 +100,20 @@ def assert_route(conn,cap,*,accepted=False):
 
 def filter_capabilities(conn,payload):
     from .routing import preview
+    from .capacity import device_unavailable
+    from services.workers.gpu_policy import physical_device,GPUProfileError
     value=copy.deepcopy(payload)
     from .rights import withdrawn
     for cap in value['capabilities']:
+        if cap.get('available') is not False:
+            try:device=physical_device(cap)
+            except GPUProfileError:
+                cap.update(available=False,unavailable_code='route_unavailable',
+                           unavailable_reason='This model is unavailable in the configured deployment profile.')
+            else:
+                if device is not None and device_unavailable(device):
+                    cap.update(available=False,unavailable_code='route_unavailable',
+                               unavailable_reason='Temporarily unavailable during model maintenance or recovery.')
         if config.PROFILE!='cpu-dev' and cap.get('environment_profile')=='cpu-dev' and cap.get('route')!='editor-export':
             cap.update(available=False,unavailable_code='fixture_profile_disabled',unavailable_reason='This development fixture is unavailable in this deployment.')
         if control(conn,cap):cap.update(available=False,unavailable_code='route_suspended',unavailable_reason='Temporarily unavailable while this route is reviewed.')

@@ -1,11 +1,16 @@
 """Start a private resident Qwen3 stock-voice worker on reserved GPU4."""
 import argparse,hashlib,json,os,subprocess,time,urllib.request,urllib.error
 from pathlib import Path
+import sys
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 ROOT=Path(__file__).resolve().parents[2]
 IMAGE='tulshe-speech:qwen3-06b-011'
 MODEL=Path('/raid/arup/.cache/tulshe-models/Qwen3-TTS-0.6B-CustomVoice/85e237c12c027371202489a0ec509ded67b5e4b5')
-def command(args,**kw):return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
+def command(args,**kw):guard_docker(args);return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
 def main(serve_only=False):
+ require_device(4)
  name='tulshe-speech-gpu4';runtime=ROOT/'.data/speech-runtime';runtime.mkdir(parents=True,exist_ok=True)
  # A previous direct Docker smoke may have created this bind mount as root.
  if runtime.stat().st_uid!=os.getuid():

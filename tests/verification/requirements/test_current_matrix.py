@@ -393,3 +393,14 @@ def test_legacy_builder_can_write_a_separate_scratch_reconstruction(tmp_path):
 @pytest.mark.parametrize("path,expected", HISTORICAL_HASHES.items())
 def test_historical_audit_and_accepted_updates_remain_byte_identical(path, expected):
     assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected
+
+
+def test_two_a100_runtime_queue_never_restores_all_old_resident_cells(audit):
+    queue = audit.queue_for([], {'gpu_profile':'two-a100', 'gpu_activation_blocked':True,
+                                  'gpu_model_containers_stopped':12, 'gpu_model_containers_running':0})
+    assert queue[0]['id'] == 'activate-two-a100'
+    assert 'one cold profile per physical device' in queue[0]['next_action']
+    assert all(item['id'] != 'restore-models' for item in queue)
+    running = audit.queue_for([], {'gpu_profile':'two-a100', 'gpu_activation_blocked':False,
+                                   'gpu_model_containers_stopped':10, 'gpu_model_containers_running':2})
+    assert not any(item['id'] in {'restore-models','activate-two-a100'} for item in running)

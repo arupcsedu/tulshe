@@ -2,6 +2,9 @@
 from __future__ import annotations
 import argparse,fcntl,hashlib,json,os,secrets,shutil,signal,socket,subprocess,sys,time
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 import httpx
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -21,7 +24,7 @@ def private(path,value):
     path.parent.mkdir(parents=True,exist_ok=True,mode=0o700);tmp=path.with_name(path.name+'.tmp')
     with tmp.open('w')as out:json.dump(value,out,indent=2);out.write('\n')
     tmp.chmod(0o600);os.replace(tmp,path)
-def command(args,*,timeout=30):return subprocess.run(args,capture_output=True,text=True,check=True,timeout=timeout)
+def command(args,*,timeout=30):guard_docker(args);return subprocess.run(args,capture_output=True,text=True,check=True,timeout=timeout)
 def inspect(name):
     if name not in{NAME,OLD}:raise ValueError('Only owned canonical cell names are accepted')
     r=subprocess.run(['docker','inspect',name],capture_output=True,text=True,timeout=10)
@@ -92,6 +95,7 @@ def proxy(row):
     private(STATE/'proxy.json',{'pid':p.pid,'start_ticks':Path(f'/proc/{p.pid}/stat').read_text().split()[21],'address':address,'port':PORT})
 
 def start(*,maintenance_confirmed):
+    require_device(4)
     if not maintenance_confirmed:raise ValueError('A coordinated paused/drainedGPU4 window is required')
     os.environ.update(json.loads((ROOT/'.data/runtime-env.json').read_text()))
     idle()

@@ -1,0 +1,126 @@
+# GitHub push verification
+
+The [Push CI workflow](../../.github/workflows/push-ci.yml) runs the
+**Backend and web (CPU)** check on every `push`, every `pull_request`, and manual
+dispatch. There are no branch or path filters and no concurrency cancellation.
+Commit the workflow before the first push; the first uploaded commit then has
+the same checks as later pushes. Repository creation and account authentication
+are described in [GitHub publication](github-publication.md).
+
+## What the hosted check runs
+
+An Ubuntu 24.04 GitHub-hosted runner installs pinned Python 3.12.12, Node 22.23.5,
+the locked Python/npm dependencies, checksum-verified FFmpeg 7.0.2, and Chromium.
+It builds the existing no-network CPU decoder image from its pinned public base.
+No application, model or cloud credentials are needed. Official actions are
+referenced by immutable commit IDs and the workflow token has read-only content
+access; checkout does not retain Git credentials.
+
+`tools/ci/run.py` starts its own pinned PostgreSQL, Temporal and S3-compatible
+SeaweedFS services. It runs, in order:
+
+1. Contract generation and validation.
+2. The portable Python tests under `tests`, `services`, `ml` **and `infra`**, with
+   real PostgreSQL, two API instances, S3 single/multipart uploads, the offline
+   decoder and the Temporal interactive worker. This includes backend/web
+   authorization, billing, dispatch, cancellation, purge, exports, training and
+   registry control logic, plus the two-A100 policy/controller unit tests.
+3. TypeScript/web production build and web unit tests.
+4. Real prior-version PostgreSQL migration compatibility and the offline
+   requirements/evidence consistency check.
+5. Public editor and consumed-credit refund journeys with their own fixture
+   encoding/research/interactive workers. These workers start after the earlier
+   tests because ledger/fencing tests deliberately control their own dispatch.
+6. Two Chromium checks against the real disposable API: one Create request,
+   completed synthetic text history, exactly one 20-credit charge after reload;
+   and task-dropdown, keyboard, narrow viewport and automated accessibility
+   checks. The text output is explicitly a synthetic CPU fixture.
+
+The runner records exact test counts, exclusions, configuration custody,
+before/after source hashes, step-log hashes and service teardown in
+`.data/ci/reports/result.json`. JUnit, build and scoped service logs are uploaded
+as `cpu-ci-<run-id>-<attempt>` for seven days, including when a test fails. Runtime
+keyrings, operator tokens, database volumes and the rest of `.data` are outside
+the upload path.
+
+## Explicit model and external boundaries
+
+The hosted check does not activate GPUs or claim inference quality, throughput,
+native output provenance, real supplier delivery or iOS/Android verification.
+The GPU/live opt-in tests remain disabled and report skips where applicable.
+The following test files cannot be meaningfully run from Git source alone and
+are explicitly excluded, with their reasons recorded in every result:
+
+| Test file | Missing dependency |
+| --- | --- |
+| `q10/test_image_api.py` | Healthy exact pinned native image worker, including quote/admission cases |
+| `q15/test_native_text.py` | Healthy pinned Qwen worker and tokenizer |
+| `q20/test_pretrained_release.py` | Original evaluated adapter/tokenizer and signed warm CPU releases outside Git |
+| `q22/test_native_artifact_evidence.py` | Five original retained GPU-generated audio/video outputs outside Git |
+
+Four `q26/test_rights_and_imports.py` cases also require the original warm registry
+release; two `q17/test_live_research.py` cases require an enabled reviewed live
+Wikipedia profile. Their exact node IDs are in `tools/ci/run.py` and the result.
+The portable image/text admission, registry, rights, research and provenance
+tests still run. The excluded original bytes are never replaced with generated
+witnesses. These exclusions are separate work from the hosted push gate and do
+not turn unavailable model or vendor qualifications into passes.
+
+There is no automatic self-hosted GPU job. Running untrusted pull-request code
+on the configured GPU server would give that code the server's privileges.
+Physical two-A100 verification follows [the two-A100 runbook](two-a100.md), with
+its normal explicit resource and runtime-health checks.
+
+## Reproduce on a clean Linux checkout
+
+Use a new clone or detached worktree, not `/raid/arup/tulshe` while it serves the
+configured application. Linux x86-64, Docker daemon access, Python 3.12.12,
+Node 22.23.5/npm, `curl`, `tar`, `make`, fonts and Poppler are required. GitHub
+provisions these explicitly; the bootstrap installs locked dependencies, a
+checksum-verified Compose fallback if needed, and the decoder. Allow public
+package/image downloads and Docker storage for the disposable services.
+
+```sh
+git worktree add --detach ../tulshe-push-check HEAD
+cd ../tulshe-push-check
+sudo apt-get update
+sudo apt-get install --yes python3-venv fonts-dejavu-core poppler-utils
+bash tools/ci/bootstrap.sh
+cd apps/web
+npx playwright install --with-deps chromium
+cd ../..
+.venv/bin/python tools/ci/run.py
+```
+
+The runner rejects configured `.data/runtime-env.json`, symlinked `.data`,
+`.venv`, `.tools` or `node_modules`, occupied ports and an existing Docker project
+with the same label. It replaces inherited application/provider configuration
+before any application import, then verifies its exact database/root paths
+before using a database helper. Default loopback ports are 15432 (PostgreSQL),
+17233 (Temporal), 15900 (S3), 18080/18081 (API), 15173 (web). The configured app's
+ports are explicitly refused. For parallel independent checkouts, set distinct
+`TULSHE_CI_<POSTGRES|TEMPORAL|S3|API|S3_API|WEB>_PORT` values and a fresh
+`TULSHE_CI_PROJECT=tulshe-ci-<unique-suffix>` before starting.
+
+Only processes created by the runner are stopped, and only its newly created
+Compose project's volumes are removed. A failed diagnostic log collection does
+not prevent teardown. Successful and failed tests leave a private local runtime
+directory so their output can be inspected; after all owned processes and
+containers have stopped, remove that checkout or its `.data/ci/runtime` before
+rerunning. Never remove configured application volumes to resolve a conflict.
+
+`--no-browser` is available for a focused local investigation. The GitHub workflow
+always runs the browser stage. For a failed remote run, inspect the check and
+download its scoped report:
+
+```sh
+gh run list --workflow push-ci.yml
+gh run view RUN_ID --log-failed
+gh run download RUN_ID --name cpu-ci-RUN_ID-ATTEMPT
+```
+
+GitHub controls exceptional delivery behavior such as account quotas and its
+documented bulk-ref push limits. The workflow applies no repository-side filter
+or cancellation. See the official
+[workflow trigger reference](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
+and [workflow syntax reference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax).

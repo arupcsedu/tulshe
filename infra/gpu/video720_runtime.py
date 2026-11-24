@@ -6,6 +6,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 import re
 import secrets
 import shutil
@@ -56,6 +59,7 @@ def private(path, value):
 
 
 def command(args, *, timeout=30):
+    guard_docker(args)
     return subprocess.run(args, capture_output=True, text=True, check=True, timeout=timeout)
 
 
@@ -257,6 +261,7 @@ def maintenance():
 
 
 def start(*, maintenance_confirmed):
+    require_device(4)
     if not maintenance_confirmed: raise ValueError('A coordinated paused/drained GPU4 maintenance window is required')
     with maintenance(): return _start()
 

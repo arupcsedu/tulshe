@@ -15,6 +15,12 @@ from infra.gpu import qualify_fp8_stacks as stacks
 from infra.gpu.test_fp8_recovery import plan, canonical
 
 
+@pytest.fixture(autouse=True)
+def historical_gpu2_fixture(monkeypatch):
+    # CPU fakes retain the old diagnostic's physical assignment and no GPU access.
+    monkeypatch.setenv('TULSHE_GPU_PROFILE', 'legacy-four-a100')
+
+
 @pytest.mark.parametrize('mutation', [
     lambda row: row.update(Name='/' + stacks.base.CANONICAL),
     lambda row: row.update(Id='f' * 64),

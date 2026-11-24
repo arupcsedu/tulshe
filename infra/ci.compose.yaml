@@ -1,0 +1,30 @@
+# Disposable CPU-only dependencies. Run only through tools/ci/run.py.
+services:
+  postgres:
+    image: postgres:17.6-alpine@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
+    environment:
+      POSTGRES_USER: tulshe
+      POSTGRES_PASSWORD: tulshe_ci_only
+      POSTGRES_DB: tulshe_ci
+    ports: ["127.0.0.1:${TULSHE_CI_POSTGRES_PORT:-15432}:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tulshe -d tulshe_ci"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+  temporal:
+    image: temporalio/temporal:1.4.1@sha256:9844298258519ebece82b3253f1ee1fc4eb8d87b7abcc264cfb676be342c74a5
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/var/lib/temporal/temporal.db"]
+    user: "0:0"
+    ports: ["127.0.0.1:${TULSHE_CI_TEMPORAL_PORT:-17233}:7233"]
+    volumes: ["temporal:/var/lib/temporal"]
+  objects:
+    image: chrislusf/seaweedfs:4.01@sha256:d91cdf769018b143f1c944085b36d29893d9af199e656b2537367c35744fc221
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/tulshe/s3.json", "-ip=objects", "-volume.max=20", "-master.volumeSizeLimitMB=64"]
+    ports: ["127.0.0.1:${TULSHE_CI_S3_PORT:-15900}:8333"]
+    volumes: ["objects:/data", "./s3-dev.json:/etc/tulshe/s3.json:ro"]
+volumes:
+  postgres:
+  temporal:
+  objects:

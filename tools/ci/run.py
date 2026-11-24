@@ -1,0 +1,341 @@
+"""Clean-checkout hosted CPU CI; never reuse the configured GPU application."""
+from __future__ import annotations
+
+import argparse
+import asyncio
+from contextlib import contextmanager
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+REPORTS = ROOT / '.data/ci/reports'
+RUNTIME = ROOT / '.data/ci/runtime'
+# These checks require actual retained native/model bytes and CPU serving cells;
+# synthesizing replacements would falsify their provenance. All other CPU tests
+# run, including the same policy/lease/purge logic with explicit native stubs.
+EXCLUSIONS = {
+    'tests/verification/q10/test_image_api.py':
+        'Requires the healthy pinned native image worker even for non-generating quote/admission cases.',
+    'tests/verification/q15/test_native_text.py':
+        'Requires the healthy pinned Qwen worker/tokenizer even for admission and host-loss cases.',
+    'tests/verification/q20/test_pretrained_release.py':
+        'Requires the original evaluated adapter, tokenizer and signed warm CPU releases outside Git.',
+    'tests/verification/q22/test_native_artifact_evidence.py':
+        'Requires the five original retained GPU-generated audio/video files outside Git.',
+}
+DESELECTIONS = [
+    'tests/verification/q26/test_rights_and_imports.py::' + name
+    for name in (
+        'test_pending_source_withdrawal_masks_history_idempotent_retry_and_new_admission_before_file_consumer',
+        'test_deleted_account_dependency_is_blocked_even_before_registry_retry',
+        'test_admission_rechecks_withdrawal_of_the_accepted_release_after_catalog_promotion',
+        'test_registry_failure_keeps_tombstone_and_database_retry_without_exposing_exception_text',
+    )
+]
+LIVE_PROFILE_DESELECTIONS = [
+    'tests/verification/q17/test_live_research.py::test_catalog_keeps_live_external_transfer_explicit_and_quote_copies_terms',
+    'tests/verification/q17/test_live_research.py::test_workspace_file_and_unsupported_options_are_rejected_before_live_dispatch',
+]
+PUBLIC_JOURNEYS = [
+    'tests/verification/q13/test_editor.py',
+    'tests/verification/q16/test_commerce_ledger.py::test_full_refund_then_canonical_reversal_restores_only_unconsumed_original_credits',
+]
+PORT_DEFAULTS = {'POSTGRES': 15432, 'TEMPORAL': 17233, 'S3': 15900,
+                 'API': 18080, 'S3_API': 18081, 'WEB': 15173}
+SYSTEM_ENV_FIELDS = {'PATH','HOME','USER','LOGNAME','LANG','LC_ALL','LC_CTYPE','TZ',
+                     'TMPDIR','TMP','TEMP','LD_LIBRARY_PATH','TERM','CI',
+                     'PLAYWRIGHT_BROWSERS_PATH','RUNNER_TEMP','RUNNER_TOOL_CACHE'}
+APPLICATION_PORTS = {5173,7233,8000,8001,8233,55432,59000}
+
+
+def port_settings(environ):
+    result = {}
+    for name, default in PORT_DEFAULTS.items():
+        raw = str(environ.get('TULSHE_CI_' + name + '_PORT', default))
+        if not raw.isdigit() or not 1024 <= int(raw) <= 65535:
+            raise ValueError('CI ports must be unprivileged decimal TCP ports')
+        result[name] = int(raw)
+        if result[name] in APPLICATION_PORTS:
+            raise ValueError('CI cannot bind a configured application port')
+    if len(set(result.values())) != len(result):
+        raise ValueError('CI service ports must be distinct')
+    return result
+
+
+def environment(base, ports, project):
+    # Do not inherit local serving/provider flags, credentials or service paths.
+    result = {key: value for key, value in base.items() if key in SYSTEM_ENV_FIELDS}
+    result.update({f'TULSHE_CI_{name}_PORT': str(value) for name, value in ports.items()})
+    database = f"postgresql://tulshe:tulshe_ci_only@127.0.0.1:{ports['POSTGRES']}/tulshe_ci"
+    api = f"http://127.0.0.1:{ports['API']}"
+    s3 = f"http://127.0.0.1:{ports['S3']}"
+    result.update(DATABASE_URL=database, TULSHE_VERIFY_DATABASE_URL=database,
+        TULSHE_PROFILE='cpu-dev', TULSHE_DATA_ROOT=str(RUNTIME / 'data'),
+        TULSHE_API_URL=api, TULSHE_S3_API_URL=f"http://127.0.0.1:{ports['S3_API']}",
+        TULSHE_TEMPORAL_ADDRESS=f"127.0.0.1:{ports['TEMPORAL']}",
+        TEMPORAL_ADDRESS=f"127.0.0.1:{ports['TEMPORAL']}",
+        TULSHE_WEB_ORIGIN=f"http://localhost:{ports['WEB']}",
+        TULSHE_CRYPTO_KEYRING_FILE=str(RUNTIME / 'object-keyring.json'),
+        TULSHE_OPERATIONS_TOKEN_FILE=str(RUNTIME / 'operations.token'),
+        TULSHE_LINEAGE_ROOT=str(RUNTIME / 'lineage'),
+        TULSHE_TRAINED_REGISTRY=str(RUNTIME / 'public-registry'),
+        TULSHE_DECODE_MODE='host', TULSHE_DECODE_RUNTIME_FILE=str(ROOT / '.data/decode-runtime.json'),
+        TULSHE_DECODE_TMPDIR=f'/dev/shm/tulshe-ci-decode-{project}',
+        TULSHE_PLAINTEXT_TMPDIR=f'/dev/shm/tulshe-ci-plain-{project}',
+        S3_ENDPOINT_URL=s3, S3_PUBLIC_ENDPOINT_URL=s3, S3_BUCKET='tulshe-ci',
+        AWS_ACCESS_KEY_ID='tulshe_dev', AWS_SECRET_ACCESS_KEY='tulshe_dev_storage_only',
+        AWS_DEFAULT_REGION='us-east-1', TULSHE_CI_PROJECT=project,
+        TULSHE_VERIFY_TEMPORAL_LONGJOBS='1',
+        NVIDIA_VISIBLE_DEVICES='void', CUDA_VISIBLE_DEVICES='',
+        PATH=str(ROOT / '.tools/ffmpeg-7.0.2-amd64-static') + os.pathsep +
+             str(ROOT / '.venv/bin') + os.pathsep + base.get('PATH', ''))
+    return result
+
+
+def pytest_arguments():
+    return [*[f'--ignore={name}' for name in EXCLUSIONS],
+            *[f'--deselect={name}' for name in [*DESELECTIONS,*LIVE_PROFILE_DESELECTIONS]]]
+
+
+def assert_configured_custody(config, env):
+    if config.DATABASE_URL != env['DATABASE_URL'] or config.DATA_ROOT != RUNTIME / 'data' or config.ROOT != ROOT:
+        raise ValueError('Application configuration was imported before the isolated CI environment')
+
+
+def configure_process_environment(env):
+    os.environ.clear()
+    os.environ.update(env)
+
+
+def source_snapshot():
+    names=subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard','-z'],cwd=ROOT).decode().split('\0')
+    result={}
+    for name in sorted(set(names)-{''}):
+        path=ROOT/name
+        if path.is_symlink():raw=os.readlink(path).encode()
+        elif path.is_file():raw=path.read_bytes()
+        else:continue
+        result[name]=hashlib.sha256(raw).hexdigest()
+    return result
+
+
+def wait_dependencies():
+    from temporalio.client import Client
+    from services.api.object_store import S3Store
+    async def temporal():
+        started=time.monotonic()
+        while True:
+            try:
+                await asyncio.wait_for(Client.connect(os.environ['TEMPORAL_ADDRESS']),timeout=3)
+                return
+            except Exception:
+                if time.monotonic()-started>90:raise TimeoutError('CI Temporal readiness deadline')
+                await asyncio.sleep(.2)
+    asyncio.run(temporal())
+    started=time.monotonic()
+    while True:
+        try:
+            store=S3Store();store.ensure_bucket();key='ci-readiness-'+secrets.token_hex(8)
+            store.client.put_object(Bucket=store.bucket,Key=key,Body=b'CPU CI readiness')
+            response=store.client.get_object(Bucket=store.bucket,Key=key)
+            try:
+                if response['Body'].read()!=b'CPU CI readiness':raise ValueError('CI S3 readiness bytes differ')
+            finally:response['Body'].close();store.delete(key)
+            return
+        except Exception:
+            if time.monotonic()-started>90:raise TimeoutError('CI S3 readiness deadline')
+            time.sleep(.2)
+
+
+def run(args, env, name, *, cwd=ROOT, timeout=1800):
+    print('CI step: ' + name, flush=True)
+    path = REPORTS / (name + '.log')
+    with path.open('w') as stream:
+        result = subprocess.run(args, cwd=cwd, env=env, stdout=stream,
+                                stderr=subprocess.STDOUT, timeout=timeout)
+    if result.returncode:
+        print(path.read_text(errors='replace')[-16000:], flush=True)
+        raise RuntimeError(f'CI step failed: {name} (exit {result.returncode})')
+    return {'name': name, 'exit_code': 0, 'log_sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def compose(env, *args):
+    project = env['TULSHE_CI_PROJECT']
+    if not re.fullmatch(r'tulshe-ci-[a-z0-9-]{1,60}', project):
+        raise ValueError('Only a uniquely named CI Docker project is allowed')
+    return [str(ROOT / 'tools/compose'), '-p', project, '-f', str(ROOT / 'infra/ci.compose.yaml'), *args]
+
+
+def cleanup_dependencies(env, report):
+    if not report['passed']:
+        try:report['steps'].append(run(compose(env,'logs','--no-color'),env,'dependency-logs',timeout=30))
+        except Exception as diagnostic:report['diagnostic_error_class']=type(diagnostic).__name__
+    try:
+        report['steps'].append(run(compose(env,'down','--volumes','--remove-orphans','--timeout','10'),env,'cleanup',timeout=120))
+        report['docker_cleanup']=True
+    except Exception as error:
+        report['passed']=False;report['cleanup_error_class']=type(error).__name__
+
+
+def browser_actor(env):
+    from services.api.db import transaction
+    from services.api.billing import grant
+    suffix=secrets.token_hex(12);user='ci_browser_'+suffix;workspace='ci_workspace_'+suffix
+    with transaction() as conn:
+        conn.execute("INSERT INTO users(id,email,name,allowance_issued) VALUES(%s,%s,'CI browser',true)",(user,user+'@example.test'))
+        conn.execute("INSERT INTO workspaces(id,name,plan) VALUES(%s,'CI browser','creator')",(workspace,))
+        conn.execute("INSERT INTO memberships(workspace_id,user_id,role) VALUES(%s,%s,'owner')",(workspace,user))
+        grant(conn,workspace,'allowance',100,'ci-browser-fixture-'+suffix)
+    return {**env,'TULSHE_CI_BROWSER_USER':user,'TULSHE_CI_BROWSER_WORKSPACE':workspace}
+
+
+def check_clean_checkout(ports, project):
+    if (ROOT / '.data/runtime-env.json').exists() or any((ROOT/name).is_symlink()
+            for name in ('.data','.venv','.tools','apps/web/node_modules')):
+        raise ValueError('Use a clean checkout; never run CI over the configured app or its shared venv')
+    for value in ports.values():
+        with socket.socket() as stream:
+            stream.bind(('127.0.0.1', value))
+    for kind, label in [('container', 'com.docker.compose.project'),
+                        ('network', 'com.docker.compose.project'),
+                        ('volume', 'com.docker.compose.project')]:
+        args = ['docker', kind, 'ls', '-q', '--filter', f'label={label}={project}']
+        if kind == 'container': args.insert(3, '-a')
+        if subprocess.check_output(args, text=True).strip():
+            raise ValueError('CI refuses to adopt or remove an existing Docker project')
+
+
+@contextmanager
+def services(env, ports):
+    processes = []; logs = []
+    try:
+        definitions = [
+            ('api', ['-m', 'uvicorn', 'services.api.main:app', '--host', '127.0.0.1', '--port', str(ports['API']), '--no-access-log'], {}),
+            ('api-s3', ['-m', 'uvicorn', 'services.api.main:app', '--host', '127.0.0.1', '--port', str(ports['S3_API']), '--no-access-log'], {'TULSHE_STORAGE_BACKEND': 's3'}),
+            ('temporal-worker', ['-m', 'services.worker_control.temporal_worker', 'worker', '--queue', 'interactive'], {}),
+        ]
+        for name, args, extra in definitions:
+            log = (REPORTS / (name + '.log')).open('w'); logs.append(log)
+            process = subprocess.Popen([str(ROOT / '.venv/bin/python'), *args], cwd=ROOT,
+                env={**env, **extra}, stdin=subprocess.DEVNULL, stdout=log,
+                stderr=subprocess.STDOUT, start_new_session=True)
+            processes.append(process)
+        import httpx
+        started = time.monotonic()
+        with httpx.Client(timeout=2, trust_env=False) as client:
+            for name in ('API', 'S3_API'):
+                while True:
+                    if any(process.poll() is not None for process in processes):
+                        raise RuntimeError('An owned CI service exited before readiness')
+                    try:
+                        if client.get(f'http://127.0.0.1:{ports[name]}/healthz').status_code == 200: break
+                    except httpx.HTTPError: pass
+                    if time.monotonic() - started > 90: raise TimeoutError('CI API readiness deadline')
+                    time.sleep(.2)
+        yield processes
+    finally:
+        for process in reversed(processes):
+            if process.poll() is None: os.killpg(process.pid, signal.SIGTERM)
+        for process in reversed(processes):
+            try: process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL); process.wait(timeout=5)
+        for log in logs: log.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--no-browser', action='store_true', help='Local focused validation only; hosted workflow always runs Chromium')
+    args = parser.parse_args()
+    ports = port_settings(os.environ)
+    project = os.getenv('TULSHE_CI_PROJECT', 'tulshe-ci-local-' + secrets.token_hex(6))
+    env = environment(os.environ, ports, project)
+    # Install the isolated DSN before *any* application import; config is an
+    # import-time snapshot and must never observe the host's default database.
+    configure_process_environment(env)
+    check_clean_checkout(ports, project)
+    from services.api import config
+    assert_configured_custody(config,env)
+    REPORTS.mkdir(parents=True, exist_ok=True); RUNTIME.mkdir(parents=True, exist_ok=True, mode=0o700)
+    from services.api.crypto import create_keyring
+    create_keyring(RUNTIME / 'object-keyring.json')
+    (RUNTIME / 'operations.token').write_text(secrets.token_urlsafe(48))
+    (RUNTIME / 'operations.token').chmod(0o600)
+    report = {'started_at': datetime.now(timezone.utc).isoformat(), 'passed': False,
+        'candidate_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+        'scope': 'Hosted CPU, real disposable PostgreSQL/Temporal/S3, offline decoder and browser; no GPU/model/vendor activation.',
+        'excluded_model_fixture_files': EXCLUSIONS, 'excluded_live_registry_cases': DESELECTIONS,
+        'excluded_live_source_profile_cases':LIVE_PROFILE_DESELECTIONS,
+        'separately_executed_public_journeys':PUBLIC_JOURNEYS,
+        'gpu_qualification': 'not_run', 'native_clients': 'not_run', 'steps': [], 'docker_cleanup': False}
+    before=source_snapshot()
+    report['source_before_sha256']=before
+    report['runtime_custody']={'configuration_root':str(config.ROOT),'data_root':str(config.DATA_ROOT),
+        'postgres_port':ports['POSTGRES'],'isolated_configuration_asserted_before_db_calls':True}
+    created = False
+    try:
+        created = True
+        report['steps'].append(run(compose(env, 'up', '-d', '--wait', '--wait-timeout', '120'), env, 'dependencies', timeout=300))
+        # Some CLI images have no Docker HEALTHCHECK. Bind/readiness checks and
+        # the real Temporal client below prove their services are usable.
+        wait_dependencies()
+        from services.api.seed import seed
+        seed()
+        with services(env, ports) as processes:
+            report['steps'].append(run([sys.executable, 'tools/contracts.py', '--check', '--validate'], env, 'contracts'))
+            report['steps'].append(run([sys.executable, '-m', 'pytest', '-q', 'tests','services','ml','infra', *pytest_arguments(),
+                '--ignore='+PUBLIC_JOURNEYS[0],'--deselect='+PUBLIC_JOURNEYS[1],
+                '--junitxml=' + str(REPORTS / 'python.xml')], env, 'python', timeout=2400))
+            counts = ET.parse(REPORTS / 'python.xml').getroot()
+            report['python_suites'] = [dict(suite.attrib) for suite in counts.iter('testsuite')]
+            report['steps'].append(run(['npm', 'run', 'build'], env, 'web-build', cwd=ROOT / 'apps/web'))
+            report['steps'].append(run(['npm', 'test', '--', '--run'], env, 'web-unit', cwd=ROOT / 'apps/web'))
+            report['steps'].append(run([sys.executable, 'contracts/checks/migrations.py', '--output', str(REPORTS / 'migrations.json')], env, 'migrations'))
+            report['steps'].append(run(['make', 'requirements-check'], env, 'requirements'))
+            # Public render/consumption journeys need live fixture dispatchers;
+            # earlier ledger/fencing tests intentionally control dispatch alone.
+            for queue in ('encoding','research','interactive'):
+                with (REPORTS / (queue+'-worker.log')).open('w') as log:
+                    worker = subprocess.Popen([sys.executable,'-m','services.api.worker','--queue',queue],
+                        cwd=ROOT,env=env,stdin=subprocess.DEVNULL,stdout=log,
+                        stderr=subprocess.STDOUT,start_new_session=True)
+                processes.append(worker)
+            report['steps'].append(run([sys.executable,'-m','pytest','-q',*PUBLIC_JOURNEYS,
+                '--junitxml='+str(REPORTS/'public-journeys.xml')],env,'public-journeys',timeout=600))
+            report['public_journey_suites']=[dict(suite.attrib) for suite in ET.parse(REPORTS/'public-journeys.xml').getroot().iter('testsuite')]
+            if not args.no_browser:
+                browser_env=browser_actor(env)
+                report['steps'].append(run(['npx', 'playwright', 'test', '--config', 'playwright.ci.config.ts'],
+                                          browser_env, 'browser', cwd=ROOT / 'apps/web', timeout=300))
+        report['passed'] = True
+    except BaseException as error:
+        report['error_class'] = type(error).__name__
+        raise
+    finally:
+        if created:
+            cleanup_dependencies(env,report)
+        report['completed_at'] = datetime.now(timezone.utc).isoformat()
+        after=source_snapshot()
+        report['source_after_sha256']=after
+        report['source_unchanged']=before==after
+        if before!=after:report['passed']=False
+        (REPORTS / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
+        if not report['docker_cleanup']: raise RuntimeError('Owned CI Docker cleanup failed')
+        if before!=after:raise RuntimeError('CI source changed during verification')
+    print(json.dumps({'passed': report['passed'], 'report': str(REPORTS / 'result.json')}))
+
+
+if __name__ == '__main__': main()

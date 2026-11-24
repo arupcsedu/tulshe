@@ -10,6 +10,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 import re
 import secrets
 import shutil
@@ -159,6 +162,7 @@ def main(argv=None):
     parser.add_argument('--run', action='store_true')
     parser.add_argument('--output-directory', type=Path, required=True)
     args = parser.parse_args(argv); base.require(args.run, 'EXPLICIT_RUN_REQUIRED')
+    require_device(2)
     output = args.output_directory.resolve(); output.mkdir(parents=True, exist_ok=False)
     run_id = secrets.token_hex(8); folder = ROOT / '.data/fp8-stacks' / run_id
     folder.mkdir(parents=True, mode=0o700); (folder / 'runtime/home').mkdir(parents=True)

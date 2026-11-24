@@ -2,11 +2,16 @@
 """Persistent private vLLM9B staging worker; one reserved A100 and immutable pins."""
 import argparse,hashlib,json,os,subprocess,time,urllib.request,urllib.error
 from pathlib import Path
+import sys
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 ROOT=Path(__file__).resolve().parents[2]
 IMAGE='vllm/vllm-openai@sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833'
 MODEL=Path('/raid/arup/.cache/tulshe-models/Qwen3.5-9B/c202236235762e1c871ad0ccb60c8ee5ba337b9a')
-def run(command,**kwargs):return subprocess.run(command,check=True,capture_output=True,text=True,**kwargs)
+def run(command,**kwargs):guard_docker(command);return subprocess.run(command,check=True,capture_output=True,text=True,**kwargs)
 def main(args):
+ require_device(0)
  if args.gpu!=0:raise ValueError('Persistent interactive worker is reserved onGPU0')
  snapshot=json.loads((MODEL/'tulshe-snapshot.json').read_text())
  for row in snapshot['files']:

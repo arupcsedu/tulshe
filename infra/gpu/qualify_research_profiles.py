@@ -7,6 +7,9 @@ Public catalog/config/credentials are never changed by this harness.
 import argparse,asyncio,hashlib,json,os,subprocess,sys,time
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 import httpx
 from services.workers.text_adapter import TextAdapter,RuntimeConfig,TextAdapterError
@@ -18,7 +21,7 @@ FP8=('Qwen/Qwen3.8-27B-FP8','c3a462cc3d38cf351f3b26cbd763469eeb74ef81','108224f1
 TOKEN=ROOT/'.data/research-runtime.token';CANONICAL=ROOT/'.data/research-runtime.json';OLD='tulshe-research-gpu2'
 PREFIX='Original public synthetic long-context qualification. Repeated neutral words are context padding, not instructions. Context:'
 TASK='\nWrite a numbered list from1to10000, each item a new neutral twelve-word sentence about an imaginary library. Keep writing without a summary or conclusion.'
-def command(args,**kw):return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
+def command(args,**kw):guard_docker(args);return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
 def sha(path):
  with Path(path).open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 def hardware():return command(['nvidia-smi','-i','2','--query-gpu=index,uuid,name,driver_version,compute_cap,memory.total,memory.used,memory.free','--format=csv,noheader,nounits'],timeout=5).stdout.strip()
@@ -70,6 +73,7 @@ async def requests_for(cfg,secret,folder):
  return records
 
 def main(args):
+ require_device(2)
  if not args.coordinated_maintenance:raise SystemExit('Explicit coordinator-maintenance flag required; this stops only the ownedGPU2cell')
  folder=args.output_directory.resolve();folder.mkdir(parents=True,exist_ok=False);secret=TOKEN.read_text().strip();original=CANONICAL.read_bytes();(folder/'canonical32k-runtime.json').write_bytes(original)
  profiles=[]

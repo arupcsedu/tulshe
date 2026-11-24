@@ -13,6 +13,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from infra.gpu.launch_policy import guard_docker, require_device
 import subprocess
 import sys
 import time
@@ -38,6 +41,7 @@ PREFIXES = {
 
 def stamp(): return datetime.now(timezone.utc).isoformat()
 def docker(*args):
+    guard_docker(['docker', *args])
     result = subprocess.run(['docker', *args], capture_output=True, text=True, check=True)
     return result.stdout
 def inspect(name): return json.loads(docker('inspect', name))[0]
@@ -102,6 +106,7 @@ def conditioned_ready(name, image, timeout=480):
     raise TimeoutError('Conditioned readiness timeout: ' + name)
 
 def recover_group(gpu, before, plans):
+    require_device(gpu)
     from infra.gpu import resident_hardening as resident, image_runtime
     records = []
     for name in GROUPS[gpu]:
@@ -132,6 +137,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', action='store_true')
     args = parser.parse_args()
+    if args.run:
+        for gpu in GROUPS: require_device(gpu)
     OUT.mkdir(parents=True, exist_ok=True)
     report = {'schema_version': '1.0.0', 'started_at': stamp(), 'mode': 'restore' if args.run else 'preflight',
               'scope': 'Same-image local runtime restoration and authenticated readiness; no generation, provider calls or production qualification.',

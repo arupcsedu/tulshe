@@ -1,10 +1,15 @@
 """Private resident native music/video cells sharing the reserved GPU4 queue."""
 import argparse,hashlib,json,os,subprocess,time,urllib.request,urllib.error
 from pathlib import Path
+import sys
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 ROOT=Path(__file__).resolve().parents[2]
 PROFILES={'effects':('tulshe-media:kandinsky6-d043','MOSS-SoundEffect','1cc77ff2357c8aa8f95fd0c6512cf3cf65860d6e',18107,240),'music':('tulshe-media:acestep15-native','Ace-Step1.5','19671f406d603126926c1b7e2adc169acbcade22',18105,240),'video':('tulshe-media:kandinsky6-d043','Kandinsky-6.0-Lite-distill-5s-Diffusers','4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81',18106,360)}
-def run(args,**kw):return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
+def run(args,**kw):guard_docker(args);return subprocess.run(args,check=True,capture_output=True,text=True,**kw)
 def main(profile):
+ require_device(4)
  image,model,revision,port,startup_limit=PROFILES[profile];snapshot=Path('/raid/arup/.cache/tulshe-models')/model/revision
  runtime=ROOT/f'.data/{profile}-runtime';runtime.mkdir(parents=True,exist_ok=True);shared=ROOT/'.data/media-gpu4';shared.mkdir(exist_ok=True)
  secret_path=ROOT/'.data/media-runtime.token';secret=secret_path.read_text().strip();digest=run(['docker','image','inspect',image,'--format','{{.Id}}']).stdout.strip();name='tulshe-'+profile+'-gpu4'

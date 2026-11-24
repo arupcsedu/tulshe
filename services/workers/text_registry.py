@@ -62,7 +62,8 @@ def dedicated_token(workspace_id,cache_profile_id):
 def dedicated_ready(row):
  try:
   import httpx
-  from .text_cache import _token,PINS,digest,control_code_digest
+  from .text_cache import _token,PINS,digest,control_code_digest,attest_container,require_cache_hardware
+  require_cache_hardware(attest_container(row))
   cfg=json.loads(row['config'])
   with httpx.Client(base_url=cfg['base_url'],headers={'Authorization':'Bearer '+_token(row['control_token_file'])},timeout=.35,trust_env=False,follow_redirects=False) as client:
    response=client.get('/internal/cache/status');value=response.json()

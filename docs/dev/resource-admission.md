@@ -6,8 +6,12 @@ wallet hold. Idempotent admission returns the original job before capacity check
 Every 429 overload response has Retry-After: 2 and a typed constraint and pool ID.
 
 Migration031 installs deployment-managed resource_pools and durable job_capacity
-records. Initial limits describe this local four-A100 deployment and bounded CPU
-workers. They are not measured production throughput. Each native GPU pool permits
+records. Their initial limits describe the historical four-A100 deployment and
+bounded CPU workers. Current physical placement defaults to the [two-A100
+profile](two-a100.md): text/research/images share A1000; all GPU media and
+conditioning share A1004. The logical pool quotas remain accounting limits,
+while cross-pool claims enforce one running GPU job per physical device. Only one
+heavy cold runtime per device is loaded. They are not measured production throughput. Each native GPU pool permits
 one live fenced execution lease. Speech, songs, sound effects and video share the
 same gpu-media pool, including fairness across their short/long worker queues.
 Text, research and diffusion use separate pools. Per-pool/per-capability job counts,
@@ -68,3 +72,13 @@ Run the owner checks with:
 
 The tests use isolated full-migration PostgreSQL schemas, real synchronized
 transactions and synthetic fixture jobs. They perform no inference or paid calls.
+
+
+The two-A100 controller installs its maintenance marker while holding the same
+capacity advisory lock. Admission checks it before any credit hold and claims
+remain blocked for that device until the exact owner removes it. Any persistent
+fault file in the physical device directory also blocks admission, claims and
+catalog Auto selection; legacy image-specific lock basenames cannot hide a
+shared physical fault. CPU jobs and the other A100 remain independent. The
+scheduler preserves each logical pool's weighted eligible head, then uses enqueue
+age across those heads rather than comparing unrelated virtual clocks.

@@ -6,6 +6,9 @@ values. Build is CPU/offline; apply requires an independently scheduled idle poo
 """
 import argparse,ast,asyncio,contextlib,fcntl,hashlib,ipaddress,json,os,re,secrets,shutil,signal,socket,stat,subprocess,sys,time
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 import httpx
 from services.workers.gpu_device import fenced
 ROOT=Path(__file__).resolve().parents[2];STATE=ROOT/'.data/resident-hardening';MODEL_ROOT=Path('/raid/arup/.cache/tulshe-models');LABEL='com.tulshe.resident-cell'
@@ -39,6 +42,7 @@ def private_json(path):
 def token_bytes(path):
  path=Path(path);require(path.is_file() and not path.is_symlink() and not path.stat().st_mode&0o077 and path.stat().st_size<=4096,'PRIVATE_TOKEN_REQUIRED');value=path.read_text().strip();require(32<=len(value)<=4096,'PRIVATE_TOKEN_REQUIRED');return value
 def docker(args,*,timeout=30):
+ guard_docker(['docker', *args])
  result=subprocess.run(['docker',*args],capture_output=True,text=True,timeout=timeout)
  require(result.returncode==0,'DOCKER_OPERATION_FAILED');return result.stdout
 
@@ -289,9 +293,11 @@ def guarded(row,name):
  except (HardeningError,OSError,KeyError,TypeError):return False
 
 def apply(plan,*,maintenance_confirmed=False):
+ require_device(plan['gpu']) if plan.get('gpu') is not None else None
  with maintenance(plan):return _apply(plan,maintenance_confirmed=maintenance_confirmed)
 
 def _apply(plan,*,maintenance_confirmed=False):
+ require_device(plan['gpu']) if plan.get('gpu') is not None else None
  attest_plan(plan);require(maintenance_confirmed and idle(plan),'IDLE_MAINTENANCE_REQUIRED');lock=host_lock(plan);require(not fenced(lock),'GPU_DEVICE_FENCED')
  if plan['gpu']==4:
   for peer,spec in SPECS.items():

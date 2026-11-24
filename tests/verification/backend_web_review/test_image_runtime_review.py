@@ -36,6 +36,14 @@ def test_physical_mutex_survives_python_unwind_until_cuda_drains(tmp_path,monkey
 
 @pytest.fixture
 def launch_world(tmp_path,monkeypatch):
+    # Exercise historical GPU1 recovery through fake Docker only. Default
+    # two-A100 launch rejection has its own independent policy regressions.
+    monkeypatch.setenv('TULSHE_GPU_PROFILE','legacy-four-a100')
+    from infra.gpu import launch_policy
+    monkeypatch.setattr(launch_policy,'_inspect',lambda _: {
+        'HostConfig':{'DeviceRequests':[{'DeviceIDs':['1'],'Count':0}],
+                      'Runtime':'runc','Devices':[],'Privileged':False},
+        'Config':{'Env':[]}})
     root=tmp_path/'project';source=root/'services/workers/image';source.mkdir(parents=True);(source/'server.py').write_text('# public synthetic source only\n');(source.parent/'gpu_device.py').write_text('# public shared-device fixture only\n');state=root/'.data/image-hardened';state.mkdir(parents=True)
     (root/'.data/image-runtime.token').write_text('synthetic-private-service-key-'*3);(root/'.data/image-runtime.token').chmod(0o600)
     monkeypatch.setattr(runtime,'ROOT',root);monkeypatch.setattr(runtime,'STATE',state);monkeypatch.setattr(runtime,'MODEL',tmp_path/'public-model-fixture')

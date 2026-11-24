@@ -1,5 +1,5 @@
-# Independent private GPU lanes. All model mounts are read-only and offline.
-# Set MODEL_PATH, exact image digest, API key and GPU index in an explicit profile.
+# Legacy single-engine recipe on the text A1000; model mounts are read-only.
+# Use infra.gpu.two_a100 for the complete app and serialized cold switching.
 services:
   vllm:
     image: ${VLLM_IMAGE:?Set an immutable image@sha256 digest}
@@ -13,4 +13,4 @@ services:
     deploy:
       resources:
         reservations:
-          devices: [{driver: nvidia, device_ids: ['${GPU_INDEX:-0}'], capabilities: [gpu]}]
+          devices: [{driver: nvidia, device_ids: ['0'], capabilities: [gpu]}]

@@ -60,9 +60,10 @@ def test_cross_workspace_admission_limit_serializes_and_rejected_job_has_no_hold
     with transaction() as conn:
         assert conn.execute('SELECT count(*) n FROM job_capacity WHERE released_at IS NULL').fetchone()['n']==2
 
-def test_gpu1_image_and_conditioned_video_share_one_execution_slot(pool,monkeypatch):
-    # This isolates scheduling of already-admitted immutable envelopes. Separate
-    # quote suites check the actual model/source/consent eligibility boundary.
+def test_historical_shared_logical_pool_retains_one_execution_slot(pool,monkeypatch):
+    # Older immutable image/conditioned quotes retain the same logical pool and
+    # its conservative quota, even when the two-GPU policy maps their routes to
+    # different physical devices. Separate suites check model/source eligibility.
     owners=[account('team'),account('team')];accepted=[]
     from . import conditioning
     monkeypatch.setattr(conditioning,'validate_accepted',lambda *_a:None)

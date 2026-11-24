@@ -2,6 +2,9 @@
 """Isolated image-conditioning cell; explicit one-output mechanical smoke only."""
 import argparse,base64,fcntl,hashlib,json,os,secrets,subprocess,sys,threading,time,urllib.request
 from pathlib import Path
+import sys as _launch_policy_sys
+_launch_policy_sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from infra.gpu.launch_policy import guard_docker, require_device
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT))
 from services.workers.media.native.conditioned_protocol import PROFILES,adapter_digest
 from services.workers.media.native.conditioned import TARGETS,LocalAsset
@@ -9,7 +12,7 @@ TARGET='kandinsky6-image';BASE='sha256:5836d58ce84de96b2881d0595c170223ba412953f
 CELL='tulshe-conditioned-image-gpu4';IMAGE='tulshe-conditioned:kandinsky6-image-v1';PORT=18108
 NETWORK='tulshe-conditioned-private'
 DATA=ROOT/'.data/conditioned-runtime';EVIDENCE=ROOT/'services/workers/media/native/evidence/conditioned-image'
-def run(command,**kwargs):return subprocess.run(command,check=True,capture_output=True,text=True,**kwargs)
+def run(command,**kwargs):guard_docker(command);return subprocess.run(command,check=True,capture_output=True,text=True,**kwargs)
 def save(path,value):path.write_text(json.dumps(value,indent=2,sort_keys=True)+'\n');path.chmod(0o600)
 def token(path):
  if not path.exists():path.write_text(secrets.token_urlsafe(48));path.chmod(0o600)
@@ -33,6 +36,7 @@ def broker():
   else:raise RuntimeError('Private decoder broker socket deadline expired')
  return folder
 def start():
+ require_device(4)
  if subprocess.run(['docker','inspect',CELL],capture_output=True).returncode==0:raise RuntimeError('Candidate cell already exists; do not replace a running or failed attempt implicitly')
  free=int(run(['nvidia-smi','-i','4','--query-gpu=memory.free','--format=csv,noheader,nounits']).stdout.strip())
  if free<36000:raise RuntimeError('Less than36,000MiB headroom on reserved GPU4; no load attempted')
