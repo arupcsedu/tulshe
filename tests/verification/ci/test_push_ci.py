@@ -229,19 +229,20 @@ def test_failed_json_campaign_retains_its_new_diagnostic_receipt(fixed_json_camp
 
 
 @pytest.mark.parametrize('no_browser',[True,False])
-def test_browser_lane_keeps_existing_checks_and_adds_execution_only_when_enabled(monkeypatch,no_browser):
+def test_browser_lane_keeps_existing_checks_and_adds_outline_only_when_enabled(monkeypatch,no_browser):
     calls=[]
     monkeypatch.setattr(ci,'browser_actor',lambda env:calls.append('actor') or {'actor':'fixture'})
     monkeypatch.setattr(ci,'run',lambda args,env,name,**kwargs:calls.append((name,args,env)) or {'name':name})
     monkeypatch.setattr(ci,'fixed_json_browser',lambda env,config:calls.append(('json',env,config)) or {'name':'fixed-json-browser'})
     monkeypatch.setattr(ci,'sglang_browser',lambda env,config:calls.append(('sglang',env,config)) or {'name':'sglang-browser'})
     monkeypatch.setattr(ci,'execution_browser',lambda env,config:calls.append(('execution',env,config)) or {'name':'execution-leases-browser'})
+    monkeypatch.setattr(ci,'outline_browser',lambda env,config:calls.append(('outline',env,config)) or {'name':'outline-json-browser'})
     env={'DATABASE_URL':'guarded'};config=object()
     steps=list(ci.browser_checks(env,config,no_browser=no_browser))
     if no_browser:assert steps==[] and calls==[]
     else:
-        assert [step['name'] for step in steps]==['browser','fixed-json-browser','sglang-browser','execution-leases-browser']
-        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config),('sglang',env,config),('execution',env,config)]
+        assert [step['name'] for step in steps]==['browser','fixed-json-browser','sglang-browser','execution-leases-browser','outline-json-browser']
+        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config),('sglang',env,config),('execution',env,config),('outline',env,config)]
 
 
 def test_json_timeout_interrupts_campaign_before_forced_kill(tmp_path,monkeypatch):
@@ -386,3 +387,74 @@ def test_execution_cleanup_rejects_foreign_scope_before_connect(monkeypatch,rece
     import psycopg
     monkeypatch.setattr(psycopg,'connect',lambda *args,**kwargs:pytest.fail('No database access before scope validation'))
     with pytest.raises(ValueError):ci.confirm_execution_cleanup(receipt,{'DATABASE_URL':'not-authorized'})
+
+
+@pytest.fixture
+def outline_campaign(fixed_json_campaign,monkeypatch):
+    case=fixed_json_campaign
+    folder=ci.ROOT/'artifacts/verification/outline-json';folder.mkdir(parents=True)
+    historical=folder/'browser-20260101T000000Z-000000.json';historical.write_text('{"historical":true}\n')
+    pairs=[('answer-json-v1','completed'),('outline-json-v1','completed'),('outline-json-v1','cancelled'),
+        ('outline-json-v1','failed'),('outline-json-v1','failed'),('answer-json-v1','completed'),('plain','completed')]
+    jobs=[{'id':'job_fixture_'+str(n),'preset_id':preset,'state':state,'charged_credits':20 if state=='completed' else 0,
+        'released_credits':0 if state=='completed' else 20,'output_text':'complete' if state=='completed' else '',
+        'result':{'text':'complete'} if state=='completed' else None} for n,(preset,state) in enumerate(pairs)]
+    case.receipt.update(schema='qa_outline_browser_'+'a'*24,ports={'api':40001,'web':40002},
+        checks=[{'passed':True} for _ in range(13)],canonical={
+            'total_charge':80,'total_released':60,'held_credits':0,'structured_token_events':0,
+            'structured_result_events':3,'result_events':4,'native_calls':0,'provider_calls':0,
+            'external_http':0,'external_commands':0,'gpu_calls':0,'model_starts':0,'jobs':jobs})
+    calls=[]
+    def run(args,env,name,**options):
+        calls.append((args,env,name,options))
+        (folder/'browser-20260102T000000Z-111111.json').write_text(json.dumps(case.receipt))
+        return {'name':name,'exit_code':0,'log_sha256':'c'*64}
+    monkeypatch.setattr(ci,'run',run)
+    monkeypatch.setattr(ci,'confirm_outline_cleanup',lambda receipt,env:{'schema_absent':True,'owned_ports_released':True})
+    return SimpleNamespace(env=case.env,config=case.config,receipt=case.receipt,folder=folder,historical=historical,calls=calls)
+
+
+def test_outline_campaign_preserves_source_history_and_uploads_owned_receipt(outline_campaign):
+    case=outline_campaign
+    assert ci.outline_browser(case.env,case.config)['name']=='outline-json-browser'
+    value=json.loads((ci.REPORTS/'outline-json-browser.json').read_text())
+    assert value['ci_validation']['passed'] and value['ci_validation']['schema_absent']
+    assert list(case.folder.iterdir())==[case.historical]
+    args,env,name,options=case.calls[0]
+    assert args==[ci.sys.executable,'tests/verification/outline_json/browser.py','run']
+    assert env is case.env and name=='outline-json-browser' and options=={'timeout':300,'graceful_timeout':True}
+
+
+@pytest.mark.parametrize('key,value',[
+    ('total_charge',100),('total_released',40),('held_credits',1),('structured_token_events',1),
+    ('structured_result_events',4),('result_events',5),('native_calls',1),('provider_calls',1),
+    ('external_http',1),('external_commands',1),('gpu_calls',1),('model_starts',1),
+    ('held_credits',False),('total_charge',80.0),
+])
+def test_outline_campaign_accounting_or_native_escape_cannot_pass(outline_campaign,key,value):
+    case=outline_campaign;case.receipt['canonical'][key]=value
+    with pytest.raises(RuntimeError):ci.outline_browser(case.env,case.config)
+    assert json.loads((ci.REPORTS/'outline-json-browser.json').read_text())['ci_validation']['passed'] is False
+
+
+@pytest.mark.parametrize('change',['cross_preset','duplicate','fragment','missing_result','charge'])
+def test_outline_campaign_preserves_preset_outcomes_and_suppresses_fragments(outline_campaign,change):
+    case=outline_campaign;jobs=case.receipt['canonical']['jobs']
+    if change=='cross_preset':jobs[5]['preset_id']='outline-json-v1'
+    elif change=='duplicate':jobs[5]['id']=jobs[0]['id']
+    elif change=='fragment':jobs[3]['output_text']='{"answer":"fragment'
+    elif change=='missing_result':del jobs[3]['result']
+    else:jobs[2].update(charged_credits=20,released_credits=0)
+    with pytest.raises(RuntimeError):ci.outline_browser(case.env,case.config)
+
+
+@pytest.mark.parametrize('receipt',[
+    {'schema':'public','ports':{'api':40001,'web':40002}},
+    {'schema':'qa_outline_browser_'+'a'*24,'ports':{'api':40001,'web':40002,'engine':40003}},
+    {'schema':'qa_outline_browser_'+'a'*24,'ports':{'api':8000,'web':40002}},
+    {'schema':'qa_outline_browser_'+'a'*24,'ports':{'api':40001,'web':40001}},
+])
+def test_outline_cleanup_rejects_foreign_resources_before_connect(monkeypatch,receipt):
+    import psycopg
+    monkeypatch.setattr(psycopg,'connect',lambda *args,**kwargs:pytest.fail('No database access before scope validation'))
+    with pytest.raises(ValueError):ci.confirm_outline_cleanup(receipt,{'DATABASE_URL':'not-authorized'})

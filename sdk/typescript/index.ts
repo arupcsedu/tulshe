@@ -807,7 +807,7 @@ export interface PurchaseList {
 export interface FixedJSONOutputProfile {
   version: number;
   synthetic: boolean;
-  preset_id: "answer-json-v1";
+  preset_id: "answer-json-v1" | "outline-json-v1";
   schema_sha256: string;
   parser_id: string;
   parser_profile_id: string;
@@ -825,15 +825,22 @@ export interface FixedJSONOutputProfile {
   image_digest: string;
   upstream_revision: string;
 }
+export interface OutlineJSONValue {
+  answer: string;
+  title: string;
+  bullets: Array<string>;
+}
 export interface FixedJSONValue {
   answer: string;
+  title?: string;
+  bullets?: Array<string>;
 }
 export interface StructuredOutput {
   value: FixedJSONValue;
   output_profile: FixedJSONOutputProfile;
 }
 export interface StructuredOutputPreset {
-  preset_id: "answer-json-v1";
+  preset_id: "answer-json-v1" | "outline-json-v1";
   label: string;
   schema_sha256: string;
   cancel_terms: string;

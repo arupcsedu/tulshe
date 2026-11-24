@@ -1174,7 +1174,7 @@
             "items": {
               "$ref": "#/components/schemas/StructuredOutputPreset"
             },
-            "maxItems": 1,
+            "maxItems": 2,
             "type": "array"
           },
           "outputs": {
@@ -2764,6 +2764,40 @@
       },
       "FixedJSONOutputProfile": {
         "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "preset_id": {
+                  "const": "answer-json-v1"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "schema_sha256": {
+                  "const": "3d2d881ceee329e1ebde091027eb7aecd874f2446b5fc7e3bc822d21377d15cc"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "preset_id": {
+                  "const": "outline-json-v1"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "schema_sha256": {
+                  "const": "52b229b960cf21b2a30f709e2ba437e3ccf83715980d6fd6b37319e548d9302a"
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "checkpoint_digest": {
             "maxLength": 512,
@@ -2801,7 +2835,8 @@
           },
           "preset_id": {
             "enum": [
-              "answer-json-v1"
+              "answer-json-v1",
+              "outline-json-v1"
             ],
             "type": "string"
           },
@@ -2881,9 +2916,42 @@
       },
       "FixedJSONValue": {
         "additionalProperties": false,
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "answer": {
+                "maxLength": 4096,
+                "type": "string"
+              }
+            },
+            "required": [
+              "answer"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/OutlineJSONValue"
+          }
+        ],
         "properties": {
           "answer": {
             "maxLength": 4096,
+            "type": "string"
+          },
+          "bullets": {
+            "items": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
             "type": "string"
           }
         },
@@ -3722,6 +3790,37 @@
           "upload_id",
           "part_size_bytes",
           "total_parts"
+        ],
+        "type": "object"
+      },
+      "OutlineJSONValue": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "bullets": {
+            "items": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "title",
+          "bullets"
         ],
         "type": "object"
       },
@@ -5183,6 +5282,58 @@
       },
       "StructuredOutput": {
         "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "output_profile": {
+                  "properties": {
+                    "preset_id": {
+                      "const": "answer-json-v1"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "answer": {
+                      "maxLength": 4096,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "answer"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "output_profile": {
+                  "properties": {
+                    "preset_id": {
+                      "const": "outline-json-v1"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "$ref": "#/components/schemas/OutlineJSONValue"
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "output_profile": {
             "$ref": "#/components/schemas/FixedJSONOutputProfile"
@@ -5199,6 +5350,40 @@
       },
       "StructuredOutputPreset": {
         "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "preset_id": {
+                  "const": "answer-json-v1"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "schema_sha256": {
+                  "const": "3d2d881ceee329e1ebde091027eb7aecd874f2446b5fc7e3bc822d21377d15cc"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "preset_id": {
+                  "const": "outline-json-v1"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "schema_sha256": {
+                  "const": "52b229b960cf21b2a30f709e2ba437e3ccf83715980d6fd6b37319e548d9302a"
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "cancel_terms": {
             "type": "string"
@@ -5213,7 +5398,8 @@
           },
           "preset_id": {
             "enum": [
-              "answer-json-v1"
+              "answer-json-v1",
+              "outline-json-v1"
             ],
             "type": "string"
           },

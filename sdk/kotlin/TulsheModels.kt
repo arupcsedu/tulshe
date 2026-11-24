@@ -930,8 +930,16 @@ data class FixedJSONOutputProfile(
     val `upstream_revision`: String,
 )
 @Serializable
+data class OutlineJSONValue(
+    val `answer`: String,
+    val `title`: String,
+    val `bullets`: List<String>,
+)
+@Serializable
 data class FixedJSONValue(
     val `answer`: String,
+    val `title`: String? = null,
+    val `bullets`: List<String>? = null,
 )
 @Serializable
 data class StructuredOutput(

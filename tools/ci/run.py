@@ -228,6 +228,10 @@ def confirm_execution_cleanup(receipt, env):
     return _confirm_browser_cleanup(receipt, env, r'qa_execution_browser_[0-9a-f]{24}', {'api','web'})
 
 
+def confirm_outline_cleanup(receipt, env):
+    return _confirm_browser_cleanup(receipt, env, r'qa_outline_browser_[0-9a-f]{24}', {'api','web'})
+
+
 def _fixed_json_result(receipt):
     checks=receipt.get('checks',[])
     if len(checks)!=5 or any(check.get('passed') is not True for check in checks):
@@ -287,6 +291,39 @@ def _execution_result(receipt):
 def execution_browser(env, config):
     return _verified_browser_campaign(env,config,name='execution-leases-browser',directory='execution-leases',
         script='execution_leases',validate_result=_execution_result,confirm_cleanup=confirm_execution_cleanup)
+
+
+def _outline_result(receipt):
+    from collections import Counter
+    checks=receipt.get('checks',[])
+    if len(checks)<12 or any(check.get('passed') is not True for check in checks):
+        raise RuntimeError('Outline JSON campaign acceptance checks failed')
+    canonical=receipt.get('canonical',{})
+    expected={'total_charge':80,'total_released':60,'held_credits':0,'structured_token_events':0,
+        'structured_result_events':3,'result_events':4,'native_calls':0,'provider_calls':0,
+        'external_http':0,'external_commands':0,'gpu_calls':0,'model_starts':0}
+    if any(key not in canonical or type(canonical[key]) is not type(value) or canonical[key]!=value for key,value in expected.items()):
+        raise RuntimeError('Outline JSON campaign accounting or CPU boundary failed')
+    jobs=canonical.get('jobs',[])
+    if not isinstance(jobs,list) or any(not isinstance(job,dict) or not isinstance(job.get('id'),str) or not job['id'] for job in jobs):
+        raise RuntimeError('Outline JSON campaign job identities are missing')
+    if len({job['id'] for job in jobs})!=len(jobs):raise RuntimeError('Outline JSON campaign duplicated a job')
+    outcomes=Counter((job.get('preset_id'),job.get('state')) for job in jobs)
+    if len(jobs)!=7 or outcomes!={('answer-json-v1','completed'):2,('outline-json-v1','completed'):1,
+            ('outline-json-v1','cancelled'):1,('outline-json-v1','failed'):2,('plain','completed'):1}:
+        raise RuntimeError('Outline JSON campaign per-preset outcomes changed')
+    for job in jobs:
+        charge=20 if job['state']=='completed' else 0
+        if (type(job.get('charged_credits')) is not int or job['charged_credits']!=charge
+                or type(job.get('released_credits')) is not int or job['released_credits']!=20-charge):
+            raise RuntimeError('Outline JSON campaign settlement changed')
+        if job['state']!='completed' and ('result' not in job or job.get('output_text')!='' or job['result'] is not None):
+            raise RuntimeError('Outline JSON campaign exposed an undeliverable fragment')
+
+
+def outline_browser(env, config):
+    return _verified_browser_campaign(env,config,name='outline-json-browser',directory='outline-json',
+        script='outline_json',validate_result=_outline_result,confirm_cleanup=confirm_outline_cleanup)
 
 
 def _verified_browser_campaign(env, config, *, name, directory, script, validate_result, confirm_cleanup):
@@ -349,6 +386,7 @@ def browser_checks(env, config, *, no_browser):
     yield fixed_json_browser(env,config)
     yield sglang_browser(env,config)
     yield execution_browser(env,config)
+    yield outline_browser(env,config)
 
 
 def compose(env, *args):

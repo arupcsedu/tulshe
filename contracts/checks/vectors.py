@@ -236,6 +236,34 @@ def build_vectors(fixtures):
         "schema_sha256":json_profile["schema_sha256"],
         "cancel_terms":json_cancel_terms,"partial_terms":json_partial_terms}]
     add("capabilities-fixed-json", "Capabilities", json_catalog)
+    add("fixed-json-answer-empty", "FixedJSONValue", {"answer":""})
+    outline_profile={**json_profile,"preset_id":"outline-json-v1",
+        "schema_sha256":"52b229b960cf21b2a30f709e2ba437e3ccf83715980d6fd6b37319e548d9302a",
+        "parser_profile_id":"synthetic_outline_json_v1","parser_profile_sha256":"4"*64,
+        "tokenizer_policy_sha256":"f58e0d4e34ec63fde5adbce1ff9d8a330411273253bbf40db6df8f82ea781ad2"}
+    outline_value={"answer":"বাংলা · Café · 🎵","title":"A concise <outline>",
+        "bullets":["First synthetic point.","Second point with literal <script>text</script>."]}
+    outline_text=json.dumps(outline_value,sort_keys=True,separators=(',',':'),ensure_ascii=False)
+    structured_outline={"value":outline_value,"output_profile":outline_profile}
+    add("outline-json-value", "OutlineJSONValue", outline_value)
+    add("outline-json-value-eight-bullets", "OutlineJSONValue", {**outline_value,"bullets":[f"Point {n} · 🎵" for n in range(1,9)]})
+    add("outline-json-profile", "FixedJSONOutputProfile", outline_profile)
+    add("outline-json-structured", "StructuredOutput", structured_outline)
+    add("job-outline-json", "Job", dict(job,capability_id="text-standard",mode="text",
+        model_id="text-standard",route="fixture-vllm",release_id="fixture-text-v1",
+        state="completed",charge_state="settled",charged_credits=20,released_credits=0,
+        output_text=outline_text,output_profile=outline_profile,
+        result={"text":outline_text,"structured_output":structured_outline}))
+    add("quote-outline-json", "Quote", dict(quote,capability_id="text-standard",model_id="text-standard",
+        route="fixture-vllm",release_id="fixture-text-v1",parameters={"output_preset":"outline-json-v1"},
+        output_profile=outline_profile,cancel_terms=json_cancel_terms,partial_terms=json_partial_terms))
+    multi_catalog=deepcopy(json_catalog)
+    multi_capability=next(row for row in multi_catalog["capabilities"] if row["id"]=="text-standard")
+    multi_capability.update(model_id=outline_profile['model_id'],release_id=outline_profile['release_id'],route='fixture-vllm')
+    multi_capability["output_presets"].append({
+        "preset_id":"outline-json-v1","label":"Outline JSON · synthetic fixture",
+        "schema_sha256":outline_profile["schema_sha256"],"cancel_terms":json_cancel_terms,"partial_terms":json_partial_terms})
+    add("capabilities-multiple-json-presets", "Capabilities", multi_catalog)
     # Portable codec examples only: this fingerprint is no runtime attestation.
     sg_identity={"capability_id":"text-qwen38-27b","model_id":"Qwen/Qwen3.8-27B",
         "route":"native-sglang-text","release_id":"qwen38-27b-37561816-sglang-0519",
@@ -261,6 +289,7 @@ def build_vectors(fixtures):
         {"id":"wrong-integer-type", "schema":"Credits", "value":dict(credits,held_credits="20")},
         {"id":"null-required-object", "schema":"ErrorResponse", "value":{"error":None}},
         {"id":"wrong-public-text-profile-digest-type", "schema":"Quote", "value":dict(sg_quote,text_profile_sha256=8)},
+        {"id":"outline-bullets-not-array", "schema":"OutlineJSONValue", "value":{**outline_value,"bullets":"not an array"}},
     ]
     expiry = [
         {"id":"one-ms-before","expires_at":"2026-11-14T20:05:00Z","now_ms":1794686699999,"expired":False},

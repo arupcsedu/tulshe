@@ -3662,20 +3662,59 @@ extension FixedJSONOutputProfile {
         try c.encode(self.`upstream_revision`, forKey: .`upstream_revision`)
     }
 }
-public struct FixedJSONValue: Codable, Sendable {
+public struct OutlineJSONValue: Codable, Sendable {
     public let `answer`: String
+    public let `title`: String
+    public let `bullets`: [String]
 }
-extension FixedJSONValue {
+extension OutlineJSONValue {
     private enum CodingKeys: String, CodingKey {
         case `answer`
+        case `title`
+        case `bullets`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.`answer` = try c.decode(String.self, forKey: .`answer`)
+        self.`title` = try c.decode(String.self, forKey: .`title`)
+        self.`bullets` = try c.decode([String].self, forKey: .`bullets`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(self.`answer`, forKey: .`answer`)
+        try c.encode(self.`title`, forKey: .`title`)
+        try c.encode(self.`bullets`, forKey: .`bullets`)
+    }
+}
+public struct FixedJSONValue: Codable, Sendable {
+    public let `answer`: String
+    public let `title`: String?
+    public let `bullets`: [String]?
+}
+extension FixedJSONValue {
+    private enum CodingKeys: String, CodingKey {
+        case `answer`
+        case `title`
+        case `bullets`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`answer` = try c.decode(String.self, forKey: .`answer`)
+        self.`title` = try c.decodeIfPresent(String.self, forKey: .`title`)
+        self.`bullets` = try c.decodeIfPresent([String].self, forKey: .`bullets`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`answer`, forKey: .`answer`)
+        try c.encodeIfPresent(self.`title`, forKey: .`title`)
+        try c.encodeIfPresent(self.`bullets`, forKey: .`bullets`)
+    }
+}
+extension FixedJSONValue {
+    public init(answer: String) {
+        self.answer = answer
+        self.title = nil
+        self.bullets = nil
     }
 }
 public struct StructuredOutput: Codable, Sendable {

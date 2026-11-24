@@ -3,6 +3,25 @@ import type {Job,StructuredOutput as JSONOutput} from '../../../sdk/typescript';
 
 export const ANSWER_JSON_PRESET='answer-json-v1';
 export const ANSWER_JSON_SCHEMA='3d2d881ceee329e1ebde091027eb7aecd874f2446b5fc7e3bc822d21377d15cc';
+export const OUTLINE_JSON_PRESET='outline-json-v1';
+export const OUTLINE_JSON_SCHEMA='52b229b960cf21b2a30f709e2ba437e3ccf83715980d6fd6b37319e548d9302a';
+
+function boundedText(value:unknown,minimum:number,maximum:number):value is string{
+ if(typeof value!=='string')return false;
+ const points=Array.from(value);
+ return points.length>=minimum&&points.length<=maximum&&points.every(point=>{const code=point.codePointAt(0)!;return code<0xd800||code>0xdfff;});
+}
+
+function validValue(output:JSONOutput):boolean{
+ const profile=output.output_profile,value=output.value;
+ if(!profile||!value||typeof value!=='object'||Array.isArray(value))return false;
+ const keys=Object.keys(value).sort().join(',');
+ if(profile.preset_id===ANSWER_JSON_PRESET)return profile.schema_sha256===ANSWER_JSON_SCHEMA&&keys==='answer'&&boundedText(value.answer,0,4096);
+ if(profile.preset_id===OUTLINE_JSON_PRESET)return profile.schema_sha256===OUTLINE_JSON_SCHEMA&&keys==='answer,bullets,title'
+  &&boundedText(value.answer,1,4096)&&boundedText(value.title,1,160)&&Array.isArray(value.bullets)
+  &&value.bullets.length>=1&&value.bullets.length<=8&&value.bullets.every(point=>boundedText(point,1,512));
+ return false;
+}
 
 function canonical(value:unknown):unknown{
  if(Array.isArray(value))return value.map(canonical);
@@ -15,10 +34,7 @@ export function hasJSONOutput(job:Job):boolean{return !!(job.output_profile||job
 export function completedJSONOutput(job:Job):JSONOutput|null{
  if(job.state!=='completed')return null;
  const output=job.result?.structured_output;
- if(!output||!output.value||typeof output.value!=='object'||Array.isArray(output.value)
-  ||Object.keys(output.value).length!==1||typeof output.value.answer!=='string'
-  ||Array.from(output.value.answer).length>4096||output.output_profile?.preset_id!==ANSWER_JSON_PRESET
-  ||output.output_profile.schema_sha256!==ANSWER_JSON_SCHEMA||typeof output.output_profile.synthetic!=='boolean')return null;
+ if(!output||!validValue(output)||typeof output.output_profile.synthetic!=='boolean')return null;
  if(output.output_profile.model_id!==job.model_id||output.output_profile.release_id!==job.release_id)return null;
  if(job.output_profile&&JSON.stringify(canonical(job.output_profile))!==JSON.stringify(canonical(output.output_profile)))return null;
  return output;

@@ -2,9 +2,12 @@
 
 Durable dispatcher lease receipts and a bounded Staff allocation report are
 implemented and running on main product `dbb448e756cdcc8fe44110f41014588d47e19a8b`.
-The exact integrated push still needs its hosted check. The previous public
-SGLang push [passed](https://github.com/arupcsedu/tulshe/actions/runs/45407276064);
-its receipt is preserved separately and does not qualify this later source.
+The exact integrated push `2b3e5cf`
+[passed hosted CI](https://github.com/arupcsedu/tulshe/actions/runs/45417210600):
+2,691 Python tests passed with seven explicit skips,367 web tests/build and all
+five Chromium tests passed. The [exact receipt](../../artifacts/verification/github-ci/hosted-2b3e5cf.json)
+binds all1,736 source hashes,13 step logs, artifact checksum and cleanup. This
+does not establish native kernel, actual fiat or fleet qualification.
 
 ## Recorded behavior
 

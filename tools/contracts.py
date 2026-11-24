@@ -149,19 +149,34 @@ for item in ["Project", "Workspace", "Job", "Asset", "CreditTransaction", "Purch
 
 fixed_json_digest={"type":"string","pattern":"^[a-f0-9]{64}$"}
 fixed_json_pin={"type":"string","minLength":1,"maxLength":512}
+json_preset_ids=["answer-json-v1","outline-json-v1"]
+json_preset_hashes={"answer-json-v1":"3d2d881ceee329e1ebde091027eb7aecd874f2446b5fc7e3bc822d21377d15cc",
+    "outline-json-v1":"52b229b960cf21b2a30f709e2ba437e3ccf83715980d6fd6b37319e548d9302a"}
+def json_preset_hash_rules():
+    return [{"if":{"properties":{"preset_id":{"const":preset}}},
+             "then":{"properties":{"schema_sha256":{"const":sha}}}} for preset,sha in json_preset_hashes.items()]
 fixed_json_fields={"version":{"type":"integer","const":1},"synthetic":B,
-    "preset_id":enum(["answer-json-v1"]),"schema_sha256":fixed_json_digest,
+    "preset_id":enum(json_preset_ids),"schema_sha256":fixed_json_digest,
     "parser_id":fixed_json_pin,"parser_profile_id":fixed_json_pin,
     "parser_profile_sha256":fixed_json_digest,"runtime_settings_sha256":fixed_json_digest,
     "tokenizer_protocol":enum(["fixed-json-request-v1","fixed-json-fixture-v1"]),
     "tokenizer_policy_sha256":fixed_json_digest,"tokenizer_evidence_sha256":fixed_json_digest,
     **{key:fixed_json_pin for key in ["engine","model_id","release_id","checkpoint_digest",
         "tokenizer_digest","template_digest","image_digest","upstream_revision"]}}
-schemas["FixedJSONOutputProfile"]=obj(fixed_json_fields,list(fixed_json_fields),additionalProperties=False)
-schemas["FixedJSONValue"]=obj({"answer":{"type":"string","maxLength":4096}},["answer"],additionalProperties=False)
-schemas["StructuredOutput"]=obj({"value":ref("FixedJSONValue"),"output_profile":ref("FixedJSONOutputProfile")},["value","output_profile"],additionalProperties=False)
-schemas["StructuredOutputPreset"]=obj({"preset_id":enum(["answer-json-v1"]),"label":{"type":"string","minLength":1,"maxLength":128},"schema_sha256":fixed_json_digest,"cancel_terms":S,"partial_terms":S},["preset_id","label","schema_sha256","cancel_terms","partial_terms"],additionalProperties=False)
-schemas["Capability"]["properties"]["output_presets"]={"type":"array","items":ref("StructuredOutputPreset"),"maxItems":1}
+schemas["FixedJSONOutputProfile"]=obj(fixed_json_fields,list(fixed_json_fields),additionalProperties=False,allOf=json_preset_hash_rules())
+answer_value=obj({"answer":{"type":"string","maxLength":4096}},["answer"],additionalProperties=False)
+outline_fields={"answer":{"type":"string","minLength":1,"maxLength":4096},"title":{"type":"string","minLength":1,"maxLength":160},
+    "bullets":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"string","minLength":1,"maxLength":512}}}
+schemas["OutlineJSONValue"]=obj(outline_fields,list(outline_fields),additionalProperties=False)
+# Optional tail fields preserve current typed consumers. JSON Schema and the
+# renderer enforce complete values and their exact accepted preset pairing.
+schemas["FixedJSONValue"]=obj({"answer":answer_value["properties"]["answer"],"title":outline_fields["title"],"bullets":outline_fields["bullets"]},["answer"],additionalProperties=False,
+    oneOf=[answer_value,ref("OutlineJSONValue")])
+schemas["StructuredOutput"]=obj({"value":ref("FixedJSONValue"),"output_profile":ref("FixedJSONOutputProfile")},["value","output_profile"],additionalProperties=False,
+    allOf=[{"if":{"properties":{"output_profile":{"properties":{"preset_id":{"const":preset}}}}},
+            "then":{"properties":{"value":schema}}} for preset,schema in [("answer-json-v1",answer_value),("outline-json-v1",ref("OutlineJSONValue"))]])
+schemas["StructuredOutputPreset"]=obj({"preset_id":enum(json_preset_ids),"label":{"type":"string","minLength":1,"maxLength":128},"schema_sha256":fixed_json_digest,"cancel_terms":S,"partial_terms":S},["preset_id","label","schema_sha256","cancel_terms","partial_terms"],additionalProperties=False,allOf=json_preset_hash_rules())
+schemas["Capability"]["properties"]["output_presets"]={"type":"array","items":ref("StructuredOutputPreset"),"maxItems":2}
 for item in ["Quote","Job"]:
     schemas[item]["properties"]["output_profile"]=ref("FixedJSONOutputProfile")
 for item in ["Capability","Quote","Job"]:
@@ -381,6 +396,11 @@ def generated_swift():
             method = "encode" if field in schema["required"] else "encodeIfPresent"
             out.append(f"        try c.{method}(self.`{field}`, forKey: .`{field}`)")
         out.extend(["    }", "}"])
+        if name=="FixedJSONValue":
+            # Optional let fields do not supply default memberwise arguments.
+            # Retain the original answer-only initializer for source consumers.
+            out.extend(["extension FixedJSONValue {", "    public init(answer: String) {",
+                "        self.answer = answer", "        self.title = nil", "        self.bullets = nil", "    }", "}"])
     return "\n".join(out) + "\n"
 
 def generated_kotlin():

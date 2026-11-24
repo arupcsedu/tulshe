@@ -5,6 +5,8 @@ import Foundation
 @main
 struct ContractVectors {
     static func main() throws {
+        let legacyAnswer = FixedJSONValue(answer: "")
+        precondition(legacyAnswer.title == nil && legacyAnswer.bullets == nil)
         let folder = URL(fileURLWithPath: CommandLine.arguments[1])
         let document = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("contract-vectors.json"))) as! [String: Any]
         let decoder = JSONDecoder(), encoder = JSONEncoder()
@@ -26,6 +28,8 @@ struct ContractVectors {
             case "ExecutionReportPage": return try roundtrip(ExecutionReportPage.self, value)
             case "ExecutionReportExport": return try roundtrip(ExecutionReportExport.self, value)
             case "FixedJSONValue": return try roundtrip(FixedJSONValue.self, value)
+            case "OutlineJSONValue": return try roundtrip(OutlineJSONValue.self, value)
+            case "StructuredOutput": return try roundtrip(StructuredOutput.self, value)
             case "FixedJSONOutputProfile": return try roundtrip(FixedJSONOutputProfile.self, value)
             case "ArtifactManifest": return try roundtrip(ArtifactManifest.self, value)
             case "Asset": return try roundtrip(Asset.self, value)
@@ -91,7 +95,8 @@ struct ContractVectors {
         let renewal = document["signed_url_renewal"] as! [String: Any]
         precondition((renewal["old"] as! [String:Any])["url"] as! String != (renewal["renewed"] as! [String:Any])["url"] as! String)
         precondition(renewal["persistent_identity_fields"] as! [String] == ["asset_id", "sha256"])
-        try JSONSerialization.data(withJSONObject: ["language":"swift","snapshots":output,"expiry":6,"event_admission":8,"invalid":4,"citations":true,"recovery":true], options:[.sortedKeys]).write(to: URL(fileURLWithPath: CommandLine.arguments[2]))
-        print("PASS Swift: \(snapshots.count) typed shared snapshots, 4 wire rejections, 6 expiry boundaries, 8 event admissions, citations/recovery")
+        let invalidCount = (document["invalid"] as! [[String: Any]]).count
+        try JSONSerialization.data(withJSONObject: ["language":"swift","snapshots":output,"expiry":6,"event_admission":8,"invalid":invalidCount,"citations":true,"recovery":true], options:[.sortedKeys]).write(to: URL(fileURLWithPath: CommandLine.arguments[2]))
+        print("PASS Swift: \(snapshots.count) typed shared snapshots, \(invalidCount) wire rejections, 6 expiry boundaries, 8 event admissions, citations/recovery")
     }
 }

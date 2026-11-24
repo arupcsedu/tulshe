@@ -25,6 +25,8 @@ class ContractVectorsTest {
         "ExecutionReportPage" -> cycle<ExecutionReportPage>(value)
         "ExecutionReportExport" -> cycle<ExecutionReportExport>(value)
         "FixedJSONValue" -> cycle<FixedJSONValue>(value)
+        "OutlineJSONValue" -> cycle<OutlineJSONValue>(value)
+        "StructuredOutput" -> cycle<StructuredOutput>(value)
         "FixedJSONOutputProfile" -> cycle<FixedJSONOutputProfile>(value)
         "ArtifactManifest" -> cycle<ArtifactManifest>(value)
         "Asset" -> cycle<Asset>(value)
@@ -47,6 +49,9 @@ class ContractVectorsTest {
         else -> error("Unknown contract schema $schema")
     }
     @Test fun allCanonicalSnapshotsAndCompatibilityBoundaries() {
+        val legacyAnswer = FixedJSONValue(answer = "")
+        assertNull(legacyAnswer.title)
+        assertNull(legacyAnswer.bullets)
         val vectors = json.parseToJsonElement(resource("contract-vectors.json")).jsonObject
         val snapshots = vectors.getValue("snapshots").jsonArray
         val output = buildJsonObject {
@@ -88,9 +93,10 @@ class ContractVectorsTest {
         val renewal = vectors.getValue("signed_url_renewal").jsonObject
         assertNotEquals(renewal.getValue("old").jsonObject.getValue("url"), renewal.getValue("renewed").jsonObject.getValue("url"))
         assertEquals(listOf("asset_id", "sha256"), renewal.getValue("persistent_identity_fields").jsonArray.map { it.jsonPrimitive.content })
-        val result = buildJsonObject { put("language", "kotlin"); put("snapshots", output); put("expiry", 6); put("event_admission", 8); put("invalid", 4); put("citations", true); put("recovery", true) }
+        val invalidCount = vectors.getValue("invalid").jsonArray.size
+        val result = buildJsonObject { put("language", "kotlin"); put("snapshots", output); put("expiry", 6); put("event_admission", 8); put("invalid", invalidCount); put("citations", true); put("recovery", true) }
         System.getenv("TULSHE_CONTRACT_OUTPUT")?.let { File(it).writeText(result.toString()) }
-        println("PASS Kotlin: ${snapshots.size} typed shared snapshots, 4 wire rejections, 6 expiry boundaries, 8 event admissions, citations/recovery")
+        println("PASS Kotlin: ${snapshots.size} typed shared snapshots, ${invalidCount} wire rejections, 6 expiry boundaries, 8 event admissions, citations/recovery")
     }
     private fun legacyTyped(schema: String, value: JsonElement): JsonElement = when (schema) {
         "ArtifactManifest" -> cycle<com.tulshe.contractlegacy.ArtifactManifest>(value)

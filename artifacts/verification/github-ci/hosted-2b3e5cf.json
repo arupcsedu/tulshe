@@ -1,0 +1,345 @@
+{
+  "schema": "tulshe.github-hosted-cpu-ci.receipt.v1",
+  "status": "passed",
+  "observed_at": "2026-11-24T15:00:28.533820+00:00",
+  "candidate_commit": "2b3e5cf2b8f310e450e5233f92e1d5e2f1005406",
+  "repository": {
+    "name": "arupcsedu/tulshe",
+    "url": "https://github.com/arupcsedu/tulshe",
+    "private": true,
+    "default_branch": "main"
+  },
+  "workflow": {
+    "name": "Push CI",
+    "file": ".github/workflows/push-ci.yml",
+    "job": "Backend and web (CPU)",
+    "run_id": 45417210600,
+    "run_attempt": 1,
+    "event": "push",
+    "head_branch": "main",
+    "url": "https://github.com/arupcsedu/tulshe/actions/runs/45417210600",
+    "job_url": "https://github.com/arupcsedu/tulshe/actions/runs/45417210600/job/138526577143",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-24T14:43:04Z",
+    "completed_at": "2026-11-24T15:00:00Z",
+    "retry_or_dispatch_by_observer": false
+  },
+  "hosted_runtime": {
+    "image": "ubuntu-24.04",
+    "python": "3.12.12",
+    "node": "22.23.5",
+    "chromium_system_dependency_install": "passed",
+    "application_or_browser_library_overlay": false,
+    "runner_version": "2.338.2",
+    "image_version": "20261116.376.1",
+    "observed_os": "Ubuntu 24.04.5 LTS",
+    "npm": "10.9.9"
+  },
+  "scope": "Actual GitHub-hosted complete CPU workflow, execution-lease accounting/staff reports, fixed-schema JSON and public-SGLang browser campaigns. Synthetic private service authority only; no physical GPU, native model, provider delivery, mobile or actual fiat/kernel qualification.",
+  "results": {
+    "controlled_python": {
+      "tests": 2698,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 7,
+      "passed": 2691,
+      "deselected": 7,
+      "duration_seconds": 734.01
+    },
+    "public_async_editor_refund_journeys": {
+      "tests": 22,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 22
+    },
+    "push_postgresql_cases_passed": 11,
+    "independent_fixed_json_api_cases_passed": 25,
+    "ci_guard_cases_passed": 90,
+    "web_unit_passed": 367,
+    "web_build": "passed",
+    "chromium_existing": {
+      "tests": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2
+    },
+    "chromium_fixed_json": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 5,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "contracts": {
+      "schemas": 109,
+      "canonical_fixtures": 12,
+      "shared_snapshots": 110,
+      "exact_price_vectors": 4
+    },
+    "migration_prior_schema_prefixes": 7,
+    "requirements_checks_passed": 53,
+    "all_steps_exit_zero": true,
+    "counting_note": "Focused API/CI cases overlap the controlled Python total; public journeys are deferred out of that phase.",
+    "independent_public_sglang_api_cases_passed": 41,
+    "owner_public_sglang_api_cases_passed": 55,
+    "chromium_public_sglang": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 12,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "owner_execution_lease_producer_cases_passed": 29,
+    "owner_execution_report_cases_passed": 43,
+    "independent_execution_lease_api_cases_passed": 76,
+    "independent_execution_lease_api_modules": {
+      "tests.verification.execution_leases.test_producer": 29,
+      "tests.verification.execution_leases.test_reports": 47
+    },
+    "chromium_execution_leases": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 12,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "migration_heads": [
+      "035_execution_leases.sql"
+    ],
+    "verified_step_log_count": 13,
+    "total_chromium_tests": 5
+  },
+  "source_custody": {
+    "file_count": 1736,
+    "before_after_equal": true,
+    "exact_checkout_match_verified": true,
+    "manifest_sha256": "771761f6f916bc084684fda1c7f65d5c8943930f4373627d01a76e53d506ccb5",
+    "full_report_sha256": "c7d4f8dbee6a5879f003bedb91cb2f6e3fab1fb1c8b47ac5e0baabbb85c79571",
+    "workflow_sha256": "fe7c68c1a5ccf8d9314a04917c86c23075f5e144db1380c72be5cf9b1a33ca35"
+  },
+  "runtime_custody": {
+    "configuration_root": "/home/runner/work/tulshe/tulshe",
+    "data_root": "/home/runner/work/tulshe/tulshe/.data/ci/runtime/data",
+    "postgres_port": 15432,
+    "isolated_configuration_asserted_before_db_calls": true
+  },
+  "fixed_json_browser": {
+    "report_sha256": "70ff1b78b7b7913277475952ba328fd979d0a8c835dec32bfc98e356dc8143c7",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "main_application_rows_modified": false,
+    "fixture_calls": 3,
+    "native_calls": 0,
+    "external_commands": 0,
+    "result_events": 1,
+    "token_events": 0,
+    "held_credits": 0,
+    "synthetic": true
+  },
+  "cleanup": {
+    "owned_docker_teardown_reported": true,
+    "owned_service_process_context_completed": true,
+    "cleanup_log_sha256": "025142f23b9e9b2901c6f676608bbf7030e94095c952eb701099e3dfe142cb26",
+    "verification_boundary": "Verified runner context, campaign live cleanup checks, Docker down log and result. Hosted VM not independently inspected afterward; forced campaign timeout/no receipt fails cleanup explicitly."
+  },
+  "steps": [
+    {
+      "name": "dependencies",
+      "exit_code": 0,
+      "log_sha256": "edc83ea4bb830b910da0d0d6f9e18d9268e52819d3bd2bfadebf3f1ba97ca1cd"
+    },
+    {
+      "name": "contracts",
+      "exit_code": 0,
+      "log_sha256": "16801e322086c2b060f49f9db5e884d720eb080c58e19775c2a2dcf36d8f5fea"
+    },
+    {
+      "name": "python",
+      "exit_code": 0,
+      "log_sha256": "1ffc6fef567f1314c65e50d72cd3df2020ee8131c2c37b3a887b94d6696b2408"
+    },
+    {
+      "name": "web-build",
+      "exit_code": 0,
+      "log_sha256": "9550b644cc119e40237fe21b2eb40b226ebe36a4333383243367f278a636659a"
+    },
+    {
+      "name": "web-unit",
+      "exit_code": 0,
+      "log_sha256": "e5136ede738d7b6d0335acd681f785d0660da955ed9c0d01ddda222e0405460e"
+    },
+    {
+      "name": "migrations",
+      "exit_code": 0,
+      "log_sha256": "1722e6a749e55cd052b6cfc2f86338372ea81d0311bdaf35d2cd659456964f3e"
+    },
+    {
+      "name": "requirements",
+      "exit_code": 0,
+      "log_sha256": "d4c278167e09c367d1fd074473b037dab4128d1c08c636d133c8d439f0ea5519"
+    },
+    {
+      "name": "public-journeys",
+      "exit_code": 0,
+      "log_sha256": "effe0d3b521c9b9f6fd8cb9964fce8b62ca09cd18231c8fa4176d80dc5ab0ec7"
+    },
+    {
+      "name": "browser",
+      "exit_code": 0,
+      "log_sha256": "90564d5a19a69f3e480fc7b77476bc834edc6c015d33c5034dbaf48b5fae3db9"
+    },
+    {
+      "name": "fixed-json-browser",
+      "exit_code": 0,
+      "log_sha256": "c89efd6f5f212cf52f9e16d92f906314df5a4bd7fd6d512e6966d2211314acf9",
+      "receipt_sha256": "70ff1b78b7b7913277475952ba328fd979d0a8c835dec32bfc98e356dc8143c7"
+    },
+    {
+      "name": "sglang-browser",
+      "exit_code": 0,
+      "log_sha256": "e3fcd12220fe33abbce9f5c13681aea532e575c5bf3eb51c289e13aec9151503",
+      "receipt_sha256": "baebed1803a1cc08672f3b11d35340bf2a61f9710b736f15091b4e75c0e5d202"
+    },
+    {
+      "name": "execution-leases-browser",
+      "exit_code": 0,
+      "log_sha256": "c1ed0c59bec893342086f0be5352299ed25d7409666a634519eba22a9a60beb2",
+      "receipt_sha256": "89a8304e5197ab1e3bba2a5d6d3ebdfb1f54a228f416d304831c3861579c6bee"
+    },
+    {
+      "name": "cleanup",
+      "exit_code": 0,
+      "log_sha256": "025142f23b9e9b2901c6f676608bbf7030e94095c952eb701099e3dfe142cb26"
+    }
+  ],
+  "skipped_cases": [
+    {
+      "node": "tests.verification.q17.test_live_research::test_one_actual_bounded_wikipedia_job_retains_exact_evidence_scope_and_one_charge",
+      "reason": "Explicit bounded live Wikipedia execution profile required"
+    },
+    {
+      "node": "tests.verification.q18.test_speech_smoke::test_one_actual_pinned_english_stock_voice_wav_publication",
+      "reason": "Explicit bounded native speech GPU reservation required"
+    },
+    {
+      "node": "tests.verification.q21.test_public_model_research::test_public_model_research_retains_exact_sources_pins_usage_and_durable_attempt_budget",
+      "reason": "Explicit bounded approved public Wikipedia/local-model execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[song-acestep15-music-song-An original gentle acoustic guitar instrumental with warm piano and a steady beat, no vocals.-parameters0]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[effects-moss-music-effects-Soft rain falling on a wooden roof, gentle ambience, no music or speech.-parameters1]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[video-kandinsky6-lite-video-video-A small red paper boat floating slowly on calm water, gentle water sounds, no text or speech.-parameters2]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "services.workers.media.native.test_conditioned_wan_mux::test_runtime_ffmpeg_shortest_truncates_aac_but_exact_bound_preserves_sync",
+      "reason": "Exact locally staged FFmpeg4.4 CPU runtime image is required; no pull or GPU permitted"
+    }
+  ],
+  "excluded_model_fixture_files": {
+    "tests/verification/q10/test_image_api.py": "Requires the healthy pinned native image worker even for non-generating quote/admission cases.",
+    "tests/verification/q15/test_native_text.py": "Requires the healthy pinned Qwen worker/tokenizer even for admission and host-loss cases.",
+    "tests/verification/q20/test_pretrained_release.py": "Requires the original evaluated adapter, tokenizer and signed warm CPU releases outside Git.",
+    "tests/verification/q22/test_native_artifact_evidence.py": "Requires the five original retained GPU-generated audio/video files outside Git."
+  },
+  "excluded_live_registry_cases": [
+    "tests/verification/q26/test_rights_and_imports.py::test_pending_source_withdrawal_masks_history_idempotent_retry_and_new_admission_before_file_consumer",
+    "tests/verification/q26/test_rights_and_imports.py::test_deleted_account_dependency_is_blocked_even_before_registry_retry",
+    "tests/verification/q26/test_rights_and_imports.py::test_admission_rechecks_withdrawal_of_the_accepted_release_after_catalog_promotion",
+    "tests/verification/q26/test_rights_and_imports.py::test_registry_failure_keeps_tombstone_and_database_retry_without_exposing_exception_text"
+  ],
+  "excluded_live_source_profile_cases": [
+    "tests/verification/q17/test_live_research.py::test_catalog_keeps_live_external_transfer_explicit_and_quote_copies_terms",
+    "tests/verification/q17/test_live_research.py::test_workspace_file_and_unsupported_options_are_rejected_before_live_dispatch"
+  ],
+  "artifact": {
+    "id": 14934220258,
+    "name": "cpu-ci-45417210600-1",
+    "size_in_bytes": 720829,
+    "digest": "sha256:7c56431eba286b10379a9de6778cfc2b168242d47353460bce0df1fc1fc68fb6",
+    "downloaded_zip_sha256": "7c56431eba286b10379a9de6778cfc2b168242d47353460bce0df1fc1fc68fb6",
+    "downloaded_digest_matches_server": true,
+    "report_step_log_hashes_all_match": true,
+    "github_log_sha256": "dd85cb792a588d8e686060625db80e8a0c75c6de2dd519003115b974d37cb7a2",
+    "retention_days": 7,
+    "private_local_archive": "/raid/arup/tulshe-ci-hosted-20261123/.data/hosted-ci/run-45417210600"
+  },
+  "qualification_boundaries": {
+    "physical_gpu_inference": "not_run",
+    "native_json_qualification": "default_off_not_run",
+    "public_sglang_native_qualification": "default_off_not_run",
+    "external_provider_delivery": "not_run",
+    "ios_android_clients": "not_run",
+    "native_quality_latency_fleet_acceptance": "not_claimed",
+    "actual_fiat_or_kernel_attribution": "not_claimed"
+  },
+  "public_sglang_browser": {
+    "report_sha256": "baebed1803a1cc08672f3b11d35340bf2a61f9710b736f15091b4e75c0e5d202",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "jobs": 7,
+    "total_charge": 40,
+    "held_credits": 0,
+    "engine_requests": 7,
+    "research_profile_only": true,
+    "interactive_requests": 0,
+    "forbidden_http": 0,
+    "external_commands": 0,
+    "json_token_events": 0,
+    "qualification_facts": "Injected CPU-only synthetic test authority; no actual model/tokenizer/GPU qualification."
+  },
+  "execution_leases_browser": {
+    "report_sha256": "89a8304e5197ab1e3bba2a5d6d3ebdfb1f54a228f416d304831c3861579c6bee",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "canonical": {
+      "jobs": 7,
+      "completed_jobs": 7,
+      "charged_credits": 140,
+      "held_credits": 0,
+      "execution_leases": 7,
+      "closed_execution_leases": 7,
+      "open_execution_leases": 0,
+      "report_actions": 1,
+      "completed_report_actions": 1,
+      "snapshot_rows": 6,
+      "snapshot_unchanged_after_new_job": true,
+      "credits_unchanged_by_reporting": true,
+      "kernel_gpu_seconds": null,
+      "actual_fiat_usd": null,
+      "rate_statuses": [
+        "not_applicable"
+      ],
+      "external_commands": 0,
+      "external_http": 0,
+      "model_starts": 0,
+      "gpu_calls": 0
+    },
+    "qualification_boundary": "CPU control-plane allocation intervals, never native kernel/GPU work or actual fiat."
+  },
+  "historical_original_receipts_unchanged": {
+    "hosted-c02cdc4.json": "658f562f9d550f3cdedcbae2c76fd150397358a017e64d33eb77d22d7a5a3817",
+    "hosted-6e5e392.json": "f042a1838df84a54008a724e613497213bd78ba1525f24cffeea42892e5f38e5",
+    "hosted-3553403.json": "5d6c03cfbbdd9337a246c6541d9dbf2a59a65c4571cf14b38f4eae8a9cefe412"
+  },
+  "private_only_final_proof": true,
+  "evidence_archive_boundary": "Downloaded all uploaded scoped reports, server-digest-verified artifact ZIP and full GitHub job log. Browser receipts bind their private Playwright report hashes, checkpoints, canonical financial/accounting data and live cleanup. Ephemeral inner browser files were not separately uploaded."
+}

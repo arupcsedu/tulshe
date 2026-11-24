@@ -1,0 +1,36 @@
+{
+  "preserved_source_commit": "2b3e5cf2b8f310e450e5233f92e1d5e2f1005406",
+  "scope": "Previous execution lease/report requirement metadata preserved verbatim before multi-preset reconciliation.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archive_path": "artifacts/verification/requirements/history/2b3e5cf/current-baseline.json",
+      "sha256": "2bb5411e1f0b771915f5023f29ee87bdb23ebc45da9003ad26cff9af32cbe8f0"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archive_path": "artifacts/verification/requirements/history/2b3e5cf/reconciliation-platform.json",
+      "sha256": "2cdf7cd2cfe677d9e1898d5df85de91c47acc17b83c76b34c21cc81868e35a61"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archive_path": "artifacts/verification/requirements/history/2b3e5cf/reconciliation-acceptance.json",
+      "sha256": "ec3eccfd7cd768dbbbdaf2c92e15d26ce65272a1b0a2a997619a203037d68a71"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archive_path": "artifacts/verification/requirements/history/2b3e5cf/current-requirements.json",
+      "sha256": "09b82e4b6a5c3af5e7e0095fa6063d5a575f597bbb73b098b198952cb0ddc31d"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archive_path": "artifacts/verification/requirements/history/2b3e5cf/current-requirements.md",
+      "sha256": "9fd56f7972bcc0829366f94bc71641881fb6b86f6660f40cf90527a2922a001f"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archive_path": "artifacts/verification/requirements/history/2b3e5cf/current-audit-check.json",
+      "sha256": "3b2aa040ce0b81ae1c7f712ec750e3e49441fbf80db9ad6bbbeb3e75f3ee8bd3"
+    }
+  ]
+}

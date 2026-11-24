@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "client_as_of": "2026-11-24",
+  "started_at": "2026-11-24T14:41:34.463706+00:00",
+  "completed_at": "2026-11-24T14:41:37.872330+00:00",
+  "elapsed_seconds": 3.409,
+  "product_baseline_commit": "dbb448e756cdcc8fe44110f41014588d47e19a8b",
+  "integrated_application_ci_source_commit": "dbb448e756cdcc8fe44110f41014588d47e19a8b",
+  "scope": "Offline193-row reconciliation after durable control-plane lease accounting and bounded staff allocation snapshots, independent CPU API/Chromium proof, compatibility and zero-work migration/reload. Actual kernel/fiat/fleet/model qualification remains open.",
+  "command": "make requirements-check",
+  "exit_code": 0,
+  "focused_tests_passed": 53,
+  "focused_pytest_elapsed_seconds": 1.95,
+  "regeneration_and_check_passed": true,
+  "historical_inputs_preserved": true,
+  "evidence_file_hashes_verified": 267,
+  "input_hashes_verified": 9,
+  "requirements_summary": {
+    "requirements": 193,
+    "implementation": {
+      "implemented": 145,
+      "partial": 47,
+      "superseded": 1
+    },
+    "verification": {
+      "blocked": 14,
+      "bounded_pass": 121,
+      "local_pass": 56,
+      "not_run": 2
+    },
+    "scope": {
+      "backend_web_or_shared": 142,
+      "mixed_platform": 33,
+      "native_client_excluded": 18
+    },
+    "rows_with_remaining_work": 137,
+    "remaining_kinds": {
+      "engineering": 19,
+      "external_service": 40,
+      "fleet_capacity": 10,
+      "human_review": 35,
+      "native_client": 50,
+      "permissioned_model": 3,
+      "platform_deployment": 14,
+      "policy_decision": 23,
+      "qualification": 130
+    },
+    "partial_base_requirements": 32,
+    "partial_scenario_rollups": 15,
+    "changed_implementation_rows": 14,
+    "launch_qualified": 0
+  },
+  "product_code_changes_since_baseline": [],
+  "services_or_model_calls": 0,
+  "log": ".data/execution-leases/requirements-check.log",
+  "log_sha256": "eeee3e2a47529c7b019e4a9c48bc5540a8a51d316a6530dc132ec03772b98a37",
+  "source_and_output_manifest": [
+    {
+      "path": "Makefile",
+      "sha256": "d6d2dbd524a7f796fd648729fdb145cebbb7d5839f80032f8eb7e6c4f2801ad3"
+    },
+    {
+      "path": "artifacts/verification/requirements/checkpoint-risks.md",
+      "sha256": "b5a13301365f07ea4db8205b209f88b64fa207a0b0bde2035d122d56b25daa6b"
+    },
+    {
+      "path": "artifacts/verification/requirements/current-requirements.json",
+      "sha256": "09b82e4b6a5c3af5e7e0095fa6063d5a575f597bbb73b098b198952cb0ddc31d"
+    },
+    {
+      "path": "artifacts/verification/requirements/current-requirements.md",
+      "sha256": "9fd56f7972bcc0829366f94bc71641881fb6b86f6660f40cf90527a2922a001f"
+    },
+    {
+      "path": "artifacts/verification/requirements/remaining-requirements.json",
+      "sha256": "79bee10cbd350806cb880305c947284741d20abef1f0430d6f57623acc43c8ae"
+    },
+    {
+      "path": "artifacts/verification/requirements/remaining-requirements.md",
+      "sha256": "26049db3ee4e84cdf02f2562fac7fa049d9f9115bc9302acc686361f035b8fba"
+    },
+    {
+      "path": "docs/dev/README.md",
+      "sha256": "28afecdcad1e4897791f2f005886f8b1300a0d1ff3625a49e72be57282458ca4"
+    },
+    {
+      "path": "docs/dev/execution-leases-20261124.md",
+      "sha256": "d81112bfd0512208b7371e5b399c24ffc49da0d60c1720857c3a87af8a5ad3a8"
+    },
+    {
+      "path": "docs/dev/execution-queue.md",
+      "sha256": "977e25efe26bf50c9c98c6ea8e64431313e3c07b7be33e6903a6cd43e377b2ea"
+    },
+    {
+      "path": "docs/dev/implementation-status.md",
+      "sha256": "0ff980b9c5aba9484cd6fd42c9c6cbed799472a19f36754e3e29a40a31a086af"
+    },
+    {
+      "path": "docs/dev/verification.md",
+      "sha256": "f1c63218db9f1833e4fd91ffb42a2b61ad320789640a023a05b8d654afea1aa1"
+    },
+    {
+      "path": "docs/tulshe-dev.md",
+      "sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9"
+    },
+    {
+      "path": "tests/verification/requirements/accepted.json",
+      "sha256": "ffe8a30c10222ad75cbf79dcfdccff461049f3e867e21a9b0f404639cf75d75e"
+    },
+    {
+      "path": "tests/verification/requirements/current-baseline.json",
+      "sha256": "2bb5411e1f0b771915f5023f29ee87bdb23ebc45da9003ad26cff9af32cbe8f0"
+    },
+    {
+      "path": "tests/verification/requirements/current_matrix.py",
+      "sha256": "fbd31ab4818229f43bef1841c7e449c8e8c88f1cbcec8e05ac13a48aaef147a8"
+    },
+    {
+      "path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "sha256": "ec3eccfd7cd768dbbbdaf2c92e15d26ce65272a1b0a2a997619a203037d68a71"
+    },
+    {
+      "path": "tests/verification/requirements/reconciliation-platform.json",
+      "sha256": "2cdf7cd2cfe677d9e1898d5df85de91c47acc17b83c76b34c21cc81868e35a61"
+    },
+    {
+      "path": "tests/verification/requirements/test_current_matrix.py",
+      "sha256": "a6ceba429f4a8a9d3a0dc0b3b20fb3a5dff62e1729bf11c00e0c26fab4ce6fd2"
+    }
+  ],
+  "preserved_prior_audit": "artifacts/verification/requirements/history/240d211/current-audit-check.json"
+}
