@@ -487,12 +487,17 @@ def _verified_browser_campaign(env, config, *, name, directory, script, validate
     validation={'passed':False,'original_receipt_sha256':hashlib.sha256(raw).hexdigest()}
     receipt['ci_validation']=validation
     try:
+        if receipt.get('source_commit')!=commit or receipt.get('source_before')!=before or receipt.get('source_after')!=before:
+            raise RuntimeError(f'{name} campaign source custody failed')
+        # Capture the exact invocation's diagnostic files even when Chromium or
+        # fixture cleanup failed. Never adopt arbitrary private application data.
+        from tools.ci.browser_diagnostics import capture
+        validation['diagnostics']=capture(ROOT,REPORTS,receipt,script=script,name=name,
+            stamp=path.stem.removeprefix('browser-'))
         if any(receipt.get(key) is not True for key in ('passed','disposable_schema_removed','owned_processes_stopped','source_unchanged')):
             raise RuntimeError(f'{name} campaign or owned cleanup failed')
         if receipt.get('main_application_rows_modified') is not False or receipt.get('browser_exit_code')!=0:
             raise RuntimeError(f'{name} campaign isolation failed')
-        if receipt.get('source_commit')!=commit or receipt.get('source_before')!=before or receipt.get('source_after')!=before:
-            raise RuntimeError(f'{name} campaign source custody failed')
         if receipt.get('browser_stats')!={'expected':1,'unexpected':0,'skipped':0,'flaky':0}:
             raise RuntimeError(f'{name} Chromium journey did not pass completely')
         validate_result(receipt)

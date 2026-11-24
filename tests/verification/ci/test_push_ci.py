@@ -183,6 +183,35 @@ def test_new_json_browser_receipt_is_uploaded_without_changing_source_history(fi
     assert options=={'timeout':300,'graceful_timeout':True}
 
 
+def test_failed_browser_retains_owned_diagnostics_before_raising(fixed_json_campaign,monkeypatch):
+    case=fixed_json_campaign
+    historical=case.historical.read_bytes()
+    folder=ci.ROOT/'.data/fixed-json-browser/20260102T000000Z-111111';folder.mkdir(parents=True)
+    (folder/'report.json').write_text('{"error":"specific browser failure"}\n')
+    (folder/'browser.log').write_text('actual assertion and stack\n')
+    case.receipt.update(passed=False,private_logs=str(folder))
+    reports=ci.ROOT/'.data/reports';reports.mkdir();monkeypatch.setattr(ci,'REPORTS',reports)
+    with pytest.raises(RuntimeError):ci.fixed_json_browser(case.env,case.config)
+    report=json.loads((reports/'fixed-json-browser.json').read_text())
+    assert report['ci_validation']['passed'] is False
+    assert report['ci_validation']['diagnostics']['available'] is True
+    assert (reports/'fixed-json-browser-diagnostics/browser.log').read_text()=='actual assertion and stack\n'
+    assert case.historical.read_bytes()==historical
+
+
+def test_source_mismatch_cannot_authorize_diagnostic_reads(fixed_json_campaign,monkeypatch):
+    from tools.ci import browser_diagnostics
+    case=fixed_json_campaign;case.receipt['source_commit']='wrong'
+    monkeypatch.setattr(browser_diagnostics,'capture',lambda *a,**k:pytest.fail('Source custody must precede private reads'))
+    with pytest.raises(RuntimeError):ci.fixed_json_browser(case.env,case.config)
+
+
+def test_failed_browser_cannot_adopt_private_application_logs(fixed_json_campaign):
+    case=fixed_json_campaign;folder=ci.ROOT/'.data/runtime';folder.mkdir(parents=True)
+    case.receipt.update(passed=False,private_logs=str(folder))
+    with pytest.raises(ValueError):ci.fixed_json_browser(case.env,case.config)
+
+
 @pytest.mark.parametrize('field,value',[
     ('passed',False),('owned_processes_stopped',False),('disposable_schema_removed',False),
     ('source_unchanged',False),('source_commit','wrong'),('source_after',{'changed':'d'*64}),
@@ -226,6 +255,7 @@ def test_failed_json_campaign_retains_its_new_diagnostic_receipt(fixed_json_camp
     with pytest.raises(TimeoutError):ci.fixed_json_browser(case.env,case.config)
     report=json.loads((ci.REPORTS/'fixed-json-browser.json').read_text())
     assert report['ci_validation']=={'passed':False,'original_receipt_sha256':report['ci_validation']['original_receipt_sha256'],
+        'diagnostics':{'available':False,'reason':'fixture_did_not_report_logs','files':[]},
         'schema_absent':True,'owned_ports_released':True,'error_class':'TimeoutError'}
     assert list(case.folder.iterdir())==[case.historical]
 
