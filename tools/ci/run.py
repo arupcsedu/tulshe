@@ -232,6 +232,10 @@ def confirm_outline_cleanup(receipt, env):
     return _confirm_browser_cleanup(receipt, env, r'qa_outline_browser_[0-9a-f]{24}', {'api','web'})
 
 
+def confirm_calculator_cleanup(receipt, env):
+    return _confirm_browser_cleanup(receipt, env, r'qa_calculator_browser_[0-9a-f]{24}', {'api','web'})
+
+
 def _fixed_json_result(receipt):
     checks=receipt.get('checks',[])
     if len(checks)!=5 or any(check.get('passed') is not True for check in checks):
@@ -326,6 +330,58 @@ def outline_browser(env, config):
         script='outline_json',validate_result=_outline_result,confirm_cleanup=confirm_outline_cleanup)
 
 
+def _calculator_result(receipt):
+    from collections import Counter
+    from fractions import Fraction
+    checks=receipt.get('checks',[])
+    if len(checks)<14 or any(check.get('passed') is not True for check in checks):
+        raise RuntimeError('Calculator campaign acceptance checks failed')
+    canonical=receipt.get('canonical',{})
+    expected={'total_charge':40,'total_released':100,'held_credits':0,'token_events':0,'result_events':2,
+        'inference_intents':7,'settlements':7,'fixture_model_calls':10,'model_phase_rows':10,
+        'native_calls':0,'provider_calls':0,'external_http':0,'external_commands':0,'gpu_calls':0,'model_starts':0}
+    if any(key not in canonical or type(canonical[key]) is not type(value) or canonical[key]!=value for key,value in expected.items()):
+        raise RuntimeError('Calculator campaign accounting or CPU boundary failed')
+    jobs=canonical.get('jobs',[])
+    if not isinstance(jobs,list) or len(jobs)!=7 or any(not isinstance(job,dict) or not isinstance(job.get('id'),str) or not job['id'] for job in jobs):
+        raise RuntimeError('Calculator campaign job identities are missing')
+    if len({job['id'] for job in jobs})!=7 or Counter((job.get('preset_id'),job.get('state')) for job in jobs)!={
+            ('calculator-v1','completed'):2,('calculator-v1','cancelled'):1,('calculator-v1','failed'):4}:
+        raise RuntimeError('Calculator campaign outcomes changed')
+    for job in jobs:
+        charge=20 if job['state']=='completed' else 0
+        if any(type(job.get(key)) is not int or job[key]!=value for key,value in [('charged_credits',charge),('released_credits',20-charge)]):
+            raise RuntimeError('Calculator campaign settlement changed')
+        if job['state']!='completed':
+            if 'result' not in job or job['result'] is not None or job.get('output_text')!='':
+                raise RuntimeError('Calculator campaign exposed an intermediate result')
+            continue
+        result=job.get('result') or {};tool=result.get('tool_result') or {};args=tool.get('arguments') or {};value=tool.get('result') or {}
+        if (set(tool)!={'preset_id','tool_name','tool_schema_sha256','tool_profile_sha256','arguments','result'}
+                or tool.get('preset_id')!='calculator-v1' or tool.get('tool_name')!='calculate_integer_v1'
+                or tool.get('tool_schema_sha256')!='cae1923eb8475938c1ace2485aae1871f74c65ecabb8e8928ab10c21882f4944'
+                or not re.fullmatch(r'[a-f0-9]{64}',str(job.get('tool_profile_sha256','')))
+                or tool.get('tool_profile_sha256')!=job['tool_profile_sha256'] or set(args)!={'operation','left','right'}
+                or set(value)!={'numerator','denominator'}):
+            raise RuntimeError('Calculator campaign receipt binding failed')
+        left,right=args['left'],args['right'];operation=args['operation']
+        if any(type(x) is not int or abs(x)>1000000000 for x in [left,right]) or operation not in ['add','subtract','multiply','divide']:
+            raise RuntimeError('Calculator campaign arguments are invalid')
+        if operation=='divide' and right==0:raise RuntimeError('Calculator campaign divided by zero')
+        exact={'add':lambda:Fraction(left+right),'subtract':lambda:Fraction(left-right),
+            'multiply':lambda:Fraction(left*right),'divide':lambda:Fraction(left,right)}[operation]()
+        if value!={'numerator':str(exact.numerator),'denominator':str(exact.denominator)}:
+            raise RuntimeError('Calculator campaign arithmetic or canonical result failed')
+        answer=result.get('text')
+        if not isinstance(answer,str) or not answer.strip() or len(answer)>4096 or job.get('output_text')!=answer:
+            raise RuntimeError('Calculator campaign final answer is incomplete')
+
+
+def calculator_browser(env, config):
+    return _verified_browser_campaign(env,config,name='calculator-browser',directory='calculator-tools',
+        script='calculator_tools',validate_result=_calculator_result,confirm_cleanup=confirm_calculator_cleanup)
+
+
 def _verified_browser_campaign(env, config, *, name, directory, script, validate_result, confirm_cleanup):
     assert_configured_custody(config,env)
     if env.get('TULSHE_VERIFY_DATABASE_URL')!=env['DATABASE_URL']:
@@ -387,6 +443,7 @@ def browser_checks(env, config, *, no_browser):
     yield sglang_browser(env,config)
     yield execution_browser(env,config)
     yield outline_browser(env,config)
+    yield calculator_browser(env,config)
 
 
 def compose(env, *args):

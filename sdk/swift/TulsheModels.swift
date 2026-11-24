@@ -327,6 +327,7 @@ public struct Capability: Codable, Sendable {
     public let `auto_eligible`: Bool?
     public let `output_presets`: [StructuredOutputPreset]?
     public let `text_profile_sha256`: String?
+    public let `tool_presets`: [CalculatorToolPreset]?
 }
 extension Capability {
     private enum CodingKeys: String, CodingKey {
@@ -386,6 +387,7 @@ extension Capability {
         case `auto_eligible`
         case `output_presets`
         case `text_profile_sha256`
+        case `tool_presets`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -445,6 +447,7 @@ extension Capability {
         self.`auto_eligible` = try c.decodeIfPresent(Bool.self, forKey: .`auto_eligible`)
         self.`output_presets` = try c.decodeIfPresent([StructuredOutputPreset].self, forKey: .`output_presets`)
         self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
+        self.`tool_presets` = try c.decodeIfPresent([CalculatorToolPreset].self, forKey: .`tool_presets`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -504,6 +507,7 @@ extension Capability {
         try c.encodeIfPresent(self.`auto_eligible`, forKey: .`auto_eligible`)
         try c.encodeIfPresent(self.`output_presets`, forKey: .`output_presets`)
         try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
+        try c.encodeIfPresent(self.`tool_presets`, forKey: .`tool_presets`)
     }
 }
 public struct DifficultyLevel: Codable, Sendable {
@@ -1021,6 +1025,8 @@ public struct Quote: Codable, Sendable {
     public let `resource_pool_id`: String?
     public let `output_profile`: FixedJSONOutputProfile?
     public let `text_profile_sha256`: String?
+    public let `tool_profile`: CalculatorToolProfile?
+    public let `tool_profile_sha256`: String?
 }
 extension Quote {
     private enum CodingKeys: String, CodingKey {
@@ -1066,6 +1072,8 @@ extension Quote {
         case `resource_pool_id`
         case `output_profile`
         case `text_profile_sha256`
+        case `tool_profile`
+        case `tool_profile_sha256`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1111,6 +1119,8 @@ extension Quote {
         self.`resource_pool_id` = try c.decodeIfPresent(String.self, forKey: .`resource_pool_id`)
         self.`output_profile` = try c.decodeIfPresent(FixedJSONOutputProfile.self, forKey: .`output_profile`)
         self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
+        self.`tool_profile` = try c.decodeIfPresent(CalculatorToolProfile.self, forKey: .`tool_profile`)
+        self.`tool_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`tool_profile_sha256`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1156,6 +1166,8 @@ extension Quote {
         try c.encodeIfPresent(self.`resource_pool_id`, forKey: .`resource_pool_id`)
         try c.encodeIfPresent(self.`output_profile`, forKey: .`output_profile`)
         try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
+        try c.encodeIfPresent(self.`tool_profile`, forKey: .`tool_profile`)
+        try c.encodeIfPresent(self.`tool_profile_sha256`, forKey: .`tool_profile_sha256`)
     }
 }
 public struct TimelineClip: Codable, Sendable {
@@ -1801,6 +1813,7 @@ public struct JobResult: Codable, Sendable {
     public let `provenance`: [String: JSONValue]?
     public let `usage`: JobUsage?
     public let `structured_output`: StructuredOutput?
+    public let `tool_result`: CalculatorToolResult?
 }
 extension JobResult {
     private enum CodingKeys: String, CodingKey {
@@ -1810,6 +1823,7 @@ extension JobResult {
         case `provenance`
         case `usage`
         case `structured_output`
+        case `tool_result`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1819,6 +1833,7 @@ extension JobResult {
         self.`provenance` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`provenance`)
         self.`usage` = try c.decodeIfPresent(JobUsage.self, forKey: .`usage`)
         self.`structured_output` = try c.decodeIfPresent(StructuredOutput.self, forKey: .`structured_output`)
+        self.`tool_result` = try c.decodeIfPresent(CalculatorToolResult.self, forKey: .`tool_result`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1828,6 +1843,7 @@ extension JobResult {
         try c.encodeIfPresent(self.`provenance`, forKey: .`provenance`)
         try c.encodeIfPresent(self.`usage`, forKey: .`usage`)
         try c.encodeIfPresent(self.`structured_output`, forKey: .`structured_output`)
+        try c.encodeIfPresent(self.`tool_result`, forKey: .`tool_result`)
     }
 }
 public struct Job: Codable, Sendable {
@@ -1861,6 +1877,8 @@ public struct Job: Codable, Sendable {
     public let `parent_job_id`: String?
     public let `output_profile`: FixedJSONOutputProfile?
     public let `text_profile_sha256`: String?
+    public let `tool_profile`: CalculatorToolProfile?
+    public let `tool_profile_sha256`: String?
 }
 extension Job {
     private enum CodingKeys: String, CodingKey {
@@ -1894,6 +1912,8 @@ extension Job {
         case `parent_job_id`
         case `output_profile`
         case `text_profile_sha256`
+        case `tool_profile`
+        case `tool_profile_sha256`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1927,6 +1947,8 @@ extension Job {
         self.`parent_job_id` = try c.decodeIfPresent(String.self, forKey: .`parent_job_id`)
         self.`output_profile` = try c.decodeIfPresent(FixedJSONOutputProfile.self, forKey: .`output_profile`)
         self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
+        self.`tool_profile` = try c.decodeIfPresent(CalculatorToolProfile.self, forKey: .`tool_profile`)
+        self.`tool_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`tool_profile_sha256`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1960,6 +1982,8 @@ extension Job {
         try c.encodeIfPresent(self.`parent_job_id`, forKey: .`parent_job_id`)
         try c.encodeIfPresent(self.`output_profile`, forKey: .`output_profile`)
         try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
+        try c.encodeIfPresent(self.`tool_profile`, forKey: .`tool_profile`)
+        try c.encodeIfPresent(self.`tool_profile_sha256`, forKey: .`tool_profile_sha256`)
     }
 }
 public struct JobEvent: Codable, Sendable {
@@ -3767,6 +3791,298 @@ extension StructuredOutputPreset {
         try c.encode(self.`schema_sha256`, forKey: .`schema_sha256`)
         try c.encode(self.`cancel_terms`, forKey: .`cancel_terms`)
         try c.encode(self.`partial_terms`, forKey: .`partial_terms`)
+    }
+}
+public struct CalculatorBudgetPolicy: Codable, Sendable {
+    public let `version`: Int64
+    public let `max_model_calls`: Int64
+    public let `max_tool_calls`: Int64
+    public let `max_input_tokens`: Int64
+    public let `initial_input_tokens`: Int64
+    public let `phase2_input_reserve`: Int64
+    public let `min_output_tokens`: Int64
+    public let `default_output_tokens`: Int64
+    public let `max_output_tokens`: Int64
+    public let `call_output_tokens`: Int64
+    public let `max_execution_seconds`: Int64
+}
+extension CalculatorBudgetPolicy {
+    private enum CodingKeys: String, CodingKey {
+        case `version`
+        case `max_model_calls`
+        case `max_tool_calls`
+        case `max_input_tokens`
+        case `initial_input_tokens`
+        case `phase2_input_reserve`
+        case `min_output_tokens`
+        case `default_output_tokens`
+        case `max_output_tokens`
+        case `call_output_tokens`
+        case `max_execution_seconds`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`version` = try c.decode(Int64.self, forKey: .`version`)
+        self.`max_model_calls` = try c.decode(Int64.self, forKey: .`max_model_calls`)
+        self.`max_tool_calls` = try c.decode(Int64.self, forKey: .`max_tool_calls`)
+        self.`max_input_tokens` = try c.decode(Int64.self, forKey: .`max_input_tokens`)
+        self.`initial_input_tokens` = try c.decode(Int64.self, forKey: .`initial_input_tokens`)
+        self.`phase2_input_reserve` = try c.decode(Int64.self, forKey: .`phase2_input_reserve`)
+        self.`min_output_tokens` = try c.decode(Int64.self, forKey: .`min_output_tokens`)
+        self.`default_output_tokens` = try c.decode(Int64.self, forKey: .`default_output_tokens`)
+        self.`max_output_tokens` = try c.decode(Int64.self, forKey: .`max_output_tokens`)
+        self.`call_output_tokens` = try c.decode(Int64.self, forKey: .`call_output_tokens`)
+        self.`max_execution_seconds` = try c.decode(Int64.self, forKey: .`max_execution_seconds`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`version`, forKey: .`version`)
+        try c.encode(self.`max_model_calls`, forKey: .`max_model_calls`)
+        try c.encode(self.`max_tool_calls`, forKey: .`max_tool_calls`)
+        try c.encode(self.`max_input_tokens`, forKey: .`max_input_tokens`)
+        try c.encode(self.`initial_input_tokens`, forKey: .`initial_input_tokens`)
+        try c.encode(self.`phase2_input_reserve`, forKey: .`phase2_input_reserve`)
+        try c.encode(self.`min_output_tokens`, forKey: .`min_output_tokens`)
+        try c.encode(self.`default_output_tokens`, forKey: .`default_output_tokens`)
+        try c.encode(self.`max_output_tokens`, forKey: .`max_output_tokens`)
+        try c.encode(self.`call_output_tokens`, forKey: .`call_output_tokens`)
+        try c.encode(self.`max_execution_seconds`, forKey: .`max_execution_seconds`)
+    }
+}
+public struct CalculatorToolProfile: Codable, Sendable {
+    public let `version`: Int64
+    public let `synthetic`: Bool
+    public let `preset_id`: String
+    public let `tool_name`: String
+    public let `tool_schema_sha256`: String
+    public let `final_schema_sha256`: String
+    public let `budget_policy_sha256`: String
+    public let `protocol`: String
+    public let `parser_id`: String
+    public let `parser_profile_id`: String
+    public let `parser_profile_sha256`: String
+    public let `runtime_settings_sha256`: String
+    public let `tokenizer_protocol`: String
+    public let `tokenizer_policy_sha256`: String
+    public let `tokenizer_evidence_sha256`: String
+    public let `engine`: String
+    public let `model_id`: String
+    public let `release_id`: String
+    public let `checkpoint_digest`: String
+    public let `tokenizer_digest`: String
+    public let `template_digest`: String
+    public let `image_digest`: String
+    public let `upstream_revision`: String
+}
+extension CalculatorToolProfile {
+    private enum CodingKeys: String, CodingKey {
+        case `version`
+        case `synthetic`
+        case `preset_id`
+        case `tool_name`
+        case `tool_schema_sha256`
+        case `final_schema_sha256`
+        case `budget_policy_sha256`
+        case `protocol`
+        case `parser_id`
+        case `parser_profile_id`
+        case `parser_profile_sha256`
+        case `runtime_settings_sha256`
+        case `tokenizer_protocol`
+        case `tokenizer_policy_sha256`
+        case `tokenizer_evidence_sha256`
+        case `engine`
+        case `model_id`
+        case `release_id`
+        case `checkpoint_digest`
+        case `tokenizer_digest`
+        case `template_digest`
+        case `image_digest`
+        case `upstream_revision`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`version` = try c.decode(Int64.self, forKey: .`version`)
+        self.`synthetic` = try c.decode(Bool.self, forKey: .`synthetic`)
+        self.`preset_id` = try c.decode(String.self, forKey: .`preset_id`)
+        self.`tool_name` = try c.decode(String.self, forKey: .`tool_name`)
+        self.`tool_schema_sha256` = try c.decode(String.self, forKey: .`tool_schema_sha256`)
+        self.`final_schema_sha256` = try c.decode(String.self, forKey: .`final_schema_sha256`)
+        self.`budget_policy_sha256` = try c.decode(String.self, forKey: .`budget_policy_sha256`)
+        self.`protocol` = try c.decode(String.self, forKey: .`protocol`)
+        self.`parser_id` = try c.decode(String.self, forKey: .`parser_id`)
+        self.`parser_profile_id` = try c.decode(String.self, forKey: .`parser_profile_id`)
+        self.`parser_profile_sha256` = try c.decode(String.self, forKey: .`parser_profile_sha256`)
+        self.`runtime_settings_sha256` = try c.decode(String.self, forKey: .`runtime_settings_sha256`)
+        self.`tokenizer_protocol` = try c.decode(String.self, forKey: .`tokenizer_protocol`)
+        self.`tokenizer_policy_sha256` = try c.decode(String.self, forKey: .`tokenizer_policy_sha256`)
+        self.`tokenizer_evidence_sha256` = try c.decode(String.self, forKey: .`tokenizer_evidence_sha256`)
+        self.`engine` = try c.decode(String.self, forKey: .`engine`)
+        self.`model_id` = try c.decode(String.self, forKey: .`model_id`)
+        self.`release_id` = try c.decode(String.self, forKey: .`release_id`)
+        self.`checkpoint_digest` = try c.decode(String.self, forKey: .`checkpoint_digest`)
+        self.`tokenizer_digest` = try c.decode(String.self, forKey: .`tokenizer_digest`)
+        self.`template_digest` = try c.decode(String.self, forKey: .`template_digest`)
+        self.`image_digest` = try c.decode(String.self, forKey: .`image_digest`)
+        self.`upstream_revision` = try c.decode(String.self, forKey: .`upstream_revision`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`version`, forKey: .`version`)
+        try c.encode(self.`synthetic`, forKey: .`synthetic`)
+        try c.encode(self.`preset_id`, forKey: .`preset_id`)
+        try c.encode(self.`tool_name`, forKey: .`tool_name`)
+        try c.encode(self.`tool_schema_sha256`, forKey: .`tool_schema_sha256`)
+        try c.encode(self.`final_schema_sha256`, forKey: .`final_schema_sha256`)
+        try c.encode(self.`budget_policy_sha256`, forKey: .`budget_policy_sha256`)
+        try c.encode(self.`protocol`, forKey: .`protocol`)
+        try c.encode(self.`parser_id`, forKey: .`parser_id`)
+        try c.encode(self.`parser_profile_id`, forKey: .`parser_profile_id`)
+        try c.encode(self.`parser_profile_sha256`, forKey: .`parser_profile_sha256`)
+        try c.encode(self.`runtime_settings_sha256`, forKey: .`runtime_settings_sha256`)
+        try c.encode(self.`tokenizer_protocol`, forKey: .`tokenizer_protocol`)
+        try c.encode(self.`tokenizer_policy_sha256`, forKey: .`tokenizer_policy_sha256`)
+        try c.encode(self.`tokenizer_evidence_sha256`, forKey: .`tokenizer_evidence_sha256`)
+        try c.encode(self.`engine`, forKey: .`engine`)
+        try c.encode(self.`model_id`, forKey: .`model_id`)
+        try c.encode(self.`release_id`, forKey: .`release_id`)
+        try c.encode(self.`checkpoint_digest`, forKey: .`checkpoint_digest`)
+        try c.encode(self.`tokenizer_digest`, forKey: .`tokenizer_digest`)
+        try c.encode(self.`template_digest`, forKey: .`template_digest`)
+        try c.encode(self.`image_digest`, forKey: .`image_digest`)
+        try c.encode(self.`upstream_revision`, forKey: .`upstream_revision`)
+    }
+}
+public struct CalculatorToolPreset: Codable, Sendable {
+    public let `preset_id`: String
+    public let `label`: String
+    public let `tool_name`: String
+    public let `tool_schema_sha256`: String
+    public let `final_schema_sha256`: String
+    public let `budget_policy_sha256`: String
+    public let `budget_policy`: CalculatorBudgetPolicy
+    public let `tool_profile_sha256`: String
+    public let `cancel_terms`: String
+    public let `partial_terms`: String
+}
+extension CalculatorToolPreset {
+    private enum CodingKeys: String, CodingKey {
+        case `preset_id`
+        case `label`
+        case `tool_name`
+        case `tool_schema_sha256`
+        case `final_schema_sha256`
+        case `budget_policy_sha256`
+        case `budget_policy`
+        case `tool_profile_sha256`
+        case `cancel_terms`
+        case `partial_terms`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`preset_id` = try c.decode(String.self, forKey: .`preset_id`)
+        self.`label` = try c.decode(String.self, forKey: .`label`)
+        self.`tool_name` = try c.decode(String.self, forKey: .`tool_name`)
+        self.`tool_schema_sha256` = try c.decode(String.self, forKey: .`tool_schema_sha256`)
+        self.`final_schema_sha256` = try c.decode(String.self, forKey: .`final_schema_sha256`)
+        self.`budget_policy_sha256` = try c.decode(String.self, forKey: .`budget_policy_sha256`)
+        self.`budget_policy` = try c.decode(CalculatorBudgetPolicy.self, forKey: .`budget_policy`)
+        self.`tool_profile_sha256` = try c.decode(String.self, forKey: .`tool_profile_sha256`)
+        self.`cancel_terms` = try c.decode(String.self, forKey: .`cancel_terms`)
+        self.`partial_terms` = try c.decode(String.self, forKey: .`partial_terms`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`preset_id`, forKey: .`preset_id`)
+        try c.encode(self.`label`, forKey: .`label`)
+        try c.encode(self.`tool_name`, forKey: .`tool_name`)
+        try c.encode(self.`tool_schema_sha256`, forKey: .`tool_schema_sha256`)
+        try c.encode(self.`final_schema_sha256`, forKey: .`final_schema_sha256`)
+        try c.encode(self.`budget_policy_sha256`, forKey: .`budget_policy_sha256`)
+        try c.encode(self.`budget_policy`, forKey: .`budget_policy`)
+        try c.encode(self.`tool_profile_sha256`, forKey: .`tool_profile_sha256`)
+        try c.encode(self.`cancel_terms`, forKey: .`cancel_terms`)
+        try c.encode(self.`partial_terms`, forKey: .`partial_terms`)
+    }
+}
+public struct CalculatorArguments: Codable, Sendable {
+    public let `operation`: String
+    public let `left`: Int64
+    public let `right`: Int64
+}
+extension CalculatorArguments {
+    private enum CodingKeys: String, CodingKey {
+        case `operation`
+        case `left`
+        case `right`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`operation` = try c.decode(String.self, forKey: .`operation`)
+        self.`left` = try c.decode(Int64.self, forKey: .`left`)
+        self.`right` = try c.decode(Int64.self, forKey: .`right`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`operation`, forKey: .`operation`)
+        try c.encode(self.`left`, forKey: .`left`)
+        try c.encode(self.`right`, forKey: .`right`)
+    }
+}
+public struct ExactRational: Codable, Sendable {
+    public let `numerator`: String
+    public let `denominator`: String
+}
+extension ExactRational {
+    private enum CodingKeys: String, CodingKey {
+        case `numerator`
+        case `denominator`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`numerator` = try c.decode(String.self, forKey: .`numerator`)
+        self.`denominator` = try c.decode(String.self, forKey: .`denominator`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`numerator`, forKey: .`numerator`)
+        try c.encode(self.`denominator`, forKey: .`denominator`)
+    }
+}
+public struct CalculatorToolResult: Codable, Sendable {
+    public let `preset_id`: String
+    public let `tool_name`: String
+    public let `tool_schema_sha256`: String
+    public let `tool_profile_sha256`: String
+    public let `arguments`: CalculatorArguments
+    public let `result`: ExactRational
+}
+extension CalculatorToolResult {
+    private enum CodingKeys: String, CodingKey {
+        case `preset_id`
+        case `tool_name`
+        case `tool_schema_sha256`
+        case `tool_profile_sha256`
+        case `arguments`
+        case `result`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`preset_id` = try c.decode(String.self, forKey: .`preset_id`)
+        self.`tool_name` = try c.decode(String.self, forKey: .`tool_name`)
+        self.`tool_schema_sha256` = try c.decode(String.self, forKey: .`tool_schema_sha256`)
+        self.`tool_profile_sha256` = try c.decode(String.self, forKey: .`tool_profile_sha256`)
+        self.`arguments` = try c.decode(CalculatorArguments.self, forKey: .`arguments`)
+        self.`result` = try c.decode(ExactRational.self, forKey: .`result`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`preset_id`, forKey: .`preset_id`)
+        try c.encode(self.`tool_name`, forKey: .`tool_name`)
+        try c.encode(self.`tool_schema_sha256`, forKey: .`tool_schema_sha256`)
+        try c.encode(self.`tool_profile_sha256`, forKey: .`tool_profile_sha256`)
+        try c.encode(self.`arguments`, forKey: .`arguments`)
+        try c.encode(self.`result`, forKey: .`result`)
     }
 }
 public struct AdminActionCreate: Codable, Sendable {

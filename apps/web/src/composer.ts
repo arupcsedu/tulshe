@@ -28,13 +28,24 @@ export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVe
   const sourcePins = ['pipeline_release_id','pipeline_digest','profile_id','profile_sha256','verifier','source_relation_policy'] as const;
   const sameSourcePolicy = sourcePins.every(key => quote.research_web_pins?.[key] === capability.research_web_pins?.[key]);
   const outputProfile=quote.output_profile;
+  const toolProfile=quote.tool_profile;
+  if(toolProfile&&outputProfile)return false;
+  if(quote.parameters?.tool_preset!==undefined&&(!toolProfile||quote.parameters.tool_preset!==toolProfile.preset_id))return false;
+  if(toolProfile&&(quote.parameters?.tool_preset!==toolProfile.preset_id||quote.parameters?.output_preset!==undefined
+    ||toolProfile.model_id!==quote.model_id||toolProfile.release_id!==quote.release_id))return false;
+  if(!!toolProfile!==!!quote.tool_profile_sha256)return false;
+  const toolPreset=toolProfile?capability.tool_presets?.find(preset=>preset.preset_id===toolProfile.preset_id
+    &&preset.tool_profile_sha256===quote.tool_profile_sha256&&preset.tool_name===toolProfile.tool_name
+    &&preset.tool_schema_sha256===toolProfile.tool_schema_sha256&&preset.final_schema_sha256===toolProfile.final_schema_sha256
+    &&preset.budget_policy_sha256===toolProfile.budget_policy_sha256):undefined;
+  if(toolProfile&&!toolPreset)return false;
   if(quote.parameters?.output_preset!==undefined&&(!outputProfile||quote.parameters.output_preset!==outputProfile.preset_id))return false;
   if(outputProfile&&quote.parameters?.output_preset!==outputProfile.preset_id)return false;
   if(outputProfile&&(outputProfile.model_id!==quote.model_id||outputProfile.release_id!==quote.release_id))return false;
   const outputPreset=outputProfile?capability.output_presets?.find(preset=>preset.preset_id===outputProfile.preset_id&&preset.schema_sha256===outputProfile.schema_sha256):undefined;
   if(outputProfile&&!outputPreset)return false;
-  const cancelTerms=outputPreset?.cancel_terms??capability.cancel_terms;
-  const partialTerms=outputPreset?.partial_terms??capability.partial_terms;
+  const cancelTerms=toolPreset?.cancel_terms??outputPreset?.cancel_terms??capability.cancel_terms;
+  const partialTerms=toolPreset?.partial_terms??outputPreset?.partial_terms??capability.partial_terms;
   return quote.capability_id === capability.id && quote.model_id === capability.model_id &&
     quote.route === capability.route && quote.release_id === capability.release_id &&
     JSON.stringify(canonicalValue(quote.limits??{}))===JSON.stringify(canonicalValue(capability.limits??{})) &&
@@ -64,15 +75,22 @@ export function restoreCreation(value: string | null, workspace: string): Prepar
 export function supportsImageReferences(capability?: Capability): boolean {
   return capability?.supports_reference_images === true && capability.inputs?.includes('image') === true;
 }
-export function supportsPromptFiles(capability?:Capability):boolean {
+export function supportsPromptFiles(capability?:Capability,parameters:Record<string,unknown>={}):boolean {
+  if(parameters.tool_preset!==undefined)return false;
   if(capability?.mode==='text'&&['native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'].includes(capability.route))return false;
   return !(capability?.mode==='video' && !capability.conditioning && capability.inputs?.length===1 && capability.inputs[0]==='text');
 }
-export function promptFileError(capability:Capability|undefined,assets:unknown[]):string|null {
-  return assets.length&&!supportsPromptFiles(capability)?'This model accepts text prompts only. Remove attached files before creating.':null;
+export function promptFileError(capability:Capability|undefined,assets:unknown[],parameters:Record<string,unknown>={}):string|null {
+  return assets.length&&!supportsPromptFiles(capability,parameters)?'This model accepts text prompts only. Remove attached files before creating.':null;
 }
 export function validateCreationParameters(capability: Capability | undefined, parameters: Record<string,unknown>): string | null {
   if (!capability) return 'Choose an available model.';
+  if(parameters.tool_preset!==undefined&&parameters.output_preset!==undefined)return 'Choose either a calculator or a response format.';
+  if(parameters.tool_preset!==undefined){
+    if(!capability.tool_presets?.some(preset=>preset.preset_id===parameters.tool_preset))return 'This calculator is no longer available. Turn it off or choose another compatible model.';
+    const limit=parameters.max_output_tokens??512;
+    if(typeof limit!=='number'||!Number.isInteger(limit)||limit<512||limit>2000)return 'Calculator output tokens must be a whole number from 512 to 2000.';
+  }
   for (const [key,value] of Object.entries(parameters)) {
     if(key==='output_preset'&&!capability.output_presets?.some(preset=>preset.preset_id===value))return 'This output preset is no longer available. Choose plain text or another compatible model.';
     const spec=capability.parameters[key] as Record<string,unknown>|undefined;

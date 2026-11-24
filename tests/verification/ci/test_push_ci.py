@@ -46,14 +46,14 @@ def test_host_tokens_live_flags_and_service_paths_do_not_cross_ci_boundary():
             'PUSH_TEST_DATABASE_URL':'private-push-database',
             'OPENAI_API_KEY':'private-key','HF_TOKEN':'private-hub-token','PYTHONPATH':'/private/app',
             'TULSHE_SGLANG_TEXT_ENABLED':'1','TULSHE_RESEARCH_RUNTIME_FILE':'/private/research.json',
-            'TULSHE_FIXED_JSON_FIXTURE_ENABLED':'1'}
+            'TULSHE_FIXED_JSON_FIXTURE_ENABLED':'1','TULSHE_CALCULATOR_FIXTURE_ENABLED':'1'}
     env=ci.environment(source,ports,'tulshe-ci-fake-123')
     assert 'TULSHE_TEXT_ENABLED' not in env and 'TULSHE_VERIFY_LIVE_NATIVE' not in env
     assert 'TULSHE_PROVIDER_TOKEN' not in env and 'AWS_SESSION_TOKEN' not in env
     assert 'OPENAI_API_KEY' not in env and 'HF_TOKEN' not in env and 'PYTHONPATH' not in env
     assert 'TULSHE_PRIVATE_REGISTRY_ROOT' not in env
     assert 'PUSH_TEST_DATABASE_URL' not in env
-    assert all(key not in env for key in ['TULSHE_SGLANG_TEXT_ENABLED','TULSHE_RESEARCH_RUNTIME_FILE','TULSHE_FIXED_JSON_FIXTURE_ENABLED'])
+    assert all(key not in env for key in ['TULSHE_SGLANG_TEXT_ENABLED','TULSHE_RESEARCH_RUNTIME_FILE','TULSHE_FIXED_JSON_FIXTURE_ENABLED','TULSHE_CALCULATOR_FIXTURE_ENABLED'])
     assert env['DATABASE_URL'].startswith('postgresql://tulshe:tulshe_ci_only@127.0.0.1:15432/')
     assert env['S3_BUCKET']=='tulshe-ci'
     assert env['NVIDIA_VISIBLE_DEVICES']=='void' and env['CUDA_VISIBLE_DEVICES']==''
@@ -229,7 +229,7 @@ def test_failed_json_campaign_retains_its_new_diagnostic_receipt(fixed_json_camp
 
 
 @pytest.mark.parametrize('no_browser',[True,False])
-def test_browser_lane_keeps_existing_checks_and_adds_outline_only_when_enabled(monkeypatch,no_browser):
+def test_browser_lane_keeps_existing_checks_and_adds_calculator_only_when_enabled(monkeypatch,no_browser):
     calls=[]
     monkeypatch.setattr(ci,'browser_actor',lambda env:calls.append('actor') or {'actor':'fixture'})
     monkeypatch.setattr(ci,'run',lambda args,env,name,**kwargs:calls.append((name,args,env)) or {'name':name})
@@ -237,12 +237,13 @@ def test_browser_lane_keeps_existing_checks_and_adds_outline_only_when_enabled(m
     monkeypatch.setattr(ci,'sglang_browser',lambda env,config:calls.append(('sglang',env,config)) or {'name':'sglang-browser'})
     monkeypatch.setattr(ci,'execution_browser',lambda env,config:calls.append(('execution',env,config)) or {'name':'execution-leases-browser'})
     monkeypatch.setattr(ci,'outline_browser',lambda env,config:calls.append(('outline',env,config)) or {'name':'outline-json-browser'})
+    monkeypatch.setattr(ci,'calculator_browser',lambda env,config:calls.append(('calculator',env,config)) or {'name':'calculator-browser'})
     env={'DATABASE_URL':'guarded'};config=object()
     steps=list(ci.browser_checks(env,config,no_browser=no_browser))
     if no_browser:assert steps==[] and calls==[]
     else:
-        assert [step['name'] for step in steps]==['browser','fixed-json-browser','sglang-browser','execution-leases-browser','outline-json-browser']
-        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config),('sglang',env,config),('execution',env,config),('outline',env,config)]
+        assert [step['name'] for step in steps]==['browser','fixed-json-browser','sglang-browser','execution-leases-browser','outline-json-browser','calculator-browser']
+        assert calls==['actor',('browser',['npx','playwright','test','--config','playwright.ci.config.ts'],{'actor':'fixture'}),('json',env,config),('sglang',env,config),('execution',env,config),('outline',env,config),('calculator',env,config)]
 
 
 def test_json_timeout_interrupts_campaign_before_forced_kill(tmp_path,monkeypatch):
@@ -458,3 +459,80 @@ def test_outline_cleanup_rejects_foreign_resources_before_connect(monkeypatch,re
     import psycopg
     monkeypatch.setattr(psycopg,'connect',lambda *args,**kwargs:pytest.fail('No database access before scope validation'))
     with pytest.raises(ValueError):ci.confirm_outline_cleanup(receipt,{'DATABASE_URL':'not-authorized'})
+
+
+@pytest.fixture
+def calculator_campaign(fixed_json_campaign,monkeypatch):
+    case=fixed_json_campaign
+    folder=ci.ROOT/'artifacts/verification/calculator-tools';folder.mkdir(parents=True)
+    historical=folder/'browser-20260101T000000Z-000000.json';historical.write_text('{"historical":true}\n')
+    states=['completed','cancelled','failed','failed','failed','failed','completed']
+    tool={'preset_id':'calculator-v1','tool_name':'calculate_integer_v1',
+        'tool_schema_sha256':'cae1923eb8475938c1ace2485aae1871f74c65ecabb8e8928ab10c21882f4944',
+        'tool_profile_sha256':'e'*64,'arguments':{'operation':'multiply','left':999999999,'right':999999999},
+        'result':{'numerator':'999999998000000001','denominator':'1'}}
+    jobs=[{'id':'job_calculator_'+str(n),'preset_id':'calculator-v1','state':state,
+        'charged_credits':20 if state=='completed' else 0,'released_credits':0 if state=='completed' else 20,
+        'output_text':'complete' if state=='completed' else '',
+        'result':{'text':'complete','tool_result':json.loads(json.dumps(tool))} if state=='completed' else None,
+        'tool_profile_sha256':'e'*64} for n,state in enumerate(states)]
+    case.receipt.update(schema='qa_calculator_browser_'+'a'*24,ports={'api':40001,'web':40002},
+        checks=[{'passed':True} for _ in range(14)],canonical={'total_charge':40,'total_released':100,'held_credits':0,
+            'token_events':0,'result_events':2,'inference_intents':7,'settlements':7,'fixture_model_calls':10,'model_phase_rows':10,
+            'native_calls':0,'provider_calls':0,'external_http':0,'external_commands':0,'gpu_calls':0,'model_starts':0,'jobs':jobs})
+    calls=[]
+    def run(args,env,name,**options):
+        calls.append((args,env,name,options));(folder/'browser-20260102T000000Z-111111.json').write_text(json.dumps(case.receipt))
+        return {'name':name,'exit_code':0,'log_sha256':'c'*64}
+    monkeypatch.setattr(ci,'run',run)
+    monkeypatch.setattr(ci,'confirm_calculator_cleanup',lambda receipt,env:{'schema_absent':True,'owned_ports_released':True})
+    return SimpleNamespace(env=case.env,config=case.config,receipt=case.receipt,folder=folder,historical=historical,calls=calls)
+
+
+def test_calculator_campaign_preserves_history_and_uploads_owned_receipt(calculator_campaign):
+    case=calculator_campaign
+    assert ci.calculator_browser(case.env,case.config)['name']=='calculator-browser'
+    assert json.loads((ci.REPORTS/'calculator-browser.json').read_text())['ci_validation']['passed']
+    assert list(case.folder.iterdir())==[case.historical]
+    assert case.calls[0][0]==[ci.sys.executable,'tests/verification/calculator_tools/browser.py','run']
+
+
+@pytest.mark.parametrize('key,value',[
+    ('total_charge',60),('total_released',80),('held_credits',1),('token_events',1),('result_events',3),
+    ('inference_intents',8),('settlements',6),('fixture_model_calls',11),('model_phase_rows',9),
+    ('native_calls',1),('provider_calls',1),('external_http',1),('external_commands',1),('gpu_calls',1),('model_starts',1),
+    ('total_charge',40.0),('held_credits',False),
+])
+def test_calculator_campaign_cannot_hide_repeated_calls_or_escape_cpu_boundary(calculator_campaign,key,value):
+    case=calculator_campaign;case.receipt['canonical'][key]=value
+    with pytest.raises(RuntimeError):ci.calculator_browser(case.env,case.config)
+    assert json.loads((ci.REPORTS/'calculator-browser.json').read_text())['ci_validation']['passed'] is False
+
+
+@pytest.mark.parametrize('change',['duplicate','wrong_preset','fragment','missing_result','charge','float_product','noncanonical','wrong_profile','empty_final','bool_operand','extra_argument'])
+def test_calculator_campaign_requires_exact_bound_complete_receipts(calculator_campaign,change):
+    jobs=calculator_campaign.receipt['canonical']['jobs'];tool=jobs[0]['result']['tool_result']
+    if change=='duplicate':jobs[6]['id']=jobs[0]['id']
+    elif change=='wrong_preset':jobs[6]['preset_id']='answer-json-v1'
+    elif change=='fragment':jobs[2]['output_text']='intermediate'
+    elif change=='missing_result':del jobs[2]['result']
+    elif change=='charge':jobs[1].update(charged_credits=20,released_credits=0)
+    elif change=='float_product':tool['result']['numerator']='999999998000000000'
+    elif change=='noncanonical':tool['result']={'numerator':'1999999996000000002','denominator':'2'}
+    elif change=='wrong_profile':tool['tool_profile_sha256']='f'*64
+    elif change=='empty_final':jobs[0]['result']['text']='';jobs[0]['output_text']=''
+    elif change=='bool_operand':tool['arguments']['left']=True
+    else:tool['arguments']['unsafe']='extra'
+    with pytest.raises(RuntimeError):ci.calculator_browser(calculator_campaign.env,calculator_campaign.config)
+
+
+@pytest.mark.parametrize('receipt',[
+    {'schema':'public','ports':{'api':40001,'web':40002}},
+    {'schema':'qa_calculator_browser_'+'a'*24,'ports':{'api':40001,'web':40002,'engine':40003}},
+    {'schema':'qa_calculator_browser_'+'a'*24,'ports':{'api':8000,'web':40002}},
+    {'schema':'qa_calculator_browser_'+'a'*24,'ports':{'api':40001,'web':40001}},
+])
+def test_calculator_cleanup_rejects_foreign_resources_before_connect(monkeypatch,receipt):
+    import psycopg
+    monkeypatch.setattr(psycopg,'connect',lambda *args,**kwargs:pytest.fail('No database access before scope validation'))
+    with pytest.raises(ValueError):ci.confirm_calculator_cleanup(receipt,{'DATABASE_URL':'not-authorized'})

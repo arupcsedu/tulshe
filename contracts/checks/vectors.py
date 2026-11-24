@@ -264,6 +264,47 @@ def build_vectors(fixtures):
         "preset_id":"outline-json-v1","label":"Outline JSON · synthetic fixture",
         "schema_sha256":outline_profile["schema_sha256"],"cancel_terms":json_cancel_terms,"partial_terms":json_partial_terms})
     add("capabilities-multiple-json-presets", "Capabilities", multi_catalog)
+    # Synthetic codec examples grant no parser, tokenizer or serving authority.
+    calculator_budget={"version":1,"max_model_calls":2,"max_tool_calls":1,"max_input_tokens":8000,
+        "initial_input_tokens":3500,"phase2_input_reserve":4500,"min_output_tokens":512,
+        "default_output_tokens":512,"max_output_tokens":2000,"call_output_tokens":256,"max_execution_seconds":180}
+    calculator_profile={key:value for key,value in json_profile.items() if key not in ["schema_sha256"]}
+    calculator_profile.update(preset_id="calculator-v1",tool_name="calculate_integer_v1",
+        tool_schema_sha256="cae1923eb8475938c1ace2485aae1871f74c65ecabb8e8928ab10c21882f4944",
+        final_schema_sha256="832d3b25e0af27be2cc20b8ba8a24aede35ff9934b470b7cd608be3a260d2431",
+        budget_policy_sha256="cb12e61db63e1bd9d7f006c69b1ad12149976b30c9de5297980ceb4139b69d88",
+        protocol="fixed-calculator-fixture-v1",parser_id="fixed-calculator-fixture-v1",
+        parser_profile_id="synthetic_calculator_v1",tokenizer_protocol="fixed-calculator-fixture-v1")
+    calculator_hash=hashlib.sha256(json.dumps(calculator_profile,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+    calculator_cancel="Cancellation or Stop before a complete validated result is published releases the hold; no partial calculator output is delivered."
+    calculator_partial="Only a complete validated final answer and verified calculator receipt are delivered and charged within the quoted maximum. Tool calls and intermediate results are not usable partial results."
+    calculator_preset={key:calculator_profile[key] for key in ["preset_id","tool_name","tool_schema_sha256","final_schema_sha256","budget_policy_sha256"]}
+    calculator_preset.update(label="Exact calculator · synthetic fixture",budget_policy=calculator_budget,
+        tool_profile_sha256=calculator_hash,cancel_terms=calculator_cancel,partial_terms=calculator_partial)
+    calculator_receipt={"preset_id":"calculator-v1","tool_name":"calculate_integer_v1",
+        "tool_schema_sha256":calculator_profile["tool_schema_sha256"],"tool_profile_sha256":calculator_hash,
+        "arguments":{"operation":"divide","left":-6,"right":8},"result":{"numerator":"-3","denominator":"4"}}
+    add("calculator-budget-policy","CalculatorBudgetPolicy",calculator_budget)
+    add("calculator-profile","CalculatorToolProfile",calculator_profile)
+    add("calculator-preset","CalculatorToolPreset",calculator_preset)
+    add("calculator-arguments","CalculatorArguments",calculator_receipt["arguments"])
+    add("calculator-rational","ExactRational",calculator_receipt["result"])
+    add("calculator-rational-large","ExactRational",{"numerator":"1000000000000000000","denominator":"1"})
+    add("calculator-tool-result","CalculatorToolResult",calculator_receipt)
+    add("job-calculator","Job",dict(job,capability_id="text-standard",mode="text",model_id="text-standard",
+        route="fixture-vllm",release_id="fixture-text-v1",state="completed",charge_state="settled",
+        charged_credits=20,released_credits=0,output_text="বাংলা · Exact result: -3/4. <result>",
+        tool_profile=calculator_profile,tool_profile_sha256=calculator_hash,
+        result={"text":"বাংলা · Exact result: -3/4. <result>","tool_result":calculator_receipt}))
+    add("quote-calculator","Quote",dict(quote,capability_id="text-standard",model_id="text-standard",
+        route="fixture-vllm",release_id="fixture-text-v1",parameters={"tool_preset":"calculator-v1","max_output_tokens":512},
+        tool_profile=calculator_profile,tool_profile_sha256=calculator_hash,cancel_terms=calculator_cancel,partial_terms=calculator_partial))
+    calculator_catalog=deepcopy(multi_catalog)
+    calculator_capability=next(row for row in calculator_catalog["capabilities"] if row["id"]=="text-standard")
+    calculator_capability["tool_presets"]=[calculator_preset]
+    calculator_capability["parameters"].update(tool_preset={"type":"string","enum":["calculator-v1"]},
+        max_output_tokens={"type":"integer","minimum":1,"maximum":2000,"default":512})
+    add("capabilities-calculator","Capabilities",calculator_catalog)
     # Portable codec examples only: this fingerprint is no runtime attestation.
     sg_identity={"capability_id":"text-qwen38-27b","model_id":"Qwen/Qwen3.8-27B",
         "route":"native-sglang-text","release_id":"qwen38-27b-37561816-sglang-0519",
@@ -290,6 +331,8 @@ def build_vectors(fixtures):
         {"id":"null-required-object", "schema":"ErrorResponse", "value":{"error":None}},
         {"id":"wrong-public-text-profile-digest-type", "schema":"Quote", "value":dict(sg_quote,text_profile_sha256=8)},
         {"id":"outline-bullets-not-array", "schema":"OutlineJSONValue", "value":{**outline_value,"bullets":"not an array"}},
+        {"id":"calculator-operand-not-integer","schema":"CalculatorArguments","value":{"operation":"add","left":"1","right":2}},
+        {"id":"calculator-numerator-not-string","schema":"ExactRational","value":{"numerator":1,"denominator":"1"}},
     ]
     expiry = [
         {"id":"one-ms-before","expires_at":"2026-11-14T20:05:00Z","now_ms":1794686699999,"expired":False},

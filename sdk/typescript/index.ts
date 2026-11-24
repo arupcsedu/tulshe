@@ -111,6 +111,7 @@ export interface Capability {
   auto_eligible?: boolean;
   output_presets?: Array<StructuredOutputPreset>;
   text_profile_sha256?: string;
+  tool_presets?: Array<CalculatorToolPreset>;
 }
 export interface DifficultyLevel {
   id: "simple" | "standard" | "advanced";
@@ -260,6 +261,8 @@ export interface Quote {
   resource_pool_id?: string;
   output_profile?: FixedJSONOutputProfile;
   text_profile_sha256?: string;
+  tool_profile?: CalculatorToolProfile;
+  tool_profile_sha256?: string;
 }
 export interface TimelineClip {
   asset_id: string;
@@ -414,6 +417,7 @@ export interface JobResult {
   provenance?: Record<string, unknown>;
   usage?: JobUsage;
   structured_output?: StructuredOutput;
+  tool_result?: CalculatorToolResult;
 }
 export interface Job {
   conditioning?: ConditioningRequirements;
@@ -446,6 +450,8 @@ export interface Job {
   parent_job_id?: string;
   output_profile?: FixedJSONOutputProfile;
   text_profile_sha256?: string;
+  tool_profile?: CalculatorToolProfile;
+  tool_profile_sha256?: string;
 }
 export interface JobEvent {
   id: string;
@@ -845,6 +851,73 @@ export interface StructuredOutputPreset {
   schema_sha256: string;
   cancel_terms: string;
   partial_terms: string;
+}
+export interface CalculatorBudgetPolicy {
+  version: number;
+  max_model_calls: number;
+  max_tool_calls: number;
+  max_input_tokens: number;
+  initial_input_tokens: number;
+  phase2_input_reserve: number;
+  min_output_tokens: number;
+  default_output_tokens: number;
+  max_output_tokens: number;
+  call_output_tokens: number;
+  max_execution_seconds: number;
+}
+export interface CalculatorToolProfile {
+  version: number;
+  synthetic: boolean;
+  preset_id: "calculator-v1";
+  tool_name: "calculate_integer_v1";
+  tool_schema_sha256: string;
+  final_schema_sha256: string;
+  budget_policy_sha256: string;
+  protocol: "fixed-calculator-roundtrip-v1" | "fixed-calculator-fixture-v1";
+  parser_id: string;
+  parser_profile_id: string;
+  parser_profile_sha256: string;
+  runtime_settings_sha256: string;
+  tokenizer_protocol: "fixed-calculator-request-v1" | "fixed-calculator-fixture-v1";
+  tokenizer_policy_sha256: string;
+  tokenizer_evidence_sha256: string;
+  engine: string;
+  model_id: string;
+  release_id: string;
+  checkpoint_digest: string;
+  tokenizer_digest: string;
+  template_digest: string;
+  image_digest: string;
+  upstream_revision: string;
+}
+export interface CalculatorToolPreset {
+  preset_id: "calculator-v1";
+  label: string;
+  tool_name: "calculate_integer_v1";
+  tool_schema_sha256: string;
+  final_schema_sha256: string;
+  budget_policy_sha256: string;
+  budget_policy: CalculatorBudgetPolicy;
+  tool_profile_sha256: string;
+  cancel_terms: string;
+  partial_terms: string;
+}
+export interface CalculatorArguments {
+  operation: "add" | "subtract" | "multiply" | "divide";
+  left: number;
+  right: number;
+}
+export interface ExactRational {
+  numerator: string;
+  denominator: string;
+}
+export interface CalculatorToolResult {
+  preset_id: "calculator-v1";
+  tool_name: "calculate_integer_v1";
+  tool_schema_sha256: string;
+  tool_profile_sha256: string;
+  arguments: CalculatorArguments;
+  result: ExactRational;
 }
 export interface AdminActionCreate {
   kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot" | "operations.execution_report";

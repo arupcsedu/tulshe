@@ -184,6 +184,54 @@ for item in ["Capability","Quote","Job"]:
         "description":"Server-frozen fingerprint of the approved public text runtime profile; omitted for routes without that profile."}
 schemas["JobResult"]["properties"]["structured_output"]=ref("StructuredOutput")
 
+# One server-owned local tool. These are wire contracts, never runtime authority.
+calculator_schema_sha="cae1923eb8475938c1ace2485aae1871f74c65ecabb8e8928ab10c21882f4944"
+calculator_final_sha="832d3b25e0af27be2cc20b8ba8a24aede35ff9934b470b7cd608be3a260d2431"
+calculator_budget_sha="cb12e61db63e1bd9d7f006c69b1ad12149976b30c9de5297980ceb4139b69d88"
+calculator_budget={"version":1,"max_model_calls":2,"max_tool_calls":1,"max_input_tokens":8000,
+    "initial_input_tokens":3500,"phase2_input_reserve":4500,"min_output_tokens":512,
+    "default_output_tokens":512,"max_output_tokens":2000,"call_output_tokens":256,"max_execution_seconds":180}
+schemas["CalculatorBudgetPolicy"]=obj({key:{"type":"integer","const":value} for key,value in calculator_budget.items()},list(calculator_budget),additionalProperties=False)
+calculator_fields={"version":{"type":"integer","const":1},"synthetic":B,
+    "preset_id":enum(["calculator-v1"]),"tool_name":enum(["calculate_integer_v1"]),
+    "tool_schema_sha256":{**fixed_json_digest,"const":calculator_schema_sha},
+    "final_schema_sha256":{**fixed_json_digest,"const":calculator_final_sha},
+    "budget_policy_sha256":{**fixed_json_digest,"const":calculator_budget_sha},
+    "protocol":enum(["fixed-calculator-roundtrip-v1","fixed-calculator-fixture-v1"]),
+    "parser_id":fixed_json_pin,"parser_profile_id":fixed_json_pin,
+    "parser_profile_sha256":fixed_json_digest,"runtime_settings_sha256":fixed_json_digest,
+    "tokenizer_protocol":enum(["fixed-calculator-request-v1","fixed-calculator-fixture-v1"]),
+    "tokenizer_policy_sha256":fixed_json_digest,"tokenizer_evidence_sha256":fixed_json_digest,
+    **{key:fixed_json_pin for key in ["engine","model_id","release_id","checkpoint_digest",
+        "tokenizer_digest","template_digest","image_digest","upstream_revision"]}}
+schemas["CalculatorToolProfile"]=obj(calculator_fields,list(calculator_fields),additionalProperties=False,
+    allOf=[{"if":{"properties":{"synthetic":{"const":synthetic}}},"then":{"properties":{
+        "protocol":{"const":"fixed-calculator-fixture-v1" if synthetic else "fixed-calculator-roundtrip-v1"},
+        "tokenizer_protocol":{"const":"fixed-calculator-fixture-v1" if synthetic else "fixed-calculator-request-v1"}}}} for synthetic in [True,False]])
+tool_preset_fields={"preset_id":enum(["calculator-v1"]),"label":{"type":"string","minLength":1,"maxLength":128},
+    "tool_name":enum(["calculate_integer_v1"]),"tool_schema_sha256":{**fixed_json_digest,"const":calculator_schema_sha},
+    "final_schema_sha256":{**fixed_json_digest,"const":calculator_final_sha},
+    "budget_policy_sha256":{**fixed_json_digest,"const":calculator_budget_sha},
+    "budget_policy":ref("CalculatorBudgetPolicy"),"tool_profile_sha256":fixed_json_digest,"cancel_terms":S,"partial_terms":S}
+schemas["CalculatorToolPreset"]=obj(tool_preset_fields,list(tool_preset_fields),additionalProperties=False)
+schemas["CalculatorArguments"]=obj({"operation":enum(["add","subtract","multiply","divide"]),
+    "left":{"type":"integer","minimum":-1000000000,"maximum":1000000000},
+    "right":{"type":"integer","minimum":-1000000000,"maximum":1000000000}},["operation","left","right"],additionalProperties=False)
+schemas["ExactRational"]=obj({"numerator":{"type":"string","pattern":"^(0|-?[1-9][0-9]*)$","maxLength":20},
+    "denominator":{"type":"string","pattern":"^[1-9][0-9]*$","maxLength":10}},["numerator","denominator"],additionalProperties=False)
+receipt_fields={"preset_id":enum(["calculator-v1"]),"tool_name":enum(["calculate_integer_v1"]),
+    "tool_schema_sha256":{**fixed_json_digest,"const":calculator_schema_sha},"tool_profile_sha256":fixed_json_digest,
+    "arguments":ref("CalculatorArguments"),"result":ref("ExactRational")}
+schemas["CalculatorToolResult"]=obj(receipt_fields,list(receipt_fields),additionalProperties=False)
+schemas["Capability"]["properties"]["tool_presets"]={"type":"array","items":ref("CalculatorToolPreset"),"maxItems":1}
+for item in ["Quote","Job"]:
+    schemas[item]["properties"].update(tool_profile=ref("CalculatorToolProfile"),tool_profile_sha256=fixed_json_digest)
+    schemas[item].setdefault("allOf",[]).extend([
+        {"not":{"required":["output_profile","tool_profile"]}},
+        {"if":{"required":["tool_profile"]},"then":{"required":["tool_profile_sha256"]}},
+        {"if":{"required":["tool_profile_sha256"]},"then":{"required":["tool_profile"]}}])
+schemas["JobResult"]["properties"]["tool_result"]=ref("CalculatorToolResult")
+
 ADMIN_KINDS=["training.verify","training.music_verify","training.register","private.verify_fixture","registry.warm","registry.pause","registry.resume","registry.promote","registry.rollback","cache.invalidate","operations.backup_verify","operations.registry_backup_verify","operations.key_inventory","operations.gpu_snapshot","operations.execution_report"]
 schemas["AdminActionCreate"]=obj({"kind":enum(ADMIN_KINDS),"parameters":ANY},["kind"],additionalProperties=False)
 schemas["AdminActionDTO"]=obj({"id":S,"kind":enum(ADMIN_KINDS),"parameters":ANY,"state":enum(["queued","running","completed","failed","cancelled"]),"cancellable":B,"cancel_requested":B,"result":nullable(ANY),"error_code":nullable(S),"created_at":DT,"updated_at":DT},["id","kind","parameters","state","cancellable","cancel_requested","result","error_code","created_at","updated_at"])

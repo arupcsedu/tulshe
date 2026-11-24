@@ -1,0 +1,434 @@
+{
+  "schema": "tulshe.github-hosted-cpu-ci.receipt.v1",
+  "status": "passed",
+  "observed_at": "2026-11-24T15:56:57.418534+00:00",
+  "candidate_commit": "0c48a8586d45a012d403378f35e08e08672e5ee8",
+  "repository": {
+    "name": "arupcsedu/tulshe",
+    "url": "https://github.com/arupcsedu/tulshe",
+    "private": true,
+    "default_branch": "main"
+  },
+  "workflow": {
+    "name": "Push CI",
+    "file": ".github/workflows/push-ci.yml",
+    "job": "Backend and web (CPU)",
+    "run_id": 45427147386,
+    "run_attempt": 1,
+    "event": "push",
+    "head_branch": "main",
+    "url": "https://github.com/arupcsedu/tulshe/actions/runs/45427147386",
+    "job_url": "https://github.com/arupcsedu/tulshe/actions/runs/45427147386/job/138562127465",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-24T15:34:48Z",
+    "completed_at": "2026-11-24T15:54:36Z",
+    "retry_or_dispatch_by_observer": false
+  },
+  "hosted_runtime": {
+    "image": "ubuntu-24.04",
+    "python": "3.12.12",
+    "node": "22.23.5",
+    "chromium_system_dependency_install": "passed",
+    "application_or_browser_library_overlay": false,
+    "runner_version": "2.338.2",
+    "image_version": "20261116.376.1",
+    "observed_os": "Ubuntu 24.04.5 LTS",
+    "npm": "10.9.9"
+  },
+  "scope": "Actual GitHub-hosted complete CPU workflow with bounded answer/outline JSON, public SGLang, execution-lease accounting and staff-report browser campaigns. Synthetic fixture/private service authority only; no native model/tokenizer/GPU/provider or actual fiat/kernel qualification.",
+  "results": {
+    "controlled_python": {
+      "tests": 2920,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 7,
+      "passed": 2913,
+      "deselected": 7,
+      "duration_seconds": 886.54
+    },
+    "public_async_editor_refund_journeys": {
+      "tests": 22,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 22
+    },
+    "push_postgresql_cases_passed": 11,
+    "independent_fixed_json_api_cases_passed": 25,
+    "ci_guard_cases_passed": 114,
+    "web_unit_passed": 390,
+    "web_build": "passed",
+    "chromium_existing": {
+      "tests": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2
+    },
+    "chromium_fixed_json": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 5,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "contracts": {
+      "schemas": 110,
+      "canonical_fixtures": 12,
+      "shared_snapshots": 118,
+      "exact_price_vectors": 4,
+      "invalid_shared_snapshots": 6
+    },
+    "migration_prior_schema_prefixes": 7,
+    "requirements_checks_passed": 53,
+    "all_steps_exit_zero": true,
+    "counting_note": "Focused API/CI cases overlap the controlled Python total; public journeys are deferred out of that phase.",
+    "independent_public_sglang_api_cases_passed": 41,
+    "owner_public_sglang_api_cases_passed": 55,
+    "chromium_public_sglang": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 12,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "owner_execution_lease_producer_cases_passed": 29,
+    "owner_execution_report_cases_passed": 43,
+    "independent_execution_lease_api_cases_passed": 76,
+    "independent_execution_lease_api_modules": {
+      "tests.verification.execution_leases.test_producer": 29,
+      "tests.verification.execution_leases.test_reports": 47
+    },
+    "chromium_execution_leases": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 12,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "migration_heads": [
+      "035_execution_leases.sql"
+    ],
+    "owner_outline_engine_cases_passed": 63,
+    "owner_outline_api_cases_passed": 49,
+    "independent_outline_api_cases_passed": 60,
+    "independent_outline_protocol_cases_passed": 26,
+    "chromium_outline_json": {
+      "tests": 1,
+      "passed": 1,
+      "acceptance_checks": 13,
+      "skipped": 0,
+      "flaky": 0,
+      "unexpected": 0
+    },
+    "verified_step_log_count": 14,
+    "total_chromium_tests": 6
+  },
+  "source_custody": {
+    "file_count": 1773,
+    "before_after_equal": true,
+    "exact_checkout_match_verified": true,
+    "manifest_sha256": "89c2d3efbe188ca248caa13cd1b9ce6028e6519aa7ca18bb34543818dce3b6a2",
+    "full_report_sha256": "149fa0dbf91f779b05f1d777a60610c5447a4b0dda0d60d583f56909d4b6ab7d",
+    "workflow_sha256": "fe7c68c1a5ccf8d9314a04917c86c23075f5e144db1380c72be5cf9b1a33ca35"
+  },
+  "runtime_custody": {
+    "configuration_root": "/home/runner/work/tulshe/tulshe",
+    "data_root": "/home/runner/work/tulshe/tulshe/.data/ci/runtime/data",
+    "postgres_port": 15432,
+    "isolated_configuration_asserted_before_db_calls": true
+  },
+  "fixed_json_browser": {
+    "report_sha256": "7f85cb6811ea0a098214438b522ae32b173cef509b89eb3669be21aeb0922726",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "main_application_rows_modified": false,
+    "fixture_calls": 3,
+    "native_calls": 0,
+    "external_commands": 0,
+    "result_events": 1,
+    "token_events": 0,
+    "held_credits": 0,
+    "synthetic": true
+  },
+  "cleanup": {
+    "owned_docker_teardown_reported": true,
+    "owned_service_process_context_completed": true,
+    "cleanup_log_sha256": "a579c5726afe0375cda12ca68094c1fb73a61bf3be25072fa3beb2a9aa5ef870",
+    "verification_boundary": "Verified runner context, campaign live cleanup checks, Docker down log and result. Hosted VM not independently inspected afterward; forced campaign timeout/no receipt fails cleanup explicitly."
+  },
+  "steps": [
+    {
+      "name": "dependencies",
+      "exit_code": 0,
+      "log_sha256": "587f58252067fbf4b461b1c734b8ed39f75ede92e14c1c5c7eb7bad30f8d8d93"
+    },
+    {
+      "name": "contracts",
+      "exit_code": 0,
+      "log_sha256": "2e17878c4c9c92b628e32b033651d8f5df27d7b1ae0b302b272feb376381ebd3"
+    },
+    {
+      "name": "python",
+      "exit_code": 0,
+      "log_sha256": "0476a17bb6a378bf953cd51ff968e75b8aad320f638b0685de3f3cb3e57799f1"
+    },
+    {
+      "name": "web-build",
+      "exit_code": 0,
+      "log_sha256": "11b94301c925d152aab01158628636220ef16ef0bb9fc2780f33163df6941ca3"
+    },
+    {
+      "name": "web-unit",
+      "exit_code": 0,
+      "log_sha256": "dd3a44e67ff8306dc0ae109094f5f468eef6cf5a6f87cfb8b19db816eff78c66"
+    },
+    {
+      "name": "migrations",
+      "exit_code": 0,
+      "log_sha256": "1722e6a749e55cd052b6cfc2f86338372ea81d0311bdaf35d2cd659456964f3e"
+    },
+    {
+      "name": "requirements",
+      "exit_code": 0,
+      "log_sha256": "c3d446b6b4b1d2f22396550bf2d43f6a0bd0bcd92404f169466eee6c4cd18542"
+    },
+    {
+      "name": "public-journeys",
+      "exit_code": 0,
+      "log_sha256": "698840f2c8753a37f57dbbc99aa5b3a0c5b688cfc34bc88bcb5bbcae8e350c00"
+    },
+    {
+      "name": "browser",
+      "exit_code": 0,
+      "log_sha256": "7a927ca792d7dea85622761dc60383f1a6d120f88510c1ccb8d9c077decb7d5c"
+    },
+    {
+      "name": "fixed-json-browser",
+      "exit_code": 0,
+      "log_sha256": "158e2187e1ff2dd1cfe643125e8c052b9c850e718eebc2b81f03b004523a53aa",
+      "receipt_sha256": "7f85cb6811ea0a098214438b522ae32b173cef509b89eb3669be21aeb0922726"
+    },
+    {
+      "name": "sglang-browser",
+      "exit_code": 0,
+      "log_sha256": "cd281eba792bca357b3c2103c782e07bd27a1a234b49dcea726ec321ab73376c",
+      "receipt_sha256": "64a989b3976d17d2773b075f997f5b0191ff007f4a838979facf44d8455bfec1"
+    },
+    {
+      "name": "execution-leases-browser",
+      "exit_code": 0,
+      "log_sha256": "896dca0811735d0b866444f80e0902541cf9af815203a85b223d3cc8c5b876f5",
+      "receipt_sha256": "39f0461a009e4a069325b22d47f9abc7d5e75825944e84e0f13b09dfef231b93"
+    },
+    {
+      "name": "outline-json-browser",
+      "exit_code": 0,
+      "log_sha256": "334607c24a6b12f9776cef823ebb2bdd3b1c177cc52bf63499f11c81c620903e",
+      "receipt_sha256": "240a0064ac30f798bc309a578d2d82de39adaf9f46a20474adb3bc0011c6a857"
+    },
+    {
+      "name": "cleanup",
+      "exit_code": 0,
+      "log_sha256": "a579c5726afe0375cda12ca68094c1fb73a61bf3be25072fa3beb2a9aa5ef870"
+    }
+  ],
+  "skipped_cases": [
+    {
+      "node": "tests.verification.q17.test_live_research::test_one_actual_bounded_wikipedia_job_retains_exact_evidence_scope_and_one_charge",
+      "reason": "Explicit bounded live Wikipedia execution profile required"
+    },
+    {
+      "node": "tests.verification.q18.test_speech_smoke::test_one_actual_pinned_english_stock_voice_wav_publication",
+      "reason": "Explicit bounded native speech GPU reservation required"
+    },
+    {
+      "node": "tests.verification.q21.test_public_model_research::test_public_model_research_retains_exact_sources_pins_usage_and_durable_attempt_budget",
+      "reason": "Explicit bounded approved public Wikipedia/local-model execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[song-acestep15-music-song-An original gentle acoustic guitar instrumental with warm piano and a steady beat, no vocals.-parameters0]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[effects-moss-music-effects-Soft rain falling on a wooden roof, gentle ambience, no music or speech.-parameters1]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "tests.verification.q22.test_public_native_media::test_actual_native_job_has_one_pinned_settlement_and_fully_decodable_download[video-kandinsky6-lite-video-video-A small red paper boat floating slowly on calm water, gentle water sounds, no text or speech.-parameters2]",
+      "reason": "Explicit bounded local native staging execution required"
+    },
+    {
+      "node": "services.workers.media.native.test_conditioned_wan_mux::test_runtime_ffmpeg_shortest_truncates_aac_but_exact_bound_preserves_sync",
+      "reason": "Exact locally staged FFmpeg4.4 CPU runtime image is required; no pull or GPU permitted"
+    }
+  ],
+  "excluded_model_fixture_files": {
+    "tests/verification/q10/test_image_api.py": "Requires the healthy pinned native image worker even for non-generating quote/admission cases.",
+    "tests/verification/q15/test_native_text.py": "Requires the healthy pinned Qwen worker/tokenizer even for admission and host-loss cases.",
+    "tests/verification/q20/test_pretrained_release.py": "Requires the original evaluated adapter, tokenizer and signed warm CPU releases outside Git.",
+    "tests/verification/q22/test_native_artifact_evidence.py": "Requires the five original retained GPU-generated audio/video files outside Git."
+  },
+  "excluded_live_registry_cases": [
+    "tests/verification/q26/test_rights_and_imports.py::test_pending_source_withdrawal_masks_history_idempotent_retry_and_new_admission_before_file_consumer",
+    "tests/verification/q26/test_rights_and_imports.py::test_deleted_account_dependency_is_blocked_even_before_registry_retry",
+    "tests/verification/q26/test_rights_and_imports.py::test_admission_rechecks_withdrawal_of_the_accepted_release_after_catalog_promotion",
+    "tests/verification/q26/test_rights_and_imports.py::test_registry_failure_keeps_tombstone_and_database_retry_without_exposing_exception_text"
+  ],
+  "excluded_live_source_profile_cases": [
+    "tests/verification/q17/test_live_research.py::test_catalog_keeps_live_external_transfer_explicit_and_quote_copies_terms",
+    "tests/verification/q17/test_live_research.py::test_workspace_file_and_unsupported_options_are_rejected_before_live_dispatch"
+  ],
+  "artifact": {
+    "id": 14939023031,
+    "name": "cpu-ci-45427147386-1",
+    "size_in_bytes": 902614,
+    "digest": "sha256:6b1587506dcdf1844b7eba7d8cf363ab3ee6f258700d9594599ee550c8d41a48",
+    "downloaded_zip_sha256": "6b1587506dcdf1844b7eba7d8cf363ab3ee6f258700d9594599ee550c8d41a48",
+    "downloaded_digest_matches_server": true,
+    "report_step_log_hashes_all_match": true,
+    "github_log_sha256": "98810470e27b526f05da7c1442fe84db763b2207d711e34aa66a3de0861b1b1b",
+    "retention_days": 7,
+    "private_local_archive": "/raid/arup/tulshe-ci-hosted-20261123/.data/hosted-ci/run-45427147386"
+  },
+  "qualification_boundaries": {
+    "physical_gpu_inference": "not_run",
+    "native_json_qualification": "default_off_not_run",
+    "public_sglang_native_qualification": "default_off_not_run",
+    "external_provider_delivery": "not_run",
+    "ios_android_clients": "not_run",
+    "native_quality_latency_fleet_acceptance": "not_claimed",
+    "actual_fiat_or_kernel_attribution": "not_claimed",
+    "native_outline_qualification": "default_off_not_run"
+  },
+  "public_sglang_browser": {
+    "report_sha256": "64a989b3976d17d2773b075f997f5b0191ff007f4a838979facf44d8455bfec1",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "jobs": 7,
+    "total_charge": 40,
+    "held_credits": 0,
+    "engine_requests": 7,
+    "research_profile_only": true,
+    "interactive_requests": 0,
+    "forbidden_http": 0,
+    "external_commands": 0,
+    "json_token_events": 0,
+    "qualification_facts": "Injected CPU-only synthetic test authority; no actual model/tokenizer/GPU qualification."
+  },
+  "execution_leases_browser": {
+    "report_sha256": "39f0461a009e4a069325b22d47f9abc7d5e75825944e84e0f13b09dfef231b93",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "canonical": {
+      "jobs": 7,
+      "completed_jobs": 7,
+      "charged_credits": 140,
+      "held_credits": 0,
+      "execution_leases": 7,
+      "closed_execution_leases": 7,
+      "open_execution_leases": 0,
+      "report_actions": 1,
+      "completed_report_actions": 1,
+      "snapshot_rows": 6,
+      "snapshot_unchanged_after_new_job": true,
+      "credits_unchanged_by_reporting": true,
+      "kernel_gpu_seconds": null,
+      "actual_fiat_usd": null,
+      "rate_statuses": [
+        "not_applicable"
+      ],
+      "external_commands": 0,
+      "external_http": 0,
+      "model_starts": 0,
+      "gpu_calls": 0
+    },
+    "qualification_boundary": "CPU control-plane allocation intervals, never native kernel/GPU work or actual fiat."
+  },
+  "outline_json_browser": {
+    "report_sha256": "240a0064ac30f798bc309a578d2d82de39adaf9f46a20474adb3bc0011c6a857",
+    "source_matches_full_workflow": true,
+    "schema_removed": true,
+    "processes_stopped": true,
+    "independent_schema_absence_and_ports_released": true,
+    "job_outcomes": [
+      {
+        "preset_id": "answer-json-v1",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0
+      },
+      {
+        "preset_id": "outline-json-v1",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0
+      },
+      {
+        "preset_id": "outline-json-v1",
+        "state": "cancelled",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "outline-json-v1",
+        "state": "failed",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "outline-json-v1",
+        "state": "failed",
+        "charged_credits": 0,
+        "released_credits": 20
+      },
+      {
+        "preset_id": "answer-json-v1",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0
+      },
+      {
+        "preset_id": "plain",
+        "state": "completed",
+        "charged_credits": 20,
+        "released_credits": 0
+      }
+    ],
+    "canonical": {
+      "held_credits": 0,
+      "total_charge": 80,
+      "total_released": 60,
+      "result_events": 4,
+      "structured_result_events": 3,
+      "structured_token_events": 0,
+      "fixture_calls": 6,
+      "fixture_closed": 6,
+      "native_calls": 0,
+      "provider_calls": 0,
+      "external_http": 0,
+      "external_commands": 0,
+      "gpu_calls": 0,
+      "model_starts": 0
+    },
+    "qualification_boundary": "Independent synthetic CPU outputs and per-preset authority only; no native model/tokenizer qualification."
+  },
+  "historical_original_receipts_unchanged": {
+    "hosted-c02cdc4.json": "658f562f9d550f3cdedcbae2c76fd150397358a017e64d33eb77d22d7a5a3817",
+    "hosted-6e5e392.json": "f042a1838df84a54008a724e613497213bd78ba1525f24cffeea42892e5f38e5",
+    "hosted-3553403.json": "5d6c03cfbbdd9337a246c6541d9dbf2a59a65c4571cf14b38f4eae8a9cefe412"
+  },
+  "prior_lease_private_proof_unchanged": true,
+  "private_only_final_proof": true,
+  "evidence_archive_boundary": "Downloaded all uploaded scoped reports, server-digest-verified ZIP and full GitHub job log. Browser campaign receipts bind their private Playwright report hashes, checkpoints, canonical outcomes and live cleanup; ephemeral inner browser files were not separately uploaded."
+}

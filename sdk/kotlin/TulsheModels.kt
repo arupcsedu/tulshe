@@ -139,6 +139,7 @@ data class Capability(
     val `auto_eligible`: Boolean? = null,
     val `output_presets`: List<StructuredOutputPreset>? = null,
     val `text_profile_sha256`: String? = null,
+    val `tool_presets`: List<CalculatorToolPreset>? = null,
 )
 @Serializable
 data class DifficultyLevel(
@@ -302,6 +303,8 @@ data class Quote(
     val `resource_pool_id`: String? = null,
     val `output_profile`: FixedJSONOutputProfile? = null,
     val `text_profile_sha256`: String? = null,
+    val `tool_profile`: CalculatorToolProfile? = null,
+    val `tool_profile_sha256`: String? = null,
 )
 @Serializable
 data class TimelineClip(
@@ -470,6 +473,7 @@ data class JobResult(
     val `provenance`: Map<String, JsonElement>? = null,
     val `usage`: JobUsage? = null,
     val `structured_output`: StructuredOutput? = null,
+    val `tool_result`: CalculatorToolResult? = null,
 )
 @Serializable
 data class Job(
@@ -503,6 +507,8 @@ data class Job(
     val `parent_job_id`: String? = null,
     val `output_profile`: FixedJSONOutputProfile? = null,
     val `text_profile_sha256`: String? = null,
+    val `tool_profile`: CalculatorToolProfile? = null,
+    val `tool_profile_sha256`: String? = null,
 )
 @Serializable
 data class JobEvent(
@@ -953,6 +959,79 @@ data class StructuredOutputPreset(
     val `schema_sha256`: String,
     val `cancel_terms`: String,
     val `partial_terms`: String,
+)
+@Serializable
+data class CalculatorBudgetPolicy(
+    val `version`: Long,
+    val `max_model_calls`: Long,
+    val `max_tool_calls`: Long,
+    val `max_input_tokens`: Long,
+    val `initial_input_tokens`: Long,
+    val `phase2_input_reserve`: Long,
+    val `min_output_tokens`: Long,
+    val `default_output_tokens`: Long,
+    val `max_output_tokens`: Long,
+    val `call_output_tokens`: Long,
+    val `max_execution_seconds`: Long,
+)
+@Serializable
+data class CalculatorToolProfile(
+    val `version`: Long,
+    val `synthetic`: Boolean,
+    val `preset_id`: String,
+    val `tool_name`: String,
+    val `tool_schema_sha256`: String,
+    val `final_schema_sha256`: String,
+    val `budget_policy_sha256`: String,
+    val `protocol`: String,
+    val `parser_id`: String,
+    val `parser_profile_id`: String,
+    val `parser_profile_sha256`: String,
+    val `runtime_settings_sha256`: String,
+    val `tokenizer_protocol`: String,
+    val `tokenizer_policy_sha256`: String,
+    val `tokenizer_evidence_sha256`: String,
+    val `engine`: String,
+    val `model_id`: String,
+    val `release_id`: String,
+    val `checkpoint_digest`: String,
+    val `tokenizer_digest`: String,
+    val `template_digest`: String,
+    val `image_digest`: String,
+    val `upstream_revision`: String,
+)
+@Serializable
+data class CalculatorToolPreset(
+    val `preset_id`: String,
+    val `label`: String,
+    val `tool_name`: String,
+    val `tool_schema_sha256`: String,
+    val `final_schema_sha256`: String,
+    val `budget_policy_sha256`: String,
+    val `budget_policy`: CalculatorBudgetPolicy,
+    val `tool_profile_sha256`: String,
+    val `cancel_terms`: String,
+    val `partial_terms`: String,
+)
+@Serializable
+data class CalculatorArguments(
+    val `operation`: String,
+    val `left`: Long,
+    val `right`: Long,
+)
+@Serializable
+data class ExactRational(
+    val `numerator`: String,
+    val `denominator`: String,
+)
+@Serializable
+data class CalculatorToolResult(
+    val `preset_id`: String,
+    val `tool_name`: String,
+    val `tool_schema_sha256`: String,
+    val `tool_profile_sha256`: String,
+    val `arguments`: CalculatorArguments,
+    val `result`: ExactRational,
 )
 @Serializable
 data class AdminActionCreate(
