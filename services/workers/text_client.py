@@ -11,7 +11,7 @@ from . import fixed_json
 def _parameters(parameters):
  parameters={} if parameters is None else parameters
  if not isinstance(parameters,dict) or set(parameters)-{'max_output_tokens','temperature','top_p','language','output_preset'}:raise TextAdapterError('UNSUPPORTED_OPTION','Only plain text or the fixed public JSON preset is supported')
- if 'output_preset' in parameters and parameters['output_preset']!=fixed_json.PRESET_ID:raise TextAdapterError('UNSUPPORTED_OPTION','Choose the fixed public JSON preset')
+ if 'output_preset' in parameters and parameters['output_preset'] not in fixed_json.PRESET_IDS:raise TextAdapterError('UNSUPPORTED_OPTION','Choose a registered public JSON preset')
  if parameters.get('language','en')!='en':raise TextAdapterError('UNSUPPORTED_LANGUAGE','This staging profile only declares English')
  return parameters
 
@@ -53,10 +53,11 @@ def _fixed_tokenize(configuration,secret,body,profile,workspace_id):
 
 def _fixed_envelope(prompt,parameters,runtime,workspace_id,request_id,limits=None):
  params={key:value for key,value in parameters.items() if key in {'max_output_tokens','temperature','top_p'}}
- params.update(fixed_json.parser_parameters())
+ preset_id=parameters.get('output_preset',fixed_json.PRESET_ID)
+ params.update(fixed_json.parser_parameters(preset_id=preset_id))
  return {'schema_version':'1.0.0','request_id':request_id,'attempt_id':request_id+':attempt1','job_id':request_id,
   'workspace_id':workspace_id,'model_id':runtime.model_id,'release_id':runtime.release_id,'checkpoint_digest':runtime.checkpoint_digest,
-  'input':{'prompt':prompt,'messages':fixed_json.messages(prompt)},'parameters':params,
+  'input':{'prompt':prompt,'messages':fixed_json.messages(prompt,preset_id=preset_id)},'parameters':params,
   'limits':limits or {'input_tokens':runtime.max_input_tokens,'output_tokens':runtime.max_output_tokens},
   'deadline':(datetime.now(timezone.utc)+timedelta(seconds=180)).isoformat(),'lease_id':request_id+':lease',
   'tenant_cache_namespace':workspace_id}
@@ -64,7 +65,7 @@ def _fixed_envelope(prompt,parameters,runtime,workspace_id,request_id,limits=Non
 def preflight_fixed_json(prompt,parameters,*,workspace_id,output_profile,runtime_profile='interactive',limits=None,text_profile_sha256=None):
  """Enforce the accepted envelope with exact tokenization, without inference."""
  parameters=_parameters(parameters)
- if parameters.get('output_preset')!=fixed_json.PRESET_ID or runtime_profile not in {'interactive','research'}:raise TextAdapterError('UNSUPPORTED_PROFILE','Choose the fixed native JSON profile')
+ if parameters.get('output_preset') not in fixed_json.PRESET_IDS or runtime_profile not in {'interactive','research'}:raise TextAdapterError('UNSUPPORTED_PROFILE','Choose a registered native JSON profile')
  cfg=_public_text_configuration(runtime_profile,text_profile_sha256)
  if text_profile_sha256 is not None:limits=_public_text_limits(limits)
  if cfg is None:cfg=text_registry.configuration(runtime_profile)
@@ -72,6 +73,7 @@ def preflight_fixed_json(prompt,parameters,*,workspace_id,output_profile,runtime
  if not cfg or len(secret)<32:raise TextAdapterError('TEXT_RUNTIME_UNAVAILABLE','The pinned text worker is not configured')
  cfg={**cfg,'base_url':text_registry.private_origin(cfg.get('base_url'))}
  profile=_fixed_profile(cfg,output_profile)
+ if profile['preset_id']!=parameters['output_preset']:raise TextAdapterError('OUTPUT_PROFILE_MISMATCH','The selected JSON preset differs from its accepted profile')
  runtime=RuntimeConfig(**{key:value for key,value in cfg.items() if key in RuntimeConfig.__dataclass_fields__})
  counted={}
  def tokenize_request(body):
@@ -95,7 +97,7 @@ def _journal():
  finally:db.close()
 
 def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,on_token=lambda text:True,cancelled=lambda:False,model_id=None,release_id=None,checkpoint_digest=None,runtime_image_digest=None,tokenizer_digest=None,template_digest=None,upstream_revision=None,limits=None,runtime_profile="interactive",cache_profile_id=None,cache_profile_digest=None,deployment_cell_id=None,output_profile=None,text_profile_sha256=None):
- parameters=_parameters(parameters);json_mode=parameters.get('output_preset')==fixed_json.PRESET_ID
+ parameters=_parameters(parameters);json_mode='output_preset' in parameters
  if not json_mode and output_profile is not None:raise TextAdapterError('OUTPUT_PROFILE_MISMATCH','A fixed JSON profile requires the selected public preset')
  if runtime_profile not in {'interactive','research','dedicated'}:raise TextAdapterError('UNSUPPORTED_PROFILE','Choose a pinned runtime profile')
  public_cfg=_public_text_configuration(runtime_profile,text_profile_sha256)
@@ -112,9 +114,11 @@ def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,o
   if expected is not None and cfg.get(key)!=expected:raise TextAdapterError('RELEASE_MISMATCH','The accepted text runtime pin no longer matches this worker')
  request_id=request_id or job_id;params={key:value for key,value in parameters.items() if key in {'max_output_tokens','temperature','top_p'}}
  profile=_fixed_profile(cfg,output_profile) if json_mode else None
- if json_mode:params.update(fixed_json.parser_parameters())
+ if json_mode:
+  if profile['preset_id']!=parameters['output_preset']:raise TextAdapterError('OUTPUT_PROFILE_MISMATCH','The selected JSON preset differs from its accepted profile')
+  params.update(fixed_json.parser_parameters(preset_id=profile['preset_id']))
  immutable={'prompt':prompt,'parameters':params,'model':cfg['model_id'],'release':cfg['release_id'],'workspace':workspace_id}
- if json_mode:immutable.update(output_preset=fixed_json.PRESET_ID,output_profile=profile,limits=limits)
+ if json_mode:immutable.update(output_preset=profile['preset_id'],output_profile=profile,limits=limits)
  if text_profile_sha256 is not None:immutable.update(text_profile_sha256=text_profile_sha256,limits=limits)
  if runtime_profile=='dedicated':immutable.update(cache_profile_id=cache_profile_id,cache_profile_digest=cache_profile_digest,deployment_cell_id=deployment_cell_id)
  body_hash=hashlib.sha256(json.dumps(immutable,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -150,7 +154,7 @@ def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,o
   watcher=asyncio.create_task(monitor())
   envelope={'schema_version':'1.0.0','request_id':request_id,'attempt_id':request_id+':attempt1','job_id':job_id,'workspace_id':workspace_id,'model_id':cfg['model_id'],'release_id':cfg['release_id'],'checkpoint_digest':cfg['checkpoint_digest'],'input':{'prompt':prompt},'parameters':params,'limits':limits or {'input_tokens':runtime.max_input_tokens,'output_tokens':runtime.max_output_tokens},'deadline':(datetime.now(timezone.utc)+timedelta(seconds=180)).isoformat(),'lease_id':request_id+':lease','tenant_cache_namespace':workspace_id}
   if runtime_profile=='dedicated':envelope['deployment_cell_id']=deployment_cell_id
-  if json_mode:envelope['input']['messages']=fixed_json.messages(prompt)
+  if json_mode:envelope['input']['messages']=fixed_json.messages(prompt,preset_id=profile['preset_id'])
   try:
    async for event in adapter.stream(envelope,cancel_event=cancel_event,lease_valid=current_profile_valid):
     if event['type']=='token':
@@ -159,8 +163,8 @@ def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,o
      if on_token(piece) is False:cancel_event.set()
     elif event['type']=='usage':usage=event['data']
     elif event['type']=='structured_output':
-     if not json_mode or structured is not None or event['data'].get('schema_sha256')!=fixed_json.SCHEMA_SHA256 or event['data'].get('parser_profile')!=profile['parser_profile_id']:raise TextAdapterError('STRUCTURED_INVALID','Structured output identity does not match the accepted preset')
-     structured={'value':fixed_json.validate_value(event['data']['value']),'output_profile':profile}
+     if not json_mode or structured is not None or event['data'].get('schema_sha256')!=profile['schema_sha256'] or event['data'].get('parser_profile')!=profile['parser_profile_id']:raise TextAdapterError('STRUCTURED_INVALID','Structured output identity does not match the accepted preset')
+     structured={'value':fixed_json.validate_value(event['data']['value'],preset_id=profile['preset_id']),'output_profile':profile}
     elif event['type']=='tool_call':raise TextAdapterError('UNSUPPORTED_OPTION','The public fixed JSON bridge never exposes tool calls')
     elif event['type']=='terminal':terminal=event['data']
   finally:
@@ -171,7 +175,7 @@ def generate_text(prompt,parameters=None,*,job_id,workspace_id,request_id=None,o
    current_profile_valid()
    if cancelled():record('cancelled',usage);raise InterruptedError('Fixed JSON generation cancelled before publication')
    if structured is None:raise TextAdapterError('STRUCTURED_INVALID','The fixed JSON result did not complete')
-   text=[fixed_json.canonical_text(fixed_json.validate_result(structured,profile))]
+   text=[fixed_json.canonical_text(fixed_json.validate_result(structured,profile),preset_id=profile['preset_id'])]
   if state=='completed' and not ''.join(text).strip():
    record('failed',usage,'EMPTY_TEXT_RESULT')
    raise TextAdapterError('EMPTY_TEXT_RESULT','The language model returned no usable text')

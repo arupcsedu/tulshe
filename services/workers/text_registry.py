@@ -45,11 +45,15 @@ def capability(retention_days):
  cfg=status();ready=bool(cfg)
  value={'id':'text-qwen35-9b','label':'Qwen3.5 9B · local GPU','name':'Qwen3.5 9B · local GPU','mode':'text','model_id':MODEL_ID,'route':'native-vllm-text','release_id':RELEASE_ID,'price_credits':20,'readiness':'dev_ready' if ready else 'blocked','qualified':False,'available':ready,'unavailable_code':None if ready else 'route_unavailable','unavailable_reason':None if ready else 'The pinned local language model is not ready.','environment_profile':'gpu-staging','languages':['en'],'inputs':['text'],'outputs':['text'],'supports_reference_images':False,'limits':{'max_input_tokens':8000,'max_output_tokens':2000},'parameters':{'max_output_tokens':{'type':'integer','minimum':1,'maximum':2000,'default':512,'title':'Maximum output tokens'}},'external':False,'paid_only':False,'retention_days':retention_days,'provider':None,'provider_details':{},'checkpoint_revision':'c202236235762e1c871ad0ccb60c8ee5ba337b9a','checkpoint_digest':cfg.get('checkpoint_digest'),'runtime_image_digest':cfg.get('image_digest'),'tokenizer_digest':cfg.get('tokenizer_digest'),'template_digest':cfg.get('template_digest'),'upstream_revision':cfg.get('upstream_revision'),'runtime_version':'vllm0.19.1.dev6+g6d4a8e6d2.cu130'}
 
- from .fixed_json import native_output_profile,preset_descriptor,PRESET_ID,FixedJSONError
- try:native_output_profile(cfg)
- except FixedJSONError:return value
- value['output_presets']=[preset_descriptor()];value['outputs']=['text','json']
- value['parameters']['output_preset']={'type':'string','enum':[PRESET_ID],'title':'Output format'}
+ from .fixed_json import native_output_profile,preset_descriptor,PRESET_IDS,FixedJSONError
+ presets=[]
+ for preset_id in PRESET_IDS:
+  try:native_output_profile(cfg,preset_id=preset_id)
+  except FixedJSONError:continue
+  presets.append(preset_descriptor(preset_id=preset_id))
+ if not presets:return value
+ value['output_presets']=presets;value['outputs']=['text','json']
+ value['parameters']['output_preset']={'type':'string','enum':[p['preset_id'] for p in presets],'title':'Output format'}
  return value
 
 def dedicated_configuration(workspace_id,cache_profile_id,*,cache_profile_digest=None,deployment_cell_id=None):

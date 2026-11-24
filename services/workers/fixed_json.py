@@ -1,4 +1,4 @@
-"""One fixed public JSON preset; pure validation, never model qualification.
+"""Server-owned public JSON presets; pure validation, never model qualification.
 
 Native activation requires independently supplied exact parser AND tokenizer
 profiles. The distinct synthetic profile is only a CPU fixture identity.
@@ -10,6 +10,7 @@ import json
 import re
 
 from .text_parsing import PARSER, PINS, ParserError, qualified, schema_digest, validate
+from .json_presets import DEFAULT_PRESET_ID, PRESET_IDS, get_preset
 
 PRESET_ID='answer-json-v1'
 TOKENIZER_PROTOCOL='fixed-json-request-v1'
@@ -41,12 +42,18 @@ def require(condition,code='OUTPUT_PROFILE_INVALID'):
     if not condition:raise FixedJSONError(code)
 
 
-def schema_definition():return deepcopy(SCHEMA)
+def _preset(preset_id):
+    try:return get_preset(preset_id)
+    except (ValueError,TypeError):raise FixedJSONError('OUTPUT_PRESET_UNSUPPORTED') from None
 
 
-def preset_descriptor(*,synthetic=False):
-    return {'preset_id':PRESET_ID,'label':'Answer JSON · synthetic fixture' if synthetic else 'Answer JSON',
-            'schema_sha256':SCHEMA_SHA256,'cancel_terms':CANCEL_TERMS,'partial_terms':PARTIAL_TERMS}
+def schema_definition(*,preset_id=PRESET_ID):return _preset(preset_id)['schema']
+
+
+def preset_descriptor(*,synthetic=False,preset_id=PRESET_ID):
+    preset=_preset(preset_id)
+    return {'preset_id':preset_id,'label':preset['label']+(' · synthetic fixture' if synthetic else ''),
+            'schema_sha256':preset['schema_sha256'],'cancel_terms':CANCEL_TERMS,'partial_terms':PARTIAL_TERMS}
 
 
 def _config(value):
@@ -75,51 +82,57 @@ def runtime_settings(configuration):
     return deepcopy(settings)
 
 
-def native_output_profile(configuration):
+def native_output_profile(configuration,*,preset_id=PRESET_ID):
     """Derive immutable pins only from an explicitly qualified native profile."""
     try:
-        config=_config(configuration)
+        config=_config(configuration);preset=_preset(preset_id)
         require(getattr(config,'cache_mode','disabled')=='disabled','OUTPUT_PROFILE_UNAVAILABLE')
         require(_thinking_disabled(getattr(config,'chat_template_kwargs',{})),'OUTPUT_PROFILE_MISMATCH')
         parser=qualified(config)
-        require(SCHEMA_SHA256 in parser['json_schema_digests'],'OUTPUT_PRESET_UNQUALIFIED')
+        require(preset['schema_sha256'] in parser['json_schema_digests'],'OUTPUT_PRESET_UNQUALIFIED')
         require(config.engine in {'vllm','sglang'},'OUTPUT_PROFILE_UNAVAILABLE')
         pins={name:getattr(config,name) for name in PINS}
         require(all(isinstance(pins[name],str) and 1<=len(pins[name])<=160 for name in PINS))
         require(all(re.fullmatch(r'[a-f0-9]{64}',pins[name]) for name in ['checkpoint_digest','tokenizer_digest','template_digest']))
         require(re.fullmatch(r'sha256:[a-f0-9]{64}',pins['image_digest']) and re.fullmatch(r'[a-f0-9]{40}',pins['upstream_revision']))
-        fixed=getattr(config,'fixed_json_profile',{})
+        if preset_id==PRESET_ID:
+            fixed=getattr(config,'fixed_json_profile',{})
+        else:
+            profiles=getattr(config,'fixed_json_profiles',{})
+            require(isinstance(profiles,dict) and not set(profiles)-set(PRESET_IDS[1:]),'OUTPUT_PROFILE_UNAVAILABLE')
+            fixed=profiles.get(preset_id,{})
         require(isinstance(fixed,dict) and set(fixed)=={'version','enabled','qualified','preset_id','pins',
             'parser_profile_sha256','runtime_settings_sha256','tokenizer_protocol','tokenizer_policy_sha256','grammar_only_response_format','evidence_sha256'},
             'OUTPUT_PROFILE_UNAVAILABLE')
         require(type(fixed['version']) is int and fixed['version']==1 and fixed['enabled'] is True
-                and fixed['qualified'] is True and fixed['preset_id']==PRESET_ID,'OUTPUT_PROFILE_UNAVAILABLE')
+                and fixed['qualified'] is True and fixed['preset_id']==preset_id,'OUTPUT_PROFILE_UNAVAILABLE')
         require(fixed['pins']==pins and fixed['parser_profile_sha256']==digest(parser)
                 and fixed['runtime_settings_sha256']==digest(runtime_settings(config))
                 and fixed['tokenizer_protocol']==TOKENIZER_PROTOCOL
-                and fixed['tokenizer_policy_sha256']==TOKENIZER_POLICY_SHA256
+                and fixed['tokenizer_policy_sha256']==preset['tokenizer_policy_sha256']
                 and fixed['grammar_only_response_format'] is True,'OUTPUT_PROFILE_MISMATCH')
         require(isinstance(fixed['evidence_sha256'],str) and re.fullmatch(r'[a-f0-9]{64}',fixed['evidence_sha256']),
                 'OUTPUT_PROFILE_UNAVAILABLE')
-        return {'version':1,'synthetic':False,'preset_id':PRESET_ID,'schema_sha256':SCHEMA_SHA256,
+        return {'version':1,'synthetic':False,'preset_id':preset_id,'schema_sha256':preset['schema_sha256'],
             'parser_id':PARSER,'parser_profile_id':parser['profile_id'],'parser_profile_sha256':digest(parser),
             'runtime_settings_sha256':digest(runtime_settings(config)),'tokenizer_protocol':TOKENIZER_PROTOCOL,
-            'tokenizer_policy_sha256':TOKENIZER_POLICY_SHA256,'tokenizer_evidence_sha256':fixed['evidence_sha256'],**pins}
+            'tokenizer_policy_sha256':preset['tokenizer_policy_sha256'],'tokenizer_evidence_sha256':fixed['evidence_sha256'],**pins}
     except FixedJSONError:raise
     except (ParserError,ValueError,TypeError,KeyError,AttributeError,RecursionError,UnicodeError):
         raise FixedJSONError('OUTPUT_PROFILE_UNAVAILABLE') from None
 
 
 def assert_output_profile(configuration,accepted):
-    current=native_output_profile(configuration)
     _identity(accepted)
+    current=native_output_profile(configuration,preset_id=accepted['preset_id'])
     require(isinstance(accepted,dict) and digest(accepted)==digest(current),'OUTPUT_PROFILE_MISMATCH')
     return deepcopy(current)
 
 
-def fixture_output_profile():
+def fixture_output_profile(*,preset_id=PRESET_ID):
     """An unmistakable synthetic identity; never accepted by native validation."""
-    return {'version':1,'synthetic':True,'preset_id':PRESET_ID,'schema_sha256':SCHEMA_SHA256,
+    preset=_preset(preset_id)
+    value={'version':1,'synthetic':True,'preset_id':PRESET_ID,'schema_sha256':SCHEMA_SHA256,
         'parser_id':'fixed-json-fixture-v1','parser_profile_id':'synthetic_answer_json_v1',
         'parser_profile_sha256':digest({'fixture':'fixed-json-fixture-v1','schema':SCHEMA}),
         'runtime_settings_sha256':digest({'synthetic':True}),
@@ -129,6 +142,13 @@ def fixture_output_profile():
         'checkpoint_digest':digest({'fixture':'checkpoint'}),'tokenizer_digest':digest({'fixture':'tokenizer'}),
         'template_digest':digest({'fixture':'template'}),'image_digest':'sha256:'+digest({'fixture':'runtime'}),
         'upstream_revision':hashlib.sha1(b'fixed-json-fixture-v1',usedforsecurity=False).hexdigest()}
+    if preset_id!=PRESET_ID:
+        value.update(preset_id=preset_id,schema_sha256=preset['schema_sha256'],
+            parser_profile_id='synthetic_outline_json_v1',
+            parser_profile_sha256=digest({'fixture':'fixed-json-fixture-v1','schema':preset['schema']}),
+            tokenizer_policy_sha256=digest({'fixture':'fixed-json-fixture-v1','preset_id':preset_id,
+                                            'policy_sha256':preset['tokenizer_policy_sha256']}))
+    return value
 
 
 def _identity(value):
@@ -136,13 +156,14 @@ def _identity(value):
             'parser_profile_sha256','runtime_settings_sha256','tokenizer_protocol','tokenizer_policy_sha256',
             'tokenizer_evidence_sha256',*PINS}
     require(isinstance(value,dict) and set(value)==fields,'OUTPUT_PROFILE_MISMATCH')
+    preset=_preset(value.get('preset_id'))
     require(type(value['version']) is int and value['version']==1 and type(value['synthetic']) is bool
-            and value['preset_id']==PRESET_ID and value['schema_sha256']==SCHEMA_SHA256,'OUTPUT_PROFILE_MISMATCH')
+            and value['schema_sha256']==preset['schema_sha256'],'OUTPUT_PROFILE_MISMATCH')
     if value['synthetic']:
-        require(digest(value)==digest(fixture_output_profile()),'OUTPUT_PROFILE_MISMATCH');return
+        require(digest(value)==digest(fixture_output_profile(preset_id=value['preset_id'])),'OUTPUT_PROFILE_MISMATCH');return
     require(isinstance(value['engine'],str) and value['engine'] in {'vllm','sglang'} and value['parser_id']==PARSER
             and value['tokenizer_protocol']==TOKENIZER_PROTOCOL
-            and value['tokenizer_policy_sha256']==TOKENIZER_POLICY_SHA256,'OUTPUT_PROFILE_MISMATCH')
+            and value['tokenizer_policy_sha256']==preset['tokenizer_policy_sha256'],'OUTPUT_PROFILE_MISMATCH')
     for name in ['schema_sha256','parser_profile_sha256','runtime_settings_sha256','tokenizer_policy_sha256',
                  'tokenizer_evidence_sha256','checkpoint_digest','tokenizer_digest','template_digest']:
         require(isinstance(value[name],str) and re.fullmatch(r'[a-f0-9]{64}',value[name]),'OUTPUT_PROFILE_MISMATCH')
@@ -152,9 +173,9 @@ def _identity(value):
             and re.fullmatch(r'[a-f0-9]{40}',value['upstream_revision']),'OUTPUT_PROFILE_MISMATCH')
 
 
-def validate_value(value):
+def validate_value(value,*,preset_id=PRESET_ID):
     try:
-        validate(value,SCHEMA)
+        validate(value,schema_definition(preset_id=preset_id))
         # Reject invalid Unicode before persistence or browser serialization.
         json.dumps(value,ensure_ascii=False,allow_nan=False).encode()
         return deepcopy(value)
@@ -162,8 +183,8 @@ def validate_value(value):
         raise FixedJSONError('STRUCTURED_INVALID') from None
 
 
-def canonical_text(value):
-    return json.dumps(validate_value(value),sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False)
+def canonical_text(value,*,preset_id=PRESET_ID):
+    return json.dumps(validate_value(value,preset_id=preset_id),sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False)
 
 
 def validate_result(value,expected_profile):
@@ -171,19 +192,21 @@ def validate_result(value,expected_profile):
     require(isinstance(value,dict) and set(value)=={'value','output_profile'},'STRUCTURED_INVALID')
     require(isinstance(expected_profile,dict) and isinstance(value['output_profile'],dict)
             and digest(value['output_profile'])==digest(expected_profile),'OUTPUT_PROFILE_MISMATCH')
-    require(expected_profile.get('preset_id')==PRESET_ID and expected_profile.get('schema_sha256')==SCHEMA_SHA256,
+    preset=_preset(expected_profile['preset_id'])
+    require(expected_profile.get('schema_sha256')==preset['schema_sha256'],
             'OUTPUT_PROFILE_MISMATCH')
-    return validate_value(value['value'])
+    return validate_value(value['value'],preset_id=expected_profile['preset_id'])
 
 
-def messages(prompt):
+def messages(prompt,*,preset_id=PRESET_ID):
     require(isinstance(prompt,str) and prompt.strip() and len(prompt)<=32000,'INVALID_INPUT')
-    return [{'role':'system','content':SYSTEM_INSTRUCTION},{'role':'user','content':prompt}]
+    return [{'role':'system','content':_preset(preset_id)['system_instruction']},{'role':'user','content':prompt}]
 
 
-def parser_parameters():
+def parser_parameters(*,preset_id=PRESET_ID):
+    preset=_preset(preset_id)
     return {'response_format':{'type':'json_schema','json_schema':{
-        'name':'schema_'+SCHEMA_SHA256[:16],'schema':schema_definition(),'strict':True}}}
+        'name':'schema_'+preset['schema_sha256'][:16],'schema':preset['schema'],'strict':True}}}
 
 
 def validate_tokenizer_request(request,configuration,accepted):
@@ -194,13 +217,13 @@ def validate_tokenizer_request(request,configuration,accepted):
     require(request['model']==config.model_id and request['stream'] is True
             and isinstance(request['stream_options'],dict) and set(request['stream_options'])=={'include_usage'}
             and request['stream_options']['include_usage'] is True
-            and digest(request['response_format'])==digest(parser_parameters()['response_format'])
+            and digest(request['response_format'])==digest(parser_parameters(preset_id=profile['preset_id'])['response_format'])
             and _thinking_disabled(request['chat_template_kwargs'])
             and _thinking_disabled(getattr(config,'chat_template_kwargs',{})),'TOKENIZER_PROFILE_REQUIRED')
     rendered=request['messages']
     require(isinstance(rendered,list) and len(rendered)==2 and isinstance(rendered[1],dict)
             and set(rendered[1])=={'role','content'} and rendered[1]['role']=='user','TOKENIZER_PROFILE_REQUIRED')
-    require(rendered==messages(rendered[1]['content']),'TOKENIZER_PROFILE_REQUIRED')
+    require(rendered==messages(rendered[1]['content'],preset_id=profile['preset_id']),'TOKENIZER_PROFILE_REQUIRED')
     require(type(request['max_tokens']) is int and 0<request['max_tokens']<=getattr(config,'max_output_tokens',2000),'TOKEN_LIMIT')
     for name in ['temperature','top_p']:
         value=request[name]
