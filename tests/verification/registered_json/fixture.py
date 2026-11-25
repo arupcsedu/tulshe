@@ -161,7 +161,8 @@ def api(folder, port):
                'definitions': identities(), 'control_key': private_file(folder / 'control.key').read_text().strip(),
                'checks_file': str(folder / 'checks.json'),
                'browser_receipt': str(folder / 'registered-json-browser.json'),
-               'batch_availability_receipt': str(folder / 'batch-availability-browser.json')}
+               'batch_availability_receipt': str(folder / 'batch-availability-browser.json'),
+               'admission_retention_receipt': str(folder / 'admission-retention-browser.json')}
     write_json(folder / 'fixture.json', fixture)
 
     def authorized(request):
@@ -179,6 +180,8 @@ def api(folder, port):
             attempts = conn.execute('SELECT count(*) n FROM inference_attempts').fetchone()['n']
             quotes = conn.execute('SELECT count(*) n FROM quotes').fetchone()['n']
             retention = conn.execute("SELECT retention_days FROM workspaces WHERE id='workspace_alpha'").fetchone()['retention_days']
+            effects = {table: conn.execute('SELECT count(*) n FROM ' + table).fetchone()['n']
+                       for table in ('outbox', 'job_capacity', 'reservations', 'journals', 'postings')}
         for job in jobs:
             payload = job.pop('payload')
             job['preset_id'] = payload['parameters'].get('output_preset', 'plain')
@@ -188,6 +191,7 @@ def api(folder, port):
         calls = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
         return {'jobs': jobs, 'held_credits': held, 'attempts': attempts, 'settlements': settlements,
                 'quote_count': quotes, 'workspace_retention_days': retention,
+                'admission_effects': effects,
                 'total_charge': sum(row['charged_credits'] for row in jobs),
                 'total_released': sum(row['released_credits'] for row in jobs),
                 'events': {row['type']: row['n'] for row in counters},

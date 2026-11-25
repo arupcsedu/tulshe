@@ -125,7 +125,8 @@ def run(phase):
             xml = folder / 'api-pytest.xml'
             process = launch('api-pytest', [str(python), '-m', 'pytest', '-q',
                 'tests/verification/registered_json/test_protocol.py',
-                'tests/verification/registered_json/test_api.py', '--junitxml=' + str(xml)])
+                'tests/verification/registered_json/test_api.py',
+                'tests/verification/admission_retention/test_api.py', '--junitxml=' + str(xml)])
             try:
                 process.wait(timeout=600)
             except subprocess.TimeoutExpired:
@@ -139,7 +140,11 @@ def run(phase):
                 result['counts'] = counts
                 result['passed_tests'] = counts['tests'] - sum(counts[key] for key in ('failures', 'errors', 'skipped'))
                 result['junit_sha256'] = file_hash(xml)
-            result['passed'] = (process.returncode == 0 and result.get('passed_tests', 0) > 0
+                result['admission_retention_cases'] = sum(
+                    'admission_retention' in case.attrib.get('classname', '')
+                    for case in ET.parse(xml).getroot().findall('.//testcase'))
+            result['passed'] = (process.returncode == 0 and result.get('passed_tests') == 91
+                                and result.get('admission_retention_cases') == 8
                                 and result.get('counts', {}).get('skipped') == 0)
         else:
             current_phase = 'services'
@@ -184,7 +189,8 @@ def run(phase):
                 if (folder / 'checks.json').exists():
                     result['checks'] = json.loads((folder / 'checks.json').read_text())
                 for key, name in (('registered_json_browser', 'registered-json-browser.json'),
-                                  ('batch_availability_browser', 'batch-availability-browser.json')):
+                                  ('batch_availability_browser', 'batch-availability-browser.json'),
+                                  ('admission_retention_browser', 'admission-retention-browser.json')):
                     path = folder / name
                     if path.exists():
                         result[key] = json.loads(path.read_text())
@@ -195,10 +201,11 @@ def run(phase):
                     result['browser_stats'] = {name: stats[name] for name in ('expected', 'unexpected', 'skipped', 'flaky')}
                     result['browser_report_sha256'] = file_hash(report)
                 result['passed'] = (process.returncode == 0
-                    and result.get('browser_stats') == {'expected': 2, 'unexpected': 0, 'skipped': 0, 'flaky': 0}
+                    and result.get('browser_stats') == {'expected': 3, 'unexpected': 0, 'skipped': 0, 'flaky': 0}
                     and len(result.get('checks', [])) == 9
                     and result.get('registered_json_browser', {}).get('passed') is True
-                    and result.get('batch_availability_browser', {}).get('passed') is True)
+                    and result.get('batch_availability_browser', {}).get('passed') is True
+                    and result.get('admission_retention_browser', {}).get('passed') is True)
     except BaseException as error:
         result.update(passed=False, error_class=type(error).__name__, failure_phase=current_phase)
     finally:

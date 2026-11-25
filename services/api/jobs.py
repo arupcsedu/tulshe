@@ -306,6 +306,10 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         fail(422,"provider_consent_required","Review and accept the provider, destination and retention terms.")
     return (cap,resolution) if with_routing else cap
 
+def _retention_days(workspace,capability):
+    plan_days=config.PLANS[workspace['plan']]['retention_days']
+    return min(plan_days,workspace.get('retention_days') or plan_days,capability.get('retention_days') or plan_days)
+
 def quote(conn,workspace,user,body):
     cap,resolution=validate_quote(conn,workspace,body,with_routing=True)
     if cap['route']!='editor-export':
@@ -321,7 +325,7 @@ def quote(conn,workspace,user,body):
     payload['environment_profile']=cap.get('environment_profile','cpu-dev')
     payload['partial_terms']=cap.get('partial_terms',routing.PARTIAL_TERMS)
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
-    payload['retention_days']=min(payload['retention_days'],workspace.get('retention_days') or payload['retention_days'],cap.get('retention_days') or payload['retention_days'])
+    payload['retention_days']=_retention_days(workspace,cap)
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
     for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile','text_profile_sha256','tool_profile','tool_profile_sha256'):
         if cap.get(key) is not None:payload[key]=cap[key]
@@ -391,6 +395,8 @@ def admit(conn,workspace,user,quote_id,key):
     for field in ('provider_profile_id','provider_profile_digest'):
         if q.get(field):immutable[field]=q[field]
     cap=validate_quote(conn,workspace,immutable,accepted_output_profile=q.get('output_profile'),accepted_text_profile_sha256=q.get('text_profile_sha256'),accepted_tool_profile=q.get('tool_profile'),accepted_tool_profile_sha256=q.get('tool_profile_sha256'))
+    if q['retention_days']>_retention_days(workspace,cap):
+        fail(409,'stale_quote','Workspace or model availability terms changed. Create again to obtain a fresh quote. Your draft is saved.')
     if q['route']!='trained-smollm-cpu':
         for pin in ('model_id','route','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','workspace_namespace','adapter_digest','output_profile','text_profile_sha256','tool_profile','tool_profile_sha256'):
             if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
