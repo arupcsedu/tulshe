@@ -119,7 +119,7 @@ def verify(folder):
         result['exports'][name]={'sha256':file_hash(path),'bytes':path.stat().st_size,'full_strict_decode':True,'frames':96,'duration_seconds':float(decoded['format']['duration']),'lineage_exact':True}
     # Persist only a small diagnostic montage after actual comparisons.
     montage.thumbnail((1024,1024));montage.save(folder/'framing-montage.png')
-    wav=scratch/'downloads/framed.wav';record=receipt['exports']['wav'];job=jobs[record['job_id']]
+    wav=scratch/'downloads/wav.wav';record=receipt['exports']['wav'];job=jobs[record['job_id']]
     assert job['state']=='completed' and job['charged_credits']==5 and file_hash(wav)==record['sha256']==job['result']['assets'][0]['sha256']
     assert job['payload']['input']['timeline']==receipt['timelines']['framed']['timeline']
     decoded=probe(wav,count_frames=True)

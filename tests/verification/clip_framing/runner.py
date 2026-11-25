@@ -239,7 +239,7 @@ def run():
                         for name in [*leaked,*([schema] if created else [])]:
                             if not re.fullmatch(r'qa_clip_framing_[0-9a-f]{24}|qa_editor_envelope_'+nonce,name):raise RuntimeError('Unknown schema custody')
                             conn.execute(sql.SQL('DROP SCHEMA {} CASCADE').format(sql.Identifier(name)))
-                        out['disposable_schemas_removed']=not conn.execute("SELECT 1 FROM pg_namespace WHERE nspname LIKE 'qa_clip_framing_%' OR nspname=%s",(schema,)).fetchall()
+                        out['disposable_schemas_removed']=not conn.execute("SELECT 1 FROM pg_namespace WHERE nspname LIKE %s OR nspname=%s",('qa_clip_framing_%',schema)).fetchall()
                 except Exception as error:out.update(passed=False,schema_cleanup_error_class=type(error).__name__)
     except BaseException as error:
         out.update(passed=False,failure_phase=phase,error_class=type(error).__name__,error_message=str(error)[:300])
