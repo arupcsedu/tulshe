@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "candidate_commit": "8dc553365a1499e298fe3abe759c185c93200100",
+  "scope": "Verified organization of captured evidence and actual local frozen-corpus research/document workflows. No native inference, live search or research-quality qualification.",
+  "prior_attempts_preserved": [
+    {
+      "candidate_commit": "f381986ecc8f1eab6cbc5602059014cd9142f0aa",
+      "overall_passed": false,
+      "api_passed": 43,
+      "browser_passed": false,
+      "reason": "QA selected a project control inside closed advanced options; the QA evidence endpoint also selected nonexistent jobs.mode instead of reading payload.mode.",
+      "owned_cleanup_passed": true,
+      "coordinator_receipt_sha256": "cf57a011fe94564bd6ce9ea9b9f271ae3072528ba63353c975d04867d16187b2"
+    },
+    {
+      "candidate_commit": "0c482504e3b62dd2a69721f728d52220c9234097",
+      "overall_passed": false,
+      "api_passed": 49,
+      "browser_passed": false,
+      "reason": "QA used an exact label-text selector for an export select whose wrapping label included option text. The first four browser milestones passed; exports and final campaign acceptance did not.",
+      "owned_cleanup_passed": true,
+      "coordinator_receipt_sha256": "03626e91d4a3b15df189794c433733a65ebe2d3229e1293e99bff01de54f895a"
+    }
+  ],
+  "source": {
+    "file_count": 2068,
+    "manifest_sha256": "0b1014c4f57e25232c5e181a775992511903ad922d2e23bf9c09fb904d5c8c1e",
+    "manifest_encoding": "SHA256 of private path/hash map serialized with Python json.dumps(sort_keys=True,separators=(',',':'))",
+    "identical_before_after_both_campaigns": true
+  },
+  "api": {
+    "passed": 49,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "report_and_document_cases": 31,
+    "injected_model_cases": 8,
+    "actual_postgresql_publication_cases": 10,
+    "invalid_or_downgraded_layout_cases": 5,
+    "expired_lease_cases": 3,
+    "observed_credit_lot_lock_wait_case": 1,
+    "generic_failure_refund_poller_recovery_case": 1,
+    "stale_results_and_refunds_roll_back": true,
+    "new_lease_publishes_original_once": true,
+    "model_pipeline_keeps_two_stages_and_no_reinference_on_replay": true,
+    "junit_independently_checked": true
+  },
+  "browser": {
+    "engine": "Chromium",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "milestones_passed": 10,
+    "original_synthetic_sources_per_report": 7,
+    "verified_claims_per_report": 7,
+    "scope": "Brief and Deep partial reports over independently authored frozen synthetic evidence; actual project Markdown/HTML/PDF exports; cancellation, history, citation drawer and foreign denial",
+    "invalid_layout_and_added_claim_fallback_recovered": true,
+    "legacy_get_response_compatibility_verified_without_mutating_job": true,
+    "lost_admission_ack_reuses_same_job": true
+  },
+  "documents": {
+    "md": {
+      "size_bytes": 12581,
+      "sha256": "3c72485b837a154c438c4d82abe391c7a4083f6fa3cb5cc86c4704192c417021",
+      "exact_report_json_appendix_verified": true,
+      "unicode_retained": true
+    },
+    "html": {
+      "size_bytes": 15624,
+      "sha256": "7dbeb2571b6aade30ebc2d08713eaf4a99b440e612ea2892f97bd17ba16e5d9f",
+      "exact_report_json_appendix_verified": true,
+      "unicode_retained": true,
+      "active_tags": 0,
+      "external_references": 0
+    },
+    "pdf": {
+      "size_bytes": 30643,
+      "sha256": "e1363028939cabda3ca45b38853d87949a88329464cc25e86545fe79529cd93b",
+      "recorded_pdftotext_sha256": "2f211c85e7200e1d10388ff9663ef4ecbdf6157d8742fd270bc87efcd1ff7a14",
+      "ascii_section_headings_evidence_digests_and_provenance_verified": true,
+      "active_actions_or_uri_objects": 0,
+      "glyph_policy": "Existing Vera font uses Unicode escapes for unsupported glyphs. Bengali/emoji PDF shaping is not qualified."
+    }
+  },
+  "accounting": {
+    "browser_jobs": 6,
+    "partial_research_reports": 2,
+    "completed_document_exports": 3,
+    "cancelled_without_output": 1,
+    "job_post_requests_including_same_key_replay": 7,
+    "settlements": 6,
+    "charged_credits": 445,
+    "released_credits": 80,
+    "held_credits": 0,
+    "result_events": 5,
+    "browser_downloads": 3,
+    "research_invocations_including_cancelled": 3,
+    "browser_model_stages": 0,
+    "browser_inference_attempts": 0
+  },
+  "cleanup": {
+    "both_campaign_schemas_removed": true,
+    "owned_processes_stopped": true,
+    "owned_ports_released": true,
+    "remaining_owned_descendant_pids": 0,
+    "postgres_container_removed": true,
+    "postgres_volume_removed": true,
+    "postgres_network_removed": true,
+    "main_database_touched": false
+  },
+  "independent_review": {
+    "blockers": 0,
+    "raw_receipts_junit_browser_source_downloads_and_cleanup_reconciled": true,
+    "prior_failed_outcomes_not_rewritten": true
+  },
+  "qualification": {
+    "native_model_starts": 0,
+    "gpu_calls": 0,
+    "native_inference_qualified": false,
+    "live_search_qualified": false,
+    "human_claim_support_or_material_coverage_qualified": false,
+    "full_narrative_report_quality_qualified": false,
+    "production_qualified": false
+  },
+  "private_receipt_sha256": {
+    "api": "4eaa0da39c03237ac95c8cb3d249e62b728fcf6216cbc42ea3a93f63ba71b456",
+    "browser": "7adce009d6fc24ce3e80087f81c425f01fecb3d4658692cf89638ad436c23dcd",
+    "coordinator_and_postgres_cleanup": "28a46034fe637cb0385c857539dd5655ca677dc7cf27cd8671a989324dfe1e99"
+  }
+}

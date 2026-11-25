@@ -17,9 +17,30 @@ The feature branch is `feature/remaining-features-20261124` in
 features are verified. No native JSON flags or runtime attestations were enabled.
 Physical A100s 0 and 4 each have only 1,658 MiB free under unrelated workloads;
 exact native verification waits for admitted capacity. Structured research
-reports are the next sequential feature. The earlier CPU wave's corrected
+reports are now accepted as described below. The earlier CPU wave's corrected
 `7ceeb60` hosted check and backend refresh completed; its older entries below
 preserve their historical state and do not request further CI repair.
+
+## November 25 structured research reports
+
+Source `8dc5533` passes 49 independent report/model-transport/API cases and one
+actual Chromium journey with ten milestones, including real Markdown, HTML and
+PDF downloads. Six jobs reconcile 445 credits charged, 80 released and zero held.
+The [independent evidence](../../artifacts/verification/research-sections/README.md)
+records exact source/quote links, legacy history, invalid-layout fallback,
+late-publication rollback, expired-worker and blocked-credit-lot recovery.
+The full web suite passes 482 cases; portable codecs pass 142 snapshots each.
+Twenty existing document, safety and approved-web API checks also pass on the
+identical product source before the last browser-selector-only commit.
+All owned resources were removed. The two earlier failed browser harness
+outcomes remain visible and are not counted as passes.
+
+The integrated structured-JSON regression also passes on `8dc5533`: 83
+protocol/API cases and its nine-milestone browser journey. Uploaded UTF-8
+workspace-document research is the next sequential feature; existing research
+currently accepts file IDs without consuming their contents. Its implementation
+will bind actual uploaded bytes, local citations and derivative privacy before
+becoming available. Main remains on `7ceeb60` during this feature branch work.
 
 ## November 24 completed CPU/backend wave
 
