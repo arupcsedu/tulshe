@@ -150,5 +150,7 @@ def run_live_research(prompt: str, mode: str = 'research_brief', limits: dict | 
             'claims':claims,'sources':sources,'coverage':'partial' if sources else 'none','completion_reason':reason,
             'unresolved_questions':unresolved,'budget':budget.snapshot(),'plan':plan,
             'qualification':{'profile':'live-read-only','synthetic_corpus':False,'live_search':True,'llm_synthesis':False,'independent_corroboration':False,'source_scope':'English Wikipedia only','paid_upstream_calls':False,'qualified':False}}
+    from .report import attach_sections
+    attach_sections(report)
     verify_report(report,allowed_hosts={HOST})
     return report

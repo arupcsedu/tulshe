@@ -25,3 +25,32 @@ Run CPU evidence checks:
 `evidence/live-smoke.json` records one genuine search and two captured summaries for a synthetic public question. This is narrow retrieval evidence, not workload/quality qualification.
 
 The distinct `model.run_model_research` staging profile adds actual pinned Qwen3.8-27B planning/quote selection and Qwen3 embedding/reranking. Its explicit capabilities are `research-model-brief` and `research-model-deep`; it does not replace the extractive profile or Auto. See [the integration, verification and limits](../../docs/research/implementation.md). Authoritative findings remain exact independently verified source quotations, and Wikipedia scope remains partial.
+
+New reports include `layout_version: verified-evidence-sections-v1` and a bounded
+`sections` list. Sections reference the existing claim and relation IDs rather
+than copying factual paragraphs. Executive findings reference the first three
+verified claims. Each claim occurs once in a thematic group; the six neutral
+labels are Background, Findings, Methods, Applications, Timeline, and Risks and
+tradeoffs. Possible source discrepancies reference existing conflict flags and
+verified bounded source comparisons. Limitations and open questions always
+appear last, preserving the exact unresolved notes. A report with neither layout
+field remains readable; one field alone or an inconsistent layout is rejected.
+
+Organization adds no model call. The existing synthesis stage may assign a
+finding one of the six thematic labels; legacy rows default to Findings. The
+same exact-source verifier filters quotations before grouping, and the first
+retained duplicate controls its group. Invalid grouping falls back under the
+existing verified-excerpt terms without re-inference. The plan/synthesis stages,
+token ceilings, durable recovery rules, cancellation, and complete/partial
+pricing terms remain unchanged. Headings and grouping do not establish new
+facts, independent corroboration, broader coverage, or model qualification.
+
+Layouts allow at most ten sections, 200 canonical claims, 128 sources/relations,
+and 64 unresolved notes of at most 2000 Unicode characters each. Existing source
+producers remain limited to twenty captured sources. Approved-web trimming
+rebuilds section references and includes their bytes in the existing report
+envelope. The model pipeline is `wikipedia-qwen38-verified-quotes-v3`, the
+approved-web pipeline is `approved-web-extractive-v2`, and the read-only
+Wikipedia release is `wikipedia-research-v2`. Both source-pinned pipelines
+include `report.py`; older quotes cannot silently authorize changed code. No
+runtime feature flag or model/parser qualification is enabled by this layout.

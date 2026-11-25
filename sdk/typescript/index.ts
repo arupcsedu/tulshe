@@ -334,7 +334,17 @@ export interface Claim {
   supported: boolean;
   conflict?: boolean;
 }
+export interface ResearchSection {
+  id: string;
+  kind: "executive_summary" | "background" | "findings" | "methods" | "applications" | "timeline" | "risks" | "discrepancies" | "limitations";
+  title: string;
+  claim_ids: Array<string>;
+  relation_ids: Array<string>;
+  notes: Array<string>;
+}
 export interface ResearchReport {
+  layout_version?: "verified-evidence-sections-v1";
+  sections?: Array<ResearchSection>;
   evidence_relations?: Array<Record<string, unknown>>;
   title: string;
   summary: string;

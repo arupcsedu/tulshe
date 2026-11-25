@@ -388,7 +388,18 @@ data class Claim(
     val `conflict`: Boolean? = null,
 )
 @Serializable
+data class ResearchSection(
+    val `id`: String,
+    val `kind`: String,
+    val `title`: String,
+    val `claim_ids`: List<String>,
+    val `relation_ids`: List<String>,
+    val `notes`: List<String>,
+)
+@Serializable
 data class ResearchReport(
+    val `layout_version`: String? = null,
+    val `sections`: List<ResearchSection>? = null,
     val `evidence_relations`: List<Map<String, JsonElement>>? = null,
     val `title`: String,
     val `summary`: String,

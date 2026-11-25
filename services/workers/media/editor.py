@@ -53,25 +53,12 @@ def _export(job,cancelled,stack):
     path=folder/f'export.{fmt}'
     if cancelled():raise InterruptedError('Export cancelled')
     lineage=[]
-    if fmt in {'md','pdf'}:
+    if fmt in {'md','pdf','html'}:
         from services.api.jobs import get_job
         from .documents import export as export_document
         with transaction() as conn:report_job=get_job(conn,workspace,q['input']['report_job_id'])
         mime,metadata=export_document(report_job['result']['report'],fmt,path,cancelled)
         return path,mime,{**metadata,'source_job_id':report_job['id']}
-    if fmt=='html':
-        from services.api.jobs import get_job
-        with transaction() as conn:report_job=get_job(conn,workspace,q['input']['report_job_id'])
-        report=report_job['result']['report'];title=html.escape(str(report.get('title',q['input'].get('prompt','Research report'))))
-        # Escaped text plus a plain evidence appendix has no scripts or remote embeds.
-        content=html.escape(str(report.get('summary',report.get('answer',report.get('markdown',report)))))
-        appendix=html.escape(json.dumps(report,ensure_ascii=False,indent=2,sort_keys=True))
-        claims=''.join('<li>'+html.escape(str(claim.get('text','')))+' <small>'+html.escape(', '.join(claim.get('source_ids',[])))+(' · possible source disagreement' if claim.get('conflict') else '')+'</small></li>' for claim in report.get('claims',[]))
-        sources=''.join('<li id="source-'+str(index)+'"><strong>'+html.escape(str(source.get('title','')))+ '</strong><p>'+html.escape(str(source.get('url','')))+ '</p><p>Retrieved '+html.escape(str(source.get('retrieved_at','')))+ '</p><blockquote>'+html.escape(str(source.get('passage','')))+ '</blockquote><code>'+html.escape(str(source.get('digest','')))+ '</code></li>' for index,source in enumerate(report.get('sources',[])))
-        status=html.escape(str(report.get('coverage','unknown'))+' · '+str(report.get('completion_reason','unknown')))
-        path.write_text(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{title}</title><body><main><h1>{title}</h1><p>Coverage: {status}</p><pre style="white-space:pre-wrap">{content}</pre><h2>Claims</h2><ol>{claims}</ol><h2>Evidence</h2><ol>{sources}</ol><h2>Complete report and provenance</h2><pre style="white-space:pre-wrap">{appendix}</pre></main></body></html>',encoding='utf-8')
-        metadata={'mime_type':'text/html','size_bytes':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'source_job_id':report_job['id'],'report_export':True}
-        return path,'text/html',metadata
     timeline=q['input']['timeline'];width=timeline['width'];height=timeline['height'];duration=sum(c['duration_ms'] for c in timeline['clips'])/1000
     segments=[];audio_segments=[]
     for index,clip in enumerate(timeline['clips']):

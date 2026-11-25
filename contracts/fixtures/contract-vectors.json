@@ -2253,7 +2253,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -2311,7 +2311,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -4117,6 +4117,198 @@
         "retrieved_at": "2026-11-14T20:00:00Z",
         "title": "Synthetic observatory record",
         "url": "https://evidence.example.test/observatory"
+      }
+    },
+    {
+      "id": "structured-research-report",
+      "schema": "ResearchReport",
+      "value": {
+        "budget": {
+          "pages_limit": 10,
+          "pages_used": 1,
+          "searches_limit": 12,
+          "searches_used": 1,
+          "tokens_limit": 12000,
+          "tokens_used": 8
+        },
+        "claims": [
+          {
+            "conflict": false,
+            "id": "claim_fixture_1",
+            "source_ids": [
+              "source_fixture_1"
+            ],
+            "supported": true,
+            "text": "The synthetic observatory used solar power in 2026."
+          }
+        ],
+        "completion_reason": "source_budget_exhausted",
+        "coverage": "partial",
+        "layout_version": "verified-evidence-sections-v1",
+        "sections": [
+          {
+            "claim_ids": [
+              "claim_fixture_1"
+            ],
+            "id": "section_executive_summary",
+            "kind": "executive_summary",
+            "notes": [],
+            "relation_ids": [],
+            "title": "Executive findings"
+          },
+          {
+            "claim_ids": [
+              "claim_fixture_1"
+            ],
+            "id": "section_findings",
+            "kind": "findings",
+            "notes": [],
+            "relation_ids": [],
+            "title": "Findings"
+          },
+          {
+            "claim_ids": [],
+            "id": "section_limitations",
+            "kind": "limitations",
+            "notes": [
+              "Who funded the observatory?"
+            ],
+            "relation_ids": [],
+            "title": "Limitations and open questions"
+          }
+        ],
+        "sources": [
+          {
+            "canonical_url": "https://evidence.example.test/observatory",
+            "conflict": false,
+            "digest": "75aafee216b31fb3b14dcb2b32b4654e2459e98f47d2b36d57d5deb55a47f4d0",
+            "id": "source_fixture_1",
+            "passage": "The synthetic observatory used solar power in 2026.",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-14T20:00:00Z",
+            "title": "Synthetic observatory record",
+            "url": "https://evidence.example.test/observatory"
+          }
+        ],
+        "summary": "One supported finding; funding details remain unresolved.",
+        "title": "Synthetic observatory brief",
+        "unresolved_questions": [
+          "Who funded the observatory?"
+        ]
+      }
+    },
+    {
+      "id": "job-structured-research-report",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "text-standard",
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "created_at": "2026-11-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 20,
+        "mode": "research_brief",
+        "model_id": "fixture-text",
+        "output_text": "Welcome to Tulshe.",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "fixture-text-v1",
+        "released_credits": 0,
+        "result": {
+          "assets": [],
+          "report": {
+            "budget": {
+              "pages_limit": 10,
+              "pages_used": 1,
+              "searches_limit": 12,
+              "searches_used": 1,
+              "tokens_limit": 12000,
+              "tokens_used": 8
+            },
+            "claims": [
+              {
+                "conflict": false,
+                "id": "claim_fixture_1",
+                "source_ids": [
+                  "source_fixture_1"
+                ],
+                "supported": true,
+                "text": "The synthetic observatory used solar power in 2026."
+              }
+            ],
+            "completion_reason": "source_budget_exhausted",
+            "coverage": "partial",
+            "layout_version": "verified-evidence-sections-v1",
+            "sections": [
+              {
+                "claim_ids": [
+                  "claim_fixture_1"
+                ],
+                "id": "section_executive_summary",
+                "kind": "executive_summary",
+                "notes": [],
+                "relation_ids": [],
+                "title": "Executive findings"
+              },
+              {
+                "claim_ids": [
+                  "claim_fixture_1"
+                ],
+                "id": "section_findings",
+                "kind": "findings",
+                "notes": [],
+                "relation_ids": [],
+                "title": "Findings"
+              },
+              {
+                "claim_ids": [],
+                "id": "section_limitations",
+                "kind": "limitations",
+                "notes": [
+                  "Who funded the observatory?"
+                ],
+                "relation_ids": [],
+                "title": "Limitations and open questions"
+              }
+            ],
+            "sources": [
+              {
+                "canonical_url": "https://evidence.example.test/observatory",
+                "conflict": false,
+                "digest": "75aafee216b31fb3b14dcb2b32b4654e2459e98f47d2b36d57d5deb55a47f4d0",
+                "id": "source_fixture_1",
+                "passage": "The synthetic observatory used solar power in 2026.",
+                "published_at": "2026-11-01T00:00:00Z",
+                "retrieved_at": "2026-11-14T20:00:00Z",
+                "title": "Synthetic observatory record",
+                "url": "https://evidence.example.test/observatory"
+              }
+            ],
+            "summary": "One supported finding; funding details remain unresolved.",
+            "title": "Synthetic observatory brief",
+            "unresolved_questions": [
+              "Who funded the observatory?"
+            ]
+          }
+        },
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "state": "completed",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
       }
     },
     {
@@ -6050,7 +6242,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -6108,7 +6300,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -9140,7 +9332,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -9198,7 +9390,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -11383,7 +11575,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -11441,7 +11633,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -14189,7 +14381,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -14247,7 +14439,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -16256,7 +16448,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",
@@ -16314,7 +16506,7 @@
             "provider_details": {},
             "qualified": false,
             "readiness": "blocked",
-            "release_id": "wikipedia-research-v1",
+            "release_id": "wikipedia-research-v2",
             "retention_days": 30,
             "route": "wikipedia-readonly",
             "source_scope": "English Wikipedia summaries only",

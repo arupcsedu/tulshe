@@ -1494,7 +1494,45 @@ extension Claim {
         try c.encodeIfPresent(self.`conflict`, forKey: .`conflict`)
     }
 }
+public struct ResearchSection: Codable, Sendable {
+    public let `id`: String
+    public let `kind`: String
+    public let `title`: String
+    public let `claim_ids`: [String]
+    public let `relation_ids`: [String]
+    public let `notes`: [String]
+}
+extension ResearchSection {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `kind`
+        case `title`
+        case `claim_ids`
+        case `relation_ids`
+        case `notes`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`kind` = try c.decode(String.self, forKey: .`kind`)
+        self.`title` = try c.decode(String.self, forKey: .`title`)
+        self.`claim_ids` = try c.decode([String].self, forKey: .`claim_ids`)
+        self.`relation_ids` = try c.decode([String].self, forKey: .`relation_ids`)
+        self.`notes` = try c.decode([String].self, forKey: .`notes`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`kind`, forKey: .`kind`)
+        try c.encode(self.`title`, forKey: .`title`)
+        try c.encode(self.`claim_ids`, forKey: .`claim_ids`)
+        try c.encode(self.`relation_ids`, forKey: .`relation_ids`)
+        try c.encode(self.`notes`, forKey: .`notes`)
+    }
+}
 public struct ResearchReport: Codable, Sendable {
+    public let `layout_version`: String?
+    public let `sections`: [ResearchSection]?
     public let `evidence_relations`: [[String: JSONValue]]?
     public let `title`: String
     public let `summary`: String
@@ -1513,6 +1551,8 @@ public struct ResearchReport: Codable, Sendable {
 }
 extension ResearchReport {
     private enum CodingKeys: String, CodingKey {
+        case `layout_version`
+        case `sections`
         case `evidence_relations`
         case `title`
         case `summary`
@@ -1531,6 +1571,8 @@ extension ResearchReport {
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`layout_version` = try c.decodeIfPresent(String.self, forKey: .`layout_version`)
+        self.`sections` = try c.decodeIfPresent([ResearchSection].self, forKey: .`sections`)
         self.`evidence_relations` = try c.decodeIfPresent([[String: JSONValue]].self, forKey: .`evidence_relations`)
         self.`title` = try c.decode(String.self, forKey: .`title`)
         self.`summary` = try c.decode(String.self, forKey: .`summary`)
@@ -1549,6 +1591,8 @@ extension ResearchReport {
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`layout_version`, forKey: .`layout_version`)
+        try c.encodeIfPresent(self.`sections`, forKey: .`sections`)
         try c.encodeIfPresent(self.`evidence_relations`, forKey: .`evidence_relations`)
         try c.encode(self.`title`, forKey: .`title`)
         try c.encode(self.`summary`, forKey: .`summary`)

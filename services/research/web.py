@@ -23,7 +23,7 @@ from .engine import ResearchBudget, ResearchError, _integer_limit, canonical_url
 from .fetch import GuardedFetcher, SourcePolicy, pinned_get
 from .relations import VERSION as RELATION_VERSION, annotate
 
-RELEASE = "approved-web-extractive-v1"
+RELEASE = "approved-web-extractive-v2"
 PARTIAL_TERMS = "Captured verified excerpts may be delivered and charged within the quoted maximum when source or attempt budgets end. No usable verified excerpts means zero charge."
 MAX_CONFIG_BYTES = 65536
 MAX_SEARCH_BYTES = 524288
@@ -197,7 +197,7 @@ def load_profile(*, expected_sha256=None):
 
 
 def component_pins(profile):
-    files = ["web.py", "fetch.py", "engine.py", "relations.py"]
+    files = ["web.py", "fetch.py", "engine.py", "relations.py", "report.py"]
     manifest = [{"file": name, "sha256": hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()} for name in files]
     return {"pipeline_release_id": RELEASE, "pipeline_digest": hashlib.sha256(_packed(manifest).encode()).hexdigest(),
             "profile_id": profile.id, "profile_sha256": profile.sha256,
@@ -442,6 +442,8 @@ def run_web_research(prompt, mode="research_brief", limits=None, *, expected_pin
         report["summary"] = "\n\n".join(claim["text"] for claim in claims) or "No usable verified excerpts were captured from the approved web profile."
         report["coverage"] = "partial" if claims else "none"
         report["evidence_relations"] = annotate(sources, claims)
+        from .report import attach_sections
+        attach_sections(report)
         return len(json.dumps(report, ensure_ascii=False).encode())
     if rebuild() > capture_report_limit:
         report["completion_reason"] = "output_budget_exhausted"

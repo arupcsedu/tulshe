@@ -71,7 +71,7 @@ def annotate(sources,claims):
 def verify(report,*,expected_policy=None):
  pins=report.get('component_pins',{});plan=report.get('plan',{});audit=report.get('audit',{})
  markers=[part.get(key) for part,key in [(pins,'source_relation_policy'),(plan,'source_relation_policy'),(audit,'source_relation_method')] if isinstance(part,dict)]
- required=expected_policy is not None or any(value is not None for value in markers) or isinstance(pins,dict) and pins.get('pipeline_release_id')=='wikipedia-qwen38-verified-quotes-v2'
+ required=expected_policy is not None or any(value is not None for value in markers) or isinstance(pins,dict) and pins.get('pipeline_release_id') in {'wikipedia-qwen38-verified-quotes-v2','wikipedia-qwen38-verified-quotes-v3'}
  if expected_policy is not None and expected_policy!=VERSION or any(value is not None and value!=VERSION for value in markers):return False
  if 'evidence_relations' not in report:return not required
  if report['evidence_relations']!=analyze(report['sources']):return False

@@ -1,0 +1,32 @@
+# Local feature verification
+
+Run from the project checkout with its existing virtualenv, pinned Node,
+Playwright browser/dependencies and Docker access. PostgreSQL's pinned image
+must already exist locally; the runner uses `--pull never`.
+
+```sh
+.venv/bin/python tools/verify_feature.py registered-json
+.venv/bin/python tools/verify_feature.py research-sections
+```
+
+Each command creates one fresh nonce-labeled PostgreSQL container, volume and
+network and publishes only an ephemeral loopback port. It passes a private
+custody receipt and DSN to the reviewed independent API and browser campaigns.
+Those campaigns use fresh schemas, encrypted data roots and credentials, verify
+the live database identity before imports/migrations, and reject port 55432.
+The context removes only its own exact labeled Docker resources after child
+cleanup. Raw results remain private under `.data/<feature>/`; sanitized accepted
+evidence is published separately under `artifacts/verification/`.
+
+The registered JSON campaign uses synthetic tokenizer/completion bytes through
+real API/worker transport paths. Research sections use an original frozen
+synthetic corpus through the actual research and document encoders. Neither
+command starts a native model, changes a runtime attestation, or uses a GPU.
+Native verification must separately use the exact qualified model/runtime on
+physical devices 0 and 4 under the two-A100 admission policy.
+
+Operator format definitions use the private regular-file registry described in
+[ADR 0013](decisions/0013-approved-json-formats.md). Installation alone does not
+advertise a custom format on an unqualified native schema/parser profile.
+Research section semantics are specified in
+[ADR 0014](decisions/0014-research-evidence-sections.md).

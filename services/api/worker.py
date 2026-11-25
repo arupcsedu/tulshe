@@ -514,13 +514,21 @@ def _finish(conn,job,result,*,safety_decision=None):
         if not publishable(conn,current):return
     from .operations import assert_route
     assert_route(conn,current['payload'],accepted=True)
-    if current['payload'].get('route')=='approved-web-readonly':
-        from .research_web import validate_publication
-        from services.research.engine import ResearchError
-        try:validate_publication(current['payload'],result)
+    from . import research_report
+    from services.research.engine import ResearchError
+    organized_research=research_report.selected(current['payload'],result)
+    accepted_report_digest=None
+    def research_guard():
+        nonlocal accepted_report_digest
+        fingerprint=research_report.report_digest(result)
+        if accepted_report_digest is not None and fingerprint!=accepted_report_digest:
+            raise ResearchError('REPORT_POLICY','The scanned report changed before settlement')
+        research_report.validate_publication(current['payload'],result)
+        accepted_report_digest=fingerprint
+    if organized_research:
+        try:research_guard()
         except ResearchError as exc:
-            jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'research_source_unavailable','message':'The accepted research source policy is unavailable. Your hold was released.','details':{'reason_code':exc.code}})
-            return
+            _invalid_research(conn,job,current,exc);return
     from . import safety
     decision=safety_decision or safety.check_output(conn,job,text=result.get('text') if 'text' in result else json.dumps(result.get('report',{}),sort_keys=True,ensure_ascii=False))
     if not jobs.text_profile_current(current['payload']):
@@ -528,13 +536,11 @@ def _finish(conn,job,result,*,safety_decision=None):
     if decision.status=='block':
         jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()},**_terminal_options(job));return
     if decision.status!='allow':_hold_result(conn,job,result,decision);return
-    if current['payload'].get('route')=='approved-web-readonly':
-        # A source policy can be withdrawn while an output safety decision is
-        # pending. The final check also runs for later staff release of a hold.
-        try:validate_publication(current['payload'],result)
+    if organized_research:
+        # Also applies when staff release the original encrypted safety hold.
+        try:research_guard()
         except ResearchError as exc:
-            jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'research_source_unavailable','message':'The accepted research source policy is unavailable. Your hold was released.','details':{'reason_code':exc.code}})
-            return
+            _invalid_research(conn,job,current,exc);return
     if current['payload'].get('route')=='trained-private-smollm-cpu' and not publishable(conn,current):return
     result.setdefault('provenance',{})['safety']=decision.public()
     sglang=current['payload'].get('route')=='native-sglang-text'
@@ -555,7 +561,20 @@ def _finish(conn,job,result,*,safety_decision=None):
             elif sglang and not jobs.text_profile_current(current['payload']):_withdrawn_text(conn,job)
             else:_invalid_json(conn,job)
         return
+    if organized_research:
+        try:
+            with conn.transaction():
+                _complete_text_result(conn,job,current,result,publication_guard=research_guard)
+        except ResearchError as exc:_invalid_research(conn,job,current,exc)
+        return
     _complete_text_result(conn,job,current,result)
+
+def _invalid_research(conn,job,current,error):
+    web=current['payload'].get('route')=='approved-web-readonly'
+    jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
+        'code':'research_source_unavailable' if web else 'research_report_invalid',
+        'message':'The accepted research source policy is unavailable. Your hold was released.' if web else 'The research report could not be verified. Your hold was released.',
+        'details':{'reason_code':error.code}},**_terminal_options(job))
 
 def _invalid_tool(conn,job):
     if job.get('_lease_token') and not _owns(conn,job):
@@ -573,7 +592,8 @@ def _withdrawn_text(conn,job):
     jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
         'code':'text_profile_withdrawn','message':'The accepted text profile changed. Your hold was released.','details':{}},**_terminal_options(job))
 
-def _complete_text_result(conn,job,current,result,*,structured=False):
+def _complete_text_result(conn,job,current,result,*,structured=False,publication_guard=None):
+    if publication_guard:publication_guard()
     if structured:
         conn.execute('UPDATE jobs SET output_text=%s WHERE id=%s',(result['text'],job['id']))
     elif job.get('_hold_text') and result.get('text'):
@@ -586,6 +606,7 @@ def _complete_text_result(conn,job,current,result,*,structured=False):
     if current['payload']['mode']=='text' and not result.get('text','').strip():state,charged='failed',0
     jobs.emit(conn,job["id"],"result",result)
     if result.get('usage'):conn.execute('UPDATE inference_attempts SET usage=%s,updated_at=now() WHERE job_id=%s',(jsonb(result['usage']),job['id']))
+    if publication_guard:publication_guard()
     jobs.terminal(conn,job["workspace_id"],job["id"],state,charged,result,**_terminal_options(job))
 
 def resolve_quarantined(conn,case,decision):

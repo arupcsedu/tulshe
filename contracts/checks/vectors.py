@@ -121,6 +121,16 @@ def build_vectors(fixtures):
         "release_id":"fixture-image-v1","environment_profile":"cpu-dev","synthetic":True})
     add("source-null-dates", "Source", dict(fixtures["report"][1]["sources"][0],
         published_at=None, modified_at=None))
+    section_report=deepcopy(fixtures["report"][1])
+    section_report['budget'].update(tokens_used=len(section_report['sources'][0]['passage'].split()),tokens_limit=12000)
+    claim_ids=[claim['id'] for claim in section_report['claims']]
+    section_report.update(layout_version="verified-evidence-sections-v1",sections=[
+        {"id":"section_executive_summary","kind":"executive_summary","title":"Executive findings","claim_ids":claim_ids[:3],"relation_ids":[],"notes":[]},
+        {"id":"section_findings","kind":"findings","title":"Findings","claim_ids":claim_ids,"relation_ids":[],"notes":[]},
+        {"id":"section_limitations","kind":"limitations","title":"Limitations and open questions","claim_ids":[],"relation_ids":[],"notes":section_report['unresolved_questions']},
+    ])
+    add("structured-research-report","ResearchReport",section_report)
+    add("job-structured-research-report","Job",dict(job,mode="research_brief",result={"report":section_report,"assets":[]}))
     add("project-branch", "ProjectBranch", dict(project, parent_project_id="project_origin",
         parent_revision=3, asset_mapping={"asset_origin":"asset_copy"}))
     add("export-pdf", "ExportQuoteRequest", {"format":"pdf","report_job_id":job["id"]})

@@ -5442,6 +5442,14 @@
       },
       "ResearchReport": {
         "additionalProperties": true,
+        "dependentRequired": {
+          "layout_version": [
+            "sections"
+          ],
+          "sections": [
+            "layout_version"
+          ]
+        },
         "properties": {
           "audit": {
             "additionalProperties": true,
@@ -5479,6 +5487,12 @@
             },
             "type": "array"
           },
+          "layout_version": {
+            "enum": [
+              "verified-evidence-sections-v1"
+            ],
+            "type": "string"
+          },
           "model_stages": {
             "items": {
               "additionalProperties": true,
@@ -5499,6 +5513,14 @@
               "additionalProperties": true,
               "type": "object"
             },
+            "type": "array"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchSection"
+            },
+            "maxItems": 10,
+            "minItems": 1,
             "type": "array"
           },
           "sources": {
@@ -5528,6 +5550,271 @@
           "coverage",
           "completion_reason",
           "unresolved_questions"
+        ],
+        "type": "object"
+      },
+      "ResearchSection": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "executive_summary"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "section_executive_summary"
+                },
+                "title": {
+                  "const": "Executive findings"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "background"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "section_background"
+                },
+                "title": {
+                  "const": "Background"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "findings"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "section_findings"
+                },
+                "title": {
+                  "const": "Findings"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "methods"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "section_methods"
+                },
+                "title": {
+                  "const": "Methods"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "applications"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "section_applications"
+                },
+                "title": {
+                  "const": "Applications"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "timeline"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "section_timeline"
+                },
+                "title": {
+                  "const": "Timeline"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "risks"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "section_risks"
+                },
+                "title": {
+                  "const": "Risks and tradeoffs"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "discrepancies"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "section_discrepancies"
+                },
+                "title": {
+                  "const": "Possible source discrepancies"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "limitations"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "section_limitations"
+                },
+                "title": {
+                  "const": "Limitations and open questions"
+                }
+              }
+            }
+          }
+        ],
+        "properties": {
+          "claim_ids": {
+            "items": {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 200,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "id": {
+            "pattern": "^section_(executive_summary|background|findings|methods|applications|timeline|risks|discrepancies|limitations)$",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "executive_summary",
+              "background",
+              "findings",
+              "methods",
+              "applications",
+              "timeline",
+              "risks",
+              "discrepancies",
+              "limitations"
+            ],
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "type": "array"
+          },
+          "relation_ids": {
+            "items": {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 128,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "claim_ids",
+          "relation_ids",
+          "notes"
         ],
         "type": "object"
       },

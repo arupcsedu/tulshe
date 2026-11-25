@@ -87,6 +87,8 @@ def verify_report(report: dict, *, allowed_hosts: set[str] | None = None, source
             raise ResearchError("FABRICATED_CITATION", "Claim cites evidence outside the approved corpus")
         if claim["supported"] and not any(claim["text"] in sources[ref]["passage"] for ref in claim["source_ids"]):
             raise ResearchError("UNSUPPORTED_CLAIM", "Fixture support requires a directly captured passage")
+    from .report import verify_sections
+    verify_sections(report)
 
 
 def run_research(prompt: str, mode: str = "research_brief", limits: dict | None = None, *, corpus: list[dict] | None = None, cancelled: Callable[[],bool] = lambda: False, now: Callable[[],datetime] = lambda: datetime.now(timezone.utc)) -> dict:
@@ -130,5 +132,7 @@ def run_research(prompt: str, mode: str = "research_brief", limits: dict | None 
     coverage="none" if not sources else "partial" if reason!="completed" or unresolved else "complete"
     if reason!="completed": unresolved.append({"cancelled":"Research was cancelled before all planned evidence was checked.","no_sources":"No approved frozen source directly matched this question."}.get(reason,"The accepted research budget ended before all candidate evidence was checked."))
     report={"title":prompt.strip()[:160],"summary":"\n\n".join(claim["text"] for claim in claims) or "No verified findings were available in the approved corpus.","claims":claims,"sources":sources,"coverage":coverage,"completion_reason":reason,"unresolved_questions":unresolved,"budget":budget.snapshot(),"plan":plan,"qualification":{"profile":"cpu-dev","synthetic_corpus":True,"live_search":False,"llm_synthesis":False}}
+    from .report import attach_sections
+    attach_sections(report)
     verify_report(report)
     return report
