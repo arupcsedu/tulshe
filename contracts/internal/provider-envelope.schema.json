@@ -5312,6 +5312,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "export_source_expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
           "funding_source": {
             "enum": [
               "allowance",

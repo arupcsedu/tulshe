@@ -119,7 +119,8 @@ def run(phase):
                 'tests/verification/workspace_documents/test_engine.py',
                 'tests/verification/workspace_documents/test_api.py',
                 'tests/verification/retention_terms/test_api.py',
-                'tests/verification/upload_retention/test_api.py', '--junitxml=' + str(xml)])
+                'tests/verification/upload_retention/test_api.py',
+                'tests/verification/export_availability/test_api.py', '--junitxml=' + str(xml)])
             try:
                 process.wait(timeout=600)
             except subprocess.TimeoutExpired:
@@ -133,7 +134,11 @@ def run(phase):
                 result['counts'] = counts
                 result['passed_tests'] = counts['tests'] - sum(counts[key] for key in ('failures', 'errors', 'skipped'))
                 result['junit_sha256'] = file_hash(xml)
-            result['passed'] = (process.returncode == 0 and result.get('passed_tests', 0) > 0
+                result['export_availability_cases'] = sum(
+                    'export_availability' in case.attrib.get('classname', '')
+                    for case in ET.parse(xml).getroot().findall('.//testcase'))
+            result['passed'] = (process.returncode == 0 and result.get('passed_tests') == 83
+                                and result.get('export_availability_cases') == 22
                                 and result.get('counts', {}).get('skipped') == 0)
         else:
             current_phase = 'services'
@@ -186,6 +191,9 @@ def run(phase):
                     current_phase = 'independent-downloaded-document-inspection'
                     from .documents import inspect_downloads
                     result['document_inspection'] = inspect_downloads(folder)
+                    browser_receipt = json.loads((folder / 'browser-receipt.json').read_text())
+                    result['export_availability'] = browser_receipt['export_availability']
+                    assert result['export_availability']['passed'] is True
                     upload_retention = json.loads((folder / 'upload-retention-browser.json').read_text())
                     assert upload_retention['passed'] is True
                     downloaded_original = scratch / 'downloads' / 'upload-retention-original.txt'

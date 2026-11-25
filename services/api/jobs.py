@@ -342,6 +342,9 @@ def quote(conn,workspace,user,body):
         from datetime import datetime
         deadlines=[datetime.fromisoformat(source['expires_at'].replace('Z','+00:00')) for source in payload['document_sources']]
         payload['document_source_expires_at']=min([datetime.fromisoformat(payload['created_at'])+timedelta(days=payload['retention_days']),*deadlines]).isoformat()
+    if cap['route']=='editor-export':
+        from .editing import source_expiry
+        payload['export_source_expires_at']=source_expiry(conn,workspace['id'],payload).isoformat()
     assert_text_quote(cap)
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
     return payload

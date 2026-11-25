@@ -79,6 +79,7 @@ def api(folder, port):
             model_stages = conn.execute('SELECT count(*) n FROM research_stages').fetchone()['n']
             attempts = conn.execute('SELECT count(*) n FROM inference_attempts').fetchone()['n']
             quote_count = conn.execute('SELECT count(*) n FROM quotes').fetchone()['n']
+            export_quotes = conn.execute("SELECT id,payload->>'capability_id' capability_id,payload->>'export_source_expires_at' export_source_expires_at FROM quotes WHERE payload->>'route'='editor-export' ORDER BY created_at,id").fetchall()
             workspace_retention_days = conn.execute("SELECT retention_days FROM workspaces WHERE id='workspace_alpha'").fetchone()['retention_days']
             ledger = financial_digest(conn)
             audit_rows = conn.execute('SELECT * FROM audit ORDER BY id').fetchall()
@@ -123,6 +124,7 @@ def api(folder, port):
                 'model_stages': model_stages, 'inference_attempts': attempts,
                 'workspace_retention_days': workspace_retention_days,
                 'quote_count': quote_count,
+                'export_quotes': export_quotes,
                 'calls': {kind: calls.count(kind) for kind in sorted(set(calls))},
                 'decoder_calls': list(decoders), 'unexpected_commands': list(denied),
                 'unexpected_http': list(unexpected_http),

@@ -46,6 +46,17 @@ def build_vectors(fixtures):
     add('quote-shorter-retention','Quote',dict(quote,retention_days=1))
     legacy_quote=deepcopy(quote);legacy_quote.pop('retention_days',None)
     add('quote-legacy-retention-absent','Quote',legacy_quote)
+    export_quote=deepcopy(quote)
+    export_quote.update(capability_id='export-pdf',mode='export',model_id='report-document-v1',
+        route='editor-export',release_id='editor-export-v1',max_credits=5,
+        input={'prompt':'Export project','asset_ids':[],'report_job_id':job['id'],'timeline_revision':1},
+        parameters={},limits={'max_duration_seconds':180,'max_clips':16,'max_output_bytes':134217728},
+        routing={'version':'editor-v1','selection':'explicit','mode_group':'export','task_type':'export',
+            'difficulty':'standard','capability_id':'export-pdf','reason':'Immutable project export snapshot','limitation':None},
+        export_source_expires_at='2026-11-15T20:00:00.123456+00:00')
+    add('quote-export-source-expiry','Quote',export_quote)
+    legacy_export=deepcopy(export_quote);legacy_export.pop('export_source_expires_at')
+    add('quote-export-source-expiry-legacy-absent','Quote',legacy_export)
     add("quote-private-workspace", "Quote", dict(quote,workspace_id="workspace_creator",
         workspace_namespace="workspace_creator",capability_id="text-private-smollm",
         model_id="HuggingFaceTB/SmolLM2-135M",route="trained-private-smollm-cpu",
@@ -392,6 +403,7 @@ def build_vectors(fixtures):
         {"id":"missing-required-job-id", "schema":"Job", "value":{k:v for k,v in job.items() if k!="id"}},
         {"id":"wrong-integer-type", "schema":"Credits", "value":dict(credits,held_credits="20")},
         {"id":"quote-retention-boolean","schema":"Quote","value":dict(quote,retention_days=True)},
+        {"id":"quote-export-source-expiry-boolean","schema":"Quote","value":dict(export_quote,export_source_expires_at=True)},
         {"id":"null-required-object", "schema":"ErrorResponse", "value":{"error":None}},
         {"id":"wrong-public-text-profile-digest-type", "schema":"Quote", "value":dict(sg_quote,text_profile_sha256=8)},
         {"id":"outline-bullets-not-array", "schema":"OutlineJSONValue", "value":{**outline_value,"bullets":"not an array"}},

@@ -236,6 +236,53 @@
       }
     },
     {
+      "id": "quote-export-source-expiry-boolean",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "export-pdf",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "export_source_expires_at": true,
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Export project",
+          "report_job_id": "job_fixture",
+          "timeline_revision": 1
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "max_clips": 16,
+          "max_duration_seconds": 180,
+          "max_output_bytes": 134217728
+        },
+        "max_credits": 5,
+        "mode": "export",
+        "model_id": "report-document-v1",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "editor-export-v1",
+        "retention_days": 30,
+        "route": "editor-export",
+        "routing": {
+          "capability_id": "export-pdf",
+          "difficulty": "standard",
+          "limitation": null,
+          "mode_group": "export",
+          "reason": "Immutable project export snapshot",
+          "selection": "explicit",
+          "task_type": "export",
+          "version": "editor-v1"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
       "id": "null-required-object",
       "schema": "ErrorResponse",
       "value": {
@@ -3357,6 +3404,99 @@
           "selection": "explicit",
           "task_type": "text",
           "version": "routing_2026_11_v3"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-export-source-expiry",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "export-pdf",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "export_source_expires_at": "2026-11-15T20:00:00.123456+00:00",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Export project",
+          "report_job_id": "job_fixture",
+          "timeline_revision": 1
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "max_clips": 16,
+          "max_duration_seconds": 180,
+          "max_output_bytes": 134217728
+        },
+        "max_credits": 5,
+        "mode": "export",
+        "model_id": "report-document-v1",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "editor-export-v1",
+        "retention_days": 30,
+        "route": "editor-export",
+        "routing": {
+          "capability_id": "export-pdf",
+          "difficulty": "standard",
+          "limitation": null,
+          "mode_group": "export",
+          "reason": "Immutable project export snapshot",
+          "selection": "explicit",
+          "task_type": "export",
+          "version": "editor-v1"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-export-source-expiry-legacy-absent",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "export-pdf",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Export project",
+          "report_job_id": "job_fixture",
+          "timeline_revision": 1
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "max_clips": 16,
+          "max_duration_seconds": 180,
+          "max_output_bytes": 134217728
+        },
+        "max_credits": 5,
+        "mode": "export",
+        "model_id": "report-document-v1",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "editor-export-v1",
+        "retention_days": 30,
+        "route": "editor-export",
+        "routing": {
+          "capability_id": "export-pdf",
+          "difficulty": "standard",
+          "limitation": null,
+          "mode_group": "export",
+          "reason": "Immutable project export snapshot",
+          "selection": "explicit",
+          "task_type": "export",
+          "version": "editor-v1"
         },
         "workspace_id": "workspace_alpha"
       }

@@ -155,6 +155,7 @@ for _document_schema in ('Capability','Quote'):
     schemas[_document_schema]['properties']['research_document_pins']=ref('ResearchDocumentPins')
 schemas['Quote']['properties'].update(document_sources={'type':'array','items':ref('ResearchDocumentSource'),'minItems':1,'maxItems':8},document_source_expires_at=DT)
 schemas['Quote']['properties']['retention_days']={'type':'integer','minimum':1,'maximum':180}
+schemas['Quote']['properties']['export_source_expires_at']=DT
 schemas['Job']['properties']['document_source_expires_at']=DT
 for _document_schema,_document_required in [('Capability',['research_document_pins']),('Quote',['research_document_pins','document_sources','document_source_expires_at']),('Job',['document_source_expires_at'])]:
     schemas[_document_schema].setdefault('allOf',[]).append({'if':{'properties':{'route':{'const':'workspace-documents-readonly'}},'required':['route']},'then':{'required':_document_required}})
