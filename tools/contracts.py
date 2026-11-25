@@ -57,7 +57,8 @@ schemas = {
  "JobInput": obj({"reference_asset_id":S,"performer_consent":ref("PerformerConsent"),"prompt": {"type": "string", "minLength": 1, "maxLength": 32000}, "asset_ids": arr(S), "lyrics": S, "style": S, "master_asset_id": S, "master_offset_ms": I}, ["prompt"]),
  "QuoteRequest": obj({"project_id": S, "capability_id": {"type":"string", "description":"Use auto for server-owned task/difficulty routing, or an exact existing capability ID."}, "mode_group": enum(["text", "image", "music", "video", "research"]), "task_type": enum(["text", "image", "song", "speech", "effects", "video", "research"]), "difficulty": {**enum(["simple", "standard", "advanced"]), "default":"standard"}, "selection": enum(["auto", "explicit"]), "input": ref("JobInput"), "parameters": ANY, "consent": nullable(ref("Consent"))}, ["project_id", "capability_id", "input"]),
  "Quote": obj({"conditioning":ref("ConditioningRequirements"),"conditioning_refs":ref("ConditioningRefs"),"conditioning_adapter_digest":S,"id": S, "workspace_id": S, "project_id": S, "capability_id": S, "mode": enum(JOB_MODES), "model_id": S, "route": S, "release_id": S, "price_version": S, "max_credits": I, "funding_source": enum(["allowance", "paid", "mixed"]), "expires_at": DT, "created_at": DT, "input": ref("JobInput"), "parameters": ANY, "limits": ANY, "input_digest": S, "consent": nullable(ref("Consent")), "cancel_terms": S, "partial_terms": S, "data_handling_terms": S, "research_model_pins": ANY, "tokenizer_digest": nullable(S), "template_digest": nullable(S), "upstream_revision": nullable(S), "routing": ref("RoutingResolution")}, ["id", "workspace_id", "project_id", "capability_id", "mode", "model_id", "route", "release_id", "price_version", "max_credits", "funding_source", "expires_at", "input", "parameters", "limits", "input_digest"]),
- "TimelineClip": obj({"asset_id":{"type":"string","minLength":1,"maxLength":128},"offset_ms":{"type":"integer","minimum":0,"maximum":180000,"default":0},"duration_ms":{"type":"integer","minimum":100,"maximum":180000},"fade_in_ms":{"type":"integer","minimum":0,"maximum":3000,"default":0},"fade_out_ms":{"type":"integer","minimum":0,"maximum":3000,"default":0}},["asset_id","duration_ms"]),
+ "TimelineFraming": obj({"x":{"type":"integer","minimum":0,"maximum":1000},"y":{"type":"integer","minimum":0,"maximum":1000}},["x","y"],additionalProperties=False),
+ "TimelineClip": obj({"asset_id":{"type":"string","minLength":1,"maxLength":128},"offset_ms":{"type":"integer","minimum":0,"maximum":180000,"default":0},"duration_ms":{"type":"integer","minimum":100,"maximum":180000},"fade_in_ms":{"type":"integer","minimum":0,"maximum":3000,"default":0},"fade_out_ms":{"type":"integer","minimum":0,"maximum":3000,"default":0},"framing":ref("TimelineFraming")},["asset_id","duration_ms"]),
  "TimelineCaption": obj({"start_ms":{"type":"integer","minimum":0,"maximum":180000},"end_ms":{"type":"integer","minimum":1,"maximum":180000},"text":{"type":"string","minLength":1,"maxLength":500}},["start_ms","end_ms","text"]),
  "Timeline": obj({"clips":{"type":"array","items":ref("TimelineClip"),"maxItems":16},"captions":{"type":"array","items":ref("TimelineCaption"),"maxItems":100},"master_asset_id":nullable(S),"master_offset_ms":{"type":"integer","minimum":0,"maximum":180000,"default":0},"width":{"type":"integer","minimum":256,"maximum":1920,"multipleOf":2,"default":1280},"height":{"type":"integer","minimum":256,"maximum":1920,"multipleOf":2,"default":720}}),
  "ProjectTimeline": obj({"project_id":S,"revision":{"type":"integer","minimum":1},"timeline":ref("Timeline")},["project_id","revision","timeline"]),
@@ -521,6 +522,15 @@ def generated_swift():
             method = "encode" if field in schema["required"] else "encodeIfPresent"
             out.append(f"        try c.{method}(self.`{field}`, forKey: .`{field}`)")
         out.extend(["    }", "}"])
+        if name=="TimelineClip":
+            # Optional let fields add required memberwise arguments in Swift.
+            # An extension overload preserves old source callers while retaining
+            # the new full memberwise initializer and explicit Codable fields.
+            out.extend(["extension TimelineClip {",
+                "    public init(asset_id: String, offset_ms: Int64?, duration_ms: Int64, fade_in_ms: Int64?, fade_out_ms: Int64?) {",
+                "        self.asset_id = asset_id", "        self.offset_ms = offset_ms",
+                "        self.duration_ms = duration_ms", "        self.fade_in_ms = fade_in_ms",
+                "        self.fade_out_ms = fade_out_ms", "        self.framing = nil", "    }", "}"])
         if name=="FixedJSONValue":
             # Optional let fields do not supply default memberwise arguments.
             # Retain the original answer-only initializer for source consumers.

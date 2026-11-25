@@ -21,7 +21,7 @@ OPTIONS={
 FLAGS={'-vn':'without_video','-sn':'without_subtitles','-dn':'without_data','-nostdin':'no_stdin','-xerror':'strict_decode'}
 FILTERS={
  'scale':r'[0-9]{1,4}:[0-9]{1,4}:force_original_aspect_ratio=increase',
- 'crop':r'[0-9]{1,4}:[0-9]{1,4}','setsar':r'1','fps':r'(?:24|25|30)','format':r'(?:yuv420p|rgb24)',
+ 'crop':r'[0-9]{1,4}:[0-9]{1,4}(?::2\*floor\(\(iw-ow\)\*(?:0|[1-9][0-9]{0,3})/2000\):2\*floor\(\(ih-oh\)\*(?:0|[1-9][0-9]{0,3})/2000\))?','setsar':r'1','fps':r'(?:24|25|30)','format':r'(?:yuv420p|rgb24)',
  'fade':r't=(?:in|out):st='+NUMBER+r':d='+NUMBER,
  'afade':r't=(?:in|out):st='+NUMBER+r':d='+NUMBER,'aresample':r'(?:16000|24000|44100|48000)',
  'apad':r'whole_len=[1-9][0-9]{0,6}','atrim':r'end_sample=[1-9][0-9]{0,6}',
@@ -32,6 +32,8 @@ def _filters(value):
  for item in value.split(','):
   kind,separator,parameters=item.partition('=')
   if not separator or kind not in FILTERS or not re.fullmatch(FILTERS[kind],parameters):raise RecipeError('Unsupported filter recipe')
+  if kind=='crop' and parameters.count(':')==3:
+   if any(int(anchor)>1000 for anchor in re.findall(r'\*([0-9]+)/2000',parameters)):raise RecipeError('Crop anchor exceeds bound')
   if kind in {'apad','atrim'} and int(parameters.split('=')[1])>8640000:raise RecipeError('Audio sample bound exceeded')
   result.append({'kind':kind,'parameters':parameters})
  if not 1<=len(result)<=12:raise RecipeError('Filter count exceeded')

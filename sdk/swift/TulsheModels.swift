@@ -1198,12 +1198,33 @@ extension Quote {
         try c.encodeIfPresent(self.`tool_profile_sha256`, forKey: .`tool_profile_sha256`)
     }
 }
+public struct TimelineFraming: Codable, Sendable {
+    public let `x`: Int64
+    public let `y`: Int64
+}
+extension TimelineFraming {
+    private enum CodingKeys: String, CodingKey {
+        case `x`
+        case `y`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`x` = try c.decode(Int64.self, forKey: .`x`)
+        self.`y` = try c.decode(Int64.self, forKey: .`y`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`x`, forKey: .`x`)
+        try c.encode(self.`y`, forKey: .`y`)
+    }
+}
 public struct TimelineClip: Codable, Sendable {
     public let `asset_id`: String
     public let `offset_ms`: Int64?
     public let `duration_ms`: Int64
     public let `fade_in_ms`: Int64?
     public let `fade_out_ms`: Int64?
+    public let `framing`: TimelineFraming?
 }
 extension TimelineClip {
     private enum CodingKeys: String, CodingKey {
@@ -1212,6 +1233,7 @@ extension TimelineClip {
         case `duration_ms`
         case `fade_in_ms`
         case `fade_out_ms`
+        case `framing`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1220,6 +1242,7 @@ extension TimelineClip {
         self.`duration_ms` = try c.decode(Int64.self, forKey: .`duration_ms`)
         self.`fade_in_ms` = try c.decodeIfPresent(Int64.self, forKey: .`fade_in_ms`)
         self.`fade_out_ms` = try c.decodeIfPresent(Int64.self, forKey: .`fade_out_ms`)
+        self.`framing` = try c.decodeIfPresent(TimelineFraming.self, forKey: .`framing`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1228,6 +1251,17 @@ extension TimelineClip {
         try c.encode(self.`duration_ms`, forKey: .`duration_ms`)
         try c.encodeIfPresent(self.`fade_in_ms`, forKey: .`fade_in_ms`)
         try c.encodeIfPresent(self.`fade_out_ms`, forKey: .`fade_out_ms`)
+        try c.encodeIfPresent(self.`framing`, forKey: .`framing`)
+    }
+}
+extension TimelineClip {
+    public init(asset_id: String, offset_ms: Int64?, duration_ms: Int64, fade_in_ms: Int64?, fade_out_ms: Int64?) {
+        self.asset_id = asset_id
+        self.offset_ms = offset_ms
+        self.duration_ms = duration_ms
+        self.fade_in_ms = fade_in_ms
+        self.fade_out_ms = fade_out_ms
+        self.framing = nil
     }
 }
 public struct TimelineCaption: Codable, Sendable {

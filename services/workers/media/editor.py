@@ -43,6 +43,15 @@ def _clip_audio(original,row,clip,target,cancelled):
     if clip['fade_out_ms']:filters.append(f"afade=t=out:st={seconds-clip['fade_out_ms']/1000}:d={clip['fade_out_ms']/1000}")
     run([*args,'-map',audio_index,'-t',str(seconds),'-vn','-af',','.join(filters),'-ar','48000','-ac','2','-c:a','pcm_s16le',str(target)],cancelled)
 
+def _crop_filter(width,height,clip):
+    if 'framing' not in clip:return f'crop={width}:{height}'
+    framing=clip['framing']
+    if not isinstance(framing,dict) or set(framing)!={'x','y'} or any(type(framing[axis]) is not int or not 0<=framing[axis]<=1000 for axis in ('x','y')):
+        raise ValueError('Invalid frozen clip framing')
+    # Cover scaling can leave odd travel. Round down to an even luma coordinate
+    # so YUV420 chroma stays aligned, including the far edge and explicit center.
+    return f"crop={width}:{height}:2*floor((iw-ow)*{framing['x']}/2000):2*floor((ih-oh)*{framing['y']}/2000)"
+
 def export(job,cancelled=lambda:False):
     with ExitStack() as stack:return _export(job,cancelled,stack)
 
@@ -70,13 +79,14 @@ def _export(job,cancelled,stack):
         if cancelled():raise InterruptedError('Export cancelled')
         original,row=materialize(workspace,project_id,clip['asset_id'],stack)
         lineage.append({'asset_id':row['id'],'sha256':row['checksum'],'offset_ms':clip['offset_ms'],'duration_ms':clip['duration_ms'],'order':index})
+        if 'framing' in clip:lineage[-1]['framing']=dict(clip['framing'])
         seconds=clip['duration_ms']/1000;offset=clip['offset_ms']/1000
         suffix='mp4' if fmt=='mp4' else 'wav';segment=folder/f'clip-{index:02}.{suffix}'
         if fmt=='mp4':
             args=['-loop','1','-i',str(original)] if row['mime_type'].startswith('image/') else ['-ss',str(offset),'-i',str(original)]
             if row['mime_type'].startswith('audio/'):
                 args=['-f','lavfi','-i',f'color=c=black:s={width}x{height}:r=24','-ss',str(offset),'-i',str(original)]
-            filters=[f'scale={width}:{height}:force_original_aspect_ratio=increase',f'crop={width}:{height}','setsar=1','fps=24','format=yuv420p']
+            filters=[f'scale={width}:{height}:force_original_aspect_ratio=increase',_crop_filter(width,height,clip),'setsar=1','fps=24','format=yuv420p']
             if clip['fade_in_ms']:filters.append(f"fade=t=in:st=0:d={clip['fade_in_ms']/1000}")
             if clip['fade_out_ms']:filters.append(f"fade=t=out:st={seconds-clip['fade_out_ms']/1000}:d={clip['fade_out_ms']/1000}")
             args+=['-map','0:v:0','-vf',','.join(filters),'-t',str(seconds),'-c:v','libx264','-preset','veryfast','-threads','2',str(segment)]

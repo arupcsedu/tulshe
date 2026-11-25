@@ -57,6 +57,10 @@ def build_vectors(fixtures):
     add('quote-export-source-expiry','Quote',export_quote)
     legacy_export=deepcopy(export_quote);legacy_export.pop('export_source_expires_at')
     add('quote-export-source-expiry-legacy-absent','Quote',legacy_export)
+    legacy_clip={'asset_id':'asset_framing_fixture','duration_ms':1000}
+    add('timeline-framing-legacy-absent','TimelineClip',legacy_clip)
+    for name,x,y in [('near',0,0),('center',500,500),('far',1000,1000)]:
+        add('timeline-framing-'+name,'TimelineClip',dict(legacy_clip,framing={'x':x,'y':y}))
     add("quote-private-workspace", "Quote", dict(quote,workspace_id="workspace_creator",
         workspace_namespace="workspace_creator",capability_id="text-private-smollm",
         model_id="HuggingFaceTB/SmolLM2-135M",route="trained-private-smollm-cpu",
@@ -410,6 +414,7 @@ def build_vectors(fixtures):
         {"id":"calculator-operand-not-integer","schema":"CalculatorArguments","value":{"operation":"add","left":"1","right":2}},
         {"id":"calculator-numerator-not-string","schema":"ExactRational","value":{"numerator":1,"denominator":"1"}},
     ]
+    invalid.append({'id':'timeline-framing-boolean','schema':'TimelineClip','value':dict(legacy_clip,framing={'x':True,'y':500})})
     expiry = [
         {"id":"one-ms-before","expires_at":"2026-11-14T20:05:00Z","now_ms":1794686699999,"expired":False},
         {"id":"exact-boundary","expires_at":"2026-11-14T20:05:00Z","now_ms":1794686700000,"expired":True},
@@ -429,6 +434,9 @@ def build_vectors(fixtures):
     # Typed integer codecs do not implement JSON Schema range validation.
     # Keep producer/application range checks separate from primitive decoding.
     schema_invalid=[
+        {'id':'timeline-framing-negative','schema':'TimelineClip','value':dict(legacy_clip,framing={'x':-1,'y':500})},
+        {'id':'timeline-framing-over-limit','schema':'TimelineClip','value':dict(legacy_clip,framing={'x':500,'y':1001})},
+        {'id':'timeline-framing-extra-key','schema':'TimelineClip','value':dict(legacy_clip,framing={'x':500,'y':500,'zoom':2})},
         {"id":"quote-retention-zero","schema":"Quote","value":dict(quote,retention_days=0)},
         {"id":"quote-retention-over-limit","schema":"Quote","value":dict(quote,retention_days=181)},
     ]

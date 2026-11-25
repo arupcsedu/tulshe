@@ -271,12 +271,17 @@ export interface Quote {
   tool_profile?: CalculatorToolProfile;
   tool_profile_sha256?: string;
 }
+export interface TimelineFraming {
+  x: number;
+  y: number;
+}
 export interface TimelineClip {
   asset_id: string;
   offset_ms?: number;
   duration_ms: number;
   fade_in_ms?: number;
   fade_out_ms?: number;
+  framing?: TimelineFraming;
 }
 export interface TimelineCaption {
   start_ms: number;

@@ -44,6 +44,7 @@ struct ContractVectors {
             case "Credits": return try roundtrip(Credits.self, value)
             case "ErrorResponse": return try roundtrip(ErrorResponse.self, value)
             case "ExportQuoteRequest": return try roundtrip(ExportQuoteRequest.self, value)
+            case "TimelineClip": return try roundtrip(TimelineClip.self, value)
             case "Job": return try roundtrip(Job.self, value)
             case "JobEvent": return try roundtrip(JobEvent.self, value)
             case "Project": return try roundtrip(Project.self, value)

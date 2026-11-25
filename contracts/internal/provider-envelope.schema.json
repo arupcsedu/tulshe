@@ -6671,6 +6671,9 @@
             "minimum": 0,
             "type": "integer"
           },
+          "framing": {
+            "$ref": "#/components/schemas/TimelineFraming"
+          },
           "offset_ms": {
             "default": 0,
             "maximum": 180000,
@@ -6681,6 +6684,26 @@
         "required": [
           "asset_id",
           "duration_ms"
+        ],
+        "type": "object"
+      },
+      "TimelineFraming": {
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "y": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y"
         ],
         "type": "object"
       },

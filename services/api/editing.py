@@ -1,7 +1,7 @@
 """Versioned editorial snapshots and bounded, server-authored export quotes."""
 from typing import Literal
 from fastapi import APIRouter,Request,Query
-from pydantic import BaseModel,ConfigDict,Field
+from pydantic import BaseModel,ConfigDict,Field,field_validator,model_serializer
 from . import config,identity,jobs
 from .db import transaction,jsonb,audit
 from .errors import fail
@@ -49,12 +49,26 @@ def archive_project(ident:str,body:ArchiveUpdate,request:Request):
             conn.execute('INSERT INTO project_history(project_id,revision,snapshot) VALUES(%s,%s,%s)',(ident,row['revision'],jsonb({'name':row['name'],'timeline':row['timeline'],'is_archived':body.archived})))
             audit(conn,workspace['id'],user['user_id'],'project.archived' if body.archived else 'project.restored',ident)
         return row
+class TimelineFraming(Strict):
+    x:int=Field(strict=True,ge=0,le=1000)
+    y:int=Field(strict=True,ge=0,le=1000)
 class Clip(Strict):
     asset_id:str=Field(min_length=1,max_length=128)
     offset_ms:int=Field(default=0,strict=True,ge=0,le=180000)
     duration_ms:int=Field(strict=True,ge=100,le=180000)
     fade_in_ms:int=Field(default=0,strict=True,ge=0,le=3000)
     fade_out_ms:int=Field(default=0,strict=True,ge=0,le=3000)
+    framing:TimelineFraming|None=None
+    @field_validator('framing',mode='before')
+    @classmethod
+    def framing_is_optional_not_null(cls,value):
+        if value is None:raise ValueError('Omit framing to retain centered cropping.')
+        return value
+    @model_serializer(mode='wrap')
+    def preserve_legacy_omission(self,handler):
+        value=handler(self)
+        if self.framing is None:value.pop('framing',None)
+        return value
 class Caption(Strict):
     start_ms:int=Field(strict=True,ge=0,le=180000)
     end_ms:int=Field(strict=True,ge=1,le=180000)
@@ -92,6 +106,7 @@ def validate_timeline(conn,workspace,project_id,value,*,require_clips=False):
     for clip in clips:
         row=source(conn,workspace,project_id,clip['asset_id'])
         if not row['mime_type'].startswith(('audio/','video/','image/')):fail(422,'unsupported_export_source','Only decoded audio, video and images can be placed on this timeline.')
+        if 'framing' in clip and row['mime_type'].startswith('audio/'):fail(422,'invalid_framing','Only image and video clips support framing.')
         if clip['fade_in_ms']+clip['fade_out_ms']>clip['duration_ms']:fail(422,'invalid_fade','Clip fades cannot overlap.')
         if not row['mime_type'].startswith('image/'):
             metadata=row['metadata'];manifest=metadata.get('manifest',{})

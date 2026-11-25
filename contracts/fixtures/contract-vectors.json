@@ -360,6 +360,18 @@
         "denominator": "1",
         "numerator": 1
       }
+    },
+    {
+      "id": "timeline-framing-boolean",
+      "schema": "TimelineClip",
+      "value": {
+        "asset_id": "asset_framing_fixture",
+        "duration_ms": 1000,
+        "framing": {
+          "x": true,
+          "y": 500
+        }
+      }
     }
   ],
   "price_vectors": [
@@ -415,6 +427,43 @@
     "snapshot_id": "canonical-job"
   },
   "schema_invalid": [
+    {
+      "id": "timeline-framing-negative",
+      "schema": "TimelineClip",
+      "value": {
+        "asset_id": "asset_framing_fixture",
+        "duration_ms": 1000,
+        "framing": {
+          "x": -1,
+          "y": 500
+        }
+      }
+    },
+    {
+      "id": "timeline-framing-over-limit",
+      "schema": "TimelineClip",
+      "value": {
+        "asset_id": "asset_framing_fixture",
+        "duration_ms": 1000,
+        "framing": {
+          "x": 500,
+          "y": 1001
+        }
+      }
+    },
+    {
+      "id": "timeline-framing-extra-key",
+      "schema": "TimelineClip",
+      "value": {
+        "asset_id": "asset_framing_fixture",
+        "duration_ms": 1000,
+        "framing": {
+          "x": 500,
+          "y": 500,
+          "zoom": 2
+        }
+      }
+    },
     {
       "id": "quote-retention-zero",
       "schema": "Quote",
@@ -3499,6 +3548,50 @@
           "version": "editor-v1"
         },
         "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "timeline-framing-legacy-absent",
+      "schema": "TimelineClip",
+      "value": {
+        "asset_id": "asset_framing_fixture",
+        "duration_ms": 1000
+      }
+    },
+    {
+      "id": "timeline-framing-near",
+      "schema": "TimelineClip",
+      "value": {
+        "asset_id": "asset_framing_fixture",
+        "duration_ms": 1000,
+        "framing": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "timeline-framing-center",
+      "schema": "TimelineClip",
+      "value": {
+        "asset_id": "asset_framing_fixture",
+        "duration_ms": 1000,
+        "framing": {
+          "x": 500,
+          "y": 500
+        }
+      }
+    },
+    {
+      "id": "timeline-framing-far",
+      "schema": "TimelineClip",
+      "value": {
+        "asset_id": "asset_framing_fixture",
+        "duration_ms": 1000,
+        "framing": {
+          "x": 1000,
+          "y": 1000
+        }
       }
     },
     {

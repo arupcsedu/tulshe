@@ -41,6 +41,7 @@ class ContractVectorsTest {
         "Credits" -> cycle<Credits>(value)
         "ErrorResponse" -> cycle<ErrorResponse>(value)
         "ExportQuoteRequest" -> cycle<ExportQuoteRequest>(value)
+        "TimelineClip" -> cycle<TimelineClip>(value)
         "Job" -> cycle<Job>(value)
         "JobEvent" -> cycle<JobEvent>(value)
         "Project" -> cycle<Project>(value)

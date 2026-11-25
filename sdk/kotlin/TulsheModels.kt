@@ -314,12 +314,18 @@ data class Quote(
     val `tool_profile_sha256`: String? = null,
 )
 @Serializable
+data class TimelineFraming(
+    val `x`: Long,
+    val `y`: Long,
+)
+@Serializable
 data class TimelineClip(
     val `asset_id`: String,
     val `offset_ms`: Long? = null,
     val `duration_ms`: Long,
     val `fade_in_ms`: Long? = null,
     val `fade_out_ms`: Long? = null,
+    val `framing`: TimelineFraming? = null,
 )
 @Serializable
 data class TimelineCaption(
