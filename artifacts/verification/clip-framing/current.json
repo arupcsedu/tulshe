@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "optional-clip-framing",
+  "source_commit": "1e166534ff4920634b170cd8efb5c0ed7c88c88b",
+  "source": {
+    "committed_files_matched": 2194,
+    "before_after_stable": true,
+    "manifest_sha256": "10724837a34c6845ecd0c320424fc385cd5e262f039bffc5fbd5d0c3a72f0ff9",
+    "only_two_qa_paths_changed_after_first_campaign": true
+  },
+  "actual": {
+    "api_passed": 24,
+    "api_failures_errors_skips": 0,
+    "chromium_passed": 1,
+    "browser_milestones": 9,
+    "browser_failures_skips_flaky": 0,
+    "jobs": 4,
+    "settlements": 4,
+    "result_events": 3,
+    "job_posts": 5,
+    "charged": 15,
+    "released": 5,
+    "held": 0,
+    "genuine_uploads": 5,
+    "same_quote_key_job_recovery_without_refetch": true,
+    "unsaved_and_saved_reload_reset_history_conflict_copy_verified": true,
+    "foreign_deleted_expired_audio_only_boundaries_verified": true
+  },
+  "media": {
+    "sampled_frames": 16,
+    "fixed_rgb_max_channel_mean_tolerance": 8,
+    "all_wrong_crop_controls_rejected": true,
+    "odd_unique_best_source_coordinates": {
+      "legacy_wide": 128,
+      "legacy_tall": 128,
+      "framed_x333": 84,
+      "framed_y1000": 256
+    },
+    "odd_best_errors": [
+      1.946505,
+      1.899134,
+      1.963323,
+      1.585871
+    ],
+    "nearest_alternative_errors": [
+      3.911381,
+      3.790707,
+      3.933877,
+      3.683023
+    ],
+    "mp4_frames_each": 96,
+    "mp4_seconds_each": 4,
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "fps": 24,
+    "audio_rate_channels": [
+      48000,
+      2
+    ],
+    "wav_original_pcm_frames": 192000,
+    "wav_original_pcm_samples": 384000,
+    "wav_original_pcm_bytes": 768000,
+    "wav_pcm_all_exact": true,
+    "exports": {
+      "legacy": {
+        "sha256": "1307afa8dc4dbe90a47bd670188eaff861e9fc142e05d32590ebcc45b5d85319",
+        "bytes": 81809
+      },
+      "framed": {
+        "sha256": "9be8e2f30c31c4731a6136a5ca30e881304a076bd75e77525d1209b0f7051de4",
+        "bytes": 84252
+      },
+      "wav": {
+        "sha256": "9e47c99b6ee082b2111b6b86c03a98b721c57b24f4a46d7e3e3a7d8fe2aef82a",
+        "bytes": 768078
+      }
+    },
+    "montage_sha256": "c89b4fa122877532c2b67dcaad9c13d01c970fcc46d964f10e637c75ff51393f"
+  },
+  "cleanup": {
+    "all_owned_processes_ports_schemas_ram_fixture_keys_pg_removed": true,
+    "decoder_invocations_removed": 34,
+    "concat_directories_removed": 23,
+    "production_plaintext_empty_before_harness_disposal": true,
+    "unbalanced_journals": 0,
+    "model_gpu_provider_calls": 0,
+    "torch_imported": false,
+    "main_database_touched": false
+  },
+  "receipts": {
+    "actual": {
+      "path": ".data/clip-framing/20261125T124744Z-eeb4d5a3/result.json",
+      "sha256": "5f289a34b25e377a153860e4bae41fe2451e6185b62eba22462be0fe35ec7eee"
+    },
+    "junit": {
+      "path": ".data/clip-framing/20261125T124744Z-eeb4d5a3/api-junit.xml",
+      "sha256": "3bf5702b1204827ad6c7ae06e4b5f3dda5a420db98063ce3e70b206805d09ccb"
+    },
+    "browser": {
+      "path": ".data/clip-framing/20261125T124744Z-eeb4d5a3/browser-receipt.json",
+      "sha256": "21e439ecd04ce3c4263561cd836148933d61085bcdfbfbfbc81e763fbe2ed801"
+    },
+    "media": {
+      "path": ".data/clip-framing/20261125T124744Z-eeb4d5a3/media-verification.json",
+      "sha256": "e086c6b466a057fc3a2ac3a2d924d6f3108e65a04bb3b6222c6b9683463b09b0"
+    },
+    "independent_peer": {
+      "path": ".data/clip-framing/independent-backend-reconciliation-1e166534.json",
+      "sha256": "992a06cb7cb10933e76418175690847de008d366f2b862a4f9562a3e054fccc8"
+    }
+  },
+  "supporting": {
+    "web_passed": 611,
+    "build_passed": true,
+    "exact_web_inputs": 126,
+    "web": {
+      "path": ".data/clip-framing/web-20261125T094228Z-d9113e/result.json",
+      "sha256": "0d9b5e0d5cd1b231454cc26dbeb9e424cb6270b7b5224e3453cf4bdb1fb28273"
+    },
+    "portable_snapshots_per_language": 154,
+    "portable_roundtrips": 462,
+    "legacy_snapshots_per_language": 112,
+    "primitive_invalid_cases": 11,
+    "schema_only_constraints": 5,
+    "exact_portable_inputs": 34,
+    "portable": {
+      "path": ".data/clip-framing/portable-contracts.json",
+      "sha256": "4f8413d1dd21b920861fbc11a4d1be86b385889d6d2257e2a89303da45968211"
+    },
+    "pure_passed": 50,
+    "pure_selected_input_matches": 4,
+    "pure": {
+      "path": ".data/clip-framing/backend-pure-20261125T093916Z-091cb064/result.json",
+      "sha256": "8d739fba485ecf5de87880177859f603dd850ced40b3100794d71531af97eeba"
+    },
+    "pure_scope": "Four selected API/recipe/test inputs match. An unused earlier renderer hash in the receipt is excluded; current renderer has separate component/full-campaign proof.",
+    "component_passed": 7,
+    "component_filter_controls": 3,
+    "component_actual_rendering_scenarios": 4,
+    "component_input_matches": 12,
+    "component": {
+      "path": ".data/clip-framing/backend-actual-20261125T094245Z-13c6fdc3/result.json",
+      "sha256": "a406da45bb04023c917c146ab4f4e5c6f3eb3efe68496fb97dd70d2555915aad"
+    }
+  },
+  "preserved_failures": [
+    {
+      "passed": false,
+      "reason": "New field order broke positional Kotlin construction.",
+      "receipt": {
+        "path": ".data/clip-framing/portable-first-failed/result.json",
+        "sha256": "df3afe9099872fcf68d0837f0874999ed1c25bd26de26026b1a12162ab602f09"
+      }
+    },
+    {
+      "passed": false,
+      "reason": "Current typed codec dispatch lacked TimelineClip.",
+      "receipt": {
+        "path": ".data/clip-framing/portable-second-failed/result.json",
+        "sha256": "1259b4848ecf5aa1bf970cfffc7d490f615c4e24b23f7a64c5b206a0f3d90a3a"
+      }
+    },
+    {
+      "passed": false,
+      "reason": "Unchanged Swift app helper exposed missing five-argument SDK compatibility initializer.",
+      "receipt": {
+        "path": ".data/clip-framing/portable-third-failed/result.json",
+        "sha256": "13cefbd9c2e6f890db82d5fb9629e45336e34af2db2a0b782396e6a5d4f2beea"
+      }
+    },
+    {
+      "passed": false,
+      "scope": "Backend initial63-case run:60 passed/3 PNG test-extractor thread failures. Only extractor threads1 changed; final7 affected component cases passed. Six original concat cases passed within the failed run.",
+      "receipt": {
+        "path": ".data/clip-framing/backend-actual-20261125T094124Z-fd756f71/result.json",
+        "sha256": "0f7610c4c34d125690956202c2a1827f16ba17c94e8c40dd8a097e097603e201"
+      }
+    },
+    {
+      "passed": false,
+      "source_commit": "e89904c2189ea7b8fda17a93127db9a522e6b1e5",
+      "scope": "First full campaign:24 API/nine browser milestones passed; WAV verifier filename mismatch and SQL cleanup-observation error kept overall failure. Two QA literals corrected; product/UI/corpus unchanged.",
+      "receipt": {
+        "path": ".data/clip-framing/20261125T124413Z-28d99268/result.json",
+        "sha256": "12386b67aabe3cbf7ab13f60784464c4018c458c16e8c8fe6081e9e3f0f53a08"
+      },
+      "separate_cleanup_recovery": {
+        "path": ".data/clip-framing/20261125T124413Z-28d99268/cleanup-recovery.json",
+        "sha256": "36679f7d4f4ef0e72774c16a847cfa964dc908ef1f18867b77e50809afc9bc46"
+      },
+      "recovery_targets_removed": 53,
+      "original_false_unchanged": true
+    }
+  ],
+  "independent_review": {
+    "passed": true,
+    "blockers": 0,
+    "scope": "Read-only source/Git blobs, actual receipts/JUnit, raster scores, PCM, accounting and cleanup; no extra tests."
+  },
+  "qualification": {
+    "native_model_gpu_device_human_production": false,
+    "scope": "Short CPU editorial feature only. Portable Foundation/JVM/TypeScript codecs are not native-device qualification. WAV PCM is exact; no lossless AAC or capacity/latency SLA claim."
+  }
+}

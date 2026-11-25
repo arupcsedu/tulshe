@@ -148,6 +148,38 @@ resource cleanup pass. The local full refresh and fifteen-request authenticated
 smoke also pass; no native model or human
 qualification is inferred from these CPU and controlled transport campaigns.
 
+## Optional image and video clip framing
+
+Product `e89904c`, with two verification-only fixes in `1e16653`, adds horizontal
+and vertical crop-position controls under each image/video clip's Framing
+disclosure. Omission preserves the exact legacy center crop; Reset removes the
+optional setting. Saved drafts, revisions, immutable export snapshots and
+uncertain quote/key recovery use the existing editor flow. Audio-only clips
+reject visual framing, and original source files remain unchanged.
+
+All 611 web tests/build and 154 portable snapshots per language pass, with 462
+roundtrips and 112 legacy snapshots per language. Existing Kotlin and Swift
+constructor calls remain compatible. Fifty focused API/recipe checks, seven new
+renderer component checks (three filter controls and four actual rendering
+scenarios), and six existing renderer checks pass across the source
+bindings and preserved attempts in the
+[feature evidence](../../artifacts/verification/clip-framing/README.md).
+
+The corrected isolated campaign passes all 24 API cases and the browser's nine
+milestones. Five original uploads are genuinely decoded and encrypted. Two
+four-second MP4 downloads each contain 96 frames at 1024 square; independent
+original-image checks cover all 16 sampled frames, wrong-crop controls and exact
+odd-travel alignment. The WAV matches all 384,000 original signed 16-bit samples.
+Four jobs reconcile 15 credits charged, five released and zero held. Reload after
+a lost acknowledgement reuses the original quote, key and job without a new
+quote. All 2,194 committed source hashes and owned-resource cleanup pass.
+
+The first campaign remains failed: its browser/API checks passed, then the WAV
+verifier filename and a cleanup SQL placeholder failed. Its separate guarded
+fixture cleanup is retained. Only those two test lines changed for the passing
+rerun. Local deployment is pending. This bounded CPU editor proof grants no new
+native model, device, human-quality or production-capacity qualification.
+
 ## November 24 feature implementation and local acceptance
 
 The user directed this wave to skip GitHub CI repair and implement features one

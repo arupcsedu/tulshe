@@ -37,11 +37,20 @@ fifteen owned services refreshed and its fifteen-request smoke passing.
 3. Continue remaining concrete product gaps sequentially. Native work uses only
    physical A100s 0 and 4 when their capacity is available; preserve unrelated
    workloads and keep external, human, platform and fleet prerequisites explicit.
-4. Next, add optional image/video clip framing within the
-   original crop/trim scope. Current accepted presets retain center cropping;
-   this is an extension, not a failed earlier acceptance. Preserve old snapshots,
-   source authority, export identity and audio while proving actual CPU renderer,
-   authenticated decoder broker and browser behavior.
+4. Optional image/video clip framing now passes 24 actual API cases, nine browser
+   milestones, full source/custody checks, real host/broker rendering and exact
+   pixel/PCM controls. Its 611 web tests/build and 154 portable snapshots per
+   language pass. Next: seal the seventeen reviewed shared source/contract paths,
+   refresh fifteen owned services, run the sixteen-request authenticated smoke,
+   and push the accepted source. Preserve all failed preparation/test outcomes.
+
+The finite whole-brief/source review confirms no additional prerequisite-free
+backend/web packet. Further native engine/parser/FP8/64K work, kernel metering,
+advanced media/training and full-report reasoning still require actual compatible
+hardware/runtime, rights/source policy and independent output evidence. Real
+integrations, finance/safety decisions, human evaluation and applied platform/
+fleet gates remain separate; these are not all missing credentials. The original
+overlapping requirement matrix is not promoted by this local feature wave.
 
 The older queues below preserve historical actions; they do not override this
 instruction or request another GitHub CI repair cycle.
