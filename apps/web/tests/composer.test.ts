@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {composerModel,restoreCreation,sameDisplayedTerms,imageInputError,supportsImageReferences,validateCreationParameters,supportsPromptFiles,promptFileError} from '../src/composer';
+import {composerModel,restoreCreation,sameDisplayedTerms,imageInputError,supportsImageReferences,creationParameters,validateCreationParameters,supportsPromptFiles,promptFileError} from '../src/composer';
 import type {Capabilities,Quote} from '../src/types';
 import feed from '../../../contracts/fixtures/capabilities.json';
 import quoteFixture from '../../../contracts/fixtures/quote.json';
@@ -120,5 +120,58 @@ describe('image creation controls',()=>{
   expect(imageInputError(qualified,[{mime_type:'audio/wav',state:'ready'}])).toContain('PNG or JPEG');
   expect(imageInputError(qualified,[{mime_type:'image/png',state:'scanning'}])).toContain('validation');
   expect(imageInputError(qualified,[{mime_type:'image/png',state:'ready'}])).toBeNull();
+ });
+});
+
+describe('displayed creation parameters',()=>{
+ const native={...catalog.capabilities[0],id:'text-qwen35-9b',parameters:{
+  max_output_tokens:{type:'integer',minimum:1,maximum:2000,default:512},
+  seed:{type:'integer',minimum:0,maximum:2147483647,default:0},
+  language:{type:'string',enum:['en','bn']},
+ }} as Capabilities['capabilities'][number];
+ it('binds untouched visible defaults into a fresh quote without changing the draft',()=>{
+  const draft={};
+  const parameters=creationParameters(native,draft);
+  expect(parameters).toEqual({max_output_tokens:512,seed:0,language:'en'});
+  expect(validateCreationParameters(native,parameters)).toBeNull();
+  expect(draft).toEqual({});
+ });
+ it('keeps explicit token and enum choices instead of replacing them with defaults',()=>{
+  const draft={max_output_tokens:128,seed:42,language:'bn'};
+  expect(creationParameters(native,draft)).toEqual(draft);
+  expect(creationParameters(native,draft)).not.toBe(draft);
+ });
+ it('preserves valid falsy defaults and explicit values',()=>{
+  const cap={...native,parameters:{seed:{type:'integer',default:42},enabled:{enum:[true,false],default:true},label:{type:'string',default:'untitled'},zero:{type:'integer',default:0},off:{enum:[false,true],default:false}}};
+  expect(creationParameters(cap,{seed:0,enabled:false,label:''})).toEqual({seed:0,enabled:false,label:'',zero:0,off:false});
+ });
+ it('uses the currently selected model defaults after model or automatic-route changes',()=>{
+  const other={...native,id:'text-other',parameters:{max_output_tokens:{type:'integer',default:32}}};
+  const feed={...catalog,capabilities:[native,other],routing:{...catalog.routing!,auto_routes:[
+   {mode_group:'text',task_type:'text',difficulty:'standard',capability_id:native.id,available:true,reason:'Standard native route',limitation:null},
+   {mode_group:'text',task_type:'text',difficulty:'advanced',capability_id:other.id,available:true,reason:'Advanced native route',limitation:null},
+  ]}} as Capabilities;
+  expect(creationParameters(composerModel(feed,'text','standard',native.id).capability,{}).max_output_tokens).toBe(512);
+  expect(creationParameters(composerModel(feed,'text','advanced',other.id).capability,{})).toEqual({max_output_tokens:32});
+  expect(creationParameters(composerModel(feed,'text','standard','auto').capability,{}).max_output_tokens).toBe(512);
+  expect(creationParameters(composerModel(feed,'text','advanced','auto').capability,{})).toEqual({max_output_tokens:32});
+  expect(creationParameters(other,{max_output_tokens:16})).toEqual({max_output_tokens:16});
+ });
+ it('leaves optional empty inputs and the separate JSON/tool opt-ins omitted',()=>{
+  const cap={...native,parameters:{style:{type:'string'},empty:{enum:[]},output_preset:{enum:['answer-json-v1'],default:'answer-json-v1'},tool_preset:{enum:['calculator-v1'],default:'calculator-v1'}}};
+  expect(creationParameters(cap,{})).toEqual({});
+  expect(creationParameters(cap,{output_preset:'answer-json-v1'})).toEqual({output_preset:'answer-json-v1'});
+ });
+ it('validates displayed defaults and retains unsupported explicit values for rejection',()=>{
+  const invalid={...native,parameters:{max_output_tokens:{type:'integer',minimum:1,maximum:2000,default:2001}}};
+  expect(validateCreationParameters(invalid,creationParameters(invalid,{}))).toMatch(/at most 2000/);
+  expect(validateCreationParameters(native,creationParameters(native,{arbitrary:true}))).toMatch(/does not support/);
+ });
+ it('keeps an accepted quote and recovery key unchanged when discovery defaults change',()=>{
+  const accepted={...quoteFixture,parameters:{max_output_tokens:128}} as Quote;
+  const restored=restoreCreation(JSON.stringify({quote:accepted,key:'original-key',phase:'submitting'}),'workspace_alpha')!;
+  expect(creationParameters(native,{}).max_output_tokens).toBe(512);
+  expect(restored).toEqual({quote:accepted,key:'original-key',phase:'uncertain'});
+  expect(restored.quote.parameters).toEqual({max_output_tokens:128});
  });
 });

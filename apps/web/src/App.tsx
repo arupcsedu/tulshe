@@ -24,7 +24,7 @@ import {api,request,apiURL,APIError,definiteAdmissionRejection,setSession as con
 import {uploadFile,pendingUploads,synchronizePendingUploads,abortUpload,pauseUpload,activeUploadIDs,type PendingLocalUpload} from './uploads';
 import {applyEvent,quoteExpired,safeSourceURL,stateCopy,terminal} from './state';
 import {Icon} from './icons';
-import {composerModel,creationType,restoreCreation,sameDisplayedTerms,preparedAvailabilityValid,preparedNeedsRefresh,supportsImageReferences,validateCreationParameters,imageInputError,supportsPromptFiles,promptFileError} from './composer';
+import {composerModel,creationType,restoreCreation,sameDisplayedTerms,preparedAvailabilityValid,preparedNeedsRefresh,supportsImageReferences,creationParameters,validateCreationParameters,imageInputError,supportsPromptFiles,promptFileError} from './composer';
 import type {CreationType,Difficulty,PreparedCreation} from './composer';
 import type {ArtifactManifest,Asset,Capabilities,Capability,CreditWallet,Job,Mode,Project,Quote,Session,Source} from './types';
 
@@ -189,7 +189,8 @@ export default function App(){
   if(!session){setLoginOpen(true);return;}
   if(creatingRef.current||!prompt.trim())return;
   if(!preparedRef.current&&!selected)return;
-  if(!preparedRef.current){const invalid=originError||validateCreationParameters(selected,parameters)||(group==='image'?imageInputError(selected,attachments):null)||promptFileError(selected,attachments,parameters)||conditioningError(selected,conditioning,projectAssets,projectID);if(invalid){setError(invalid);return;}}
+  const quoteParameters=creationParameters(selected,parameters);
+  if(!preparedRef.current){const invalid=originError||validateCreationParameters(selected,quoteParameters)||(group==='image'?imageInputError(selected,attachments):null)||promptFileError(selected,attachments,quoteParameters)||conditioningError(selected,conditioning,projectAssets,projectID);if(invalid){setError(invalid);return;}}
   if(selected?.external&&!providerConsent&&!preparedRef.current){setError('Accept the provider handling terms to create with this model.');return;}
   const generation=scope.current,revision=draftRevision.current;
   const storageKey=`tulshe:submission:${session.user.id}:${workspaceID}`;
@@ -207,7 +208,7 @@ export default function App(){
     let id=projectID;
     if(!id){const project=await api.createProject(prompt.trim().split(/\s+/).slice(0,5).join(' '));if(!isCurrent())return;setProjects(items=>[project,...items]);setProjectID(project.id);id=project.id;}
     const consent=selected!.external?{accepted:providerConsent,provider:selected!.provider??'',region:String(selected!.provider_details?.region??''),policy_version:String(selected!.provider_details?.policy_version??''),retention_policy:String(selected!.provider_details?.retention??''),accepted_at:new Date().toISOString()}:undefined;
-    const fresh=await api.quote(id,capabilityID,prompt,parameters,selected?.conditioning?[]:attachments.map(asset=>asset.id),consent,{mode_group:group,difficulty,selection:capabilityID==='auto'?'auto':'explicit'},{...(selected?.inputs?.includes('lyrics')?{lyrics}:{}),...(selected?.inputs?.includes('style')?{style}:{}),...conditioningInput(selected,conditioning)},draftOrigin?.parent_job_id);
+    const fresh=await api.quote(id,capabilityID,prompt,quoteParameters,selected?.conditioning?[]:attachments.map(asset=>asset.id),consent,{mode_group:group,difficulty,selection:capabilityID==='auto'?'auto':'explicit'},{...(selected?.inputs?.includes('lyrics')?{lyrics}:{}),...(selected?.inputs?.includes('style')?{style}:{}),...conditioningInput(selected,conditioning)},draftOrigin?.parent_job_id);
     if(!isCurrent())return;
     if((fresh.parent_job_id??null)!==(draftOrigin?.parent_job_id??null))throw new APIError(409,'draft_lineage_changed','The source of this draft changed. Return to the source creation and restore it again.');
     if(!sameDocumentInputs(fresh,attachments))throw new APIError(409,'document_sources_changed','The selected workspace files changed. Refresh them before creating.');

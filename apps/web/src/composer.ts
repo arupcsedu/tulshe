@@ -103,6 +103,18 @@ export function supportsPromptFiles(capability?:Capability,parameters:Record<str
 export function promptFileError(capability:Capability|undefined,assets:unknown[],parameters:Record<string,unknown>={}):string|null {
   return documentAttachmentError(capability,assets)??(assets.length&&!supportsPromptFiles(capability,parameters)?'This model accepts text prompts only. Remove attached files before creating.':null);
 }
+export function creationParameters(capability:Capability|undefined,parameters:Record<string,unknown>):Record<string,unknown> {
+  const resolved={...parameters};
+  for(const [key,value] of Object.entries(capability?.parameters??{})) {
+    // Response formats and tools have separate opt-in controls whose empty
+    // choice must remain plain text rather than selecting their first enum.
+    if(key==='output_preset'||key==='tool_preset'||parameters[key]!==undefined&&parameters[key]!==null)continue;
+    const spec=value&&typeof value==='object'?value as Record<string,unknown>:{};
+    const displayed=spec.default??(Array.isArray(spec.enum)?spec.enum[0]:undefined);
+    if(displayed!==undefined&&displayed!==null)resolved[key]=displayed;
+  }
+  return resolved;
+}
 export function validateCreationParameters(capability: Capability | undefined, parameters: Record<string,unknown>): string | null {
   if (!capability) return 'Choose an available model.';
   if(parameters.tool_preset!==undefined&&parameters.output_preset!==undefined)return 'Choose either a calculator or a response format.';
