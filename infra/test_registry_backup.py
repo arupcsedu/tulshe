@@ -3,9 +3,10 @@ import base64,copy,hashlib,io,json,os,tarfile,tempfile,time,unittest
 from pathlib import Path
 from unittest.mock import patch
 from cryptography.hazmat.primitives import serialization
-from services.api.crypto import Keyring,create_keyring,encrypt_file
-from ml.pipeline import digest,packed,write_json
+from services.api.crypto import Keyring,create_keyring,encrypt_file,decrypt_file
+from ml.pipeline import digest,packed,write_json,TrainingError
 from ml.pretrained_registry import Registry
+from ml.serving_http import LEGACY_PUBLIC_SOURCES,PUBLIC_SOURCES,source_hashes
 from ml.pretrained import MODEL,BASE_DIGEST
 from ml.lineage import LineageStore
 from ml.test_lineage import adapter,TARGET
@@ -18,7 +19,7 @@ class CustodyTests(unittest.TestCase):
   self.keyring=self.root/'keyring';create_keyring(self.keyring);self.ring=Keyring(self.keyring);self.ident='f'*32;self.archive=self.root/'archive.enc';self.release='pretrained-release-'+'a'*16
   folder=self.registry.path(self.release);folder.mkdir(parents=True);(folder/'adapter.safetensors').write_bytes(adapter())
   code=folder/'code'/'ml';code.mkdir(parents=True)
-  for name in custody.CODE:(code/name).write_bytes((Path('ml')/name).read_bytes())
+  for name in [*LEGACY_PUBLIC_SOURCES,'__init__.py']:(code/name).write_bytes((Path('ml')/name).read_bytes())
   manifest={'release_id':self.release,'model_id':MODEL,'base_checkpoint_digest':BASE_DIGEST,'dataset_digest':'0'*64,'workspace_namespace':'public-synthetic','rank':2,'targets':[TARGET],'adapter_sha256':hashlib.sha256(adapter()).hexdigest(),'runtime_code_digest':digest({name:custody.checksum(code/name) for name in ['serve_pretrained.py','pretrained.py','pipeline.py']})}
   write_json(folder/'manifest.json',{'algorithm':'Ed25519','manifest':manifest,'signature':base64.b64encode(self.registry.key.sign(packed(manifest))).decode()})
   (self.registry.root/'public-key.pem').write_bytes(self.registry.key.public_key().public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo));(self.registry.root/'.service-token').write_text('x'*48);(self.registry.root/'.service-token').chmod(0o600)
@@ -34,6 +35,9 @@ class CustodyTests(unittest.TestCase):
   self.assertEqual((registry.root/'.signing-key.pem').read_bytes(),(self.registry.root/'.signing-key.pem').read_bytes());self.assertEqual(lineage.encryption_key,self.lineage.encryption_key)
   self.assertFalse((registry.root/'cells').exists());self.assertFalse((registry.root/'weights.bin').exists());self.assertEqual(saved['release_ids_digest'],restored['release_ids_digest'])
   self.assertEqual(self.registry.state()['warm'],{self.release:18200});self.assertFalse(self.registry.state()['paused'])
+  restored_code=registry.path(self.release)/'code/ml'
+  self.assertEqual({p.name for p in restored_code.iterdir()},set(LEGACY_PUBLIC_SOURCES)|{'__init__.py'})
+  self.assertEqual(registry.read(self.release)['runtime_code_digest'],digest(source_hashes(restored_code,closed=True)))
  def test_wrong_key_context_tamper_and_nonempty_target_rejected_without_publish(self):
   self.save();target=self.root/'restore';lineage=self.root/'restore-lineage'
   with self.assertRaises(Exception):custody.restore(self.archive,target,lineage,keyring=self.ring,backup_id='e'*32)
@@ -52,8 +56,89 @@ class CustodyTests(unittest.TestCase):
   with self.assertRaises(custody.CustodyError):self.save()
   code.write_bytes(original)
   manifest=self.registry.path(self.release)/'manifest.json';data=json.loads(manifest.read_text());data['signature']='invalid';manifest.write_text(json.dumps(data))
-  with self.assertRaises(Exception):self.save()
+  with self.assertRaises(custody.CustodyError) as rejected:self.save()
+  self.assertEqual(rejected.exception.code,'registry_signature')
   self.assertFalse(self.archive.exists())
+ def current_snapshot(self):
+  folder=self.registry.path(self.release);code=folder/'code/ml'
+  (code/'serving_http.py').write_bytes(Path('ml/serving_http.py').read_bytes())
+  signed=json.loads((folder/'manifest.json').read_text());manifest=signed['manifest']
+  manifest['runtime_code_digest']=digest(source_hashes(code,closed=True))
+  signed['signature']=base64.b64encode(self.registry.key.sign(packed(manifest))).decode()
+  write_json(folder/'manifest.json',signed)
+  self.assertEqual(self.registry.read(self.release),manifest)
+  self.assertEqual({p.name for p in code.iterdir()},set(PUBLIC_SOURCES))
+  return folder,code,manifest
+ def test_current_five_file_roundtrip_preserves_signed_helper_and_initializer(self):
+  folder,code,manifest=self.current_snapshot();expected={p.name:p.read_bytes() for p in code.iterdir()}
+  self.save();custody.restore(self.archive,self.root/'current-registry',self.root/'current-lineage',keyring=self.ring,backup_id=self.ident)
+  restored=Registry(self.root/'current-registry');result=restored.read(self.release)
+  self.assertEqual(result,manifest)
+  self.assertEqual({p.name:p.read_bytes() for p in (restored.path(self.release)/'code/ml').iterdir()},expected)
+  self.assertEqual(result['runtime_code_digest'],digest(source_hashes(restored.path(self.release)/'code/ml',closed=True)))
+  self.assertTrue(restored.state()['paused']);self.assertEqual(restored.state()['warm'],{})
+ def test_current_source_tamper_missing_helper_and_shadow_package_do_not_publish(self):
+  folder,code,manifest=self.current_snapshot()
+  for name in ['serving_http.py','__init__.py']:
+   with self.subTest(tamper=name):
+    original=(code/name).read_bytes();(code/name).write_bytes(original+b'\n# unapproved synthetic edit\n')
+    with self.assertRaises(custody.CustodyError) as rejected:self.save()
+    self.assertEqual(rejected.exception.code,'registry_artifact');self.assertFalse(self.archive.exists())
+    (code/name).write_bytes(original)
+  helper=code/'serving_http.py';original=helper.read_bytes();helper.unlink()
+  with self.assertRaises(custody.CustodyError):self.save()
+  self.assertFalse(self.archive.exists());helper.write_bytes(original)
+  shadow=code/'pipeline';shadow.mkdir();(shadow/'__init__.py').write_text('raise RuntimeError("must never execute")')
+  with self.assertRaises(custody.CustodyError):self.save()
+  self.assertFalse(self.archive.exists());(shadow/'__init__.py').unlink();shadow.rmdir()
+  for name in ['unbound.py','pipeline.pyc','pipeline.so']:
+   with self.subTest(extra=name):
+    (code/name).write_bytes(b'unsigned source shadow')
+    with self.assertRaises(custody.CustodyError):self.save()
+    self.assertFalse(self.archive.exists());(code/name).unlink()
+  self.assertEqual(self.registry.read(self.release),manifest)
+ def test_signed_current_initializer_still_must_be_inert(self):
+  folder,code,manifest=self.current_snapshot();(code/'__init__.py').write_text('raise RuntimeError("must never execute")\n')
+  manifest['runtime_code_digest']=digest(source_hashes(code,closed=True))
+  write_json(folder/'manifest.json',{'algorithm':'Ed25519','manifest':manifest,'signature':base64.b64encode(self.registry.key.sign(packed(manifest))).decode()})
+  self.assertEqual(self.registry.read(self.release),manifest)
+  with self.assertRaises(custody.CustodyError) as rejected:self.save()
+  self.assertEqual(rejected.exception.code,'unsafe_package_initializer');self.assertFalse(self.archive.exists())
+ def test_unknown_reader_errors_are_not_disguised_as_integrity_rejection(self):
+  for error in [TrainingError('UNEXPECTED_REGISTRY_BUG','synthetic'),RuntimeError('synthetic programming error')]:
+   with self.subTest(error=type(error).__name__):
+    with patch.object(Registry,'read',side_effect=error),self.assertRaises(type(error)) as rejected:self.save()
+    self.assertIs(rejected.exception,error);self.assertFalse(self.archive.exists())
+ def test_signed_incompatible_release_pins_do_not_publish(self):
+  folder,code,manifest=self.current_snapshot()
+  for field,value in [('model_id','unsupported-synthetic-model'),('base_checkpoint_digest','f'*64),('release_id','pretrained-release-'+'b'*16)]:
+   with self.subTest(field=field):
+    changed={**manifest,field:value}
+    write_json(folder/'manifest.json',{'algorithm':'Ed25519','manifest':changed,'signature':base64.b64encode(self.registry.key.sign(packed(changed))).decode()})
+    with self.assertRaises(custody.CustodyError) as rejected:self.save()
+    self.assertEqual(rejected.exception.code,'registry_pins');self.assertFalse(self.archive.exists())
+  write_json(folder/'manifest.json',{'algorithm':'Ed25519','manifest':manifest,'signature':base64.b64encode(self.registry.key.sign(packed(manifest))).decode()})
+  self.assertEqual(self.registry.read(self.release),manifest)
+ def test_authenticated_current_archive_code_corruption_rejects_without_targets(self):
+  self.current_snapshot();self.save();archive=self.root/'raw.tar'
+  decrypt_file(self.archive,archive,context='registry-lineage-custody:'+self.ident,keyring=self.ring)
+  with tarfile.open(archive,'r:') as incoming:
+   members=incoming.getmembers();outer=json.loads(incoming.extractfile(members[0]).read())
+   payloads={member.name:incoming.extractfile(member).read() for member in members[1:]}
+  target='registry/releases/'+self.release+'/code/ml/serving_http.py'
+  payloads[target]+=b'\n# tamper under valid outer encryption and updated per-file hashes\n'
+  for entry in outer['files']:
+   payload=payloads[entry['path']];entry.update(bytes=len(payload),sha256=hashlib.sha256(payload).hexdigest())
+  outer['total_bytes']=sum(entry['bytes'] for entry in outer['files'])
+  rebuilt=self.root/'changed.tar'
+  with tarfile.open(rebuilt,'w',format=tarfile.USTAR_FORMAT) as output:
+   for name,payload in [('custody-manifest.json',packed(outer)),*payloads.items()]:
+    header=tarfile.TarInfo(name);header.size=len(payload);header.mode=0o600;output.addfile(header,io.BytesIO(payload))
+  changed=self.root/'changed.enc';encrypt_file(rebuilt,changed,context='registry-lineage-custody:'+self.ident,keyring=self.ring)
+  registry=self.root/'corrupt-out-registry';lineage=self.root/'corrupt-out-lineage'
+  with self.assertRaises(custody.CustodyError) as rejected:custody.restore(changed,registry,lineage,keyring=self.ring,backup_id=self.ident)
+  self.assertEqual(rejected.exception.code,'registry_artifact')
+  self.assertFalse(registry.exists());self.assertFalse(lineage.exists())
  def test_authenticated_archive_traversal_hardlink_and_digest_attacks_rejected(self):
   for kind in ['traversal','hardlink','digest']:
    with self.subTest(kind=kind):

@@ -8,13 +8,16 @@ from datetime import datetime,timezone
 from pathlib import Path,PurePosixPath
 from cryptography.hazmat.primitives import serialization
 from services.api.crypto import Keyring,encrypt_file,decrypt_file
-from ml.pipeline import digest,packed
+from ml.pipeline import digest,packed,TrainingError
 from ml.pretrained_registry import Registry
+from ml.serving_http import PUBLIC_SOURCES,source_hashes
 from ml.lineage import LineageStore,scan_safetensors
 
 MAX_BYTES=1024*1024*1024;MAX_ENTRIES=4096;MAX_INDEX=16*1024*1024
 RELEASE=r'pretrained-release-[a-f0-9]{16}';IMPORT=r'private-import-[a-f0-9]{24}'
-CODE={'serve_pretrained.py','pretrained.py','pipeline.py','__init__.py'}
+# Current signed snapshots include the HTTP helper and package initializer;
+# genuine legacy snapshots remain the exact reviewed three-source+init format.
+CODE=set(PUBLIC_SOURCES)
 class CustodyError(ValueError):
  def __init__(self,code):self.code=code;super().__init__('Registry custody operation failed its bounded integrity policy.')
 def require(condition,code):
@@ -101,8 +104,10 @@ def _validate_registry(root):
   scan=scan_safetensors((folder/'adapter.safetensors').read_bytes(),rank=manifest['rank'],targets=manifest['targets']);require(scan['sha256']==manifest['adapter_sha256'],'adapter_hash')
   code=folder/'code'/'ml'
   if manifest.get('runtime_code_digest'):
-   require(code.is_dir() and {p.name for p in code.iterdir()}==CODE,'code_missing')
-   require(digest({name:checksum(code/name) for name in ['serve_pretrained.py','pretrained.py','pipeline.py']})==manifest['runtime_code_digest'],'code_digest')
+   require(code.is_dir(),'code_missing')
+   try:code_digest=digest(source_hashes(code,closed=True))
+   except (OSError,ValueError):raise CustodyError('code_digest') from None
+   require(code_digest==manifest['runtime_code_digest'],'code_digest')
    parsed=ast.parse((code/'__init__.py').read_text());require(not parsed.body or len(parsed.body)==1 and isinstance(parsed.body[0],ast.Expr) and isinstance(parsed.body[0].value,ast.Constant) and isinstance(parsed.body[0].value.value,str),'unsafe_package_initializer')
   else:require(not code.exists(),'unsigned_code')
   releases[folder.name]=manifest
@@ -132,7 +137,15 @@ def _validate_lineage(root,release_manifests):
  require(set(private_releases)<=set(state['releases']),'private_release_unindexed')
  return {'datasets':len(state['datasets']),'lineage_releases':len(state['releases']),'withdrawals':len(state['withdrawals']),'private_imports':imports}
 def validate_roots(registry_root,lineage_root):
- registry,releases,routing=_validate_registry(Path(registry_root));counts=_validate_lineage(Path(lineage_root),releases)
+ try:
+  registry,releases,routing=_validate_registry(Path(registry_root));counts=_validate_lineage(Path(lineage_root),releases)
+ except TrainingError as error:
+  # These are documented immutable/signature rejection outcomes from the
+  # registry reader. Preserve the custody API boundary without disguising
+  # unexpected training/routing errors or arbitrary programming exceptions.
+  codes={'BAD_SIGNATURE':'registry_signature','BASE_INCOMPATIBLE':'registry_pins','CORRUPT_ARTIFACT':'registry_artifact'}
+  if error.code not in codes:raise
+  raise CustodyError(codes[error.code]) from None
  return {'release_count':len(releases),'release_ids_digest':digest(sorted(releases)),**counts},routing
 def backup(registry_root,lineage_root,destination,*,keyring,backup_id=None,timeout=120):
  with bounded(timeout) as deadline,scratch() as temporary:
