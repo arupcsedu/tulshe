@@ -16,10 +16,11 @@ authenticated smoke pass.
    document browser journey, all 570 web tests/build and 148 portable snapshots per
    language on the source bindings recorded in its feature evidence. Integrated
    JSON/research regressions and the selective local service refresh also pass.
-2. Next confirmed gap: enforce the existing shorter workspace retention cap when
-   reserving a new upload. Existing policy updates clamp old assets, but new upload
-   reservations currently use only the plan. Verify ordinary and multipart paths,
-   policy-change ordering and actual encrypted TXT upload through the web.
+2. New upload retention is implemented and passes 61 API checks plus two serial
+   browser journeys, including genuine ordinary/multipart TXT completion and the
+   Account policy/Project upload flow. Finish its accepted local service refresh.
+   Next confirmed gap: display the retention and generation limits already
+   compared by batch creation, with valid ready-quote and uncertain-retry recovery.
 3. Continue remaining concrete product gaps sequentially. Native work uses only
    physical A100s 0 and 4 when their capacity is available; preserve unrelated
    workloads and keep external, human, platform and fleet prerequisites explicit.

@@ -42,6 +42,24 @@ feature has passed its integrated regressions and local API/web refresh as
 recorded above. The earlier five-feature deployment evidence remains preserved.
 No native model, human review or production qualification is inferred.
 
+## Workspace retention for new uploads
+
+Source `56ee344` makes ordinary and multipart upload reservations honor the
+smaller of plan retention and the existing workspace setting. All 61 API cases
+pass, including public step-up/settings, both real database lock orders, genuine
+TXT completion and replay, and relaxation without extending stored expiry.
+Two API decoder calls and five browser decoder calls are separate scopes.
+
+Both serial Chromium journeys pass. The additional journey saves one-day
+retention through Account, uploads through Project details, relaxes the policy
+without extending the file, and verifies expiry against new and old download
+links. It creates no additional research quote, job, hold or charge. The combined
+browser journey retains eight jobs, 525 credits charged, 160 released and zero
+held. Exact source and owned-resource cleanup checks pass; see the
+[independent evidence](../../artifacts/verification/upload-retention/README.md).
+This seventh feature awaits local service refresh. Contracts, web application
+code, dependencies and the existing model qualification scope are unchanged.
+
 ## November 24 feature implementation and local acceptance
 
 The user directed this wave to skip GitHub CI repair and implement features one

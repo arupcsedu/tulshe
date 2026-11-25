@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "new-upload-retention",
+  "source_commit": "56ee3447dd6b2900532b89a4ab0d4fb4b70f0c90",
+  "source": {
+    "committed_files_matched": 2147,
+    "manifest_sha256": "ca8a788e13152e75731592692f61b3c1c6fccc8f13b3083e6578fdb790684569",
+    "both_phase_maps_stable": true,
+    "assets_py_sha256": "0bc757e634bc0b009131858ce18fdb7e016a3fbd1c08b3590c52995eee024b71"
+  },
+  "actual": {
+    "api_passed": 61,
+    "api_groups": [
+      28,
+      14,
+      8,
+      11
+    ],
+    "api_failures_errors_skips": 0,
+    "browser_passed": 2,
+    "browser_failures_skips_flaky": 0,
+    "first_actual_campaign_passed": true,
+    "api_real_decoder_invocations": 2,
+    "browser_real_decoder_invocations": 5,
+    "race_coverage": [
+      "settings lock before ordinary reserve",
+      "multipart reserve lock before settings"
+    ],
+    "real_txt_completion_replay_no_extension": true,
+    "public_stepup_and_policy_save_verified": true,
+    "public_relaxation_does_not_extend": true,
+    "fresh_expired_download_status": 410,
+    "old_signed_expired_download_status": 404
+  },
+  "separate_browser_scopes": {
+    "original_f6_proof_preserved": true,
+    "original_uploads_decoders": 4,
+    "new_uploads_decoders": 1,
+    "new_jobs_quotes_financial_delta": 0,
+    "combined_jobs": 8,
+    "combined_job_posts": 9,
+    "research_quote_posts": 5,
+    "settlements": 8,
+    "charged": 525,
+    "released": 160,
+    "held": 0,
+    "unexpected_origins": 0,
+    "original_download_sha256": "14c31b59b9189b8e0c0bacca4d3cfd4ac18d95c6214a56d6ffef4a8462e68636"
+  },
+  "cleanup": {
+    "api_and_browser_owned_processes_ports_schemas_decoders_ram_clean": true,
+    "owned_postgres_container_volume_network_removed": true,
+    "plaintext_empty_before_fixture_disposal": true,
+    "workspace_override_restored_null": true,
+    "main_database_touched": false
+  },
+  "receipts": {
+    "api": {
+      "path": ".data/workspace-documents/20261125T080606Z-b62b645c/result.json",
+      "sha256": "dec32638156657adb3e975d875061e35f2672b1ec1ccad72267fa0c338dc15e0"
+    },
+    "junit": {
+      "path": ".data/workspace-documents/20261125T080606Z-b62b645c/api-pytest.xml",
+      "sha256": "8af2432c41575149314950e949a6af6691e580311fbf3b780e9c32c053a84461"
+    },
+    "browser": {
+      "path": ".data/workspace-documents/20261125T080637Z-2ae4e838/result.json",
+      "sha256": "2f545304481f672433c1e2bd56f0d70e9fda5d4dbc8187ba0d51b51813441e25"
+    },
+    "separate_f7_browser": {
+      "path": ".data/workspace-documents/20261125T080637Z-2ae4e838/upload-retention-browser.json",
+      "sha256": "4a2f137d96a19ac6f125ea0acce4f1589dc68dd5d56e1bf2fc75aed3093d69d4"
+    },
+    "coordinator": {
+      "path": ".data/workspace-documents/coordinator-20261125T080604Z-05bc8eda/result.json",
+      "sha256": "ee27d82f05e48b96aa2f47148e61a061d59297f9e0f4fecb7fe8ff9aeb84612d"
+    }
+  },
+  "supporting_only": {
+    "previous_web_tests": 570,
+    "previous_build_passed": true,
+    "unchanged_web_input_paths_verified": 81,
+    "web_receipt": {
+      "path": ".data/retention-terms/web-20261125T074057Z/result.json",
+      "sha256": "2882a0c5cdf397f95ecda5dbe5251a9884b703b5123291f56313e14992b4f0f6"
+    },
+    "previous_portable_snapshots_per_language": 148,
+    "unchanged_portable_inputs": 34,
+    "portable_receipt": {
+      "path": ".data/retention-terms/portable-contracts.json",
+      "sha256": "8026d02648b08bce3e6b8013df24e2a595faafe11e6d89b501d76b65f8011656"
+    },
+    "no_fresh_execution_claim": true,
+    "prior_f6_failures_preserved_in": "artifacts/verification/retention-terms/current.json"
+  },
+  "independent_review": {
+    "passed": true,
+    "blockers": 0,
+    "method": "Read-only actual JUnit, source/Git blobs, two browser scopes, accounting, decoder and cleanup reconciliation; no extra tests/resources."
+  },
+  "limits": {
+    "native_model_gpu_human_production_qualified": false,
+    "scope": "Actual owned local API/PG/decoder/browser proof. Ordinary and multipart asset retention is capped by current workspace and plan; upload-link/session lifetimes remain separate. No dependency, contract or frontend production change."
+  }
+}
