@@ -65,6 +65,30 @@ This seventh feature is deployed with all 15 owned services and the authenticate
 smoke passing. Contracts, web application code, dependencies and the existing
 model qualification scope are unchanged.
 
+## Per-item batch creation terms
+
+Product `82b0203`, with browser synchronization fix `fddace8`, displays each
+pending item's actual quote retention, declared generation time, funding, price
+expiry and cancellation/data terms. Valid saved quotes retain their key;
+uncertain attempts recover the original identity after reload. The unchanged
+generation-limit component is shared through its existing compatible export.
+
+All 579 web tests and the production build pass. The actual campaign passes 83
+API cases and two serial browser journeys: the original nine JSON milestones
+plus five batch milestones. A second browser saves shorter retention; the first
+batch action displays it without admission. Real admission-response loss then
+recovers the same quote/key/job, while the next item receives its own identity.
+Eight jobs settle 100 credits charged, 60 released and zero held, with the six
+original synthetic transport attempts unchanged. Both new jobs are explicitly
+deterministic CPU fixture text. No generation-time promise is invented for a
+model that does not declare one.
+
+The [independent evidence](../../artifacts/verification/batch-availability/README.md)
+preserves the first browser test's premature read of submitting state. Only the
+test wait changed; the four product source files are identical across both runs.
+Source maps and owned-resource cleanup pass. Local web refresh is pending;
+backend, contract and model qualification scopes are unchanged.
+
 ## November 24 feature implementation and local acceptance
 
 The user directed this wave to skip GitHub CI repair and implement features one

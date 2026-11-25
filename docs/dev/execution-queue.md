@@ -20,8 +20,11 @@ authenticated smoke and preservation checks pass for that current product.
 2. New upload retention is implemented and passes 61 API checks plus two serial
    browser journeys, including genuine ordinary/multipart TXT completion and the
    Account policy/Project upload flow. Its full local service refresh passes.
-   Next confirmed gap: display the retention and generation limits already
-   compared by batch creation, with valid ready-quote and uncertain-retry recovery.
+   Batch term disclosure and identity recovery now pass 579 web tests/build,
+   83 API checks and two actual browser journeys. Finish its web-only refresh.
+   Next confirmed gap: reject a new admission whose old quote exceeds the current
+   workspace retention cap, while preserving existing-key recovery and stricter
+   quotes after a policy relaxation. Reproduce it on fresh owned PostgreSQL first.
 3. Continue remaining concrete product gaps sequentially. Native work uses only
    physical A100s 0 and 4 when their capacity is available; preserve unrelated
    workloads and keep external, human, platform and fleet prerequisites explicit.

@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "batch-availability",
+  "source_commit": "fddace862c4daa73559ac9d9e39545b91d14f2fe",
+  "source": {
+    "committed_gitblobs_matched": 2155,
+    "both_phase_maps_stable": true,
+    "manifest_sha256": "c9034a4684debc2989cd4c804a33e004e6a543ef106292a88f36e921e29b4dc9",
+    "production_ui_unchanged_across_qa_only_fix": {
+      "apps/web/src/project/BatchCreation.tsx": "12bc94805c379e7f3f639c7379c60a0489df7099fae84afec2e5e50533fe277e",
+      "apps/web/src/GenerationLimit.tsx": "5085721d940f9ec425c6474cfdeeb8acefa98e812298cfa92ab5a48e7c5c26fe",
+      "apps/web/src/JobProgress.tsx": "c59dbb6d4049675c66ad1046b65f3e56eb3e2c3f5e97393ccc49b60d6f96a080",
+      "apps/web/src/AvailabilityDetails.tsx": "40d04a73a50a9a3d06b1da62bc47afe3defe5fa2bba0e00527f4465a9280da6d"
+    }
+  },
+  "actual": {
+    "api_passed": 83,
+    "api_failures_errors_skips": 0,
+    "chromium_passed": 2,
+    "browser_failures_skips_flaky": 0,
+    "original_json_checks": 9,
+    "batch_checks": 5,
+    "first_click_real_retention_days": 1,
+    "first_click_added_quotes": 1,
+    "first_click_job_posts_and_holds": 0,
+    "same_quote_key_job_after_lost_ack_and_reload": true,
+    "distinct_second_quote_key": true,
+    "readable_completed_history_after_reload": true,
+    "actual_cpu_limits": {
+      "max_input_tokens": 8000,
+      "max_output_tokens": 2000
+    },
+    "no_execution_time_limit_invented": true
+  },
+  "separate_scopes": {
+    "original_json": {
+      "jobs": 6,
+      "job_posts": 7,
+      "attempts": 6,
+      "settlements": 6,
+      "charged": 60,
+      "released": 60,
+      "held": 0
+    },
+    "added_batch": {
+      "jobs": 2,
+      "job_posts": 3,
+      "quotes": 2,
+      "charged": 40,
+      "released": 0,
+      "retention_days": 1
+    },
+    "combined": {
+      "jobs": 8,
+      "attempts": 6,
+      "settlements": 8,
+      "charged": 100,
+      "released": 60,
+      "held": 0
+    },
+    "original_jobs_events_and_private_calls_unchanged": true,
+    "private_synthetic_calls": {
+      "tokenize": 24,
+      "engine": 6,
+      "closed": 6
+    },
+    "unexpected_browser_origins": 0,
+    "policy_context_job_and_quote_posts": 0
+  },
+  "cleanup": {
+    "api_browser_owned_processes_descendants_ports_schemas_clean": true,
+    "owned_postgres_container_volume_network_removed": true,
+    "main_database_touched": false
+  },
+  "receipts": {
+    "api": {
+      "path": ".data/registered-json/20261125T083139Z-32932eec/result.json",
+      "sha256": "39b99e0a89844c9f93d52b83f44a80a2263c11aeb059d88663cf4e169c0def21"
+    },
+    "browser": {
+      "path": ".data/registered-json/20261125T083225Z-f6ed3a4e/result.json",
+      "sha256": "1e87c43a7bc340d5ef145ff1ecdbf381df6a3f7404ad4f2dee5f08aa30d09a31"
+    },
+    "coordinator": {
+      "path": ".data/registered-json/coordinator-20261125T083137Z-df7f364b/result.json",
+      "sha256": "8b7fa13debd7f470fe0458d3cb2761350dc3634558e3e4470334f27909462143"
+    },
+    "original_json": {
+      "path": ".data/registered-json/20261125T083225Z-f6ed3a4e/registered-json-browser.json",
+      "sha256": "dbfc2b9094e15728058be8f068beb2888c749f914919e40e050cfcc21f40ed85"
+    },
+    "added_batch": {
+      "path": ".data/registered-json/20261125T083225Z-f6ed3a4e/batch-availability-browser.json",
+      "sha256": "99200ba9fce8dc2bb8aad5cf8f02baf7876e80e16272ced48c08d86473d02cb2"
+    }
+  },
+  "supporting": {
+    "web_passed": 579,
+    "web_test_files": 24,
+    "build_and_typecheck_passed": true,
+    "web_inputs_stable_and_exact_commit_matches": 88,
+    "web_receipt": {
+      "path": ".data/batch-availability/web-20261125T082415Z/result.json",
+      "sha256": "3240499763d421ae142ab06cc44eeb93cfcae6493e5490e798d08797ce0276df"
+    },
+    "owner_focused_passed": 45,
+    "owner_typecheck_passed": true,
+    "owner_inputs_exact_commit_matches": 5,
+    "owner_receipt": {
+      "path": ".data/batch-availability/owner-20261125T082226Z-c73f4174/result.json",
+      "sha256": "0891ead81b8a81eea4c3eaedd54561e9efc0f60f02cf0aeb86e9ee3e765a7764"
+    },
+    "previous_portable_snapshots_per_language": 148,
+    "portable_inputs_unchanged": 34,
+    "no_new_portable_execution": true,
+    "portable_receipt": {
+      "path": ".data/retention-terms/portable-contracts.json",
+      "sha256": "8026d02648b08bce3e6b8013df24e2a595faafe11e6d89b501d76b65f8011656"
+    }
+  },
+  "preserved_failures": [
+    {
+      "source_commit": "82b020382b745eea14f4b6ed430579bacad77851",
+      "passed": false,
+      "api_passed": 83,
+      "original_json_checks_passed": 9,
+      "batch_checks_passed": 2,
+      "reason": "QA read submitting before failed-ACK catch persisted uncertain; retry label is visible in both phases. Corrected only the wait for persisted uncertain plus enabled retry.",
+      "source_and_owned_cleanup_passed": true,
+      "coordinator": {
+        "path": ".data/registered-json/coordinator-20261125T082823Z-f898d324/result.json",
+        "sha256": "414344f4dcb9faac79e99927a8445cd7ca33e3b4d1b49513f0445fca288a5414"
+      },
+      "browser": {
+        "path": ".data/registered-json/20261125T082912Z-42f74a22/result.json",
+        "sha256": "99081539abbe7462b751483f4a6a15432db8ae839823e718d73ee5201d945b8f"
+      }
+    },
+    {
+      "passed": false,
+      "reason": "Owner prep:44/45 passed; React SSR dateTime spelling assertion corrected.",
+      "receipt": {
+        "path": ".data/batch-availability/owner-20261125T082109Z-fed87d79/result.json",
+        "sha256": "1c876bc92962ee758c7d82029d1065bad4d444f63e87fd65d530d5ae2eab51b2"
+      }
+    },
+    {
+      "passed": false,
+      "reason": "Owner prep:45 focused passed; TypeScript rejected nonexistent Capability.label fallback, removed before final source.",
+      "receipt": {
+        "path": ".data/batch-availability/owner-20261125T082143Z-b350010a/result.json",
+        "sha256": "2894e5b528beab578d1db04d2351cbb57afc9193b6aae72a61874c86bf433483"
+      }
+    }
+  ],
+  "independent_review": {
+    "passed": true,
+    "blockers": 0,
+    "method": "Read-only actual JUnit, logs, captured/committed source maps, distinct receipts, quote/replay/accounting and cleanup reconciliation; no extra execution."
+  },
+  "qualification": {
+    "native_gpu_model_human_production": false,
+    "scope": "Owned local PG/API/worker/Chromium; synthetic private JSON transport and deterministic ordinary CPU text. No backend production, SDK, dependency or source qualification change."
+  }
+}
