@@ -25,11 +25,17 @@ One Chromium case records eight completed milestones:
 2. Use the actual editor UI to build sixteen 11.25-second clips, 100 unique
    captions, a 1920×1080 canvas and the immutable master. Prove that the next
    clip/caption controls are disabled, then save and reload the exact revision.
-3. Independently quote seventeen clips, 101 captions, 180001 ms, odd dimensions,
-   excessive pixels, a still-image trim and WAV-from-stills without a master.
-   Each public rejection must be 422 with the specific code and no job,
-   reservation or wallet change. MP4 without a master is valid and is not
-   mislabeled as a negative.
+3. Independently PUT six invalid timelines through the public project endpoint:
+   seventeen clips and 101 captions must return 422 `invalid_request`; 180001 ms
+   returns `timeline_limit`, odd/excessive dimensions return `invalid_dimensions`,
+   and a still-image trim returns `invalid_trim`. Each rejected write must leave
+   the saved snapshot and revision unchanged. Save a valid no-master timeline,
+   then quote WAV through the public project export endpoint and require 422
+   `audio_source_required`. Restore the exact master timeline at its new revision
+   and reload that final version in the actual browser before either export.
+   Bind both exports and the receipt to the restored response. All seven
+   rejections must create no job, reservation or wallet change. MP4 without a
+   master is valid and is not mislabeled as a negative.
 4. Submit one MP4 export through the browser and download its actual result;
    require one five-credit charge.
 5. Submit one WAV export of the same saved snapshot through the browser and

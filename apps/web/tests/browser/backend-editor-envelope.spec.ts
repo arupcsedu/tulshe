@@ -78,26 +78,58 @@ test('maximum saved editor snapshot exports actual 1080p MP4 and exact stereo WA
  const before=await evidence(),walletBefore=await(await page.request.get(api+'/v1/billing/credits',{headers})).json();
  receipt.wallet_before=walletBefore;save();
  const clone=()=>JSON.parse(JSON.stringify(timeline));
- const cases:[string,string,(value:any)=>void,string][]=[
-  ['seventeenth-clip','mp4',value=>value.clips.push({...value.clips[0]}),'invalid_timeline'],
-  ['one-hundred-first-caption','mp4',value=>value.captions.push({...value.captions[0]}),'invalid_timeline'],
-  ['duration-180001ms','mp4',value=>value.clips[0].duration_ms++,'timeline_limit'],
-  ['odd-width','mp4',value=>value.width=1919,'invalid_dimensions'],
-  ['excess-pixels','mp4',value=>value.height=1082,'invalid_dimensions'],
-  ['still-offset','mp4',value=>value.clips[0].offset_ms=1,'invalid_trim'],
-  ['wav-with-stills-missing-master','wav',value=>value.master_asset_id=null,'audio_source_required'],
+ const cases:[string,(value:any)=>void,string][]=[
+  ['seventeenth-clip',value=>value.clips.push({...value.clips[0]}),'invalid_request'],
+  ['one-hundred-first-caption',value=>value.captions.push({...value.captions[0]}),'invalid_request'],
+  ['duration-180001ms',value=>value.clips[0].duration_ms++,'timeline_limit'],
+  ['odd-width',value=>value.width=1919,'invalid_dimensions'],
+  ['excess-pixels',value=>value.height=1082,'invalid_dimensions'],
+  ['still-offset',value=>value.clips[0].offset_ms=1,'invalid_trim'],
  ];
- for(const [id,format,change,code] of cases){
+ for(const [id,change,code] of cases){
   const value=clone();change(value);
-  const response=await page.request.post(api+'/v1/quotes',{headers,data:{project_id:project.id,
-   capability_id:'export-'+format,input:{prompt:'Invalid envelope control',timeline:value,timeline_revision:receipt.timeline.revision},parameters:{}}});
-  expect(response.status(),id).toBe(422);const error=await response.json();expect(error.error.code,id).toBe(code);
-  receipt.negative_quotes.push({id,status:response.status(),code:error.error.code});save();
+  const response=await page.request.put(api+`/v1/projects/${project.id}/timeline`,{
+   headers,data:{base_revision:receipt.timeline.revision,timeline:value}});
+  const error=await response.json();
+  receipt.negative_quotes.push({id,method:'PUT',endpoint:'project-timeline',status:response.status(),code:error.error?.code,details:error.error?.details});save();
+  expect(response.status(),id).toBe(422);expect(error.error.code,id).toBe(code);
+  expect(await(await page.request.get(api+`/v1/projects/${project.id}/timeline`,{headers})).json()).toEqual(receipt.timeline);
  }
+ // A missing master is a valid saved still-image timeline. WAV validation must
+ // therefore use the real project export endpoint against that actual version.
+ receipt.timeline_initial=receipt.timeline;
+ const noMaster=clone();noMaster.master_asset_id=null;
+ const noMasterResponse=await page.request.put(api+`/v1/projects/${project.id}/timeline`,{
+  headers,data:{base_revision:receipt.timeline.revision,timeline:noMaster}});
+ expect(noMasterResponse.status()).toBe(200);const noMasterSaved=await noMasterResponse.json();
+ expect(noMasterSaved.timeline).toEqual(noMaster);expect(noMasterSaved.revision).toBe(receipt.timeline.revision+1);
+ receipt.negative_no_master_revision=noMasterSaved.revision;save();
+ const missingMaster=await page.request.post(api+`/v1/projects/${project.id}/exports/quote`,{
+  headers,data:{format:'wav',timeline_revision:noMasterSaved.revision}});
+ const missingMasterError=await missingMaster.json();
+ receipt.negative_quotes.push({id:'wav-with-stills-missing-master',method:'POST',endpoint:'project-export-quote',
+  revision:noMasterSaved.revision,status:missingMaster.status(),code:missingMasterError.error?.code,details:missingMasterError.error?.details});save();
+ expect(missingMaster.status()).toBe(422);expect(missingMasterError.error.code).toBe('audio_source_required');
+ expect(await(await page.request.get(api+`/v1/projects/${project.id}/timeline`,{headers})).json()).toEqual(noMasterSaved);
+ const restoredResponse=await page.request.put(api+`/v1/projects/${project.id}/timeline`,{
+  headers,data:{base_revision:noMasterSaved.revision,timeline:clone()}});
+ expect(restoredResponse.status()).toBe(200);const restored=await restoredResponse.json();
+ expect(restored.timeline).toEqual(timeline);expect(restored.revision).toBe(noMasterSaved.revision+1);
+ receipt.timeline=restored;save();
+ const browserReload=page.waitForResponse(response=>new URL(response.url()).pathname===`/v1/projects/${project.id}/timeline`&&response.request().method()==='GET');
+ await page.reload();
+ const browserReloadResponse=await browserReload;expect(browserReloadResponse.status()).toBe(200);
+ receipt.restored_browser_snapshot=await browserReloadResponse.json();expect(receipt.restored_browser_snapshot).toEqual(restored);save();
+ await expect(page.locator('.timeline-clip')).toHaveCount(16);await expect(page.locator('.caption-row')).toHaveCount(100);
+ await expect(page.getByRole('combobox',{name:/^Master audio/})).toHaveValue(master.asset_id);
+ await expect(page.getByRole('combobox',{name:/^Canvas/})).toHaveValue('1920x1080');
+ for(let index=0;index<16;index++)await expect(page.getByLabel(`Clip ${index+1} duration`,{exact:true})).toHaveValue('11.25');
+ expect(await(await page.request.get(api+`/v1/projects/${project.id}/timeline`,{headers})).json()).toEqual(restored);
+ receipt.restored_version_reloaded_in_browser=true;save();
  const after=await evidence();expect(after.jobs).toEqual(before.jobs);expect(after.reservations).toEqual(before.reservations);
  expect(after.held_credits).toBe(before.held_credits);
  expect(await(await page.request.get(api+'/v1/billing/credits',{headers})).json()).toEqual(walletBefore);
- check('seven-independent-public-quote-rejections-create-no-job-reservation-or-wallet-change');
+ check('six-public-timeline-rejections-and-one-project-wav-quote-rejection-create-no-job-reservation-or-wallet-change');
 
  async function submit(format:string){
   await page.getByRole('combobox',{name:/^Export format/}).selectOption(format);
