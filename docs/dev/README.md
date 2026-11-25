@@ -1,5 +1,15 @@
 # Local development and testing
 
+## November 25 native execution on A100s 0 and 4
+
+The [native report](native-two-a100-20261125.md) records eight actual text/JSON
+checks on A1000 and two real speech generations on A1004 at product `253ea392`.
+The controller correction passes 64 tests; all fifteen application services are
+healthy. The approved foreign interruption ended with its exact original
+configuration restored and HTTP 200 readiness. Other native/end-to-end and
+quality qualifications remain separate. GitHub CI repair and hosted waits are
+skipped; the older entries below retain their historical scope.
+
 ## November 24 completed CPU/backend wave
 
 The [seven-task CPU/backend wave](recursive-cpu-20261124.md), product `d84675b`, completes local renderer, CPU transport/model, account/archive, editor, scratch, webhook and registry-custody compatibility acceptance. The first integrated `466cef3` push failed one custody error-contract check after 3,842 Python passes; its web/browser stages were not reached. The corrected backup source passes 110 focused checks. Raw failures, independent reconciliations and exact test setup cleanup remain visible. The corrected integrated push and owned backend refresh are next; genuine native, external, human, platform, fleet and kernel/fiat prerequisites remain.

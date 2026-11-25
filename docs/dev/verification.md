@@ -1,5 +1,16 @@
 # Verification and qualification
 
+## November 25 native execution on A100s 0 and 4
+
+The [native report](native-two-a100-20261125.md) and
+[source-bound evidence](../../artifacts/verification/native-two-a100-20261125/current.json)
+record eight actual text/JSON checks on A1000 and two genuine speech outputs on
+A1004 at product `253ea392`. Both phases clean up; exact foreign restoration and
+operational preservation pass. All 64 controller tests pass. Earlier failed
+windows remain failed, and other profiles, public end-to-end qualification and
+human/production acceptance are not inferred. GitHub CI repair and hosted waits
+remain skipped; older entries below are dated snapshots.
+
 ## November 24 completed CPU/backend wave
 
 The [seven-task CPU/backend wave](recursive-cpu-20261124.md), product `d84675b`, completes local renderer, CPU transport/model, account/archive, editor, scratch, webhook and registry-custody compatibility acceptance. The first integrated `466cef3` push failed one custody error-contract check after 3,842 Python passes; its web/browser stages were not reached. The corrected backup source passes 110 focused checks. Raw failures, independent reconciliations and exact test setup cleanup remain visible. The corrected integrated push and owned backend refresh are next; genuine native, external, human, platform, fleet and kernel/fiat prerequisites remain.

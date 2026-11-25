@@ -1,5 +1,22 @@
 # Remaining implementation execution queue
 
+## Native execution completed on the selected cards — November 25
+
+[Actual native verification](native-two-a100-20261125.md) now passes eight
+text/JSON checks on **A100 0** and two real stock-voice speech generations on
+**A100 4**, using product `253ea392`. The cold-start fingerprint correction
+passes all 64 controller tests and is deployed across fifteen healthy services.
+Both native phases cleaned up; the approved foreign interruption ended with the
+exact original container/configuration restored and HTTP 200 readiness.
+
+These are component proofs. Other native image/research profiles on 0 and
+music/video/conditioned profiles on 4 still need their own current execution
+campaigns, as do registered schemas/tools, FP8/64K and independent quality/load
+acceptance. Public qualification flags and the original requirement matrix are
+unchanged. The foreign service again occupies the cards after restoration.
+Continue with a bounded native campaign when its controlled capacity and exact
+profile prerequisites are available. Skip GitHub CI repair and hosted waits.
+
 ## Current user priority — local features, November 25
 
 GitHub CI repair and hosted-check waits are skipped. Approved structured JSON

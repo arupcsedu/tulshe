@@ -1,0 +1,341 @@
+{
+  "component_checks_passed": true,
+  "controller_fix": {
+    "scope": "Nonmutating normalization only of an existing nullable OomKillDisable default to false; true, missing keys and other controls stay distinct.",
+    "source_hashes": {
+      "infra/gpu/test_two_a100.py": "2f271c34a55bfc4df38291eab2103f02c6e12e3738083f7b8928847cfb2363ea",
+      "infra/gpu/two_a100.py": "18c49323b5279d0b7c759f0588aa05e451edce0e5d6a42705aa1e3ce697fb3bc"
+    },
+    "stored_applied_seals_sha256": "2372354f8b8659e2cc5f02223350c05633f57ba6553eb8a805c2f9795670da5a",
+    "stored_applied_seals_unchanged": true,
+    "tests": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 64
+    }
+  },
+  "custody": {
+    "application_health_statuses": {
+      "api": 200,
+      "api_secondary": 200,
+      "web": 200
+    },
+    "container_inventory_preserved": 72,
+    "historical_receipts_preserved": 47,
+    "immutable_records_preserved": 68,
+    "main_business_and_finance_unchanged": true,
+    "passed": true,
+    "refreshed_services": 15,
+    "runtime_unchanged": true,
+    "service_runtime_binding_passed": true,
+    "signed_deny_binding_preserved": true
+  },
+  "earlier_results_retained": [
+    {
+      "foreign_interrupted": false,
+      "passed": false,
+      "stage": "preflight_existing_owned_proxy"
+    },
+    {
+      "automatic_restoration_passed": false,
+      "passed": false,
+      "stage": "first_start_nullable_docker_metadata",
+      "subsequent_exact_operator_restoration_passed": true
+    },
+    {
+      "gpu0_generation_attempts": 0,
+      "gpu0_passed": false,
+      "gpu4_passed": true,
+      "passed": false,
+      "restoration_passed": true,
+      "stage": "two_component_window_before_proxy_readiness_retry"
+    },
+    {
+      "effect_on_native_windows": "None; correct-path independent readiness subsequently passed.",
+      "passed": false,
+      "stage": "wrong_health_path_spotcheck"
+    }
+  ],
+  "gpu0": {
+    "automatic_retries": 0,
+    "cancellation_limit": "Client closed after headers; final usage is unknown; remote abort was not proved.",
+    "cases": [
+      {
+        "case": "answer-ascii",
+        "current_bounded_parser_valid": true,
+        "finish_reason": "stop",
+        "http_status": 200,
+        "independent_jsonschema_valid": true,
+        "input_tokens": 73,
+        "kind": "positive",
+        "outcome": "schema_valid",
+        "preset": "answer-json-v1",
+        "requested_output_ceiling": 256,
+        "response_bytes": 2164,
+        "response_sha256": "6b02ccedb537e3c30fd2b5f6527d5fe30c747caefe61b9bfc0369d3ae5455fb3",
+        "transport_attempts": 1,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 73,
+          "total_tokens": 79
+        }
+      },
+      {
+        "case": "answer-unicode",
+        "current_bounded_parser_valid": true,
+        "finish_reason": "stop",
+        "http_status": 200,
+        "independent_jsonschema_valid": true,
+        "input_tokens": 79,
+        "kind": "positive",
+        "outcome": "schema_valid",
+        "preset": "answer-json-v1",
+        "requested_output_ceiling": 256,
+        "response_bytes": 2456,
+        "response_sha256": "e3b97e1bfc147fa06dc1a1d569374e9c482bdb9df8bd57fec9dafe7eae24515d",
+        "transport_attempts": 1,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 79,
+          "total_tokens": 86
+        }
+      },
+      {
+        "case": "outline-ascii",
+        "current_bounded_parser_valid": true,
+        "finish_reason": "stop",
+        "http_status": 200,
+        "independent_jsonschema_valid": true,
+        "input_tokens": 166,
+        "kind": "positive",
+        "outcome": "schema_valid",
+        "preset": "outline-json-v1",
+        "requested_output_ceiling": 512,
+        "response_bytes": 23117,
+        "response_sha256": "feb2e5b3bda9271249298b5611b5e73a9bf1c164464c6ea0b151f261b989b548",
+        "transport_attempts": 1,
+        "usage": {
+          "completion_tokens": 84,
+          "prompt_tokens": 166,
+          "total_tokens": 250
+        }
+      },
+      {
+        "case": "outline-unicode",
+        "current_bounded_parser_valid": true,
+        "finish_reason": "stop",
+        "http_status": 200,
+        "independent_jsonschema_valid": true,
+        "input_tokens": 169,
+        "kind": "positive",
+        "outcome": "schema_valid",
+        "preset": "outline-json-v1",
+        "requested_output_ceiling": 512,
+        "response_bytes": 17363,
+        "response_sha256": "fe85221c0149afbb5304bdb3470e7fb332711fbc9440762aed0db704564f31d3",
+        "transport_attempts": 1,
+        "usage": {
+          "completion_tokens": 62,
+          "prompt_tokens": 169,
+          "total_tokens": 231
+        }
+      },
+      {
+        "case": "answer-truncation",
+        "current_bounded_parser_valid": false,
+        "finish_reason": "length",
+        "http_status": 200,
+        "independent_jsonschema_valid": false,
+        "input_tokens": 74,
+        "kind": "truncation",
+        "outcome": "token_limit_truncated",
+        "preset": "answer-json-v1",
+        "requested_output_ceiling": 1,
+        "response_bytes": 851,
+        "response_sha256": "4fe6274be260c921b4d5e3f9efbd97a257da40128c9bd872079f733b0d94d0f0",
+        "transport_attempts": 1,
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 74,
+          "total_tokens": 75
+        }
+      },
+      {
+        "case": "outline-truncation",
+        "current_bounded_parser_valid": false,
+        "finish_reason": "length",
+        "http_status": 200,
+        "independent_jsonschema_valid": false,
+        "input_tokens": 161,
+        "kind": "truncation",
+        "outcome": "token_limit_truncated",
+        "preset": "outline-json-v1",
+        "requested_output_ceiling": 1,
+        "response_bytes": 854,
+        "response_sha256": "1af3fc08cafba5f0cb2a584b10b8dbe39aa9d3e8b019cd96c46452ccc30cd90a",
+        "transport_attempts": 1,
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 161,
+          "total_tokens": 162
+        }
+      },
+      {
+        "case": "malformed-name-negative",
+        "http_status": 400,
+        "input_tokens": 73,
+        "kind": "malformed",
+        "outcome": "expected_request_rejection",
+        "preset": "answer-json-v1",
+        "requested_output_ceiling": 16,
+        "response_bytes": 3903,
+        "response_sha256": "d7e9543b6e61c5ef99555d608c19d03f13e813d7b014762f642616bffd8ede83",
+        "transport_attempts": 1
+      },
+      {
+        "case": "answer-cancel",
+        "final_usage_unknown": true,
+        "http_status": 200,
+        "input_tokens": 77,
+        "kind": "cancel",
+        "outcome": "cancelled_after_headers",
+        "preset": "answer-json-v1",
+        "requested_output_ceiling": 128,
+        "response_bytes": 0,
+        "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "transport_attempts": 1
+      }
+    ],
+    "passed": true,
+    "proxy_readiness_passed": true,
+    "request_attempts": 8,
+    "runtime_pins": {
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "engine": "vllm",
+      "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    }
+  },
+  "gpu4": {
+    "automatic_generation_retries": 0,
+    "cases": [
+      {
+        "generation_posts": 1,
+        "independent_decode": {
+          "channels": 1,
+          "codec": "pcm_s16le",
+          "duration_ms": 5920,
+          "frames_fully_read": 142080,
+          "full_decode": true,
+          "mime_type": "audio/wav",
+          "no_human_audio_quality_claim": true,
+          "peak_pcm_magnitude": 16384,
+          "rms_pcm_magnitude": 2459.819195594277,
+          "sample_rate": 24000,
+          "samples_fully_read": 142080,
+          "sha256": "66ecf903ed5343f8d0103505182e6bfd84768f6facd854a670e93d0c061a78b5",
+          "size_bytes": 284204
+        },
+        "language": "en",
+        "voice": "Ryan"
+      },
+      {
+        "generation_posts": 1,
+        "independent_decode": {
+          "channels": 1,
+          "codec": "pcm_s16le",
+          "duration_ms": 3760,
+          "frames_fully_read": 90240,
+          "full_decode": true,
+          "mime_type": "audio/wav",
+          "no_human_audio_quality_claim": true,
+          "peak_pcm_magnitude": 26367,
+          "rms_pcm_magnitude": 4341.082230046473,
+          "sample_rate": 24000,
+          "samples_fully_read": 90240,
+          "sha256": "476e04b3eb927437113ace3081bf45bccfd3d61e54f0ed1c4d32f9fa02fad632",
+          "size_bytes": 180524
+        },
+        "language": "en",
+        "voice": "Aiden"
+      }
+    ],
+    "customer_submissions": 0,
+    "passed": true,
+    "plaintext_scratch_removed": true,
+    "runtime_pins": {
+      "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+      "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "release_id": "qwen3tts-06b-85e237c1-011-v1",
+      "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "upstream_revision": "85e237c12c027371202489a0ec509ded67b5e4b5"
+    }
+  },
+  "independent_offline_reconciliation": {
+    "cases_reconstructed": 8,
+    "passed": true,
+    "receipt_sha256": "f4733634c3b2a02bda7c4c83a7a07f202b1ad11cb17080befab8d04819e9f5ae",
+    "scope": "File-only independent reconstruction of all request/schema/tokenizer/intent/response hashes, six complete SSE/usage streams, controller test bindings and restoration/custody snapshots. No new model or live runtime requests."
+  },
+  "limits": [
+    "Component checks only; public profile/parser activation and production launch qualification were not performed.",
+    "No human speech-quality, general locale, load, concurrency, latency SLO or remote-cancellation guarantee is established.",
+    "No hosted CI or mobile client verification is claimed by this evidence."
+  ],
+  "receipt_sha256": {
+    "controller_junit": "fc9eb2a95fb674a386007df6ce14fb818454c8f8ebe63278f8c51465600116b1",
+    "controller_test_log": "3c3d2888428efcaf9e140082e12cd2ceb1fb2adb11d3ecfcda21c7fbfde4c021",
+    "controller_tests": "96ab73532e5b370400bdc7526e8e2cd849154363b17d4a0e3084a3452caa4b4b",
+    "earlier_text_failure": "f8374fdd46acc2a11df845b6dcaf85131a446d1e81b0fc69f19d9058c31eee62",
+    "final_live": "6946dbd7883c3e6700b6476843d0fedea1e3442cc6fadced725f24ef58f24c97",
+    "fingerprint_failure": "f81628e21bb242fe0b696f5de9cc1bd5503ec7c2e4e4e6340c65a841858d9f84",
+    "independent_offline_reconciliation": "f4733634c3b2a02bda7c4c83a7a07f202b1ad11cb17080befab8d04819e9f5ae",
+    "operator_owned_stop": "55a72a1aa7068e76cc3c4ee702ebfcf28f2d5e69ad7fd1f0229e1ec5dea7a34c",
+    "operator_recovery": "78b671ab050a56ce9e57643f7a844cb955aba4c380df000906222cecbbb32dc9",
+    "preflight_failure": "da7362aea91b61a6001e751dfd9f94676f8a2bd82e76db739c11e7cc602b8426",
+    "service_refresh": "cad5a7c94a98664c07a3a47c5631c05b4809457356c7a782f0e6bba677eb436f",
+    "speech": "dbc33c2f4b9834f165e71357565b42ea50844a8c7e54a6a74b0852dcb1bccc61",
+    "speech_window": "fc66ed23d56d0a9dd8759fa34dca71de0647fe44e92a2724d5cf0de265beb575",
+    "speech_window_after": "d6f1357e043c42b92bce19b9c0581764392b90efd13a28d589f02421b529ee7b",
+    "speech_window_before": "127d6fff3ebbfbafd38fbc8ba7f2909dfe4992166ff097f582508f0b54b4ea1d",
+    "speech_window_foreign_after": "0c31d93daeee7228e60c567c1f4dc1a93301d593faa7f699b89012b040cee546",
+    "speech_window_foreign_before": "a228cf7556a3ff8f1ed9bc4454bbb14fbc56e6eb2bdae7d7d5fb3e6a59a919f4",
+    "text": "d445665cb4a6d2a9b152298916c25634d5f3366fcc737d30e4276cb9b5fa3054",
+    "text_plan": "ff0e3256ce487995122ea2739663ebe56c48b5bb3c2e56597ed05a6a3c0b6f7d",
+    "text_window": "c01ce59b5b253f648d2142497959a67d58b5cfbce06e05b758430cb3ce070fd2",
+    "text_window_after": "80c4ef58a313f89d89d275766ece39f0b8fe51e11cde6e3b1f145ef18bb87bd0",
+    "text_window_before": "31c53c6257f62e697bd09f8599acdb9dcd35506abf622c04f43d9d8b5530a626",
+    "text_window_foreign_after": "1c6904962da939875a7f7b1d5a60b149a6944a349135f61afde0fc3ae4df99a1",
+    "text_window_foreign_before": "0c31d93daeee7228e60c567c1f4dc1a93301d593faa7f699b89012b040cee546",
+    "wrong_health_diagnostic": "861ecdac360b734318f2d819ef9a471e1bc8335a7a56b81d01b2695cc2fd9317"
+  },
+  "restoration": {
+    "all_owned_profiles_stopped_and_attested": 12,
+    "faults": [],
+    "final_independent_checked_at": "2026-11-25T14:14:58.415734+00:00",
+    "original_foreign_configuration_unchanged": true,
+    "original_foreign_health_status": 200,
+    "original_foreign_restoration_devices": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "passed": true,
+    "restoration_devices_are_not_tulshe_test_allocations": true,
+    "test_controls_released": true
+  },
+  "schema_version": 1,
+  "scope": "Bounded native component verification on physical A100 devices 0 and 4.",
+  "source_commit": "253ea3927a28b951bf38c46598a80843e410ff99",
+  "tulshe_generation_devices": [
+    0,
+    4
+  ],
+  "verification_date": "2026-11-25"
+}

@@ -71,12 +71,20 @@ GPU allocation or container start. Old fixed GPU1/2 recipes are retained as
 historical source but reject under the normal profile. Dedicated cache
 registration must also prove its actual allowed text-device assignment.
 
-## Current host limitation
+## Current native verification and capacity
 
-At this change, the unrelated `ragbench_engine` allocation occupies about77GB on
-all four A100s, leaving roughly4GB free on each. Tulshe's model cells were already
-stopped. The two-device configuration can be installed and inspected without
-starting a model; live cold activation and fresh model output qualification must
-wait for sufficient memory on A1000/4. That allocation is retained. CPU checks and
-GitHub Actions do not require its GPUs. Historical November20 four-device model
-proofs remain dated historical evidence, not fresh two-device model qualification.
+On November25, the user approved temporarily stopping `ragbench_engine` and
+restoring its original container/configuration after verification. Actual native
+execution now passes eight text/JSON checks on physical A1000 and two speech
+generations on physical A1004. The [native report](native-two-a100-20261125.md)
+records the pinned source/models, retained failures and exact cleanup/restoration
+checks. The controller's Docker false/null fingerprint correction passes 64 tests;
+the original applied seals remain unchanged.
+
+The foreign service is now restored and healthy with its original four-card
+placement. That is separate from Tulshe's two-card execution. All twelve Tulshe
+canonical cells are stopped; cold profiles are not advertised as ready. Another
+native campaign requires controlled capacity and its own profile evidence.
+These component results do not qualify every image/music/video/research profile
+or production quality/capacity. November20 four-device proofs remain dated
+historical evidence. GitHub CI repair and hosted-check waits remain skipped.

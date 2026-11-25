@@ -2,11 +2,22 @@
 
 ## Current local deployment
 
-All eleven local feature packets below are deployed with product source `0c6b6459`.
-All 15 owned services have fresh process identities and are healthy. The
-authenticated sixteen-request smoke
-passes, including retention, batch, export and framing components; its one development
-session was logged out.
+Real native verification now passes on physical **A100 0 and A100 4** at product
+source `253ea392`: eight text/JSON checks on 0 and two genuine speech generations
+on 4. The approved temporary interruption is complete; the original
+`ragbench_engine` container is restored unchanged and healthy. The
+[native report](native-two-a100-20261125.md) records exact results, retained
+failures, cleanup and remaining profile/quality limits. No public native
+qualification flags were enabled.
+
+All eleven local feature packets below are deployed, now with the reviewed
+controller fingerprint correction in product source `253ea392` (64 controller
+tests pass). The earlier clip-framing deployment used `0c6b6459`.
+All 15 owned services have fresh process identities and are healthy after the
+controller refresh. The earlier clip-framing deployment's authenticated
+sixteen-request smoke passes, including retention, batch, export and framing
+components; its one development session was logged out. That earlier smoke is
+not described as a rerun on the controller-only correction.
 Billing totals, the runtime file, 68 protected files, signed DENY policy, stash
 and 72 Docker identities remain unchanged. This refresh installed no dependency.
 
@@ -41,8 +52,11 @@ The [independent deployment evidence](../../artifacts/verification/local-feature
 preserves the first handover's overly strict wheel-extension check and the
 successful guarded startup recovery. No rollback, reinstallation or repeated
 service stop was used. Older sections retain their dated verification scope.
-Physical A100s 0 and 4 remain occupied by unrelated work, with 1,658 MiB free
-each at the last observation; native activation/qualification remains pending.
+The corrected controller has subsequently been refreshed across all fifteen
+services. After actual native verification and exact restoration, the foreign
+service again occupies the cards and Tulshe's twelve canonical GPU cells are
+stopped. Fresh text/JSON and speech component verification is complete; other
+native profile and production acceptance remains separate.
 GitHub CI repair and waits remain skipped under the user's current instruction.
 
 ## Content availability disclosure
@@ -201,8 +215,9 @@ responses and tokenizer units in those transport tests were synthetic.
 The feature branch is `feature/remaining-features-20261124` in
 `/raid/arup/tulshe-features-20261124`; main now serves the accepted feature source
 as recorded above. No native JSON flags or runtime attestations were enabled.
-Physical A100s 0 and 4 each have only 1,658 MiB free under unrelated workloads;
-exact native verification waits for admitted capacity. Structured research
+At that earlier feature-wave checkpoint, physical A100s 0 and 4 each had only
+1,658 MiB free under unrelated workloads. The later approved capacity window
+and actual native results are recorded above. Structured research
 reports are now accepted as described below. The earlier CPU wave's corrected
 `7ceeb60` hosted check and backend refresh completed; its older entries below
 preserve their historical state and do not request further CI repair.
