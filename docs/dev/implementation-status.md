@@ -1,5 +1,23 @@
 # Implementation status
 
+## Current local deployment
+
+All five feature paths below are deployed with product source `6507ab69`.
+All 15 owned services have fresh process identities and pass their health
+checks. The authenticated ten-request smoke passes, including the new document
+capabilities and served saved-file picker; its one development session was
+logged out. Billing totals, the runtime file, 68 protected files, signed DENY
+policy, stash and 72 Docker identities remain unchanged. Only the pinned PDF
+shaping dependency was installed.
+
+The [independent deployment evidence](../../artifacts/verification/local-feature-deployment/README.md)
+preserves the first handover's overly strict wheel-extension check and the
+successful guarded startup recovery. No rollback, reinstallation or repeated
+service stop was used. Older sections retain their dated verification scope.
+Physical A100s 0 and 4 remain occupied by unrelated work, with 1,658 MiB free
+each at the last observation; native activation/qualification remains pending.
+GitHub CI repair and waits remain skipped under the user's current instruction.
+
 ## November 24 feature implementation and local acceptance
 
 The user directed this wave to skip GitHub CI repair and implement features one
@@ -13,8 +31,8 @@ Temporary PostgreSQL, schemas, processes and ports were removed. Native engine
 responses and tokenizer units in those transport tests were synthetic.
 
 The feature branch is `feature/remaining-features-20261124` in
-`/raid/arup/tulshe-features-20261124`; main continues serving `7ceeb60` while
-features are verified. No native JSON flags or runtime attestations were enabled.
+`/raid/arup/tulshe-features-20261124`; main now serves the accepted feature source
+as recorded above. No native JSON flags or runtime attestations were enabled.
 Physical A100s 0 and 4 each have only 1,658 MiB free under unrelated workloads;
 exact native verification waits for admitted capacity. Structured research
 reports are now accepted as described below. The earlier CPU wave's corrected

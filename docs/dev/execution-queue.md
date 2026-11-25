@@ -6,13 +6,14 @@ GitHub CI repair and hosted-check waits are skipped. Approved structured JSON
 formats, organized evidence reports, uploaded workspace text research,
 Bengali/Latin PDFs and saved project-file selection are implemented and accepted
 through local API/browser campaigns; see the current
-[implementation status](implementation-status.md). Main remains on `7ceeb60`
-until the accepted feature branch is integrated and refreshed locally.
+[implementation status](implementation-status.md). Product `6507ab69` is now
+integrated locally, all 15 owned services were refreshed, and the authenticated
+smoke passed. Independent evidence preserves the guarded startup recovery.
 
 1. The final integrated structured-JSON and research-report regressions pass on
    `8497004`, as does the finite 69-case lifecycle/account/worker regression.
-2. Refresh all 15 owned application services after accepted integration and zero
-   active work; preserve keys, registries, financial totals and runtime settings.
+2. Local service refresh and preservation checks passed. Continue only concrete
+   remaining product gaps and available qualification prerequisites.
 3. Continue remaining concrete product gaps sequentially. Native work uses only
    physical A100s 0 and 4 when their capacity is available; preserve unrelated
    workloads and keep external, human, platform and fleet prerequisites explicit.

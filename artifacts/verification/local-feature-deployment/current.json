@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "status": "local_features_deployed_and_authenticated_smoke_passed",
+  "deployed_source_commit": "6507ab69f986e28c3fd5cc7b579fc042fed0dd4a",
+  "scope": "Local deployment of the five accepted backend/web feature implementations, plus bounded authenticated development-session read-only smoke. Native/model/GPU or production-quality qualification is not implied.",
+  "source_binding": {
+    "tracked_files": 2125,
+    "manifest_sha256": "e6fedcfddbf2110dd0d5dfed0f8a4a8010aa410a727e57836dab8637ae9f7533",
+    "live_main_matches_exact_accepted_candidate_and_recovery_source": true,
+    "code_source_identity": "6507ab69f986e28c3fd5cc7b579fc042fed0dd4a",
+    "later_metadata_commit_not_claimed_as_runtime_rerun": true,
+    "accepted_feature_product_closure_counts": {
+      "F1": [
+        134
+      ],
+      "F2": [
+        134
+      ],
+      "F3": [
+        134
+      ],
+      "F4": [
+        9,
+        19
+      ],
+      "F5": [
+        134
+      ]
+    }
+  },
+  "original_failed_attempt_preserved": {
+    "passed": false,
+    "receipt": {
+      "project": "main",
+      "path": ".data/features-20261124/deploy-execute-20261125T070226Z-6507ab69-ce9eb55f/result.json",
+      "sha256": "b42ee5981fd8f0bef12f06161d126cba7389d3c4e9fa1dc6a99e330ab36d9b9a"
+    },
+    "original_driver_sha256": "1ca70635d1fce487131764df7ab77a34ed570f4bc36e73f47d9bd600e3d2b33d",
+    "original_driver_unchanged": true,
+    "source_fast_forward_completed": true,
+    "approved_shaper_install_completed": true,
+    "failure_phase": "installing-only-cached-shaper",
+    "error_class": "RuntimeError",
+    "reason": "The deployment guard incorrectly expected one HarfBuzz shared library. The approved wheel contains the loaded main extension and its test helper. Raw false was not rewritten."
+  },
+  "controlled_recovery": {
+    "passed": true,
+    "receipt": {
+      "project": "main",
+      "path": ".data/features-20261124/deploy-recovery-20261125T070531Z-6507ab69-39e9805a/result.json",
+      "sha256": "c2b857bb31507b608b299750afa65708832c743e3489fc9dcb4a1c55eb69eabb"
+    },
+    "recovery_driver_sha256": "2b694708d5e13cb956a0c2d2e0687073bff484ca4dde87a5df8df5f26725b8bd",
+    "gates_sha256": "3ca84e99a6beb1017163e6ddbd78ed2ba15ea5f0a85f9d8a3bf58cc83142bdec",
+    "source_fast_forward_repeated": false,
+    "shaper_reinstall_repeated": false,
+    "old_service_stop_repeated": false,
+    "git_reset_or_stash_mutation": false,
+    "fresh_owned_services": 15,
+    "all_original_owned_service_identities_dead": true,
+    "all_new_live_pid_start_command_cwd_env_identities_match_records": true,
+    "health_status": {
+      "8000": 200,
+      "8001": 200,
+      "5173": 200
+    },
+    "only_added_distribution": {
+      "name": "uharfbuzz",
+      "version": "0.57.0",
+      "wheel_sha256": "72b5251e81fbde5e398ecd5d618c521be8cfde42f281d569e47ab9c9a5e669fe"
+    },
+    "fresh_renderer_profile": {
+      "profile": "bengali-latin-harfbuzz-v1",
+      "reportlab_version": "5.1.0",
+      "uharfbuzz_version": "0.57.0",
+      "harfbuzz_version": "15.0.0",
+      "scripts": [
+        "Bengali",
+        "Latin"
+      ],
+      "font_sha256": {
+        "Latin": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+        "Bengali": "403ab40ccdc302a38c85c9dfeb2bd5909d8d86e608b9c8417cd691154b68666f"
+      },
+      "font_names": {
+        "Latin": "TulsheLatin-ae7b7855e115a596",
+        "Bengali": "TulsheBengali-403ab40ccdc302a3"
+      },
+      "logical_text_policy": "pdf-actualtext-utf16be-v1",
+      "unsupported_script_policy": "visible-unicode-escape-v1",
+      "source_sha256": "5ce15c36c20725840581f052db03a760aabf68ba5bff49f69b0ff3487c4e4663"
+    },
+    "loaded_shaper_entry": "uharfbuzz/_harfbuzz.abi3.so",
+    "exact_approved_wheel_extension_sha256": {
+      "uharfbuzz/_harfbuzz.abi3.so": "4d0a59fa80a332b1f6b1bd808f3c48005c596699a0ec7fa1d2c4c69d22352848",
+      "uharfbuzz/_harfbuzz_test.abi3.so": "99175d731f2f3d570341c2f9694992acd2a2e693343573337e9f7c57b9a49f96"
+    }
+  },
+  "preserved_state": {
+    "runtime_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+    "immutable_protected_file_count": 68,
+    "immutable_file_bytes_and_metadata_unchanged": true,
+    "signed_lifetime_policy_count": 1,
+    "lifetime_policy_expiry_may_renew_without_broad_immutable_exception": true,
+    "stash_reference_unchanged": true,
+    "docker_container_inventory_unchanged": 72,
+    "unrelated_docker_and_gpu_workload_untouched": true,
+    "allowed_physical_gpu_ids": [
+      0,
+      4
+    ],
+    "model_commands": 0,
+    "native_qualification_issued": false,
+    "financial_totals_unchanged_through_deploy_smoke_and_independent_readonly_review": true,
+    "financial_work_invariants_all_zero": true,
+    "financial_snapshot_digest": "ec2b1ebd10b07e653105a25124e511c6d800d05007c86f5c00f36f77de7d0bdc",
+    "financial_raw_totals_omitted": true,
+    "historical_failure_success_and_reconciliation_receipts_unchanged": true,
+    "ed25519_signature_valid_same_release_namespace_checkpoint_binding_and_allowed_false": true
+  },
+  "authenticated_smoke": {
+    "passed": true,
+    "receipt": {
+      "project": "main",
+      "path": ".data/features-20261124/smoke-20261125T070618Z/result.json",
+      "sha256": "282b476fedaa7fc5b2569a31a3532d94d20f69741ac5a074524fd86528384386"
+    },
+    "requests": 10,
+    "calls": [
+      {
+        "path": "/v1/auth/dev-session",
+        "status": 200
+      },
+      {
+        "path": "/v1/me",
+        "status": 200
+      },
+      {
+        "path": "/v1/projects",
+        "status": 200
+      },
+      {
+        "path": "/v1/jobs",
+        "status": 200
+      },
+      {
+        "path": "/v1/billing/credits",
+        "status": 200
+      },
+      {
+        "path": "/v1/capabilities",
+        "status": 200
+      },
+      {
+        "path": "web/",
+        "status": 200
+      },
+      {
+        "path": "web/src/ProjectTextPicker.tsx",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/logout",
+        "status": 200
+      },
+      {
+        "path": "/v1/me-after-logout",
+        "status": 401
+      }
+    ],
+    "own_development_session_created_and_revoked": true,
+    "post_logout_access_denied": true,
+    "document_capabilities": [
+      {
+        "id": "research-documents-brief",
+        "route": "workspace-documents-readonly",
+        "release_id": "workspace-text-research-v1"
+      },
+      {
+        "id": "research-documents-deep",
+        "route": "workspace-documents-readonly",
+        "release_id": "workspace-text-research-v1"
+      }
+    ],
+    "refreshed_web_and_saved_text_picker_served": true,
+    "jobs_quotes_uploads_created": 0,
+    "model_provider_gpu_calls": 0,
+    "financial_snapshot_before_after_equal": true
+  },
+  "independent_live_readonly_review": {
+    "passed": true,
+    "blockers": 0,
+    "method": "Hash-pinned original deployment and legacy read-only helpers only: checked current source, 15 exact live owner identities, 68 immutable files, signed DENY binding, 72-container inventory, runtime, stash, historical receipts, read-only financial snapshot and three unauthenticated health GETs. No source writes, restarts, installations, tests, auth sessions, jobs, uploads, model/GPU actions or Git mutations.",
+    "original_driver_sha256": "1ca70635d1fce487131764df7ab77a34ed570f4bc36e73f47d9bd600e3d2b33d",
+    "legacy_readonly_helper_sha256": "1531d6756e120aa15b2fec50326792d6eb0920ea6c6c57c52a1a6c80d90a478e",
+    "all_live_checks_passed": true
+  },
+  "acceptance_evidence": {
+    "wave_index": {
+      "path": "artifacts/verification/local-features-20261124/current.json",
+      "sha256_at_deployment": "08436ecaba091eb54403cec4ff41139616b4d11f2fab8eba2fc19edf04fd870b"
+    },
+    "prior_index_deployment_pending_status_is_historical": true,
+    "feature_failures_and_qualification_limits_retained": true
+  },
+  "qualification": {
+    "native_gpu_inference": false,
+    "human_linguistic_or_research_review": false,
+    "production_research_quality": false,
+    "production_concurrency": false,
+    "new_hosted_ci_green": false,
+    "github_ci_repair_waits": "skipped_at_user_direction",
+    "limits": "F1 native-route tests use synthetic transport; F2 captured evidence and F3 private exact excerpts do not qualify narrative model research. F4 verifies bounded Bengali/Latin rendering; unsupported scripts and human linguistic quality remain outside the profile. Existing runtime and native opt-in gates remain unchanged."
+  }
+}
