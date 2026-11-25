@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "first-admission-retention-full-owner-deployment",
+  "deployed_product_commit": "5e03152e61e45563ceee058edacaac7bf0a2ae4b",
+  "observed_at_utc": "2026-11-25T09:03:52.736527+00:00",
+  "scope": "Local accepted jobs.py handover. All fifteen owned services refreshed; no main quote/job/upload/policy-write experiment or hosted-CI qualification.",
+  "source": {
+    "files": 2166,
+    "manifest_sha256": "29e2d9fab667e7a89800dcca7827c186155469752d39eca94f7d9c8d35c971ab",
+    "main_clean_and_exact": true,
+    "candidate_head": "5e03152e61e45563ceee058edacaac7bf0a2ae4b",
+    "candidate_product_bytes_unchanged": true,
+    "candidate_root_owned_documentation_edits": [],
+    "approved_changed_runtime": [
+      "services/api/jobs.py"
+    ],
+    "jobs_py_sha256": "f32df5652cbb5290d59ae149bf6cf8f028cc553e2b72804a96eda4a01e540cc2",
+    "web_contract_sdk_dependencies_migrations_unchanged": true,
+    "metadata_publication_is_not_a_test_rerun": true
+  },
+  "services": {
+    "refreshed_owned_identities": 15,
+    "old_owners_and_process_group_descendants_gone": true,
+    "current_identities_match_completed_deployment": true,
+    "api_admission_closed_before_zero_drain": true,
+    "all_old_owners_stopped_before_fast_forward": true,
+    "consumers_started_before_apis": true,
+    "fresh_http_health": {
+      "8000": 200,
+      "8001": 200,
+      "5173": 200
+    }
+  },
+  "custody": {
+    "runtime_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+    "runtime_and_default_off_controls_unchanged": true,
+    "immutable_protected_files": 68,
+    "signed_deny_lifetime_policies": 1,
+    "signed_deny_bindings_and_custody_preserved": true,
+    "only_policy_expiry_and_signature_may_refresh": true,
+    "docker_metadata_records_unchanged": 72,
+    "installed_distribution_metadata_unchanged": true,
+    "dependency_installs": 0,
+    "stash_and_historical_evidence_unchanged": true,
+    "sealed_historical_receipts_verified": 30
+  },
+  "main_state": {
+    "fresh_read_only_fences": {
+      "nonterminal_jobs": 0,
+      "reserved_jobs": 0,
+      "active_admin_actions": 0,
+      "unfinished_outbox": 0,
+      "live_outbox_leases": 0,
+      "open_execution_leases": 0,
+      "held_credits": 0,
+      "unreleased_capacity": 0,
+      "quarantined_results": 0,
+      "runtime_purge_pending": 0,
+      "cache_invalidation_pending": 0,
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "deletion_backlog": 0
+    },
+    "business_financial_totals_unchanged": true,
+    "authenticated_smoke_requests": 14,
+    "served_web_modules_readable": true,
+    "smoke_session_logged_out": true,
+    "post_logout_status": 401,
+    "main_business_submissions_and_workspace_policy_writes": 0,
+    "observer_scope": "Source/process/policy/Docker reads, one explicit read-only main database snapshot and three health GETs. No observer session or workload."
+  },
+  "isolated_acceptance": {
+    "public_evidence": {
+      "path": "artifacts/verification/admission-retention/current.json",
+      "sha256": "b9462dc0f50f982d6206e16135af3d82ee8118b74320100a6d9a7d46ecefd712"
+    },
+    "actual_tested_source_commit": "cd195a77b9a58338079ae46f1916e715988aadcb",
+    "committed_test_files_matched": 2164,
+    "api_passed": 91,
+    "chromium_passed": 3,
+    "journey_checks": [
+      9,
+      5,
+      4
+    ],
+    "stale_new_admission_status": 409,
+    "stale_new_admission_code": "stale_quote",
+    "rejected_admission_jobs_holds_delta": 0,
+    "original_key_recovery_after_policy_tightening_and_quote_expiry": true,
+    "quotes_and_accepted_payloads_immutable": true,
+    "both_observed_workspace_lock_orders_passed": true,
+    "fresh_shorter_terms_require_explicit_create": true,
+    "accounting": {
+      "jobs": 9,
+      "attempts": 6,
+      "settlements": 9,
+      "charged": 120,
+      "released": 60,
+      "held": 0,
+      "new_browser_jobs": 1,
+      "new_browser_quotes": 2,
+      "new_browser_job_posts": 2,
+      "new_job_charged": 20,
+      "previous_eight_jobs_and_structured_events_unchanged": true,
+      "all_36_private_transport_rows_unchanged": true,
+      "private_call_counts": {
+        "tokenize": 24,
+        "engine": 6,
+        "closed": 6
+      },
+      "unexpected_browser_origins": 0
+    },
+    "raw_source_closures_checked": [
+      {
+        "path": "/raid/arup/tulshe-features-20261124/.data/registered-json/20261125T085514Z-8a5a13b9/result.json",
+        "sha256": "33e6f0ba3785baaf6b391ad4692760badad34f9244e42e34c969accf13225a96",
+        "source_commit": "cd195a77b9a58338079ae46f1916e715988aadcb",
+        "verified_product_files": 13
+      },
+      {
+        "path": "/raid/arup/tulshe-features-20261124/.data/registered-json/20261125T085609Z-dd2333f9/result.json",
+        "sha256": "dc61cf63c836d94a3bfea5afd54c8a30e3807c66187db7ac7d869741bb41a66f",
+        "source_commit": "cd195a77b9a58338079ae46f1916e715988aadcb",
+        "verified_product_files": 13
+      }
+    ],
+    "supporting_prior_checks_are_not_new_execution": true,
+    "scope_note": "Actual isolated local API/PG/worker/Chromium, synthetic private JSON transport and deterministic CPU text. Main smoke creates no business request."
+  },
+  "receipts": {
+    "deployment": {
+      "path": ".data/features-20261124/admission-retention-deployment/execute-20261125T090026Z-5e03152e-15ef560b/result.json",
+      "sha256": "ab7616ca06daff8d9d0247799f02544b5259c65baa2c4c1e6c787c310a5fa726"
+    },
+    "authenticated_smoke": {
+      "path": ".data/features-20261124/admission-retention-deployment/smoke-20261125T090156Z/result.json",
+      "sha256": "286abf078ad40cba9e2f291c3cda5f627f994930de6017c498141fea422638e1"
+    },
+    "root_sealed_gates_sha256": "1a4f67bee8fd28eb4ababe5cb40fcd46965bca01234b85a6bcf18afa6061570d",
+    "driver_sha256": "05a72b78508acdf43715a27334a60e691852cfdbcf7fc131acb10950db2914cf"
+  },
+  "preserved_history": {
+    "earlier_deployment_files": {
+      "artifacts/verification/local-feature-deployment/current.json": "fa4f88054c20efb3c62caee0e538e46dd4c035559c5c6a399bb07d8b40bff0e1",
+      "artifacts/verification/local-feature-deployment/README.md": "e211f6b039bc95a04cf19bdb0a085d24d1022cca834f520d88ffddb88a8c4bdb",
+      "artifacts/verification/content-availability-deployment/current.json": "8cc048b8950ee44096131d2006095fde69d560009f0cdb9e31b2226cd73fa3bb",
+      "artifacts/verification/content-availability-deployment/README.md": "ad8f32712eb7aa1db62e1784a1cd0b8e3c882ba6834c0e95e494184c9e089ab3",
+      "artifacts/verification/upload-retention-deployment/current.json": "f8303841df10620ba3460a3a6636d1bc782f7c504df46a2a322f1a7c89707990",
+      "artifacts/verification/upload-retention-deployment/README.md": "24f91a61c506f688eca200d4f00f8bb96a54b175f87da7c33cdf2938985b8f42",
+      "artifacts/verification/batch-availability-deployment/current.json": "8177603180f0bfe4def81788562b44acaaaaabe063df06f88dfd030e0a527f67",
+      "artifacts/verification/batch-availability-deployment/README.md": "33c823dc6ffacae8bba080c90776717e157ba774862b3f40a999662bae5b5fb5"
+    },
+    "baseline_requirement_failure": {
+      "passed": false,
+      "requirement_passed": false,
+      "reproduction_completed": true,
+      "path": ".data/admission-retention/baseline-20261125T084343Z-41385d3a/result.json",
+      "sha256": "611beb6183422a4f24aa29ebe32cc2bcb2598445875ccf3360b99dde0f517366",
+      "old_quote_days": 30,
+      "current_workspace_days": 1,
+      "actual_admission_status": 202,
+      "held_then_cancel_released": 20,
+      "final_held": 0,
+      "all_owned_cleanup_passed": true,
+      "raw_outcome_rewritten": false
+    },
+    "prior_f8_failures_remain_in": "artifacts/verification/batch-availability/current.json"
+  },
+  "qualification": {
+    "local_application_handover": true,
+    "native_gpu_model_human_production_qualified": false,
+    "no_provider_payment_ingress_or_production_scale_qualification": true
+  }
+}

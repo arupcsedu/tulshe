@@ -2,15 +2,19 @@
 
 ## Current local deployment
 
-All eight feature paths below are deployed. Web serves `407323c2`; all 14 backend
-processes retain their verified unchanged code and identities from `caebbb1c`.
-All 15 owned services are healthy. The authenticated fourteen-request smoke
+All nine feature paths below are deployed with product source `5e03152e`.
+All 15 owned services have fresh process identities and are healthy. The
+authenticated fourteen-request smoke
 passes, including retention and served batch components; its one development
 session was logged out.
 Billing totals, the runtime file, 68 protected files, signed DENY policy, stash
 and 72 Docker identities remain unchanged. This refresh installed no dependency.
 
-The [latest web deployment evidence](../../artifacts/verification/batch-availability-deployment/README.md)
+The [latest deployment evidence](../../artifacts/verification/admission-retention-deployment/README.md)
+records the full refresh for the shared admission module after zero-work/hold
+and financial checks, preserving the original failed requirement baseline.
+
+The previous [web deployment evidence](../../artifacts/verification/batch-availability-deployment/README.md)
 records one fresh web owner and fourteen preserved backends, with the same
 source, financial, runtime and protected-state checks.
 
@@ -114,7 +118,7 @@ Nine jobs reconcile 120 credits charged, 60 released and zero held. The previous
 eight jobs and all 36 recorded synthetic private transport rows remain unchanged.
 Source maps and owned-resource cleanup pass; see the
 [independent evidence](../../artifacts/verification/admission-retention/README.md).
-Local backend refresh is pending. The separate publication policy for work
+The backend refresh and fourteen-request authenticated smoke pass. The separate publication policy for work
 already admitted is preserved; no new policy is inferred for that work.
 
 ## November 24 feature implementation and local acceptance

@@ -13,7 +13,9 @@ other twelve worker identities. New-upload retention is subsequently deployed
 on `caebbb1c` with all fifteen owned services refreshed. The twelve-request
 authenticated smoke and preservation checks pass. Batch term disclosure is now
 deployed on web source `407323c2`, preserving all fourteen backend identities;
-its fourteen-request authenticated smoke passes.
+its fourteen-request authenticated smoke passes. Current-retention admission is
+subsequently deployed on `5e03152e`, with all fifteen owned services refreshed
+and its authenticated smoke and preservation checks passing.
 
 1. Content availability disclosure passes 50 API checks, the actual nine-milestone
    document browser journey, all 570 web tests/build and 148 portable snapshots per
@@ -26,7 +28,7 @@ its fourteen-request authenticated smoke passes.
    83 API checks and two actual browser journeys. Its web-only refresh also passes.
    Current-retention admission is now implemented after an actual isolated
    pre-fix reproduction, and passes 91 API cases plus three browser journeys.
-   Finish its accepted backend refresh. Next confirmed gap: disclose the existing
+   Its backend refresh also passes. Next confirmed gap: disclose the existing
    upstream source-availability limit before export, separately from price expiry
    and hosted retention, while preserving uncertain export quote/key recovery.
 3. Continue remaining concrete product gaps sequentially. Native work uses only
