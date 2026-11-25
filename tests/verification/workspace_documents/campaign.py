@@ -118,7 +118,8 @@ def run(phase):
             process = launch('api-pytest', [str(python), '-m', 'pytest', '-q',
                 'tests/verification/workspace_documents/test_engine.py',
                 'tests/verification/workspace_documents/test_api.py',
-                'tests/verification/retention_terms/test_api.py', '--junitxml=' + str(xml)])
+                'tests/verification/retention_terms/test_api.py',
+                'tests/verification/upload_retention/test_api.py', '--junitxml=' + str(xml)])
             try:
                 process.wait(timeout=600)
             except subprocess.TimeoutExpired:
@@ -185,6 +186,12 @@ def run(phase):
                     current_phase = 'independent-downloaded-document-inspection'
                     from .documents import inspect_downloads
                     result['document_inspection'] = inspect_downloads(folder)
+                    upload_retention = json.loads((folder / 'upload-retention-browser.json').read_text())
+                    assert upload_retention['passed'] is True
+                    downloaded_original = scratch / 'downloads' / 'upload-retention-original.txt'
+                    assert downloaded_original.read_bytes() == original('b')['bytes']
+                    result['upload_retention'] = upload_retention
+                    result['upload_retention_original_download_sha256'] = file_hash(downloaded_original)
     except BaseException as error:
         result.update(passed=False, error_class=type(error).__name__, failure_phase=current_phase)
     finally:

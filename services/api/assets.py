@@ -131,7 +131,10 @@ def reserve_upload(conn,workspace,body,base_url):
     if not re.fullmatch(r"[0-9a-f]{64}",body["sha256"]): fail(422,"invalid_checksum","Provide a lowercase SHA-256 checksum.")
     ident=uid("asset")
     expires=int((now()+timedelta(minutes=15)).timestamp())
-    conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,expires_at) VALUES(%s,%s,%s,'uploading',%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],body["project_id"],Path(body["filename"]).name[:200],body["mime_type"],body["size_bytes"],body["sha256"],f"{workspace['id']}/{ident}",now()+timedelta(days=config.PLANS[workspace["plan"]]["retention_days"])))
+    retention_days=config.PLANS[workspace["plan"]]["retention_days"]
+    if workspace.get("retention_days") is not None:
+        retention_days=min(retention_days,workspace["retention_days"])
+    conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,expires_at) VALUES(%s,%s,%s,'uploading',%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],body["project_id"],Path(body["filename"]).name[:200],body["mime_type"],body["size_bytes"],body["sha256"],f"{workspace['id']}/{ident}",now()+timedelta(days=retention_days)))
     row=get_asset(conn,workspace["id"],ident)
     conn.execute('UPDATE assets SET metadata=metadata||%s WHERE id=%s',(jsonb({'storage_backend':'s3' if object_store.enabled() else 'local','quarantine_key':row['object_key'],'upload_link_expires_at':(now()+timedelta(minutes=15)).isoformat()}),ident))
     url=f"{base_url}/v1/assets/{ident}/content?expires={expires}&token={sign(ident,'upload',expires)}"

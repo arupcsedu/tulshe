@@ -47,6 +47,7 @@ def api(folder, port):
         'downloads': str(scratch / 'downloads'), 'scratch': str(scratch),
         'checks_file': str(folder / 'checks.json'),
         'browser_receipt': str(folder / 'browser-receipt.json'),
+        'upload_retention_receipt': str(folder / 'upload-retention-browser.json'),
     })
     decoders, denied = install_observer(folder, scratch, decoder['image_id'], maximum=16)
     unexpected_http = []
@@ -77,6 +78,7 @@ def api(folder, port):
             settlements = conn.execute("SELECT count(*) n FROM journals WHERE operation_id LIKE 'settle:%'").fetchone()['n']
             model_stages = conn.execute('SELECT count(*) n FROM research_stages').fetchone()['n']
             attempts = conn.execute('SELECT count(*) n FROM inference_attempts').fetchone()['n']
+            quote_count = conn.execute('SELECT count(*) n FROM quotes').fetchone()['n']
             workspace_retention_days = conn.execute("SELECT retention_days FROM workspaces WHERE id='workspace_alpha'").fetchone()['retention_days']
             ledger = financial_digest(conn)
             audit_rows = conn.execute('SELECT * FROM audit ORDER BY id').fetchall()
@@ -120,6 +122,7 @@ def api(folder, port):
                 'total_released': sum(row['released_credits'] for row in jobs),
                 'model_stages': model_stages, 'inference_attempts': attempts,
                 'workspace_retention_days': workspace_retention_days,
+                'quote_count': quote_count,
                 'calls': {kind: calls.count(kind) for kind in sorted(set(calls))},
                 'decoder_calls': list(decoders), 'unexpected_commands': list(denied),
                 'unexpected_http': list(unexpected_http),
