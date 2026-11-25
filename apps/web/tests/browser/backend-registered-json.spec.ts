@@ -1,6 +1,13 @@
-import {test,expect,type Page} from '@playwright/test';
+import {test,expect,type Page,type BrowserContext} from '@playwright/test';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+
+test.describe.configure({mode:'serial'});
+const sha256=(value:string)=>createHash('sha256').update(value).digest('hex');
+async function guardedContext(context:BrowserContext,fixture:any,unexpected:string[]){
+ context.setDefaultTimeout(15000);context.setDefaultNavigationTimeout(15000);
+ await context.route('**/*',async route=>{const url=new URL(route.request().url());if(!['http:','https:'].includes(url.protocol)||[fixture.api,fixture.web].includes(url.origin))await route.continue();else{unexpected.push(url.origin);await route.abort('blockedbyclient');}});
+}
 
 test('server registered nested and classification JSON complete copy history cancel withdrawal and one charge',async({browser})=>{
  if(process.env.TULSHE_REGISTERED_JSON_EXECUTION_RELEASE!=='1')throw new Error('Explicit registered-JSON campaign release required');
@@ -11,6 +18,7 @@ test('server registered nested and classification JSON complete copy history can
  const checks:{id:string;passed:true;detail?:unknown}[]=[];
  const checked=(id:string,detail?:unknown)=>{checks.push({id,passed:true,detail});writeFileSync(fixture.checks_file,JSON.stringify(checks,null,2)+'\n');};
  const context=await browser.newContext({permissions:['clipboard-read','clipboard-write']}),page=await context.newPage();
+ const unexpectedOrigins:string[]=[];await guardedContext(context,fixture,unexpectedOrigins);
  const posts:{key:string|undefined;body:unknown}[]=[];
  page.on('request',request=>{if(new URL(request.url()).pathname==='/v1/jobs'&&request.method()==='POST')posts.push({key:request.headers()['idempotency-key'],body:request.postDataJSON()});});
  const evidence=async()=>{const r=await page.request.get(fixture.api+'/_fixture/evidence',{headers:authority});expect(r.ok(),await r.text()).toBe(true);return r.json();};
@@ -74,6 +82,7 @@ test('server registered nested and classification JSON complete copy history can
   await page.getByLabel('Prompt',{exact:true}).fill('Return the extraction classification document.');
   let firstAck=true,secondID='';
   await page.route('**/v1/jobs',async route=>{
+   const origin=new URL(route.request().url()).origin;if(![fixture.api,fixture.web].includes(origin)){unexpectedOrigins.push(origin);await route.abort('blockedbyclient');return;}
    if(firstAck&&route.request().method()==='POST'){firstAck=false;const r=await route.fetch();expect(r.status()).toBe(202);secondID=(await r.json()).id;await route.abort('failed');}
    else await route.continue();
   });
@@ -111,6 +120,7 @@ test('server registered nested and classification JSON complete copy history can
 
   const foreignContext=await browser.newContext();
   try{
+   await guardedContext(foreignContext,fixture,unexpectedOrigins);
    const foreign=await foreignContext.newPage();await login(foreign,/^Bob /);
    const denied=await foreign.request.get(fixture.api+'/v1/jobs/'+secondID,{headers:{'X-Workspace-ID':'workspace_beta'}});
    expect(denied.status()).toBe(404);expect(await denied.text()).not.toContain('schema_json');
@@ -125,6 +135,71 @@ test('server registered nested and classification JSON complete copy history can
   expect(result.calls.filter((row:{kind:string})=>row.kind.startsWith('forbidden'))).toHaveLength(0);
   expect(result.native_model_starts).toBe(0);expect(result.gpu_calls).toBe(0);
   for(const item of result.jobs){expect(item.charged_credits).toBe(item.state==='completed'?20:0);expect(item.released_credits).toBe(item.state==='completed'?0:20);}
+  expect(unexpectedOrigins).toEqual([]);
   checked('six-real-api-worker-http-jobs-reconcile-sixty-credits-no-token-events-no-model-retry');
+  writeFileSync(fixture.browser_receipt,JSON.stringify({passed:true,scope:'Original six registered-JSON jobs before the separate ordinary-text batch journey.',checks,job_posts:posts.length,unexpected_origins:unexpectedOrigins,final:result},null,2)+'\n');
  }finally{await context.close().catch(()=>{});}
+});
+
+test('batch retained terms and lost acknowledgement preserve real quote identity across reload',async({browser})=>{
+ if(process.env.TULSHE_REGISTERED_JSON_EXECUTION_RELEASE!=='1')throw new Error('Explicit registered-JSON campaign release required');
+ const fixture=JSON.parse(readFileSync(process.env.TULSHE_REGISTERED_JSON_FIXTURE!,'utf8'));
+ const original=JSON.parse(readFileSync(fixture.browser_receipt,'utf8'));expect(original.passed).toBe(true);expect(original.checks).toHaveLength(9);expect(original.final.jobs).toHaveLength(6);
+ const proof:any={passed:false,scope:'Real Account policy change, retained quote and ordinary deterministic CPU text batch; no additional private tokenizer/completion/model calls.',checks:[],unexpected_origins:[],policy_job_posts:0,policy_quote_posts:0};
+ const save=()=>writeFileSync(fixture.batch_availability_receipt,JSON.stringify(proof,null,2)+'\n');
+ const checked=(id:string)=>{proof.checks.push({id,passed:true});save();};
+ const context=await browser.newContext(),policyContext=await browser.newContext();
+ await guardedContext(context,fixture,proof.unexpected_origins);await guardedContext(policyContext,fixture,proof.unexpected_origins);
+ const page=await context.newPage(),policy=await policyContext.newPage();
+ const workspace={'X-Workspace-ID':'workspace_alpha'},authority={'X-Registered-Fixture-Key':fixture.control_key};
+ const posts:{key:string|undefined;body:any}[]=[],quotes:any[]=[],acceptedIDs:string[]=[];
+ page.on('request',request=>{const name=new URL(request.url()).pathname;if(request.method()==='POST'&&name==='/v1/jobs')posts.push({key:request.headers()['idempotency-key'],body:request.postDataJSON()});});
+ page.on('response',async response=>{if(response.request().method()==='POST'&&new URL(response.url()).pathname==='/v1/quotes'&&response.ok()){quotes.push(await response.json());}});
+ policy.on('request',request=>{if(request.method()==='POST'){const name=new URL(request.url()).pathname;if(name==='/v1/jobs')proof.policy_job_posts++;if(name==='/v1/quotes')proof.policy_quote_posts++;}});
+ const evidence=async()=>{const r=await page.request.get(fixture.api+'/_fixture/evidence',{headers:authority});expect(r.status(),await r.text()).toBe(200);return r.json();};
+ const login=async(target:Page)=>{await target.goto(fixture.web);await target.getByRole('button',{name:'Connect workspace',exact:true}).first().click();await target.getByRole('button',{name:/^Alice /}).click();await expect(target.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();};
+ const getJob=async(id:string)=>{const r=await page.request.get(fixture.api+'/v1/jobs/'+id,{headers:workspace});expect(r.status(),await r.text()).toBe(200);return r.json();};
+ const projectID=original.final.jobs[0].project_id;
+ const stored=()=>page.evaluate(project=>{for(let i=0;i<sessionStorage.length;i++){const name=sessionStorage.key(i)!;if(name.startsWith('tulshe:batch:')&&name.endsWith(':workspace_alpha:'+project))return JSON.parse(sessionStorage.getItem(name)!);}return null;},projectID);
+ const openBatch=async()=>{await page.getByText('Batch creation',{exact:true}).click();return page.locator('details').filter({has:page.getByText('Batch creation',{exact:true})});};
+ const promptOne='Public original batch fixture: a short greeting for the first saved draft.';
+ const promptTwo='Public original batch fixture: a short farewell for the second saved draft.';
+ try{
+  await login(page);await page.goto(fixture.web+'/#/projects/'+projectID);await expect(page.getByRole('region',{name:'Project details',exact:true})).toBeVisible();
+  let batch=await openBatch();await page.getByLabel('Batch model',{exact:true}).selectOption('text-standard');
+  await page.getByLabel('Batch prompt 1',{exact:true}).fill(promptOne);await page.getByRole('button',{name:'Add batch item',exact:true}).click();await page.getByLabel('Batch prompt 2',{exact:true}).fill(promptTwo);
+  const item=()=>batch.getByRole('group',{name:'Batch item 1',exact:true});
+  await expect(batch).toContainText('40 cumulative credits maximum');await expect(item().getByRole('note',{name:'Content availability',exact:true})).toContainText('Hosted content: up to 30 days.');await expect(item().locator('.generation-limit')).toHaveCount(0);
+  const before=await evidence();expect(before.jobs).toHaveLength(6);expect(before.held_credits).toBe(0);expect(before.workspace_retention_days).toBeNull();expect(before.calls).toEqual(original.final.calls);
+  proof.original_receipt_sha256=sha256(readFileSync(fixture.browser_receipt,'utf8'));proof.original_snapshot={jobs:6,attempts:before.attempts,settlements:before.settlements,total_charge:before.total_charge,total_released:before.total_released,held_credits:before.held_credits,quote_count:before.quote_count,private_calls_sha256:sha256(JSON.stringify(before.calls))};
+  checked('two-twenty-credit-drafts-show-catalog-thirty-day-retention-without-inventing-time-budget');
+
+  await login(policy);await policy.getByRole('button',{name:'Account',exact:true}).click();await policy.getByRole('button',{name:'Verify local test identity',exact:true}).click();await expect(policy.getByRole('status').filter({hasText:'Local test identity verification expires'})).toBeVisible();
+  await policy.getByLabel('Retention days',{exact:true}).fill('1');const changed=policy.waitForResponse(response=>new URL(response.url()).pathname==='/v1/workspaces/workspace_alpha/settings'&&response.request().method()==='PATCH');await policy.getByRole('button',{name:'Save workspace policies',exact:true}).click();const settings=await changed;expect(settings.status(),await settings.text()).toBe(200);expect((await settings.json()).retention_days).toBe(1);await expect(policy.getByRole('status').filter({hasText:'Workspace settings saved'})).toBeVisible();
+  await expect(item().getByRole('note',{name:'Content availability',exact:true})).toContainText('Hosted content: up to 30 days.');
+  const fresh=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/quotes'&&response.request().method()==='POST');await batch.getByRole('button',{name:'Create batch',exact:true}).click();const quoteResponse=await fresh;expect(quoteResponse.status(),await quoteResponse.text()).toBe(201);const retained=await quoteResponse.json();
+  expect(retained.retention_days).toBe(1);expect(retained.capability_id).toBe('text-standard');expect(retained.model_id).toBe('text-standard');expect(retained.route).toBe('fixture-vllm');expect(retained.environment_profile).toBe('cpu-dev');expect(retained.max_credits).toBe(20);expect(retained.limits).toEqual({max_input_tokens:8000,max_output_tokens:2000});
+  await expect(batch.getByRole('status')).toContainText('availability terms changed');await expect(item().getByRole('note',{name:'Content availability',exact:true})).toContainText('Hosted content: up to 1 day.');await expect(item().locator('.generation-limit')).toHaveCount(0);
+  const terms=item().getByRole('group',{name:'Creation terms',exact:true});await expect(terms).toContainText('Model: text-standard');await expect(terms).toContainText(retained.cancel_terms);await expect(terms).toContainText(retained.partial_terms);if(retained.data_handling_terms)await expect(terms).toContainText(retained.data_handling_terms);
+  const funding=({allowance:'Included credits',paid:'Purchased credits',mixed:'Included and purchased credits'} as Record<string,string>)[retained.funding_source];expect(funding).toBeTruthy();await expect(terms).toContainText('Funding: '+funding+'.');await expect(terms.locator('time')).toHaveAttribute('datetime',retained.expires_at);
+  const saved=await stored();expect(saved.units[0].prepared.phase).toBe('ready');expect(saved.units[0].prepared.quote).toEqual(retained);expect(saved.units[1].prepared).toBeUndefined();expect(posts).toHaveLength(0);
+  const held=await evidence();expect(held.jobs).toHaveLength(6);expect(held.quote_count).toBe(before.quote_count+1);expect(held.held_credits).toBe(0);expect(held.settlements).toBe(before.settlements);expect(held.total_charge).toBe(before.total_charge);expect(held.total_released).toBe(before.total_released);expect(held.calls).toEqual(before.calls);
+  proof.retained_quote={id:retained.id,retention_days:retained.retention_days,limits:retained.limits,max_credits:retained.max_credits,model_id:retained.model_id,route:retained.route,price_expires_at:retained.expires_at,funding_source:retained.funding_source,key_sha256:sha256(saved.units[0].prepared.key),first_click_job_posts:0,first_click_new_quotes:1,first_click_held_credits:0};
+  checked('real-second-context-policy-change-retains-one-day-quote-and-shows-actual-terms-before-any-hold');
+
+  let loseFirst=true;
+  await page.route('**/v1/jobs',async route=>{const origin=new URL(route.request().url()).origin;if(![fixture.api,fixture.web].includes(origin)){proof.unexpected_origins.push(origin);save();await route.abort('blockedbyclient');return;}if(route.request().method()!=='POST')return route.continue();const response=await route.fetch();expect(response.status(),await response.text()).toBe(202);const job=await response.json();acceptedIDs.push(job.id);if(loseFirst){loseFirst=false;await route.abort('failed');}else await route.fulfill({response,json:job});});
+  await batch.getByRole('button',{name:'Create batch',exact:true}).click();await expect(batch.getByRole('button',{name:'Retry same batch attempts',exact:true})).toBeVisible();expect(posts).toHaveLength(1);expect(posts[0].body.quote_id).toBe(retained.id);expect(posts[0].key).toBe(saved.units[0].prepared.key);await expect.poll(()=>quotes.length).toBe(1);
+  const uncertain=await stored();expect(uncertain.units[0].prepared.phase).toBe('uncertain');expect(uncertain.units[0].prepared.key).toBe(saved.units[0].prepared.key);expect(uncertain.units[1].prepared).toBeUndefined();expect(uncertain.units[1].job).toBeUndefined();await expect(page.getByLabel('Batch model',{exact:true})).toBeDisabled();
+  checked('lost-real-acceptance-ack-keeps-same-quote-key-and-leaves-next-item-unsubmitted');
+  await page.reload();batch=await openBatch();await expect(batch.getByRole('button',{name:'Retry same batch attempts',exact:true})).toBeVisible();await expect(batch.getByRole('group',{name:'Batch item 2',exact:true}).getByRole('note',{name:'Content availability',exact:true})).toContainText('Hosted content: up to 1 day.');await batch.getByRole('button',{name:'Retry same batch attempts',exact:true}).click();await expect(batch.getByRole('button').filter({hasText:'open job'})).toHaveCount(2);
+  expect(posts).toHaveLength(3);expect(posts[1]).toEqual(posts[0]);expect(posts[2].key).not.toBe(posts[0].key);expect(posts[2].body.quote_id).not.toBe(retained.id);expect(acceptedIDs).toHaveLength(3);expect(acceptedIDs[0]).toBe(acceptedIDs[1]);expect(acceptedIDs[2]).not.toBe(acceptedIDs[0]);await expect.poll(()=>quotes.length).toBe(2);expect(quotes[0].id).toBe(retained.id);expect(quotes[1].id).toBe(posts[2].body.quote_id);expect(quotes[1].retention_days).toBe(1);
+  const completed:any[]=[];for(const [index,id] of [acceptedIDs[0],acceptedIDs[2]].entries()){await expect.poll(async()=>(await getJob(id)).state,{timeout:30000}).toBe('completed');const done=await getJob(id);expect(done.project_id).toBe(projectID);expect(done.charged_credits).toBe(20);expect(done.released_credits).toBe(0);expect(done.result.text).toContain(index===0?promptOne:promptTwo);expect(done.result.provenance.engine).toBe('fixture-vllm');expect(done.result.provenance.environment_profile).toBe('cpu-dev');expect(done.result.provenance.synthetic).toBe(true);completed.push(done);await page.goto(fixture.web+'/#/jobs/'+id);const history=page.getByRole('region',{name:'Job result',exact:true});await expect(history.locator('.text-output')).toContainText(done.result.text);await page.reload();await expect(page.getByRole('region',{name:'Job result',exact:true}).locator('.text-output')).toContainText(done.result.text);}
+  checked('reload-replays-one-identity-and-admits-second-item-with-distinct-quote-key-and-readable-history');
+  const final=await evidence();expect(final.jobs).toHaveLength(8);expect(final.attempts).toBe(6);expect(final.settlements).toBe(8);expect(final.total_charge).toBe(100);expect(final.total_released).toBe(60);expect(final.held_credits).toBe(0);expect(final.quote_count).toBe(before.quote_count+2);expect(final.calls).toEqual(before.calls);expect(final.events).toEqual(before.events);expect(final.native_model_starts).toBe(0);expect(final.gpu_calls).toBe(0);
+  const originalIDs=new Set(before.jobs.map((row:any)=>row.id));expect(final.jobs.filter((row:any)=>originalIDs.has(row.id))).toEqual(before.jobs);const added=final.jobs.filter((row:any)=>!originalIDs.has(row.id));expect(added).toHaveLength(2);for(const row of added){expect(row.preset_id).toBe('plain');expect(row.retention_days).toBe(1);expect(row.route).toBe('fixture-vllm');expect(row.charged_credits).toBe(20);expect(row.released_credits).toBe(0);}
+  expect(proof.policy_job_posts).toBe(0);expect(proof.policy_quote_posts).toBe(0);expect(proof.unexpected_origins).toEqual([]);
+  proof.job_posts=posts.length;proof.new_quotes=quotes.length;proof.replayed_same_quote_key_job=true;proof.distinct_second_quote_key=true;proof.private_calls_unchanged=true;proof.new_job_ids=completed.map(row=>row.id);proof.job_key_sha256=posts.map(row=>sha256(row.key!));proof.final=final;proof.passed=true;checked('eight-jobs-reconcile-one-hundred-charged-sixty-released-zero-held-without-new-private-runtime-calls');
+ }catch(error){proof.failure_class=error instanceof Error?error.name:'Unknown';save();throw error;}
+ finally{await policyContext.close().catch(()=>{});await context.close().catch(()=>{});}
 });

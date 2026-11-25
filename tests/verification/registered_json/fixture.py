@@ -159,7 +159,9 @@ def api(folder, port):
     private_port = install_runtime(folder)
     fixture = {'api': f'http://127.0.0.1:{port}', 'web': os.environ['TULSHE_WEB_ORIGIN'],
                'definitions': identities(), 'control_key': private_file(folder / 'control.key').read_text().strip(),
-               'checks_file': str(folder / 'checks.json')}
+               'checks_file': str(folder / 'checks.json'),
+               'browser_receipt': str(folder / 'registered-json-browser.json'),
+               'batch_availability_receipt': str(folder / 'batch-availability-browser.json')}
     write_json(folder / 'fixture.json', fixture)
 
     def authorized(request):
@@ -170,17 +172,22 @@ def api(folder, port):
     def evidence(request: Request):
         authorized(request)
         with db.transaction() as conn:
-            jobs = conn.execute('SELECT id,state,charged_credits,released_credits,result,output_text,payload FROM jobs ORDER BY created_at,id').fetchall()
+            jobs = conn.execute('SELECT id,project_id,state,charged_credits,released_credits,result,output_text,payload FROM jobs ORDER BY created_at,id').fetchall()
             held = conn.execute('SELECT COALESCE(sum(held),0) n FROM credit_lots').fetchone()['n']
             counters = conn.execute("SELECT e.type,count(*) n FROM job_events e JOIN jobs j ON j.id=e.job_id WHERE j.payload->'parameters' ? 'output_preset' GROUP BY e.type").fetchall()
             settlements = conn.execute("SELECT count(*) n FROM journals WHERE operation_id LIKE 'settle:%'").fetchone()['n']
             attempts = conn.execute('SELECT count(*) n FROM inference_attempts').fetchone()['n']
+            quotes = conn.execute('SELECT count(*) n FROM quotes').fetchone()['n']
+            retention = conn.execute("SELECT retention_days FROM workspaces WHERE id='workspace_alpha'").fetchone()['retention_days']
         for job in jobs:
             payload = job.pop('payload')
             job['preset_id'] = payload['parameters'].get('output_preset', 'plain')
+            for key in ('capability_id', 'model_id', 'route', 'environment_profile', 'retention_days'):
+                job[key] = payload[key]
         path = folder / 'calls.jsonl'
         calls = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
         return {'jobs': jobs, 'held_credits': held, 'attempts': attempts, 'settlements': settlements,
+                'quote_count': quotes, 'workspace_retention_days': retention,
                 'total_charge': sum(row['charged_credits'] for row in jobs),
                 'total_released': sum(row['released_credits'] for row in jobs),
                 'events': {row['type']: row['n'] for row in counters},

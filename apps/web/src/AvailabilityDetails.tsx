@@ -15,7 +15,7 @@ export default function AvailabilityDetails({capability,quote,assets=[],accepted
  return <div className="availability-details" role="note" aria-label="Content availability">
   {days!==null&&<p>Hosted content: up to <strong>{days} {days===1?'day':'days'}</strong>.</p>}
   {label&&deadline&&<p>{history||quote?'Report and exports available no later than':'Earliest selected source expiry'}: <time dateTime={deadline}>{label}</time>.</p>}
-  {unavailableQuote&&<p>Saved availability terms are unavailable. Create will obtain a fresh price.</p>}
+  {unavailableQuote&&<p>Saved availability terms are unavailable.</p>}
   {legacyUnknown&&<p>Hosted retention is not specified for this saved price.</p>}
   {documents&&<p className="fine-print">Reports can expire sooner. Deleting or expiring a source also withdraws its report and exports.</p>}
  </div>;

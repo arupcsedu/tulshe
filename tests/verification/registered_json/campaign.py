@@ -183,12 +183,22 @@ def run(phase):
                     headers={'X-Registered-Fixture-Key': (folder / 'control.key').read_text().strip()}).json()
                 if (folder / 'checks.json').exists():
                     result['checks'] = json.loads((folder / 'checks.json').read_text())
+                for key, name in (('registered_json_browser', 'registered-json-browser.json'),
+                                  ('batch_availability_browser', 'batch-availability-browser.json')):
+                    path = folder / name
+                    if path.exists():
+                        result[key] = json.loads(path.read_text())
+                        result[key + '_sha256'] = file_hash(path)
                 report = folder / 'browser-report.json'
                 if report.exists():
                     stats = json.loads(report.read_text())['stats']
                     result['browser_stats'] = {name: stats[name] for name in ('expected', 'unexpected', 'skipped', 'flaky')}
                     result['browser_report_sha256'] = file_hash(report)
-                result['passed'] = process.returncode == 0
+                result['passed'] = (process.returncode == 0
+                    and result.get('browser_stats') == {'expected': 2, 'unexpected': 0, 'skipped': 0, 'flaky': 0}
+                    and len(result.get('checks', [])) == 9
+                    and result.get('registered_json_browser', {}).get('passed') is True
+                    and result.get('batch_availability_browser', {}).get('passed') is True)
     except BaseException as error:
         result.update(passed=False, error_class=type(error).__name__, failure_phase=current_phase)
     finally:
