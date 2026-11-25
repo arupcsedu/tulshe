@@ -1,0 +1,239 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "optional-clip-framing-full-owner-deployment",
+  "deployed_product_commit": "0c6b645947b46af6d70f6337b11b9c62958b4ad9",
+  "reviewed_at_utc": "2026-11-25T13:00:56.055678+00:00",
+  "scope": "Completed local CPU editorial handover and session/read/logout smoke, reconciled by offline actual receipts/source/history hashes. Optional extension; earlier accepted center presets are not reclassified as failures.",
+  "source": {
+    "files": 2196,
+    "manifest_sha256": "1760d2bb8ad8770da7625adced92738efabaa21c7a9fe16d5decb7ef1f49c77e",
+    "current_main_file_bytes_match_executed_map": true,
+    "git_clean_at_completed_deployment": true,
+    "fresh_git_probe_issued": false,
+    "candidate_product_bytes_unchanged": true,
+    "candidate_root_owned_documentation_edits": [
+      "docs/dev/execution-queue.md",
+      "docs/dev/implementation-status.md"
+    ],
+    "approved_shared_source_contract_paths": [
+      "apps/web/src/project/ClipFraming.tsx",
+      "apps/web/src/project/ProjectDetail.tsx",
+      "apps/web/src/project/editor.ts",
+      "contracts/checks/swift/ContractVectors.swift",
+      "contracts/checks/vectors.py",
+      "contracts/fixtures/contract-vectors.json",
+      "contracts/internal/model-release.schema.json",
+      "contracts/internal/provider-envelope.schema.json",
+      "contracts/internal/worker-envelope.schema.json",
+      "contracts/openapi.json",
+      "sdk/kotlin/TulsheModels.kt",
+      "sdk/swift/TulsheModels.swift",
+      "sdk/typescript/index.ts",
+      "services/api/editing.py",
+      "services/asset_processing/recipes.py",
+      "services/workers/media/editor.py",
+      "tools/contracts.py"
+    ],
+    "backend_runtime_changes": [
+      "services/api/editing.py",
+      "services/asset_processing/recipes.py",
+      "services/workers/media/editor.py"
+    ],
+    "actual_tested_source_commit": "1e166534ff4920634b170cd8efb5c0ed7c88c88b",
+    "metadata_head_is_not_a_test_rerun": true
+  },
+  "recorded_deployment_observations": {
+    "passed": true,
+    "owned_identities_refreshed": 15,
+    "all_old_owners_stopped_before_exact_fast_forward": true,
+    "api_first_zero_drain": true,
+    "consumers_started_before_apis": true,
+    "runtime_default_off_controls_preserved": true,
+    "runtime_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+    "immutable_protected_files_unchanged": 68,
+    "signed_deny_lifetime_policies": 1,
+    "signed_deny_bindings_and_custody_preserved": true,
+    "only_policy_expiry_and_signature_may_refresh": true,
+    "docker_metadata_records_unchanged": 72,
+    "installed_distribution_metadata_unchanged": true,
+    "dependency_installs": 0,
+    "stash_and_historical_evidence_unchanged": true,
+    "work_and_financial_error_fences": {
+      "nonterminal_jobs": 0,
+      "reserved_jobs": 0,
+      "active_admin_actions": 0,
+      "unfinished_outbox": 0,
+      "live_outbox_leases": 0,
+      "open_execution_leases": 0,
+      "held_credits": 0,
+      "unreleased_capacity": 0,
+      "quarantined_results": 0,
+      "runtime_purge_pending": 0,
+      "cache_invalidation_pending": 0,
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "deletion_backlog": 0
+    },
+    "business_financial_totals_unchanged_through_smoke": true,
+    "http_health": {
+      "8000": 200,
+      "8001": 200,
+      "5173": 200
+    }
+  },
+  "authenticated_smoke": {
+    "passed": true,
+    "requests": 16,
+    "clip_framing_module_served": true,
+    "session_logged_out": true,
+    "post_logout_status": 401,
+    "main_export_quote_job_upload_or_policy_mutations": 0
+  },
+  "actual_isolated_acceptance": {
+    "evidence": {
+      "path": "artifacts/verification/clip-framing/current.json",
+      "sha256": "493b3f9fc487608a4dbd4aab077c722d72cff0f2c0139dfaf8945a4ef28ea16b"
+    },
+    "tested_source_commit": "1e166534ff4920634b170cd8efb5c0ed7c88c88b",
+    "committed_files_matched": 2194,
+    "api_cases": 24,
+    "chromium_journeys": 1,
+    "browser_milestones": 9,
+    "jobs": 4,
+    "settlements": 4,
+    "charged": 15,
+    "released": 5,
+    "held": 0,
+    "job_posts": 5,
+    "original_uploads": 5,
+    "same_quote_key_job_recovery_without_refetch": true,
+    "omit_reset_explicit_center_draft_history_conflict_copy_verified": true,
+    "source_authority_and_audio_only_boundaries_verified": true,
+    "sampled_frames": 16,
+    "fixed_rgb_max_channel_mean_tolerance": 8,
+    "all_wrong_crop_controls_rejected": true,
+    "odd_unique_best_source_coordinates": {
+      "legacy_wide": 128,
+      "legacy_tall": 128,
+      "framed_x333": 84,
+      "framed_y1000": 256
+    },
+    "mp4_full_strict_decode_frames_each": 96,
+    "mp4_seconds_each": 4,
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "fps": 24,
+    "wav_original_pcm": {
+      "frames_compared": 192000,
+      "samples_compared": 384000,
+      "pcm_bytes_compared": 768000,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_bits": 16,
+      "all_samples_exact": true
+    },
+    "originals_unchanged": true,
+    "owned_decoder_invocations_removed": 34,
+    "owned_concat_directories_removed": 23,
+    "production_plaintext_empty_before_harness_disposal": true,
+    "all_owned_resource_cleanup_passed": true,
+    "model_gpu_provider_calls": 0,
+    "supporting_checks": {
+      "web": 611,
+      "portable_snapshots_per_language": 154,
+      "portable_roundtrips": 462,
+      "legacy_snapshots_per_language": 112,
+      "pure": 50,
+      "component": 7,
+      "component_actual_rendering_scenarios": 4
+    },
+    "raw_receipt": {
+      "path": ".data/clip-framing/20261125T124744Z-eeb4d5a3/result.json",
+      "sha256": "5f289a34b25e377a153860e4bae41fe2451e6185b62eba22462be0fe35ec7eee",
+      "selected_source_paths_bound": 17
+    },
+    "media_receipt": {
+      "path": ".data/clip-framing/20261125T124744Z-eeb4d5a3/media-verification.json",
+      "sha256": "e086c6b466a057fc3a2ac3a2d924d6f3108e65a04bb3b6222c6b9683463b09b0"
+    }
+  },
+  "receipts": {
+    "deployment": {
+      "path": ".data/features-20261124/clip-framing-deployment/execute-20261125T125715Z-0c6b6459-c19c84a6/result.json",
+      "sha256": "63383a3bb6dd5b622a2c6da897881d7dfe88c0110ae3d466b437207d678c47e2"
+    },
+    "authenticated_smoke": {
+      "path": ".data/features-20261124/clip-framing-deployment/smoke-20261125T125749Z/result.json",
+      "sha256": "56c2050c3c5b0409d87a90af4e7554f1ba815b248c277e62c4a75c55a8d2a0d7"
+    },
+    "sealed_gates_sha256": "18ed8d05ee888af81cca52e66d6f558fbb2a387b556c58c7c84f481762e1c3cd",
+    "driver_sha256": "21bc8bc848e046fa84800ad499230d29d6fc25af653346704cd74ef132b57657"
+  },
+  "preserved_history": {
+    "historical_receipt_hashes_verified_now": 47,
+    "earlier_deployment_files": {
+      "artifacts/verification/local-feature-deployment/current.json": "fa4f88054c20efb3c62caee0e538e46dd4c035559c5c6a399bb07d8b40bff0e1",
+      "artifacts/verification/local-feature-deployment/README.md": "e211f6b039bc95a04cf19bdb0a085d24d1022cca834f520d88ffddb88a8c4bdb",
+      "artifacts/verification/content-availability-deployment/current.json": "8cc048b8950ee44096131d2006095fde69d560009f0cdb9e31b2226cd73fa3bb",
+      "artifacts/verification/content-availability-deployment/README.md": "ad8f32712eb7aa1db62e1784a1cd0b8e3c882ba6834c0e95e494184c9e089ab3",
+      "artifacts/verification/upload-retention-deployment/current.json": "f8303841df10620ba3460a3a6636d1bc782f7c504df46a2a322f1a7c89707990",
+      "artifacts/verification/upload-retention-deployment/README.md": "24f91a61c506f688eca200d4f00f8bb96a54b175f87da7c33cdf2938985b8f42",
+      "artifacts/verification/batch-availability-deployment/current.json": "8177603180f0bfe4def81788562b44acaaaaabe063df06f88dfd030e0a527f67",
+      "artifacts/verification/batch-availability-deployment/README.md": "33c823dc6ffacae8bba080c90776717e157ba774862b3f40a999662bae5b5fb5",
+      "artifacts/verification/admission-retention-deployment/current.json": "a74c1f516c2075734f47514450a5de2aeab52cf78ea29ab3a3d1481559a30d2c",
+      "artifacts/verification/admission-retention-deployment/README.md": "ebfb8805a047186d47abb7579bb66cb26527110f9e8c2fc1e9f3da1ff4c897b0",
+      "artifacts/verification/export-availability-deployment/current.json": "c3ce2fa14e03ef0e845d3dd85e0e1b1a6bc74cb36b4dcb7ba04271ff09afc41c",
+      "artifacts/verification/export-availability-deployment/README.md": "532146073d70fb59a82dcd8a47d873e16dbd5edff41d28baa46541362d502916"
+    },
+    "five_failures_and_separate_cleanup": [
+      {
+        "passed": false,
+        "path": ".data/clip-framing/portable-first-failed/result.json",
+        "sha256": "df3afe9099872fcf68d0837f0874999ed1c25bd26de26026b1a12162ab602f09"
+      },
+      {
+        "passed": false,
+        "path": ".data/clip-framing/portable-second-failed/result.json",
+        "sha256": "1259b4848ecf5aa1bf970cfffc7d490f615c4e24b23f7a64c5b206a0f3d90a3a"
+      },
+      {
+        "passed": false,
+        "path": ".data/clip-framing/portable-third-failed/result.json",
+        "sha256": "13cefbd9c2e6f890db82d5fb9629e45336e34af2db2a0b782396e6a5d4f2beea"
+      },
+      {
+        "passed": false,
+        "path": ".data/clip-framing/backend-actual-20261125T094124Z-fd756f71/result.json",
+        "sha256": "0f7610c4c34d125690956202c2a1827f16ba17c94e8c40dd8a097e097603e201"
+      },
+      {
+        "passed": false,
+        "path": ".data/clip-framing/20261125T124413Z-28d99268/result.json",
+        "sha256": "12386b67aabe3cbf7ab13f60784464c4018c458c16e8c8fe6081e9e3f0f53a08"
+      },
+      {
+        "passed": true,
+        "scope": "Separate cleanup recovery only; original failed campaign remains false.",
+        "path": ".data/clip-framing/20261125T124413Z-28d99268/cleanup-recovery.json",
+        "sha256": "36679f7d4f4ef0e72774c16a847cfa964dc908ef1f18867b77e50809afc9bc46"
+      }
+    ],
+    "original_outcomes_rewritten": false
+  },
+  "independent_review": {
+    "passed": true,
+    "method": "Offline read/hash audit of completed deployment/smoke, all2196 main files, candidate product, actual JUnit/media/accounting/source maps and47 historical inputs. No Git command, product/coordinator import, database, HTTP, process or service action.",
+    "fresh_runtime_observations_issued": false,
+    "live_state_findings_source": "Completed root deployment/smoke receipts."
+  },
+  "qualification": {
+    "cpu_editorial_only": true,
+    "native_model_gpu_device_human_production_qualified": false,
+    "no_lossless_AAC_or_capacity_latency_SLA_claim": true,
+    "every_original_prompt_production_qualified": false
+  }
+}

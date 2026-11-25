@@ -1,0 +1,9 @@
+Optional image/video clip framing is deployed at `0c6b645947b46af6d70f6337b11b9c62958b4ad9`. All fifteen owned services refreshed after API-first zero drain and complete old-owner stop; consumers started before APIs. The exact seventeen reviewed shared source/contract paths contain three backend runtime changes. Legacy absent framing retains center behavior.
+
+The completed deployment and sixteen-request session/read/logout smoke pass, including the served framing module and post-logout401. Recorded live checks preserve finance/work fences, business totals, runtime/default-off controls, 68 immutable files, signed DENY binding, 72 Docker records, distributions, stash and history. No main export, quote, job, upload or policy mutation was used for smoke.
+
+Independent offline reconciliation hashes all2,196 current main files against the executed manifest and checks candidate product bytes, actual receipts and47 historical inputs. Root documentation edits are separate. This review made no Git/runtime/DB/HTTP calls; live observations are attributed to completed root receipts.
+
+Actual source `1e166534` passes24API cases and one nine-milestone Chromium journey: four jobs settle15credits charged, five released and zero held. Two four-second MP4s fully decode96frames each; sixteen sampled frames pass fixed pixel/negative/odd-coordinate checks. All384,000 original stereo S16 WAV samples match exactly. Thirty-four owned decoder invocations,23concat directories and all other owned resources are removed. Metadata deployment is not described as rerunning tests.
+
+Five failed preparation/campaign outcomes remain false; separate cleanup recovery does not promote the first failed campaign. All earlier deployment proofs remain unchanged. This qualifies only the bounded CPU editorial feature, with no native/GPU/device/human/production, lossless AAC or capacity/latency claim. It does not make every original prompt production-qualified.

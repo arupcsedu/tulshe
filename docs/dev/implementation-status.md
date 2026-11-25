@@ -2,15 +2,20 @@
 
 ## Current local deployment
 
-All ten feature paths below are deployed with product source `fa2edfc3`.
+All eleven local feature packets below are deployed with product source `0c6b6459`.
 All 15 owned services have fresh process identities and are healthy. The
-authenticated fifteen-request smoke
-passes, including retention, batch and export components; its one development
+authenticated sixteen-request smoke
+passes, including retention, batch, export and framing components; its one development
 session was logged out.
 Billing totals, the runtime file, 68 protected files, signed DENY policy, stash
 and 72 Docker identities remain unchanged. This refresh installed no dependency.
 
-The [latest deployment evidence](../../artifacts/verification/export-availability-deployment/README.md)
+The [latest deployment evidence](../../artifacts/verification/clip-framing-deployment/README.md)
+records the full refresh for clip framing, the renderer and closed decoder recipe
+after zero-work/hold and financial checks. No migration or dependency install was
+needed. The separate failed campaign and its cleanup recovery remain preserved.
+
+The previous [deployment evidence](../../artifacts/verification/export-availability-deployment/README.md)
 records the full refresh for export source disclosure and shared contracts after
 zero-work/hold and financial checks. No model or business submission ran on main.
 
@@ -177,7 +182,8 @@ quote. All 2,194 committed source hashes and owned-resource cleanup pass.
 The first campaign remains failed: its browser/API checks passed, then the WAV
 verifier filename and a cleanup SQL placeholder failed. Its separate guarded
 fixture cleanup is retained. Only those two test lines changed for the passing
-rerun. Local deployment is pending. This bounded CPU editor proof grants no new
+rerun. The full local service refresh and sixteen-request authenticated smoke
+also pass. This bounded CPU editor proof grants no new
 native model, device, human-quality or production-capacity qualification.
 
 ## November 24 feature implementation and local acceptance

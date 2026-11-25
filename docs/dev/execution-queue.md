@@ -18,6 +18,8 @@ subsequently deployed on `5e03152e`, with all fifteen owned services refreshed
 and its authenticated smoke and preservation checks passing.
 Export source disclosure is subsequently deployed on `fa2edfc3`, with all
 fifteen owned services refreshed and its fifteen-request smoke passing.
+Clip framing is now deployed on `0c6b6459`; all fifteen owned services are fresh
+and healthy, and its sixteen-request smoke and preservation checks pass.
 
 1. Content availability disclosure passes 50 API checks, the actual nine-milestone
    document browser journey, all 570 web tests/build and 148 portable snapshots per
@@ -40,9 +42,9 @@ fifteen owned services refreshed and its fifteen-request smoke passing.
 4. Optional image/video clip framing now passes 24 actual API cases, nine browser
    milestones, full source/custody checks, real host/broker rendering and exact
    pixel/PCM controls. Its 611 web tests/build and 154 portable snapshots per
-   language pass. Next: seal the seventeen reviewed shared source/contract paths,
-   refresh fifteen owned services, run the sixteen-request authenticated smoke,
-   and push the accepted source. Preserve all failed preparation/test outcomes.
+   language pass. Its seventeen reviewed shared source/contract paths are deployed
+   with fifteen fresh services and a passing sixteen-request authenticated smoke.
+   All failed preparation/test outcomes and separate cleanup recovery are retained.
 
 The finite whole-brief/source review confirms no additional prerequisite-free
 backend/web packet. Further native engine/parser/FP8/64K work, kernel metering,
