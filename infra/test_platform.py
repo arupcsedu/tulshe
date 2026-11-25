@@ -1,3 +1,4 @@
+import ast
 import json
 from pathlib import Path
 import subprocess
@@ -45,6 +46,52 @@ def test_staging_refuses_mutable_images_or_unbounded_deployment_ids():
 def _staging(**overrides):
     arguments={'image':'registry.example/tulshe@sha256:'+'a'*64,'namespace':'tulshe-staging','region':'us-east-1','storage_class':'encrypted','writer_cell':'cell-a','writer_epoch':1,'vault_address':'https://vault.internal'}
     return render(**{**arguments,**overrides})
+
+def test_staging_plaintext_scratch_is_a_private_application_created_shm_child():
+    deployments=[item for item in _staging()['items'] if item['kind']=='Deployment']
+    assert len(deployments)==9
+    for deployment in deployments:
+        spec=deployment['spec']['template']['spec'];container=spec['containers'][0]
+        scratch=Path(next(row['value'] for row in container['env'] if row['name']=='TULSHE_PLAINTEXT_TMPDIR'))
+        mount=next(row for row in container['volumeMounts'] if row['name']=='plaintext')
+        assert scratch==Path('/dev/shm/tulshe-plaintext')
+        assert scratch.is_relative_to(Path('/dev/shm'))
+        # Existing crypto/export mkdir(mode0700) must create a child; mounting
+        # an existing group-accessible volume root at this leaf is insufficient.
+        assert scratch.parent==Path(mount['mountPath']) and scratch!=Path(mount['mountPath'])
+        assert not mount.get('readOnly',False)
+        volume=next(row for row in spec['volumes'] if row['name']=='plaintext')
+        assert volume['emptyDir']=={'medium':'Memory','sizeLimit':'1Gi'}
+
+
+def test_staging_plaintext_holds_one_bounded_export_inside_unchanged_memory_limits():
+    source=Path(__file__).resolve().parents[1]
+    def declared_bytes(relative,name):
+        # Read closed numeric byte bounds without importing application config,
+        # starting services, or needing a database for this renderer contract.
+        assignments=(node for node in ast.parse((source/relative).read_text()).body if isinstance(node,ast.Assign))
+        value=next(node.value for node in assignments if any(isinstance(target,ast.Name) and target.id==name for target in node.targets))
+        def integer(node):
+            if isinstance(node,ast.Constant):
+                assert type(node.value) is int
+                return node.value
+            assert isinstance(node,ast.BinOp) and isinstance(node.op,ast.Mult)
+            return integer(node.left)*integer(node.right)
+        return integer(value)
+    archive=declared_bytes('services/api/data_export.py','MAX_BYTES')
+    metadata=declared_bytes('services/api/data_export.py','MAX_JSON')
+    upload=declared_bytes('services/api/limits.py','MAX_UPLOAD_BYTES')
+    generated=declared_bytes('services/asset_processing/client.py','MAX_OUTPUT')
+    plaintext_limit=1024**3;tmp_limit=128*1024**2;container_limit=2*1024**3
+    assert archive+max(upload,generated)+metadata<plaintext_limit
+    for deployment in (item for item in _staging()['items'] if item['kind']=='Deployment'):
+        spec=deployment['spec']['template']['spec'];container=spec['containers'][0]
+        volumes={row['name']:row for row in spec['volumes']}
+        assert volumes['plaintext']['emptyDir']=={'medium':'Memory','sizeLimit':'1Gi'}
+        assert volumes['tmp']['emptyDir']=={'medium':'Memory','sizeLimit':'128Mi'}
+        assert container['resources']['limits']['memory']=='2Gi'
+        assert plaintext_limit+tmp_limit<container_limit
+
 
 @pytest.mark.parametrize('namespace',['a','0','9-staging','a'*63,'a'+'-'*61+'z'])
 def test_staging_accepts_complete_dns_namespace_label_boundaries(namespace):
