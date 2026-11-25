@@ -96,7 +96,7 @@ def world(tmp_path,monkeypatch):
             self.operations=[];self.failure=None
         def inspect(self,ident):
             return deepcopy(self.rows.get(ident) or next((x for x in self.rows.values() if x['Name']=='/'+ident),None))
-        def network(self,name):return {'Id':'unit-network-'+name.removeprefix('tulshe-unit-'),'Internal':True}
+        def network(self,name):return {'Id':'unit-network-'+name.removeprefix('tulshe-unit-'),'Name':name,'Internal':True}
         def inventory(self):return {key:stage.signature(value) for key,value in self.rows.items()}
         def call(self,method,path,body=None,params=None,timeout=None,**kw):
             assert method=='POST' and ('/start' not in path and '/stop' not in path and '/exec' not in path)
@@ -110,7 +110,7 @@ def world(tmp_path,monkeypatch):
                     src,dest,mode=bind.split(':');mounts.append({'Type':'bind','Source':src,'Destination':dest,'Mode':mode,'RW':mode=='rw','Propagation':'rprivate'})
                 row={'Id':ident,'Image':body['Image'],'Name':'/'+params['name'],'Config':config,'HostConfig':host,'Mounts':mounts,
                     'State':{'Running':False,'Status':'created','Pid':0,'StartedAt':'0001-01-01T00:00:00Z'},'RestartCount':0,
-                    'NetworkSettings':{'Networks':{host['NetworkMode']:{'NetworkID':self.network(host['NetworkMode'])['Id'],'IPAddress':''}}}}
+                    'NetworkSettings':{'Networks':{host['NetworkMode']:{'NetworkID':self.network(host['NetworkMode'])['Id'],'Aliases':deepcopy(body['NetworkingConfig']['EndpointsConfig'][host['NetworkMode']]['Aliases']),'IPAddress':''}}}}
                 self.rows[ident]=row;response={'Id':ident}
             else:
                 ident=path.split('/')[2];assert not any(x['Name']=='/'+params['name'] for x in self.rows.values())
@@ -398,3 +398,109 @@ def test_exact_plan_digest_prevents_tampering(world,wrong):
     expected=stage.sha(world.path);value=stage.read(world.path);wrong(value);stage.publish(world.path,value,replace=True)
     with pytest.raises(RuntimeError):stage.apply(world.path,expected)
     assert world.docker.operations==[]
+
+
+def observed_never_started_shape(row,plan):
+    """Attachment/state schema from actual root inspect ef0c47b90b3a11b8.
+
+    No native output, Docker action or current runtime receipt is fabricated.
+    Only the actual schema is applied to the existing in-memory CPU fixture.
+    """
+    network=plan['proposal']['create_body']['HostConfig']['NetworkMode']
+    aliases=deepcopy(plan['proposal']['create_body']['NetworkingConfig']['EndpointsConfig'][network]['Aliases'])
+    row['State']={'Status':'created','Running':False,'Paused':False,'Restarting':False,
+        'OOMKilled':False,'Dead':False,'Pid':0,'ExitCode':0,'Error':'',
+        'StartedAt':'0001-01-01T00:00:00Z','FinishedAt':'0001-01-01T00:00:00Z'}
+    row['NetworkSettings']={'SandboxID':'','SandboxKey':'','Ports':{},'Networks':{network:{
+        'IPAMConfig':None,'Links':None,'Aliases':aliases,'DriverOpts':None,'GwPriority':0,
+        'NetworkID':'','EndpointID':'','Gateway':'','IPAddress':'','MacAddress':'','IPPrefixLen':0,
+        'IPv6Gateway':'','GlobalIPv6Address':'','GlobalIPv6PrefixLen':0,'DNSNames':None}}}
+    return row
+
+
+@pytest.fixture
+def unmaterialized_clone(world):
+    plan=world.plan;response=world.docker.call('POST','/containers/create',
+        body=plan['proposal']['create_body'],params={'name':plan['proposal']['staging_name']})
+    row=observed_never_started_shape(world.docker.inspect(response['Id']),plan)
+    network=world.docker.network(plan['proposal']['create_body']['HostConfig']['NetworkMode'])
+    return row,network
+
+
+def test_actual_never_started_empty_network_schema_is_accepted_after_private_network_attestation(world,unmaterialized_clone):
+    row,network=unmaterialized_clone
+    record=stage.expected_new(world.ctl,world.plan['old_text'],row,world.plan,private_network=network)
+    assert record['id']==row['Id'] and record['assigned_device']==0
+    assert record['fingerprint']==ctl.fingerprint(row)
+    assert network['Id']==world.plan['private_network_id'] and network['Internal'] is True
+
+
+def test_complete_apply_handles_actual_unmaterialized_created_attachment_without_any_start(world,monkeypatch):
+    original=world.docker.call
+    def call(method,path,**options):
+        response=original(method,path,**options)
+        if path=='/containers/create':observed_never_started_shape(world.docker.rows[response['Id']],world.plan)
+        return response
+    monkeypatch.setattr(world.docker,'call',call)
+    assert stage.apply(world.path,stage.sha(world.path))==0
+    result=stage.read(world.directory/'apply/result.json')
+    assert result['passed'] and result['native_activations']==result['model_posts']==0
+    assert [operation[0] for operation in world.docker.operations]==['create','rename','rename']
+    assert all(not row['State']['Running'] for key,row in world.docker.rows.items() if key!=stage.FOREIGN)
+
+
+@pytest.mark.parametrize('change',[
+    lambda row:row['State'].update(Status='exited'),
+    lambda row:row['State'].update(StartedAt='2026-11-25T21:00:00Z'),
+    lambda row:row['State'].update(Pid=123456),
+    lambda row:row['State'].update(Running=True),
+    lambda row:row['State'].update(Paused=True),
+    lambda row:row['State'].update(Restarting=True),
+    lambda row:row.update(RestartCount=1),
+])
+def test_empty_network_is_rejected_outside_exact_never_started_state(world,unmaterialized_clone,change):
+    row,network=unmaterialized_clone;change(row)
+    with pytest.raises(RuntimeError):
+        stage.expected_new(world.ctl,world.plan['old_text'],row,world.plan,private_network=network)
+
+
+@pytest.mark.parametrize('change',[
+    lambda settings,endpoint:settings.update(SandboxID='unexpected-sandbox'),
+    lambda settings,endpoint:settings.update(SandboxKey='/unexpected/netns'),
+    lambda settings,endpoint:endpoint.update(EndpointID='unexpected-endpoint'),
+    lambda settings,endpoint:endpoint.update(IPAddress='172.20.0.3'),
+    lambda settings,endpoint:endpoint.update(Gateway='172.20.0.1'),
+    lambda settings,endpoint:endpoint.update(MacAddress='02:42:ac:14:00:03'),
+    lambda settings,endpoint:endpoint.update(NetworkID='f'*64),
+    lambda settings,endpoint:endpoint.pop('NetworkID'),
+    lambda settings,endpoint:endpoint.update(Aliases=['unreviewed-alias']),
+    lambda settings,endpoint:settings.update(Networks={}),
+])
+def test_empty_network_cannot_hide_any_materialized_or_wrong_attachment(world,unmaterialized_clone,change):
+    row,network=unmaterialized_clone;settings=row['NetworkSettings'];endpoint=next(iter(settings['Networks'].values()))
+    change(settings,endpoint)
+    with pytest.raises(RuntimeError):
+        stage.expected_new(world.ctl,world.plan['old_text'],row,world.plan,private_network=network)
+
+
+@pytest.mark.parametrize('change',[
+    lambda network:network.update(Internal=False),
+    lambda network:network.update(Id='e'*64),
+    lambda network:network.update(Name='different-private-network'),
+])
+def test_empty_created_network_never_substitutes_for_actual_private_network_attestation(world,unmaterialized_clone,change):
+    row,network=unmaterialized_clone;change(network)
+    with pytest.raises(RuntimeError,match='Actual sealed private Docker network changed'):
+        stage.expected_new(world.ctl,world.plan['old_text'],row,world.plan,private_network=network)
+
+
+def test_stopped_after_start_requires_actual_sealed_network_id(world,unmaterialized_clone):
+    row,network=unmaterialized_clone
+    row['State'].update(Status='exited',StartedAt='2026-11-25T21:00:00Z',FinishedAt='2026-11-25T21:01:00Z')
+    endpoint=next(iter(row['NetworkSettings']['Networks'].values()))
+    endpoint.update(NetworkID=world.plan['private_network_id'],EndpointID='realized-endpoint',IPAddress='172.20.0.3')
+    record=stage.expected_new(world.ctl,world.plan['old_text'],row,world.plan,private_network=network)
+    assert record['id']==row['Id']
+    endpoint['NetworkID']=''
+    with pytest.raises(RuntimeError,match='exact never-started clone'):
+        stage.expected_new(world.ctl,world.plan['old_text'],row,world.plan,private_network=network)

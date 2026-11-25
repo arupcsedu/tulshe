@@ -205,7 +205,7 @@ def proposal(ctl,old,applied,config,generation,nonce):
     draft=deepcopy(config);draft['parser_settings']={'tool_call_parser':'qwen3_coder'}
     return {'create_body':body,'create_body_sha256':digest(body),'runtime':runtime,'runtime_config':draft,
         'staging_name':CANONICAL+'-parser-stage-'+generation,'rollback_name':CANONICAL+'-parser-rollback-'+generation}
-def expected_new(ctl,old,row,plan,canonical=False):
+def expected_new(ctl,old,row,plan,canonical=False,*,private_network):
     proposed=plan['proposal'];body=proposed['create_body']
     need(row and row['Id']!=OLD_ID and re.fullmatch('[a-f0-9]{64}',row['Id']) and row['Image']==IMAGE
         and not row['State']['Running'] and row['State']['Pid']==0,'New clone must be stopped')
@@ -221,9 +221,30 @@ def expected_new(ctl,old,row,plan,canonical=False):
     for mount in mounts:
         if mount['Destination']=='/runtime':mount['Source']=proposed['runtime']
     need(sorted(row['Mounts'],key=packed)==sorted(mounts,key=packed),'Docker created unexpected effective mounts')
-    network=body['HostConfig']['NetworkMode'];endpoints=row['NetworkSettings']['Networks']
-    need(set(endpoints)=={network} and endpoints[network]['NetworkID']==plan['private_network_id'],
-         'Created clone escaped the sealed private network')
+    network=body['HostConfig']['NetworkMode'];settings=row['NetworkSettings'];endpoints=settings['Networks']
+    need(isinstance(private_network,dict) and private_network.get('Id')==plan['private_network_id']
+        and private_network.get('Name')==network and private_network.get('Internal') is True,
+        'Actual sealed private Docker network changed')
+    requested=body['NetworkingConfig']['EndpointsConfig']
+    need(set(requested)==set(endpoints)=={network}
+        and endpoints[network].get('Aliases')==requested[network].get('Aliases'),
+        'Created clone private network name/aliases differ')
+    endpoint=endpoints[network]
+    if endpoint.get('NetworkID')!=plan['private_network_id']:
+        # Docker has not materialized any attachment for a never-started create.
+        # This exact shape comes from the retained root inspection, not from a
+        # general missing-network/default-value normalization. After any start,
+        # only the actual sealed NetworkID branch above is acceptable.
+        empty_endpoint={'IPAMConfig':None,'Links':None,'Aliases':requested[network]['Aliases'],
+            'DriverOpts':None,'GwPriority':0,'NetworkID':'','EndpointID':'','Gateway':'','IPAddress':'',
+            'MacAddress':'','IPPrefixLen':0,'IPv6Gateway':'','GlobalIPv6Address':'',
+            'GlobalIPv6PrefixLen':0,'DNSNames':None}
+        never_started={'Status':'created','Running':False,'Paused':False,'Restarting':False,
+            'OOMKilled':False,'Dead':False,'Pid':0,'ExitCode':0,'Error':'',
+            'StartedAt':'0001-01-01T00:00:00Z','FinishedAt':'0001-01-01T00:00:00Z'}
+        need(row['State']==never_started and type(row['RestartCount']) is int and row['RestartCount']==0
+            and settings=={'SandboxID':'','SandboxKey':'','Ports':{},
+            'Networks':{network:empty_endpoint}},'Unmaterialized network is allowed only for the exact never-started clone')
     record=deepcopy(plan['applied']['cells']['text']);record.update(id=row['Id'],image=IMAGE,original_id=OLD_ID,
         backup_name=proposed['rollback_name'],fingerprint=ctl.fingerprint(row),parser_runtime_generation=plan['generation'])
     ctl.attest_clone('text',row,record);return record
@@ -309,7 +330,7 @@ def rollback_known(ctl,docker,run,plan,publication):
     if created:
         new=docker.inspect(created['id']);need(new and not new['State']['Running'],'Variant changed/active')
         canonical=new['Name']=='/'+CANONICAL
-        expected_new(ctl,plan['old_text'],new,plan,canonical=canonical)
+        expected_new(ctl,plan['old_text'],new,plan,canonical=canonical,private_network=docker.network(plan['old_text']['HostConfig']['NetworkMode']))
         if canonical:
             docker.durable_claim(run,plan['nonce'],'rollback-new-away','/containers/'+new['Id']+'/rename',params={'name':plan['proposal']['staging_name']})
         old=docker.inspect(OLD_ID)
@@ -352,7 +373,7 @@ def apply(path,expected_sha):
                 body=plan['proposal']['create_body'],params={'name':plan['proposal']['staging_name']})
             need(re.fullmatch('[a-f0-9]{64}',response.get('Id','')),'Created identity missing')
             publish(run/'created.json',{'nonce':plan['nonce'],'id':response['Id'],'body_sha256':plan['proposal']['create_body_sha256']})
-            new=docker.inspect(response['Id']);record=expected_new(ctl,plan['old_text'],new,plan)
+            new=docker.inspect(response['Id']);record=expected_new(ctl,plan['old_text'],new,plan,private_network=docker.network(plan['old_text']['HostConfig']['NetworkMode']))
             deployment=deepcopy(plan['applied']);deployment['cells']['text']=record
             values={'.data/two-a100/applied.json':packed(deployment)+b'\n',
                 '.data/text-runtime.json':packed(plan['proposal']['runtime_config'])+b'\n'}
@@ -364,7 +385,7 @@ def apply(path,expected_sha):
             docker.durable_claim(run,plan['nonce'],'rename-new-canonical','/containers/'+new['Id']+'/rename',params={'name':CANONICAL})
             allowed={name:{hashlib.sha256(old).hexdigest(),hashlib.sha256(values[name]).hexdigest()} for name,old in pair_bytes(plan).items()}
             write_pair(run,plan,values,allowed);configuration_checks(plan)
-            quiet_cells(ctl,docker,deployment);expected_new(ctl,plan['old_text'],docker.inspect(new['Id']),plan,canonical=True)
+            quiet_cells(ctl,docker,deployment);expected_new(ctl,plan['old_text'],docker.inspect(new['Id']),plan,canonical=True,private_network=docker.network(plan['old_text']['HostConfig']['NetworkMode']))
             verify_inventory(docker,plan,docker.inspect(new['Id']),old_renamed=True)
             result.update(passed=True,staged_stopped=True,new_record=record,
                 all_host_inventory_count=len(plan['inventory'])+1,
@@ -475,7 +496,7 @@ def rollback(path,expected_sha,resolution):
                 if resolved_id is not None:
                     need(re.fullmatch('[a-f0-9]{64}',resolved_id),'Resolved created identity differs')
                     observed=docker.inspect(resolved_id)
-                    expected_new(ctl,plan['old_text'],observed,plan,canonical=bool(observed and observed['Name']=='/'+CANONICAL))
+                    expected_new(ctl,plan['old_text'],observed,plan,canonical=bool(observed and observed['Name']=='/'+CANONICAL),private_network=docker.network(plan['old_text']['HostConfig']['NetworkMode']))
                     publish(run/'created.json',{'nonce':plan['nonce'],'id':resolved_id,
                         'body_sha256':plan['proposal']['create_body_sha256'],'operator_resolution_sha256':sha(resolution),
                         'rpc_acknowledgment_claimed':False})
