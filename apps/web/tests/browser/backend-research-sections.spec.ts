@@ -115,7 +115,9 @@ test('verified research sections preserve canonical evidence and real inert docu
 
  for(const format of ['md','html','pdf']){
   await page.goto(web+'/#/projects/'+brief.project_id);await expect(page.getByRole('region',{name:'Project details'})).toBeVisible();
-  await page.getByLabel('Export format',{exact:true}).selectOption(format);await page.getByLabel('Research report',{exact:true}).selectOption(brief.id);
+  const exportControls=page.locator('.export-controls');
+  await exportControls.getByRole('combobox',{name:/^Export format/}).selectOption(format);
+  await exportControls.getByRole('combobox',{name:/^Research report/}).selectOption(brief.id);
   await expect(page.locator('.export-controls')).toContainText('5 credits maximum');
   const admitted=page.waitForResponse(r=>new URL(r.url()).pathname==='/v1/jobs'&&r.request().method()==='POST');
   await page.getByRole('button',{name:'Export',exact:true}).click();const response=await admitted;expect(response.status(),await response.text()).toBe(202);const accepted=await response.json();
