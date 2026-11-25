@@ -121,7 +121,8 @@ def run(output=None):
     import psycopg
     from psycopg import sql
     from psycopg.conninfo import make_conninfo
-    from tests.verification.cpu_http_model.compatibility import legacy_reads, protected_legacy_snapshot
+    from tests.verification.cpu_http_model.compatibility import (
+        legacy_reads, live_legacy_policy_snapshot, protected_legacy_snapshot)
 
     os.umask(0o077)
     dsn = disposable_dsn()
@@ -315,6 +316,7 @@ def run(output=None):
         out['ports_released'] = all(port_released(port) for port in [api_port, web_port])
         out['legacy_after'] = protected_legacy_snapshot()
         out['legacy_unchanged'] = out['legacy_after'] == legacy['before']
+        out['live_legacy_policy_after'] = live_legacy_policy_snapshot()
         out.update(source_before=before, source_after=source_snapshot(), completed_at=utc())
         out['source_unchanged'] = out['source_before'] == out['source_after']
         required = ['disposable_schema_removed', 'owned_processes_stopped', 'owned_private_cells_removed',

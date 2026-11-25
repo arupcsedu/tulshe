@@ -52,18 +52,39 @@ def reader(root, public, *, private=False):
 
 
 def protected_legacy_snapshot():
+    """Frozen release custody only; signed60-second serving policy is mutable."""
     paths = []
     for folder in [LEGACY_PUBLIC, LEGACY_PRIVATE]:
-        paths.extend(p for p in folder.rglob('*')
-                     if p.is_file() and p.suffix in {'.py', '.json', '.safetensors', '.encrypted'})
+        paths.extend([folder / 'manifest.json',
+                      folder / ('adapter.encrypted' if folder == LEGACY_PRIVATE else 'adapter.safetensors')])
+        paths.extend(p for p in (folder / 'code/ml').rglob('*') if p.is_file())
     paths.extend([MAIN / '.data/pretrained-registry/routing.json',
                   MAIN / '.data/private-registry/state.json'])
     return {str(p): file_hash(p) for p in sorted(set(paths)) if p.is_file()}
 
 
+def live_legacy_policy_snapshot():
+    """Read and verify live policy independently, without opening a signer."""
+    from cryptography.hazmat.primitives import serialization
+    from .support import utc
+    path = LEGACY_PRIVATE / 'policy/policy.json'
+    raw = path.read_bytes()
+    signed = json.loads(raw)
+    public = serialization.load_pem_public_key((LEGACY_PRIVATE / 'public-key.pem').read_bytes())
+    if signed.get('algorithm') != 'Ed25519':
+        raise ValueError('The live policy requires its genuine Ed25519 signature')
+    public.verify(base64.b64decode(signed['signature'], validate=True), packed(signed['manifest']))
+    import hashlib
+    return {'path': str(path), 'observed_at': utc(), 'sha256': hashlib.sha256(raw).hexdigest(),
+            'manifest': signed['manifest'], 'signature_valid': True,
+            'mutable': True, 'included_in_immutable_guard': False,
+            'writer_pid_attributed': False}
+
+
 def legacy_reads(temporary_root):
     from cryptography.hazmat.primitives import serialization
     before = protected_legacy_snapshot()
+    policy_before = live_legacy_policy_snapshot()
     result = []
     for private, folder, key in [
         (False, LEGACY_PUBLIC, MAIN / '.data/pretrained-registry/public-key.pem'),
@@ -108,7 +129,10 @@ def legacy_reads(temporary_root):
             raise AssertionError('An unreviewed legacy package initializer was accepted')
     return {'passed': True, 'releases': result, 'before': before, 'after': after,
             'unchanged': before == after, 'old_signing_keys_read': False,
-            'legacy_public_initializer_negative': legacy_init_negative}
+            'legacy_public_initializer_negative': legacy_init_negative,
+            'live_policy_observations': {'before': policy_before,
+                                         'after': live_legacy_policy_snapshot(),
+                                         'immutable_guard_scope': 'Frozen code,manifest,adapter/encryptedartifact and existing routing/state; live signed policy recorded separately.'}}
 
 
 def new_bundle(registry, manifest, *, private=False):
