@@ -91,7 +91,8 @@ def validate(value,schema):
 @bounded_errors
 def qualified(config):
  profile=config.parser_profile
- require(isinstance(profile,dict) and set(profile)=={'version','profile_id','parser_id','pins','runtime_settings','enabled','qualified','evidence_sha256','json_schema_digests','tool_schema_digests','parallel_tool_calls'},'UNQUALIFIED_PARSER')
+ required={'version','profile_id','parser_id','pins','runtime_settings','enabled','qualified','evidence_sha256','json_schema_digests','tool_schema_digests','parallel_tool_calls'}
+ require(isinstance(profile,dict) and required<=set(profile)<=required|{'forced_named_tool_finish_reason'},'UNQUALIFIED_PARSER')
  require(type(profile['version']) is int and profile['version']==1 and profile['enabled'] is True and profile['qualified'] is True and isinstance(profile['profile_id'],str) and re.fullmatch(NAME,profile['profile_id']) and profile['parser_id']==PARSER,'UNQUALIFIED_PARSER')
  require(profile['pins']=={key:getattr(config,key) for key in PINS} and profile['runtime_settings']==config.parser_settings,'PARSER_PROFILE_MISMATCH')
  require(isinstance(profile['evidence_sha256'],str) and re.fullmatch(r'[a-f0-9]{64}',profile['evidence_sha256']) and type(profile['parallel_tool_calls']) is bool,'UNQUALIFIED_PARSER')
@@ -99,6 +100,13 @@ def qualified(config):
  for value in [*profile['json_schema_digests'],*profile['tool_schema_digests'].values()]:require(isinstance(value,str) and re.fullmatch(r'[a-f0-9]{64}',value),'UNQUALIFIED_PARSER')
  for name in profile['tool_schema_digests']:require(re.fullmatch(NAME,name),'UNQUALIFIED_PARSER')
  require(len(packed(profile))<=16384 and isinstance(config.parser_settings,dict) and not set(config.parser_settings)-{'grammar_backend','tool_call_parser','reasoning_mode'} and config.parser_settings.get('reasoning_mode','disabled')=='disabled','UNQUALIFIED_PARSER')
+ # A forced named vLLM/qwen3_coder grammar emits a complete tool delta
+ # with terminal stop. This is an explicit, evidence-bound profile protocol,
+ # not a global alias for auto/required/parallel or unqualified tool streams.
+ if 'forced_named_tool_finish_reason' in profile:
+  require(profile['forced_named_tool_finish_reason']=='stop' and config.engine=='vllm'
+   and config.parser_settings.get('tool_call_parser')=='qwen3_coder'
+   and profile['parallel_tool_calls'] is False and len(profile['tool_schema_digests'])==1,'UNQUALIFIED_PARSER')
  return profile
 
 class StructuredSession:
@@ -169,7 +177,10 @@ class StructuredSession:
   if self.mode=='json_schema':
    require(reason=='stop' and not self.calls,'STRUCTURED_INCOMPLETE');value=validate(strict_json(self.text),self.schema)
    return [('structured_output',{'value':value,'schema_sha256':schema_digest(self.schema),'parser_profile':self.profile['profile_id']})]
-  require(reason=='tool_calls' and self.calls and not self.text.strip(),'TOOL_STREAM_INCOMPLETE');require(set(self.calls)==set(range(len(self.calls))),'TOOL_STREAM_INVALID');seen=set();events=[]
+  named_stop=(reason=='stop' and self.profile.get('forced_named_tool_finish_reason')=='stop'
+   and not self.parallel and len(self.tools)==1 and set(self.calls)=={0}
+   and self.choice=={'type':'function','function':{'name':next(iter(self.tools))}})
+  require((reason=='tool_calls' or named_stop) and self.calls and not self.text.strip(),'TOOL_STREAM_INCOMPLETE');require(set(self.calls)==set(range(len(self.calls))),'TOOL_STREAM_INVALID');seen=set();events=[]
   for index,call in sorted(self.calls.items()):
    require(call['id'] and call['id'] not in seen and call['name'] in self.tools,'TOOL_STREAM_INVALID');seen.add(call['id'])
    if self.choice!='required':require(call['name']==self.choice['function']['name'],'TOOL_STREAM_INVALID')

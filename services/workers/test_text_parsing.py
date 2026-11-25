@@ -103,4 +103,114 @@ class StrictJsonTests(unittest.TestCase):
   for schema in [{'type':[{}]},{'type':'object','properties':{},'required':[{}],'additionalProperties':False},{'type':'object','properties':{'a':{'type':'string'}},'required':['a'],'additionalProperties':False}]:
    with self.assertRaises(ParserError):check_schema(schema)
 
+
+class ForcedNamedVLLMStopTests(unittest.IsolatedAsyncioTestCase):
+ """CPU regression from one retained controlled provider stream, never qualification."""
+ def fixture(self):
+  from pathlib import Path
+  return json.loads((Path(__file__).parent/'fixtures/vllm_named_calculator_stop.json').read_text())
+ def altered(self,mutate):
+  values=[json.loads(line[6:]) for line in self.fixture()['native_response_sse'].splitlines() if line.startswith('data: ') and line!='data: [DONE]']
+  mutate(values)
+  return ''.join('data: '+json.dumps(value)+'\n\n' for value in values)+'data: [DONE]\n\n'
+ async def make(self,*,optin=True,engine='vllm',parser='qwen3_coder',body=None,choice=None,parallel=False,mutate_profile=None):
+  f=self.fixture();pins={key:value for key,value in f['pins'].items() if key!='engine'};settings={'tool_call_parser':parser}
+  cfg=config(engine,**pins,parser_settings=settings)
+  schema=f['native_request']['tools'][0]['function']['parameters']
+  record={'version':1,'profile_id':'unit_only_retained_stream','parser_id':PARSER,'pins':{key:getattr(cfg,key) for key in PINS},
+   'runtime_settings':settings,'enabled':True,'qualified':True,'evidence_sha256':'f'*64,
+   'json_schema_digests':[],'tool_schema_digests':{'calculate_integer_v1':schema_digest(schema)},'parallel_tool_calls':False}
+  if optin:record['forced_named_tool_finish_reason']='stop'
+  if mutate_profile:mutate_profile(record)
+  cfg=config(engine,**pins,parser_settings=settings,parser_profile=record)
+  self.calls=[]
+  def respond(request):
+   self.calls.append(request)
+   return httpx.Response(200,text=f['native_response_sse'] if body is None else body,headers={'content-type':'text/event-stream'})
+  client=httpx.AsyncClient(base_url=cfg.base_url,transport=httpx.MockTransport(respond));self.addAsyncCleanup(client.aclose)
+  adapter=TextAdapter(cfg,lambda _rows:[],service_token='unit-private-service-token',http_client=client,
+   tokenize_request=lambda _body:copy.deepcopy(f['native_token_ids']))
+  request=envelope();request.update(model_id=cfg.model_id,release_id=cfg.release_id,checkpoint_digest=cfg.checkpoint_digest,
+   input={'prompt':f['native_request']['messages'][-1]['content'],'messages':copy.deepcopy(f['native_request']['messages'])},limits={'input_tokens':8000,'output_tokens':256})
+  wire=f['native_request'];request['parameters']={'max_output_tokens':256,'temperature':.7,'top_p':.8,
+   'tools':copy.deepcopy(wire['tools']),'tool_choice':copy.deepcopy(wire['tool_choice'] if choice is None else choice),'parallel_tool_calls':parallel}
+  return adapter,request
+ async def reject(self,adapter,request):
+  events=[]
+  with self.assertRaises(TextAdapterError) as failure:
+   async for event in adapter.stream(request):events.append(event)
+  self.assertNotIn(failure.exception.code,{'INVALID_INPUT','INVALID_ENVELOPE','RELEASE_MISMATCH','TOKEN_LIMIT','TOKENIZER_FAILED','DEADLINE_EXCEEDED'})
+  self.assertFalse(any(x['type'] in {'token','tool_call','structured_output','usage'} for x in events))
+  self.assertEqual(adapter.active_requests,0)
+ async def test_retained_actual_named_stop_needs_explicit_profile_and_preserves_usage(self):
+  import hashlib
+  f=self.fixture()
+  self.assertEqual(hashlib.sha256(f['native_response_sse'].encode()).hexdigest(),'a728af264db49897509196f298571cc639d999ba9122591f398d301b21ba9e8a')
+  self.assertEqual(hashlib.sha256(json.dumps(f['native_token_ids'],separators=(',',':')).encode()).hexdigest(),'fbc6f730facefd1efcfc59d605f50f37ffa28be2b1a1d183a2737e85068aafc5')
+  adapter,request=await self.make(optin=False);await self.reject(adapter,request)
+  adapter,request=await self.make();events=[e async for e in adapter.stream(request)]
+  self.assertEqual([e['type'] for e in events],['usage','tool_call','terminal'])
+  self.assertEqual(events[0]['data'],{'input_tokens':452,'output_tokens':27,'cached_tokens':0,'authoritative':True})
+  self.assertEqual(events[1]['data']['name'],'calculate_integer_v1')
+  self.assertEqual(events[1]['data']['arguments'],{'operation':'add','left':2,'right':2})
+  self.assertEqual(events[2]['data']['finish_reason'],'stop');self.assertEqual(len(self.calls),1)
+  self.assertEqual(json.loads(self.calls[0].content),f['native_request'])
+ async def test_required_general_and_legacy_named_modes_keep_tool_calls_terminal(self):
+  def reason(values):
+   for event in values:
+    for item in event['choices']:
+     if item.get('finish_reason')=='stop':item['finish_reason']='tool_calls'
+  tool_terminal=self.altered(reason)
+  for choice in ('required',self.fixture()['native_request']['tool_choice']):
+   adapter,request=await self.make(optin=False,body=tool_terminal,choice=choice)
+   events=[e async for e in adapter.stream(request)];self.assertEqual(events[-1]['data']['finish_reason'],'tool_calls')
+  for choice in ('required','auto',{'type':'function','function':{'name':'unqualified'}}):
+   adapter,request=await self.make(choice=choice);await self.reject(adapter,request)
+ async def test_optin_is_closed_to_other_engines_parsers_parallel_and_unqualified_profiles(self):
+  changes=[{'engine':'sglang'},{'parser':'another-parser'},{'parallel':True},
+   {'mutate_profile':lambda p:p.update(forced_named_tool_finish_reason=True)},
+   {'mutate_profile':lambda p:p.update(forced_named_tool_finish_reason='tool_calls')},
+   {'mutate_profile':lambda p:p.update(qualified=False)},
+   {'mutate_profile':lambda p:p.update(parallel_tool_calls=True)},
+   {'mutate_profile':lambda p:p['pins'].update(checkpoint_digest='0'*64)},
+   {'mutate_profile':lambda p:p['tool_schema_digests'].update(unqualified='0'*64)}]
+  for change in changes:
+   with self.subTest(change=list(change)):
+    adapter,request=await self.make(**change);await self.reject(adapter,request);self.assertFalse(self.calls)
+ async def test_opted_in_stop_never_publishes_partial_wrong_or_ambiguous_calls(self):
+  def first(values):return next(c['delta']['tool_calls'][0] for e in values for c in e['choices'] if c.get('delta',{}).get('tool_calls'))
+  def terminal(values):return next(c for e in values for c in e['choices'] if c.get('finish_reason'))
+  def invalid_args(text):
+   def edit(values):
+    call=first(values);call['function']['arguments']=text
+    for event in values:
+     for c in event['choices']:
+      calls=c.get('delta',{}).get('tool_calls')
+      if calls and calls[0] is not call:c['delta']={}
+   return edit
+  edits=[lambda v:terminal(v).update(finish_reason='length'),lambda v:terminal(v).update(finish_reason=None),
+   lambda v:first(v)['function'].update(name='unqualified'),lambda v:first(v).pop('id'),
+   invalid_args('{"operation":"add","left":2,'),invalid_args('{"operation":"add","left":"2","right":2}'),
+   invalid_args('{"operation":"add","left":2,"left":3,"right":2}'),
+   invalid_args('{"operation":"add","left":2,"right":2,"extra":0}'),
+   invalid_args('{"operation":"add","left":1000000001,"right":2}'),
+   lambda v:v[0]['choices'][0]['delta'].update(content='4'),
+   lambda v:v[0]['choices'][0]['delta'].update(reasoning_content='unqualified reasoning'),
+   lambda v:v[0]['choices'][0]['delta'].update(refusal='not accepted'),
+   lambda v:next(c['delta'] for e in v for c in e['choices'] if c.get('delta',{}).get('tool_calls')).update(
+    tool_calls=[copy.deepcopy(first(v)),{**copy.deepcopy(first(v)),'index':1,'id':'second_call'}])]
+  for i,edit in enumerate(edits):
+   with self.subTest(control=i):
+    adapter,request=await self.make(body=self.altered(edit));await self.reject(adapter,request)
+  original=self.fixture()['native_response_sse']
+  for body in (original.replace('data: [DONE]',''),self.altered(lambda v:v.pop())):
+   adapter,request=await self.make(body=body);await self.reject(adapter,request)
+ async def test_plain_stop_and_unqualified_profile_do_not_gain_named_tool_authority(self):
+  def plain(values):
+   for event in values:
+    for item in event['choices']:item['delta']={'content':'4'} if item.get('finish_reason') else {}
+  adapter,request=await self.make(body=self.altered(plain));await self.reject(adapter,request)
+  adapter,request=await self.make(mutate_profile=lambda p:p.update(evidence_sha256=''))
+  await self.reject(adapter,request);self.assertFalse(self.calls)
+
 if __name__=='__main__':unittest.main()

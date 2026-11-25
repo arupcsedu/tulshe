@@ -470,3 +470,38 @@ def test_worker_refund_wait_cannot_settle_from_expired_token(studio,monkeypatch,
     # An explicitly authorized user cancellation can release the hold exactly once.
     assert studio[0].post('/v1/jobs/'+job['id']+'/cancel').status_code==200
     assert_closed(studio,job,state='cancelled')
+
+
+@pytest.mark.parametrize('optin',[False,True])
+def test_forced_named_stop_profile_requires_explicit_attestation_through_api_checkpoints(native,optin):
+    """Owned PostgreSQL and scripted transport only; not native qualification."""
+    from services.workers import fixed_json as json_protocol
+    studio,cfg,_cap,state=native
+    cfg['parser_settings']['tool_call_parser']='qwen3_coder'
+    parser=cfg['parser_profile'];parser['runtime_settings']=deepcopy(cfg['parser_settings'])
+    parser['parallel_tool_calls']=False
+    if optin:parser['forced_named_tool_finish_reason']='stop'
+    record=cfg['fixed_tool_profiles']['calculator-v1']
+    record.update(parser_profile_sha256=digest(parser),runtime_settings_sha256=digest(json_protocol.runtime_settings(cfg)))
+    # The actual named-provider policy is stop for CALL; FINAL already uses stop.
+    state.finish='stop'
+    q,job,claimed=accepted(studio);worker.execute(claimed)
+    public=studio[0].get('/v1/jobs/'+job['id']).json()
+    if not optin:
+        assert_closed(studio,job);assert len(state.engines)==1
+        return
+    assert public['state']=='completed' and public['charge_state']=='settled'
+    assert public['charged_credits']==20 and public['released_credits']==0 and len(state.engines)==2
+    assert public['tool_profile_sha256']==q['tool_profile_sha256']==digest(public['tool_profile'])
+    assert public['result']['tool_result']['result']=={'numerator':'7','denominator':'2'}
+    assert public['result']['text']==public['output_text']=='Seven divided by two is 7/2.'
+    assert public['result']['usage']['authoritative'] is True
+    with transaction() as conn:
+        stages=conn.execute('SELECT stage_id,state,result_ciphertext,pins FROM research_stages WHERE job_id=%s',(job['id'],)).fetchall()
+        assert len(stages)==2 and {row['stage_id'] for row in stages}==set(checkpoints.STAGES)
+        assert all(row['state']=='completed' and row['result_ciphertext'] and row['pins']==q['tool_profile'] for row in stages)
+        assert conn.execute('SELECT count(*) n FROM inference_attempts WHERE job_id=%s',(job['id'],)).fetchone()['n']==1
+        assert conn.execute("SELECT count(*) n FROM job_events WHERE job_id=%s AND type='token'",(job['id'],)).fetchone()['n']==0
+        assert conn.execute("SELECT count(*) n FROM journals WHERE operation_id=%s",('settle:'+job['id'],)).fetchone()['n']==1
+        assert conn.execute('SELECT sum(held) n FROM credit_lots WHERE workspace_id=%s',(studio[1],)).fetchone()['n']==0
+    worker.execute(claimed);assert len(state.engines)==2
