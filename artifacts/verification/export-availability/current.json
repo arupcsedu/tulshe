@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "export-source-availability",
+  "source_commit": "27359f850c8cafefdc0f913bc0171f2e19128123",
+  "source": {
+    "committed_gitblobs_matched": 2175,
+    "both_phase_maps_stable": true,
+    "manifest_sha256": "6683add5561f5f8459aa7b3c831f3bb60882cb4aa242434fc1019d7569f76d00",
+    "jobs_py_sha256": "1eb44ff1adefb1e2d0b6dea1f2684fe4997fa1c85ae936cc24a51259894ce5c4"
+  },
+  "actual": {
+    "api_passed": 83,
+    "new_export_api_cases": 22,
+    "api_failures_errors_skips": 0,
+    "chromium_passed": 2,
+    "browser_failures_skips_flaky": 0,
+    "original_milestones_retained": 9,
+    "first_actual_campaign_passed": true,
+    "persisted_quote_matches_returned_metadata": true,
+    "three_visible_exact_iso_source_limits": true,
+    "separate_price_expiry_and_hosted_retention_after_publication": true,
+    "md_lost_ack_replays_same_quote_key_job": true,
+    "export_quote_refetches_while_uncertain": 0,
+    "all_actual_manifests_expire_no_later_than_source_limit": true
+  },
+  "bounds": {
+    "md": {
+      "quote_id": "quote_14a9bfefeb6a463c8679a029ea2b1518",
+      "source_limit": "2026-12-25T09:22:19.728005+00:00",
+      "price_expiry": "2026-11-25T09:27:25.997115+00:00",
+      "hosted_retention_days": 30,
+      "manifest_expiry": "2026-12-25T09:22:19.728005+00:00",
+      "persisted_and_visible_exact_iso": true
+    },
+    "html": {
+      "quote_id": "quote_dbed833c2a6e450a92861a0906f54add",
+      "source_limit": "2026-12-25T09:22:19.728005+00:00",
+      "price_expiry": "2026-11-25T09:27:27.554292+00:00",
+      "hosted_retention_days": 30,
+      "manifest_expiry": "2026-12-25T09:22:19.728005+00:00",
+      "persisted_and_visible_exact_iso": true
+    },
+    "pdf": {
+      "quote_id": "quote_2de6415f48804fb5a24aa2f8bfdc8315",
+      "source_limit": "2026-12-25T09:22:19.728005+00:00",
+      "price_expiry": "2026-11-25T09:27:28.638653+00:00",
+      "hosted_retention_days": 30,
+      "manifest_expiry": "2026-12-25T09:22:19.728005+00:00",
+      "persisted_and_visible_exact_iso": true
+    }
+  },
+  "accounting": {
+    "jobs": 8,
+    "settlements": 8,
+    "charged": 525,
+    "released": 160,
+    "held": 0,
+    "job_posts": 10,
+    "research_quote_posts": 5,
+    "successful_export_quote_posts": 3,
+    "combined_original_uploads": 5,
+    "api_decoder_invocations": 2,
+    "browser_decoder_invocations": 5,
+    "model_stages_and_inference_attempts": 0
+  },
+  "inspection": {
+    "download_sha256": {
+      "md": "a376214fc161e68c72864a15c7d1a2656bf88c902c87cd372b4c4255f3418198",
+      "html": "6f9e9f1d51cef5ff23d47af7ebaac008291ce814fde41542c04a9888aed07290",
+      "pdf": "5288d7348c0f8fb74321f35ff885725b5497d00e81e22c9e32d300b9bff7d70c"
+    },
+    "pdf_supported_bengali_latin_phrases": 3,
+    "pdf_embedded_unicode_fonts": [
+      "DejaVuSans",
+      "Lohit-Bengali"
+    ],
+    "pdf_replacement_private_use_or_supported_script_escape_substitutions": 0,
+    "revoked_content_absent_from_actual_account_zip": true,
+    "existing_f6_f7_scopes_preserved": true,
+    "md_html_report_appendices_exact": true,
+    "pdf_complete_appendix_sections_and_digests_verified": true,
+    "original_source_downloads_verified": true
+  },
+  "api_fixture_scope": "Real offline report worker on controlled encrypted originals; media uses controlled ready duration/expiry metadata only, with no media decoding/generation claim. Independent timestamp arithmetic never calls producer source_expiry as oracle.",
+  "cleanup": {
+    "all_owned_processes_descendants_ports_schemas_decoders_ram_removed": true,
+    "production_plaintext_empty_before_fixture_disposal": true,
+    "owned_postgres_container_volume_network_removed": true,
+    "unexpected_origins_commands_http": 0,
+    "main_database_touched": false
+  },
+  "receipts": {
+    "api": {
+      "path": ".data/workspace-documents/20261125T092122Z-28a26b03/result.json",
+      "sha256": "fbee6c0b3a37a8a41143df29a6ab498ae22754669e0e7b08dea5d6c5e6a167d1"
+    },
+    "junit": {
+      "path": ".data/workspace-documents/20261125T092122Z-28a26b03/api-pytest.xml",
+      "sha256": "b2e0d4cc8b15c6ebefe3d419f27d2cc50798d48dbfaf3f1a6fd6cb494b9d677c"
+    },
+    "browser": {
+      "path": ".data/workspace-documents/20261125T092214Z-a27f2fe8/result.json",
+      "sha256": "7d27437ca7f76f644bec44897f9346736c3edce7926deadc0db24ab63cb1f31a"
+    },
+    "original_browser": {
+      "path": ".data/workspace-documents/20261125T092214Z-a27f2fe8/browser-receipt.json",
+      "sha256": "ccc4dac756fc035eb2757e9c369cac504b719b9331cf4a1beef5d649b11c89de"
+    },
+    "separate_f7_browser": {
+      "path": ".data/workspace-documents/20261125T092214Z-a27f2fe8/upload-retention-browser.json",
+      "sha256": "298a782e1e830ffd14f166f443c7412e8d486533c56988caa2d134bcc47ed95c"
+    },
+    "coordinator": {
+      "path": ".data/workspace-documents/coordinator-20261125T092120Z-57cc4faa/result.json",
+      "sha256": "de3ae22b4e2c36e2a10c4ac97ddf11b2868cd304eea99e4f2caec9afae623c3b"
+    }
+  },
+  "supporting": {
+    "web_tests": 593,
+    "web_test_files": 25,
+    "web_build_typecheck_passed": true,
+    "web_exact_stable_inputs": 90,
+    "web_receipt": {
+      "matched_inputs": 90,
+      "path": ".data/export-availability/web-20261125T091116Z/result.json",
+      "sha256": "dcafe893fcdc06729e89a52553bfabaa03f0bf3b1d58d450f49ae7fa572ccdf9"
+    },
+    "focused_owner_tests": 46,
+    "focused_owner_typecheck_passed": true,
+    "owner_exact_inputs": 4,
+    "owner_receipt": {
+      "matched_inputs": 4,
+      "path": ".data/export-availability/owner-20261125T090928Z-0989bfa8/result.json",
+      "sha256": "77e6055601fc20c886bd796558deb73b130c6f258d9ebed1eafdd306a63f148d"
+    },
+    "portable_snapshots_per_language": 150,
+    "portable_roundtrips": 450,
+    "previous_consumer_snapshots_per_language": 112,
+    "primitive_invalid_cases": 10,
+    "schema_only_constraint_cases": 2,
+    "portable_exact_inputs": 34,
+    "portable_receipt": {
+      "matched_inputs": 34,
+      "path": ".data/export-availability/portable-contracts.json",
+      "sha256": "fe82d36f5e11b454fa182da6d16bf49bf506a82eab35112aec976bf36df09d9b"
+    },
+    "portable_scope": "Portable codecs/Foundation/JVM/TypeScript only; no native device or Apple UI runtime qualification."
+  },
+  "preserved_preparation_diagnostic": {
+    "passed": false,
+    "generation_started": false,
+    "scope": "Unsupported --generate CLI flag rejected during argument parsing; not a schema/test failure. Correct generation used the default command.",
+    "receipt": {
+      "path": ".data/export-availability/contracts-first-launch.json",
+      "sha256": "bfd39c0083f9816b7d3d228d779675157bd01644e5598961fd879d25111f5096"
+    },
+    "older_portable_diagnostics_retained": ".data/export-availability/previous-portable-diagnostics"
+  },
+  "independent_review": {
+    "passed": true,
+    "blockers": 0,
+    "method": "Read-only JUnit/receipt/source-map/Gitblob, limits, document-inspection and exact custody reconciliation; no extra tests/resources."
+  },
+  "limits": {
+    "native_model_gpu_human_production_qualified": false,
+    "scope": "Source upper-bound disclosure only; no change to source authority, worker/admission policy, hosted-retention start, charges or accepted retry identity."
+  },
+  "final_integrated_regressions": {
+    "source_commit": "27359f850c8cafefdc0f913bc0171f2e19128123",
+    "registered_json_api_cases": 91,
+    "registered_json_browser_tests": 3,
+    "registered_json_milestones": [
+      9,
+      5,
+      4
+    ],
+    "registered_json_jobs_charged_released_held": [
+      9,
+      120,
+      60,
+      0
+    ],
+    "research_sections_api_cases": 49,
+    "research_sections_browser_tests": 1,
+    "research_sections_milestones": 10,
+    "research_sections_jobs_charged_released_held": [
+      6,
+      445,
+      80,
+      0
+    ],
+    "all_phase_maps_match_same_2175_committed_files": true,
+    "all_owned_cleanup_passed": true,
+    "reconciliation": {
+      "path": ".data/export-availability/final-integration-reconciliation.json",
+      "sha256": "92a886708e2625ec4664c24a07652ebf0c8a48e887ac63d87f1121c03d9a4e96"
+    }
+  }
+}

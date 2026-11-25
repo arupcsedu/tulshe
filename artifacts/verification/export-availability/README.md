@@ -1,0 +1,9 @@
+# Export source availability
+
+Export quotes now disclose a persisted upstream source limit alongside separate price expiry and hosted retention after publication. Source deletion or expiry can withdraw access sooner; the quote does not extend source authority or promise an output deadline calculated from quote creation.
+
+Local verification passed on `27359f850c8cafefdc0f913bc0171f2e19128123`: 83 API cases (22 new), two Chromium journeys and the original nine milestones. [current.json](current.json) binds 2175 committed files, actual receipts and complete owned-resource cleanup. All three MD/HTML/PDF exports showed exact ISO source limits before creation, matched their saved quotes, and produced manifests within those limits. The Markdown lost acknowledgement recovered the same quote, key and job after reload without another export quote.
+
+Accounting remains eight jobs, eight settlements, 525 charged, 160 released and zero held. The replay adds one POST only: ten job POSTs, five research quotes and three export quotes. The separate upload journey remains intact: five combined genuine TXT uploads/browser decoder calls, plus two separate API decoder calls. Existing downloads, document lineage, Bengali/Latin PDF extraction, embedded fonts and deletion/expiry/privacy checks passed. API media cases use controlled ready metadata and do not claim media decoding.
+
+Supporting proofs cover 593 web tests/build, 46 focused tests/typecheck and 150 portable snapshots per language. Final integrated registered-JSON (91 API/three browser journeys) and research-sections (49 API/one browser journey) regressions passed on the same source with complete cleanup. The unsupported generator flag was rejected before generation; that diagnostic and earlier portable diagnostics remain preserved. No native model, GPU, device, human-quality or production-capacity qualification is claimed.

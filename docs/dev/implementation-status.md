@@ -121,6 +121,28 @@ Source maps and owned-resource cleanup pass; see the
 The backend refresh and fourteen-request authenticated smoke pass. The separate publication policy for work
 already admitted is preserved; no new policy is inferred for that work.
 
+## Export source availability
+
+Product `27359f85` discloses an export's upstream source-availability limit,
+separately from price expiry and hosted retention after publication. The server
+persists the same limit in the immutable export quote. Existing source checks,
+publication limits and uncertain quote/key recovery remain authoritative.
+
+All 593 web tests and the production build pass. Portable contracts pass 150
+snapshots per language, including legacy exports without the optional field.
+The actual workspace campaign passes 83 API cases, including 22 new export
+cases, and both serial browser journeys. Real Markdown, HTML and PDF downloads
+retain source bounds, Bengali/Latin text and embedded fonts. A lost export
+acknowledgement recovers the same quote, key and job after reload. Eight jobs
+reconcile 525 credits charged, 160 released and zero held. Independent source
+and owned-resource cleanup checks pass; see the
+[feature evidence](../../artifacts/verification/export-availability/README.md).
+
+Final JSON and research regressions also pass on this source: 91 and 49 API
+cases, three and one browser journeys respectively. Their accounting and owned
+resource cleanup pass. Local deployment is pending; no native model or human
+qualification is inferred from these CPU and controlled transport campaigns.
+
 ## November 24 feature implementation and local acceptance
 
 The user directed this wave to skip GitHub CI repair and implement features one

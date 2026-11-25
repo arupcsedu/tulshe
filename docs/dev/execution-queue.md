@@ -28,12 +28,18 @@ and its authenticated smoke and preservation checks passing.
    83 API checks and two actual browser journeys. Its web-only refresh also passes.
    Current-retention admission is now implemented after an actual isolated
    pre-fix reproduction, and passes 91 API cases plus three browser journeys.
-   Its backend refresh also passes. Next confirmed gap: disclose the existing
-   upstream source-availability limit before export, separately from price expiry
-   and hosted retention, while preserving uncertain export quote/key recovery.
+   Its backend refresh also passes. Export source-availability disclosure now
+   passes 83 API cases, two browser journeys, all 593 web tests/build and 150
+   portable snapshots per language. Final JSON/research regressions pass on
+   the same source. Its local service refresh is next.
 3. Continue remaining concrete product gaps sequentially. Native work uses only
    physical A100s 0 and 4 when their capacity is available; preserve unrelated
    workloads and keep external, human, platform and fleet prerequisites explicit.
+4. After export deployment, add optional image/video clip framing within the
+   original crop/trim scope. Current accepted presets retain center cropping;
+   this is an extension, not a failed earlier acceptance. Preserve old snapshots,
+   source authority, export identity and audio while proving actual CPU renderer,
+   authenticated decoder broker and browser behavior.
 
 The older queues below preserve historical actions; they do not override this
 instruction or request another GitHub CI repair cycle.
