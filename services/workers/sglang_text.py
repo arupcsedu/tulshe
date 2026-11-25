@@ -160,7 +160,8 @@ def capability(retention_days):
         secret = text_registry.token(RUNTIME_PROFILE)
         _require(isinstance(secret, str) and 32 <= len(secret) <= 4096)
         headers = {'Authorization': 'Bearer ' + secret}
-        with httpx.Client(base_url=cfg['base_url'], timeout=.35, trust_env=False,
+        with httpx.Client(base_url=cfg['base_url'],
+                          timeout=httpx.Timeout(.35, read=3.0), trust_env=False,
                           follow_redirects=False) as client:
             _discovery_response(client, '/health', headers)
             data = json.loads(_discovery_response(client, '/v1/models', headers))

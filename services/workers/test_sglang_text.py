@@ -34,6 +34,92 @@ def qualified_fixture():
     return cfg
 
 
+@pytest.fixture
+def delayed_sg_discovery(monkeypatch):
+    """Real CPU loopback HTTP with synthetic authority; never native proof.
+
+    The installed native SGLang health handler polls at one-second intervals.
+    A 550ms response distinguishes the old 350ms deadline without a GPU/model.
+    """
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import threading
+    import time
+    cfg=qualified_fixture()
+    state=SimpleNamespace(cfg=cfg,paths=[],authorizations=[],client_options=[],
+                          delay=.55,health_status=200,model=cfg['model_id'])
+    secret='synthetic-sg-delayed-private-token-'*3
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version='HTTP/1.1'
+        def do_GET(self):
+            state.paths.append(self.path)
+            state.authorizations.append(self.headers.get('Authorization'))
+            if self.path=='/health':
+                time.sleep(state.delay);status=state.health_status;body=b''
+            elif self.path=='/v1/models':
+                status=200;body=json.dumps({'data':[{'id':state.model}]}).encode()
+            else:
+                status=404;body=b''
+            self.send_response(status)
+            self.send_header('Content-Length',str(len(body)))
+            self.send_header('Content-Type','application/json')
+            self.end_headers()
+            try:self.wfile.write(body)
+            except (BrokenPipeError,ConnectionResetError):pass
+        def log_message(self,*args):pass
+    server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    thread=threading.Thread(target=lambda:server.serve_forever(poll_interval=.01),daemon=True)
+    cfg['base_url']='http://127.0.0.1:'+str(server.server_port)
+    cfg['public_text_profile']['runtime_settings_sha256']=sg.digest(sg.runtime_settings(cfg))
+    monkeypatch.setenv(sg.ENABLE_FLAG,'1')
+    def configuration(profile='interactive'):
+        assert profile=='research'
+        return deepcopy(cfg)
+    monkeypatch.setattr(text_registry,'configuration',configuration)
+    monkeypatch.setattr(text_registry,'token',lambda profile='interactive':secret if profile=='research' else '')
+    original=httpx.Client
+    def client(**options):
+        state.client_options.append(options)
+        return original(**options)
+    monkeypatch.setattr(httpx,'Client',client)
+    state.secret=secret
+    thread.start()
+    try:yield state
+    finally:
+        server.shutdown();server.server_close();thread.join(timeout=2)
+        assert not thread.is_alive()
+
+
+def test_discovery_accepts_delayed_health_without_relaxing_connect_or_pool(delayed_sg_discovery):
+    import time
+    state=delayed_sg_discovery
+    started=time.monotonic();cap=sg.capability(30);elapsed=time.monotonic()-started
+    assert elapsed>=.5 and cap['available'] is True
+    assert cap['text_profile_sha256']==sg.digest(state.cfg['public_text_profile'])
+    assert state.paths==['/health','/v1/models']
+    assert state.authorizations==['Bearer '+state.secret]*2
+    assert len(state.client_options)==1
+    timeout=state.client_options[0]['timeout']
+    assert (timeout.connect,timeout.pool,timeout.write)==(.35,.35,.35)
+    assert timeout.read==3.0
+    assert state.client_options[0]['follow_redirects'] is False
+    assert state.client_options[0]['trust_env'] is False
+
+
+@pytest.mark.parametrize('failure',['wrong_model','health_http_error','invalid_profile'])
+def test_delayed_discovery_preserves_model_http_and_authority_guards(delayed_sg_discovery,failure):
+    state=delayed_sg_discovery
+    if failure=='wrong_model':state.model='wrong-model'
+    elif failure=='health_http_error':state.health_status=503
+    else:state.cfg['public_text_profile']['qualified']=False
+    cap=sg.capability(30)
+    assert cap['available'] is False and 'text_profile_sha256' not in cap
+    if failure=='invalid_profile':
+        assert state.paths==[] and state.client_options==[]
+    else:
+        assert state.paths==(['/health'] if failure=='health_http_error' else ['/health','/v1/models'])
+        assert all(value=='Bearer '+state.secret for value in state.authorizations)
+
+
 def accepted(cfg):
     return {'capability_id':sg.CAPABILITY_ID,'route':sg.ROUTE,**sg.MODEL_PIN,
             'limits':deepcopy(sg.LIMITS),'text_profile_sha256':sg.digest(cfg['public_text_profile'])}
