@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "upload-retention-local-deployment",
+  "deployed_product_commit": "caebbb1cdab54cba3584f71e4c66effe05f8985a",
+  "observed_at_utc": "2026-11-25T08:15:30.184900+00:00",
+  "scope": "Local full-owner refresh for shared assets.py, followed by authenticated reads and independent read-only reconciliation. No main upload or policy write, dependency install, model/provider submission or CI gate.",
+  "source": {
+    "files": 2149,
+    "manifest_sha256": "ef5013d25bbb4a27d7f74734d2285c14eb6fa20a495ba254fd53a1c5e2a481de",
+    "main_clean_and_exact": true,
+    "candidate_head": "caebbb1cdab54cba3584f71e4c66effe05f8985a",
+    "candidate_runtime_and_product_bytes_unchanged": true,
+    "candidate_root_owned_documentation_edits": [
+      "docs/dev/execution-queue.md",
+      "docs/dev/implementation-status.md"
+    ],
+    "only_changed_runtime_module": "services/api/assets.py",
+    "metadata_publication_is_not_a_test_rerun": true
+  },
+  "services": {
+    "fresh_owned_identities": 15,
+    "all_old_owned_identities_and_process_groups_gone": true,
+    "mixed_historical_worker_modules_replaced_by_full_refresh": true,
+    "http_health": {
+      "8000": 200,
+      "8001": 200,
+      "5173": 200
+    }
+  },
+  "custody": {
+    "runtime_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+    "runtime_and_default_off_controls_unchanged": true,
+    "immutable_files_unchanged": 68,
+    "signed_lifetime_policies_verified_deny": 1,
+    "deny_and_signed_release_bindings_preserved": true,
+    "expiry_signature_refresh_only": true,
+    "docker_metadata_records_unchanged": 72,
+    "dependencies_and_distribution_metadata_unchanged": true,
+    "dependency_installs": 0,
+    "stash_reference_unchanged": true,
+    "historical_receipt_hashes_unchanged": true
+  },
+  "main_state": {
+    "fresh_read_only_fences": {
+      "nonterminal_jobs": 0,
+      "reserved_jobs": 0,
+      "active_admin_actions": 0,
+      "unfinished_outbox": 0,
+      "live_outbox_leases": 0,
+      "open_execution_leases": 0,
+      "held_credits": 0,
+      "unreleased_capacity": 0,
+      "quarantined_results": 0,
+      "runtime_purge_pending": 0,
+      "cache_invalidation_pending": 0,
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "deletion_backlog": 0
+    },
+    "business_and_financial_totals_unchanged": true,
+    "authenticated_smoke_requests": 12,
+    "smoke_session_logged_out": true,
+    "post_logout_status": 401,
+    "main_uploads": 0,
+    "main_policy_writes": 0,
+    "main_quote_job_payment_model_provider_submissions": 0,
+    "observer_scope": "Source/process/policy/Docker reads, one explicit read-only main database snapshot and three unauthenticated health GETs. No observer sessions or workloads."
+  },
+  "isolated_acceptance": {
+    "artifact_path": "artifacts/verification/upload-retention/current.json",
+    "artifact_sha256": "50fb56c6898ea248e1066cca92fe62c9dc152e3988556e9328befca18431ba56",
+    "actual_test_source_commit": "56ee3447dd6b2900532b89a4ab0d4fb4b70f0c90",
+    "committed_source_files_matched": 2147,
+    "assets_py_sha256": "0bc757e634bc0b009131858ce18fdb7e016a3fbd1c08b3590c52995eee024b71",
+    "api_passed": 61,
+    "serial_chromium_passed": 2,
+    "real_decoder_invocations_api": 2,
+    "real_decoder_invocations_browser": 5,
+    "new_browser_scope_jobs_quotes_financial_delta": 0,
+    "raw_source_closures_verified": [
+      {
+        "receipt_sha256": "dec32638156657adb3e975d875061e35f2672b1ec1ccad72267fa0c338dc15e0",
+        "source_commit": "56ee3447dd6b2900532b89a4ab0d4fb4b70f0c90",
+        "product_files": 12
+      },
+      {
+        "receipt_sha256": "2f545304481f672433c1e2bd56f0d70e9fda5d4dbc8187ba0d51b51813441e25",
+        "source_commit": "56ee3447dd6b2900532b89a4ab0d4fb4b70f0c90",
+        "product_files": 12
+      }
+    ],
+    "qualified_only_in_isolated_workspace": "Ordinary/multipart reservation races, completion/replay without extending expiry, policy relaxation without extension, and expired downloads. No main upload experiment was performed."
+  },
+  "gpu_observation": {
+    "receipt_sha256": "edcacbd3ce5826e5101c49813949ca21aaa5165243e5de95818b76c8927e4a4e",
+    "observed_at": "2026-11-25T08:13:04.294974+00:00",
+    "allowed_physical_devices": [
+      0,
+      4
+    ],
+    "read_only_observation_reused": true,
+    "new_observer_gpu_query_or_native_attempt": false,
+    "scope": "Existing physical0/4 observation only; no allocation, eviction or model-quality claim."
+  },
+  "receipts": {
+    "deployment_sha256": "1fdb6d9169dfc21a19dbb4197eac2fc760382d1d323305f8398e385cfb6a6485",
+    "smoke_sha256": "ce253062059a51cab1513fd061d58107adddf0d289bc347a29687c29117c04e6",
+    "gates_sha256": "777ba620dc30e682c68106ff90f2a466102654d85caa16d72cff95d58a043c7d",
+    "driver_sha256": "6cdaeade28bd962b91c422336c406245cd59586288f27531fd0b30853114521e"
+  },
+  "preserved_history": {
+    "prior_five_feature_and_f6_artifact_sha256": {
+      "artifacts/verification/local-feature-deployment/current.json": "fa4f88054c20efb3c62caee0e538e46dd4c035559c5c6a399bb07d8b40bff0e1",
+      "artifacts/verification/local-feature-deployment/README.md": "e211f6b039bc95a04cf19bdb0a085d24d1022cca834f520d88ffddb88a8c4bdb",
+      "artifacts/verification/content-availability-deployment/current.json": "8cc048b8950ee44096131d2006095fde69d560009f0cdb9e31b2226cd73fa3bb",
+      "artifacts/verification/content-availability-deployment/README.md": "ad8f32712eb7aa1db62e1784a1cd0b8e3c882ba6834c0e95e494184c9e089ab3",
+      "artifacts/verification/retention-terms/current.json": "d436cb87eb54418379e437d0ebb5981db93c70b35c159e480d4454f577e1fbad"
+    },
+    "prior_raw_failed_driver_receipt": {
+      "passed": false,
+      "sha256": "b42ee5981fd8f0bef12f06161d126cba7389d3c4e9fa1dc6a99e330ab36d9b9a",
+      "not_rewritten": true
+    }
+  },
+  "qualification": "Local deployment/readability and isolated upload-retention behavior only. Native/GPU/model/provider quality, human evaluation, ingress security and production scale remain unqualified."
+}

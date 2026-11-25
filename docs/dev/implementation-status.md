@@ -2,15 +2,19 @@
 
 ## Current local deployment
 
-All six feature paths below are deployed. The two APIs and web now serve
-`b6813029`; the other 12 workers retain their verified unchanged runtime closure
-and process identities from `6507ab69`. All 15 services are healthy. The
+All seven feature paths below are deployed with product source `caebbb1c`.
+All 15 owned services have fresh process identities and are healthy. The
 authenticated twelve-request smoke passes, including retention capabilities and
 served availability components; its one development session was logged out.
 Billing totals, the runtime file, 68 protected files, signed DENY policy, stash
 and 72 Docker identities remain unchanged. This refresh installed no dependency.
 
-The [selective deployment evidence](../../artifacts/verification/content-availability-deployment/README.md)
+The [latest deployment evidence](../../artifacts/verification/upload-retention-deployment/README.md)
+records the full refresh for the shared upload module after zero-work/hold and
+financial checks. The actual 61-case API and two-journey browser acceptance is
+bound to the unchanged tested product bytes.
+
+The previous [selective deployment evidence](../../artifacts/verification/content-availability-deployment/README.md)
 records the three fresh owners, twelve preserved owners and exact source/finance
 checks. Integrated JSON and research-report regressions pass on `b6813029` with
 83/49 API cases and 9/10 browser milestones; all owned resources were removed.
@@ -57,8 +61,9 @@ links. It creates no additional research quote, job, hold or charge. The combine
 browser journey retains eight jobs, 525 credits charged, 160 released and zero
 held. Exact source and owned-resource cleanup checks pass; see the
 [independent evidence](../../artifacts/verification/upload-retention/README.md).
-This seventh feature awaits local service refresh. Contracts, web application
-code, dependencies and the existing model qualification scope are unchanged.
+This seventh feature is deployed with all 15 owned services and the authenticated
+smoke passing. Contracts, web application code, dependencies and the existing
+model qualification scope are unchanged.
 
 ## November 24 feature implementation and local acceptance
 

@@ -9,8 +9,9 @@ through local API/browser campaigns; see the current
 [implementation status](implementation-status.md). Product `6507ab69` is integrated
 locally with its guarded startup recovery preserved. Availability disclosure is
 now deployed on `b6813029`, refreshing only APIs and web while preserving the
-other twelve worker identities. All fifteen services and the twelve-request
-authenticated smoke pass.
+other twelve worker identities. New-upload retention is subsequently deployed
+on `caebbb1c` with all fifteen owned services refreshed. The twelve-request
+authenticated smoke and preservation checks pass for that current product.
 
 1. Content availability disclosure passes 50 API checks, the actual nine-milestone
    document browser journey, all 570 web tests/build and 148 portable snapshots per
@@ -18,7 +19,7 @@ authenticated smoke pass.
    JSON/research regressions and the selective local service refresh also pass.
 2. New upload retention is implemented and passes 61 API checks plus two serial
    browser journeys, including genuine ordinary/multipart TXT completion and the
-   Account policy/Project upload flow. Finish its accepted local service refresh.
+   Account policy/Project upload flow. Its full local service refresh passes.
    Next confirmed gap: display the retention and generation limits already
    compared by batch creation, with valid ready-quote and uncertain-retry recovery.
 3. Continue remaining concrete product gaps sequentially. Native work uses only
