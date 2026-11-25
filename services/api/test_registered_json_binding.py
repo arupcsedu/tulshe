@@ -88,4 +88,3 @@ def test_custom_schema_profile_cannot_be_replaced_before_publication(formats):
     result=api.fixture_result(accepted);changed=deepcopy(result)
     changed['structured_output']['output_profile']['schema_json']='{}'
     with pytest.raises(fixed_json.FixedJSONError):api.validate_publication(accepted,changed)
-

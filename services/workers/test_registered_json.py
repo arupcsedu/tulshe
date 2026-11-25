@@ -231,4 +231,3 @@ def test_registry_withdrawal_during_tokenization_prevents_inference(registered,b
     with pytest.raises(TextAdapterError):
         text_client.generate_text('Extract original actions',{'output_preset':ident},job_id='withdrawn_registry',workspace_id='fixture_workspace',output_profile=profile)
     assert not bridge.engine_requests
-

@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "candidate_commit": "ea311a867afa4066c3509d2742993849447838c6",
+  "scope": "Independent local registered-format protocol, PostgreSQL/API/worker and Chromium verification. Private completion/tokenizer traffic is synthetic; no native model or GPU qualification.",
+  "source": {
+    "file_count": 2041,
+    "manifest_sha256": "6d969d62ebb0845f155682bafd4a9dffb92ea6388967d0388e31b223bc6ff3fb",
+    "manifest_encoding": "SHA256 of the private source-path/hash map serialized with Python json.dumps(sort_keys=True,separators=(',',':'))",
+    "identical_before_after_both_campaigns": true
+  },
+  "api": {
+    "passed": 83,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "protocol_cases": 43,
+    "vllm_transport_cases": 20,
+    "sglang_transport_cases": 20,
+    "transport": "Injected private HTTP transport; real disposable PostgreSQL, API and worker code",
+    "junit_independently_checked": true
+  },
+  "browser": {
+    "engine": "Chromium",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "milestones_passed": 9,
+    "independent_format_shapes": 2,
+    "transport": "Actual owned loopback HTTP; synthetic completion bytes and tokenizer units",
+    "completed_values_match_independent_literals": true,
+    "v2_schema_and_format_hashes_verified": true,
+    "clipboard_history_and_inert_unicode_verified": true,
+    "lost_admission_ack_reuses_original_job": true,
+    "cancel_invalid_output_withdrawal_and_foreign_denial_verified": true
+  },
+  "accounting": {
+    "jobs": 6,
+    "completed": 3,
+    "cancelled": 1,
+    "failed_without_output": 2,
+    "inference_attempts": 6,
+    "settlements": 6,
+    "charged_credits": 60,
+    "released_credits": 60,
+    "held_credits": 0,
+    "result_events": 3,
+    "json_token_events": 0,
+    "completion_requests": 6,
+    "completion_streams_closed": 6,
+    "tokenizer_requests": 24,
+    "all_completion_request_hashes_have_preflight_receipts": true,
+    "model_retries": 0
+  },
+  "cleanup": {
+    "both_campaign_schemas_removed": true,
+    "owned_processes_stopped": true,
+    "owned_ports_released": true,
+    "remaining_owned_descendant_pids": 0,
+    "postgres_container_removed": true,
+    "postgres_volume_removed": true,
+    "postgres_network_removed": true,
+    "main_database_touched": false
+  },
+  "independent_review": {
+    "blockers": 0,
+    "browser_schema_validation": "PASS",
+    "completed_profile_value_binding": "PASS",
+    "open_object_sdk_projection": "PASS",
+    "raw_receipt_junit_report_source_and_cleanup_consistency": "PASS"
+  },
+  "qualification": {
+    "synthetic_native_route_transport": true,
+    "native_model_starts": 0,
+    "gpu_calls": 0,
+    "native_model_inference_qualified": false,
+    "native_grammar_qualified": false,
+    "native_tokenizer_qualified": false,
+    "production_qualified": false,
+    "live_runtime_attestations_installed": false
+  },
+  "private_receipt_sha256": {
+    "api": "f64bd0c968a24deb8b8ce42e7aaec8167d79874097420becb5f5d8f33e72ba17",
+    "browser": "7dcfce797dd0ed2c0d67adc8f92d6585af597404f2b6a02c0c51a633afb0aebe",
+    "coordinator_and_postgres_cleanup": "c007e2fc96dee704b7600de11331c9d31c23d246d990200964a81695962c261e"
+  }
+}

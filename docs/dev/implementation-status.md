@@ -1,5 +1,26 @@
 # Implementation status
 
+## November 24 feature implementation and local acceptance
+
+The user directed this wave to skip GitHub CI repair and implement features one
+at a time. Approved structured JSON formats, source `ea311a8`, pass 175 owner
+checks, 83 independent protocol/API cases, 467 web tests, a production web build,
+139 shared snapshots per portable codec and one actual Chromium journey with
+nine milestones. The [independent evidence](../../artifacts/verification/registered-json/README.md)
+records six settled jobs, immutable format/schema identity, copy/history,
+withdrawal, cancellation, lost acknowledgement and foreign-workspace denial.
+Temporary PostgreSQL, schemas, processes and ports were removed. Native engine
+responses and tokenizer units in those transport tests were synthetic.
+
+The feature branch is `feature/remaining-features-20261124` in
+`/raid/arup/tulshe-features-20261124`; main continues serving `7ceeb60` while
+features are verified. No native JSON flags or runtime attestations were enabled.
+Physical A100s 0 and 4 each have only 1,658 MiB free under unrelated workloads;
+exact native verification waits for admitted capacity. Structured research
+reports are the next sequential feature. The earlier CPU wave's corrected
+`7ceeb60` hosted check and backend refresh completed; its older entries below
+preserve their historical state and do not request further CI repair.
+
 ## November 24 completed CPU/backend wave
 
 The [seven-task CPU/backend wave](recursive-cpu-20261124.md), product `d84675b`, completes local renderer, CPU transport/model, account/archive, editor, scratch, webhook and registry-custody compatibility acceptance. The first integrated `466cef3` push failed one custody error-contract check after 3,842 Python passes; its web/browser stages were not reached. The corrected backup source passes 110 focused checks. Raw failures, independent reconciliations and exact test setup cleanup remain visible. The corrected integrated push and owned backend refresh are next; genuine native, external, human, platform, fleet and kernel/fiat prerequisites remain.
