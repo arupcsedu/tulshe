@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "source_commit": "d84675b1f2dbe1d37dcb3f07c9ab713676610757",
+  "scope": "Bounded encrypted registry/lineage custody compatibility; no model execution or deployment qualification.",
+  "raw_local_receipt_sha256": "906452b4b8fbca4b894f3ffcd4084398a0ed0b99110655618d66b651d850e551",
+  "junit_sha256": "1dc8e063626a572ca8c7b32b3deedade7aa9876ac820ec11efe0fe493c6a46ff",
+  "log_sha256": "3f13da04df5b2004e18bf40b37f4b24a05e4adf445606c94adb3fed2dd67ab2c",
+  "actual_tests": 110,
+  "custody_testcases": 12,
+  "overlapping_cpu_http_source_unit_cases": 98,
+  "seconds": 1.472,
+  "source_before": {
+    "infra/registry_backup.py": "8d6513b6c33355996795189be3aa4fc86c6ba804c8ddc6fcf5e4931bb983a7b0",
+    "infra/test_registry_backup.py": "818862bcf49ae07f5ba323dc6dfbefcc56ce4a358fd1f493e7d2a17c80bbfe23",
+    "ml/serving_http.py": "14ad0fbcf28b315fabda2296d84f6ce61af77971c7299e9c5761aeb6f0cfafb3",
+    "ml/pretrained_registry.py": "2b0e527e6e01228b5e79839925fcdf02d96ed442d241d662d759c9d3151eba61",
+    "ml/test_serving_http.py": "3bae93c1f9674a966638dd546b35db05e1b18618ce312a475078ec10f35e2808",
+    "ml/test_cell_proxy.py": "3f1ac3daad10ec8dd19239d13e72c60568f50062216de0d76fd97a8cfa3191f8",
+    "ml/test_private_cell.py": "28cdb91b522a5083559e24eab1803fcff5b3013e1982a682362a358a913fde41",
+    "ml/test_private_registry.py": "49b6db6ca29f6b62d331ca9f6f093eba5e8975abccedc4e6fe419ca436ea0b59",
+    "ml/test_private_launch.py": "29f1e683efac8921b89893dbb624db151d8307eb470fd53dfea6bcdb26df3eca",
+    "ml/test_pretrained_routing.py": "85a899fb7ff9474515d1092ef355cf0ee0e900798575ea796d0816389baee1e9"
+  },
+  "source_after": {
+    "infra/registry_backup.py": "8d6513b6c33355996795189be3aa4fc86c6ba804c8ddc6fcf5e4931bb983a7b0",
+    "infra/test_registry_backup.py": "818862bcf49ae07f5ba323dc6dfbefcc56ce4a358fd1f493e7d2a17c80bbfe23",
+    "ml/serving_http.py": "14ad0fbcf28b315fabda2296d84f6ce61af77971c7299e9c5761aeb6f0cfafb3",
+    "ml/pretrained_registry.py": "2b0e527e6e01228b5e79839925fcdf02d96ed442d241d662d759c9d3151eba61",
+    "ml/test_serving_http.py": "3bae93c1f9674a966638dd546b35db05e1b18618ce312a475078ec10f35e2808",
+    "ml/test_cell_proxy.py": "3f1ac3daad10ec8dd19239d13e72c60568f50062216de0d76fd97a8cfa3191f8",
+    "ml/test_private_cell.py": "28cdb91b522a5083559e24eab1803fcff5b3013e1982a682362a358a913fde41",
+    "ml/test_private_registry.py": "49b6db6ca29f6b62d331ca9f6f093eba5e8975abccedc4e6fe419ca436ea0b59",
+    "ml/test_private_launch.py": "29f1e683efac8921b89893dbb624db151d8307eb470fd53dfea6bcdb26df3eca",
+    "ml/test_pretrained_routing.py": "85a899fb7ff9474515d1092ef355cf0ee0e900798575ea796d0816389baee1e9"
+  },
+  "source_unchanged": true,
+  "reproduced_before_fix": {
+    "scope": "Owned synthetic temp registry only; no model/evaluation/DB/network",
+    "current_source_count": 5,
+    "actual_registry_read_accepts_current5": true,
+    "backup_error_class": "CustodyError",
+    "backup_error_code": "unapproved_path",
+    "archive_published": false
+  },
+  "original_current5_reproduction_sha256": "8344516f6f21a8df4025f38d2b992fa8e34b43cc84bbe914229127aa79c51cc3",
+  "coverage": [
+    "Existing legacy four-file encrypted roundtrip and signed pins remain valid.",
+    "Current five-file signed snapshots include helper and initializer and roundtrip byte-identically.",
+    "Known signature/artifact/base-pin read failures map to the custody error contract.",
+    "Unknown reader exceptions remain unchanged.",
+    "Unsupported signed model/base/release pins do not publish an archive.",
+    "Existing file/path/size/deadline/private-namespace protections remain covered.",
+    "Incomplete or modified source snapshots and rejected restored contents leave no published targets."
+  ],
+  "boundaries": {
+    "main_database_used": false,
+    "model_or_gpu_execution": false,
+    "managed_service_lifecycle": false,
+    "private_corpus_training": false,
+    "production_or_regional_recovery_qualified": false,
+    "new_source_closure_or_keys_issued_for_existing_releases": false
+  },
+  "first_fixed_109_case_run_preserved": true
+}

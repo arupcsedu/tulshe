@@ -1,0 +1,399 @@
+{
+  "artifact": {
+    "bytes": 282932,
+    "exact_member_whitelist_verified": true,
+    "extracted_files_byte_identical": true,
+    "full_zip_sha256": "aab410b0d6e001b25e77f6178dd78b9cccd64388a053404464789e946bc3ff47",
+    "id": 14983383999,
+    "members": {
+      "api-s3.log": {
+        "bytes": 348,
+        "sha256": "b366ed5774bfea89280b19e7413741bd7d821f7169f66988edd1d1b697aaa2f1"
+      },
+      "api.log": {
+        "bytes": 348,
+        "sha256": "b5df3679d4dead4e73e9684c2f0f6122e80c8ed4c528e932298651498ee538ff"
+      },
+      "cleanup.log": {
+        "bytes": 1064,
+        "sha256": "466fa3e02b9ee43788bb8d1356111c4d9eb0a77a87ccf1ce200c256f0c06f1bb"
+      },
+      "contracts.log": {
+        "bytes": 642,
+        "sha256": "78bc7edbd61c5a848f17bf8ea9b09a6e1f0f917c3699f4fa75f64dba460c7ee5"
+      },
+      "dependencies.log": {
+        "bytes": 15399,
+        "sha256": "0362c0a422d5c36cf6efa1c5efe4f2e77669a141208056a21f88b31f5558b0d8"
+      },
+      "dependency-logs.log": {
+        "bytes": 52444,
+        "sha256": "b738083f22e5f5b0a799c40a9cda2da5402f54bc2ae2a184864eb2716dba698a"
+      },
+      "ffmpeg-bootstrap.json": {
+        "bytes": 805,
+        "sha256": "d41f8023ed9f98bc2bc4173e85366f79bc77bc38841c605d2d7abc59950a1bd2"
+      },
+      "python.log": {
+        "bytes": 9969,
+        "sha256": "e3638fc9c16bc58e2efcb34f74df9165a3b87ffe5f96b255ddeeba29b8b6a157"
+      },
+      "python.xml": {
+        "bytes": 2825237,
+        "sha256": "65020819894fc2ecb01f1071757b9e946d6689f94f00d92b4aaeb5f82c7ae79f"
+      },
+      "result.json": {
+        "bytes": 508977,
+        "sha256": "e29751d3c3f67466958c53e44d72ce01e8ec089c62ebee22864ff4b53ec2ab7d"
+      },
+      "temporal-worker.log": {
+        "bytes": 191,
+        "sha256": "5d4aa955960c87b54e070d751cabd3c59d5da88f9a1d34bad264673968b3a18b"
+      }
+    },
+    "name": "cpu-ci-45526675185-1",
+    "server_digest": "sha256:aab410b0d6e001b25e77f6178dd78b9cccd64388a053404464789e946bc3ff47",
+    "server_digest_verified": true,
+    "zip_integrity_passed": true
+  },
+  "candidate_commit": "466cef32654b6bd300686c80c7aa308034901e9d",
+  "cleanup": {
+    "api_logs_show_graceful_shutdown_and_finished_process": {
+      "api": true,
+      "api-s3": true
+    },
+    "boundary": "Frozen logs show removal of the three owned containers, three volumes and one network, and both APIs finishing. This review performs no hosted post-cleanup inspection. Later browser campaigns did not start, so their schema/port/process or Temporal-history cleanup is not qualified.",
+    "docker_compose_down_exit_code": 0,
+    "independent_post_cleanup_host_pid_port_schema_probe": false,
+    "later_campaign_cleanup_claimed": false,
+    "log_sha256": "466fa3e02b9ee43788bb8d1356111c4d9eb0a77a87ccf1ce200c256f0c06f1bb",
+    "removed_resources": [
+      {
+        "kind": "container",
+        "name": "tulshe-ci-45526675185-1-temporal-1"
+      },
+      {
+        "kind": "container",
+        "name": "tulshe-ci-45526675185-1-postgres-1"
+      },
+      {
+        "kind": "container",
+        "name": "tulshe-ci-45526675185-1-objects-1"
+      },
+      {
+        "kind": "network",
+        "name": "tulshe-ci-45526675185-1_default"
+      },
+      {
+        "kind": "volume",
+        "name": "tulshe-ci-45526675185-1_postgres"
+      },
+      {
+        "kind": "volume",
+        "name": "tulshe-ci-45526675185-1_objects"
+      },
+      {
+        "kind": "volume",
+        "name": "tulshe-ci-45526675185-1_temporal"
+      }
+    ],
+    "runner_docker_cleanup": true
+  },
+  "deployment_eligible": false,
+  "evidence_boundary": "Exact 466cef3 push attempt 1 failed after Python. No partial-workflow promotion, success receipt or deployment authorization is supplied.",
+  "failure": {
+    "expected_exception": "infra.registry_backup.CustodyError",
+    "interpretation": "The signed serving-code edit is rejected, but TrainingError escapes the backup custody error boundary expected by the test.",
+    "junit_classname": "infra.test_registry_backup.CustodyTests",
+    "junit_name": "test_symlink_special_file_code_and_signature_corruption_fail_closed",
+    "message": "Signed serving-code snapshot changed",
+    "observed_code": "CORRUPT_ARTIFACT",
+    "observed_exception": "ml.pipeline.TrainingError",
+    "pytest_node_id": "infra/test_registry_backup.py::CustodyTests::test_symlink_special_file_code_and_signature_corruption_fail_closed",
+    "rejected_operation": "Backup of a fixture whose signed serve_pretrained.py snapshot was deliberately changed",
+    "seconds": 0.009,
+    "trace_locations": [
+      "infra/test_registry_backup.py:52",
+      "infra/registry_backup.py:150",
+      "infra/registry_backup.py:135",
+      "infra/registry_backup.py:98",
+      "ml/pretrained_registry.py:42"
+    ],
+    "traceback_sha256": "0233de8f2b339a9bba7aac3ac2d8e805dffb44114bc1365ad2fc94d10010e92a"
+  },
+  "ffmpeg_bootstrap": {
+    "archive_sha256": "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67",
+    "binary_sha256": {
+      "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+      "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+    },
+    "bootstrap_source_sha256": "5113663835bcfc15ccf05dbfe35ebcdce0cf0926881ceae9024ddac1ec67b9c1",
+    "cache_state": "absent",
+    "fetch_attempts": 1,
+    "fetched_from": "pinned GitHub mirror",
+    "helper_source_sha256": "bb8df97daadaec1473272884628a838e9d5017c782884b93b900592f6bdcb930",
+    "report_sha256": "d41f8023ed9f98bc2bc4173e85366f79bc77bc38841c605d2d7abc59950a1bd2",
+    "status": "passed",
+    "upstream_fallback_attempted": false
+  },
+  "github_logs": {
+    "combined_download": {
+      "bytes": 159286,
+      "sha256": "0a27589a44f8a8411c38dbd58e87f265af46654b9ad9579725b6fe4f713c02c6"
+    },
+    "extracted_step_logs": {
+      "0_Backend and web (CPU).txt": {
+        "bytes": 103784,
+        "sha256": "9f39ec37eda8e1a343cac95a839564ff143210a61ee79afdc97d032a25fc1320"
+      },
+      "Backend and web (CPU)/16_Post Check out source (checkout 6.0.2).txt": {
+        "bytes": 1739,
+        "sha256": "d31d21b68634ffa46ff916f449f0e428ffac7032be5e52aaf716685d203e436c"
+      },
+      "Backend and web (CPU)/17_Complete job.txt": {
+        "bytes": 61,
+        "sha256": "f1a6e5bdd6d44a10db987c831223852cc758f48e3f6bd403cb34dfed147391c7"
+      },
+      "Backend and web (CPU)/1_Set up job.txt": {
+        "bytes": 2455,
+        "sha256": "18da1d43b12c9c71c827070fcfc832abcddeb3c617766089c7cbceb48b4fe4a7"
+      },
+      "Backend and web (CPU)/2_Check out source (checkout 6.0.2).txt": {
+        "bytes": 10863,
+        "sha256": "ef1b1498bf00463a496b7df0c3f704e9cbab8bde7b589feafe19d8b628af0228"
+      },
+      "Backend and web (CPU)/3_Set up Python 3.12.txt": {
+        "bytes": 3907,
+        "sha256": "b821703ca88dc5af74a8d173563d8921a0b8b5e5429ba1deb21930bac2d82915"
+      },
+      "Backend and web (CPU)/4_Set up Node 22.txt": {
+        "bytes": 2847,
+        "sha256": "ce8088e9ff69b3d69c1d3ff3bd23326d0e9fc423174a116394fe318a56734e01"
+      },
+      "Backend and web (CPU)/5_Install CPU tooling.txt": {
+        "bytes": 40758,
+        "sha256": "9e03e7e0c6c9ff691c7892de90aa15c386b16bd8555d5fcabfb2e675153188c5"
+      },
+      "Backend and web (CPU)/6_Install Chromium and its system dependencies.txt": {
+        "bytes": 23424,
+        "sha256": "77188441e27c2c6e630b196a81732c3cbe94399839dd087d3c3bb1402a4c63b4"
+      },
+      "Backend and web (CPU)/7_Run disposable backend and web checks.txt": {
+        "bytes": 15503,
+        "sha256": "f3332a9f9dc95107db6b498be99d3ab150d2e219cc657ed386e69fbd545ec041"
+      },
+      "Backend and web (CPU)/8_Upload scoped test reports.txt": {
+        "bytes": 2254,
+        "sha256": "b4fae3c3e349b4bd5cb9374e85ff7e941c9f2914f2b9d6dd9cf812d63468b2e8"
+      },
+      "Backend and web (CPU)/system.txt": {
+        "bytes": 575,
+        "sha256": "519d585f0e6c8a2c99576fb5b8fdedbbbaf4c7c51e328b14c744c5ff314c92d8"
+      }
+    },
+    "server_digest_available": false,
+    "zip": {
+      "bytes": 49780,
+      "duplicate_members": false,
+      "extracted_files_byte_identical": true,
+      "member_count": 12,
+      "safe_member_paths": true,
+      "sha256": "e625941639d31573f450d48cbf467392a8c85378084879763be4fc08c1f45b26",
+      "symlink_members": false,
+      "zip_integrity_passed": true
+    }
+  },
+  "observed_at": "2026-11-25T02:05:45.765272+00:00",
+  "observer": {
+    "failure_branch_exit_code": 2,
+    "failure_branch_exit_code_basis": "Frozen observer source plus matching failure observation; root also reported exit 2",
+    "final_success_proof_written": false,
+    "no_workflow_retry_dispatch_or_cancel_by_this_review": true,
+    "observation_sha256": "4aac466a8d44c59dd3fce07a7757dbe02d0575de9c6d8603cdcae2c83e33186d",
+    "status": "workflow_did_not_pass"
+  },
+  "qualification_boundaries": [
+    "Overall workflow failed; all 318 passing focused cases do not qualify the complete source.",
+    "Web build/unit, migrations, requirements audit, public journeys, eight Chromium cases, six browser diagnostic directories and calculator/MCP browser evidence were not reached.",
+    "No GPU/native/model/vendor/paid-service qualification is provided.",
+    "Earlier source-specific CI and local acceptance receipts remain separate and are not relabeled as this run.",
+    "This review reads the frozen downloaded archive and writes only its two new evidence receipts; it performs no source/index/GitHub/service or test actions."
+  ],
+  "repository": "arupcsedu/tulshe",
+  "results": {
+    "browser_cases_executed_by_later_campaign_stages": 0,
+    "contracts": {
+      "canonical_fixtures": 12,
+      "exact_price_vectors": 4,
+      "monotonic_sse": true,
+      "schemas": 116,
+      "shared_snapshots": 128,
+      "status": "passed"
+    },
+    "controlled_python": {
+      "deselected": 7,
+      "deselected_count_source": "python.log; deselected cases are absent from JUnit",
+      "errors": 0,
+      "failed": 1,
+      "junit_sha256": "65020819894fc2ecb01f1071757b9e946d6689f94f00d92b4aaeb5f82c7ae79f",
+      "junit_suite_seconds": 1248.168,
+      "log_sha256": "e3638fc9c16bc58e2efcb34f74df9165a3b87ffe5f96b255ddeeba29b8b6a157",
+      "passed": 3842,
+      "pytest_summary_seconds": 1248.28,
+      "selected": 3850,
+      "skipped": 7,
+      "warnings": 36
+    },
+    "focused_new_groups": {
+      "all_exact_expected_names_match": true,
+      "cases": 318,
+      "counting_boundary": "These 318 focused cases overlap the 3,850 selected Python cases; they are not additional cases. The webhook group is one outer pytest case asserting its internal 14-case HTTP campaign.",
+      "errors": 0,
+      "expected_manifest_sha256": "7bb3af827ff61b242bcde2cb93347a8d01ba35f43fc225f6ee53192eed61d0b5",
+      "failed": 0,
+      "groups": {
+        "infra.test_platform": {
+          "cases": 98,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "c63c462a20db0f455c65f3eea2d164bc3fb5f2bff7843787cf207cd76385f3b4",
+          "passed": 98,
+          "skipped": 0
+        },
+        "ml.test_cell_proxy": {
+          "cases": 11,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "9f937af5c627ffed9bbcf827c943b0c5ab10620ddbeb17744648c940913e2b7b",
+          "passed": 11,
+          "skipped": 0
+        },
+        "ml.test_pretrained_routing": {
+          "cases": 7,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "f4eb9ae474c357e1d132d60f732e9b933f78ecae84a937d443f242fa39dd54f4",
+          "passed": 7,
+          "skipped": 0
+        },
+        "ml.test_private_cell": {
+          "cases": 15,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "a8809764bb282919febd6833666a02ea6457b1ab12a496f73bf39a225f2c50be",
+          "passed": 15,
+          "skipped": 0
+        },
+        "ml.test_private_launch": {
+          "cases": 5,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "57d6ac3b8344d82f76160a3763332997667c0cf744e8f7f4da44f6fca455d89a",
+          "passed": 5,
+          "skipped": 0
+        },
+        "ml.test_private_registry": {
+          "cases": 22,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "754bab3298b791259c208008ea2480e3d04a135b4e3c23472bea3b644bec4e77",
+          "passed": 22,
+          "skipped": 0
+        },
+        "ml.test_serving_http": {
+          "cases": 38,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "a414aed9d80f5813edc7311803401945e9c9fce8fc02be6b7ad83281eb5e9069",
+          "passed": 38,
+          "skipped": 0
+        },
+        "services.api.test_request_body": {
+          "cases": 39,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "11d5d0642ea6872775e23a93d2aaa38b66b70c0d996f25447793fb14357bc9c5",
+          "passed": 39,
+          "skipped": 0
+        },
+        "tests.verification.cpu_http.test_http_acceptance": {
+          "cases": 71,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "f08e190bf24bd9de41bbc493d8b8dd06f73f73cbddc4ccdd5340ce8234b14bbf",
+          "passed": 71,
+          "skipped": 0
+        },
+        "tests.verification.cpu_http.test_proxy_acceptance": {
+          "cases": 11,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "0db550d4f9a48aa6481924eeb45e7fd00f8a1fb4dbff4a04a841c7b202c267fc",
+          "passed": 11,
+          "skipped": 0
+        },
+        "tests.verification.webhook_body.test_http": {
+          "cases": 1,
+          "errors": 0,
+          "exact_expected_names_match": true,
+          "failed": 0,
+          "junit_ids_sha256": "45eb44b5990a7a2df06158e49fcc6f0d627486b7f102949ec3be8d6e373dc9ed",
+          "passed": 1,
+          "skipped": 0
+        }
+      },
+      "passed": 318,
+      "skipped": 0
+    },
+    "later_browser_diagnostic_directories_verified": 0,
+    "not_reached": [
+      "web-build",
+      "web-unit",
+      "migrations",
+      "requirements",
+      "public-journeys",
+      "core-chromium-browser",
+      "fixed-json-browser",
+      "sglang-browser",
+      "execution-leases-browser",
+      "outline-json-browser",
+      "calculator-browser",
+      "mcp-sessions-browser"
+    ]
+  },
+  "schema": "tulshe.github-hosted-cpu-ci.receipt.v1",
+  "scope": "Failed exact-source hosted CPU workflow. Python completed with one backup custody exception-boundary failure; no complete workflow or deployment acceptance.",
+  "source_custody": {
+    "before_after_equal": true,
+    "expected_source_file_sha256": "d4b315de19596ccd4c81592e7d27460a9eca201e4c3925be70533c5822f819d3",
+    "file_count": 2014,
+    "live_checkout_rechecked_by_this_review": false,
+    "manifest_encoding": "SHA256 of UTF-8 JSON, sorted keys and compact separators",
+    "manifest_sha256": "3bf25144e392ee51de3bbbe04ae6fa524673a3ded25300d62a849bbe9b8ec7c6",
+    "matches_observer_frozen_expected_source": true,
+    "result_sha256": "e29751d3c3f67466958c53e44d72ce01e8ec089c62ebee22864ff4b53ec2ab7d"
+  },
+  "status": "failed",
+  "workflow": {
+    "branch": "main",
+    "completed_at": "2026-11-25T01:57:46Z",
+    "conclusion": "failure",
+    "created_at": "2026-11-25T01:33:57Z",
+    "event": "push",
+    "file": ".github/workflows/push-ci.yml",
+    "run_attempt": 1,
+    "run_id": 45526675185,
+    "status": "completed",
+    "url": "https://github.com/arupcsedu/tulshe/actions/runs/45526675185"
+  }
+}

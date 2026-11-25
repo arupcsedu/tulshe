@@ -1,0 +1,36 @@
+{
+  "preserved_source_commit": "466cef32654b6bd300686c80c7aa308034901e9d",
+  "scope": "Pre-backup-compatibility audit snapshot preserved verbatim. Its six local packet results remain bounded; its actual full hosted Python run failed one custody exception-contract check and did not reach web/browser stages.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archive_path": "artifacts/verification/requirements/history/466cef3/current-baseline.json",
+      "sha256": "04319d1884ec9f8d8a0e162700cbcb222bb0e4d991532a7929eed43fde025cca"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archive_path": "artifacts/verification/requirements/history/466cef3/reconciliation-platform.json",
+      "sha256": "708b918ca6c05d4d8f2f7c43c7817e79d46bc613244f4fa1ef191b1bfeea699b"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archive_path": "artifacts/verification/requirements/history/466cef3/reconciliation-acceptance.json",
+      "sha256": "dd5bf3279fe0ed7c4d18f82f93330fbeec551185d474966a723d3f1f2cd0fb8a"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archive_path": "artifacts/verification/requirements/history/466cef3/current-requirements.json",
+      "sha256": "44098a5ec701047f93f779b3cdf86e4211c12b0f5fc836cf328bcde793225fd0"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archive_path": "artifacts/verification/requirements/history/466cef3/current-requirements.md",
+      "sha256": "3d7298c1de947eabdb8b631ea2ae42a7669fd0ee7ce13c1aa98f3cdb13d79c68"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archive_path": "artifacts/verification/requirements/history/466cef3/current-audit-check.json",
+      "sha256": "1102f4162214724ebc67323c153fd6f07580618120223051b015d5f5228fcd41"
+    }
+  ]
+}

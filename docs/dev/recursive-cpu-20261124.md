@@ -1,8 +1,10 @@
 # Remaining CPU/backend execution — November 24
 
-All six tasks in this wave have completed their stated local acceptance. Product
-source is `d311fe22cede89a2e167a3119a9bef642431045d`. The following integrated
-metadata push still requires its own complete hosted check. Earlier `b659b45`
+Seven tasks in this wave have completed their stated local acceptance. Product
+source is `d84675b1f2dbe1d37dcb3f07c9ab713676610757`. The first integrated push
+`466cef3` failed one backup compatibility check after 3,842 Python passes and
+seven expected skips; web/browser stages were not reached. The corrected
+following metadata push requires its own complete hosted check. Earlier `b659b45`
 [passed hosted CI](https://github.com/arupcsedu/tulshe/actions/runs/45486275141)
 with 3,573 controlled Python cases, 428 web tests and eight Chromium tests; that
 success belongs to its exact source.
@@ -15,11 +17,22 @@ success belongs to its exact source.
 | 4 | Maximum supported editor composition | `64b598e`: 16 clips, 100 captions, 180 seconds and 1080p. Eight browser milestones pass through saved/reloaded revisions, seven invalid-input checks, actual MP4/WAV exports and cancellation. Independent full decode verifies 4,320 video frames, all 17,280,000 audio samples exactly, 16 corner markers and three caption windows. Two five-credit settlements and one five-credit release leave zero holds. Audio exports retain caption metadata with no burned-in claim. |
 | 5 | Staging plaintext scratch | `b2b7be3`: mount memory at `/dev/shm`, create the application's private child and allow 1 GiB for the supported account-export envelope. All 98 renderer cases pass, including two new checks over all nine profiles. The declared single-export scratch bound is 656 MiB. This does not qualify aggregate RSS, concurrency or a deployed cluster. |
 | 6 | Webhook body admission | `6cee1af`/`d311fe2`: enforce existing byte caps while streaming and one ten-second total read deadline. All 39 pure cases and 14 actual HTTP cases pass. Both routes reject declared/chunked overflow before complete body/EOF, stall/trickle return 408 at about ten seconds, disconnects become inactive and raw authentication bytes remain intact. All nine business guard counters stay zero; owned process and listener are removed. |
+| 7 | Registry custody source compatibility | `d84675b`: accept the exact legacy four-file and current five-file signed serving snapshots for encrypted backup/restore. Preserve strict source/initializer checks and normalize known registry integrity errors to the custody boundary. Twelve custody cases plus 98 overlapping CPU transport/source cases pass with stable hashes. No model execution or main database access. |
 
 Counts above have different denominators; owner, independent and hosted cases
 may overlap and must not be added as distinct product requirements. The new
 model, archive and maximum-editor campaigns are separate local browser journeys;
 they are not additional claims about the existing eight hosted Chromium tests.
+
+The full `466cef3` hosted run exposed a real integration gap: early signed-code
+validation raised a registry error before the custody layer could return its
+expected error. Review also reproduced rejection of a valid new five-file
+release by the old backup allowlist and three-file digest. The repair uses the
+authoritative closed-source validator, retains legacy compatibility and inert
+package-initializer checks, and keeps unknown programming errors distinct.
+Actual encrypted roundtrips preserve both formats and restore cold. The failed
+run and its verified source/artifact/cleanup proof remain recorded separately;
+its 318 new renderer/transport/webhook cases all passed.
 
 The CPU source change includes the shared transport in new signed source
 closures. Legacy public/private closures retain explicit compatibility without
@@ -62,7 +75,8 @@ Published evidence lives under
 [`account-export-envelope`](../../artifacts/verification/account-export-envelope/),
 [`editor-envelope`](../../artifacts/verification/editor-envelope/),
 [`staging-renderer`](../../artifacts/verification/staging-renderer/) and
-[`webhook-body-bounds`](../../artifacts/verification/webhook-body-bounds/).
+[`webhook-body-bounds`](../../artifacts/verification/webhook-body-bounds/) and
+[`registry-custody-closure`](../../artifacts/verification/registry-custody-closure/).
 The original and failed private receipts remain under ignored `.data/` folders;
 large inputs, ZIPs, weights, keys and raw credentials are not published.
 

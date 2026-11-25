@@ -306,7 +306,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Verify the exact integrated CPU/backend push through full backend/web/eight-browser CI and retained source/log/artifact/Temporal/accounting/cleanup proof, then refresh only owned backends at zero active work. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and kernel/fiat prerequisites; restrict GPUs to physical 0 and 4 and retain unrelated allocations.",
+      "next_action": "Verify the exact corrected integrated push through complete backend/web/eight-browser CI and retained source/log/artifact/Temporal/accounting/cleanup proof, then refresh only owned backends at zero active work. Continue recorded native and external prerequisites; keep physical GPUs limited to 0 and 4 and unrelated workloads intact.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -460,9 +460,11 @@
         "artifacts/verification/webhook-body-bounds/comparison.json",
         "artifacts/verification/webhook-body-bounds/http.json",
         "artifacts/verification/webhook-body-bounds/original-source.json",
-        "artifacts/verification/webhook-body-bounds/owner-tests.json"
+        "artifacts/verification/webhook-body-bounds/owner-tests.json",
+        "artifacts/verification/registry-custody-closure/owner-tests.json",
+        "artifacts/verification/github-ci/hosted-466cef3.json"
       ],
-      "rationale": "Six CPU/backend packets pass their stated local boundaries: renderer input validation and private scratch; CPU serving/proxy admission and deadlines with signed source compatibility; real CC0 CPU/API/browser output; 500 MiB account ZIP and 520 MiB rejection; 16-clip/100-caption/180-second 1080p editor and exact PCM; incremental webhook caps and ten-second body deadline. Raw model/account runner failures and independent reconciliations remain visible. The focused editor setup incident created four empty main test workspaces/projects and exact cleanup was independently confirmed. Prior b659b45 full hosted CI passed; the new integrated push still requires its own complete hosted result. Main service observation remains dated until owned deployment. No native/external/human/platform/fleet/kernel/fiat qualification follows."
+      "rationale": "Seven CPU/backend tasks have bounded local acceptance. The initial 466cef3 integrated workflow failed one custody error-contract regression after 3,842 Python passes/seven skips; web/browser stages were not reached. All 318 renderer/transport/webhook cases passed. The d84675b repair also resolves the valid-current-five-file backup rejection while preserving exact legacy compatibility and strict source/initializer checks. Twelve custody cases plus 98 overlapping CPU source/transport cases pass with stable source hashes. Earlier model/account raw runner failures, independent reconciliations and exact test-setup incident cleanup remain explicit. The next exact integrated push still requires complete hosted verification and owned backend refresh. The prior main runtime observation is dated. No native/external/human/platform/fleet/kernel/fiat qualification follows."
     },
     {
       "id": "P1.oidc",
@@ -1619,9 +1621,12 @@
         "artifacts/verification/q19/backup-restore.json",
         "infra/evidence/p5/writer-failover.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/web-backend/journeys.json"
+        "artifacts/verification/web-backend/journeys.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/registry-custody-closure/owner-tests.json",
+        "artifacts/verification/github-ci/hosted-466cef3.json"
       ],
-      "rationale": "Independent actual encrypted localPG restore checks all41 public table counts,wallet/journal balance and pins; stale/new writer epochs are tested through real financial mutations."
+      "rationale": "Independent actual encrypted localPG restore checks all41 public table counts,wallet/journal balance and pins; stale/new writer epochs are tested through real financial mutations. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification."
     },
     {
       "id": "P5.suspension",
@@ -2779,9 +2784,11 @@
         "artifacts/verification/cpu-http-bounds/owner.json",
         "artifacts/verification/cpu-http-bounds/postgres-preparation.json",
         "artifacts/verification/cpu-http-bounds/source-freeze.json",
-        "artifacts/verification/cpu-http-bounds/transport.json"
+        "artifacts/verification/cpu-http-bounds/transport.json",
+        "artifacts/verification/registry-custody-closure/owner-tests.json",
+        "artifacts/verification/github-ci/hosted-466cef3.json"
       ],
-      "rationale": "Original independently evaluated CC0 SmolLM2-135M training remains the source. The earlier final three-engine proof and dated main private deployment preserved that training digest separately from a one-day namespace/owner grant, explicitly private_training_performed:false. Representative model/locale/safety quality remains unqualified. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows."
+      "rationale": "Original independently evaluated CC0 SmolLM2-135M training remains the source. The earlier final three-engine proof and dated main private deployment preserved that training digest separately from a one-day namespace/owner grant, explicitly private_training_performed:false. Representative model/locale/safety quality remains unqualified. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification."
     },
     {
       "id": "I6.media-training",
@@ -2864,9 +2871,11 @@
         "artifacts/verification/cpu-http-bounds/owner.json",
         "artifacts/verification/cpu-http-bounds/postgres-preparation.json",
         "artifacts/verification/cpu-http-bounds/source-freeze.json",
-        "artifacts/verification/cpu-http-bounds/transport.json"
+        "artifacts/verification/cpu-http-bounds/transport.json",
+        "artifacts/verification/registry-custody-closure/owner-tests.json",
+        "artifacts/verification/github-ci/hosted-466cef3.json"
       ],
-      "rationale": "The compatible serving slice includes concurrent final-UI browser cleanup,independent77-case crash/ownership/approval/purge review and a real main canary. Immutable nonroot cells retain own keys/state and frozen CODE; exact signed deployment grants bind namespace/current owner separately from training provenance. The dated main canary recorded one 20-credit job and its then-valid one-day model, with unchanged source/account rights. This does not establish generic imports or private-corpus training. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows."
+      "rationale": "The compatible serving slice includes concurrent final-UI browser cleanup,independent77-case crash/ownership/approval/purge review and a real main canary. Immutable nonroot cells retain own keys/state and frozen CODE; exact signed deployment grants bind namespace/current owner separately from training provenance. The dated main canary recorded one 20-credit job and its then-valid one-day model, with unchanged source/account rights. This does not establish generic imports or private-corpus training. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification."
     },
     {
       "id": "I6.withdrawal",

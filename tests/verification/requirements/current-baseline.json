@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "d311fe22cede89a2e167a3119a9bef642431045d",
+  "audited_commit": "d84675b1f2dbe1d37dcb3f07c9ab713676610757",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -102,18 +102,19 @@
       "observed_hosted_source": "b659b45b9b85ee2b9d0ccaa679ba0410015adeb0",
       "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45486275141",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "Six CPU/backend packets pass their stated local boundaries: renderer input validation and private scratch; CPU serving/proxy admission and deadlines with signed source compatibility; real CC0 CPU/API/browser output; 500 MiB account ZIP and 520 MiB rejection; 16-clip/100-caption/180-second 1080p editor and exact PCM; incremental webhook caps and ten-second body deadline. Raw model/account runner failures and independent reconciliations remain visible. The focused editor setup incident created four empty main test workspaces/projects and exact cleanup was independently confirmed. Prior b659b45 full hosted CI passed; the new integrated push still requires its own complete hosted result. Main service observation remains dated until owned deployment. No native/external/human/platform/fleet/kernel/fiat qualification follows.",
+      "new_product_integrated_push_verification": "Seven CPU/backend tasks have bounded local acceptance. The initial 466cef3 integrated workflow failed one custody error-contract regression after 3,842 Python passes/seven skips; web/browser stages were not reached. All 318 renderer/transport/webhook cases passed. The d84675b repair also resolves the valid-current-five-file backup rejection while preserving exact legacy compatibility and strict source/initializer checks. Twelve custody cases plus 98 overlapping CPU source/transport cases pass with stable source hashes. Earlier model/account raw runner failures, independent reconciliations and exact test-setup incident cleanup remain explicit. The next exact integrated push still requires complete hosted verification and owned backend refresh. The prior main runtime observation is dated. No native/external/human/platform/fleet/kernel/fiat qualification follows.",
       "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-b659b45.json",
       "latest_observed_attempt": {
-        "source_commit": "b659b45b9b85ee2b9d0ccaa679ba0410015adeb0",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45486275141",
-        "status": "success",
-        "evidence": "artifacts/verification/github-ci/hosted-b659b45.json",
-        "python_passed": 3573,
+        "source_commit": "466cef32654b6bd300686c80c7aa308034901e9d",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45526675185",
+        "status": "failed",
+        "evidence": "artifacts/verification/github-ci/hosted-466cef3.json",
+        "python_passed": 3842,
+        "python_failed": 1,
         "python_skipped": 7,
         "python_deselected": 7,
-        "web_tests_passed": 428,
-        "chromium_passed": 8
+        "web_browser_reached": false,
+        "failure_scope": "Known registry integrity error escaped the custody public boundary; repaired by d84675b with forward source-closure backup compatibility."
       },
       "previous_repair_attempt": {
         "source_commit": "dd9fa6cd1931060a6323bea60878f758ed0fbc96",
@@ -167,9 +168,9 @@
       "native_or_supplier_qualification_issued": false
     },
     "cpu_backend_wave_verification": {
-      "source_commit": "d311fe22cede89a2e167a3119a9bef642431045d",
+      "source_commit": "d84675b1f2dbe1d37dcb3f07c9ab713676610757",
       "client_as_of": "2026-11-24",
-      "scope": "Six CPU/backend packets pass their stated local boundaries: renderer input validation and private scratch; CPU serving/proxy admission and deadlines with signed source compatibility; real CC0 CPU/API/browser output; 500 MiB account ZIP and 520 MiB rejection; 16-clip/100-caption/180-second 1080p editor and exact PCM; incremental webhook caps and ten-second body deadline. Raw model/account runner failures and independent reconciliations remain visible. The focused editor setup incident created four empty main test workspaces/projects and exact cleanup was independently confirmed. Prior b659b45 full hosted CI passed; the new integrated push still requires its own complete hosted result. Main service observation remains dated until owned deployment. No native/external/human/platform/fleet/kernel/fiat qualification follows.",
+      "scope": "Seven CPU/backend tasks have bounded local acceptance. The initial 466cef3 integrated workflow failed one custody error-contract regression after 3,842 Python passes/seven skips; web/browser stages were not reached. All 318 renderer/transport/webhook cases passed. The d84675b repair also resolves the valid-current-five-file backup rejection while preserving exact legacy compatibility and strict source/initializer checks. Twelve custody cases plus 98 overlapping CPU source/transport cases pass with stable source hashes. Earlier model/account raw runner failures, independent reconciliations and exact test-setup incident cleanup remain explicit. The next exact integrated push still requires complete hosted verification and owned backend refresh. The prior main runtime observation is dated. No native/external/human/platform/fleet/kernel/fiat qualification follows.",
       "evidence": "docs/dev/recursive-cpu-20261124.md",
       "main_restart_performed": false,
       "native_or_supplier_qualification_issued": false

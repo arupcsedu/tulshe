@@ -2,7 +2,7 @@
 
 ## November 24 completed CPU/backend wave
 
-The [six-task CPU/backend wave](recursive-cpu-20261124.md), product `d311fe2`, completes local renderer, CPU HTTP/proxy, real CPU browser, account-export, maximum-editor, scratch and webhook acceptance. Raw failed receipts and their independent reconciliations remain visible, including a test setup incident and exact cleanup. Prior `b659b45` hosted CI passed. The new integrated push and owned backend refresh remain next; native, external, human, platform, fleet and kernel/fiat gates retain their real prerequisites.
+The [seven-task CPU/backend wave](recursive-cpu-20261124.md), product `d84675b`, completes local renderer, CPU transport/model, account/archive, editor, scratch, webhook and registry-custody compatibility acceptance. The first integrated `466cef3` push failed one custody error-contract check after 3,842 Python passes; its web/browser stages were not reached. The corrected backup source passes 110 focused checks. Raw failures, independent reconciliations and exact test setup cleanup remain visible. The corrected integrated push and owned backend refresh are next; genuine native, external, human, platform, fleet and kernel/fiat prerequisites remain.
 
 1. Verify the exact integrated push, then refresh only owned backend services at zero active work with source/health/cleanup proof.
 2. Continue dependent native or external campaigns only when their recorded prerequisites exist. Keep physical A100s limited to 0 and 4, unrelated workloads untouched and native-client acceptance excluded.
