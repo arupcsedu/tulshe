@@ -153,7 +153,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -238,7 +238,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "text_profile_sha256": 8,
         "workspace_id": "workspace_alpha"
@@ -411,7 +411,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -454,7 +454,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -867,6 +867,116 @@
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
             "route": "fixture-mcp"
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-brief",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Brief",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 120,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 12,
+              "max_question_bytes": 7872
+            },
+            "mode": "research_brief",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Brief",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 80,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-deep",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Deep",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 240,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 24,
+              "max_question_bytes": 7872
+            },
+            "mode": "deep_research",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Deep",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 350,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
           },
           {
             "available": false,
@@ -2531,7 +2641,36 @@
               "label": "Advanced"
             }
           ],
-          "version": "routing_2026_11_v2"
+          "document_auto_routes": [
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "simple",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "standard",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-deep",
+              "difficulty": "advanced",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            }
+          ],
+          "version": "routing_2026_11_v3"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -2580,7 +2719,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "queued",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -2618,7 +2757,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -2656,7 +2795,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "validating",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -2697,7 +2836,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -2738,7 +2877,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "partial",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -2779,7 +2918,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "failed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -2817,7 +2956,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "cancelled",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -2855,7 +2994,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -2905,7 +3044,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -2951,7 +3090,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -2996,7 +3135,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3041,7 +3180,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "runtime_image_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "workspace_id": "workspace_creator",
@@ -3131,7 +3270,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "runtime_image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
         "workspace_id": "workspace_alpha"
@@ -3215,7 +3354,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "runtime_image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
         "workspace_id": "workspace_alpha"
@@ -3267,7 +3406,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3318,7 +3457,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3370,7 +3509,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3644,7 +3783,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3686,7 +3825,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3728,7 +3867,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4355,9 +4494,336 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
+        "updated_at": "2026-11-14T20:00:00Z",
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "workspace-document-source",
+      "schema": "Source",
+      "value": {
+        "asset_id": "asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "conflict": false,
+        "digest": "ad4588960e108d018bd6a11a0f456e634fecefa8aed91351685fe7551a03368c",
+        "end_byte": 109,
+        "expires_at": "2026-12-14T20:00:00Z",
+        "filename": "workspace-notes.txt",
+        "full_asset_sha256": "ad4588960e108d018bd6a11a0f456e634fecefa8aed91351685fe7551a03368c",
+        "id": "document_8b127bc2e38031aa8cd2c2ae3dc38fc343e7db61036388febe83901edcbaaa59",
+        "passage": "Original synthetic workspace notes\r\nThe Sample Observatory opened in 1901. বাংলা · Café · 🎵\r\n",
+        "retrieved_at": "2026-11-14T20:00:00Z",
+        "source_kind": "workspace_text",
+        "start_byte": 0,
+        "title": "workspace-notes.txt",
+        "url": "workspace-text:asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#bytes=0-109"
+      }
+    },
+    {
+      "id": "workspace-document-report",
+      "schema": "ResearchReport",
+      "value": {
+        "budget": {
+          "captured_chars_limit": 19200,
+          "captured_chars_used": 93,
+          "captured_passages_limit": 12,
+          "captured_passages_used": 1,
+          "documents_limit": 8,
+          "documents_used": 1,
+          "input_bytes_limit": 1048576,
+          "input_bytes_used": 109,
+          "kind": "workspace_text"
+        },
+        "claims": [
+          {
+            "conflict": false,
+            "id": "claim_fixture_1",
+            "source_ids": [
+              "document_8b127bc2e38031aa8cd2c2ae3dc38fc343e7db61036388febe83901edcbaaa59"
+            ],
+            "supported": true,
+            "text": "Original synthetic workspace notes\r\nThe Sample Observatory opened in 1901. বাংলা · Café · 🎵\r\n"
+          }
+        ],
+        "completion_reason": "source_budget_exhausted",
+        "component_pins": {
+          "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+          "pipeline_release_id": "workspace-text-research-v1",
+          "source_scope": "selected-workspace-text-v1",
+          "verifier": "workspace-text-byte-range-sha256-v1",
+          "version": 1
+        },
+        "coverage": "partial",
+        "evidence_relations": [],
+        "layout_version": "verified-evidence-sections-v1",
+        "qualification": {
+          "live_search": false,
+          "llm_synthesis": false,
+          "profile": "synthetic-contract-codec-only",
+          "synthetic_corpus": true
+        },
+        "sections": [
+          {
+            "claim_ids": [
+              "claim_fixture_1"
+            ],
+            "id": "section_executive_summary",
+            "kind": "executive_summary",
+            "notes": [],
+            "relation_ids": [],
+            "title": "Executive findings"
+          },
+          {
+            "claim_ids": [
+              "claim_fixture_1"
+            ],
+            "id": "section_findings",
+            "kind": "findings",
+            "notes": [],
+            "relation_ids": [],
+            "title": "Findings"
+          },
+          {
+            "claim_ids": [],
+            "id": "section_limitations",
+            "kind": "limitations",
+            "notes": [
+              "Who funded the observatory?"
+            ],
+            "relation_ids": [],
+            "title": "Limitations and open questions"
+          }
+        ],
+        "sources": [
+          {
+            "asset_id": "asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "conflict": false,
+            "digest": "ad4588960e108d018bd6a11a0f456e634fecefa8aed91351685fe7551a03368c",
+            "end_byte": 109,
+            "expires_at": "2026-12-14T20:00:00Z",
+            "filename": "workspace-notes.txt",
+            "full_asset_sha256": "ad4588960e108d018bd6a11a0f456e634fecefa8aed91351685fe7551a03368c",
+            "id": "document_8b127bc2e38031aa8cd2c2ae3dc38fc343e7db61036388febe83901edcbaaa59",
+            "passage": "Original synthetic workspace notes\r\nThe Sample Observatory opened in 1901. বাংলা · Café · 🎵\r\n",
+            "retrieved_at": "2026-11-14T20:00:00Z",
+            "source_kind": "workspace_text",
+            "start_byte": 0,
+            "title": "workspace-notes.txt",
+            "url": "workspace-text:asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#bytes=0-109"
+          }
+        ],
+        "summary": "Original synthetic workspace notes\r\nThe Sample Observatory opened in 1901. বাংলা · Café · 🎵\r\n",
+        "title": "Original synthetic workspace research",
+        "unresolved_questions": [
+          "Who funded the observatory?"
+        ]
+      }
+    },
+    {
+      "id": "workspace-document-quote",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "research-documents-brief",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+        "document_source_expires_at": "2026-12-14T20:00:00Z",
+        "document_sources": [
+          {
+            "checksum": "ad4588960e108d018bd6a11a0f456e634fecefa8aed91351685fe7551a03368c",
+            "expires_at": "2026-12-14T20:00:00Z",
+            "id": "asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "mime_type": "text/plain",
+            "size_bytes": 109
+          }
+        ],
+        "environment_profile": "workspace-documents-local",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [
+            "asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "prompt": "When did the Sample Observatory open?"
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "max_document_bytes": 262144,
+          "max_documents": 8,
+          "max_execution_seconds": 120,
+          "max_input_bytes": 1048576,
+          "max_output_bytes": 1048576,
+          "max_passage_chars": 1600,
+          "max_passages": 12,
+          "max_question_bytes": 7872
+        },
+        "max_credits": 80,
+        "mode": "research_brief",
+        "model_id": "workspace-text-extractive",
+        "parameters": {},
+        "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "workspace-text-research-v1",
+        "research_document_pins": {
+          "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+          "pipeline_release_id": "workspace-text-research-v1",
+          "source_scope": "selected-workspace-text-v1",
+          "verifier": "workspace-text-byte-range-sha256-v1",
+          "version": 1
+        },
+        "retention_days": 30,
+        "route": "workspace-documents-readonly",
+        "routing": {
+          "capability_id": "research-documents-brief",
+          "difficulty": "standard",
+          "limitation": "Synthetic contract codec example; no actual file upload.",
+          "mode_group": "research",
+          "reason": "Using selected workspace text files.",
+          "selection": "explicit",
+          "task_type": "research",
+          "version": "routing_2026_11_v3"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "workspace-document-job",
+      "schema": "Job",
+      "value": {
+        "cancel_requested": false,
+        "capability_id": "research-documents-brief",
+        "charge_state": "settled",
+        "charged_credits": 80,
+        "created_at": "2026-11-14T20:00:00Z",
+        "document_source_expires_at": "2026-12-14T20:00:00Z",
+        "error": null,
+        "event_cursor": "job_fixture:5",
+        "id": "job_fixture",
+        "max_credits": 80,
+        "mode": "research_brief",
+        "model_id": "workspace-text-extractive",
+        "output_text": "Welcome to Tulshe.",
+        "project_id": "project_fixture",
+        "quote_id": "quote_fixture",
+        "reconciling": false,
+        "release_id": "workspace-text-research-v1",
+        "released_credits": 0,
+        "result": {
+          "assets": [],
+          "report": {
+            "budget": {
+              "captured_chars_limit": 19200,
+              "captured_chars_used": 93,
+              "captured_passages_limit": 12,
+              "captured_passages_used": 1,
+              "documents_limit": 8,
+              "documents_used": 1,
+              "input_bytes_limit": 1048576,
+              "input_bytes_used": 109,
+              "kind": "workspace_text"
+            },
+            "claims": [
+              {
+                "conflict": false,
+                "id": "claim_fixture_1",
+                "source_ids": [
+                  "document_8b127bc2e38031aa8cd2c2ae3dc38fc343e7db61036388febe83901edcbaaa59"
+                ],
+                "supported": true,
+                "text": "Original synthetic workspace notes\r\nThe Sample Observatory opened in 1901. বাংলা · Café · 🎵\r\n"
+              }
+            ],
+            "completion_reason": "source_budget_exhausted",
+            "component_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "coverage": "partial",
+            "evidence_relations": [],
+            "layout_version": "verified-evidence-sections-v1",
+            "qualification": {
+              "live_search": false,
+              "llm_synthesis": false,
+              "profile": "synthetic-contract-codec-only",
+              "synthetic_corpus": true
+            },
+            "sections": [
+              {
+                "claim_ids": [
+                  "claim_fixture_1"
+                ],
+                "id": "section_executive_summary",
+                "kind": "executive_summary",
+                "notes": [],
+                "relation_ids": [],
+                "title": "Executive findings"
+              },
+              {
+                "claim_ids": [
+                  "claim_fixture_1"
+                ],
+                "id": "section_findings",
+                "kind": "findings",
+                "notes": [],
+                "relation_ids": [],
+                "title": "Findings"
+              },
+              {
+                "claim_ids": [],
+                "id": "section_limitations",
+                "kind": "limitations",
+                "notes": [
+                  "Who funded the observatory?"
+                ],
+                "relation_ids": [],
+                "title": "Limitations and open questions"
+              }
+            ],
+            "sources": [
+              {
+                "asset_id": "asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "conflict": false,
+                "digest": "ad4588960e108d018bd6a11a0f456e634fecefa8aed91351685fe7551a03368c",
+                "end_byte": 109,
+                "expires_at": "2026-12-14T20:00:00Z",
+                "filename": "workspace-notes.txt",
+                "full_asset_sha256": "ad4588960e108d018bd6a11a0f456e634fecefa8aed91351685fe7551a03368c",
+                "id": "document_8b127bc2e38031aa8cd2c2ae3dc38fc343e7db61036388febe83901edcbaaa59",
+                "passage": "Original synthetic workspace notes\r\nThe Sample Observatory opened in 1901. বাংলা · Café · 🎵\r\n",
+                "retrieved_at": "2026-11-14T20:00:00Z",
+                "source_kind": "workspace_text",
+                "start_byte": 0,
+                "title": "workspace-notes.txt",
+                "url": "workspace-text:asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#bytes=0-109"
+              }
+            ],
+            "summary": "Original synthetic workspace notes\r\nThe Sample Observatory opened in 1901. বাংলা · Café · 🎵\r\n",
+            "title": "Original synthetic workspace research",
+            "unresolved_questions": [
+              "Who funded the observatory?"
+            ]
+          }
+        },
+        "route": "workspace-documents-readonly",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v3"
+        },
+        "state": "partial",
         "updated_at": "2026-11-14T20:00:00Z",
         "workspace_id": "workspace_alpha"
       }
@@ -4458,7 +4924,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4511,7 +4977,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -4907,6 +5373,116 @@
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
             "route": "fixture-mcp"
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-brief",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Brief",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 120,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 12,
+              "max_question_bytes": 7872
+            },
+            "mode": "research_brief",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Brief",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 80,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-deep",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Deep",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 240,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 24,
+              "max_question_bytes": 7872
+            },
+            "mode": "deep_research",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Deep",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 350,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
           },
           {
             "available": false,
@@ -6580,7 +7156,36 @@
               "label": "Advanced"
             }
           ],
-          "version": "routing_2026_11_v2"
+          "document_auto_routes": [
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "simple",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "standard",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-deep",
+              "difficulty": "advanced",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            }
+          ],
+          "version": "routing_2026_11_v3"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -7625,7 +8230,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -7692,7 +8297,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -7997,6 +8602,116 @@
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
             "route": "fixture-mcp"
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-brief",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Brief",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 120,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 12,
+              "max_question_bytes": 7872
+            },
+            "mode": "research_brief",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Brief",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 80,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-deep",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Deep",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 240,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 24,
+              "max_question_bytes": 7872
+            },
+            "mode": "deep_research",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Deep",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 350,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
           },
           {
             "available": false,
@@ -9661,7 +10376,36 @@
               "label": "Advanced"
             }
           ],
-          "version": "routing_2026_11_v2"
+          "document_auto_routes": [
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "simple",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "standard",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-deep",
+              "difficulty": "advanced",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            }
+          ],
+          "version": "routing_2026_11_v3"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -9861,7 +10605,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -9928,7 +10672,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -10242,6 +10986,116 @@
             "route": "fixture-mcp"
           },
           {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-brief",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Brief",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 120,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 12,
+              "max_question_bytes": 7872
+            },
+            "mode": "research_brief",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Brief",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 80,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-deep",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Deep",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 240,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 24,
+              "max_question_bytes": 7872
+            },
+            "mode": "deep_research",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Deep",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 350,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
+          },
+          {
             "available": false,
             "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
             "checkpoint_digest": null,
@@ -11904,7 +12758,36 @@
               "label": "Advanced"
             }
           ],
-          "version": "routing_2026_11_v2"
+          "document_auto_routes": [
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "simple",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "standard",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-deep",
+              "difficulty": "advanced",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            }
+          ],
+          "version": "routing_2026_11_v3"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -12096,7 +12979,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -12165,7 +13048,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -12341,7 +13224,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -12410,7 +13293,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -12596,7 +13479,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "tool_profile": {
@@ -12669,7 +13552,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "tool_profile": {
           "budget_policy_sha256": "cb12e61db63e1bd9d7f006c69b1ad12149976b30c9de5297980ceb4139b69d88",
@@ -13048,6 +13931,116 @@
             "route": "fixture-mcp"
           },
           {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-brief",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Brief",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 120,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 12,
+              "max_question_bytes": 7872
+            },
+            "mode": "research_brief",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Brief",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 80,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-deep",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Deep",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 240,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 24,
+              "max_question_bytes": 7872
+            },
+            "mode": "deep_research",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Deep",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 350,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
+          },
+          {
             "available": false,
             "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
             "checkpoint_digest": null,
@@ -14710,7 +15703,36 @@
               "label": "Advanced"
             }
           ],
-          "version": "routing_2026_11_v2"
+          "document_auto_routes": [
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "simple",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "standard",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-deep",
+              "difficulty": "advanced",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            }
+          ],
+          "version": "routing_2026_11_v3"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -14767,7 +15789,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "text_profile_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
         "workspace_id": "workspace_alpha"
@@ -14814,7 +15836,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_11_v2"
+          "version": "routing_2026_11_v3"
         },
         "state": "completed",
         "text_profile_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
@@ -15113,6 +16135,116 @@
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
             "route": "fixture-mcp"
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-brief",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Brief",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 120,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 12,
+              "max_question_bytes": 7872
+            },
+            "mode": "research_brief",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Brief",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": false,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 80,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
+          },
+          {
+            "available": true,
+            "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+            "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+            "environment_profile": "workspace-documents-local",
+            "external": false,
+            "id": "research-documents-deep",
+            "inputs": [
+              "text",
+              "files"
+            ],
+            "label": "Workspace files · Deep",
+            "languages": [
+              "und"
+            ],
+            "limits": {
+              "max_document_bytes": 262144,
+              "max_documents": 8,
+              "max_execution_seconds": 240,
+              "max_input_bytes": 1048576,
+              "max_output_bytes": 1048576,
+              "max_passage_chars": 1600,
+              "max_passages": 24,
+              "max_question_bytes": 7872
+            },
+            "mode": "deep_research",
+            "model_id": "workspace-text-extractive",
+            "name": "Workspace files · Deep",
+            "outputs": [
+              "report"
+            ],
+            "paid_only": true,
+            "parameters": {},
+            "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+            "price_credits": 350,
+            "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+            "provider": null,
+            "provider_details": {},
+            "qualified": false,
+            "readiness": "dev_ready",
+            "release_id": "workspace-text-research-v1",
+            "research_document_pins": {
+              "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+              "pipeline_release_id": "workspace-text-research-v1",
+              "source_scope": "selected-workspace-text-v1",
+              "verifier": "workspace-text-byte-range-sha256-v1",
+              "version": 1
+            },
+            "retention_days": 30,
+            "route": "workspace-documents-readonly",
+            "source_scope": "Selected workspace UTF-8 text files only",
+            "supports_reference_images": false,
+            "unavailable_code": null,
+            "unavailable_reason": null
           },
           {
             "available": false,
@@ -16807,7 +17939,36 @@
               "label": "Advanced"
             }
           ],
-          "version": "routing_2026_11_v2"
+          "document_auto_routes": [
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "simple",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-brief",
+              "difficulty": "standard",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            },
+            {
+              "available": true,
+              "capability_id": "research-documents-deep",
+              "difficulty": "advanced",
+              "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+              "mode_group": "research",
+              "reason": "Using local workspace text files.",
+              "task_type": "research"
+            }
+          ],
+          "version": "routing_2026_11_v3"
         },
         "schema_version": "1.0.0",
         "uploads": {

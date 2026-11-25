@@ -25,6 +25,10 @@ def cleanup():
     from .worker import resolve_quarantined
     safety.set_resolution_handler(resolve_quarantined)
     with transaction() as conn:safety.expire_cases(conn)
+    # Revoke copied report content before asset-row locks and physical removal.
+    # The document lifecycle consistently takes workspace then job/asset locks.
+    from .document_lifecycle import cleanup as cleanup_document_reports
+    cleanup_document_reports()
     with transaction() as conn:
         rows=conn.execute("SELECT * FROM assets WHERE (status IN ('deleted','expired','rejected') OR expires_at<=now()) AND COALESCE(metadata->>'cleaned','false')<>'true' FOR UPDATE SKIP LOCKED LIMIT 100").fetchall()
         for row in rows:

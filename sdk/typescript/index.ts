@@ -102,6 +102,7 @@ export interface Capability {
   provider_profile_digest?: string;
   workspace_namespace?: string;
   adapter_digest?: string;
+  research_document_pins?: ResearchDocumentPins;
   research_web_pins?: ResearchWebPins;
   cache_profile_id?: string;
   cache_profile_digest?: string;
@@ -131,6 +132,7 @@ export interface RoutingPreview {
   version: string;
   difficulty_levels: Array<DifficultyLevel>;
   auto_routes: Array<AutoRoute>;
+  document_auto_routes?: Array<AutoRoute>;
 }
 export interface RoutingResolution {
   version: string;
@@ -254,6 +256,9 @@ export interface Quote {
   workspace_namespace?: string;
   adapter_digest?: string;
   provider_details?: Record<string, unknown>;
+  research_document_pins?: ResearchDocumentPins;
+  document_sources?: Array<ResearchDocumentSource>;
+  document_source_expires_at?: string;
   research_web_pins?: ResearchWebPins;
   cache_profile_id?: string;
   cache_profile_digest?: string;
@@ -326,6 +331,13 @@ export interface Source {
   version_url?: string;
   license?: string;
   attribution?: string;
+  source_kind?: "workspace_text";
+  asset_id?: string;
+  full_asset_sha256?: string;
+  start_byte?: number;
+  end_byte?: number;
+  filename?: string;
+  expires_at?: string;
 }
 export interface Claim {
   id: string;
@@ -458,6 +470,7 @@ export interface Job {
   routing?: RoutingResolution;
   progress?: JobProgress;
   parent_job_id?: string;
+  document_source_expires_at?: string;
   output_profile?: FixedJSONOutputProfile;
   text_profile_sha256?: string;
   tool_profile?: CalculatorToolProfile;
@@ -795,6 +808,20 @@ export interface ResearchWebPins {
   profile_sha256: string;
   verifier: "exact-source-substring-sha256-v1";
   source_relation_policy: "explicit-source-facts-v1";
+}
+export interface ResearchDocumentSource {
+  id: string;
+  checksum: string;
+  size_bytes: number;
+  mime_type: "text/plain";
+  expires_at: string;
+}
+export interface ResearchDocumentPins {
+  version: number;
+  pipeline_release_id: string;
+  pipeline_digest: string;
+  verifier: "workspace-text-byte-range-sha256-v1";
+  source_scope: "selected-workspace-text-v1";
 }
 export interface ProjectList {
   items: Array<Project>;

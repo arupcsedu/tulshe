@@ -1,6 +1,7 @@
 import type {Claim,ResearchReport,ResearchSection,Source} from '../../../sdk/typescript';
 import {Icon} from './icons';
 import {sha256UTF8} from './registeredJSON';
+import {validWorkspaceSource} from './workspaceDocuments';
 
 export const RESEARCH_LAYOUT='verified-evidence-sections-v1';
 export const SECTION_TITLES={executive_summary:'Executive findings',background:'Background',findings:'Findings',methods:'Methods',applications:'Applications',timeline:'Timeline',risks:'Risks and tradeoffs',discrepancies:'Possible source discrepancies',limitations:'Limitations and open questions'} as const;
@@ -15,7 +16,7 @@ export function capturedReportClaims(report:ResearchReport):Claim[]{
   const counts=new Map<string,number>(),sourceCounts=new Map<string,number>(),sources=new Map<string,Source>();
   for(const claim of report.claims)counts.set(claim.id,(counts.get(claim.id)??0)+1);
   for(const source of report.sources)sourceCounts.set(source.id,(sourceCounts.get(source.id)??0)+1);
-  for(const source of report.sources)if(sourceCounts.get(source.id)===1&&boundedText(source.id,160)&&source.id&&boundedText(source.passage,1048576)&&typeof source.digest==='string'&&/^[a-f0-9]{64}$/.test(source.digest)&&sha256UTF8(source.passage)===source.digest)sources.set(source.id,source);
+  for(const source of report.sources)if(sourceCounts.get(source.id)===1&&boundedText(source.id,160)&&source.id&&boundedText(source.passage,1048576)&&typeof source.digest==='string'&&/^[a-f0-9]{64}$/.test(source.digest)&&sha256UTF8(source.passage)===source.digest&&(source.source_kind!=='workspace_text'||validWorkspaceSource(source)))sources.set(source.id,source);
   return report.claims.filter(claim=>counts.get(claim.id)===1&&boundedText(claim.id,160)&&claim.id&&claim.supported===true&&boundedText(claim.text,1048576)&&claim.text.length>0&&refs(claim.source_ids,128)&&claim.source_ids.length>0&&claim.source_ids.every(id=>sources.has(id))&&claim.source_ids.some(id=>sources.get(id)!.passage.includes(claim.text)));
  }catch{return [];}
 }
@@ -27,6 +28,7 @@ export function verifiedReportSections(report:ResearchReport):ResearchSection[]|
   if(!Array.isArray(report.claims)||report.claims.length>200||!Array.isArray(report.sources)||report.sources.length>128||!Array.isArray(report.unresolved_questions)||report.unresolved_questions.length>64||!report.unresolved_questions.every(note=>boundedText(note,2000)))return null;
   const sources=new Map<string,Source>();
   for(const source of report.sources){
+   if(source.source_kind==='workspace_text'&&!validWorkspaceSource(source))return null;
    if(!boundedText(source.id,160)||!source.id||sources.has(source.id)||!boundedText(source.passage,1048576)||typeof source.digest!=='string'||!/^[a-f0-9]{64}$/.test(source.digest)||sha256UTF8(source.passage)!==source.digest)return null;
    sources.set(source.id,source);
   }

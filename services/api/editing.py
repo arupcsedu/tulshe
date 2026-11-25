@@ -28,7 +28,7 @@ def project_assets(ident:str,request:Request,include_unready:bool=False,cursor:s
                 visible.append(public_asset(row));continue
             try:assert_safe(conn,row)
             except HTTPException as error:
-                if isinstance(error.detail,dict) and error.detail.get('code')=='route_suspended':continue
+                if isinstance(error.detail,dict) and error.detail.get('code') in {'route_suspended','document_source_unavailable'}:continue
                 raise
             visible.append(public_asset(row))
         return {'items':visible,'next_cursor':asset_cursor.encode(workspace['id'],ident,include_unready,scanned[-1]) if len(rows)>limit else None}
@@ -137,6 +137,8 @@ def validate_export(conn,workspace,body):
     if body.get('parameters'):fail(422,'unsupported_parameter','Export settings are frozen in the timeline snapshot.')
     if fmt in {'html','md','pdf'}:
         report=jobs.get_job(conn,workspace['id'],inputs.get('report_job_id',''))
+        from .document_lifecycle import assert_live
+        assert_live(conn,report['payload'])
         from .retention import expired
         if expired(report) or report['payload'].get('content_removed'):fail(410,'job_content_expired','This report content has expired.')
         if report['project_id']!=project_id or report['state'] not in {'completed','partial'} or not (report['result'] or {}).get('report'):fail(422,'report_unavailable','Choose a completed research report in this project.')
@@ -154,7 +156,11 @@ def source_expiry(conn,workspace,body):
     from datetime import timedelta
     if body['capability_id'] in {'export-html','export-md','export-pdf'}:
         row=jobs.get_job(conn,workspace,body['input']['report_job_id'])
-        return row['created_at']+timedelta(days=row['payload']['retention_days'])
+        from .document_lifecycle import assert_live,expiry
+        assert_live(conn,row['payload'])
+        normal=row['created_at']+timedelta(days=row['payload']['retention_days'])
+        deadline=expiry(row['payload'])
+        return min(normal,deadline) if deadline is not None else normal
     timeline=body['input']['timeline']
     identifiers={clip['asset_id'] for clip in timeline['clips']}
     if timeline.get('master_asset_id'):identifiers.add(timeline['master_asset_id'])

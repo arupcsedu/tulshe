@@ -222,8 +222,9 @@ def _execute(job,lost):
     live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
     model_research='research' in q['mode'] and q['route']=='wikipedia-qwen38-research' and q['environment_profile']=='research-staging'
     web_research='research' in q['mode'] and q['route']=='approved-web-readonly' and q['environment_profile']=='approved-web-read-only'
+    document_research='research' in q['mode'] and q['route']=='workspace-documents-readonly'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
         if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
         if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
@@ -231,7 +232,8 @@ def _execute(job,lost):
         if not live_provider:
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
-        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if document_research and q['environment_profile']!='workspace-documents-local':raise ValueError('The local workspace document profile changed')
+        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
         if structured:
             fixed_json.assert_current(q)
             fixed_json.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
@@ -352,7 +354,16 @@ def _execute(job,lost):
             result["text"]=text
         elif "research" in q["mode"]:
             limits={**q["limits"],**q["parameters"]}
-            if web_research:
+            if document_research:
+                from .research_documents import load_documents
+                from services.research.documents import run_document_research,component_pins
+                if component_pins()!=q.get('research_document_pins'):raise ValueError('The accepted workspace document pipeline changed')
+                with transaction() as conn:
+                    from .document_lifecycle import live as documents_live
+                    if not documents_live(conn,q):raise ValueError('An accepted workspace document is unavailable')
+                    with load_documents(conn,workspace,q['project_id'],q.get('document_sources')) as documents:
+                        result['report']=run_document_research(q['input']['prompt'],q['mode'],documents,cancelled=interrupted)
+            elif web_research:
                 from services.research.web import run_web_research
                 from .research_checkpoint import tool_budget,budget_snapshot
                 if not isinstance(q.get('research_web_pins'),dict):raise ValueError('An accepted immutable research source policy is required')
@@ -528,7 +539,7 @@ def _finish(conn,job,result,*,safety_decision=None):
         fingerprint=research_report.report_digest(result)
         if accepted_report_digest is not None and fingerprint!=accepted_report_digest:
             raise ResearchError('REPORT_POLICY','The scanned report changed before settlement')
-        research_report.validate_publication(current['payload'],result)
+        research_report.validate_publication(current['payload'],result,conn=conn)
         accepted_report_digest=fingerprint
     if organized_research:
         try:research_guard()

@@ -47,9 +47,12 @@ def assert_safe(conn,row):
     else:cap=manifest
     from .operations import assert_route
     assert_route(conn,cap,accepted=True)
+    from .document_lifecycle import assert_asset_live
+    assert_asset_live(conn,row)
 
 def tombstone(conn,workspace,ident):
     """Revoke an original and its recorded derivative lineage in one transaction."""
+    conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
     rows=conn.execute("""WITH RECURSIVE victims(id) AS (
       SELECT id FROM assets WHERE id=%s AND workspace_id=%s
       UNION
@@ -62,6 +65,8 @@ def tombstone(conn,workspace,ident):
 
     from .rights import enqueue_asset
     enqueue_asset(conn,workspace,[row['id'] for row in rows])
+    from .document_lifecycle import revoke
+    revoke(conn,workspace,[row['id'] for row in rows])
     return rows
 
 def path_for(row):

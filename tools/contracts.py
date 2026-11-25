@@ -45,7 +45,7 @@ schemas = {
  "Capability": obj({"conditioning":ref("ConditioningRequirements"),"conditioning_adapter_digest":nullable(S),"id": S, "model_id": S, "name": S, "mode": enum(MODES), "route": S, "release_id": S, "readiness": enum(["dev_ready", "blocked", "staging_qualified", "production_eligible"]), "qualified": B, "environment_profile": S, "available": B, "unavailable_reason": nullable(S), "price_credits": I, "parameters": ANY, "limits": ANY, "languages": arr(S), "external": B, "provider": nullable(S), "retention_days": I, "paid_only": B, "provider_details": ANY, "cancel_terms": S, "partial_terms": S, "inputs": arr(S), "outputs": arr(S), "output_mime_types": arr(S), "supports_reference_images": B, "supports_reference_audio": B, "voices": arr(S), "checkpoint_revision": S, "checkpoint_digest": nullable(S), "runtime_image_digest": nullable(S), "runtime_version": S, "license": S, "price_scope": S, "source_scope": S, "data_handling_terms": S, "limitation": S, "research_model_pins": ANY, "tokenizer_digest": nullable(S), "template_digest": nullable(S), "upstream_revision": nullable(S)}, ["id", "model_id", "name", "mode", "route", "release_id", "readiness", "qualified", "environment_profile", "price_credits", "parameters"]),
  "DifficultyLevel": obj({"id": enum(["simple", "standard", "advanced"]), "label": S, "description": S}, ["id", "label", "description"]),
  "AutoRoute": obj({"mode_group": enum(["text", "image", "music", "video", "research"]), "task_type": enum(["text", "image", "song", "speech", "effects", "video", "research"]), "difficulty": enum(["simple", "standard", "advanced"]), "capability_id": nullable(S), "available": B, "reason": S, "limitation": nullable(S)}, ["mode_group", "task_type", "difficulty", "capability_id", "available", "reason", "limitation"]),
- "RoutingPreview": obj({"version": S, "difficulty_levels": arr(ref("DifficultyLevel")), "auto_routes": arr(ref("AutoRoute"))}, ["version", "difficulty_levels", "auto_routes"]),
+ "RoutingPreview": obj({"version": S, "difficulty_levels": arr(ref("DifficultyLevel")), "auto_routes": arr(ref("AutoRoute")),"document_auto_routes":arr(ref("AutoRoute"))}, ["version", "difficulty_levels", "auto_routes"]),
  "RoutingResolution": obj({"version": S, "selection": enum(["auto", "explicit"]), "mode_group": enum(["text", "image", "music", "video", "research", "export"]), "task_type": enum(["text", "image", "song", "speech", "effects", "video", "research", "export"]), "difficulty": enum(["simple", "standard", "advanced"]), "capability_id": S, "reason": S, "limitation": nullable(S)}, ["version", "selection", "mode_group", "task_type", "difficulty", "capability_id", "reason", "limitation"]),
  "UploadPolicy": obj({"max_size_bytes": I, "part_size_bytes": I, "multipart_part_size_bytes": I, "allowed_mime_types": arr(S)}, ["max_size_bytes", "part_size_bytes", "allowed_mime_types"]),
  "Capabilities": obj({"schema_version": S, "catalog_version": S, "price_version": S, "capabilities": arr(ref("Capability")), "routing": ref("RoutingPreview"), "uploads": ref("UploadPolicy")}, ["schema_version", "capabilities"]),
@@ -142,6 +142,27 @@ schemas["ResearchWebPins"] = obj({
     "verifier": enum(["exact-source-substring-sha256-v1"]),
     "source_relation_policy": enum(["explicit-source-facts-v1"]),
 }, ["pipeline_release_id","pipeline_digest","profile_id","profile_sha256","verifier","source_relation_policy"], additionalProperties=False)
+schemas['ResearchDocumentSource']=obj({
+    'id':{'type':'string','minLength':1,'maxLength':160},'checksum':{'type':'string','pattern':'^[a-f0-9]{64}$'},
+    'size_bytes':{'type':'integer','minimum':1,'maximum':262144},'mime_type':enum(['text/plain']),'expires_at':DT,
+},['id','checksum','size_bytes','mime_type','expires_at'],additionalProperties=False)
+schemas['ResearchDocumentPins']=obj({
+    'version':{'type':'integer','const':1},'pipeline_release_id':{'type':'string','minLength':1,'maxLength':100},
+    'pipeline_digest':{'type':'string','pattern':'^[a-f0-9]{64}$'},
+    'verifier':enum(['workspace-text-byte-range-sha256-v1']),'source_scope':enum(['selected-workspace-text-v1']),
+},['version','pipeline_release_id','pipeline_digest','verifier','source_scope'],additionalProperties=False)
+for _document_schema in ('Capability','Quote'):
+    schemas[_document_schema]['properties']['research_document_pins']=ref('ResearchDocumentPins')
+schemas['Quote']['properties'].update(document_sources={'type':'array','items':ref('ResearchDocumentSource'),'minItems':1,'maxItems':8},document_source_expires_at=DT)
+schemas['Job']['properties']['document_source_expires_at']=DT
+for _document_schema,_document_required in [('Capability',['research_document_pins']),('Quote',['research_document_pins','document_sources','document_source_expires_at']),('Job',['document_source_expires_at'])]:
+    schemas[_document_schema].setdefault('allOf',[]).append({'if':{'properties':{'route':{'const':'workspace-documents-readonly'}},'required':['route']},'then':{'required':_document_required}})
+schemas['Source']['properties'].update(source_kind=enum(['workspace_text']),asset_id={'type':'string','minLength':1,'maxLength':160},
+    full_asset_sha256={'type':'string','pattern':'^[a-f0-9]{64}$'},start_byte={'type':'integer','minimum':0,'maximum':262143},
+    end_byte={'type':'integer','minimum':1,'maximum':262144},filename={'type':'string','minLength':1,'maxLength':255},expires_at=DT)
+schemas['Source']['allOf']=[{'if':{'properties':{'source_kind':{'const':'workspace_text'}},'required':['source_kind']},
+    'then':{'required':['asset_id','full_asset_sha256','start_byte','end_byte','filename','expires_at','conflict'],
+            'properties':{'url':{'type':'string','pattern':'^workspace-text:[A-Za-z0-9_-]{1,160}#bytes=[0-9]+-[0-9]+$'}}}}]
 for _research_schema in ("Capability", "Quote"):
     schemas[_research_schema]["properties"]["research_web_pins"] = ref("ResearchWebPins")
 # Additive staff metadata must not precede the original Kotlin positional
@@ -590,6 +611,20 @@ def registered_format_fixtures():
          "fixture_value":{"classification":"feature","confidence":0.75,"entities":[{"name":"Tulshe","kind":"organization"}]}},
     ]}
 
+def workspace_document_fixture():
+    """Original synthetic wire bytes, never an upload or runtime attestation."""
+    from services.research.documents import MODEL,RELEASE,component_pins
+    content='Original synthetic workspace notes\r\nThe Sample Observatory opened in 1901. বাংলা · Café · 🎵\r\n'
+    raw=content.encode('utf-8');ident='asset_'+'a'*32;checksum=hashlib.sha256(raw).hexdigest()
+    identity={'asset_id':ident,'full_asset_sha256':checksum,'start_byte':0,'end_byte':len(raw)}
+    fingerprint=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    source={'id':'document_'+fingerprint,'title':'workspace-notes.txt','filename':'workspace-notes.txt',
+        'url':f'workspace-text:{ident}#bytes=0-{len(raw)}','retrieved_at':NOW,'passage':content,'digest':checksum,
+        'source_kind':'workspace_text',**identity,'expires_at':'2026-12-14T20:00:00Z','conflict':False}
+    snapshot={'id':ident,'checksum':checksum,'size_bytes':len(raw),'mime_type':'text/plain','expires_at':source['expires_at']}
+    return {'scope':'Original synthetic contract-codec fixture only; no file upload or model/GPU inference.',
+        'content':content,'source':source,'snapshot':snapshot,'pins':component_pins(),'model_id':MODEL,'release_id':RELEASE}
+
 def fixtures():
     ws = {"id": "workspace_alpha", "name": "Alpha Studio", "role": "owner", "plan": "creator"}
     project = {"id": "project_fixture", "workspace_id": "workspace_alpha", "name": "First creation", "revision": 1, "created_at": NOW, "updated_at": NOW, "archived": False}
@@ -608,7 +643,9 @@ def fixtures():
     for ext_id, ext_mode, ext_price in [("external-video", "video", 124), ("external-audio", "song", 21)]:
         caps.append({"id": ext_id, "name": ext_id.replace("-", " ").title() + " fixture", "mode": ext_mode, "model_id": ext_id + "-fixture", "route": "fixture-mcp", "release_id": "fixture-provider-v1", "readiness": "dev_ready", "qualified": False, "environment_profile": "cpu-dev", "available": True, "price_credits": ext_price, "parameters": {}, "limits": {"duration_seconds": 5 if ext_mode == "video" else 120}, "languages": ["en"], "external": True, "provider": "fixture-provider", "paid_only": True, "provider_details": {"region": "us", "retention_policy": "fixture-no-external-transfer", "policy_version": "fixture-consent-v1", "data_destination": "local deterministic fixture", "live_enabled": False}})
     users = [{"id":"user_alice","email":"alice@example.test","name":"Alice","workspaces":[ws]},{"id":"user_bob","email":"bob@example.test","name":"Bob","workspaces":[{"id":"workspace_beta","name":"Beta Studio","role":"owner","plan":"free"}]},{"id":"user_viewer","email":"viewer@example.test","name":"Viewer","workspaces":[dict(ws, role="viewer")]}]
-    from services.api.routing import preview, CANCEL_TERMS, PARTIAL_TERMS
+    from services.api.routing import preview, CANCEL_TERMS, PARTIAL_TERMS,VERSION as ROUTING_VERSION
+    from services.api.catalog import workspace_document_capabilities
+    caps.extend(workspace_document_capabilities('creator',30))
     from services.workers.image.registry import capabilities as image_capabilities
     caps.extend(image_capabilities("creator",30,status={}))
     from services.workers.media.native.registry import capabilities as native_media_capabilities
@@ -623,11 +660,11 @@ def fixtures():
     caps.extend(research_capabilities('creator',30,enabled=False))
     for cap in caps:
         cap.setdefault("cancel_terms",CANCEL_TERMS);cap.setdefault("partial_terms",PARTIAL_TERMS)
-    quote.update(cancel_terms=CANCEL_TERMS,partial_terms=PARTIAL_TERMS,routing={"version":"routing_2026_11_v2","selection":"explicit","mode_group":"text","task_type":"text","difficulty":"standard","capability_id":"text-standard","reason":"Using your explicitly selected model.","limitation":"Difficulty does not replace an explicitly selected model."})
+    quote.update(cancel_terms=CANCEL_TERMS,partial_terms=PARTIAL_TERMS,routing={"version":ROUTING_VERSION,"selection":"explicit","mode_group":"text","task_type":"text","difficulty":"standard","capability_id":"text-standard","reason":"Using your explicitly selected model.","limitation":"Difficulty does not replace an explicitly selected model."})
     job["routing"]=quote["routing"]
     vectors = {"schema_version":VERSION,"profile":"cpu-dev","users":users,"funding_sources":["allowance","paid"],"fixture_behaviors":{"oidc":"synthetic-session-only","provider":"stable-request-id-unknown-then-reconciled","object_storage":"checksum-bound-upload-expiring-download","checkout":"signed-fixture-receipt-only","search":"frozen-corpus-read-only"},"scenarios":[{"id":"idempotent-replay","expected_jobs":1,"expected_debits":1},{"id":"changed-body","http_status":409,"error_code":"idempotency_conflict"},{"id":"stale-quote","http_status":409,"error_code":"stale_quote"},{"id":"insufficient-credit","http_status":402,"error_code":"insufficient_credits"},{"id":"cross-workspace","http_status":404},{"id":"viewer-submit","http_status":403},{"id":"event-replay-gap","http_status":410,"error_code":"replay_gap"},{"id":"provider-unknown","reconciling":True,"charge_state":"reserved","max_submit_attempts":1},{"id":"queued-cancel","state":"cancelled","charged_credits":0},{"id":"duplicate-settle","settlement_entries":1},{"id":"signed-link-renewal","old_link_rejected":True,"new_link_allowed":True}]}
     book = {"version":FIXTURE_PRICE_VERSION,"currency":"USD","effective_at":NOW,"credits_are_integers":True,"money_is_minor_units":True,"tiers":[{"id":tier,"monthly_minor":minor,"included_credits":allowance,"active_jobs":active,"retention_days":retention} for tier,minor,allowance,active,retention in [("free",0,100,1,7),("creator",1999,4000,2,30),("pro",3999,9500,4,90),("team",9999,22500,10,180),("enterprise",None,None,None,None)]],"packs":[{"id":"credits_1000","price_minor":1000,"credits":1000,"expires":False,"paid_only":True},{"id":"credits_3000","price_minor":3000,"credits":3000,"expires":False,"paid_only":True}],"skus":[{"capability_id":c["id"],"mode":c["mode"],"credits":c["price_credits"],"limits":c["limits"]} for c in caps],"premium_floor_vectors":[{"name":name,"delivered_cost_minor":cost,"gross_value_per_credit_minor":"1","channel_fee":"0.30","margin_target":"0.25","fixed_fee_minor":0,"expected_credits":expected} for name,cost,expected in [("runway_illustrative",65,124),("veo_lite_illustrative",24,46),("veo_fast_illustrative",45,86),("lyria_illustrative",11,21)]],"live_rates_verified":False,"store_eligibility_verified":False}
-    return {"session":("Session",{"user":{k:v for k,v in users[0].items() if k!="workspaces"},"token":"fixture-token-not-a-real-credential","csrf_token":"fixture-csrf-not-a-real-credential","workspaces":[ws]}),"project":("Project",project),"quote":("Quote",quote),"job":("Job",job),"credits":("Credits",credits),"asset":("Asset",asset),"upload":("UploadReservation",{"asset":asset,"upload_url":"http://localhost:8000/v1/assets/asset_fixture/content?token=fixture","expires_at":"2026-11-14T20:15:00Z","method":"PUT","headers":{"Content-Type":"text/plain"}}),"report":("ResearchReport",report),"capabilities":("Capabilities",{"schema_version":VERSION,"catalog_version":"catalog_2026_11_v1","price_version":FIXTURE_PRICE_VERSION,"capabilities":caps,"routing":preview(caps),"uploads":{"max_size_bytes":20971520,"part_size_bytes":5242880,"multipart_part_size_bytes":5242880,"allowed_mime_types":["audio/mpeg","audio/wav","image/jpeg","image/png","text/plain","video/mp4"]}}),"events":(None,events),"seed":(None,vectors),"price-book":(None,book),"registered-json-formats":(None,registered_format_fixtures())}
+    return {"session":("Session",{"user":{k:v for k,v in users[0].items() if k!="workspaces"},"token":"fixture-token-not-a-real-credential","csrf_token":"fixture-csrf-not-a-real-credential","workspaces":[ws]}),"project":("Project",project),"quote":("Quote",quote),"job":("Job",job),"credits":("Credits",credits),"asset":("Asset",asset),"upload":("UploadReservation",{"asset":asset,"upload_url":"http://localhost:8000/v1/assets/asset_fixture/content?token=fixture","expires_at":"2026-11-14T20:15:00Z","method":"PUT","headers":{"Content-Type":"text/plain"}}),"report":("ResearchReport",report),"capabilities":("Capabilities",{"schema_version":VERSION,"catalog_version":"catalog_2026_11_v1","price_version":FIXTURE_PRICE_VERSION,"capabilities":caps,"routing":preview(caps),"uploads":{"max_size_bytes":20971520,"part_size_bytes":5242880,"multipart_part_size_bytes":5242880,"allowed_mime_types":["audio/mpeg","audio/wav","image/jpeg","image/png","text/plain","video/mp4"]}}),"events":(None,events),"seed":(None,vectors),"price-book":(None,book),"registered-json-formats":(None,registered_format_fixtures()),"workspace-documents":(None,workspace_document_fixture())}
 
 WORKER = obj({"schema_version":S,"request_id":S,"attempt_id":S,"job_id":S,"workspace_id":S,"project_id":S,"mode":enum(JOB_MODES),"model_id":S,"release_id":S,"checkpoint_digest":S,"engine_build":S,"deployment_cell":S,"input":ref("JobInput"),"input_asset_refs":arr(obj({"asset_id":S,"sha256":S,"url":S,"expires_at":DT},["asset_id","sha256","url","expires_at"])),"limits":ANY,"deadline":DT,"lease_id":S,"billing_unit":S,"price_version":S,"region":S,"consent":nullable(ref("Consent")),"tenant_cache_namespace":S},["schema_version","request_id","attempt_id","job_id","workspace_id","project_id","mode","model_id","release_id","checkpoint_digest","engine_build","deployment_cell","input","limits","deadline","lease_id","billing_unit","price_version","region","tenant_cache_namespace"])
 PROVIDER = obj({"schema_version":S,"request_id":S,"attempt_id":S,"job_id":S,"reservation_id":S,"provider_id":S,"model_id":S,"region":S,"rate_revision":S,"max_spend_minor":I,"currency":S,"max_units":I,"unit":S,"consent":ref("Consent"),"asset_refs":arr(obj({"asset_id":S,"url":S,"expires_at":DT},["asset_id","url","expires_at"])),"input":ref("JobInput"),"deadline":DT},["schema_version","request_id","attempt_id","job_id","reservation_id","provider_id","model_id","region","rate_revision","max_spend_minor","currency","max_units","unit","consent","asset_refs","input","deadline"])

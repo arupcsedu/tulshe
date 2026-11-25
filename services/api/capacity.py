@@ -45,7 +45,7 @@ def requirements(q):
     else:pool='cpu-media'
     if mode=='text':
         tokens=limits.get('max_input_tokens',8000)+params.get('max_output_tokens',limits.get('max_output_tokens',2000))
-    elif 'research' in mode and route!='approved-web-readonly':
+    elif 'research' in mode and route not in {'approved-web-readonly','workspace-documents-readonly'}:
         tokens=limits.get('max_model_input_tokens',16000)+limits.get('max_model_output_tokens',limits.get('max_output_tokens',6000))
     if pool=='gpu-text':gpu=180000
     elif pool=='gpu-research':gpu=180000 if route=='native-sglang-text' else 600000 # text or two research stages
@@ -64,6 +64,9 @@ def requirements(q):
         # This extractive route performs bounded network/capture work, not LLM
         # inference. It must not reserve fictitious model-context tokens.
         units=(params.get('max_searches',limits['max_searches'])+params.get('max_pages',limits['max_pages']))*1000
+    if route=='workspace-documents-readonly':
+        # Bound local file and excerpt work; this route never invokes a model.
+        units=limits['max_input_bytes']+limits['max_passages']*limits['max_passage_chars']*4
     if route.startswith('live-provider-'):units=limits['max_provider_units_ms']
     return {'pool_id':pool,'task_queue':queue_for(q),'capability_id':q['capability_id'],'context_tokens':tokens,'estimated_gpu_millis':gpu,'work_units':units}
 

@@ -56,8 +56,13 @@ def _export(job,cancelled,stack):
     if fmt in {'md','pdf','html'}:
         from services.api.jobs import get_job
         from .documents import export as export_document
-        with transaction() as conn:report_job=get_job(conn,workspace,q['input']['report_job_id'])
+        with transaction() as conn:
+            report_job=get_job(conn,workspace,q['input']['report_job_id'])
+            from services.api.document_lifecycle import assert_live as assert_document_live,selected as document_report
+            assert_document_live(conn,report_job['payload'])
         mime,metadata=export_document(report_job['result']['report'],fmt,path,cancelled)
+        if document_report(report_job['payload']):
+            metadata.update(workspace_document_export=True,source_assets=[{'asset_id':source['id'],'sha256':source['checksum']} for source in report_job['payload']['document_sources']])
         return path,mime,{**metadata,'source_job_id':report_job['id']}
     timeline=q['input']['timeline'];width=timeline['width'];height=timeline['height'];duration=sum(c['duration_ms'] for c in timeline['clips'])/1000
     segments=[];audio_segments=[]

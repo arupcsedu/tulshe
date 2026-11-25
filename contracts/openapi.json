@@ -1457,6 +1457,25 @@
       },
       "Capability": {
         "additionalProperties": true,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "workspace-documents-readonly"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "research_document_pins"
+              ]
+            }
+          }
+        ],
         "properties": {
           "adapter_digest": {
             "pattern": "^[0-9a-f]{64}$",
@@ -1633,6 +1652,9 @@
           },
           "release_id": {
             "type": "string"
+          },
+          "research_document_pins": {
+            "$ref": "#/components/schemas/ResearchDocumentPins"
           },
           "research_model_pins": {
             "additionalProperties": true,
@@ -3699,6 +3721,23 @@
         "additionalProperties": true,
         "allOf": [
           {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "workspace-documents-readonly"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "document_source_expires_at"
+              ]
+            }
+          },
+          {
             "not": {
               "required": [
                 "output_profile",
@@ -3760,6 +3799,10 @@
             "$ref": "#/components/schemas/ConditioningRefs"
           },
           "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "document_source_expires_at": {
             "format": "date-time",
             "type": "string"
           },
@@ -5116,6 +5159,25 @@
         "additionalProperties": true,
         "allOf": [
           {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "workspace-documents-readonly"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "research_document_pins",
+                "document_sources",
+                "document_source_expires_at"
+              ]
+            }
+          },
+          {
             "not": {
               "required": [
                 "output_profile",
@@ -5193,6 +5255,18 @@
           },
           "deployment_cell_id": {
             "type": "string"
+          },
+          "document_source_expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "document_sources": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchDocumentSource"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
           },
           "expires_at": {
             "format": "date-time",
@@ -5274,6 +5348,9 @@
           },
           "release_id": {
             "type": "string"
+          },
+          "research_document_pins": {
+            "$ref": "#/components/schemas/ResearchDocumentPins"
           },
           "research_model_pins": {
             "additionalProperties": true,
@@ -5437,6 +5514,81 @@
           "project_id",
           "capability_id",
           "input"
+        ],
+        "type": "object"
+      },
+      "ResearchDocumentPins": {
+        "additionalProperties": false,
+        "properties": {
+          "pipeline_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "pipeline_release_id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "source_scope": {
+            "enum": [
+              "selected-workspace-text-v1"
+            ],
+            "type": "string"
+          },
+          "verifier": {
+            "enum": [
+              "workspace-text-byte-range-sha256-v1"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "pipeline_release_id",
+          "pipeline_digest",
+          "verifier",
+          "source_scope"
+        ],
+        "type": "object"
+      },
+      "ResearchDocumentSource": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "mime_type": {
+            "enum": [
+              "text/plain"
+            ],
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 262144,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "checksum",
+          "size_bytes",
+          "mime_type",
+          "expires_at"
         ],
         "type": "object"
       },
@@ -5879,6 +6031,12 @@
             },
             "type": "array"
           },
+          "document_auto_routes": {
+            "items": {
+              "$ref": "#/components/schemas/AutoRoute"
+            },
+            "type": "array"
+          },
           "version": {
             "type": "string"
           }
@@ -6021,7 +6179,43 @@
       },
       "Source": {
         "additionalProperties": true,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "source_kind": {
+                  "const": "workspace_text"
+                }
+              },
+              "required": [
+                "source_kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "url": {
+                  "pattern": "^workspace-text:[A-Za-z0-9_-]{1,160}#bytes=[0-9]+-[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "asset_id",
+                "full_asset_sha256",
+                "start_byte",
+                "end_byte",
+                "filename",
+                "expires_at",
+                "conflict"
+              ]
+            }
+          }
+        ],
         "properties": {
+          "asset_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
           "attribution": {
             "type": "string"
           },
@@ -6032,6 +6226,24 @@
             "type": "boolean"
           },
           "digest": {
+            "type": "string"
+          },
+          "end_byte": {
+            "maximum": 262144,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "filename": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "full_asset_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
             "type": "string"
           },
           "id": {
@@ -6071,6 +6283,17 @@
           },
           "revision": {
             "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "workspace_text"
+            ],
+            "type": "string"
+          },
+          "start_byte": {
+            "maximum": 262143,
+            "minimum": 0,
+            "type": "integer"
           },
           "title": {
             "type": "string"

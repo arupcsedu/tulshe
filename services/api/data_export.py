@@ -35,8 +35,12 @@ def snapshot(conn,user,*,workspace_id=None,project_id=None):
             if len(group)>remaining:fail(413,'data_export_too_large','This account has many retained stream events. Export one project at a time.')
             events.extend({'job_id':row['id'],**v} for v in group)
     visible=[]
+    from .document_lifecycle import asset_live
     for row in artifact_rows:
+        if not asset_live(conn,row):continue
         assets.assert_safe(conn,row);visible.append(assets.public_asset(row))
+    visible_ids={row['id'] for row in visible}
+    artifact_rows=[row for row in artifact_rows if row['id'] in visible_ids]
     history=conn.execute('SELECT * FROM project_history WHERE project_id=ANY(%s) ORDER BY project_id,revision LIMIT %s',(identifiers,MAX_ENTRIES+1)).fetchall()
     if len(history)>MAX_ENTRIES:fail(413,'data_export_too_large','Export one project at a time.')
     result={'schema_version':'1.0.0','user':{'id':user['user_id'],**{key:user[key] for key in ['email','name']}},'user_id':user['user_id'],'workspaces':workspaces,'projects':projects,'project_history':history,'jobs':output,'job_events':events,'assets':visible,'training_opt_in':False,'scope':'Currently authorized, unexpired retained content. Financial IDs/charges remain in job metadata. Original asset bytes are included in the ZIP archive.'}
@@ -83,7 +87,13 @@ def prepare(request,*,workspace_id=None,project_id=None):
                 fresh=assets.get_asset(conn,row['workspace_id'],row['id'])
                 if fresh['checksum']!=row['checksum'] or fresh['status']!='ready':fail(409,'export_resource_changed','An asset changed while preparing the export. Try again.')
             from .operations import assert_route
-            for job in content['jobs']:assert_route(conn,job,accepted=True)
+            for job in content['jobs']:
+                assert_route(conn,job,accepted=True)
+                if job.get('result') is not None:
+                    fresh=conn.execute('SELECT payload FROM jobs WHERE id=%s AND workspace_id=%s',(job['id'],job['workspace_id'])).fetchone()
+                    if not fresh:fail(409,'export_resource_changed','A report changed while preparing the export. Try again.')
+                    from .document_lifecycle import assert_live as assert_document_live
+                    assert_document_live(conn,fresh['payload'])
             audit(conn,None,user['user_id'],'account.content_exported',detail={'asset_count':len(rows),'size_bytes':path.stat().st_size})
         return path,directory
     except BaseException:shutil.rmtree(directory,ignore_errors=True);raise

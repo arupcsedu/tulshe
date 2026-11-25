@@ -67,6 +67,7 @@ def public_job(row,*,conn=None):
     for key in ('tool_profile','tool_profile_sha256'):
         if quote.get(key) is not None:result[key]=deepcopy(quote[key])
     if quote.get('text_profile_sha256') is not None:result['text_profile_sha256']=quote['text_profile_sha256']
+    if quote.get('document_source_expires_at'):result['document_source_expires_at']=quote['document_source_expires_at']
     result["event_cursor"]=f"{row['id']}:{row['event_cursor']}"
     from .retention import expired
     if quote.get('content_removed') or expired(row):
@@ -77,6 +78,9 @@ def public_job(row,*,conn=None):
         result.update(result=None,output_text='')
         if row['state'] not in config.TERMINAL:
             result['error']={'code':'text_profile_withdrawn','message':'The accepted text profile is no longer eligible. Pending output is unavailable.'}
+    from . import document_lifecycle
+    if document_lifecycle.selected(quote) and (conn is None or not document_lifecycle.live(conn,quote)):
+        result.update(result=None,output_text='',error={'code':'result_withdrawn','message':'A referenced workspace document is no longer available. Charge history remains visible.'})
     if conn:
         from .operations import control
         from .rights import withdrawn
@@ -111,6 +115,8 @@ def draft_parent(conn,workspace,ident,project_id=None):
     if accepted.get('mode') not in {'text','research_brief','deep_research'}:fail(422,'unsupported_parent','Only text and research jobs can be reused as input drafts.')
     from .retention import expired
     if accepted.get('content_removed') or expired(parent):fail(410,'parent_content_unavailable','The original input is no longer retained.')
+    from .document_lifecycle import assert_live as assert_document_live
+    assert_document_live(conn,accepted)
     from .operations import control
     from .rights import withdrawn
     try:
@@ -169,6 +175,23 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         try:configured().assert_allowed(cap['release_id'],workspace['id'],cap['checkpoint_digest'])
         except (OSError,ValueError):fail(503,'release_retired','The private model is unavailable. No credits were reserved.')
     inputs=body["input"]
+    if cap['route']=='workspace-documents-readonly':
+        from services.research.engine import ResearchError
+        from .research_documents import bind_sources
+        question=inputs.get('prompt')
+        try:
+            if set(inputs)-{'prompt','asset_ids'} or body.get('parameters',{}):raise ResearchError('DOCUMENT_INPUT','Choose a question and ready workspace text files only.')
+            if not isinstance(question,str) or not question.strip() or '\x00' in question or len(question.encode('utf-8'))>7872:
+                raise ResearchError('DOCUMENT_INPUT','Enter a UTF-8 question within this local document profile.')
+            sources=bind_sources(conn,workspace['id'],body['project_id'],inputs.get('asset_ids',[]))
+        except (UnicodeError,ResearchError) as error:
+            code=getattr(error,'code','DOCUMENT_INPUT')
+            message='Enter a nonempty UTF-8 question within the 7,872-byte local limit.' if code=='DOCUMENT_INPUT' else 'Choose ready UTF-8 text files, at most eight files of 256 KiB each and 1 MiB total.'
+            fail(422,'document_source_unavailable',message,reason_code=code)
+        cap={**cap,'document_sources':sources}
+        return (cap,resolution) if with_routing else cap
+    if 'research' in cap['mode'] and inputs.get('asset_ids'):
+        fail(422,'unsupported_input','Choose workspace-file research to read attached text files. This route accepts a question only.')
     if cap['route']=='native-conditioned-video':
         from .conditioning import validate_quote as validate_conditioning
         validate_conditioning(conn,workspace['id'],body,cap)
@@ -309,6 +332,12 @@ def quote(conn,workspace,user,body):
     if cap.get('data_handling_terms'):payload['data_handling_terms']=cap['data_handling_terms']
     if cap.get('research_model_pins'):payload['research_model_pins']=cap['research_model_pins']
     if cap.get('research_web_pins'):payload['research_web_pins']=cap['research_web_pins']
+    if cap.get('research_document_pins'):
+        payload['research_document_pins']=cap['research_document_pins']
+        payload['document_sources']=cap['document_sources']
+        from datetime import datetime
+        deadlines=[datetime.fromisoformat(source['expires_at'].replace('Z','+00:00')) for source in payload['document_sources']]
+        payload['document_source_expires_at']=min([datetime.fromisoformat(payload['created_at'])+timedelta(days=payload['retention_days']),*deadlines]).isoformat()
     assert_text_quote(cap)
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
     return payload
@@ -377,6 +406,8 @@ def admit(conn,workspace,user,quote_id,key):
         fail(409,'release_withdrawn','The accepted video component pins or execution limits changed. Request a fresh quote.')
     if q.get('research_web_pins')!=cap.get('research_web_pins'):
         fail(409,'release_withdrawn','The accepted research source policy changed. Request a fresh quote before starting it.')
+    if q.get('research_document_pins')!=cap.get('research_document_pins') or q.get('document_sources')!=cap.get('document_sources'):
+        fail(409,'release_withdrawn','The accepted workspace document snapshot or pipeline changed. Request a fresh quote.')
     if cap['route']!='editor-export':
         from .safety import check_input
         decision=check_input(conn,workspace['id'],immutable,cap)
@@ -406,15 +437,19 @@ def admit(conn,workspace,user,quote_id,key):
         assert_writer(conn)
         try:fixed_tools.assert_current(q)
         except fixed_tools.TOOL_ERRORS:fail(409,'release_withdrawn','The accepted calculator profile changed. Request a fresh quote.')
+    from .document_lifecycle import assert_live as assert_document_live
+    assert_document_live(conn,q)
     ident=uid("job")
     conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
     billing.reserve(conn,workspace["id"],ident,q["max_credits"],is_external(q))
     queue=resource['task_queue']
     conn.execute("INSERT INTO outbox(job_id,task_queue) VALUES(%s,%s)",(ident,queue))
     capacity.reserve(conn,ident,workspace,resource,policy)
+    assert_document_live(conn,q)
     emit(conn,ident,"state",{"state":"queued","charge_state":"reserved","reserved_credits":q["max_credits"]})
     audit(conn,workspace["id"],user["user_id"],"job.admitted",ident,{"quote_id":quote_id,"max_credits":q["max_credits"]})
-    return public_job(get_job(conn,workspace["id"],ident))
+    assert_document_live(conn,q)
+    return public_job(get_job(conn,workspace["id"],ident),conn=conn)
 
 def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expected_worker_lease=None,publication_guard=None):
     conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace,))

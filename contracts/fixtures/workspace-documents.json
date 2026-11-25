@@ -1,0 +1,36 @@
+{
+  "content": "Original synthetic workspace notes\r\nThe Sample Observatory opened in 1901. বাংলা · Café · 🎵\r\n",
+  "model_id": "workspace-text-extractive",
+  "pins": {
+    "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+    "pipeline_release_id": "workspace-text-research-v1",
+    "source_scope": "selected-workspace-text-v1",
+    "verifier": "workspace-text-byte-range-sha256-v1",
+    "version": 1
+  },
+  "release_id": "workspace-text-research-v1",
+  "scope": "Original synthetic contract-codec fixture only; no file upload or model/GPU inference.",
+  "snapshot": {
+    "checksum": "ad4588960e108d018bd6a11a0f456e634fecefa8aed91351685fe7551a03368c",
+    "expires_at": "2026-12-14T20:00:00Z",
+    "id": "asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "mime_type": "text/plain",
+    "size_bytes": 109
+  },
+  "source": {
+    "asset_id": "asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "conflict": false,
+    "digest": "ad4588960e108d018bd6a11a0f456e634fecefa8aed91351685fe7551a03368c",
+    "end_byte": 109,
+    "expires_at": "2026-12-14T20:00:00Z",
+    "filename": "workspace-notes.txt",
+    "full_asset_sha256": "ad4588960e108d018bd6a11a0f456e634fecefa8aed91351685fe7551a03368c",
+    "id": "document_8b127bc2e38031aa8cd2c2ae3dc38fc343e7db61036388febe83901edcbaaa59",
+    "passage": "Original synthetic workspace notes\r\nThe Sample Observatory opened in 1901. বাংলা · Café · 🎵\r\n",
+    "retrieved_at": "2026-11-14T20:00:00Z",
+    "source_kind": "workspace_text",
+    "start_byte": 0,
+    "title": "workspace-notes.txt",
+    "url": "workspace-text:asset_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#bytes=0-109"
+  }
+}

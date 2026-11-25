@@ -147,6 +147,36 @@
       "mode": "song"
     },
     {
+      "capability_id": "research-documents-brief",
+      "credits": 80,
+      "limits": {
+        "max_document_bytes": 262144,
+        "max_documents": 8,
+        "max_execution_seconds": 120,
+        "max_input_bytes": 1048576,
+        "max_output_bytes": 1048576,
+        "max_passage_chars": 1600,
+        "max_passages": 12,
+        "max_question_bytes": 7872
+      },
+      "mode": "research_brief"
+    },
+    {
+      "capability_id": "research-documents-deep",
+      "credits": 350,
+      "limits": {
+        "max_document_bytes": 262144,
+        "max_documents": 8,
+        "max_execution_seconds": 240,
+        "max_input_bytes": 1048576,
+        "max_output_bytes": 1048576,
+        "max_passage_chars": 1600,
+        "max_passages": 24,
+        "max_question_bytes": 7872
+      },
+      "mode": "deep_research"
+    },
+    {
       "capability_id": "image-flux-klein",
       "credits": 20,
       "limits": {

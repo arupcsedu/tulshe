@@ -137,6 +137,30 @@ def build_vectors(fixtures):
     ])
     add("structured-research-report","ResearchReport",section_report)
     add("job-structured-research-report","Job",dict(job,mode="research_brief",result={"report":section_report,"assets":[]}))
+    document_fixture=fixtures['workspace-documents'][1]
+    document_source=deepcopy(document_fixture['source']);document_id=document_source['asset_id']
+    document_report=deepcopy(section_report)
+    document_report.update(title='Original synthetic workspace research',summary=document_source['passage'],
+        claims=[{'id':'claim_fixture_1','text':document_source['passage'],'source_ids':[document_source['id']],'supported':True,'conflict':False}],
+        sources=[document_source],component_pins=document_fixture['pins'],evidence_relations=[],
+        budget={'kind':'workspace_text','documents_used':1,'documents_limit':8,'input_bytes_used':document_fixture['snapshot']['size_bytes'],'input_bytes_limit':1048576,
+            'captured_passages_used':1,'captured_passages_limit':12,'captured_chars_used':len(document_source['passage']),'captured_chars_limit':19200},
+        qualification={'profile':'synthetic-contract-codec-only','synthetic_corpus':True,'live_search':False,'llm_synthesis':False})
+    add('workspace-document-source','Source',document_source)
+    add('workspace-document-report','ResearchReport',document_report)
+    document_cap=next(cap for cap in fixtures['capabilities'][1]['capabilities'] if cap['id']=='research-documents-brief')
+    document_quote=dict(quote,capability_id=document_cap['id'],mode='research_brief',model_id=document_fixture['model_id'],
+        route=document_cap['route'],release_id=document_fixture['release_id'],environment_profile=document_cap['environment_profile'],
+        limits=document_cap['limits'],max_credits=80,parameters={},input={'prompt':'When did the Sample Observatory open?','asset_ids':[document_id]},
+        research_document_pins=document_fixture['pins'],document_sources=[document_fixture['snapshot']],
+        document_source_expires_at=document_source['expires_at'],retention_days=30,
+        data_handling_terms=document_cap['data_handling_terms'],partial_terms=document_cap['partial_terms'],cancel_terms=document_cap['cancel_terms'])
+    document_quote['routing']={**quote['routing'],'mode_group':'research','task_type':'research','capability_id':document_cap['id'],
+        'reason':'Using selected workspace text files.','limitation':'Synthetic contract codec example; no actual file upload.'}
+    add('workspace-document-quote','Quote',document_quote)
+    add('workspace-document-job','Job',dict(job,capability_id=document_cap['id'],mode='research_brief',route=document_cap['route'],state='partial',
+        model_id=document_fixture['model_id'],release_id=document_fixture['release_id'],max_credits=80,charged_credits=80,
+        document_source_expires_at=document_source['expires_at'],result={'report':document_report,'assets':[]}))
     add("project-branch", "ProjectBranch", dict(project, parent_project_id="project_origin",
         parent_revision=3, asset_mapping={"asset_origin":"asset_copy"}))
     add("export-pdf", "ExportQuoteRequest", {"format":"pdf","report_job_id":job["id"]})

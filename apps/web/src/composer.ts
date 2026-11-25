@@ -1,4 +1,5 @@
 import type {Capabilities, Capability, Quote} from '../../../sdk/typescript';
+import {DOCUMENT_ROUTE,documentAttachmentError} from './workspaceDocuments';
 
 export type CreationType = 'text' | 'music' | 'image' | 'video' | 'research';
 export type Difficulty = 'simple' | 'standard' | 'advanced';
@@ -9,9 +10,10 @@ export function creationType(mode: string): CreationType {
   return mode === 'image' ? 'image' : mode === 'video' ? 'video' : 'text';
 }
 
-export function composerModel(feed: Capabilities | null, type: CreationType, difficulty: Difficulty, choice: string) {
+export function composerModel(feed: Capabilities | null, type: CreationType, difficulty: Difficulty, choice: string,hasResearchFiles=false) {
   const task = type === 'music' ? 'song' : type;
-  const route = feed?.routing?.auto_routes.find(item => item.mode_group === type && item.task_type === task && item.difficulty === difficulty);
+  const routes=type==='research'&&hasResearchFiles?feed?.routing?.document_auto_routes:feed?.routing?.auto_routes;
+  const route = routes?.find(item => item.mode_group === type && item.task_type === task && item.difficulty === difficulty);
   const id = choice === 'auto' ? route?.capability_id : choice;
   const candidate = feed?.capabilities.find(item => item.id === id && creationType(item.mode) === type);
   const capability = choice === 'auto' && (route?.available !== true || candidate?.external === true || candidate?.available === false || candidate?.readiness === 'blocked') ? undefined : candidate;
@@ -27,6 +29,7 @@ function canonicalValue(value:unknown):unknown {
 export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVersion?: string,routingVersion?:string): boolean {
   const sourcePins = ['pipeline_release_id','pipeline_digest','profile_id','profile_sha256','verifier','source_relation_policy'] as const;
   const sameSourcePolicy = sourcePins.every(key => quote.research_web_pins?.[key] === capability.research_web_pins?.[key]);
+  const sameDocuments=JSON.stringify(canonicalValue(quote.research_document_pins??null))===JSON.stringify(canonicalValue(capability.research_document_pins??null));
   const outputProfile=quote.output_profile;
   const toolProfile=quote.tool_profile;
   if(toolProfile&&outputProfile)return false;
@@ -51,7 +54,7 @@ export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVe
     JSON.stringify(canonicalValue(quote.limits??{}))===JSON.stringify(canonicalValue(capability.limits??{})) &&
     (quote.conditioning_adapter_digest??'')===(capability.conditioning_adapter_digest??capability.conditioning?.adapter_digest??'') &&
     ['cache_profile_id','cache_profile_digest','deployment_cell_id','text_profile_sha256'].every(key=>(quote[key as keyof Quote]??'')===(capability[key as keyof Capability]??'')) &&
-    sameSourcePolicy && quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
+    sameSourcePolicy && sameDocuments && quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
     (!cancelTerms || quote.cancel_terms === cancelTerms) &&
     (!partialTerms || quote.partial_terms === partialTerms) && (quote.data_handling_terms??'')===(capability.data_handling_terms??'') && (!routingVersion || quote.routing?.version === routingVersion);
 }
@@ -77,11 +80,12 @@ export function supportsImageReferences(capability?: Capability): boolean {
 }
 export function supportsPromptFiles(capability?:Capability,parameters:Record<string,unknown>={}):boolean {
   if(parameters.tool_preset!==undefined)return false;
+  if(capability&&['research_brief','deep_research'].includes(capability.mode))return capability.route===DOCUMENT_ROUTE;
   if(capability?.mode==='text'&&['native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'].includes(capability.route))return false;
   return !(capability?.mode==='video' && !capability.conditioning && capability.inputs?.length===1 && capability.inputs[0]==='text');
 }
 export function promptFileError(capability:Capability|undefined,assets:unknown[],parameters:Record<string,unknown>={}):string|null {
-  return assets.length&&!supportsPromptFiles(capability,parameters)?'This model accepts text prompts only. Remove attached files before creating.':null;
+  return documentAttachmentError(capability,assets)??(assets.length&&!supportsPromptFiles(capability,parameters)?'This model accepts text prompts only. Remove attached files before creating.':null);
 }
 export function validateCreationParameters(capability: Capability | undefined, parameters: Record<string,unknown>): string | null {
   if (!capability) return 'Choose an available model.';

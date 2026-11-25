@@ -288,6 +288,116 @@
       "route": "fixture-mcp"
     },
     {
+      "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+      "environment_profile": "workspace-documents-local",
+      "external": false,
+      "id": "research-documents-brief",
+      "inputs": [
+        "text",
+        "files"
+      ],
+      "label": "Workspace files · Brief",
+      "languages": [
+        "und"
+      ],
+      "limits": {
+        "max_document_bytes": 262144,
+        "max_documents": 8,
+        "max_execution_seconds": 120,
+        "max_input_bytes": 1048576,
+        "max_output_bytes": 1048576,
+        "max_passage_chars": 1600,
+        "max_passages": 12,
+        "max_question_bytes": 7872
+      },
+      "mode": "research_brief",
+      "model_id": "workspace-text-extractive",
+      "name": "Workspace files · Brief",
+      "outputs": [
+        "report"
+      ],
+      "paid_only": false,
+      "parameters": {},
+      "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+      "price_credits": 80,
+      "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "workspace-text-research-v1",
+      "research_document_pins": {
+        "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+        "pipeline_release_id": "workspace-text-research-v1",
+        "source_scope": "selected-workspace-text-v1",
+        "verifier": "workspace-text-byte-range-sha256-v1",
+        "version": 1
+      },
+      "retention_days": 30,
+      "route": "workspace-documents-readonly",
+      "source_scope": "Selected workspace UTF-8 text files only",
+      "supports_reference_images": false,
+      "unavailable_code": null,
+      "unavailable_reason": null
+    },
+    {
+      "available": true,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "data_handling_terms": "Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.",
+      "environment_profile": "workspace-documents-local",
+      "external": false,
+      "id": "research-documents-deep",
+      "inputs": [
+        "text",
+        "files"
+      ],
+      "label": "Workspace files · Deep",
+      "languages": [
+        "und"
+      ],
+      "limits": {
+        "max_document_bytes": 262144,
+        "max_documents": 8,
+        "max_execution_seconds": 240,
+        "max_input_bytes": 1048576,
+        "max_output_bytes": 1048576,
+        "max_passage_chars": 1600,
+        "max_passages": 24,
+        "max_question_bytes": 7872
+      },
+      "mode": "deep_research",
+      "model_id": "workspace-text-extractive",
+      "name": "Workspace files · Deep",
+      "outputs": [
+        "report"
+      ],
+      "paid_only": true,
+      "parameters": {},
+      "partial_terms": "Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.",
+      "price_credits": 350,
+      "price_scope": "Existing provisional local research engineering credits; no paid search or model calls.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "dev_ready",
+      "release_id": "workspace-text-research-v1",
+      "research_document_pins": {
+        "pipeline_digest": "8a0d36cee9c75ea694dbf0fe305c1e95a1dd6c0079b92ca34b431074efd9e64f",
+        "pipeline_release_id": "workspace-text-research-v1",
+        "source_scope": "selected-workspace-text-v1",
+        "verifier": "workspace-text-byte-range-sha256-v1",
+        "version": 1
+      },
+      "retention_days": 30,
+      "route": "workspace-documents-readonly",
+      "source_scope": "Selected workspace UTF-8 text files only",
+      "supports_reference_images": false,
+      "unavailable_code": null,
+      "unavailable_reason": null
+    },
+    {
       "available": false,
       "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "checkpoint_digest": null,
@@ -1950,7 +2060,36 @@
         "label": "Advanced"
       }
     ],
-    "version": "routing_2026_11_v2"
+    "document_auto_routes": [
+      {
+        "available": true,
+        "capability_id": "research-documents-brief",
+        "difficulty": "simple",
+        "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+        "mode_group": "research",
+        "reason": "Using local workspace text files.",
+        "task_type": "research"
+      },
+      {
+        "available": true,
+        "capability_id": "research-documents-brief",
+        "difficulty": "standard",
+        "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+        "mode_group": "research",
+        "reason": "Using local workspace text files.",
+        "task_type": "research"
+      },
+      {
+        "available": true,
+        "capability_id": "research-documents-deep",
+        "difficulty": "advanced",
+        "limitation": "Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.",
+        "mode_group": "research",
+        "reason": "Using local workspace text files.",
+        "task_type": "research"
+      }
+    ],
+    "version": "routing_2026_11_v3"
   },
   "schema_version": "1.0.0",
   "uploads": {

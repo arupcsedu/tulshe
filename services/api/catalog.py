@@ -2,6 +2,27 @@ from . import config, routing
 from .limits import upload_policy
 from services.research.report import FROZEN_RELEASE
 
+def workspace_document_capabilities(plan,retention_days):
+    from services.research.documents import component_pins,RELEASE,MODEL
+    terms='Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.'
+    result=[]
+    for ident,mode,label,price,passages in [
+        ('research-documents-brief','research_brief','Workspace files · Brief',80,12),
+        ('research-documents-deep','deep_research','Workspace files · Deep',350,24),
+    ]:
+        available=mode!='deep_research' or plan!='free'
+        result.append({'id':ident,'name':label,'label':label,'mode':mode,'model_id':MODEL,'route':'workspace-documents-readonly','release_id':RELEASE,
+            'price_credits':price,'readiness':'dev_ready','qualified':False,'available':available,
+            'unavailable_code':None if available else 'entitlement_required','unavailable_reason':None if available else 'A paid plan is required.',
+            'environment_profile':'workspace-documents-local','languages':['und'],'inputs':['text','files'],'outputs':['report'],
+            'supports_reference_images':False,'limits':{'max_documents':8,'max_document_bytes':262144,'max_input_bytes':1048576,
+                'max_passages':passages,'max_passage_chars':1600,'max_question_bytes':7872,'max_execution_seconds':240 if mode=='deep_research' else 120,'max_output_bytes':1048576},
+            'parameters':{},'research_document_pins':component_pins(),'external':False,'paid_only':mode=='deep_research','retention_days':retention_days,
+            'provider':None,'provider_details':{},'cancel_terms':routing.CANCEL_TERMS,'partial_terms':terms,
+            'data_handling_terms':'Reads only the selected ready UTF-8 .txt files in this workspace. The question and files are not sent to a model, search provider or external service. Deleting or expiring a source revokes the dependent report and exports.',
+            'source_scope':'Selected workspace UTF-8 text files only','price_scope':'Existing provisional local research engineering credits; no paid search or model calls.'})
+    return result
+
 def capabilities(plan,workspace_id=None):
     specs=[
       ("text-standard","text","Qwen interactive · fixture",20,"fixture-vllm","fixture-text-v1",{"max_input_tokens":8000,"max_output_tokens":2000}),
@@ -89,6 +110,7 @@ def capabilities(plan,workspace_id=None):
         result.append(cap)
     from .provider_runtime import capabilities as provider_capabilities
     result.extend(provider_capabilities(plan,config.PLANS[plan]['retention_days']))
+    result.extend(workspace_document_capabilities(plan,config.PLANS[plan]['retention_days']))
     from .fixed_json import decorate
     result=[decorate(cap) for cap in result]
     from .fixed_tools import decorate as decorate_tools

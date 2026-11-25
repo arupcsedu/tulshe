@@ -12,7 +12,8 @@ def requires_sections(quote):
     route=quote.get('route');expected=REPORT_RELEASES.get(route)
     if expected is None:return False
     if quote.get('release_id')==expected:return True
-    pins=quote.get('research_web_pins' if route=='approved-web-readonly' else 'research_model_pins',{})
+    field='research_web_pins' if route=='approved-web-readonly' else 'research_document_pins' if route=='workspace-documents-readonly' else 'research_model_pins'
+    pins=quote.get(field,{})
     return isinstance(pins,dict) and pins.get('pipeline_release_id')==expected
 
 
@@ -54,7 +55,7 @@ def _budget(quote,report):
         raise ValueError('Captured evidence exceeds the retained evidence budget')
 
 
-def validate_publication(quote,result):
+def validate_publication(quote,result,*,conn=None):
     if not selected(quote,result):return
     if requires_sections(quote):
         from services.research.report import VERSION
@@ -64,6 +65,10 @@ def validate_publication(quote,result):
     if quote.get('route')=='approved-web-readonly':
         from .research_web import validate_publication as validate_web
         return validate_web(quote,result)
+    if quote.get('route')=='workspace-documents-readonly':
+        if conn is None:raise ResearchError('REPORT_POLICY','Workspace document publication requires its authorized transaction')
+        from .research_documents import validate_publication as validate_documents
+        return validate_documents(conn,quote,result.get('report'))
     try:
         report=result.get('report')
         if not isinstance(report,dict) or len(json.dumps(report,ensure_ascii=False,allow_nan=False).encode())>1048576:

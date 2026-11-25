@@ -318,6 +318,7 @@ public struct Capability: Codable, Sendable {
     public let `provider_profile_digest`: String?
     public let `workspace_namespace`: String?
     public let `adapter_digest`: String?
+    public let `research_document_pins`: ResearchDocumentPins?
     public let `research_web_pins`: ResearchWebPins?
     public let `cache_profile_id`: String?
     public let `cache_profile_digest`: String?
@@ -378,6 +379,7 @@ extension Capability {
         case `provider_profile_digest`
         case `workspace_namespace`
         case `adapter_digest`
+        case `research_document_pins`
         case `research_web_pins`
         case `cache_profile_id`
         case `cache_profile_digest`
@@ -438,6 +440,7 @@ extension Capability {
         self.`provider_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`provider_profile_digest`)
         self.`workspace_namespace` = try c.decodeIfPresent(String.self, forKey: .`workspace_namespace`)
         self.`adapter_digest` = try c.decodeIfPresent(String.self, forKey: .`adapter_digest`)
+        self.`research_document_pins` = try c.decodeIfPresent(ResearchDocumentPins.self, forKey: .`research_document_pins`)
         self.`research_web_pins` = try c.decodeIfPresent(ResearchWebPins.self, forKey: .`research_web_pins`)
         self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
         self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
@@ -498,6 +501,7 @@ extension Capability {
         try c.encodeIfPresent(self.`provider_profile_digest`, forKey: .`provider_profile_digest`)
         try c.encodeIfPresent(self.`workspace_namespace`, forKey: .`workspace_namespace`)
         try c.encodeIfPresent(self.`adapter_digest`, forKey: .`adapter_digest`)
+        try c.encodeIfPresent(self.`research_document_pins`, forKey: .`research_document_pins`)
         try c.encodeIfPresent(self.`research_web_pins`, forKey: .`research_web_pins`)
         try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
         try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)
@@ -578,24 +582,28 @@ public struct RoutingPreview: Codable, Sendable {
     public let `version`: String
     public let `difficulty_levels`: [DifficultyLevel]
     public let `auto_routes`: [AutoRoute]
+    public let `document_auto_routes`: [AutoRoute]?
 }
 extension RoutingPreview {
     private enum CodingKeys: String, CodingKey {
         case `version`
         case `difficulty_levels`
         case `auto_routes`
+        case `document_auto_routes`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.`version` = try c.decode(String.self, forKey: .`version`)
         self.`difficulty_levels` = try c.decode([DifficultyLevel].self, forKey: .`difficulty_levels`)
         self.`auto_routes` = try c.decode([AutoRoute].self, forKey: .`auto_routes`)
+        self.`document_auto_routes` = try c.decodeIfPresent([AutoRoute].self, forKey: .`document_auto_routes`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(self.`version`, forKey: .`version`)
         try c.encode(self.`difficulty_levels`, forKey: .`difficulty_levels`)
         try c.encode(self.`auto_routes`, forKey: .`auto_routes`)
+        try c.encodeIfPresent(self.`document_auto_routes`, forKey: .`document_auto_routes`)
     }
 }
 public struct RoutingResolution: Codable, Sendable {
@@ -1018,6 +1026,9 @@ public struct Quote: Codable, Sendable {
     public let `workspace_namespace`: String?
     public let `adapter_digest`: String?
     public let `provider_details`: [String: JSONValue]?
+    public let `research_document_pins`: ResearchDocumentPins?
+    public let `document_sources`: [ResearchDocumentSource]?
+    public let `document_source_expires_at`: String?
     public let `research_web_pins`: ResearchWebPins?
     public let `cache_profile_id`: String?
     public let `cache_profile_digest`: String?
@@ -1065,6 +1076,9 @@ extension Quote {
         case `workspace_namespace`
         case `adapter_digest`
         case `provider_details`
+        case `research_document_pins`
+        case `document_sources`
+        case `document_source_expires_at`
         case `research_web_pins`
         case `cache_profile_id`
         case `cache_profile_digest`
@@ -1112,6 +1126,9 @@ extension Quote {
         self.`workspace_namespace` = try c.decodeIfPresent(String.self, forKey: .`workspace_namespace`)
         self.`adapter_digest` = try c.decodeIfPresent(String.self, forKey: .`adapter_digest`)
         self.`provider_details` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`provider_details`)
+        self.`research_document_pins` = try c.decodeIfPresent(ResearchDocumentPins.self, forKey: .`research_document_pins`)
+        self.`document_sources` = try c.decodeIfPresent([ResearchDocumentSource].self, forKey: .`document_sources`)
+        self.`document_source_expires_at` = try c.decodeIfPresent(String.self, forKey: .`document_source_expires_at`)
         self.`research_web_pins` = try c.decodeIfPresent(ResearchWebPins.self, forKey: .`research_web_pins`)
         self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
         self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
@@ -1159,6 +1176,9 @@ extension Quote {
         try c.encodeIfPresent(self.`workspace_namespace`, forKey: .`workspace_namespace`)
         try c.encodeIfPresent(self.`adapter_digest`, forKey: .`adapter_digest`)
         try c.encodeIfPresent(self.`provider_details`, forKey: .`provider_details`)
+        try c.encodeIfPresent(self.`research_document_pins`, forKey: .`research_document_pins`)
+        try c.encodeIfPresent(self.`document_sources`, forKey: .`document_sources`)
+        try c.encodeIfPresent(self.`document_source_expires_at`, forKey: .`document_source_expires_at`)
         try c.encodeIfPresent(self.`research_web_pins`, forKey: .`research_web_pins`)
         try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
         try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)
@@ -1409,6 +1429,13 @@ public struct Source: Codable, Sendable {
     public let `version_url`: String?
     public let `license`: String?
     public let `attribution`: String?
+    public let `source_kind`: String?
+    public let `asset_id`: String?
+    public let `full_asset_sha256`: String?
+    public let `start_byte`: Int64?
+    public let `end_byte`: Int64?
+    public let `filename`: String?
+    public let `expires_at`: String?
 }
 extension Source {
     private enum CodingKeys: String, CodingKey {
@@ -1426,6 +1453,13 @@ extension Source {
         case `version_url`
         case `license`
         case `attribution`
+        case `source_kind`
+        case `asset_id`
+        case `full_asset_sha256`
+        case `start_byte`
+        case `end_byte`
+        case `filename`
+        case `expires_at`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1443,6 +1477,13 @@ extension Source {
         self.`version_url` = try c.decodeIfPresent(String.self, forKey: .`version_url`)
         self.`license` = try c.decodeIfPresent(String.self, forKey: .`license`)
         self.`attribution` = try c.decodeIfPresent(String.self, forKey: .`attribution`)
+        self.`source_kind` = try c.decodeIfPresent(String.self, forKey: .`source_kind`)
+        self.`asset_id` = try c.decodeIfPresent(String.self, forKey: .`asset_id`)
+        self.`full_asset_sha256` = try c.decodeIfPresent(String.self, forKey: .`full_asset_sha256`)
+        self.`start_byte` = try c.decodeIfPresent(Int64.self, forKey: .`start_byte`)
+        self.`end_byte` = try c.decodeIfPresent(Int64.self, forKey: .`end_byte`)
+        self.`filename` = try c.decodeIfPresent(String.self, forKey: .`filename`)
+        self.`expires_at` = try c.decodeIfPresent(String.self, forKey: .`expires_at`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1460,6 +1501,13 @@ extension Source {
         try c.encodeIfPresent(self.`version_url`, forKey: .`version_url`)
         try c.encodeIfPresent(self.`license`, forKey: .`license`)
         try c.encodeIfPresent(self.`attribution`, forKey: .`attribution`)
+        try c.encodeIfPresent(self.`source_kind`, forKey: .`source_kind`)
+        try c.encodeIfPresent(self.`asset_id`, forKey: .`asset_id`)
+        try c.encodeIfPresent(self.`full_asset_sha256`, forKey: .`full_asset_sha256`)
+        try c.encodeIfPresent(self.`start_byte`, forKey: .`start_byte`)
+        try c.encodeIfPresent(self.`end_byte`, forKey: .`end_byte`)
+        try c.encodeIfPresent(self.`filename`, forKey: .`filename`)
+        try c.encodeIfPresent(self.`expires_at`, forKey: .`expires_at`)
     }
 }
 public struct Claim: Codable, Sendable {
@@ -1919,6 +1967,7 @@ public struct Job: Codable, Sendable {
     public let `routing`: RoutingResolution?
     public let `progress`: JobProgress?
     public let `parent_job_id`: String?
+    public let `document_source_expires_at`: String?
     public let `output_profile`: FixedJSONOutputProfile?
     public let `text_profile_sha256`: String?
     public let `tool_profile`: CalculatorToolProfile?
@@ -1954,6 +2003,7 @@ extension Job {
         case `routing`
         case `progress`
         case `parent_job_id`
+        case `document_source_expires_at`
         case `output_profile`
         case `text_profile_sha256`
         case `tool_profile`
@@ -1989,6 +2039,7 @@ extension Job {
         self.`routing` = try c.decodeIfPresent(RoutingResolution.self, forKey: .`routing`)
         self.`progress` = try c.decodeIfPresent(JobProgress.self, forKey: .`progress`)
         self.`parent_job_id` = try c.decodeIfPresent(String.self, forKey: .`parent_job_id`)
+        self.`document_source_expires_at` = try c.decodeIfPresent(String.self, forKey: .`document_source_expires_at`)
         self.`output_profile` = try c.decodeIfPresent(FixedJSONOutputProfile.self, forKey: .`output_profile`)
         self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
         self.`tool_profile` = try c.decodeIfPresent(CalculatorToolProfile.self, forKey: .`tool_profile`)
@@ -2024,6 +2075,7 @@ extension Job {
         try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
         try c.encodeIfPresent(self.`progress`, forKey: .`progress`)
         try c.encodeIfPresent(self.`parent_job_id`, forKey: .`parent_job_id`)
+        try c.encodeIfPresent(self.`document_source_expires_at`, forKey: .`document_source_expires_at`)
         try c.encodeIfPresent(self.`output_profile`, forKey: .`output_profile`)
         try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
         try c.encodeIfPresent(self.`tool_profile`, forKey: .`tool_profile`)
@@ -3520,6 +3572,70 @@ extension ResearchWebPins {
         try c.encode(self.`profile_sha256`, forKey: .`profile_sha256`)
         try c.encode(self.`verifier`, forKey: .`verifier`)
         try c.encode(self.`source_relation_policy`, forKey: .`source_relation_policy`)
+    }
+}
+public struct ResearchDocumentSource: Codable, Sendable {
+    public let `id`: String
+    public let `checksum`: String
+    public let `size_bytes`: Int64
+    public let `mime_type`: String
+    public let `expires_at`: String
+}
+extension ResearchDocumentSource {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `checksum`
+        case `size_bytes`
+        case `mime_type`
+        case `expires_at`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`checksum` = try c.decode(String.self, forKey: .`checksum`)
+        self.`size_bytes` = try c.decode(Int64.self, forKey: .`size_bytes`)
+        self.`mime_type` = try c.decode(String.self, forKey: .`mime_type`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`checksum`, forKey: .`checksum`)
+        try c.encode(self.`size_bytes`, forKey: .`size_bytes`)
+        try c.encode(self.`mime_type`, forKey: .`mime_type`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+    }
+}
+public struct ResearchDocumentPins: Codable, Sendable {
+    public let `version`: Int64
+    public let `pipeline_release_id`: String
+    public let `pipeline_digest`: String
+    public let `verifier`: String
+    public let `source_scope`: String
+}
+extension ResearchDocumentPins {
+    private enum CodingKeys: String, CodingKey {
+        case `version`
+        case `pipeline_release_id`
+        case `pipeline_digest`
+        case `verifier`
+        case `source_scope`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`version` = try c.decode(Int64.self, forKey: .`version`)
+        self.`pipeline_release_id` = try c.decode(String.self, forKey: .`pipeline_release_id`)
+        self.`pipeline_digest` = try c.decode(String.self, forKey: .`pipeline_digest`)
+        self.`verifier` = try c.decode(String.self, forKey: .`verifier`)
+        self.`source_scope` = try c.decode(String.self, forKey: .`source_scope`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`version`, forKey: .`version`)
+        try c.encode(self.`pipeline_release_id`, forKey: .`pipeline_release_id`)
+        try c.encode(self.`pipeline_digest`, forKey: .`pipeline_digest`)
+        try c.encode(self.`verifier`, forKey: .`verifier`)
+        try c.encode(self.`source_scope`, forKey: .`source_scope`)
     }
 }
 public struct ProjectList: Codable, Sendable {

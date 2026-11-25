@@ -433,6 +433,8 @@ def events(ident:str,request:Request,follow:bool=True):
         job=jobs.get_job(conn,workspace["id"],ident)
         from .retention import expired
         if job['payload'].get('content_removed') or expired(job):fail(410,'job_content_expired','Hosted job content has expired. Charge history remains available.')
+        from .document_lifecycle import assert_live as assert_document_live
+        assert_document_live(conn,job['payload'])
         from .operations import assert_route
         assert_route(conn,job['payload'],accepted=True)
         cursor=request.headers.get("last-event-id",f"{ident}:0")
@@ -450,6 +452,8 @@ def events(ident:str,request:Request,follow:bool=True):
             with transaction() as conn:
                 _,current_ws=identity.scoped(conn,request)
                 current=jobs.get_job(conn,current_ws["id"],ident)
+                from .document_lifecycle import live as documents_live
+                if not documents_live(conn,current['payload']):return
                 from .operations import control
                 from .rights import withdrawn
                 if withdrawn(conn,current['payload']) or control(conn,current['payload'],accepted=True) or current['payload'].get('content_removed') or expired(current):return

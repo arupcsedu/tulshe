@@ -18,7 +18,7 @@ sys.path.insert(0,str(ROOT))
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('feature',choices=['registered-json','research-sections'])
+    parser.add_argument('feature',choices=['registered-json','research-sections','workspace-documents'])
     args=parser.parse_args()
     from tests.verification.owned_postgres import owned_postgres
     from tests.verification.account_export_envelope.support import ProcessSampler
@@ -38,6 +38,8 @@ def main():
             env={key:value for key,value in os.environ.items() if key in {
                 'HOME','USER','LOGNAME','PATH','LANG','LC_ALL','TZ','PLAYWRIGHT_BROWSERS_PATH'}}
             env.update(TULSHE_VERIFY_DATABASE_URL=dsn,DATABASE_URL=dsn,PYTHONDONTWRITEBYTECODE='1')
+            if args.feature=='workspace-documents' and os.environ.get('TULSHE_WORKSPACE_DOCUMENTS_DECODE_RUNTIME_FILE'):
+                env['TULSHE_WORKSPACE_DOCUMENTS_DECODE_RUNTIME_FILE']=os.environ['TULSHE_WORKSPACE_DOCUMENTS_DECODE_RUNTIME_FILE']
             env[prefix+'_PG_RECEIPT']=str(folder/'postgres/custody.json')
             env[prefix+'_EXECUTION_RELEASE']='1'
             for phase in ('api','browser'):

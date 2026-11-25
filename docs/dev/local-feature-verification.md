@@ -7,6 +7,8 @@ must already exist locally; the runner uses `--pull never`.
 ```sh
 .venv/bin/python tools/verify_feature.py registered-json
 .venv/bin/python tools/verify_feature.py research-sections
+TULSHE_WORKSPACE_DOCUMENTS_DECODE_RUNTIME_FILE=/absolute/private/reviewed-decoder-pin.json \
+  .venv/bin/python tools/verify_feature.py workspace-documents
 ```
 
 Each command creates one fresh nonce-labeled PostgreSQL container, volume and
@@ -30,3 +32,11 @@ Operator format definitions use the private regular-file registry described in
 advertise a custom format on an unqualified native schema/parser profile.
 Research section semantics are specified in
 [ADR 0014](decisions/0014-research-evidence-sections.md).
+
+Workspace documents require the existing reviewed offline decoder pin and cached
+image for genuine uploads. Only that small source/image metadata file is copied
+into each run; the main data directory is not linked. The campaign checks source
+hashes, image identity, CPU/no-network/no-GPU execution and exact decoder cleanup.
+It independently verifies original byte ranges, encrypted storage, source
+withdrawal, report/export revocation and unchanged financial receipts. See
+[ADR 0015](decisions/0015-workspace-document-research.md).

@@ -8,7 +8,7 @@ def fail(*args, **kwargs):
     from .errors import fail as api_fail
     return api_fail(*args, **kwargs)
 
-VERSION = "routing_2026_11_v2"
+VERSION = "routing_2026_11_v3"
 CANCEL_TERMS = "Queued cancellation releases all credits. Running work without usable output releases all credits."
 PARTIAL_TERMS = "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
 NATIVE_TEXT_PARTIAL_TERMS = "Explicit stop saves available text. This staging profile releases the hold when authoritative terminal usage is unavailable."
@@ -104,8 +104,20 @@ def _auto_option(catalog, group, task, difficulty):
         if profile_note: limitation = " ".join(value for value in (limitation, profile_note) if value)
     return {"mode_group": group, "task_type": task, "difficulty": difficulty, "capability_id": chosen["id"] if chosen else None, "available": chosen is not None, "reason": reason, "limitation": limitation}
 
+def _document_option(catalog,difficulty):
+    preferred=['research-documents-deep','research-documents-brief'] if difficulty=='advanced' else ['research-documents-brief']
+    by_id={cap['id']:cap for cap in catalog}
+    chosen=next((by_id[ident] for ident in preferred if ident in by_id and _eligible(by_id[ident])
+                 and not _external(by_id[ident]) and by_id[ident].get('route')=='workspace-documents-readonly'),None)
+    limitation='Exact excerpts from selected workspace text files only; no model, web search or independent corroboration.'
+    if chosen and difficulty=='advanced' and chosen['mode']!='deep_research':limitation+=' Using Brief limits for the current plan.'
+    return {'mode_group':'research','task_type':'research','difficulty':difficulty,'capability_id':chosen['id'] if chosen else None,
+            'available':chosen is not None,'reason':'Using local workspace text files.' if chosen else 'A compatible workspace-file research route is unavailable.',
+            'limitation':limitation}
+
 def preview(catalog):
-    return {"version": VERSION, "difficulty_levels": [dict(level) for level in DIFFICULTY_LEVELS], "auto_routes": [_auto_option(catalog, group, task, level["id"]) for task, group in TASK_GROUPS.items() for level in DIFFICULTY_LEVELS]}
+    return {"version": VERSION, "difficulty_levels": [dict(level) for level in DIFFICULTY_LEVELS], "auto_routes": [_auto_option(catalog, group, task, level["id"]) for task, group in TASK_GROUPS.items() for level in DIFFICULTY_LEVELS],
+            'document_auto_routes':[_document_option(catalog,level['id']) for level in DIFFICULTY_LEVELS]}
 
 def resolve(catalog, body):
     """Return an exact eligible capability plus immutable routing metadata."""
@@ -120,9 +132,11 @@ def resolve(catalog, body):
     if selection == "auto":
         group = group or (TASK_GROUPS[task] if task else "text")
         task = task or GROUP_DEFAULTS[group]
-        option = _auto_option(catalog, group, task, difficulty)
+        document_request=task=='research' and bool(body.get('input',{}).get('asset_ids'))
+        option = _document_option(catalog,difficulty) if document_request else _auto_option(catalog, group, task, difficulty)
         if not option["available"]:
-            matched = [cap for cap in catalog if cap.get("id") in ROUTES[task][difficulty]]
+            ids=['research-documents-brief','research-documents-deep'] if document_request else ROUTES[task][difficulty]
+            matched = [cap for cap in catalog if cap.get("id") in ids]
             unavailable = "route_unavailable" if not matched or any(cap.get("unavailable_code")=="route_unavailable" for cap in matched) else "entitlement_required"
             fail(503 if unavailable=="route_unavailable" else 403, unavailable, option["reason"])
         cap = next(cap for cap in catalog if cap["id"] == option["capability_id"])

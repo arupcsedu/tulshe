@@ -9,7 +9,8 @@ from .live import run_live_research
 from .model import (run_model_research,checked_selection,verify_selections,
                     _selection_categories,component_pins,PIPELINE_RELEASE)
 from .report import (VERSION,TITLES,THEMATIC_KINDS,attach_sections,verify_sections,
-                     FROZEN_RELEASE,LIVE_RELEASE,MODEL_RELEASE,WEB_RELEASE,REPORT_RELEASES)
+                     FROZEN_RELEASE,LIVE_RELEASE,MODEL_RELEASE,WEB_RELEASE,REPORT_RELEASES,
+                     DOCUMENT_RELEASE,DOCUMENT_ROUTE)
 from . import test_model as model_test,test_live as live_test
 from .web import parse_profile,run_web_research,RELEASE as WEB_PIPELINE_RELEASE
 
@@ -24,7 +25,8 @@ def plain_report(count=4):
 def test_all_organized_pipeline_release_identities_share_one_authority():
     from .registry import capabilities,model_capabilities
     assert REPORT_RELEASES=={'fixture-sglang':FROZEN_RELEASE,'wikipedia-readonly':LIVE_RELEASE,
-                            'wikipedia-qwen38-research':MODEL_RELEASE,'approved-web-readonly':WEB_RELEASE}
+                            'wikipedia-qwen38-research':MODEL_RELEASE,'approved-web-readonly':WEB_RELEASE,
+                            DOCUMENT_ROUTE:DOCUMENT_RELEASE}
     assert FROZEN_RELEASE=='fixture-research-v2'
     assert PIPELINE_RELEASE==component_pins()['pipeline_release_id']==MODEL_RELEASE
     assert WEB_PIPELINE_RELEASE==WEB_RELEASE=='approved-web-extractive-v2'

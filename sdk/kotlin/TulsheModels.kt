@@ -130,6 +130,7 @@ data class Capability(
     val `provider_profile_digest`: String? = null,
     val `workspace_namespace`: String? = null,
     val `adapter_digest`: String? = null,
+    val `research_document_pins`: ResearchDocumentPins? = null,
     val `research_web_pins`: ResearchWebPins? = null,
     val `cache_profile_id`: String? = null,
     val `cache_profile_digest`: String? = null,
@@ -162,6 +163,7 @@ data class RoutingPreview(
     val `version`: String,
     val `difficulty_levels`: List<DifficultyLevel>,
     val `auto_routes`: List<AutoRoute>,
+    val `document_auto_routes`: List<AutoRoute>? = null,
 )
 @Serializable
 data class RoutingResolution(
@@ -296,6 +298,9 @@ data class Quote(
     val `workspace_namespace`: String? = null,
     val `adapter_digest`: String? = null,
     val `provider_details`: Map<String, JsonElement>? = null,
+    val `research_document_pins`: ResearchDocumentPins? = null,
+    val `document_sources`: List<ResearchDocumentSource>? = null,
+    val `document_source_expires_at`: String? = null,
     val `research_web_pins`: ResearchWebPins? = null,
     val `cache_profile_id`: String? = null,
     val `cache_profile_digest`: String? = null,
@@ -378,6 +383,13 @@ data class Source(
     val `version_url`: String? = null,
     val `license`: String? = null,
     val `attribution`: String? = null,
+    val `source_kind`: String? = null,
+    val `asset_id`: String? = null,
+    val `full_asset_sha256`: String? = null,
+    val `start_byte`: Long? = null,
+    val `end_byte`: Long? = null,
+    val `filename`: String? = null,
+    val `expires_at`: String? = null,
 )
 @Serializable
 data class Claim(
@@ -516,6 +528,7 @@ data class Job(
     val `routing`: RoutingResolution? = null,
     val `progress`: JobProgress? = null,
     val `parent_job_id`: String? = null,
+    val `document_source_expires_at`: String? = null,
     val `output_profile`: FixedJSONOutputProfile? = null,
     val `text_profile_sha256`: String? = null,
     val `tool_profile`: CalculatorToolProfile? = null,
@@ -893,6 +906,22 @@ data class ResearchWebPins(
     val `profile_sha256`: String,
     val `verifier`: String,
     val `source_relation_policy`: String,
+)
+@Serializable
+data class ResearchDocumentSource(
+    val `id`: String,
+    val `checksum`: String,
+    val `size_bytes`: Long,
+    val `mime_type`: String,
+    val `expires_at`: String,
+)
+@Serializable
+data class ResearchDocumentPins(
+    val `version`: Long,
+    val `pipeline_release_id`: String,
+    val `pipeline_digest`: String,
+    val `verifier`: String,
+    val `source_scope`: String,
 )
 @Serializable
 data class ProjectList(

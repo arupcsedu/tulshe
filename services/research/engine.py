@@ -73,13 +73,17 @@ def _integer_limit(limits: dict, names: tuple[str, ...], ceiling: int) -> int:
     return value
 
 
-def verify_report(report: dict, *, allowed_hosts: set[str] | None = None, source_relation_policy: str | None = None) -> None:
+def verify_report(report: dict, *, allowed_hosts: set[str] | None = None, source_relation_policy: str | None = None, allow_workspace_sources: bool = False) -> None:
     from .relations import verify as verify_relations
     if not verify_relations(report,expected_policy=source_relation_policy):raise ResearchError('EVIDENCE_RELATION_INTEGRITY','Source comparisons differ from the captured evidence or displayed flags')
     sources = {source["id"]:source for source in report["sources"]}
     if len(sources) != len(report["sources"]): raise ResearchError("DUPLICATE_SOURCE", "Source IDs must be unique")
     for source in sources.values():
-        canonical_url(source["url"], allowed_hosts)
+        if source.get('source_kind')=='workspace_text':
+            if allow_workspace_sources is not True:raise ResearchError('SOURCE_POLICY','Workspace sources are not enabled for this research profile')
+            from .documents import verify_source
+            verify_source(source)
+        else:canonical_url(source["url"], allowed_hosts)
         if hashlib.sha256(source["passage"].encode()).hexdigest() != source["digest"]:
             raise ResearchError("EVIDENCE_INTEGRITY", "Evidence digest does not match captured passage")
     for claim in report["claims"]:
