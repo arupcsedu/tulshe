@@ -5,14 +5,14 @@ and Playwright configuration reject execution without
 `TULSHE_EDITOR_ENVELOPE_EXECUTION_RELEASE=1`. The coordinator also requires the
 reviewed committed source, an explicit disposable loopback PostgreSQL DSN,
 existing cached Node dependencies, an existing pinned offline decoder image and
-the exact reviewed version-2 plan. It creates no database container, downloads
+the exact reviewed version-3 plan. It creates no database container, downloads
 no tools or models, calls no providers and restarts no shared application.
 
 The coordinator must release this campaign only after packets 2 and 3 finish.
 Set `TULSHE_EDITOR_ENVELOPE_PLAN` to
-`/raid/arup/tulshe/.data/editor-envelope-20261124/plan-v2.json` and
+`/raid/arup/tulshe/.data/editor-envelope-20261124/plan-v3.json` and
 `TULSHE_EDITOR_ENVELOPE_PLAN_SHA256` to
-`45c3d66559c398682f292b0ce12703358d7caca0267f652a6e2f567f8a2a1aa8`.
+`4beade7a6ade2e2cbf6295b8120a429650246c69878a4947e3a14c5af1259634`.
 Supply the owned database in `TULSHE_VERIFY_DATABASE_URL` and the existing
 decoder pin in `TULSHE_EDITOR_ENVELOPE_DECODE_RUNTIME_FILE`. The entry point is
 `python -m tests.verification.editor_envelope.browser run`. There are no retries.
@@ -55,11 +55,16 @@ After the browser case, a separate owned verifier strictly decodes the complete
 actual MP4 and WAV in the existing pinned offline sandbox. It checks 4,320 video
 frames, 1920×1080, 24 fps, 180 seconds, AAC at 48 kHz stereo, all lineage and
 master checksums, order/trim/duration, all 100 captions and the saved revision.
+Captioned MP4 must report `caption_mode="burned_in"`; audio-only WAV retains
+the timeline captions as metadata and must report `caption_mode=null`.
 It samples each clip's corner and visible beginning/middle/end caption on/off
 regions. It streams every WAV output sample against the uploaded master using
 `(unsigned_byte - 128) << 8`, comparing 17,280,000 samples. AAC is lossy and is
 never claimed identical to PCM. Whole-media probe and FFmpeg deadlines remain
 45 and 180 seconds; the output ceiling remains 128 MiB.
+Both PNG samplers explicitly bound their output encoder to two threads, as
+confirmed by the independent tiny repro under the unchanged 64-PID sandbox.
+Their frame selections, crops, tiles, dimensions and pixel checks are unchanged.
 
 Every run owns a unique schema, loopback listeners, API/Vite/Chromium processes,
 private scratch and exact recorded decoder names. The proof records application

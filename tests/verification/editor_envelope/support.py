@@ -22,7 +22,7 @@ FRAMES = 8_640_000
 RATE = 48_000
 MASTER_BYTES = 17_280_044
 CAP = 128 * 1024 * 1024
-PLAN_SHA256 = '45c3d66559c398682f292b0ce12703358d7caca0267f652a6e2f567f8a2a1aa8'
+PLAN_SHA256 = '4beade7a6ade2e2cbf6295b8120a429650246c69878a4947e3a14c5af1259634'
 
 
 def released():
@@ -38,12 +38,12 @@ def approved_plan():
     """A revised reviewed plan is required; never execute the obsolete mono plan."""
     selected = Path(os.environ['TULSHE_EDITOR_ENVELOPE_PLAN']).resolve()
     expected = os.environ['TULSHE_EDITOR_ENVELOPE_PLAN_SHA256']
-    if (selected != MAIN / '.data/editor-envelope-20261124/plan-v2.json'
+    if (selected != MAIN / '.data/editor-envelope-20261124/plan-v3.json'
             or expected != PLAN_SHA256 or file_hash(selected) != expected):
         raise RuntimeError('An exact coordinator-reviewed editor plan is required')
     value = json.loads(selected.read_text())
     master = value['original_inputs']['master']
-    if (value.get('version') != 2 or value.get('order') != 4
+    if (value.get('version') != 3 or value.get('order') != 4
             or master['channels'] != 2 or master['sample_rate'] != RATE
             or master['frames'] != FRAMES or master['expected_wav_bytes'] != MASTER_BYTES
             or '8' not in master['format'] or 'unsigned' not in master['format'].lower()):

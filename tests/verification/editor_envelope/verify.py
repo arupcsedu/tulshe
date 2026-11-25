@@ -44,6 +44,7 @@ def verify_outputs(folder, scratch, canonical, browser):
         assert manifest['master'] == {'asset_id': timeline['master_asset_id'],
             'sha256': originals['master']['sha256'], 'offset_ms': 0, 'duration_ms': 180000}
         assert manifest['captions'] == timeline['captions'] and manifest['timeline_revision'] == revision
+        assert manifest['caption_mode'] == ('burned_in' if fmt == 'mp4' else None)
         assert manifest['originals_immutable'] is True
         actual = probe(path, count_frames=True)  # complete strict decode, existing 45s ceiling
         streams = actual['streams']
@@ -51,7 +52,8 @@ def verify_outputs(folder, scratch, canonical, browser):
         assert len(audio) == 1 and int(audio[0]['sample_rate']) == RATE and audio[0]['channels'] == 2
         assert abs(float(actual['format']['duration']) - 180) <= .1
         exports[fmt] = {'sha256': file_hash(path), 'bytes': path.stat().st_size,
-                        'full_strict_decode': True, 'probe': actual, 'lineage_exact': True}
+                        'full_strict_decode': True, 'probe': actual, 'lineage_exact': True,
+                        'caption_mode': manifest['caption_mode']}
         if fmt == 'wav':
             assert len(streams) == 1 and audio[0]['codec_name'] == 'pcm_s16le'
             exports[fmt]['pcm'] = wav_oracle(originals['master']['path'], path)
@@ -64,7 +66,7 @@ def verify_outputs(folder, scratch, canonical, browser):
     corners = scratch / 'clip-corners.png'
     selected = '+'.join(f'eq(n\\,{index * 270 + 135})' for index in range(16))
     run_ffmpeg(['-i', str(mp4), '-vf', f'select={selected},crop=64:64:16:16,tile=4x4',
-                '-frames:v', '1', str(corners)], timeout=180)
+                '-frames:v', '1', '-threads', '2', str(corners)], timeout=180)
     with Image.open(corners) as image:
         assert image.size == (256, 256)
         for index, clip in enumerate(timeline['clips']):
@@ -77,7 +79,7 @@ def verify_outputs(folder, scratch, canonical, browser):
     frame_numbers = [14, 36, 2174, 2196, 4291, 4313]
     selected = '+'.join(f'eq(n\\,{frame})' for frame in frame_numbers)
     run_ffmpeg(['-i', str(mp4), '-vf',
-        f'select={selected},crop=960:200:480:880,tile=2x3', '-frames:v', '1', str(captions)], timeout=180)
+        f'select={selected},crop=960:200:480:880,tile=2x3', '-frames:v', '1', '-threads', '2', str(captions)], timeout=180)
     contrast = []
     with Image.open(captions) as image:
         assert image.size == (1920, 600)

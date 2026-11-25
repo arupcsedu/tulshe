@@ -126,5 +126,5 @@ def _export(job,cancelled,stack):
     if path.stat().st_size>q['limits']['max_output_bytes']:raise ValueError('Export exceeds byte cap')
     metadata=describe(path,mime,assets.probe(path))
     if abs(metadata['duration_ms']-round(duration*1000))>100:raise ValueError('Export duration differs from timeline')
-    metadata.update(source_assets=lineage,master=master_pin,timeline_revision=q['input']['timeline_revision'],captions=timeline['captions'],caption_mode='burned_in' if timeline['captions'] else None,composition='ordered-trim-dip-fades-v1',originals_immutable=True)
+    metadata.update(source_assets=lineage,master=master_pin,timeline_revision=q['input']['timeline_revision'],captions=timeline['captions'],caption_mode='burned_in' if fmt=='mp4' and timeline['captions'] else None,composition='ordered-trim-dip-fades-v1',originals_immutable=True)
     return path,mime,metadata

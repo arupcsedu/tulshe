@@ -117,6 +117,7 @@ def test_public_mp4_without_master_preserves_audio_order_or_silence(editing_sour
     job=wait_terminal(owner,accepted.json()['id']);assert job['state']=='completed',job
     manifest=job['result']['assets'][0]
     assert manifest['master'] is None and manifest['audio_present'] is True
+    assert manifest['caption_mode'] is None and manifest['captions']==[]
     assert manifest['duration_ms']==1000 and [r['asset_id'] for r in manifest['source_assets']]==[r['id'] for r in sources]
     content=download(owner,manifest['asset_id']);assert hashlib.sha256(content).hexdigest()==manifest['sha256']
     result=tmp_path/'output.mp4';result.write_bytes(content)
@@ -185,7 +186,7 @@ def test_foreign_and_other_project_editor_sources_are_unavailable(editing_source
 @pytest.mark.parametrize('fmt',['wav','mp3','mp4'])
 def test_real_export_pins_master_sources_snapshot_and_one_settlement(editing_sources,verification_dsn,tmp_path,fmt):
     owner,project,pictures,master,pcm=editing_sources;value=timeline(pictures,master)
-    if fmt=='mp4':value['captions']=[{'start_ms':0,'end_ms':800,'text':'Independent synthetic caption'}]
+    value['captions']=[{'start_ms':0,'end_ms':800,'text':'Independent synthetic caption'}]
     saved=save(owner,project,value);quote=quote_export(owner,project,fmt,saved['revision'])
     key='q13-export-'+quote['id'];first=owner.submit(quote,key);second=owner.submit(quote,key)
     assert first.status_code in {200,201,202} and second.status_code in {200,201,202},first.text
@@ -194,6 +195,8 @@ def test_real_export_pins_master_sources_snapshot_and_one_settlement(editing_sou
     assert job['charged_credits']==quote['max_credits']==5
     manifest=job['result']['assets'][0]
     assert manifest['originals_immutable'] is True and manifest['timeline_revision']==2
+    assert manifest['captions']==value['captions']
+    assert manifest['caption_mode']==('burned_in' if fmt=='mp4' else None)
     assert [p['asset_id'] for p in manifest['source_assets']]==[p['id'] for p in pictures]
     assert manifest['master']['asset_id']==master['id'] and manifest['master']['sha256']==master['sha256']
     assert manifest['master']['offset_ms']==500 and manifest['master']['duration_ms']==1000
