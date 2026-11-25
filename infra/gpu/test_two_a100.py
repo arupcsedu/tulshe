@@ -233,6 +233,70 @@ def activation(world,monkeypatch):
     return docker,deployment,events
 
 
+def test_fingerprint_preserves_the_false_seal_for_nullable_docker_default_without_mutation(world):
+    before=deepcopy(world['rows']['text']);before['HostConfig']['OomKillDisable']=False
+    # The pre-fix wire seal is the compatibility oracle, independently built
+    # without invoking the fingerprint function's normalization.
+    value={key:deepcopy(before[key]) for key in ('Id','Image','Config','HostConfig','Mounts')}
+    encode=lambda item:json.dumps(item,sort_keys=True,separators=(',',':'),default=str).encode()
+    value['Mounts']=sorted(value['Mounts'],key=lambda item:(item['Destination'],encode(item)))
+    sealed=hashlib.sha256(encode(value)).hexdigest()
+    after=deepcopy(before);after['HostConfig']['OomKillDisable']=None
+    unchanged_before=deepcopy(before);unchanged_after=deepcopy(after)
+    assert deploy.fingerprint(before)==sealed==deploy.fingerprint(after)
+    assert before==unchanged_before and after==unchanged_after
+    assert after['HostConfig']['OomKillDisable'] is None
+
+
+@pytest.mark.parametrize('mutation',[
+    'oom-true','oom-missing','oom-zero','oom-string','other-null-field','device',
+    'image','id','privileged','writable-root','writable-model','network',
+    'root-user','command','mount-source','memory-limit','cap-drop',
+])
+def test_nullable_oom_default_does_not_hide_other_custody_or_isolation_changes(world,mutation):
+    row=deepcopy(world['rows']['text']);row['HostConfig']['OomKillDisable']=False
+    expected=deploy.fingerprint(row);changed=deepcopy(row)
+    changed['HostConfig']['OomKillDisable']=None
+    if mutation=='oom-true':changed['HostConfig']['OomKillDisable']=True
+    elif mutation=='oom-missing':del changed['HostConfig']['OomKillDisable']
+    elif mutation=='oom-zero':changed['HostConfig']['OomKillDisable']=0
+    elif mutation=='oom-string':changed['HostConfig']['OomKillDisable']='false'
+    elif mutation=='other-null-field':changed['HostConfig']['UnreviewedNullableControl']=None
+    elif mutation=='device':changed['HostConfig']['DeviceRequests'][0]['DeviceIDs']=['4']
+    elif mutation=='image':changed['Image']='sha256:'+digest('unreviewed-image')
+    elif mutation=='id':changed['Id']=digest('unreviewed-container')
+    elif mutation=='privileged':changed['HostConfig']['Privileged']=True
+    elif mutation=='writable-root':changed['HostConfig']['ReadonlyRootfs']=False
+    elif mutation=='writable-model':next(m for m in changed['Mounts'] if m['Destination']=='/models')['RW']=True
+    elif mutation=='network':changed['HostConfig']['NetworkMode']='unreviewed-network'
+    elif mutation=='root-user':changed['Config']['User']='root'
+    elif mutation=='command':changed['Config']['Cmd'].append('--unreviewed')
+    elif mutation=='mount-source':next(m for m in changed['Mounts'] if m['Destination']=='/runtime')['Source']='/foreign/state'
+    elif mutation=='memory-limit':changed['HostConfig']['Memory']=1024
+    elif mutation=='cap-drop':changed['HostConfig']['CapDrop']=[]
+    original=deepcopy(changed)
+    assert deploy.fingerprint(changed)!=expected
+    assert changed==original
+
+
+def test_first_start_nullable_oom_default_keeps_the_existing_applied_seal_and_activation(world,monkeypatch):
+    for row in world['docker'].rows.values():row['HostConfig']['OomKillDisable']=False
+    docker,deployment,_events=activation(world,monkeypatch)
+    applied_path=world['state']/'applied.json';sealed_bytes=applied_path.read_bytes()
+    original_start=docker.start
+    def first_start(ident):
+        original_start(ident)
+        docker.rows[ident]['HostConfig']['OomKillDisable']=None
+    monkeypatch.setattr(docker,'start',first_start)
+    result=deploy.activate(docker,'text');ident=deployment['cells']['text']['id']
+    assert result['running_profiles']=={0:['text'],4:[]}
+    assert docker.operations==[('start',ident)]
+    assert docker.rows[ident]['HostConfig']['OomKillDisable'] is None
+    assert deploy.fingerprint(docker.inspect(ident))==deployment['cells']['text']['fingerprint']
+    assert applied_path.read_bytes()==sealed_bytes
+    assert not list((world['state']/'devices').rglob('*.poison'))
+
+
 def test_switch_stops_only_the_owned_peer_and_preserves_other_device(world,monkeypatch):
     docker,deployment,events=activation(world,monkeypatch)
     image=deployment['cells']['image']['id'];music=deployment['cells']['music']['id']

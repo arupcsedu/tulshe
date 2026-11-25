@@ -69,6 +69,12 @@ def require(value,message):
 def packed(value):return json.dumps(value,sort_keys=True,separators=(',',':'),default=str).encode()
 def fingerprint(row):
     value={key:row[key] for key in ('Id','Image','Config','HostConfig','Mounts')}
+    # Docker can report the enabled OOM-killer default as false before first
+    # start and null afterward (notably on cgroup v2). Keep existing false seals
+    # stable without accepting true, a missing key, or any other field change.
+    host=value['HostConfig']
+    if isinstance(host,dict) and 'OomKillDisable' in host and host['OomKillDisable'] is None:
+        value['HostConfig']={**host,'OomKillDisable':False}
     value['Mounts']=sorted(value['Mounts'],key=lambda item:(item['Destination'],packed(item)))
     return hashlib.sha256(packed(value)).hexdigest()
 
