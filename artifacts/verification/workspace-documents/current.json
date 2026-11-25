@@ -249,5 +249,180 @@
       "Test documents are original verification inputs and do not establish scientific truth or source independence.",
       "PDF uses the existing font and Unicode escape fallback; Markdown and HTML retain Unicode."
     ]
+  },
+  "integration_regression": {
+    "passed": true,
+    "source_commit": "a2e0cba8fd1531112b8878ca5c2c481a275585c2",
+    "scope": "69 existing CPU TestClient/PostgreSQL lifecycle, job, worker, document-export, account-export and branch regressions, with genuine pinned CPU upload decoding. This adds no native model, GPU, production safety or research-quality qualification.",
+    "counts": {
+      "passed": 69,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "source_binding": {
+      "files": 2098,
+      "manifest_sha256": "a4ee59a582f843b06e8c28a6731156e73c19c92c9d776a29bed5a50f1d21fce3",
+      "both_runs_before_after_identical": true,
+      "captured_files_independently_match_exact_committed_git_tree": true
+    },
+    "accepted_batches": [
+      {
+        "id": "A",
+        "passed": 35,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "files": [
+          "services/api/test_retention.py",
+          "services/api/test_data_export.py",
+          "services/api/test_branching.py",
+          "services/api/test_job_drafts.py",
+          "services/api/test_document_exports.py",
+          "services/api/test_publication_safety.py",
+          "services/api/test_worker_errors.py",
+          "services/api/test_capacity.py"
+        ],
+        "junit": {
+          "path": ".data/workspace-documents/existing-regression-20261125T060416Z-fbc90bf1/0/pytest.xml",
+          "sha256": "b18cb2582d10da82e87838b7c97b9ac456b633395bb30e4f6d4800187e68805f"
+        },
+        "genuine_decoder_calls": 3,
+        "decoder_custody": {
+          "path": ".data/workspace-documents/existing-regression-20261125T060416Z-fbc90bf1/0/decoder-custody.json",
+          "sha256": "44243d9e03794bcb611773acae2315db6c7451dbbe45f7d06f4f87f6598d792a"
+        },
+        "log_sha256": "af61a30cc0753c610ad66ebc3d8d7aeebf185ccaefb3456cb03e7bdcc7ff5794"
+      },
+      {
+        "id": "B",
+        "passed": 17,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "files": [
+          "tests/verification/q19/test_publication_controls.py",
+          "tests/verification/q19/test_retention_boundaries.py"
+        ],
+        "junit": {
+          "path": ".data/workspace-documents/existing-regression-20261125T060416Z-fbc90bf1/1/pytest.xml",
+          "sha256": "44e0e615a0a80a86658724d88a24f114666ef4516c978ccd5827aacb94443680"
+        },
+        "genuine_decoder_calls": 12,
+        "decoder_custody": {
+          "path": ".data/workspace-documents/existing-regression-20261125T060416Z-fbc90bf1/1/decoder-custody.json",
+          "sha256": "d46b2cbe6d1fcafdeed64c3f2a99c4e074d694669e3eae7cf759d12a2cf41b81"
+        },
+        "log_sha256": "89bd52d85945351f4247b5b03ecfab5509385ec0c65ad06226fcdefdd283b279"
+      },
+      {
+        "id": "C",
+        "passed": 17,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "files": [
+          "tests/verification/q25/test_content_export_and_branches.py",
+          "tests/verification/q25/test_document_exports.py",
+          "tests/verification/q25/test_concurrent_materialization.py",
+          "tests/verification/q0/test_cleanup.py"
+        ],
+        "junit": {
+          "path": ".data/workspace-documents/existing-regression-20261125T060652Z-7759def0/2/pytest.xml",
+          "sha256": "24579024944b5daed452e907b111f889a70573765b49ee56380e9dc5d16641b3"
+        },
+        "genuine_decoder_calls": 8,
+        "decoder_custody": {
+          "path": ".data/workspace-documents/existing-regression-20261125T060652Z-7759def0/2/decoder-custody.json",
+          "sha256": "925ed959200956d29759e93a61ee359e253ed266a9c92e4c1083cc82a13a44bc"
+        },
+        "log_sha256": "54ffa884b8e538addcc196b087b863ebb2fd8cd539627434ece4ca19dcdd189e"
+      }
+    ],
+    "actual_decoder_custody": {
+      "accepted_invocations": 23,
+      "unique_owned_names": 23,
+      "per_batch": [
+        3,
+        12,
+        8
+      ],
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "runtime_pin_sha256": "1254f0736e3d84ff17de7eafe1e2f720aaae03833ba89e66a8c27689d37f3d72",
+      "cpu_only_no_gpu": true,
+      "network_none": true,
+      "read_only_owned_inputs": true,
+      "all_recorded_cells_absent_at_independent_reconciliation": true,
+      "all_exact_owned_names_verified_absent_in_cleanup_receipts": true,
+      "failed_batch_decoder_calls_not_added_to_accepted_total": true
+    },
+    "cleanup": {
+      "both_runs_owned_postgres_container_volume_network_removed": true,
+      "all_batches_owned_descendants_and_decoders_stopped": true,
+      "all_batches_production_plaintext_and_decoder_staging_empty_before_disposal": true,
+      "both_runs_exact_owned_ram_scratch_removed": true,
+      "independent_fixture_scratch_unchanged": true,
+      "main_database_touched": false
+    },
+    "receipts": {
+      "original_run": {
+        "path": ".data/workspace-documents/existing-regression-20261125T060416Z-fbc90bf1/result.json",
+        "sha256": "fc9da3171ff3ba2ce0d8133fea710310b727eafadbc46be31c24721968bad6fd"
+      },
+      "corrected_batch_c": {
+        "path": ".data/workspace-documents/existing-regression-20261125T060652Z-7759def0/result.json",
+        "sha256": "de1f6fc7efed74e0c57d37d098c9828adc7fa01393ad4e2deb63ee1c09a09e89"
+      },
+      "original_postgres": {
+        "path": ".data/workspace-documents/existing-regression-20261125T060416Z-fbc90bf1/postgres/custody.json",
+        "sha256": "8744cf8858c1509dd83f0a94c6d0aca9fdf2bdaa843a9290558f1d02f8bc47d0"
+      },
+      "corrected_postgres": {
+        "path": ".data/workspace-documents/existing-regression-20261125T060652Z-7759def0/postgres/custody.json",
+        "sha256": "cc665e53346c0ee78cc6bef8ed170286b8cc89293bff9929708088e4be0a84c4"
+      }
+    },
+    "prior_failed_attempt": {
+      "passed": false,
+      "source_commit": "a2e0cba8fd1531112b8878ca5c2c481a275585c2",
+      "counts": {
+        "passed": 67,
+        "failed": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "batch_c": {
+        "passed": 15,
+        "failed": 2,
+        "errors": 0,
+        "skipped": 0,
+        "failed_tests": [
+          "test_archive_requires_fresh_stepup_and_memory_backed_private_storage",
+          "test_cleanup_drains_101_expired_assets_and_skips_previously_cleaned_rows"
+        ],
+        "junit": {
+          "path": ".data/workspace-documents/existing-regression-20261125T060416Z-fbc90bf1/2/pytest.xml",
+          "sha256": "dc346bb7af1b9ae1ae199e08a922cdde7c929a1efbce08d7fb46555281f2b00f"
+        },
+        "genuine_decoder_calls": 8,
+        "decoder_custody": {
+          "path": ".data/workspace-documents/existing-regression-20261125T060416Z-fbc90bf1/2/decoder-custody.json",
+          "sha256": "4755a24497413b25dc9dc597f029b8ca7f25d7d4145d4cc20e749496380af597"
+        },
+        "log_sha256": "d7c817df6582e9b66548414f5b07007175232e23880e74204fb9a73d6a84e051"
+      },
+      "reason": "The disk-negative storage test inherited a RAM-backed pytest tmp_path and returned HTTP 200 instead of the expected 503. The cleanup test reached an existing read-only private-cell Docker enumeration that the decoder-only subprocess guard rejected.",
+      "harness_corrections": [
+        "Use an owned disk pytest basetemp for the on-disk rejection control; production plaintext remains in RAM.",
+        "Allow only the exact existing read-only private-cell enumeration after verifying the owned private registry has no manifests; other Docker commands remain decoder-scoped."
+      ],
+      "owned_cleanup_completed": true,
+      "original_overall_failed_result_retained": true
+    },
+    "independent_review": {
+      "passed": true,
+      "blockers": 0,
+      "method": "Read-only reconciliation of both raw run receipts, all four JUnit suites, decoder custody records, logged artifact hashes, cleanup receipts and captured source hashes against commit a2e0cba. Accepted counts use original A/B and corrected C once; the original failed C remains separate. No tests or resources were run by this reviewer."
+    }
   }
 }
