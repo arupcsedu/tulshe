@@ -12,7 +12,7 @@ from . import fixed_tools
 def _parameters(parameters):
  parameters={} if parameters is None else parameters
  if not isinstance(parameters,dict) or set(parameters)-{'max_output_tokens','temperature','top_p','language','output_preset'}:raise TextAdapterError('UNSUPPORTED_OPTION','Only plain text or the fixed public JSON preset is supported')
- if 'output_preset' in parameters and parameters['output_preset'] not in fixed_json.PRESET_IDS:raise TextAdapterError('UNSUPPORTED_OPTION','Choose a registered public JSON preset')
+ if 'output_preset' in parameters and parameters['output_preset'] not in fixed_json.preset_ids():raise TextAdapterError('UNSUPPORTED_OPTION','Choose a registered public JSON preset')
  if parameters.get('language','en')!='en':raise TextAdapterError('UNSUPPORTED_LANGUAGE','This staging profile only declares English')
  return parameters
 
@@ -66,7 +66,7 @@ def _fixed_envelope(prompt,parameters,runtime,workspace_id,request_id,limits=Non
 def preflight_fixed_json(prompt,parameters,*,workspace_id,output_profile,runtime_profile='interactive',limits=None,text_profile_sha256=None):
  """Enforce the accepted envelope with exact tokenization, without inference."""
  parameters=_parameters(parameters)
- if parameters.get('output_preset') not in fixed_json.PRESET_IDS or runtime_profile not in {'interactive','research'}:raise TextAdapterError('UNSUPPORTED_PROFILE','Choose a registered native JSON profile')
+ if parameters.get('output_preset') not in fixed_json.preset_ids() or runtime_profile not in {'interactive','research'}:raise TextAdapterError('UNSUPPORTED_PROFILE','Choose a registered native JSON profile')
  cfg=_public_text_configuration(runtime_profile,text_profile_sha256)
  if text_profile_sha256 is not None:limits=_public_text_limits(limits)
  if cfg is None:cfg=text_registry.configuration(runtime_profile)

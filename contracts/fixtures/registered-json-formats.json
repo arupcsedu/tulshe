@@ -1,0 +1,138 @@
+{
+  "formats": [
+    {
+      "fixture_value": {
+        "items": [
+          {
+            "done": false,
+            "due_date": null,
+            "owner": "Alice",
+            "task": "Write the বাংলা · Café · 🎵 runbook"
+          }
+        ],
+        "status": "ready"
+      },
+      "instruction": "Extract a bounded action list from the request. Keep unresolved due dates null.",
+      "label": "Action items",
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "done": {
+                  "type": "boolean"
+                },
+                "due_date": {
+                  "maxLength": 32,
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "owner": {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                "task": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "owner",
+                "task",
+                "due_date",
+                "done"
+              ],
+              "type": "object"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "blocked"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "fixture_value": {
+        "classification": "feature",
+        "confidence": 0.75,
+        "entities": [
+          {
+            "kind": "organization",
+            "name": "Tulshe"
+          }
+        ]
+      },
+      "instruction": "Classify the request and extract named entities with bounded confidence.",
+      "label": "Classified extraction",
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "classification": {
+            "enum": [
+              "bug",
+              "feature",
+              "question"
+            ],
+            "type": "string"
+          },
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "entities": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "person",
+                    "organization",
+                    "place"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "maxLength": 64,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "kind"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "minItems": 0,
+            "type": "array"
+          }
+        },
+        "required": [
+          "classification",
+          "confidence",
+          "entities"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "version": 1
+}

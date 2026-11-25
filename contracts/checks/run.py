@@ -74,6 +74,10 @@ def projection(value,schema,schemas,*,legacy=False):
         if value is None: return None
         return projection(value,next(s for s in schema["anyOf"] if s.get("type")!="null"),schemas,legacy=legacy)
     if schema.get("type")=="array": return [projection(v,schema["items"],schemas,legacy=legacy) for v in value]
+    # An open JSON object carrier owns every key, including custom registered
+    # fields. Projecting its empty declared-property set would hide codec loss.
+    if schema.get("type")=="object" and schema.get("properties")=={} and schema.get("additionalProperties") is True:
+        return value
     if schema.get("type")=="object" and "properties" in schema:
         result={}
         for key,child in schema["properties"].items():

@@ -76,12 +76,13 @@ def decorate(capability):
     if capability.get('mode') != 'text' or capability.get('available') is not True:
         return capability
     descriptors = []
-    for preset_id in json_presets.PRESET_IDS:
+    for preset_id in json_presets.preset_ids():
         try:
             profile = resolve(capability, preset_id=preset_id)
+            descriptor = protocol.preset_descriptor(preset_id=preset_id, synthetic=profile['synthetic'])
         except (ValueError, OSError, TypeError, KeyError):
             continue
-        descriptors.append(protocol.preset_descriptor(preset_id=preset_id, synthetic=profile['synthetic']))
+        descriptors.append(descriptor)
     if not descriptors:
         return capability
     capability['output_presets'] = descriptors
@@ -156,7 +157,8 @@ def fixture_result(accepted):
     if accepted['output_profile']['synthetic'] is not True:
         raise protocol.FixedJSONError('OUTPUT_PROFILE_MISMATCH')
     preset_id = accepted['output_profile']['preset_id']
-    value = {'answer': 'Synthetic fixed JSON fixture answer.'}
+    preset = json_presets.get_preset(preset_id)
+    value = deepcopy(preset['fixture_value']) if 'format_sha256' in preset else {'answer': 'Synthetic fixed JSON fixture answer.'}
     if preset_id == 'outline-json-v1':
         value.update(title='Synthetic outline', bullets=['An original synthetic fixture point.'])
     text = protocol.canonical_text(value, preset_id=preset_id)

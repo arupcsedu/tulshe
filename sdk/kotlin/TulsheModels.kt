@@ -934,6 +934,8 @@ data class FixedJSONOutputProfile(
     val `template_digest`: String,
     val `image_digest`: String,
     val `upstream_revision`: String,
+    val `format_sha256`: String? = null,
+    val `schema_json`: String? = null,
 )
 @Serializable
 data class OutlineJSONValue(
@@ -941,12 +943,36 @@ data class OutlineJSONValue(
     val `title`: String,
     val `bullets`: List<String>,
 )
-@Serializable
-data class FixedJSONValue(
-    val `answer`: String,
-    val `title`: String? = null,
-    val `bullets`: List<String>? = null,
-)
+// Preserve arbitrary registered fields without dropping unknown JSON.
+@Serializable(with = FixedJSONValueSerializer::class)
+data class FixedJSONValue(val fields: Map<String, JsonElement>) {
+    constructor(answer: String, title: String? = null, bullets: List<String>? = null) : this(
+        buildMap {
+            put("answer", kotlinx.serialization.json.JsonPrimitive(answer))
+            if (title != null) put("title", kotlinx.serialization.json.JsonPrimitive(title))
+            if (bullets != null) put("bullets", kotlinx.serialization.json.JsonArray(bullets.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+        })
+    // Legacy conveniences; raw fields remain authoritative for registered formats.
+    val answer: String get() = (fields["answer"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content ?: ""
+    val title: String? get() = (fields["title"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+    val bullets: List<String>? get() {
+        val values = fields["bullets"] as? kotlinx.serialization.json.JsonArray ?: return null
+        return values.map { (it as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { item -> item.isString }?.content ?: return null }
+    }
+}
+object FixedJSONValueSerializer : kotlinx.serialization.KSerializer<FixedJSONValue> {
+    override val descriptor = kotlinx.serialization.json.JsonObject.serializer().descriptor
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: FixedJSONValue) {
+        val json = encoder as? kotlinx.serialization.json.JsonEncoder ?: throw kotlinx.serialization.SerializationException("JSON object required")
+        json.encodeJsonElement(kotlinx.serialization.json.JsonObject(value.fields))
+    }
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): FixedJSONValue {
+        val json = decoder as? kotlinx.serialization.json.JsonDecoder ?: throw kotlinx.serialization.SerializationException("JSON object required")
+        val value = json.decodeJsonElement() as? kotlinx.serialization.json.JsonObject ?: throw kotlinx.serialization.SerializationException("JSON object required")
+        return FixedJSONValue(value.toMap())
+    }
+}
+
 @Serializable
 data class StructuredOutput(
     val `value`: FixedJSONValue,

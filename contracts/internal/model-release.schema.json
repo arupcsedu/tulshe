@@ -1556,7 +1556,7 @@
             "items": {
               "$ref": "#/components/schemas/StructuredOutputPreset"
             },
-            "maxItems": 2,
+            "maxItems": 18,
             "type": "array"
           },
           "outputs": {
@@ -3205,6 +3205,49 @@
                 }
               }
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "version": {
+                  "const": 1
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "format_sha256": false,
+                "preset_id": {
+                  "enum": [
+                    "answer-json-v1",
+                    "outline-json-v1"
+                  ],
+                  "type": "string"
+                },
+                "schema_json": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "version": {
+                  "const": 2
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "preset_id": {
+                  "pattern": "^registered-json-[a-f0-9]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "format_sha256",
+                "schema_json"
+              ]
+            }
           }
         ],
         "properties": {
@@ -3216,6 +3259,10 @@
           "engine": {
             "maxLength": 512,
             "minLength": 1,
+            "type": "string"
+          },
+          "format_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
             "type": "string"
           },
           "image_digest": {
@@ -3243,10 +3290,7 @@
             "type": "string"
           },
           "preset_id": {
-            "enum": [
-              "answer-json-v1",
-              "outline-json-v1"
-            ],
+            "pattern": "^(answer-json-v1|outline-json-v1|registered-json-[a-f0-9]{64})$",
             "type": "string"
           },
           "release_id": {
@@ -3256,6 +3300,12 @@
           },
           "runtime_settings_sha256": {
             "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "schema_json": {
+            "description": "Exact UTF-8 schema text bound by schema_sha256 for a registered version2 format; never a caller-supplied schema.",
+            "maxLength": 32768,
+            "minLength": 2,
             "type": "string"
           },
           "schema_sha256": {
@@ -3296,7 +3346,10 @@
             "type": "string"
           },
           "version": {
-            "const": 1,
+            "enum": [
+              1,
+              2
+            ],
             "type": "integer"
           }
         },
@@ -3324,49 +3377,10 @@
         "type": "object"
       },
       "FixedJSONValue": {
-        "additionalProperties": false,
-        "oneOf": [
-          {
-            "additionalProperties": false,
-            "properties": {
-              "answer": {
-                "maxLength": 4096,
-                "type": "string"
-              }
-            },
-            "required": [
-              "answer"
-            ],
-            "type": "object"
-          },
-          {
-            "$ref": "#/components/schemas/OutlineJSONValue"
-          }
-        ],
-        "properties": {
-          "answer": {
-            "maxLength": 4096,
-            "type": "string"
-          },
-          "bullets": {
-            "items": {
-              "maxLength": 512,
-              "minLength": 1,
-              "type": "string"
-            },
-            "maxItems": 8,
-            "minItems": 1,
-            "type": "array"
-          },
-          "title": {
-            "maxLength": 160,
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "answer"
-        ],
+        "additionalProperties": true,
+        "maxProperties": 64,
+        "properties": {},
+        "required": [],
         "type": "object"
       },
       "GPUDeploymentOverview": {
@@ -5891,10 +5905,7 @@
             "type": "string"
           },
           "preset_id": {
-            "enum": [
-              "answer-json-v1",
-              "outline-json-v1"
-            ],
+            "pattern": "^(answer-json-v1|outline-json-v1|registered-json-[a-f0-9]{64})$",
             "type": "string"
           },
           "schema_sha256": {

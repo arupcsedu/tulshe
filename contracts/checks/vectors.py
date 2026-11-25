@@ -264,6 +264,26 @@ def build_vectors(fixtures):
         "preset_id":"outline-json-v1","label":"Outline JSON · synthetic fixture",
         "schema_sha256":outline_profile["schema_sha256"],"cancel_terms":json_cancel_terms,"partial_terms":json_partial_terms})
     add("capabilities-multiple-json-presets", "Capabilities", multi_catalog)
+    # Registered format snapshots test the existing model codecs losslessly.
+    # These public synthetic vectors supply no engine/parser authority.
+    for index, definition in enumerate(fixtures["registered-json-formats"][1]["formats"]):
+        encoded=lambda item:json.dumps(item,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False)
+        fingerprint=hashlib.sha256(encoded({"version":1,**definition}).encode()).hexdigest()
+        schema_json=encoded(definition["schema"])
+        schema_sha=hashlib.sha256(schema_json.encode()).hexdigest()
+        profile={**json_profile,"version":2,"preset_id":"registered-json-"+fingerprint,
+            "schema_sha256":schema_sha,"format_sha256":fingerprint,"schema_json":schema_json}
+        value=definition["fixture_value"];text=encoded(value)
+        add(f"registered-json-{index}-value","FixedJSONValue",value)
+        add(f"registered-json-{index}-profile","FixedJSONOutputProfile",profile)
+        add(f"registered-json-{index}-structured","StructuredOutput",{"value":value,"output_profile":profile})
+        add(f"registered-json-{index}-job","Job",dict(job,mode="text",model_id="text-standard",
+            release_id="fixture-text-v1",output_text=text,output_profile=profile,
+            result={"text":text,"structured_output":{"value":value,"output_profile":profile}}))
+        add(f"registered-json-{index}-quote","Quote",dict(quote,model_id="text-standard",release_id="fixture-text-v1",
+            parameters={"output_preset":profile["preset_id"]},output_profile=profile))
+    add("registered-json-carrier-known-key-shapes","FixedJSONValue",
+        {"answer":{"nested":True},"title":["arbitrary","approved"],"bullets":None,"score":0.75})
     # Synthetic codec examples grant no parser, tokenizer or serving authority.
     calculator_budget={"version":1,"max_model_calls":2,"max_tool_calls":1,"max_input_tokens":8000,
         "initial_input_tokens":3500,"phase2_input_reserve":4500,"min_output_tokens":512,

@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Job,StructuredOutput as JSONOutput} from '../../../sdk/typescript';
+import {validRegisteredOutput} from './registeredJSON';
 
 export const ANSWER_JSON_PRESET='answer-json-v1';
 export const ANSWER_JSON_SCHEMA='3d2d881ceee329e1ebde091027eb7aecd874f2446b5fc7e3bc822d21377d15cc';
@@ -14,7 +15,9 @@ function boundedText(value:unknown,minimum:number,maximum:number):value is strin
 
 function validValue(output:JSONOutput):boolean{
  const profile=output.output_profile,value=output.value;
- if(!profile||!value||typeof value!=='object'||Array.isArray(value))return false;
+ if(!profile||typeof profile.preset_id!=='string'||!value||typeof value!=='object'||Array.isArray(value))return false;
+ if(profile.preset_id.startsWith('registered-json-'))return validRegisteredOutput(profile,value);
+ if(profile.version!==1||profile.format_sha256!==undefined||profile.schema_json!==undefined)return false;
  const keys=Object.keys(value).sort().join(',');
  if(profile.preset_id===ANSWER_JSON_PRESET)return profile.schema_sha256===ANSWER_JSON_SCHEMA&&keys==='answer'&&boundedText(value.answer,0,4096);
  if(profile.preset_id===OUTLINE_JSON_PRESET)return profile.schema_sha256===OUTLINE_JSON_SCHEMA&&keys==='answer,bullets,title'
@@ -35,6 +38,7 @@ export function completedJSONOutput(job:Job):JSONOutput|null{
  if(job.state!=='completed')return null;
  const output=job.result?.structured_output;
  if(!output||!validValue(output)||typeof output.output_profile.synthetic!=='boolean')return null;
+ if(output.output_profile.version===2&&!job.output_profile)return null;
  if(output.output_profile.model_id!==job.model_id||output.output_profile.release_id!==job.release_id)return null;
  if(job.output_profile&&JSON.stringify(canonical(job.output_profile))!==JSON.stringify(canonical(output.output_profile)))return null;
  return output;

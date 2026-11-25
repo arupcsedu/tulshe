@@ -10,7 +10,7 @@ import json
 import re
 
 from .text_parsing import PARSER, PINS, ParserError, qualified, schema_digest, validate
-from .json_presets import DEFAULT_PRESET_ID, PRESET_IDS, get_preset
+from .json_presets import DEFAULT_PRESET_ID, PRESET_IDS, get_preset, preset_ids, validate_interoperable_numbers
 
 PRESET_ID='answer-json-v1'
 TOKENIZER_PROTOCOL='fixed-json-request-v1'
@@ -99,7 +99,12 @@ def native_output_profile(configuration,*,preset_id=PRESET_ID):
             fixed=getattr(config,'fixed_json_profile',{})
         else:
             profiles=getattr(config,'fixed_json_profiles',{})
-            require(isinstance(profiles,dict) and not set(profiles)-set(PRESET_IDS[1:]),'OUTPUT_PROFILE_UNAVAILABLE')
+            # A withdrawn registered format can leave an operator attestation
+            # behind. It grants no authority and must not disable other formats.
+            require(isinstance(profiles,dict) and len(profiles)<=32 and all(
+                isinstance(name,str) and (name in PRESET_IDS[1:]
+                    or re.fullmatch(r'registered-json-[a-f0-9]{64}',name))
+                for name in profiles),'OUTPUT_PROFILE_UNAVAILABLE')
             fixed=profiles.get(preset_id,{})
         require(isinstance(fixed,dict) and set(fixed)=={'version','enabled','qualified','preset_id','pins',
             'parser_profile_sha256','runtime_settings_sha256','tokenizer_protocol','tokenizer_policy_sha256','grammar_only_response_format','evidence_sha256'},
@@ -113,10 +118,13 @@ def native_output_profile(configuration,*,preset_id=PRESET_ID):
                 and fixed['grammar_only_response_format'] is True,'OUTPUT_PROFILE_MISMATCH')
         require(isinstance(fixed['evidence_sha256'],str) and re.fullmatch(r'[a-f0-9]{64}',fixed['evidence_sha256']),
                 'OUTPUT_PROFILE_UNAVAILABLE')
-        return {'version':1,'synthetic':False,'preset_id':preset_id,'schema_sha256':preset['schema_sha256'],
+        profile={'version':1,'synthetic':False,'preset_id':preset_id,'schema_sha256':preset['schema_sha256'],
             'parser_id':PARSER,'parser_profile_id':parser['profile_id'],'parser_profile_sha256':digest(parser),
             'runtime_settings_sha256':digest(runtime_settings(config)),'tokenizer_protocol':TOKENIZER_PROTOCOL,
             'tokenizer_policy_sha256':preset['tokenizer_policy_sha256'],'tokenizer_evidence_sha256':fixed['evidence_sha256'],**pins}
+        if 'format_sha256' in preset:
+            profile.update(version=2,format_sha256=preset['format_sha256'],schema_json=preset['schema_json'])
+        return profile
     except FixedJSONError:raise
     except (ParserError,ValueError,TypeError,KeyError,AttributeError,RecursionError,UnicodeError):
         raise FixedJSONError('OUTPUT_PROFILE_UNAVAILABLE') from None
@@ -148,6 +156,11 @@ def fixture_output_profile(*,preset_id=PRESET_ID):
             parser_profile_sha256=digest({'fixture':'fixed-json-fixture-v1','schema':preset['schema']}),
             tokenizer_policy_sha256=digest({'fixture':'fixed-json-fixture-v1','preset_id':preset_id,
                                             'policy_sha256':preset['tokenizer_policy_sha256']}))
+    if 'format_sha256' in preset:
+        value.update(version=2,format_sha256=preset['format_sha256'],schema_json=preset['schema_json'],
+            parser_profile_id='synthetic_registered_json_v2',
+            parser_profile_sha256=digest({'fixture':'registered-json-fixture-v2',
+                                         'format_sha256':preset['format_sha256'],'schema_json':preset['schema_json']}))
     return value
 
 
@@ -155,10 +168,17 @@ def _identity(value):
     fields={'version','synthetic','preset_id','schema_sha256','parser_id','parser_profile_id',
             'parser_profile_sha256','runtime_settings_sha256','tokenizer_protocol','tokenizer_policy_sha256',
             'tokenizer_evidence_sha256',*PINS}
-    require(isinstance(value,dict) and set(value)==fields,'OUTPUT_PROFILE_MISMATCH')
+    require(isinstance(value,dict),'OUTPUT_PROFILE_MISMATCH')
     preset=_preset(value.get('preset_id'))
-    require(type(value['version']) is int and value['version']==1 and type(value['synthetic']) is bool
+    registered='format_sha256' in preset
+    if registered:fields|={'format_sha256','schema_json'}
+    require(set(value)==fields,'OUTPUT_PROFILE_MISMATCH')
+    require(type(value['version']) is int and value['version']==(2 if registered else 1) and type(value['synthetic']) is bool
             and value['schema_sha256']==preset['schema_sha256'],'OUTPUT_PROFILE_MISMATCH')
+    if registered:
+        require(value['format_sha256']==preset['format_sha256']
+                and value['preset_id']=='registered-json-'+value['format_sha256']
+                and value['schema_json']==preset['schema_json'],'OUTPUT_PROFILE_MISMATCH')
     if value['synthetic']:
         require(digest(value)==digest(fixture_output_profile(preset_id=value['preset_id'])),'OUTPUT_PROFILE_MISMATCH');return
     require(isinstance(value['engine'],str) and value['engine'] in {'vllm','sglang'} and value['parser_id']==PARSER
@@ -175,11 +195,13 @@ def _identity(value):
 
 def validate_value(value,*,preset_id=PRESET_ID):
     try:
-        validate(value,schema_definition(preset_id=preset_id))
+        preset=_preset(preset_id)
+        validate(value,preset['schema'])
+        if 'format_sha256' in preset:validate_interoperable_numbers(value)
         # Reject invalid Unicode before persistence or browser serialization.
         json.dumps(value,ensure_ascii=False,allow_nan=False).encode()
         return deepcopy(value)
-    except (ParserError,ValueError,TypeError,KeyError,RecursionError,UnicodeError):
+    except (ParserError,ValueError,TypeError,KeyError,RecursionError,UnicodeError,OverflowError):
         raise FixedJSONError('STRUCTURED_INVALID') from None
 
 

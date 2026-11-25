@@ -3618,6 +3618,8 @@ public struct FixedJSONOutputProfile: Codable, Sendable {
     public let `template_digest`: String
     public let `image_digest`: String
     public let `upstream_revision`: String
+    public let `format_sha256`: String?
+    public let `schema_json`: String?
 }
 extension FixedJSONOutputProfile {
     private enum CodingKeys: String, CodingKey {
@@ -3640,6 +3642,8 @@ extension FixedJSONOutputProfile {
         case `template_digest`
         case `image_digest`
         case `upstream_revision`
+        case `format_sha256`
+        case `schema_json`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -3662,6 +3666,8 @@ extension FixedJSONOutputProfile {
         self.`template_digest` = try c.decode(String.self, forKey: .`template_digest`)
         self.`image_digest` = try c.decode(String.self, forKey: .`image_digest`)
         self.`upstream_revision` = try c.decode(String.self, forKey: .`upstream_revision`)
+        self.`format_sha256` = try c.decodeIfPresent(String.self, forKey: .`format_sha256`)
+        self.`schema_json` = try c.decodeIfPresent(String.self, forKey: .`schema_json`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -3684,6 +3690,8 @@ extension FixedJSONOutputProfile {
         try c.encode(self.`template_digest`, forKey: .`template_digest`)
         try c.encode(self.`image_digest`, forKey: .`image_digest`)
         try c.encode(self.`upstream_revision`, forKey: .`upstream_revision`)
+        try c.encodeIfPresent(self.`format_sha256`, forKey: .`format_sha256`)
+        try c.encodeIfPresent(self.`schema_json`, forKey: .`schema_json`)
     }
 }
 public struct OutlineJSONValue: Codable, Sendable {
@@ -3710,37 +3718,33 @@ extension OutlineJSONValue {
         try c.encode(self.`bullets`, forKey: .`bullets`)
     }
 }
+// Preserve arbitrary registered fields without dropping unknown JSON.
 public struct FixedJSONValue: Codable, Sendable {
-    public let `answer`: String
-    public let `title`: String?
-    public let `bullets`: [String]?
-}
-extension FixedJSONValue {
-    private enum CodingKeys: String, CodingKey {
-        case `answer`
-        case `title`
-        case `bullets`
+    public let fields: [String: JSONValue]
+    public init(fields: [String: JSONValue]) { self.fields = fields }
+    public init(answer: String, title: String? = nil, bullets: [String]? = nil) {
+        var fields: [String: JSONValue] = ["answer": .string(answer)]
+        if let title { fields["title"] = .string(title) }
+        if let bullets { fields["bullets"] = .array(bullets.map { .string($0) }) }
+        self.fields = fields
+    }
+    // Legacy conveniences; raw fields remain authoritative for registered formats.
+    public var answer: String { if case .string(let value) = fields["answer"] { return value }; return "" }
+    public var title: String? { if case .string(let value) = fields["title"] { return value }; return nil }
+    public var bullets: [String]? {
+        guard case .array(let values) = fields["bullets"] else { return nil }
+        var result: [String] = []
+        for value in values { guard case .string(let text) = value else { return nil }; result.append(text) }
+        return result
     }
     public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.`answer` = try c.decode(String.self, forKey: .`answer`)
-        self.`title` = try c.decodeIfPresent(String.self, forKey: .`title`)
-        self.`bullets` = try c.decodeIfPresent([String].self, forKey: .`bullets`)
+        self.fields = try decoder.singleValueContainer().decode([String: JSONValue].self)
     }
     public func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(self.`answer`, forKey: .`answer`)
-        try c.encodeIfPresent(self.`title`, forKey: .`title`)
-        try c.encodeIfPresent(self.`bullets`, forKey: .`bullets`)
+        var container = encoder.singleValueContainer(); try container.encode(fields)
     }
 }
-extension FixedJSONValue {
-    public init(answer: String) {
-        self.answer = answer
-        self.title = nil
-        self.bullets = nil
-    }
-}
+
 public struct StructuredOutput: Codable, Sendable {
     public let `value`: FixedJSONValue
     public let `output_profile`: FixedJSONOutputProfile
