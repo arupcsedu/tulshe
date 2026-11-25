@@ -1,0 +1,773 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "bengali-latin-harfbuzz-v1",
+  "component_source_commit": "0ffef7476ca7a066709b69a2770ec864d02cfd3f",
+  "product_and_web_source_commit": "4b05d22037b2980dc82444371b3d2461e56b54fd",
+  "scope": "Bengali/Latin PDF component rendering and actual private workspace TXT research export integration. This is neither human linguistic review nor native/model/GPU or production research-quality qualification.",
+  "source_binding": {
+    "component": {
+      "files": 2116,
+      "sha256": "e958c2d687a5e717299e3bff34ab82fa026c831aa78f66e9f461e7147ec10aea",
+      "unchanged_before_after": true,
+      "independently_matches_committed_git_blobs": true
+    },
+    "web": {
+      "files": 2116,
+      "sha256": "5718be9a1ceb70bfa54f410fb51cd7f564aa7b9f75240cd9022d5671deeafc04",
+      "unchanged_before_after": true,
+      "independently_matches_committed_git_blobs": true
+    },
+    "production_core_font_dependency_files_unchanged_across_4b05d22_22f833d_0ffef74": true,
+    "intermediate_commits_change_only_unicode_pdf_qa": true,
+    "source_sha256": {
+      "pyproject.toml": "923ccf56068b9dda5c41fd2badaabb96f67a9e18fc15f98d515d5a2037649fd5",
+      "requirements.lock": "4d7b1628fffd16d201fda64a7606a74661601b83cac5d51f167e5439e4cb7f7b",
+      "services/workers/media/documents.py": "02a7b5ef86d1d05117b2ac5d69b53897e39d342dbcbacf1bab09d6c975fa9e7c",
+      "services/workers/media/fonts/DejaVuSans-LICENSE.txt": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9",
+      "services/workers/media/fonts/DejaVuSans.ttf": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+      "services/workers/media/fonts/Lohit-Bengali-LICENSE.txt": "5716ba3f17050a0f669ab282776393bfeb9360140ff5191f3c6b348369267082",
+      "services/workers/media/fonts/Lohit-Bengali.ttf": "403ab40ccdc302a38c85c9dfeb2bd5909d8d86e608b9c8417cd691154b68666f",
+      "services/workers/media/fonts/manifest.json": "30c61e5378976c982e05e3400500e75eec2589331f1afe20533ce3eaa8219bff",
+      "services/workers/media/pdf_text.py": "5ce15c36c20725840581f052db03a760aabf68ba5bff49f69b0ff3487c4e4663"
+    },
+    "legal_notices_preserved_byte_identically_with_original_whitespace": true
+  },
+  "verification": {
+    "owner": {
+      "passed": 38,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "receipt": {
+        "path": ".data/unicode-pdf/spike/owner-final.json",
+        "sha256": "b7c9ef941eb5651095f7f148cb4468577e461aa334eea4070120d577b394f053"
+      },
+      "junit": {
+        "path": ".data/unicode-pdf/spike/owner-final.xml",
+        "sha256": "fa4ae431a7fb960098c58ce8261da97b3688c90cc36400c07e87a35dbe2e1032"
+      }
+    },
+    "independent_component": {
+      "passed": 33,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": {
+        "path": ".data/unicode-pdf/verification/20261125T063037Z-5a3b69ceb5dd20cb8ea1ee6c/component.xml",
+        "sha256": "30f35c4bad79acaa33a99e3ff831fc19922c9ef19c5f00feb85009b7d87ce891"
+      },
+      "checks": [
+        "original logical strings, accented/decomposed Latin and Bengali joiner/conjunct/repha/vowel input",
+        "narrow wrapping and no-space transitions preserve authored indivisible clusters",
+        "former6000-character boundary, explicit line boundaries and pagination",
+        "invalid dimensions, oversized/invalid Unicode and unfittable cluster rejection",
+        "cancel and report limits preserve previous output and remove exact staging"
+      ]
+    },
+    "actual_web_integration": {
+      "source_commit": "4b05d22037b2980dc82444371b3d2461e56b54fd",
+      "api_passed": 42,
+      "chromium_passed": 1,
+      "milestones_passed": 9,
+      "admitted_jobs": 8,
+      "charged_credits": 525,
+      "released_credits": 160,
+      "held_credits": 0,
+      "real_offline_decoder_invocations": 4,
+      "api_receipt": {
+        "path": ".data/workspace-documents/20261125T062238Z-3b66a71c/result.json",
+        "sha256": "2a57f246c50da8a899e36526842b7256e616bc46375b813a25e8b0ae878f4a5d"
+      },
+      "browser_receipt": {
+        "path": ".data/workspace-documents/20261125T062253Z-43a95548/result.json",
+        "sha256": "a32f49774ab0cacef1e3d427e247bb4853e74f03d71989cf300ea6eaa5c8c28d"
+      },
+      "coordinator_receipt": {
+        "path": ".data/workspace-documents/coordinator-20261125T062236Z-ef6690f5/result.json",
+        "sha256": "66b67442213091ecd90e32389896a3f97e6ff84c848017d075503581067a6dba"
+      },
+      "actual_downloaded_pdf": {
+        "passed": true,
+        "size_bytes": 56307,
+        "sha256": "4e07c3a9fa27cc3943aed4d1790fd81cec3c147683e723c18be6f72c15178947",
+        "text_sha256": "ef585c269de1549f945871cac84d152a8e9cfc77e6e540b2d4051a648398b01b",
+        "unicode_component": {
+          "passed": true,
+          "sha256": "4e07c3a9fa27cc3943aed4d1790fd81cec3c147683e723c18be6f72c15178947",
+          "size_bytes": 56307,
+          "text_sha256": "7110507d81014089c27ea07d28baf283891a815605a74bcd0ecaeeb88a6a8208",
+          "visible_text_sha256": "21a4b26caa782a9dc25dc8ff8f7f8a05b595c26329eef87f75a3076c7b89c111",
+          "supported_texts_verified": 3,
+          "fonts": [
+            {
+              "name": "AAAAAA+DejaVuSans",
+              "embedded": true,
+              "subset": true,
+              "unicode_map": true
+            },
+            {
+              "name": "AAAAAA+Lohit-Bengali",
+              "embedded": true,
+              "subset": true,
+              "unicode_map": true
+            }
+          ],
+          "replacement_or_private_use_characters": 0,
+          "supported_bengali_unicode_escape_replacements": 0,
+          "appendix_ascii_json_escapes_allowed": true,
+          "tools": {
+            "pdftotext": {
+              "path": "/usr/bin/pdftotext",
+              "sha256": "0fb98ea179e19154a90202608c164f2a319b79f16576fa6534b2d601033565e7"
+            },
+            "pdffonts": {
+              "path": "/usr/bin/pdffonts",
+              "sha256": "9855e69c629b8d67423864ba4657750efba3c76370ca02106b157668e9c2190c"
+            }
+          },
+          "scope": "Bengali/Latin component extraction and embedded-font checks; no human or model qualification."
+        },
+        "glyph_scope": "Verified Bengali/Latin component rendering; emoji, other scripts and human linguistic quality remain outside this profile."
+      }
+    }
+  },
+  "renderer_profile": {
+    "profile": "bengali-latin-harfbuzz-v1",
+    "reportlab_version": "5.1.0",
+    "uharfbuzz_version": "0.57.0",
+    "harfbuzz_version": "15.0.0",
+    "scripts": [
+      "Bengali",
+      "Latin"
+    ],
+    "font_sha256": {
+      "Latin": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+      "Bengali": "403ab40ccdc302a38c85c9dfeb2bd5909d8d86e608b9c8417cd691154b68666f"
+    },
+    "font_names": {
+      "Latin": "TulsheLatin-ae7b7855e115a596",
+      "Bengali": "TulsheBengali-403ab40ccdc302a3"
+    },
+    "logical_text_policy": "pdf-actualtext-utf16be-v1",
+    "unsupported_script_policy": "visible-unicode-escape-v1",
+    "source_sha256": "5ce15c36c20725840581f052db03a760aabf68ba5bff49f69b0ff3487c4e4663"
+  },
+  "dependency_closure": {
+    "reportlab_version": "5.1.0",
+    "reportlab_ttfonts_sha256": "9df9d24832e36a8db85408845558fe2508580d8565f3b0447033c11f0ab3a2c7",
+    "uharfbuzz_version": "0.57.0",
+    "harfbuzz_version": "15.0.0",
+    "uharfbuzz_extension_sha256": "4d0a59fa80a332b1f6b1bd808f3c48005c596699a0ec7fa1d2c4c69d22352848",
+    "pillow_version": "12.0.0",
+    "pillow_extension_sha256": "426b397b3c60e7b7d2b80dbcb313edce4185519639d44b24827f710f146ff39e"
+  },
+  "pdf_component": {
+    "inspection": {
+      "passed": true,
+      "sha256": "489fb03ca1bb73710e63a261ce6eebbd05ef0134b4c5bac8b2a42a69e82afb6d",
+      "size_bytes": 46859,
+      "text_sha256": "d44fb026221f4efdac2d6087190ab2dc2283658299547bb4e2ecfe564cca60ef",
+      "visible_text_sha256": "d44fb026221f4efdac2d6087190ab2dc2283658299547bb4e2ecfe564cca60ef",
+      "supported_texts_verified": 13,
+      "fonts": [
+        {
+          "name": "AAAAAA+Lohit-Bengali",
+          "embedded": true,
+          "subset": true,
+          "unicode_map": true
+        },
+        {
+          "name": "AAAAAA+DejaVuSans",
+          "embedded": true,
+          "subset": true,
+          "unicode_map": true
+        }
+      ],
+      "replacement_or_private_use_characters": 0,
+      "supported_bengali_unicode_escape_replacements": 0,
+      "appendix_ascii_json_escapes_allowed": true,
+      "scope": "Bengali/Latin component extraction and embedded-font checks; no human or model qualification."
+    },
+    "actualtext_original_logical_spans_exact": 14,
+    "supported_poppler_logical_pages_exact": 13,
+    "pagination": {
+      "pages": 7,
+      "logical_lines_exact_once": 37
+    },
+    "unsupported_rtl_extraction": {
+      "qualified": false,
+      "actualtext_original_exact": true,
+      "poppler_text_sha256": "0fa17b2f7773b4dd9053dd6a426800231564d5370e24ff63524ef472eb088498",
+      "reason": "RTL is outside the Bengali/Latin profile. Poppler may add bidi controls or reorder unsupported RTL text; original ActualText remains exact and the explicit visual escape fallback is compared separately."
+    },
+    "receipt": {
+      "path": ".data/unicode-pdf/verification/20261125T063037Z-5a3b69ceb5dd20cb8ea1ee6c/result.json",
+      "sha256": "4c11798968c8a7a54610f91fedfc9b2f949cacf31a20238c89724c600992e9d9"
+    }
+  },
+  "independent_visual_comparison": {
+    "passed": true,
+    "vectors": 14,
+    "minimum_symmetric_coverage": 0.9988662131519275,
+    "criteria": {
+      "ink_threshold": 200,
+      "maximum_translation_px": 2,
+      "ink_neighbourhood_px": 2,
+      "minimum_symmetric_coverage": 0.97,
+      "maximum_width_ratio_error": 0.03,
+      "maximum_height_error_px": 3,
+      "scaling_or_rotation_allowed": false
+    },
+    "chromium": {
+      "chromium_executable_sha256": "045558b2f167db04624e36d952496705418a85d87ff9b5fb55a8c40cc59201ae",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.1",
+      "unexpected_requests": [],
+      "text_rendering": "geometricprecision"
+    },
+    "reference_policy": "same pinned font bytes, CSS text-rendering:geometricPrecision,24CSSpx versus18pt PDF rasterized96DPI",
+    "all_actual_pdf_rasters_unchanged_from_previous_failed_reference_campaign": true,
+    "negative_controls": {
+      "unshaped_bengali": {
+        "minimum_coverage": 0.6656346749226006,
+        "expected_coverage": 0.8478154148257241,
+        "actual_coverage": 0.6656346749226006,
+        "translation_px": [
+          -2,
+          -2
+        ],
+        "reference_ink_size": [
+          301,
+          30
+        ],
+        "actual_ink_size": [
+          397,
+          31
+        ],
+        "width_ratio_error": 0.31893687707641194,
+        "height_error_px": 1,
+        "passed": false
+      },
+      "blank_image": {
+        "passed": false,
+        "reason": "blank_raster"
+      }
+    },
+    "visual_vectors": [
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -1
+        ],
+        "reference_ink_size": [
+          366,
+          30
+        ],
+        "actual_ink_size": [
+          366,
+          31
+        ],
+        "width_ratio_error": 0.0,
+        "height_error_px": 1,
+        "passed": true,
+        "id": "conjuncts",
+        "actual_png_sha256": "ee5f221bc5d6716344c72724fe91c5ba306dc3ff04359cbb33b72811c5a80051",
+        "reference_png_sha256": "cc463f47de770c9e9aaf100a10412d8d1b7b89437bb09f6dc4749f54ab86744a"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -1
+        ],
+        "reference_ink_size": [
+          376,
+          32
+        ],
+        "actual_ink_size": [
+          375,
+          31
+        ],
+        "width_ratio_error": 0.0026595744680851063,
+        "height_error_px": 1,
+        "passed": true,
+        "id": "vowels",
+        "actual_png_sha256": "8112b0ef58259ce97b7d1569ba44e0945a4a5d7381e1f577f7ecc8abd485941d",
+        "reference_png_sha256": "e1d6fb96f0520813b9313459beed0ae8c7abe34a208c73e932478bfd84f3493b"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -1
+        ],
+        "reference_ink_size": [
+          266,
+          23
+        ],
+        "actual_ink_size": [
+          266,
+          23
+        ],
+        "width_ratio_error": 0.0,
+        "height_error_px": 0,
+        "passed": true,
+        "id": "repha",
+        "actual_png_sha256": "09d4e9d97155acfeca35e61aa4fda37ca0c13dead33f6547588397619921d8c7",
+        "reference_png_sha256": "8916977f7be91230065f7589beb16c57a985247271a2fa501c23b6ea002d963a"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -2
+        ],
+        "reference_ink_size": [
+          312,
+          20
+        ],
+        "actual_ink_size": [
+          311,
+          20
+        ],
+        "width_ratio_error": 0.003205128205128205,
+        "height_error_px": 0,
+        "passed": true,
+        "id": "consonant-combinations",
+        "actual_png_sha256": "f37b8f0bfe1bcb28add19dc2b2c186b5670402dbaebc34eb94a34a8fb2332eb2",
+        "reference_png_sha256": "7e22747c9d87beb4a59683e47a9c53c8a1f92ad70a360f267da71aa4c66eed02"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -1
+        ],
+        "reference_ink_size": [
+          138,
+          24
+        ],
+        "actual_ink_size": [
+          137,
+          24
+        ],
+        "width_ratio_error": 0.007246376811594203,
+        "height_error_px": 0,
+        "passed": true,
+        "id": "joiners",
+        "actual_png_sha256": "3c3806b02f16933da8a8ddfa5f89acda0a5fc12864699661ffaca06e43931f30",
+        "reference_png_sha256": "cf93837c8c4acd944e013823ae13dc8b7403dd22100d24908a1cb678b6cfc8a3"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -1
+        ],
+        "reference_ink_size": [
+          387,
+          24
+        ],
+        "actual_ink_size": [
+          387,
+          24
+        ],
+        "width_ratio_error": 0.0,
+        "height_error_px": 0,
+        "passed": true,
+        "id": "no-space-transitions",
+        "actual_png_sha256": "b200350dd1ee95579c7a7ee26d012a80eb54f0a9da659d7cf8c5e6912fe3c4ec",
+        "reference_png_sha256": "56f2b1d56a5a6d543700fe34d98e5f291d6ff61b002e4da4c67e82173cbec9b7"
+      },
+      {
+        "minimum_coverage": 0.9988662131519275,
+        "expected_coverage": 1.0,
+        "actual_coverage": 0.9988662131519275,
+        "translation_px": [
+          2,
+          1
+        ],
+        "reference_ink_size": [
+          274,
+          27
+        ],
+        "actual_ink_size": [
+          272,
+          27
+        ],
+        "width_ratio_error": 0.0072992700729927005,
+        "height_error_px": 0,
+        "passed": true,
+        "id": "combining-latin",
+        "actual_png_sha256": "2f6744b0157d857ee5472bca9c180dec2826257d95a39bec6aeadb254f326fab",
+        "reference_png_sha256": "77ee1d8dade794cdc854e03f47d82982d6119f92b47e7bc8d97f25b8b4942aca"
+      },
+      {
+        "minimum_coverage": 0.9992727272727273,
+        "expected_coverage": 1.0,
+        "actual_coverage": 0.9992727272727273,
+        "translation_px": [
+          2,
+          1
+        ],
+        "reference_ink_size": [
+          436,
+          27
+        ],
+        "actual_ink_size": [
+          435,
+          27
+        ],
+        "width_ratio_error": 0.0022935779816513763,
+        "height_error_px": 0,
+        "passed": true,
+        "id": "precomposed-latin",
+        "actual_png_sha256": "74bb54cf6df0a394f1e3560ffaeabcba31394b56a37b11b7a583d5b1b0ddd0c0",
+        "reference_png_sha256": "fc6eabee3a766cf3f0bc8174a42cf8725b838b58461cd246f6eacc9f66fa91a9"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -1
+        ],
+        "reference_ink_size": [
+          519,
+          22
+        ],
+        "actual_ink_size": [
+          519,
+          22
+        ],
+        "width_ratio_error": 0.0,
+        "height_error_px": 0,
+        "passed": true,
+        "id": "numbers-punctuation",
+        "actual_png_sha256": "8f13641b48a4a3160a96f5aa5217522c17b495ba6712487b2ef9041235764cf7",
+        "reference_png_sha256": "9fa9a46033b8d3dd220953ee11b5ce466e5ed85a28aa6d6b7bb6d45c204d14a9"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -2
+        ],
+        "reference_ink_size": [
+          355,
+          27
+        ],
+        "actual_ink_size": [
+          355,
+          28
+        ],
+        "width_ratio_error": 0.0,
+        "height_error_px": 1,
+        "passed": true,
+        "id": "internal-spaces",
+        "actual_png_sha256": "533e0896ed175dd5e0438e35ad129d787de618aee5da3bb5552017859d8c960e",
+        "reference_png_sha256": "f182d2e499a97f28540ed568f76c4517589e6344f922ba48440fa3b7d7057146"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -2
+        ],
+        "reference_ink_size": [
+          222,
+          27
+        ],
+        "actual_ink_size": [
+          222,
+          27
+        ],
+        "width_ratio_error": 0.0,
+        "height_error_px": 0,
+        "passed": true,
+        "id": "bangla-context-joiners",
+        "actual_png_sha256": "8b59110c36d1ff2ca8d14475afde1f1d56119ec441d2e25213a0f41e0fc948c1",
+        "reference_png_sha256": "d7ef63346124b3abfd75c9466700306cbebce82608490dd087c39d6ec888ef15"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -2
+        ],
+        "reference_ink_size": [
+          613,
+          27
+        ],
+        "actual_ink_size": [
+          613,
+          28
+        ],
+        "width_ratio_error": 0.0,
+        "height_error_px": 1,
+        "passed": true,
+        "id": "literal-markup",
+        "actual_png_sha256": "98b43bee11d1adf26502c8737a5990e5868ae0a0609d193c77ba4ba1868eff7c",
+        "reference_png_sha256": "81a830d4683d3542f9423d729df01c647ad39d298081a29dcb27360b94184d47"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -1
+        ],
+        "reference_ink_size": [
+          301,
+          30
+        ],
+        "actual_ink_size": [
+          301,
+          31
+        ],
+        "width_ratio_error": 0.0,
+        "height_error_px": 1,
+        "passed": true,
+        "id": "shaping-negative-reference",
+        "actual_png_sha256": "6d2d2512592cef7bafebad3fada3d9034805227cf892573c69633bed30ccf175",
+        "reference_png_sha256": "ef6504ce56f34188548a274fc86ac891102a9b51dcb40c3d1af01e0bc1a78f5b"
+      },
+      {
+        "minimum_coverage": 1.0,
+        "expected_coverage": 1.0,
+        "actual_coverage": 1.0,
+        "translation_px": [
+          -1,
+          -2
+        ],
+        "reference_ink_size": [
+          623,
+          24
+        ],
+        "actual_ink_size": [
+          622,
+          24
+        ],
+        "width_ratio_error": 0.0016051364365971107,
+        "height_error_px": 0,
+        "passed": true,
+        "id": "unsupported-fallback",
+        "actual_png_sha256": "c9c54f053bdb9e857ca1213b074fff9f77e49eb99028dc12fb1cad0356bda668",
+        "reference_png_sha256": "0b075775e361e566da2a66cb5ec14a3d437f36f27de7b4010ead9a72a4643d4e"
+      }
+    ],
+    "montage": {
+      "path": ".data/unicode-pdf/verification/20261125T063037Z-5a3b69ceb5dd20cb8ea1ee6c/visual-difference.png",
+      "sha256": "22c144de1663f4581ae25bb350b9888bf9e26392599a945336a9ce5edde8068a"
+    },
+    "root_finite_montage_inspection_completed": true,
+    "reference_policy_diagnosis": {
+      "receipt": {
+        "path": ".data/unicode-pdf/spike/reference-policy-assessment.json",
+        "sha256": "c3f29ae3266ed8926b85adea7fc5187562757359ae10023fc7cedd33f9ea5d16"
+      },
+      "default_failures_preserved": true,
+      "geometry_and_nohint_independent_controls_each_passed_both_problem_vectors": true,
+      "production_or_comparator_changes": false,
+      "all_diagnostic_browsers_and_ram_cleaned": true
+    }
+  },
+  "installed_wheel_proof": {
+    "passed": true,
+    "receipt": {
+      "path": ".data/unicode-pdf/packaging/20261125T062937Z-e43496e3ed54033c6b5b91fc/result.json",
+      "sha256": "673f939d7fbb0cd9aa53290c5ae0f456572a654ae1e2e8245d324f9eeded5b21"
+    },
+    "source_commit": "4b05d22037b2980dc82444371b3d2461e56b54fd",
+    "wheel": {
+      "path": ".data/unicode-pdf/packaging/20261125T062937Z-e43496e3ed54033c6b5b91fc/wheels/tulshe-0.1.0-py3-none-any.whl",
+      "sha256": "b723e957534763ce2e73652f0ea3b47f9d076193c5e86865f16aff9c27e00ca4"
+    },
+    "runtime_dependency": {
+      "path": ".data/unicode-pdf/spike/uharfbuzz-0.57.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "72b5251e81fbde5e398ecd5d618c521be8cfde42f281d569e47ab9c9a5e669fe"
+    },
+    "bundled_resources": {
+      "DejaVuSans-LICENSE.txt": {
+        "bytes": 3859,
+        "sha256": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9"
+      },
+      "DejaVuSans.ttf": {
+        "bytes": 759720,
+        "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+      },
+      "Lohit-Bengali-LICENSE.txt": {
+        "bytes": 5862,
+        "sha256": "5716ba3f17050a0f669ab282776393bfeb9360140ff5191f3c6b348369267082"
+      },
+      "Lohit-Bengali.ttf": {
+        "bytes": 131568,
+        "sha256": "403ab40ccdc302a38c85c9dfeb2bd5909d8d86e608b9c8417cd691154b68666f"
+      },
+      "manifest.json": {
+        "bytes": 670,
+        "sha256": "30c61e5378976c982e05e3400500e75eec2589331f1afe20533ce3eaa8219bff"
+      }
+    },
+    "wheel_resource_and_renderer_bytes_independently_rehashed": true,
+    "installed_module_sha256": "5ce15c36c20725840581f052db03a760aabf68ba5bff49f69b0ff3487c4e4663",
+    "installed_profile_matches_component": true,
+    "installed_pdf_sha256": "2a0bd3a4dd7108b329478cc9815d3d65d5c6d0e1a88e7636966f2248f59b5ab9",
+    "installed_pdf_size_bytes": 31837,
+    "independent_inspection": {
+      "supported_phrases_exact": true,
+      "bengali_and_latin_fonts_embedded": true,
+      "logical_text_sha256": "6a52e85bca66829fa1c2d9cf0320daa35fbd27d6a4c94889c97b80529b13ebe1",
+      "fonts_report": {
+        "path": ".data/unicode-pdf/packaging/20261125T062937Z-e43496e3ed54033c6b5b91fc/independent-pdffonts.log",
+        "sha256": "0f067f4ad6f7aac48414f1521fed7ed2e39eab53fb86b65237e4fe97e013125f"
+      },
+      "tools": {
+        "pdftotext": {
+          "sha256": "0fb98ea179e19154a90202608c164f2a319b79f16576fa6534b2d601033565e7"
+        },
+        "pdffonts": {
+          "sha256": "9855e69c629b8d67423864ba4657750efba3c76370ca02106b157668e9c2190c"
+        }
+      }
+    },
+    "main_environment_changed": false,
+    "owned_process_and_ram_cleanup_completed": true
+  },
+  "tool_closure": {
+    "poppler": {
+      "pdftotext": {
+        "sha256": "0fb98ea179e19154a90202608c164f2a319b79f16576fa6534b2d601033565e7",
+        "version": "pdftotext version 24.02.0"
+      },
+      "pdffonts": {
+        "sha256": "9855e69c629b8d67423864ba4657750efba3c76370ca02106b157668e9c2190c",
+        "version": "pdffonts version 24.02.0"
+      },
+      "pdftoppm": {
+        "sha256": "207dcabcaeea0ce572aefc498d07d44d56a9ca06a85b3ae1fecd050476a34bf8",
+        "version": "pdftoppm version 24.02.0"
+      }
+    },
+    "node": {
+      "sha256": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+      "version": "v22.23.5"
+    },
+    "python": {
+      "binary_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+      "version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+    }
+  },
+  "cleanup": {
+    "component_source_stable": true,
+    "component_owned_children_and_descendants_stopped": true,
+    "component_owned_ram_removed_after_inspection": true,
+    "actual_web_owned_children_ports_schemas_decoders_ram_postgres_container_volume_network_removed": true,
+    "actual_web_plaintext_empty_before_fixture_disposal": true,
+    "packaging_owned_processes_ram_removed": true,
+    "diagnostic_owned_browsers_ram_removed": true,
+    "model_calls": 0,
+    "gpu_calls": 0,
+    "provider_calls": 0,
+    "component_database_connections": 0
+  },
+  "prior_failed_component_attempts_preserved": [
+    {
+      "passed": false,
+      "source_commit": "9bbf28cd47b3de77b930db83f1e2a47ea03e129c",
+      "receipt": {
+        "path": ".data/unicode-pdf/verification/20261125T062121Z-edded739a3a2814ef661196b/result.json",
+        "sha256": "60d2f0f37cd79e4e7d6bb77cbd321bd816fce35ce4f0b814ce03a8b2715e271f"
+      },
+      "reason": "Premature uncommitted preparation attempt: sanitized private venv could not import pytest; no component tests ran. Corrected only a private data-only read-only site-package path.",
+      "scope": "uncommitted preparation; not acceptance",
+      "owned_children_and_ram_cleanup_complete": true
+    },
+    {
+      "passed": false,
+      "source_commit": "4b05d22037b2980dc82444371b3d2461e56b54fd",
+      "receipt": {
+        "path": ".data/unicode-pdf/verification/20261125T062236Z-546f6e9f11d7aa27223be393/result.json",
+        "sha256": "1ddfeb4574ba94777960da1cb18da175ce50af8db11875737c9710b4ecb032d4"
+      },
+      "reason": "All33 component tests and13 supported phrase/font checks passed. Exact per-page extraction incorrectly included an unsupported RTL page; Poppler adds bidi controls/reorders Hebrew. Original14 ActualText spans were intact. Narrow QA scope correction preserved the unsupported visible-fallback comparison.",
+      "scope": "unsupported RTL is unqualified",
+      "owned_children_and_ram_cleanup_complete": true
+    },
+    {
+      "passed": false,
+      "source_commit": "22f833d2e31604cbb7c595ce0641a4d26934392a",
+      "receipt": {
+        "path": ".data/unicode-pdf/verification/20261125T062554Z-3c889e1898b162f9806d32f3/result.json",
+        "sha256": "a186d17042cc30d84b945b5abf19ae0831b6b03839850f085c4330a58c5b3f58"
+      },
+      "reason": "All33 tests,14 exact ActualText spans,13 supported extraction pages and pagination passed, but default Chromium screen hinting quantized glyph advances and failed two visual comparisons. Independent diagnosis reproduced both failures and resolved each with geometricPrecision alone and separately with no-hinting alone. Production PDF, comparison thresholds, image scale and rotation remained unchanged.",
+      "scope": "reference-policy diagnosis; original failure retained",
+      "owned_children_and_ram_cleanup_complete": true
+    }
+  ],
+  "earlier_bounded_diagnostics_preserved": {
+    "environment_preparation_failure": {
+      "path": ".data/unicode-pdf/spike/environment-preparation-failure.json",
+      "sha256": "29bcf8e978548385beea1bf2616635f2fd9c0ec109415a3e2d78b9da0fa6ab1f"
+    },
+    "before_punctuation_smoke": {
+      "path": ".data/unicode-pdf/spike/before-punctuation-result.json",
+      "sha256": "63c1285e3bca8ac09503f921022291dad7a0faa071ac2e9bc5983297639d4aef"
+    },
+    "spike_reconciliation": {
+      "path": ".data/unicode-pdf/spike/evidence.json",
+      "sha256": "904776e87152c5f3d6a5b4e341397fddd21d6c553622f2c8c92b79203f2dcccb"
+    },
+    "owner_first_junit": {
+      "path": ".data/unicode-pdf/spike/owner-first-failures.xml",
+      "sha256": "c8d93858e1aceb64847e660f0a257b043d9a85bf0086252d45c8ff203aa1e354"
+    },
+    "owner_first_outcome": {
+      "tests": 5,
+      "failures": 1,
+      "errors": 2,
+      "note": "Owner diagnostic test expectations/fixture teardown corrected; not final acceptance."
+    },
+    "scope": "Initial dependency-path and danda-mapping smoke findings remain diagnostic outputs, not end-to-end acceptance."
+  },
+  "independent_review": {
+    "passed": true,
+    "blockers": 0,
+    "method": "Read-only actual JUnit/receipt/custody reconciliation, both captured full source maps matched exact committed git blobs, QA-only commit diffs checked, installed-wheel font/license/manifest and renderer bytes independently rehashed. No new runtime tests or resources executed by reviewer."
+  },
+  "qualification": {
+    "human_linguistic_review": false,
+    "native_model_or_gpu": false,
+    "production_research_quality": false,
+    "development_safety": false,
+    "rtl_cjk_emoji_rendering": false,
+    "notes": [
+      "Supported-script human-readable text is checked before the complete JSON appendix; ensure_ascii archival JSON escapes are legitimate.",
+      "Unsupported scripts have explicit visible escape fallback; their original ActualText remains preserved. RTL extractor behavior is not qualified.",
+      "This bounded component and web-export evidence does not qualify language-model output, scientific truth or production concurrency."
+    ]
+  }
+}
