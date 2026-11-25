@@ -301,6 +301,7 @@ data class Quote(
     val `research_document_pins`: ResearchDocumentPins? = null,
     val `document_sources`: List<ResearchDocumentSource>? = null,
     val `document_source_expires_at`: String? = null,
+    val `retention_days`: Long? = null,
     val `research_web_pins`: ResearchWebPins? = null,
     val `cache_profile_id`: String? = null,
     val `cache_profile_digest`: String? = null,

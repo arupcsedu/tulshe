@@ -43,6 +43,9 @@ def build_vectors(fixtures):
         progress={"phase":"denoising","completed_units":16,"total_units":80}))
     add("job-input-lineage", "Job", dict(job,parent_job_id="job_parent_fixture"))
     add("quote-input-lineage", "Quote", dict(quote,parent_job_id="job_parent_fixture"))
+    add('quote-shorter-retention','Quote',dict(quote,retention_days=1))
+    legacy_quote=deepcopy(quote);legacy_quote.pop('retention_days',None)
+    add('quote-legacy-retention-absent','Quote',legacy_quote)
     add("quote-private-workspace", "Quote", dict(quote,workspace_id="workspace_creator",
         workspace_namespace="workspace_creator",capability_id="text-private-smollm",
         model_id="HuggingFaceTB/SmolLM2-135M",route="trained-private-smollm-cpu",
@@ -388,6 +391,7 @@ def build_vectors(fixtures):
         {"id":"missing-required-nullable", "schema":"CreditLot", "value":{k:v for k,v in credits["lots"][1].items() if k!="expires_at"}},
         {"id":"missing-required-job-id", "schema":"Job", "value":{k:v for k,v in job.items() if k!="id"}},
         {"id":"wrong-integer-type", "schema":"Credits", "value":dict(credits,held_credits="20")},
+        {"id":"quote-retention-boolean","schema":"Quote","value":dict(quote,retention_days=True)},
         {"id":"null-required-object", "schema":"ErrorResponse", "value":{"error":None}},
         {"id":"wrong-public-text-profile-digest-type", "schema":"Quote", "value":dict(sg_quote,text_profile_sha256=8)},
         {"id":"outline-bullets-not-array", "schema":"OutlineJSONValue", "value":{**outline_value,"bullets":"not an array"}},
@@ -410,7 +414,13 @@ def build_vectors(fixtures):
         *[{"id":"terminal-"+s,"state":s,"cursor":5,"job_id":"job_fixture","sequence":6,"accept":False}
           for s in ["completed","partial","failed","cancelled"]],
     ]
-    return {"version":VERSION,"contract_version":"1.0.0","snapshots":snapshots,"invalid":invalid,
+    # Typed integer codecs do not implement JSON Schema range validation.
+    # Keep producer/application range checks separate from primitive decoding.
+    schema_invalid=[
+        {"id":"quote-retention-zero","schema":"Quote","value":dict(quote,retention_days=0)},
+        {"id":"quote-retention-over-limit","schema":"Quote","value":dict(quote,retention_days=181)},
+    ]
+    return {"version":VERSION,"contract_version":"1.0.0","snapshots":snapshots,"invalid":invalid,"schema_invalid":schema_invalid,
         "expiry":expiry,"event_admission":admissions,"price_vectors":fixtures["price-book"][1]["premium_floor_vectors"],
         "signed_url_renewal":{"asset_id":asset["id"],"sha256":asset["sha256"],
           "old":{"url":"https://objects.example.test/asset?token=old","expires_at":"2026-11-14T20:05:00Z"},

@@ -259,6 +259,7 @@ export interface Quote {
   research_document_pins?: ResearchDocumentPins;
   document_sources?: Array<ResearchDocumentSource>;
   document_source_expires_at?: string;
+  retention_days?: number;
   research_web_pins?: ResearchWebPins;
   cache_profile_id?: string;
   cache_profile_digest?: string;

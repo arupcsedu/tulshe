@@ -13,7 +13,7 @@ const quoted=()=>clone(vectors.snapshots.find(row=>row.id==='quote-fixed-json')!
 const capability=():Capability=>{
  const quote=quoted();
  return {id:quote.capability_id,model_id:quote.model_id,route:quote.route,release_id:quote.release_id,
-  limits:quote.limits,price_credits:quote.max_credits,parameters:{output_preset:{type:'string',enum:['answer-json-v1']}},
+  limits:quote.limits,price_credits:quote.max_credits,retention_days:quote.retention_days,parameters:{output_preset:{type:'string',enum:['answer-json-v1']}},
   cancel_terms:'Plain text cancellation',partial_terms:'Plain text partial',
   output_presets:[{preset_id:'answer-json-v1',label:'Answer JSON · synthetic fixture',schema_sha256:ANSWER_JSON_SCHEMA,
    cancel_terms:quote.cancel_terms,partial_terms:quote.partial_terms}]} as Capability;

@@ -1,5 +1,7 @@
 import type {Capabilities, Capability, Quote} from '../../../sdk/typescript';
 import {DOCUMENT_ROUTE,documentAttachmentError} from './workspaceDocuments';
+import {retentionDays,availabilityInstant,quotedDocumentDeadline} from './availability';
+import {quoteExpired} from './state';
 
 export type CreationType = 'text' | 'music' | 'image' | 'video' | 'research';
 export type Difficulty = 'simple' | 'standard' | 'advanced';
@@ -30,6 +32,8 @@ export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVe
   const sourcePins = ['pipeline_release_id','pipeline_digest','profile_id','profile_sha256','verifier','source_relation_policy'] as const;
   const sameSourcePolicy = sourcePins.every(key => quote.research_web_pins?.[key] === capability.research_web_pins?.[key]);
   const sameDocuments=JSON.stringify(canonicalValue(quote.research_document_pins??null))===JSON.stringify(canonicalValue(capability.research_document_pins??null));
+  const actualRetention=retentionDays(quote.retention_days),shownRetention=retentionDays(capability.retention_days);
+  const sameRetention=actualRetention!==null&&actualRetention===shownRetention||quote.retention_days===undefined&&capability.retention_days===undefined;
   const outputProfile=quote.output_profile;
   const toolProfile=quote.tool_profile;
   if(toolProfile&&outputProfile)return false;
@@ -54,7 +58,7 @@ export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVe
     JSON.stringify(canonicalValue(quote.limits??{}))===JSON.stringify(canonicalValue(capability.limits??{})) &&
     (quote.conditioning_adapter_digest??'')===(capability.conditioning_adapter_digest??capability.conditioning?.adapter_digest??'') &&
     ['cache_profile_id','cache_profile_digest','deployment_cell_id','text_profile_sha256'].every(key=>(quote[key as keyof Quote]??'')===(capability[key as keyof Capability]??'')) &&
-    sameSourcePolicy && sameDocuments && quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
+    sameSourcePolicy && sameDocuments && sameRetention && quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
     (!cancelTerms || quote.cancel_terms === cancelTerms) &&
     (!partialTerms || quote.partial_terms === partialTerms) && (quote.data_handling_terms??'')===(capability.data_handling_terms??'') && (!routingVersion || quote.routing?.version === routingVersion);
 }
@@ -63,6 +67,18 @@ export interface PreparedCreation {
   quote: Quote;
   key: string;
   phase: 'ready' | 'submitting' | 'uncertain';
+}
+
+export function preparedAvailabilityValid(quote:Quote,now=Date.now(),capability?:Capability):boolean{
+ if(retentionDays(quote.retention_days)===null)return quote.retention_days===undefined&&quote.route!==DOCUMENT_ROUTE
+  &&capability?.id===quote.capability_id&&capability.route===quote.route&&capability.retention_days===undefined;
+ if(quote.route!==DOCUMENT_ROUTE)return true;
+ const deadline=availabilityInstant(quotedDocumentDeadline(quote));
+ return deadline!==null&&Number.isSafeInteger(now)&&deadline>BigInt(now)*1000n;
+}
+
+export function preparedNeedsRefresh(prepared:PreparedCreation,now=Date.now(),capability?:Capability):boolean{
+ return prepared.phase==='ready'&&(quoteExpired(prepared.quote,now)||!preparedAvailabilityValid(prepared.quote,now,capability));
 }
 
 export function restoreCreation(value: string | null, workspace: string): PreparedCreation | null {

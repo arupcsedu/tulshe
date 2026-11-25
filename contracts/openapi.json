@@ -5362,6 +5362,11 @@
           "resource_pool_id": {
             "type": "string"
           },
+          "retention_days": {
+            "maximum": 180,
+            "minimum": 1,
+            "type": "integer"
+          },
           "route": {
             "type": "string"
           },

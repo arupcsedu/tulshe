@@ -17,6 +17,7 @@ from .db import transaction, migrate, now, uid, jsonb, audit
 from .seed import seed
 from .errors import fail
 from .catalog import capabilities
+from .catalog_terms import apply_workspace_retention
 from . import purchases,object_store,oidc
 from .editing import router as editing_router
 from observability.telemetry import TelemetryMiddleware
@@ -305,7 +306,7 @@ def catalog(request:Request):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
         from .operations import filter_capabilities
-        return filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))
+        return apply_workspace_retention(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id'])),workspace.get('retention_days'))
 
 @app.get("/v1/projects")
 def projects_list(request:Request,cursor:str|None=None,limit:int=Query(30,ge=1,le=100),include_archived:bool=False):

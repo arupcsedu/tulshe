@@ -253,6 +253,7 @@
       "qualified": false,
       "readiness": "dev_ready",
       "release_id": "fixture-provider-v1",
+      "retention_days": 30,
       "route": "fixture-mcp"
     },
     {
@@ -285,6 +286,7 @@
       "qualified": false,
       "readiness": "dev_ready",
       "release_id": "fixture-provider-v1",
+      "retention_days": 30,
       "route": "fixture-mcp"
     },
     {

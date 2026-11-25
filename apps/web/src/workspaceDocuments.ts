@@ -1,5 +1,6 @@
 import type {Asset,Capability,Quote,Source} from '../../../sdk/typescript';
 import {sha256UTF8} from './registeredJSON';
+import {availabilityInstant,quotedDocumentDeadline} from './availability';
 
 export const DOCUMENT_ROUTE='workspace-documents-readonly';
 export type WorkspaceTextSource=Source&{source_kind:'workspace_text';asset_id:string;full_asset_sha256:string;start_byte:number;end_byte:number;filename:string;expires_at:string;conflict:boolean};
@@ -27,9 +28,17 @@ export function documentAttachmentError(capability:Capability|undefined,assets:u
  return total>1048576?'Selected workspace text files must total at most 1 MiB.':null;
 }
 
-export function sameDocumentInputs(quote:Quote,assets:Asset[]):boolean{
+export function sameDocumentInputs(quote:Quote,assets:Asset[],now=Date.now()):boolean{
  if(quote.route!==DOCUMENT_ROUTE)return true;
  const sources=quote.document_sources;
- if(!sources||sources.length!==assets.length||JSON.stringify(quote.input.asset_ids)!==JSON.stringify(assets.map(asset=>asset.id)))return false;
- return sources.every((source,index)=>{const asset=assets[index];return source.id===asset.id&&source.checksum===asset.sha256&&source.size_bytes===asset.size_bytes&&source.mime_type===asset.mime_type&&asset.project_id===quote.project_id&&!!asset.expires_at&&Date.parse(source.expires_at)===Date.parse(asset.expires_at);});
+ if(!Array.isArray(sources)||sources.length<1||sources.length>8||sources.some(source=>!source||typeof source!=='object'||Array.isArray(source))||sources.length!==assets.length||new Set(sources.map(source=>source.id)).size!==sources.length||JSON.stringify(quote.input.asset_ids)!==JSON.stringify(assets.map(asset=>asset.id)))return false;
+ const deadline=quotedDocumentDeadline(quote),instant=availabilityInstant(deadline);
+ if(instant===null||!Number.isSafeInteger(now)||instant<=BigInt(now)*1000n)return false;
+ let total=0;
+ return sources.every((source,index)=>{
+  const asset=assets[index];
+  if(Object.keys(source).sort().join(',')!=='checksum,expires_at,id,mime_type,size_bytes'||typeof source.id!=='string'||!/^[A-Za-z0-9_-]{1,160}$/.test(source.id)||typeof source.checksum!=='string'||!/^[a-f0-9]{64}$/.test(source.checksum)||!Number.isSafeInteger(source.size_bytes)||source.size_bytes<1||source.size_bytes>262144||source.mime_type!=='text/plain')return false;
+  total+=source.size_bytes;
+  return total<=1048576&&source.id===asset.id&&source.checksum===asset.sha256&&source.size_bytes===asset.size_bytes&&source.mime_type===asset.mime_type&&asset.state==='ready'&&asset.project_id===quote.project_id&&availabilityInstant(source.expires_at)===availabilityInstant(asset.expires_at);
+ });
 }

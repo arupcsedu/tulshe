@@ -117,7 +117,7 @@ def compare():
             for lang in ["typescript","kotlin","swift"]:
                 actual=json.loads((WORK/f"legacy-{lang}.json").read_text())["snapshots"][row["id"]]
                 assert projection(actual,old[row["schema"]],old,legacy=True)==expected_old,(lang,row["id"],"previous declared values changed")
-    for row in vectors["invalid"]:
+    for row in [*vectors["invalid"],*vectors.get('schema_invalid',[])]:
         assert not jsonschema.Draft202012Validator({"$ref":"#/components/schemas/"+row["schema"]},resolver=resolver).is_valid(row["value"]),row["id"]
     for row in vectors["expiry"]:
         try: expired=datetime.fromisoformat(row["expires_at"].replace("Z","+00:00")).timestamp()*1000<=row["now_ms"]
@@ -128,6 +128,7 @@ def compare():
         assert -(-fraction.numerator//fraction.denominator)==row["expected_credits"]
     return {"current_typed_snapshots_per_language":len(vectors["snapshots"]),"current_schema_validated_roundtrips":validated,
         "previous_consumer_snapshots_per_language":sum(r["schema"] in old for r in vectors["snapshots"]),"invalid_wire_cases":len(vectors["invalid"]),
+        "schema_constraint_cases":len(vectors.get('schema_invalid',[])),
         "expiry_boundaries_per_language":len(vectors["expiry"]),"event_admission_vectors_per_language":len(vectors["event_admission"]),
         "exact_rational_price_vectors":len(vectors["price_vectors"]),"comparison":"Declared-field semantic JSON equality; optional null omission allowed, required null preserved in every current SDK. Unknown additive fields ignored. Historical Swift decoder-only nullable projection is explicitly scoped."}
 

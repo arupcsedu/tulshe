@@ -23,6 +23,7 @@
   "price_version": "price_2026_11_v5",
   "project_id": "project_fixture",
   "release_id": "fixture-text-v1",
+  "retention_days": 30,
   "route": "fixture-vllm",
   "routing": {
     "capability_id": "text-standard",

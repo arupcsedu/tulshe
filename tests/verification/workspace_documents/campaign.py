@@ -117,7 +117,8 @@ def run(phase):
             xml = folder / 'api-pytest.xml'
             process = launch('api-pytest', [str(python), '-m', 'pytest', '-q',
                 'tests/verification/workspace_documents/test_engine.py',
-                'tests/verification/workspace_documents/test_api.py', '--junitxml=' + str(xml)])
+                'tests/verification/workspace_documents/test_api.py',
+                'tests/verification/retention_terms/test_api.py', '--junitxml=' + str(xml)])
             try:
                 process.wait(timeout=600)
             except subprocess.TimeoutExpired:

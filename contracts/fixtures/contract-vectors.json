@@ -193,6 +193,49 @@
       }
     },
     {
+      "id": "quote-retention-boolean",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "retention_days": true,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v3"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
       "id": "null-required-object",
       "schema": "ErrorResponse",
       "value": {
@@ -229,6 +272,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "qwen38-27b-37561816-sglang-0519",
+        "retention_days": 30,
         "route": "native-sglang-text",
         "routing": {
           "capability_id": "text-standard",
@@ -323,6 +367,94 @@
     "resume_cursor": "job_fixture:5",
     "snapshot_id": "canonical-job"
   },
+  "schema_invalid": [
+    {
+      "id": "quote-retention-zero",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "retention_days": 0,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v3"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-retention-over-limit",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "retention_days": 181,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v3"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    }
+  ],
   "signed_url_renewal": {
     "asset_id": "asset_fixture",
     "old": {
@@ -402,6 +534,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -834,6 +967,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -866,6 +1000,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -3126,6 +3261,92 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v3"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-shorter-retention",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "retention_days": 1,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v3"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-legacy-retention-absent",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -3261,6 +3482,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "acestep15-turbo-19671f40-native-120-v1",
+        "retention_days": 30,
         "route": "native-acestep-music-120",
         "routing": {
           "capability_id": "text-standard",
@@ -3345,6 +3567,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "kandinsky6-lite-sr-4c487e8b-3d667292-upscaled720-v1",
+        "retention_days": 30,
         "route": "native-kandinsky-video-720",
         "routing": {
           "capability_id": "text-standard",
@@ -3397,6 +3620,7 @@
           "source_relation_policy": "explicit-source-facts-v1",
           "verifier": "exact-source-substring-sha256-v1"
         },
+        "retention_days": 30,
         "route": "approved-web-readonly",
         "routing": {
           "capability_id": "text-standard",
@@ -3448,6 +3672,7 @@
           "source_relation_policy": "explicit-source-facts-v1",
           "verifier": "exact-source-substring-sha256-v1"
         },
+        "retention_days": 30,
         "route": "approved-web-readonly",
         "routing": {
           "capability_id": "text-standard",
@@ -3500,6 +3725,7 @@
         "provider_profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "provider_profile_id": "synthetic-contract-profile",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -3774,6 +4000,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -3816,6 +4043,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -3858,6 +4086,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -4915,6 +5144,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -5340,6 +5570,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -5372,6 +5603,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -8288,6 +8520,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -8569,6 +8802,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -8601,6 +8835,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -10663,6 +10898,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -10951,6 +11187,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -10983,6 +11220,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -13039,6 +13277,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -13284,6 +13523,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -13543,6 +13783,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "fixture-text-v1",
+        "retention_days": 30,
         "route": "fixture-vllm",
         "routing": {
           "capability_id": "text-standard",
@@ -13896,6 +14137,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -13928,6 +14170,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -15780,6 +16023,7 @@
         "price_version": "price_2026_11_v5",
         "project_id": "project_fixture",
         "release_id": "qwen38-27b-37561816-sglang-0519",
+        "retention_days": 30,
         "route": "native-sglang-text",
         "routing": {
           "capability_id": "text-standard",
@@ -16102,6 +16346,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {
@@ -16134,6 +16379,7 @@
             "qualified": false,
             "readiness": "dev_ready",
             "release_id": "fixture-provider-v1",
+            "retention_days": 30,
             "route": "fixture-mcp"
           },
           {

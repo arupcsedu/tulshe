@@ -77,6 +77,7 @@ def api(folder, port):
             settlements = conn.execute("SELECT count(*) n FROM journals WHERE operation_id LIKE 'settle:%'").fetchone()['n']
             model_stages = conn.execute('SELECT count(*) n FROM research_stages').fetchone()['n']
             attempts = conn.execute('SELECT count(*) n FROM inference_attempts').fetchone()['n']
+            workspace_retention_days = conn.execute("SELECT retention_days FROM workspaces WHERE id='workspace_alpha'").fetchone()['retention_days']
             ledger = financial_digest(conn)
             audit_rows = conn.execute('SELECT * FROM audit ORDER BY id').fetchall()
             audit_hashes = {row['id']: hashlib.sha256(json.dumps(row, sort_keys=True,
@@ -118,6 +119,7 @@ def api(folder, port):
                 'total_charge': sum(row['charged_credits'] for row in jobs),
                 'total_released': sum(row['released_credits'] for row in jobs),
                 'model_stages': model_stages, 'inference_attempts': attempts,
+                'workspace_retention_days': workspace_retention_days,
                 'calls': {kind: calls.count(kind) for kind in sorted(set(calls))},
                 'decoder_calls': list(decoders), 'unexpected_commands': list(denied),
                 'unexpected_http': list(unexpected_http),
@@ -136,6 +138,20 @@ def api(folder, port):
             raise HTTPException(422)
         write_json(folder / 'control.json', body)
         return {'updated': True}
+
+    @app.post('/_fixture/workspace-retention')
+    async def workspace_retention(request: Request):
+        authorized(request)
+        body = await request.json()
+        if (not isinstance(body, dict) or set(body) != {'retention_days'}
+                or body['retention_days'] is not None and type(body['retention_days']) is not int
+                or body['retention_days'] not in (None, 1)):
+            raise HTTPException(422)
+        with db.transaction() as conn:
+            row = conn.execute("UPDATE workspaces SET retention_days=%s WHERE id='workspace_alpha' RETURNING id", (body['retention_days'],)).fetchone()
+            if not row:
+                raise HTTPException(404)
+        return {'updated_exact_owned_workspace': True, 'retention_days': body['retention_days']}
 
     @app.post('/_fixture/expire-source')
     async def expire(request: Request):

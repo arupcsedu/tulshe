@@ -45,11 +45,12 @@ describe('workspace text research composer and citations',()=>{
  });
  it('requires quote snapshots to match the exact selected uploaded hashes and scope',()=>{
   const quote=quoted(),snapshot=quote.document_sources![0];
+  const now=Date.parse(quote.created_at!);
   const assets=[{...ready(snapshot.size_bytes),id:snapshot.id,sha256:snapshot.checksum,project_id:quote.project_id,expires_at:snapshot.expires_at}] as any;
-  expect(sameDocumentInputs(quote,assets)).toBe(true);
-  const changed=clone(quote);changed.document_sources![0].checksum='f'.repeat(64);expect(sameDocumentInputs(changed,assets)).toBe(false);
-  const scope=clone(assets);scope[0].project_id='foreign_project';expect(sameDocumentInputs(quote,scope)).toBe(false);
-  expect(sameDocumentInputs({...quote,input:{...quote.input,asset_ids:[]}},assets)).toBe(false);
+  expect(sameDocumentInputs(quote,assets,now)).toBe(true);
+  const changed=clone(quote);changed.document_sources![0].checksum='f'.repeat(64);expect(sameDocumentInputs(changed,assets,now)).toBe(false);
+  const scope=clone(assets);scope[0].project_id='foreign_project';expect(sameDocumentInputs(quote,scope,now)).toBe(false);
+  expect(sameDocumentInputs({...quote,input:{...quote.input,asset_ids:[]}},assets,now)).toBe(false);
  });
  it('verifies UTF-8 byte ranges and identity without normalizing CRLF or Unicode',()=>{
   const value=source();expect(validWorkspaceSource(value)).toBe(true);

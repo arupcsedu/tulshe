@@ -1029,6 +1029,7 @@ public struct Quote: Codable, Sendable {
     public let `research_document_pins`: ResearchDocumentPins?
     public let `document_sources`: [ResearchDocumentSource]?
     public let `document_source_expires_at`: String?
+    public let `retention_days`: Int64?
     public let `research_web_pins`: ResearchWebPins?
     public let `cache_profile_id`: String?
     public let `cache_profile_digest`: String?
@@ -1079,6 +1080,7 @@ extension Quote {
         case `research_document_pins`
         case `document_sources`
         case `document_source_expires_at`
+        case `retention_days`
         case `research_web_pins`
         case `cache_profile_id`
         case `cache_profile_digest`
@@ -1129,6 +1131,7 @@ extension Quote {
         self.`research_document_pins` = try c.decodeIfPresent(ResearchDocumentPins.self, forKey: .`research_document_pins`)
         self.`document_sources` = try c.decodeIfPresent([ResearchDocumentSource].self, forKey: .`document_sources`)
         self.`document_source_expires_at` = try c.decodeIfPresent(String.self, forKey: .`document_source_expires_at`)
+        self.`retention_days` = try c.decodeIfPresent(Int64.self, forKey: .`retention_days`)
         self.`research_web_pins` = try c.decodeIfPresent(ResearchWebPins.self, forKey: .`research_web_pins`)
         self.`cache_profile_id` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_id`)
         self.`cache_profile_digest` = try c.decodeIfPresent(String.self, forKey: .`cache_profile_digest`)
@@ -1179,6 +1182,7 @@ extension Quote {
         try c.encodeIfPresent(self.`research_document_pins`, forKey: .`research_document_pins`)
         try c.encodeIfPresent(self.`document_sources`, forKey: .`document_sources`)
         try c.encodeIfPresent(self.`document_source_expires_at`, forKey: .`document_source_expires_at`)
+        try c.encodeIfPresent(self.`retention_days`, forKey: .`retention_days`)
         try c.encodeIfPresent(self.`research_web_pins`, forKey: .`research_web_pins`)
         try c.encodeIfPresent(self.`cache_profile_id`, forKey: .`cache_profile_id`)
         try c.encodeIfPresent(self.`cache_profile_digest`, forKey: .`cache_profile_digest`)

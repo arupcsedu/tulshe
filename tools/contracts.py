@@ -154,6 +154,7 @@ schemas['ResearchDocumentPins']=obj({
 for _document_schema in ('Capability','Quote'):
     schemas[_document_schema]['properties']['research_document_pins']=ref('ResearchDocumentPins')
 schemas['Quote']['properties'].update(document_sources={'type':'array','items':ref('ResearchDocumentSource'),'minItems':1,'maxItems':8},document_source_expires_at=DT)
+schemas['Quote']['properties']['retention_days']={'type':'integer','minimum':1,'maximum':180}
 schemas['Job']['properties']['document_source_expires_at']=DT
 for _document_schema,_document_required in [('Capability',['research_document_pins']),('Quote',['research_document_pins','document_sources','document_source_expires_at']),('Job',['document_source_expires_at'])]:
     schemas[_document_schema].setdefault('allOf',[]).append({'if':{'properties':{'route':{'const':'workspace-documents-readonly'}},'required':['route']},'then':{'required':_document_required}})
@@ -659,8 +660,9 @@ def fixtures():
     from services.research.registry import capabilities as research_capabilities
     caps.extend(research_capabilities('creator',30,enabled=False))
     for cap in caps:
+        cap.setdefault('retention_days',30)
         cap.setdefault("cancel_terms",CANCEL_TERMS);cap.setdefault("partial_terms",PARTIAL_TERMS)
-    quote.update(cancel_terms=CANCEL_TERMS,partial_terms=PARTIAL_TERMS,routing={"version":ROUTING_VERSION,"selection":"explicit","mode_group":"text","task_type":"text","difficulty":"standard","capability_id":"text-standard","reason":"Using your explicitly selected model.","limitation":"Difficulty does not replace an explicitly selected model."})
+    quote.update(retention_days=30,cancel_terms=CANCEL_TERMS,partial_terms=PARTIAL_TERMS,routing={"version":ROUTING_VERSION,"selection":"explicit","mode_group":"text","task_type":"text","difficulty":"standard","capability_id":"text-standard","reason":"Using your explicitly selected model.","limitation":"Difficulty does not replace an explicitly selected model."})
     job["routing"]=quote["routing"]
     vectors = {"schema_version":VERSION,"profile":"cpu-dev","users":users,"funding_sources":["allowance","paid"],"fixture_behaviors":{"oidc":"synthetic-session-only","provider":"stable-request-id-unknown-then-reconciled","object_storage":"checksum-bound-upload-expiring-download","checkout":"signed-fixture-receipt-only","search":"frozen-corpus-read-only"},"scenarios":[{"id":"idempotent-replay","expected_jobs":1,"expected_debits":1},{"id":"changed-body","http_status":409,"error_code":"idempotency_conflict"},{"id":"stale-quote","http_status":409,"error_code":"stale_quote"},{"id":"insufficient-credit","http_status":402,"error_code":"insufficient_credits"},{"id":"cross-workspace","http_status":404},{"id":"viewer-submit","http_status":403},{"id":"event-replay-gap","http_status":410,"error_code":"replay_gap"},{"id":"provider-unknown","reconciling":True,"charge_state":"reserved","max_submit_attempts":1},{"id":"queued-cancel","state":"cancelled","charged_credits":0},{"id":"duplicate-settle","settlement_entries":1},{"id":"signed-link-renewal","old_link_rejected":True,"new_link_allowed":True}]}
     book = {"version":FIXTURE_PRICE_VERSION,"currency":"USD","effective_at":NOW,"credits_are_integers":True,"money_is_minor_units":True,"tiers":[{"id":tier,"monthly_minor":minor,"included_credits":allowance,"active_jobs":active,"retention_days":retention} for tier,minor,allowance,active,retention in [("free",0,100,1,7),("creator",1999,4000,2,30),("pro",3999,9500,4,90),("team",9999,22500,10,180),("enterprise",None,None,None,None)]],"packs":[{"id":"credits_1000","price_minor":1000,"credits":1000,"expires":False,"paid_only":True},{"id":"credits_3000","price_minor":3000,"credits":3000,"expires":False,"paid_only":True}],"skus":[{"capability_id":c["id"],"mode":c["mode"],"credits":c["price_credits"],"limits":c["limits"]} for c in caps],"premium_floor_vectors":[{"name":name,"delivered_cost_minor":cost,"gross_value_per_credit_minor":"1","channel_fee":"0.30","margin_target":"0.25","fixed_fee_minor":0,"expected_credits":expected} for name,cost,expected in [("runway_illustrative",65,124),("veo_lite_illustrative",24,46),("veo_fast_illustrative",45,86),("lyria_illustrative",11,21)]],"live_rates_verified":False,"store_eligibility_verified":False}
@@ -709,7 +711,7 @@ def validate():
             assert not validator(schema,resolver=resolver).is_valid(row["value"])
             schema = {**schemas[row["schema"]], "properties": {**schemas[row["schema"]]["properties"], "type": S}}
         validator(schema,resolver=resolver).validate(row["value"])
-    for row in corpus["invalid"]:
+    for row in [*corpus["invalid"],*corpus.get('schema_invalid',[])]:
         assert not validator(ref(row["schema"]),resolver=resolver).is_valid(row["value"]), row["id"]
     # Exact rational arithmetic is deliberate: no binary float economics.
     from fractions import Fraction
