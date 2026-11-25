@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "observed_at_utc": "2026-11-25T00:56:24.836660+00:00",
+  "scope": "Committed staging plaintext render contract and source-bound98-case owner receipt, independently audited through source/AST/JUnit only. This audit imports or executes no application/renderer functions, reruns no tests, and makes no filesystem mount, service, SQL, Docker, model, GPU, Vault, Kubernetes or GitHub call.",
+  "source_commit": "b2b7be3464933f485d233c8e1dbf6fd36f4f4884",
+  "test_execution_parent_commit": "64b598e6ec48377f413eb0a574a5f0e2928aab70",
+  "source_sha256": {
+    "infra/render_staging.py": "a797b5a6f953fdacbc53774dd246e5592f4266794f8f931a0810993e2545f8b5",
+    "infra/test_platform.py": "f62e597b969be0a11c2d07022f1f870814376dac883469321ca435f0328a1262"
+  },
+  "receipt_sha256": "68d81e9a69afffee6c5b21e4631be1e22e11893bea1cebaf7df6a334eec12707",
+  "junit_sha256": "9c1758f4fbcc7947d74338b18c0890ff98ee5050e0ab75dee3687325092b1501",
+  "counts": {
+    "tests": 98,
+    "passed": 98,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "original_cases_retained": 96,
+    "new_contract_cases": 2
+  },
+  "new_cases": [
+    "test_staging_plaintext_holds_one_bounded_export_inside_unchanged_memory_limits",
+    "test_staging_plaintext_scratch_is_a_private_application_created_shm_child"
+  ],
+  "test_receipt_boundary": "Root reported98 pure infra/CLI cases with an explicit unreachable DATABASE_URL. This independent audit parsed actual JUnit and compared executed source hashes with commit blobs, without rerunning a test.",
+  "declaration": {
+    "workload_profiles": 9,
+    "plaintext_environment": "/dev/shm/tulshe-plaintext",
+    "memory_volume_mount_parent": "/dev/shm",
+    "empty_dir_medium": "Memory",
+    "plaintext_size_limit": "1Gi",
+    "plaintext_bytes": 1073741824,
+    "private_child_creation_mode": "0700",
+    "existing_private_mode_guard_preserved": true,
+    "permission_boundary": "The source has the application create its0700 child and reject group/other permissions. Actual mounted-pod ownership, permissions and admission were not exercised.",
+    "tmp_size_limit_unchanged": "128Mi",
+    "tmp_bytes": 134217728,
+    "container_memory_limit_unchanged": "2Gi",
+    "container_memory_limit_bytes": 2147483648
+  },
+  "single_export_source_derived_budget": {
+    "archive_cap_bytes": 536870912,
+    "metadata_allowance_bytes": 16777216,
+    "upload_cap_bytes": 20971520,
+    "decoder_output_cap_bytes": 134217728,
+    "simultaneous_original_allowance_bytes": 134217728,
+    "declared_envelope_bytes": 687865856,
+    "declared_envelope_mib": 656,
+    "plaintext_headroom_bytes": 385875968,
+    "plaintext_plus_tmp_bytes": 1207959552,
+    "declared_container_remaining_after_tmpfs_limits_bytes": 939524096,
+    "bound_source_sha256": {
+      "services/api/data_export.py": "b383b7e6befb495a9095b187b494a35419d519ea9cefe11a794bacc80c150fd7",
+      "services/api/limits.py": "c05b423e610700148e25deb4756353de779af12e133fe444cdc946649ec2db77",
+      "services/asset_processing/client.py": "c2b222b328db55daa68c2c5fab44c81940c742146ba2238a2d3fde40fc6adee2",
+      "services/api/crypto.py": "8e10c56574342caf22aab1e7d84af4acbceb67b9eca956a6ce44e4caeff622e6"
+    },
+    "boundary": "Conservative template arithmetic for one supported bounded export; no measured memory reservation, process RSS budget, concurrency capacity, load result or production guarantee."
+  },
+  "independent_source_comparison": {
+    "commit_changes_only_two_expected_files": true,
+    "renderer_AST_identical_after_only_three_plaintext_literal_normalizations": true,
+    "labels_ids_auth_writer_vault_services_and_readiness_unchanged": true,
+    "test_AST_identical_after_removing_only_ast_import_and_two_new_cases": true,
+    "prior96_JUnit_case_names_preserved_exactly": true,
+    "private_mkdir_and_permission_guard_reviewed_without_imports": true
+  },
+  "original_renderer_evidence_preserved_sha256": {
+    "independent.json": "1d06d4e73652c27e092f93894adb5e95bac0cc17dad2f394a769301434dd8fdd",
+    "owner.json": "cbe4c1754fd6a4ee8d2a30994adcd77e7461949103cda18085f30f3632090f61"
+  },
+  "qualification": {
+    "cluster_apply_or_readiness": "not_run",
+    "mounted_pod_permission_or_memory": "not_run",
+    "concurrent_export_throughput": "not_run",
+    "latency_or_production": "not_claimed"
+  },
+  "side_effects": {
+    "tracked_source_or_docs_or_audit_writes": false,
+    "git_index_writes": false,
+    "tests_rerun": 0,
+    "service_or_database_or_model_calls": 0,
+    "github_calls": 0,
+    "accepted_observer_changed": false
+  }
+}

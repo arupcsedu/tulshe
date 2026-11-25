@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "completed_at": "2026-11-24T23:17:30.124264+00:00",
+  "scope": "Owned two-file staging renderer namespace/region/storage-class and Vault authority validation; pure CPU infra and subprocess CLI rejection tests only. No network, deployment, service, model or GPU calls.",
+  "source_commit": "b659b45b9b85ee2b9d0ccaa679ba0410015adeb0",
+  "command": [
+    "/raid/arup/tulshe/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "infra/test_platform.py",
+    "--junitxml=/raid/arup/tulshe/.data/staging-renderer-20261124/owner-final.xml"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 0.673,
+  "counts": {
+    "tests": 96,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 96
+  },
+  "owned_source_baseline": {
+    "infra/render_staging.py": "390e7b4a7d90fdb53df7f4ba2d8d8061c89a388bda2caae68b45cd4834957cf1",
+    "infra/test_platform.py": "0cec1154d158c6e703a998a856769d6906b6219ee16287dfed420a5e370dc0a5"
+  },
+  "test_source_before": {
+    "infra/render_staging.py": "259aa9d3afc0f1509ff46f2f845f5b9ea32cb273ed8cf3f7e35a1aa3a6bb692a",
+    "infra/test_platform.py": "038e9a5644871eb51428235ac55df24fe89be191a9b83c913f35c906e58706c5"
+  },
+  "test_source_after": {
+    "infra/render_staging.py": "259aa9d3afc0f1509ff46f2f845f5b9ea32cb273ed8cf3f7e35a1aa3a6bb692a",
+    "infra/test_platform.py": "038e9a5644871eb51428235ac55df24fe89be191a9b83c913f35c906e58706c5"
+  },
+  "source_unchanged_during_tests": true,
+  "git_diff_check": {
+    "returncode": 0,
+    "output": ""
+  },
+  "prior_namespace_vault_only_owner_receipt": "owner-initial.json",
+  "ci_proof_sha256": "0fbd6876ae644435997e311701512d0c5ab2d9ead8ccddf52fa47d8ecb16e276",
+  "outputs": {
+    "junit_sha256": "43aa3c453b70675c4eb4ed453e65532ce0eabbe2b87d7f0ebf53deb2f0586f73",
+    "log_sha256": "2623a77f49188b3da76e5cc3b242c0e20eafc3e6e92dc678dc19cd7a7cc0920e",
+    "diff_sha256": "af02486f9f8e803c98b9c4e79a7d1bbe7113518fc17a21e33e09cb3e9b1dd38b"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-25T00:54:40.401720+00:00",
+  "qualified_source_commit": "64b598e6ec48377f413eb0a574a5f0e2928aab70",
+  "execution_plan": {
+    "version": 3,
+    "sha256": "4beade7a6ade2e2cbf6295b8120a429650246c69878a4947e3a14c5af1259634"
+  },
+  "kind": "editor_envelope_focused_isolated",
+  "passed": true,
+  "receipt_sha256": "cb3e6f8ced37885b00ef188895faf4e99f684d3e7a131fb0ac5aad6fc01a4c69",
+  "junit_sha256": "f84a5c3945a1109c5adc062619b062cf37310cbc2c90eea20040f23a8ee194a8",
+  "actual": {
+    "passed": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suite_wall_seconds": 24.436,
+    "test_case_seconds": 23.911
+  },
+  "cases": [
+    {
+      "class": "services.workers.media.test_editor",
+      "name": "test_real_export_preserves_master_and_bounded_trim[mp4]"
+    },
+    {
+      "class": "services.workers.media.test_editor",
+      "name": "test_real_export_preserves_master_and_bounded_trim[wav]"
+    },
+    {
+      "class": "services.workers.media.test_editor",
+      "name": "test_real_export_preserves_master_and_bounded_trim[mp3]"
+    },
+    {
+      "class": "services.workers.media.test_editor",
+      "name": "test_timeline_rejects_overlong_trim_and_foreign_asset"
+    },
+    {
+      "class": "services.workers.media.test_editor_concat.EditorConcatTests",
+      "name": "test_aac_bearing_segments_concat_video_only_under_strict_decoder"
+    },
+    {
+      "class": "services.workers.media.test_editor_concat.EditorConcatTests",
+      "name": "test_audio_clip_without_master_keeps_audio_with_generated_black_video"
+    },
+    {
+      "class": "services.workers.media.test_editor_concat.EditorConcatTests",
+      "name": "test_private_broker_still_audio_recipe_and_exact_duration"
+    },
+    {
+      "class": "services.workers.media.test_editor_concat.EditorConcatTests",
+      "name": "test_q13_stills_caption_and_master_plus_exact_wav_excerpt"
+    },
+    {
+      "class": "services.workers.media.test_editor_concat.EditorConcatTests",
+      "name": "test_without_master_preserves_each_aac_clip_audio_and_exact_pcm_boundaries"
+    },
+    {
+      "class": "services.workers.media.test_editor_concat.EditorConcatTests",
+      "name": "test_without_master_stills_have_exact_duration_silent_pcm"
+    }
+  ],
+  "scope": "10 existing focused editor/concat tests with exact cached codec tools and own PG/scratch",
+  "explicit_disposable_database": true,
+  "main_database_used": false,
+  "scratch_removed": true,
+  "postgres_cleanup": true,
+  "postgres_custody_sha256": "835a169e67345c1c9b9d5660260bcab5ccef5a59cbc5e4d9716a50ed280740b9",
+  "postgres_container_volume_network_removed": true,
+  "q13_public_cases_in_this_focused_command": false,
+  "invalid_default_environment_attempt_counted_as_pass": false
+}

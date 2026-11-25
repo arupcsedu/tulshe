@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-25T01:28:20.431159+00:00",
+  "kind": "webhook_body_owner_tests",
+  "passed": true,
+  "source_commit": "6cee1af7ddd2f7d7744b8879c0cc2a3dc61b6c5c",
+  "commit_binding": "The tested frozen candidate bytes match this subsequent owner product commit; the pure run preceded that commit.",
+  "raw_receipt_sha256": "dcf97fcfb9752cc58db733e6d18fefdd067cbae3ac6c749abfd6a11c82aed9aa",
+  "junit_sha256": "7cd441fb6e96e8a8f7a07359fcbb2ac16ee5924a22ee227f5dcaab5813c03787",
+  "actual": {
+    "passed": 39,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suite_wall_seconds": 0.504
+  },
+  "scope": "Pure Request/ASGI-stream helper tests; no database, API server, provider, browser or model startup.",
+  "runtime_modules_checked_not_loaded": [
+    "services.api.db",
+    "services.api.main",
+    "services.api.commerce",
+    "torch",
+    "transformers"
+  ],
+  "coverage": [
+    "Declared overflow before first receive, including long decimal and leading-zero hints",
+    "Chunked and single-fragment overflow rejected without draining the remaining input",
+    "Exact route caps, fragmented byte identity, fixture-compatible HMAC identity and complete empty input",
+    "Client disconnect, stalled/trickled deadlines and hot empty fragments",
+    "External cancellation, completion ending the input timer and finite trusted timeout/cap validation"
+  ],
+  "production_routes": {
+    "fixture": {
+      "path": "/v1/webhooks/fixture",
+      "cap_bytes": 100000
+    },
+    "commerce": {
+      "path": "/v1/webhooks/stripe",
+      "cap_bytes": 1048576
+    }
+  },
+  "default_body_read_deadline_seconds": 10,
+  "pure_test_short_deadline_override": true,
+  "source_sha256": {
+    "services/api/request_body.py": "a9af78a4e5483e7d2ccfaa962a1e546138c80a8c436c8ff367bd3391c32b4556",
+    "services/api/main.py": "e5ea82e066a1cc46c266881beff3be443c047817f2d859eca4f081e55c4797da",
+    "services/api/commerce.py": "a45c991f6a1aa2fe1ea2864d2a575f3d9bdd3d41ee3896f92d7d9530111521b8",
+    "services/api/test_request_body.py": "6a1448986579f185617a0af60fe8d271af94ca853a0153163c2d8b3d78606aa7"
+  },
+  "existing_oversize_contracts": {
+    "fixture": {
+      "status": 413,
+      "code": "invalid_event",
+      "message": "Webhook is too large."
+    },
+    "commerce": {
+      "status": 413,
+      "code": "event_size_limit",
+      "message": "The payment notification exceeds its byte cap."
+    }
+  },
+  "scope_limits": [
+    "This pure run does not exercise payment acceptance or any database reducer.",
+    "The later fixed HTTP campaign exercises the production default ten-second deadline separately."
+  ]
+}

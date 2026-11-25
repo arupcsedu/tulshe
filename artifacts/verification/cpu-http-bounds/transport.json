@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "client_as_of": "2026-11-24",
+  "observed_at_utc": "2026-11-24T23:52:55.382495+00:00",
+  "transport_source_commit": "48ed4707e42a04ef7c31e3b6fab8573d27c09b85",
+  "source_closure_files_verified_against_commit": 18,
+  "owner_cases_passed": 98,
+  "independent_actual_http_cases_passed": 71,
+  "independent_actual_tcp_proxy_cases_passed": 11,
+  "independent_total_passed": 82,
+  "source_unchanged_during_final_checks": true,
+  "separate_suites_not_added_as_unique": true,
+  "ordinary_model_execution": "Pending real cached CC0 campaign on separate00d6503 harness commit; no model claim from these RecordingCell tests.",
+  "current_source_formats": {
+    "public": 5,
+    "private": 7
+  },
+  "legacy_source_formats": {
+    "public_signed": 3,
+    "public_initializer": "Separately checked reviewedSHA; public initializer is part of current5",
+    "private_signed": 6
+  },
+  "original_findings": [
+    "Actual public and private handlers each held4incomplete authenticated body requests beyond4.25s with socket timeoutNone.",
+    "Actual hostproxy held10forward tasks against8remote permits;2queued clients exceededdeclared1.2s timeout because budgetstartedafteradmission.",
+    "Independent fixes retained missing upstreamEOF propagation and cancellation/shutdown wait ordering failures."
+  ],
+  "boundaries": [
+    "Finite connection/task/input/write admission; model execution stays active until actual return.",
+    "No total RSS/performance/SLO/nativeGPU/provider/production-quality qualification.",
+    "Genuine existing frozen source releases and running cells were not changed or restarted.",
+    "Transport tests used actual sockets plus a recording business boundary and no model/database/Docker."
+  ],
+  "evidence_files": [
+    {
+      "path": "artifacts/verification/cpu-http-bounds/owner.json",
+      "sha256": "a5c02238824568a2f13f48e3835fa7def2a8c0a29881c6b88e935f8c9a5b82b7"
+    },
+    {
+      "path": "artifacts/verification/cpu-http-bounds/source-freeze.json",
+      "sha256": "d248c9e2b5680a931d652697cf365bd76579ce4f7ac5e5b5c2d26f9cd5c8da1a"
+    },
+    {
+      "path": "artifacts/verification/cpu-http-bounds/independent.json",
+      "sha256": "d4d2cb54a92c296967d5ebebeca2bddaccff876ec1c9d219f1d6c8f9bb678692"
+    },
+    {
+      "path": "artifacts/verification/cpu-http-bounds/independent-history.json",
+      "sha256": "0742562a88871500e5e5d76de597b21831221eeda744d077313d23169265d54e"
+    }
+  ],
+  "original_reproduction_private_receipts": {
+    "server_sha256": "0de4812dfd439b1d486bc5ccf5a577eb651a6f5799086e640e89df7502e94ad7",
+    "proxy_receipt": ".data/cpu-http-bounds-20261124/proxy-reproduction.json"
+  }
+}

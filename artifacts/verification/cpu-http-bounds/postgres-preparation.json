@@ -1,0 +1,16 @@
+{
+  "scope": "Disposable PG preparation only, before model campaign entry",
+  "source_head": "00d6503c8dca7e62e9c1b55e79a651f9e77e1d32",
+  "diagnosis": "NetworkSettings.Ports5432/tcp was null on an internalnetwork despite requested HostConfig binding. Startup timed out after45s and exact container/volume/network removed.",
+  "observed_port": {
+    "5432/tcp": null
+  },
+  "application_schema_created": false,
+  "model_generations": 0,
+  "evaluation_forwards": 0,
+  "API_browser_started": false,
+  "cleanup_confirmed": true,
+  "preserved_root_receipt_sha256": "a0a3273f8821d0e11d4af87a9bbad7123c24d112c2f01e9c6d6067939f7a415e",
+  "old_helper_sha256": "049792aa693ccde939826709bf7d06174d890a5db3474d423489558e3e4277d9",
+  "correction": "New dedicated bridge with observed exact loopback mapping verified before connection readiness, using existing successful owned wrapper pattern."
+}

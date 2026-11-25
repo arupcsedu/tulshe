@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at_utc": "2026-11-25T00:01:15.880693+00:00",
+  "scope": "Independent file-only reconciliation of actual13-milestone CPU/model campaign and overbroad mutable-policy byte guard; no new model,API,DB,browser,Docker or runtime actions.",
+  "reconciliation_checks": [
+    {
+      "id": "raw-overall-failure-is-retained",
+      "passed": true
+    },
+    {
+      "id": "actual-browser13-and-stats-pass",
+      "passed": true
+    },
+    {
+      "id": "raw-playwright-report-agrees",
+      "passed": true
+    },
+    {
+      "id": "only-live-policy-changed-in-original-custody-guard",
+      "passed": true
+    },
+    {
+      "id": "all16-original-immutable-bytes-identical",
+      "passed": true
+    },
+    {
+      "id": "actual-frozen-source-snapshots-match",
+      "passed": true
+    },
+    {
+      "id": "genuine-legacy-3-signature-and-read",
+      "passed": true
+    },
+    {
+      "id": "genuine-legacy-6-signature-and-read",
+      "passed": true
+    },
+    {
+      "id": "fresh-public-manifest-signature-and-exact-five-file-map",
+      "passed": true
+    },
+    {
+      "id": "fresh-private-manifest-signature-and-exact-seven-file-map",
+      "passed": true
+    },
+    {
+      "id": "twelve-copy-negative-reads-reject-before-model-load",
+      "passed": true
+    },
+    {
+      "id": "one-job-twenty-credits-one-intent-one-settlement-zero-holds",
+      "passed": true
+    },
+    {
+      "id": "two-real-generation-receipts-exact18-output-tokens",
+      "passed": true
+    },
+    {
+      "id": "four-generate-http-posts-are-two-successes-two-denials",
+      "passed": true
+    },
+    {
+      "id": "both-real-purges-and-replay-denial",
+      "passed": true
+    },
+    {
+      "id": "evaluation8-warm1-kept-separate-with-honest-provenance",
+      "passed": true
+    },
+    {
+      "id": "all-seven-campaign-resource-cleanup-guards-true",
+      "passed": true
+    },
+    {
+      "id": "root-pg-exact-three-resource-cleanup-recorded",
+      "passed": true
+    },
+    {
+      "id": "two-postrun-policies-authentic-with-only-expiry-changing",
+      "passed": true
+    }
+  ],
+  "reconciliation_passed": true,
+  "raw_campaign_overall_passed": false,
+  "raw_campaign_exit_code": 1,
+  "raw_campaign_preserved_sha256": "961bc397ffe4614fa217f1b421343291c85a86eac87ddf4a9509dc347e155627",
+  "raw_browser_report_sha256": "5b6dd49a95d83a1800c136b20e3f23b39ad452cbb16d5bdc038d220eadae7a42",
+  "positive_model_backend_web_scope_passed": true,
+  "source_commit_executed": "4b56cb6c8eaa71b442e9d73aabd39eb62f5dfdc4",
+  "source_snapshot_count": 1960,
+  "immutable_legacy_files_compared": 16,
+  "immutable_legacy_custody_unchanged": true,
+  "mutable_policy_changed": true,
+  "mutable_policy_writer_pid_attributed": false,
+  "mutable_policy_attribution_limit": "Signed policy refresh continues after owned campaign/process cleanup; observed fields/expiry pattern are consistent with PrivateRegistry.refresh_policy and the existing main cleanup/reconcile path. No syscall/PID attribution was captured, so the particular writer is not proved. Original before/after policy bodies were not retained, only hashes.",
+  "original_policy_hashes": {
+    "before": "90384a92b3e19ae354733a13326c4810c7de2a9f7cbf09c5b7820ae1df0b8a59",
+    "after": "d845ad05b35aaed4be757740bfbbb523b957e5ef75a33270eef858a5ddb3cacc"
+  },
+  "postrun_policy_observations": [
+    {
+      "path": "/raid/arup/tulshe-cpu-http-20261124/.data/cpu-http-bounds-20261124/policy-observation-postrun-1.json",
+      "sha256": "7fb8f142071bdc7167f777bef9b8155e67aa2453757fddbf63b81c8865cf97e4",
+      "observation": {
+        "path": "/raid/arup/tulshe/.data/private-registry/releases/private-release-ae962c17fa3a1bc0cdab596e/policy/policy.json",
+        "observed_at": "2026-11-24T23:59:09.442413+00:00",
+        "sha256": "f720696d566fadd29e20663b46311a87c413f96559db74b0e10fdb4ed512313d",
+        "manifest": {
+          "allowed": false,
+          "checkpoint_digest": "6e5e7b7007158f1cb92858e8cb6eebd4f98017e09225215f178c1e957c5a9db2",
+          "expires_at": "2026-11-24T23:58:42.993482+00:00",
+          "release_id": "private-release-ae962c17fa3a1bc0cdab596e",
+          "schema_version": "1.0.0",
+          "workspace_namespace": "workspace_alpha"
+        },
+        "signature_valid": true,
+        "mutable": true,
+        "included_in_immutable_guard": false,
+        "writer_pid_attributed": false
+      }
+    },
+    {
+      "path": "/raid/arup/tulshe-cpu-http-20261124/.data/cpu-http-bounds-20261124/policy-observation-postrun-2.json",
+      "sha256": "709ab5d7d825872dc06229b37dd3587a67fc3c3e6e1405cc57341453c5962c45",
+      "observation": {
+        "path": "/raid/arup/tulshe/.data/private-registry/releases/private-release-ae962c17fa3a1bc0cdab596e/policy/policy.json",
+        "observed_at": "2026-11-25T00:01:15.868060+00:00",
+        "sha256": "508a5622362673cd3e5c8aed5ae3883b75141193a39305584ac1d104ee7e24f0",
+        "manifest": {
+          "allowed": false,
+          "checkpoint_digest": "6e5e7b7007158f1cb92858e8cb6eebd4f98017e09225215f178c1e957c5a9db2",
+          "expires_at": "2026-11-25T00:01:14.850429+00:00",
+          "release_id": "private-release-ae962c17fa3a1bc0cdab596e",
+          "schema_version": "1.0.0",
+          "workspace_namespace": "workspace_alpha"
+        },
+        "signature_valid": true,
+        "mutable": true,
+        "included_in_immutable_guard": false,
+        "writer_pid_attributed": false
+      }
+    }
+  ],
+  "policy_source_path": "/raid/arup/tulshe/ml/private_registry.py:154 refresh_policy; services/api/cleanup.py invokes private_adapter.reconcile; ml/private_registry.py reconcile calls refresh_policy.",
+  "actual_model_counts": {
+    "receipt_proven_generations": 2,
+    "output_tokens": 18,
+    "generate_http_posts": 4,
+    "source_derived_evaluation_forwards": 8,
+    "source_derived_warm_forwards": 1,
+    "independent_runtime_hook_counter": null
+  },
+  "cleanup": {
+    "disposable_schema_removed": true,
+    "owned_processes_stopped": true,
+    "owned_private_cells_removed": true,
+    "owned_private_networks_removed": true,
+    "owned_private_images_removed": true,
+    "owned_evaluation_containers_removed": true,
+    "ports_released": true
+  },
+  "pg_custody": {
+    "path": "/raid/arup/tulshe/.data/cpu-http-bounds-20261124/model-owned-pg-v3/custody.json",
+    "sha256": "c83deb0046a9d9547a4d5001c7440419fba8ba44ae815fa4266e88d0a38e82ad",
+    "three_resources_removed": true
+  },
+  "guard_correction": "Future immutable guard explicitly enumerates release manifest,code,adapter/encryptedartifact and existing routing/state. Live signed policy is recorded and signature-verified separately. This repair does not rewrite the original failed result or require a model rerun.",
+  "guard_fix_hashes": {
+    "tests/verification/cpu_http_model/compatibility.py": "28d1b8d8f0d1f6c0ade697909d0ed2ef213ef9a0217c8d2e5f2973b1808d047b",
+    "tests/verification/cpu_http_model/browser.py": "323c793649b16d76d1a7240d857d87e4f554314c571a4378acd74cc4d4a28dac"
+  }
+}

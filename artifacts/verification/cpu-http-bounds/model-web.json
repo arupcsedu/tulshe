@@ -1,0 +1,508 @@
+{
+  "schema_version": "1.0.0",
+  "published_at_utc": "2026-11-25T00:06:05.503818+00:00",
+  "status": "bounded_model_backend_web_acceptance_with_original_guard_failure_retained",
+  "passed": false,
+  "raw_overall_failure": {
+    "passed": false,
+    "harness_exit_code": 1,
+    "root_driver_passed": false,
+    "raw_legacy_unchanged_guard": false,
+    "raw_receipt_sha256": "961bc397ffe4614fa217f1b421343291c85a86eac87ddf4a9509dc347e155627",
+    "cause": "The original broad legacy byte guard included a live signed TTL policy. Its hash changed; all16 immutable release/code/artifact/routing/state bytes remained identical. The original overallfalse/exit1 is preserved, not rewritten as a full campaign pass."
+  },
+  "bounded_model_backend_web_scope_passed": true,
+  "file_only_reconciliation_passed": true,
+  "executed_source": {
+    "model_harness_commit": "4b56cb6c8eaa71b442e9d73aabd39eb62f5dfdc4",
+    "transport_implementation_commit": "48ed4707e42a04ef7c31e3b6fab8573d27c09b85",
+    "annotation_fix_commit": "4b56cb6c8eaa71b442e9d73aabd39eb62f5dfdc4",
+    "later_immutable_guard_scope_fix_commit": "5c52fdb",
+    "snapshot_files": 1960,
+    "before_equals_after": true,
+    "full_source_map_private_sha256": "ada978f58f78931a1658f13aff5ba2ad090a248e6bde19b6cd217c9ea001a31c",
+    "scope": "The positive model campaign ran on4b56; the later5c52 verification-guard correction was file-only and did not rerun inference."
+  },
+  "timing": {
+    "started_at_utc": "2026-11-24T23:55:36.779926+00:00",
+    "completed_at_utc": "2026-11-24T23:56:12.152469+00:00"
+  },
+  "browser": {
+    "engine": "Chromium",
+    "exit_code": 0,
+    "stats": {
+      "expected": 1,
+      "unexpected": 0,
+      "skipped": 0,
+      "flaky": 0
+    },
+    "actual_milestones_passed": 13,
+    "milestones": [
+      {
+        "id": "new-public-five-file-bundle-is-independently-evaluated-and-signed",
+        "passed": true
+      },
+      {
+        "id": "staff-action-records-real-cpu-output-foreign-denial-and-purged-replay-denial",
+        "passed": true
+      },
+      {
+        "id": "private-seven-file-helper-and-initializer-tampering-fail-before-model-load",
+        "passed": true
+      },
+      {
+        "id": "new-private-cell-is-cpu-only-readonly-and-isolated-on-its-own-network",
+        "passed": true
+      },
+      {
+        "id": "private-model-is-explicit-unqualified-and-hidden-from-foreign-workspace",
+        "passed": true
+      },
+      {
+        "id": "one-ordinary-web-job-delivers-real-cpu-text-and-charges-twenty-once",
+        "passed": true
+      },
+      {
+        "id": "delivered-usage-and-five-seven-file-provenance-match-the-accepted-release",
+        "passed": true
+      },
+      {
+        "id": "foreign-user-cannot-read-the-delivered-private-job",
+        "passed": true
+      },
+      {
+        "id": "staff-and-user-have-two-distinct-real-generations-with-private-encrypted-custody",
+        "passed": true
+      },
+      {
+        "id": "canonical-reload-does-not-repeat-inference-or-submission",
+        "passed": true
+      },
+      {
+        "id": "actual-runtime-purge-erases-user-payload-and-records-one-acknowledgement",
+        "passed": true
+      },
+      {
+        "id": "owned-rights-withdrawal-removes-only-the-new-cell-and-fences-discovery",
+        "passed": true
+      },
+      {
+        "id": "final-canonical-state-has-one-job-one-settlement-zero-holds-and-no-unexpected-http",
+        "passed": true
+      }
+    ],
+    "raw_report_sha256": "5b6dd49a95d83a1800c136b20e3f23b39ad452cbb16d5bdc038d220eadae7a42",
+    "checks_sha256": "e4bcef993a242a2cfc9f8ad494b2b0a9de30792c315541ab3dbdb2135da1247d"
+  },
+  "model": {
+    "id": "HuggingFaceTB/SmolLM2-135M",
+    "upstream_revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "base_checkpoint_digest": "41ba402c79f59abd6ae1b20f376fdc654bb6974d4eee3f435e83990aef258f81",
+    "adapter_sha256": "4695f5b9e9db7da5d3bb4ef47bb36708603b3163b3dba49ab8fa6340426470bb",
+    "training_dataset_digest": "dd97d45f4024b1fe49fe932342ce3f3ed0a4fded4b748c7b98eb1db828e58584",
+    "training_dataset_license": "CC0-1.0",
+    "training_dataset_scope": "Original public synthetic repository fixture, with no private-corpus training. Existing approved experiment was independently evaluated, not retrained in this packet.",
+    "qualified": false,
+    "quality_qualified": false,
+    "production_eligible": false
+  },
+  "actual_generations": {
+    "real_autoregressive_generations_proven_by_receipts": 2,
+    "staff_probe_output_tokens": 12,
+    "ordinary_job_output_tokens": 6,
+    "total_output_tokens": 18,
+    "total_output_token_ceiling": 18,
+    "generate_http_posts": 4,
+    "generate_http_statuses_in_order": [
+      422,
+      200,
+      422,
+      200
+    ],
+    "http_post_distinction": "Foreign namespace denial422, Staff generation200, purged Staff replay denial422, ordinary generation200. Four HTTP POSTs yielded two actual generations.",
+    "unexpected_http_attempts": 0
+  },
+  "source_derived_forward_counts": {
+    "positive_campaign": {
+      "heldout_baseline": 4,
+      "heldout_adapter": 4,
+      "evaluation_total": 8,
+      "warm_forward": 1
+    },
+    "earlier_annotation_failure": {
+      "evaluation_total": 8,
+      "warm_forward": 0,
+      "generation_total": 0
+    },
+    "total_across_two_application_attempts": {
+      "evaluation_forwards": 16,
+      "warm_forwards": 1,
+      "real_autoregressive_generations": 2
+    },
+    "count_provenance": "Evaluation count derives from exact executed measure loops and returned4-sequence before/after results. Warm count derives from one initialized cell and its exact one-forward constructor. No independent runtime-hook forward counter was installed."
+  },
+  "new_signed_source_bundles": {
+    "public": {
+      "release_id": "pretrained-release-a471bfbd54a14532",
+      "source_file_count": 5,
+      "source_map": {
+        "serve_pretrained.py": "d8ee1646c8422b2385ace49a54060a5a5fd561c0ef88a237b2691a288002b4fd",
+        "pretrained.py": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227",
+        "pipeline.py": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809",
+        "__init__.py": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4",
+        "serving_http.py": "14ad0fbcf28b315fabda2296d84f6ce61af77971c7299e9c5761aeb6f0cfafb3"
+      },
+      "runtime_code_digest": "4d62d7176671f0144ea62bd29d0e6e87565188c16bb11def145dc7b6c2e77c68",
+      "signed_manifest_sha256": "f9bfd9f516a43eb70b4a7d11563a355952e68440387ba6ca0290372f0f64c734",
+      "signature_verified": true
+    },
+    "private": {
+      "release_id": "private-release-ceefa96755df6e51c8a96de5",
+      "source_file_count": 7,
+      "source_map": {
+        "serve_private.py": "9424c6ccc0e111e6eed453e0495f1642c2f968167198559fb0244e73fdeb227c",
+        "serve_pretrained.py": "d8ee1646c8422b2385ace49a54060a5a5fd561c0ef88a237b2691a288002b4fd",
+        "pretrained.py": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227",
+        "pipeline.py": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809",
+        "lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+        "__init__.py": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4",
+        "serving_http.py": "14ad0fbcf28b315fabda2296d84f6ce61af77971c7299e9c5761aeb6f0cfafb3"
+      },
+      "runtime_code_digest": "15951238a7d4cdeaa4a41752f780857884b3726e06c78f5ab7c5d091e422be9d",
+      "signed_manifest_sha256": "c154521d5e1838f9c7b8480d9fb0a723d1fdec0956269fe1d247d3235128020f",
+      "signature_verified": true
+    },
+    "copied_negative_reads": {
+      "public": [
+        {
+          "id": "helper-tampered",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        },
+        {
+          "id": "initializer-tampered",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        },
+        {
+          "id": "helper-missing",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        },
+        {
+          "id": "initializer-missing",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        },
+        {
+          "id": "helper-symlink",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        },
+        {
+          "id": "shadow-package",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        }
+      ],
+      "private": [
+        {
+          "id": "helper-tampered",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        },
+        {
+          "id": "initializer-tampered",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        },
+        {
+          "id": "helper-missing",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        },
+        {
+          "id": "initializer-missing",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        },
+        {
+          "id": "helper-symlink",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        },
+        {
+          "id": "shadow-package",
+          "passed": true,
+          "error_class": "TrainingError",
+          "model_initialized": false
+        }
+      ],
+      "total": 12,
+      "scope": "Owned copies only; helper/initializer tampering or removal, helper symlink and shadow package reject actual product reads before model initialization."
+    }
+  },
+  "legacy_custody": {
+    "genuine_signed_public_core_files": 3,
+    "genuine_signed_private_files": 6,
+    "historical_public_initializer_sha256": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4",
+    "genuine_signatures_and_product_reads_passed": true,
+    "old_release_runtime_started": false,
+    "old_private_signing_keys_read": false,
+    "new_bounds_claimed_for_legacy": false,
+    "immutable_file_count": 16,
+    "immutable_before_equals_after": true,
+    "immutable_entries": [
+      {
+        "main_project_relative_path": ".data/pretrained-registry/releases/pretrained-release-80a6eca6435361e3/adapter.safetensors",
+        "sha256": "4695f5b9e9db7da5d3bb4ef47bb36708603b3163b3dba49ab8fa6340426470bb"
+      },
+      {
+        "main_project_relative_path": ".data/pretrained-registry/releases/pretrained-release-80a6eca6435361e3/code/ml/__init__.py",
+        "sha256": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4"
+      },
+      {
+        "main_project_relative_path": ".data/pretrained-registry/releases/pretrained-release-80a6eca6435361e3/code/ml/pipeline.py",
+        "sha256": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809"
+      },
+      {
+        "main_project_relative_path": ".data/pretrained-registry/releases/pretrained-release-80a6eca6435361e3/code/ml/pretrained.py",
+        "sha256": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227"
+      },
+      {
+        "main_project_relative_path": ".data/pretrained-registry/releases/pretrained-release-80a6eca6435361e3/code/ml/serve_pretrained.py",
+        "sha256": "b1c920db4dc67bc5f2b3778e0cf9f2cf70d806183e204a05bc97a68a9d631872"
+      },
+      {
+        "main_project_relative_path": ".data/pretrained-registry/releases/pretrained-release-80a6eca6435361e3/manifest.json",
+        "sha256": "0d646ce25431370e0e3fb340ee4e095d6207bf9a27277b42df0aedabe3ba56e6"
+      },
+      {
+        "main_project_relative_path": ".data/pretrained-registry/routing.json",
+        "sha256": "41cd8fd386037f41c6f332c1a7687ec25f6839c44af1fffc892a7195ed6b4e3c"
+      },
+      {
+        "main_project_relative_path": ".data/private-registry/releases/private-release-ae962c17fa3a1bc0cdab596e/adapter.encrypted",
+        "sha256": "b779326c528c4ddee14e9e8e9df531866304512fbb0528494ec9afa11a178706"
+      },
+      {
+        "main_project_relative_path": ".data/private-registry/releases/private-release-ae962c17fa3a1bc0cdab596e/code/ml/__init__.py",
+        "sha256": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4"
+      },
+      {
+        "main_project_relative_path": ".data/private-registry/releases/private-release-ae962c17fa3a1bc0cdab596e/code/ml/lineage.py",
+        "sha256": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b"
+      },
+      {
+        "main_project_relative_path": ".data/private-registry/releases/private-release-ae962c17fa3a1bc0cdab596e/code/ml/pipeline.py",
+        "sha256": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809"
+      },
+      {
+        "main_project_relative_path": ".data/private-registry/releases/private-release-ae962c17fa3a1bc0cdab596e/code/ml/pretrained.py",
+        "sha256": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227"
+      },
+      {
+        "main_project_relative_path": ".data/private-registry/releases/private-release-ae962c17fa3a1bc0cdab596e/code/ml/serve_pretrained.py",
+        "sha256": "b1c920db4dc67bc5f2b3778e0cf9f2cf70d806183e204a05bc97a68a9d631872"
+      },
+      {
+        "main_project_relative_path": ".data/private-registry/releases/private-release-ae962c17fa3a1bc0cdab596e/code/ml/serve_private.py",
+        "sha256": "77456992262112419dce85226b20c7e07c0c94f38e3179105402538adfb4a55b"
+      },
+      {
+        "main_project_relative_path": ".data/private-registry/releases/private-release-ae962c17fa3a1bc0cdab596e/manifest.json",
+        "sha256": "0a67ec093ee020f4e1864729d15549f91f0669aacaef139d545ed4480f5a9ee2"
+      },
+      {
+        "main_project_relative_path": ".data/private-registry/state.json",
+        "sha256": "a890b0de9f746b0e49dd59610e764f44297be0dca70525cae65504c4d1792fa1"
+      }
+    ]
+  },
+  "billing_and_result": {
+    "job_id": "job_8583fe3a6187416ea0326637698cfd12",
+    "state": "completed",
+    "jobs": 1,
+    "inference_intents": 1,
+    "settlements": 1,
+    "charged_credits": 20,
+    "released_credits": 0,
+    "held_credits": 0,
+    "result_events": 1,
+    "journals_unbalanced": 0,
+    "staff_actions": 1,
+    "staff_action_state": "completed",
+    "private_training_performed": false
+  },
+  "purge_and_isolation": {
+    "staff_foreign_namespace_denied": true,
+    "staff_purge_acknowledged": true,
+    "purged_staff_replay_denied": true,
+    "ordinary_runtime_purge_state": "done",
+    "ordinary_private_receipt_state": "purged",
+    "ordinary_encrypted_payload_present_after_purge": false,
+    "private_cell_live_isolation_checks": {
+      "exact_owned_identity": true,
+      "no_gpu": true,
+      "gpu_environment_void": true,
+      "cpu_two": true,
+      "memory_3g": true,
+      "pids128": true,
+      "read_only_root": true,
+      "no_published_ports": true,
+      "internal_owned_network": true,
+      "no_registry_signer_mounted": true
+    },
+    "after_removal": {
+      "container_present": false,
+      "network_present": false,
+      "cleanup": {
+        "fenced": true,
+        "removed": true,
+        "payloads_purged": true,
+        "network_removed": true
+      }
+    }
+  },
+  "mutable_signed_policy_observation": {
+    "excluded_from_corrected_immutable_guard": true,
+    "original_before_sha256": "90384a92b3e19ae354733a13326c4810c7de2a9f7cbf09c5b7820ae1df0b8a59",
+    "original_after_sha256": "d845ad05b35aaed4be757740bfbbb523b957e5ef75a33270eef858a5ddb3cacc",
+    "two_later_observations_signature_valid": true,
+    "postrun_observations_seconds_apart": 126.425647,
+    "same_allowed_release_namespace_checkpoint": true,
+    "only_expiry_changed_between_later_observations": true,
+    "writer_pid_proved": false,
+    "attribution_limit": "Signed policy refresh continues after owned campaign/process cleanup; observed fields/expiry pattern are consistent with PrivateRegistry.refresh_policy and the existing main cleanup/reconcile path. No syscall/PID attribution was captured, so the particular writer is not proved. Original before/after policy bodies were not retained, only hashes.",
+    "reconciliation_public_file": "model-policy-guard-reconciliation.json",
+    "file_only_checks": 19
+  },
+  "resource_cleanup": {
+    "disposable_schema_removed": true,
+    "owned_processes_stopped": true,
+    "owned_private_cells_removed": true,
+    "owned_private_networks_removed": true,
+    "owned_private_images_removed": true,
+    "owned_evaluation_containers_removed": true,
+    "ports_released": true,
+    "owned_worker_joined": true,
+    "worker_errors": [],
+    "private_images_removed": [
+      "sha256:2c838ce2dee8809b45087cab482cdcbeb6a4d36da5c703290e1ee9707727d959"
+    ],
+    "root_pg_container_removed": true,
+    "root_pg_volume_removed": true,
+    "root_pg_network_removed": true,
+    "root_pg_observed_loopback_binding_verified": true,
+    "root_pg_custody_sha256": "c83deb0046a9d9547a4d5001c7440419fba8ba44ae815fa4266e88d0a38e82ad",
+    "source_unchanged": true,
+    "main_application_rows_modified": false
+  },
+  "earlier_failures_preserved": {
+    "postgres_preparation": {
+      "public_file": "postgres-preparation.json",
+      "application_schema_created": false,
+      "model_generations": 0,
+      "evaluation_forwards": 0,
+      "all_owned_pg_resources_removed": true
+    },
+    "annotation_fixture": {
+      "public_file": "model-request-annotation-repair.json",
+      "historical_receipt_retained_verbatim": true,
+      "raw_receipt_sha256": "b0e02946b7097e357f921e720e4385c423d0cfb735ed6aa187f43963e5f377e6",
+      "milestones_passed": 0,
+      "evaluation_forwards": 8,
+      "private_generations": 0,
+      "canonical_rows_unavailable": true,
+      "cleanup_confirmed": true,
+      "note": "This historical repair receipt predates the successful13-milestone corrected journey; its pending-validation wording is retained as history."
+    },
+    "positive_browser_with_overbroad_guard": {
+      "raw_receipt_sha256": "961bc397ffe4614fa217f1b421343291c85a86eac87ddf4a9509dc347e155627",
+      "raw_passed": false,
+      "root_driver_exit_code": 1,
+      "no_model_rerun_after_guard_scope_reconciliation": true
+    }
+  },
+  "private_evidence_bindings": {
+    "positive_raw_campaign": {
+      "path": "/raid/arup/tulshe-cpu-http-20261124/.data/cpu-http-bounds-20261124/model-web-result-v2.json",
+      "sha256": "961bc397ffe4614fa217f1b421343291c85a86eac87ddf4a9509dc347e155627"
+    },
+    "root_driver": {
+      "path": "/raid/arup/tulshe/.data/cpu-http-bounds-20261124/root-model-campaign-v3.json",
+      "sha256": "7b1388c4125a02cfa95876a92d54619246d38970463f00bc3b43edc791e1dea6"
+    },
+    "positive_raw_diagnostics_hashes": {
+      "report.json": {
+        "sha256": "5b6dd49a95d83a1800c136b20e3f23b39ad452cbb16d5bdc038d220eadae7a42",
+        "bytes": 4605
+      },
+      "checks.json": {
+        "sha256": "e4bcef993a242a2cfc9f8ad494b2b0a9de30792c315541ab3dbdb2135da1247d",
+        "bytes": 1454
+      },
+      "api.log": {
+        "sha256": "fe354ff35d553978906be216715cd2e3a041172790e8252d8977d8e3b8ddf0ee",
+        "bytes": 354
+      },
+      "web.log": {
+        "sha256": "eb90e1e406435632891a29525bbc772d3ba468c00e61bba1c00c18a990907e37",
+        "bytes": 4854
+      },
+      "browser.log": {
+        "sha256": "ce1bc216769393a84f814f558ff131ebd0f64c95762ac19ef9fc943a7b638ee7",
+        "bytes": 228
+      },
+      "worker-stop.json": {
+        "sha256": "a55a44d0a802bbfd5a3306aa3124314183bd40e5d039b814ab02123dca55e5af",
+        "bytes": 38
+      },
+      "source-candidate.json": {
+        "sha256": "21497e32986590875c07c00291c9c7bf5051e90be836bf5fbe898256acfeff7b",
+        "bytes": 6077
+      },
+      "container-intents.json": {
+        "sha256": "eefb4df94c37af12d2232e6677cf8d1755cc4707c4551ee4388166243cc141ad",
+        "bytes": 669
+      },
+      "image-intents.json": {
+        "sha256": "d48b96d77ebb66d9fea8a47b010687b23598261ecdfb3dab4b99456d28bff52b",
+        "bytes": 245
+      }
+    },
+    "file_only_reconciliation": {
+      "path": "/raid/arup/tulshe-cpu-http-20261124/.data/cpu-http-bounds-20261124/model-policy-guard-reconciliation.json",
+      "sha256": "d10c8522aed116e705c0a65231d7161a67df482a928e99d769fa687dc229004f"
+    },
+    "annotation_repair": {
+      "path": "/raid/arup/tulshe-cpu-http-20261124/.data/cpu-http-bounds-20261124/model-request-annotation-repair.json",
+      "sha256": "5e6326ed77b8552ecf11ceac9a6c48546150c7c7522a790c864a9e87de2c52e5"
+    },
+    "postgres_preparation": {
+      "path": "/raid/arup/tulshe/.data/cpu-http-bounds-20261124/postgres-preparation-failure.json",
+      "sha256": "8686c182c5d681e51f5b83aa97881542b46ac58d97a15caf90cd75ccdb9d0b07"
+    }
+  },
+  "limits": {
+    "gpu_model_starts": 0,
+    "vendor_calls": 0,
+    "private_corpus_training": false,
+    "native_gpu_qualification": false,
+    "representative_response_quality": false,
+    "production_qualification": false,
+    "no_new_portable_sdk_or_fleet_tests_claimed": true,
+    "public_logs_envs_keys_cookies_control_secrets_included": false
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "base_commit": "3cb2f7e5e41710bdc737ab0262551165faba22f7",
+  "source_sha256": {
+    "ml/serving_http.py": "14ad0fbcf28b315fabda2296d84f6ce61af77971c7299e9c5761aeb6f0cfafb3",
+    "ml/serve_pretrained.py": "d8ee1646c8422b2385ace49a54060a5a5fd561c0ef88a237b2691a288002b4fd",
+    "ml/serve_private.py": "9424c6ccc0e111e6eed453e0495f1642c2f968167198559fb0244e73fdeb227c",
+    "ml/pretrained_registry.py": "2b0e527e6e01228b5e79839925fcdf02d96ed442d241d662d759c9d3151eba61",
+    "ml/private_registry.py": "b4e8b855002698a85caa022d066cc0c6466ce3877ff3a81cce4c9bc476490953",
+    "ml/launch_pretrained.py": "9e11f5e96155a608d7a5b08cfaeefb41b3a22ee7cb0b87c1947cb87702ce99d7",
+    "ml/launch_private.py": "28a2a8289e7ea80870ea54bbfcb1a442db862b219baefdead008f8b6fcc949ea",
+    "ml/cell_proxy.py": "a7c18617c7528314f37952519dde0c00cdecbf9b91cedc26e5bec6973a0373ef",
+    "ml/pretrained.py": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227",
+    "ml/pipeline.py": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "ml/__init__.py": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4",
+    "ml/test_serving_http.py": "3bae93c1f9674a966638dd546b35db05e1b18618ce312a475078ec10f35e2808",
+    "ml/test_cell_proxy.py": "3f1ac3daad10ec8dd19239d13e72c60568f50062216de0d76fd97a8cfa3191f8",
+    "ml/test_private_cell.py": "28cdb91b522a5083559e24eab1803fcff5b3013e1982a682362a358a913fde41",
+    "ml/test_private_registry.py": "49b6db6ca29f6b62d331ca9f6f093eba5e8975abccedc4e6fe419ca436ea0b59",
+    "ml/test_private_launch.py": "29f1e683efac8921b89893dbb624db151d8307eb470fd53dfea6bcdb26df3eca",
+    "ml/test_pretrained_routing.py": "85a899fb7ff9474515d1092ef355cf0ee0e900798575ea796d0816389baee1e9"
+  },
+  "owner_receipt_sha256": "a5c02238824568a2f13f48e3835fa7def2a8c0a29881c6b88e935f8c9a5b82b7",
+  "owner_test_counts": {
+    "tests": 98,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 98
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at": "2026-11-24T23:54:47.168392+00:00",
+  "scope": "Actual evaluated CPU harness preparation reached FastAPI fixture evidence route, before Staff verification or ordinary job generation. This is a fixture routing/type-resolution failure, not a model inference failure.",
+  "failed_source_commit": "00d6503c8dca7e62e9c1b55e79a651f9e77e1d32",
+  "failed_receipt_sha256": "b0e02946b7097e357f921e720e4385c423d0cfb735ed6aa187f43963e5f377e6",
+  "raw_report_sha256": "ddc6cea15fad628f768fdc6cb8170cc5a5a436244d25ba11329f1c024ac01d60",
+  "raw_diagnostics_sha256": "310e17881ebcb083133f6568aa51b561deb31d8cfd0685c24392925d958a2330",
+  "raw_playwright_error_messages": [
+    "Error: {\"error\":{\"code\":\"invalid_request\",\"message\":\"Some request fields are invalid.\",\"details\":{\"fields\":[\"query.request\"]}}}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m"
+  ],
+  "milestones_passed": 0,
+  "evaluation": {
+    "baseline": 4,
+    "adapter": 4,
+    "provenance": "Exact executed measure loop: one forward per held-out sequence, before and after adapter load; not a runtime-hook counter."
+  },
+  "actual_private_generations": 0,
+  "generation_count_basis": "Failure precedes first Staff action and user submission in actual spec; container intents contain only completed offline evaluation, no private model cell. Canonical query itself returned422, so canonical job rows are unavailable.",
+  "container_intents": [
+    {
+      "name": "tulshe-adapter-evaluation-360f1fcba61d489289026d1e705fff72",
+      "kind": "evaluation",
+      "recorded_at": "2026-11-24T23:52:20.404231+00:00",
+      "command_sha256": "c88bd8514147b0aba8584dd25a11fca97248e71323a122a85430c04473222d37",
+      "returned": true,
+      "returncode": 0
+    }
+  ],
+  "canonical_available": false,
+  "preserved_cleanup": {
+    "disposable_schema_removed": true,
+    "owned_processes_stopped": true,
+    "owned_private_cells_removed": true,
+    "owned_private_networks_removed": true,
+    "owned_private_images_removed": true,
+    "owned_evaluation_containers_removed": true,
+    "ports_released": true,
+    "legacy_unchanged": true,
+    "source_unchanged": true
+  },
+  "cause": "Deferred Request annotation was resolved against module globals, but Request was imported only inside api(); FastAPI inferred a required query parameter named request.",
+  "fix": "Move fastapi.Request import to module scope; retain all route annotations/outcomes/deadlines.",
+  "fixed_fixture_sha256": "cb090341d3dce555626a76990b14e418ceda4be5579f33692a0f936150057838",
+  "validation": "Python ASTparse passes; actual corrected campaign pending root commit/release. No mirrored scaffold test added."
+}

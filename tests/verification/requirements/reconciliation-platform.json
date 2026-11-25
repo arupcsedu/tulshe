@@ -306,7 +306,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Verify the exact Node-fixture repair push through full backend/web/eight-browser CI and retained artifact/source/log/Temporal/accounting/cleanup proof. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and measured kernel/fiat prerequisites without inferred qualification.",
+      "next_action": "Verify the exact integrated CPU/backend push through full backend/web/eight-browser CI and retained source/log/artifact/Temporal/accounting/cleanup proof, then refresh only owned backends at zero active work. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and kernel/fiat prerequisites; restrict GPUs to physical 0 and 4 and retain unrelated allocations.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "artifacts/verification/q9/run.json",
@@ -435,9 +435,34 @@
         "artifacts/verification/ci-node-runtime-repair/guards.json",
         "artifacts/verification/ci-node-runtime-repair/integration.json",
         "artifacts/verification/ci-node-runtime-repair/owner-verifier.json",
-        "artifacts/verification/ci-node-runtime-repair/verification-history.json"
+        "artifacts/verification/ci-node-runtime-repair/verification-history.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/github-ci/hosted-b659b45.json",
+        "artifacts/verification/cpu-http-bounds/independent-history.json",
+        "artifacts/verification/cpu-http-bounds/independent.json",
+        "artifacts/verification/cpu-http-bounds/model-policy-guard-reconciliation.json",
+        "artifacts/verification/cpu-http-bounds/model-request-annotation-repair.json",
+        "artifacts/verification/cpu-http-bounds/model-web.json",
+        "artifacts/verification/cpu-http-bounds/owner.json",
+        "artifacts/verification/cpu-http-bounds/postgres-preparation.json",
+        "artifacts/verification/cpu-http-bounds/source-freeze.json",
+        "artifacts/verification/cpu-http-bounds/transport.json",
+        "artifacts/verification/account-export-envelope/account-web.json",
+        "artifacts/verification/account-export-envelope/decoder-absence-reconciliation.json",
+        "artifacts/verification/editor-envelope/editor-web.json",
+        "artifacts/verification/editor-envelope/focused-isolated.json",
+        "artifacts/verification/editor-envelope/incident-cleanup.json",
+        "artifacts/verification/editor-envelope/independent-media.json",
+        "artifacts/verification/editor-envelope/preparation-and-repairs.json",
+        "artifacts/verification/staging-renderer/independent.json",
+        "artifacts/verification/staging-renderer/owner.json",
+        "artifacts/verification/staging-renderer/plaintext-contract.json",
+        "artifacts/verification/webhook-body-bounds/comparison.json",
+        "artifacts/verification/webhook-body-bounds/http.json",
+        "artifacts/verification/webhook-body-bounds/original-source.json",
+        "artifacts/verification/webhook-body-bounds/owner-tests.json"
       ],
-      "rationale": "The MCP browser now resolves PATH Node first, falls back only to the existing checkout pin when absent, requires executable exact v22.23.5 with a five-second version check, and validates before creating fixture resources. Source-bound local safeguards pass 357 cases (315 CI and 42 contracts), including 14 new resolver cases; the actual isolated MCP wrapper passes its original 14 milestones with accounting and cleanup evidence. Hosted d911831 passed 3,559 Python cases, 428 web tests, seven Chromium cases, calculator 17 milestones/seven actual closed histories and exact FFmpeg mirror pins, then failed before MCP startup on its hardcoded local Node path. Its original failure is preserved. Production app/MCP service, web product, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact following push requires full hosted verification; the prior dated runtime observation remains unchanged."
+      "rationale": "Six CPU/backend packets pass their stated local boundaries: renderer input validation and private scratch; CPU serving/proxy admission and deadlines with signed source compatibility; real CC0 CPU/API/browser output; 500 MiB account ZIP and 520 MiB rejection; 16-clip/100-caption/180-second 1080p editor and exact PCM; incremental webhook caps and ten-second body deadline. Raw model/account runner failures and independent reconciliations remain visible. The focused editor setup incident created four empty main test workspaces/projects and exact cleanup was independently confirmed. Prior b659b45 full hosted CI passed; the new integrated push still requires its own complete hosted result. Main service observation remains dated until owned deployment. No native/external/human/platform/fleet/kernel/fiat qualification follows."
     },
     {
       "id": "P1.oidc",
@@ -588,15 +613,18 @@
         "qualification",
         "native_client"
       ],
-      "remaining_detail": "Actual web ZIP export and local MFA checks pass; near-limit export performance and native/device sharing remain unqualified.",
-      "next_action": "Measure representative near-limit export and separate native share acceptance.",
+      "remaining_detail": "Actual seven-milestone web journey verifies 20 MiB upload recovery, 500 MiB account ZIP, 520 MiB rejection and two 260 MiB project ZIPs with exact contents and scope. Broader representative throughput/concurrency and native-device sharing remain unqualified.",
+      "next_action": "Retain source-bound archive/upload/cleanup boundary checks; qualify representative throughput/concurrency separately from native share acceptance.",
       "evidence": [
         "artifacts/verification/final-campaign/run.json",
         "apps/web/evidence/archive-download.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/web-backend/journeys.json"
+        "artifacts/verification/web-backend/journeys.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/account-export-envelope/account-web.json",
+        "artifacts/verification/account-export-envelope/decoder-absence-reconciliation.json"
       ],
-      "rationale": "Q25 independently verifies authenticated stepped-up ZIP content plus original eligible bytes, tenant/privacy filtering, pre-decrypt size caps, scope/session rechecks, tmpfs and failure cleanup. Owner web evidence separately covers bounded status/MIME/magic/cancel handling."
+      "rationale": "Q25 independently verifies authenticated stepped-up ZIP content plus original eligible bytes, tenant/privacy filtering, pre-decrypt size caps, scope/session rechecks, tmpfs and failure cleanup. Owner web evidence separately covers bounded status/MIME/magic/cancel handling. November24 verifies the supported account byte envelope through an isolated real API, encrypted store and Chromium. Raw cleanup-classifier failure and independent 26-name absence reconciliation remain separate."
     },
     {
       "id": "P1.delete",
@@ -733,8 +761,8 @@
         "human_review",
         "native_client"
       ],
-      "remaining_detail": "Desktop web trim/order/fades/captions,master excerpts and MP4/WAV/MP3/HTML/Markdown/PDF exports pass. Representative large compositions/exports and human assistive/native-device playback/share remain separate.",
-      "next_action": "Measure representative large compositions/exports and complete human assistive/native playback acceptance.",
+      "remaining_detail": "Desktop export types retain prior coverage. New actual maximum supported composition verifies 16 clips, 100 captions, 180 seconds and 1080p MP4 plus exact PCM WAV, saved revisions, invalid inputs, cancellation and accounting. Broader representative concurrent workloads, human assistive and native-device playback/share remain separate.",
+      "next_action": "Retain source-bound maximum composition, independent decode/sample/caption checks and cancellation; qualify representative concurrent workloads and human assistive/native playback separately.",
       "evidence": [
         "artifacts/verification/q10/run.json",
         "artifacts/verification/q10/integrated-api.xml",
@@ -747,9 +775,15 @@
         "services/api/asset_cursor.py",
         "services/api/migrations/034_project_asset_pagination.sql",
         "apps/web/src/project/assets.ts",
-        "artifacts/verification/recursive-20261123/deployment.json"
+        "artifacts/verification/recursive-20261123/deployment.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/editor-envelope/editor-web.json",
+        "artifacts/verification/editor-envelope/focused-isolated.json",
+        "artifacts/verification/editor-envelope/incident-cleanup.json",
+        "artifacts/verification/editor-envelope/independent-media.json",
+        "artifacts/verification/editor-envelope/preparation-and-repairs.json"
       ],
-      "rationale": "Existing desktop editor controls and the real 23MB/120s audio-master reuse remain bounded evidence. The new main video proof trims an existing generated source at 1000ms for exactly 2000ms, saves revision 2 and exports one 48-frame MP4 for five credits. Playback/full decode/lineage pass with zero uploads or new inference intents; broader compositions, human assistive and native-device acceptance remain separate. Product cc648ca fixes the bug that hid files after the first 100 with scope-bound stable cursor pagination, Load older files controls, conditioning source pages and direct authorized hydration of saved/historical clip/master references. Independent tests pass 17 real PostgreSQL/API cases and a Chromium journey with 237 assets and a timeline save without generation/holds. Existing original-byte, master preservation and human/native/format qualifications retain their dated separate scope."
+      "rationale": "Existing desktop editor controls and the real 23MB/120s audio-master reuse remain bounded evidence. The new main video proof trims an existing generated source at 1000ms for exactly 2000ms, saves revision 2 and exports one 48-frame MP4 for five credits. Playback/full decode/lineage pass with zero uploads or new inference intents; broader compositions, human assistive and native-device acceptance remain separate. Product cc648ca fixes the bug that hid files after the first 100 with scope-bound stable cursor pagination, Load older files controls, conditioning source pages and direct authorized hydration of saved/historical clip/master references. Independent tests pass 17 real PostgreSQL/API cases and a Chromium journey with 237 assets and a timeline save without generation/holds. Existing original-byte, master preservation and human/native/format qualifications retain their dated separate scope. November24 final actual Chromium campaign passes eight milestones and independent full MP4/WAV verification; caption_mode now describes only actual MP4 burn-in while audio retains metadata. Earlier failures and exact test setup incident cleanup are preserved."
     },
     {
       "id": "P2.exports",
@@ -760,16 +794,24 @@
         "human_review",
         "native_client"
       ],
-      "remaining_detail": "Desktop web trim/order/fades/captions,master excerpts and MP4/WAV/MP3/HTML/Markdown/PDF exports pass. Representative large compositions/exports and human assistive/native-device playback/share remain separate.",
-      "next_action": "Measure representative large compositions/exports and complete human assistive/native playback acceptance.",
+      "remaining_detail": "Desktop export types retain prior coverage. New actual maximum supported composition verifies 16 clips, 100 captions, 180 seconds and 1080p MP4 plus exact PCM WAV, saved revisions, invalid inputs, cancellation and accounting. Broader representative concurrent workloads, human assistive and native-device playback/share remain separate.",
+      "next_action": "Retain source-bound maximum composition, independent decode/sample/caption checks and cancellation; qualify representative concurrent workloads and human assistive/native playback separately.",
       "evidence": [
         "artifacts/verification/final-campaign/mp4-fixed-run.json",
         "artifacts/verification/final-campaign/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json"
+        "artifacts/verification/video720/editor-reuse/20261120T145148Z/result.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/editor-envelope/editor-web.json",
+        "artifacts/verification/editor-envelope/focused-isolated.json",
+        "artifacts/verification/editor-envelope/incident-cleanup.json",
+        "artifacts/verification/editor-envelope/independent-media.json",
+        "artifacts/verification/editor-envelope/preparation-and-repairs.json",
+        "artifacts/verification/account-export-envelope/account-web.json",
+        "artifacts/verification/account-export-envelope/decoder-absence-reconciliation.json"
       ],
-      "rationale": "Historical three-browser export/master/codec regressions remain accepted. A separate actual main MP4 export now passes 29 checks: exact two-second H264/48-frame/24fps video and stereo48k AAC, normal playback/download SHA, source lineage/expiry, one five-credit settlement and zero new model calls/uploads. Other formats and large compositions retain their earlier scoped evidence and open qualification."
+      "rationale": "Historical three-browser export/master/codec regressions remain accepted. A separate actual main MP4 export now passes 29 checks: exact two-second H264/48-frame/24fps video and stereo48k AAC, normal playback/download SHA, source lineage/expiry, one five-credit settlement and zero new model calls/uploads. Other formats and large compositions retain their earlier scoped evidence and open qualification. November24 final actual Chromium campaign passes eight milestones and independent full MP4/WAV verification; caption_mode now describes only actual MP4 burn-in while audio retains metadata. Earlier failures and exact test setup incident cleanup are preserved."
     },
     {
       "id": "P2.master",
@@ -941,9 +983,14 @@
         "artifacts/verification/q0/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
-        "artifacts/verification/backend-web-provider/independent-canonical.json"
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/webhook-body-bounds/comparison.json",
+        "artifacts/verification/webhook-body-bounds/http.json",
+        "artifacts/verification/webhook-body-bounds/original-source.json",
+        "artifacts/verification/webhook-body-bounds/owner-tests.json"
       ],
-      "rationale": "Historical implementation and packet evidence are carried forward for Signed pending/verify/refund/revoke/replay and convergent upgraded plan fixtures. Later integrated regression is separate; no fresh product test was run in this reconciliation."
+      "rationale": "Historical implementation and packet evidence are carried forward for Signed pending/verify/refund/revoke/replay and convergent upgraded plan fixtures. Later integrated regression is separate; no fresh product test was run in this reconciliation. November24 actual guarded HTTP checks enforce original webhook caps during streaming and a ten-second total read deadline.39pure and14actualHTTPcases pass with raw auth bytes preserved, inactive requests and ninezero business guards. No accepted purchase, real Stripe signature/account or applied ingress qualification is inferred."
     },
     {
       "id": "P3.subscription-lifecycle",
@@ -979,9 +1026,14 @@
         "artifacts/verification/q16/run.json",
         "artifacts/verification/q16/run.xml",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/web-backend/coverage.json"
+        "artifacts/verification/web-backend/coverage.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/webhook-body-bounds/comparison.json",
+        "artifacts/verification/webhook-body-bounds/http.json",
+        "artifacts/verification/webhook-body-bounds/original-source.json",
+        "artifacts/verification/webhook-body-bounds/owner-tests.json"
       ],
-      "rationale": "Official sandbox HTTP adapter with canonical checkout/charge/invoice, signed events, encrypted owner references, alias reconciliation, refund/reversal and stable pending checkout key tested offline/ASGI+PG."
+      "rationale": "Official sandbox HTTP adapter with canonical checkout/charge/invoice, signed events, encrypted owner references, alias reconciliation, refund/reversal and stable pending checkout key tested offline/ASGI+PG. November24 actual guarded HTTP checks enforce original webhook caps during streaming and a ten-second total read deadline.39pure and14actualHTTPcases pass with raw auth bytes preserved, inactive requests and ninezero business guards. No accepted purchase, real Stripe signature/account or applied ingress qualification is inferred."
     },
     {
       "id": "P3.apple",
@@ -1392,9 +1444,13 @@
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
         "artifacts/verification/private-adapter/orphan-independent.json",
-        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json"
+        "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/staging-renderer/independent.json",
+        "artifacts/verification/staging-renderer/owner.json",
+        "artifacts/verification/staging-renderer/plaintext-contract.json"
       ],
-      "rationale": "Historical pinned CPU Compose and nonroot reproducibility remain accepted. The private host follow-up preserves runtime CODE/images while admitting at most20 exactly owned live cells, reusing per-network18210 without host/foreign port probes and reclaiming attested orphan resources. The idle control proof performs no model inference; the separate final browser proof uses actual CPU inference."
+      "rationale": "Historical pinned CPU Compose and nonroot reproducibility remain accepted. The private host follow-up preserves runtime CODE/images while admitting at most20 exactly owned live cells, reusing per-network18210 without host/foreign port probes and reclaiming attested orphan resources. The idle control proof performs no model inference; the separate final browser proof uses actual CPU inference. November24 pure renderer checks validate names/ports, mount memory at /dev/shm for private child creation and give1GiB scratch for the declared656MiB single-export bound. All98 renderer cases pass; no applied cluster/Vault, totalRSS or concurrent capacity proof is inferred."
     },
     {
       "id": "P5.gpu-env",
@@ -1516,9 +1572,13 @@
         "infra/evidence/p5/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/resident-hardening/live/summary.json",
-        "artifacts/verification/backend-web-provider/independent-canonical.json"
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/staging-renderer/independent.json",
+        "artifacts/verification/staging-renderer/owner.json",
+        "artifacts/verification/staging-renderer/plaintext-contract.json"
       ],
-      "rationale": "Private workloads,non-root read-only images,tmpfs,default-deny policies,VaultCSI and strictmTLS templates are present; local service-token rejection and object-key rotation pass."
+      "rationale": "Private workloads,non-root read-only images,tmpfs,default-deny policies,VaultCSI and strictmTLS templates are present; local service-token rejection and object-key rotation pass. November24 pure renderer checks validate names/ports, mount memory at /dev/shm for private child creation and give1GiB scratch for the declared656MiB single-export bound. All98 renderer cases pass; no applied cluster/Vault, totalRSS or concurrent capacity proof is inferred."
     },
     {
       "id": "P5.encryption",
@@ -1535,9 +1595,13 @@
         "artifacts/verification/q19/run.json",
         "artifacts/verification/q19/backup-restore.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/web-backend/journeys.json"
+        "artifacts/verification/web-backend/journeys.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/staging-renderer/independent.json",
+        "artifacts/verification/staging-renderer/owner.json",
+        "artifacts/verification/staging-renderer/plaintext-contract.json"
       ],
-      "rationale": "Later staff web actions prove bounded encrypted recovery/key inventory; application envelopes do not establish encrypted database/collector deployment."
+      "rationale": "Later staff web actions prove bounded encrypted recovery/key inventory; application envelopes do not establish encrypted database/collector deployment. November24 pure renderer checks validate names/ports, mount memory at /dev/shm for private child creation and give1GiB scratch for the declared656MiB single-export bound. All98 renderer cases pass; no applied cluster/Vault, totalRSS or concurrent capacity proof is inferred."
     },
     {
       "id": "P5.restore",
@@ -2705,9 +2769,19 @@
         "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
-        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/cpu-http-bounds/independent-history.json",
+        "artifacts/verification/cpu-http-bounds/independent.json",
+        "artifacts/verification/cpu-http-bounds/model-policy-guard-reconciliation.json",
+        "artifacts/verification/cpu-http-bounds/model-request-annotation-repair.json",
+        "artifacts/verification/cpu-http-bounds/model-web.json",
+        "artifacts/verification/cpu-http-bounds/owner.json",
+        "artifacts/verification/cpu-http-bounds/postgres-preparation.json",
+        "artifacts/verification/cpu-http-bounds/source-freeze.json",
+        "artifacts/verification/cpu-http-bounds/transport.json"
       ],
-      "rationale": "Original independently evaluated CC0 SmolLM2-135M training remains the source. Final three-engine and actual main private deployment preserve that training digest separately from a one-day namespace/owner grant, explicitly private_training_performed:false. Representative model/locale/safety quality remains unqualified."
+      "rationale": "Original independently evaluated CC0 SmolLM2-135M training remains the source. The earlier final three-engine proof and dated main private deployment preserved that training digest separately from a one-day namespace/owner grant, explicitly private_training_performed:false. Representative model/locale/safety quality remains unqualified. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows."
     },
     {
       "id": "I6.media-training",
@@ -2766,7 +2840,7 @@
         "policy_decision",
         "qualification"
       ],
-      "remaining_detail": "Encrypted/rank/base/supply-chain quarantine is preserved. The default-off original-CC0 SmolLM2-135M fixture has actual three-engine and main Staff/Alice namespace-private CPU serving, foreign denial, exact pins,one settlement and purge. Main leaves the valid one-day deployment available. Interrupted pre-warm/post-ML-pre-DB cleanup preserves exact live leases/completed approvals,scoped offline purge and a 20-live-owned-cell bound. No private-corpus training occurs; generic imports remain serve_enabled:false and arbitrary/private-trained adapters remain unqualified.",
+      "remaining_detail": "Encrypted/rank/base/supply-chain quarantine is preserved. The default-off original-CC0 SmolLM2-135M fixture has actual three-engine and main Staff/Alice namespace-private CPU serving, foreign denial, exact pins,one settlement and purge. The earlier main deployment observation was dated; this wave uses a fresh isolated registry and grants no renewed main deployment authority. Interrupted pre-warm/post-ML-pre-DB cleanup preserves exact live leases/completed approvals,scoped offline purge and a 20-live-owned-cell bound. No private-corpus training occurs; generic imports remain serve_enabled:false and arbitrary/private-trained adapters remain unqualified.",
       "next_action": "Retain the exact fixture rights/receipt/isolation regressions. For another approved adapter, supply independent compatible evaluation, exact component/runtime and namespace deployment rights, then implement and qualify that reviewed profile before enabling generic import serving.",
       "evidence": [
         "artifacts/verification/final-campaign/run.json",
@@ -2780,9 +2854,19 @@
         "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
-        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/cpu-http-bounds/independent-history.json",
+        "artifacts/verification/cpu-http-bounds/independent.json",
+        "artifacts/verification/cpu-http-bounds/model-policy-guard-reconciliation.json",
+        "artifacts/verification/cpu-http-bounds/model-request-annotation-repair.json",
+        "artifacts/verification/cpu-http-bounds/model-web.json",
+        "artifacts/verification/cpu-http-bounds/owner.json",
+        "artifacts/verification/cpu-http-bounds/postgres-preparation.json",
+        "artifacts/verification/cpu-http-bounds/source-freeze.json",
+        "artifacts/verification/cpu-http-bounds/transport.json"
       ],
-      "rationale": "The compatible serving slice includes concurrent final-UI browser cleanup,independent77-case crash/ownership/approval/purge review and a real main canary. Immutable nonroot cells retain own keys/state and frozen CODE; exact signed deployment grants bind namespace/current owner separately from training provenance. Main source/account rights are unchanged,with one 20-credit job and a valid retained one-day model. This does not establish generic imports or private-corpus training."
+      "rationale": "The compatible serving slice includes concurrent final-UI browser cleanup,independent77-case crash/ownership/approval/purge review and a real main canary. Immutable nonroot cells retain own keys/state and frozen CODE; exact signed deployment grants bind namespace/current owner separately from training provenance. The dated main canary recorded one 20-credit job and its then-valid one-day model, with unchanged source/account rights. This does not establish generic imports or private-corpus training. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows."
     },
     {
       "id": "I6.withdrawal",

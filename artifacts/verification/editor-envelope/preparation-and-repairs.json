@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-25T00:54:40.401720+00:00",
+  "qualified_source_commit": "64b598e6ec48377f413eb0a574a5f0e2928aab70",
+  "execution_plan": {
+    "version": 3,
+    "sha256": "4beade7a6ade2e2cbf6295b8120a429650246c69878a4947e3a14c5af1259634"
+  },
+  "kind": "editor_envelope_preparation_and_repairs",
+  "current_campaign_passed": true,
+  "historical_outcomes": [
+    {
+      "source_commit": "9693a95845bbccc7bc80f0989bcea80024556227",
+      "receipt_sha256": "e4807bb4119c2d2c5f8c2b8ece61354fcc734fe1c25ed3798178400e261d5440",
+      "passed": false,
+      "elapsed_seconds": 33.353034,
+      "browser_stats": {
+        "expected": 0,
+        "unexpected": 1,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "completed_milestones": 2,
+      "originals": 17,
+      "jobs": 0,
+      "settlements": 0,
+      "failure_scope": "Malformed harness generic quote body supplied unsupported timeline fields; rejected invalid_request before editor validation.",
+      "full_independent_media_pass_claimed": false,
+      "prior_result_preserved_unchanged": true,
+      "app_cleanup_passed": true,
+      "correct_postgres_custody_sha256": "7598f3bd1fa694fd671042516b02569c801e70741cfbd9b4ac861da8029b65db",
+      "postgres_container_volume_network_removed": true,
+      "api_decoder_invocations": 17,
+      "total_decoder_invocations": 17,
+      "concat_directories": 0
+    },
+    {
+      "source_commit": "3e93fb121cf2ece5a7a0c8ec593849cd9bde44ec",
+      "receipt_sha256": "17a2bfdefc76159183924f71d924daddb6bbb9b47debbbd10156c849605fda8a",
+      "passed": false,
+      "elapsed_seconds": 39.358634,
+      "browser_stats": {
+        "expected": 0,
+        "unexpected": 1,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "completed_milestones": 3,
+      "originals": 17,
+      "jobs": 0,
+      "settlements": 0,
+      "failure_scope": "Harness dispatched same-value MP4 selection, clearing its quote without a changed format dependency.",
+      "full_independent_media_pass_claimed": false,
+      "prior_result_preserved_unchanged": true,
+      "app_cleanup_passed": true,
+      "correct_postgres_custody_sha256": "d4ed47ffbbead31f1d3e812a6e831f1b7be3be0aecde34d4ee77f2796701bb4e",
+      "postgres_container_volume_network_removed": true,
+      "api_decoder_invocations": 17,
+      "total_decoder_invocations": 17,
+      "concat_directories": 0
+    },
+    {
+      "source_commit": "3b75c3d7bcbbbcdb3831cdf76c041ed2861abe58",
+      "receipt_sha256": "09406a0eaf3bbb24993b464ef2d9f8a98661aa169907a02c87ddb1b02bc36d27",
+      "passed": false,
+      "elapsed_seconds": 216.80554,
+      "browser_stats": {
+        "expected": 1,
+        "unexpected": 0,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "completed_milestones": 8,
+      "originals": 17,
+      "jobs": 3,
+      "settlements": 3,
+      "failure_scope": "Independent PNG sampler lacked an output thread bound and failed inside the normal 64-PID sandbox. Audio-only WAV also incorrectly reported burned_in metadata.",
+      "full_independent_media_pass_claimed": false,
+      "prior_result_preserved_unchanged": true,
+      "app_cleanup_passed": true,
+      "correct_postgres_custody_sha256": "7c1d5c18c57d710832b328f9490c36d74c2c349a41792b4d3fb5f27f709dc09a",
+      "postgres_container_volume_network_removed": true,
+      "api_decoder_invocations": 38,
+      "total_decoder_invocations": 41,
+      "concat_directories": 20
+    }
+  ],
+  "driver_only_failure": {
+    "receipt_sha256": "47d73971ba3a36c4947865a745e77d7e66f92ce5090d8154a25801f77bfaf151",
+    "assessment_sha256": "6b9d91b8793f60b84090e3d8c5a4ff9c4d7b16034c184087e839a995e66555fe",
+    "passed": false,
+    "scope": "Wrong account-export entry point rejected by its release gate before any editor schema/media/browser/job.",
+    "editor_resources_created": false,
+    "postgres_container_volume_network_removed": true
+  },
+  "summary_wiring_correction": {
+    "affected_driver": "root-campaign-v2",
+    "issue": "Driver summary read the previous PG custody path; actual v2 ownership and context-manager cleanup were independently bound to owned-pg-v2.",
+    "old_summary_flag_used_as_v2_proof": false,
+    "correct_v2_custody_sha256": "7598f3bd1fa694fd671042516b02569c801e70741cfbd9b4ac861da8029b65db"
+  },
+  "repairs": [
+    {
+      "commit": "3e93fb121cf2ece5a7a0c8ec593849cd9bde44ec",
+      "scope": "Six public timeline PUT negatives plus valid no-master project WAV quote, exact timeline restore and actual reload."
+    },
+    {
+      "commit": "3b75c3d7bcbbbcdb3831cdf76c041ed2861abe58",
+      "scope": "Change export combobox only when its actual value differs; retain same-format quote."
+    },
+    {
+      "commit": "64b598e6ec48377f413eb0a574a5f0e2928aab70",
+      "scope": "Correct format-specific caption_mode, extend existing public export coverage, require metadata modes, bound PNG output threads 2 and bind approved plan 3."
+    }
+  ],
+  "tiny_png_contrast": {
+    "raw_receipt_sha256": "6422a27cde46570f5298f86b488901d4a8ee4bc7928d5d85481b46754b22251c",
+    "assessment_sha256": "0a50e27c966abd33d9f519dcf563b32717bda354e54d0e1c26ecd694106ab71b",
+    "codec_invocations": 3,
+    "seconds": 1.49708,
+    "scope": "one tiny offline CPU normal-run_ffmpeg contrast; not a max-editor rerun",
+    "original_pid_limit": 64,
+    "original_pids_events_max_before": 0,
+    "original_pids_events_max_after": 1,
+    "calls": [
+      {
+        "label": "generate",
+        "ok": true,
+        "seconds": 0.296146
+      },
+      {
+        "label": "original_sample",
+        "ok": false,
+        "error_class": "SandboxError",
+        "error_code": "decode_rejected",
+        "seconds": 0.781167
+      },
+      {
+        "label": "output_threads2_sample",
+        "ok": true,
+        "png_size": [
+          128,
+          128
+        ],
+        "pixel_rgb": [
+          38,
+          118,
+          198
+        ],
+        "seconds": 0.281701
+      }
+    ],
+    "fix": "Add output -threads 2 to the identical sampling calls; leave input/filter/frame/pixel/deadline/PID/image policy unchanged.",
+    "decoder_image_source_or_policy_changed": false,
+    "all_three_exact_containers_absent": true,
+    "scratch_removed": true,
+    "source_unchanged": true,
+    "limitations": "Decoder intentionally suppresses codec stderr. This proof does not qualify full-size/caption samples or establish a universal FFmpeg threading rule. No second contrast or full campaign was performed."
+  },
+  "preserved_plans": {
+    "v1_sha256": "25b51e552fd82e74561014fc9be0249020da20f1104a5cc633de5283e110d6c7",
+    "v2_sha256": "45c3d66559c398682f292b0ce12703358d7caca0267f652a6e2f567f8a2a1aa8",
+    "approved_v3_sha256": "4beade7a6ade2e2cbf6295b8120a429650246c69878a4947e3a14c5af1259634"
+  },
+  "new_maximum_campaign": {
+    "receipt_sha256": "6676558e97bdc34b232db798aefdeaa464dd1748169a769e8504c9b128a660d7",
+    "passed": true,
+    "independent_media_sha256": "979035ec795bfc942723a2cbed235a0d5e9e70f07a5a7e9c235ee946353e5810"
+  }
+}

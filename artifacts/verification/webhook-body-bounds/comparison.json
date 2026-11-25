@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-25T01:28:20.431159+00:00",
+  "kind": "webhook_body_bounds_comparison",
+  "fixed_source_commit": "d311fe22cede89a2e167a3119a9bef642431045d",
+  "owner_product_commit": "6cee1af7ddd2f7d7744b8879c0cc2a3dc61b6c5c",
+  "original_source_commit": "b2b7be3464933f485d233c8e1dbf6fd36f4f4884",
+  "evidence": {
+    "owner_tests": "owner-tests.json",
+    "original_observation": "original-source.json",
+    "fixed_http": "http.json"
+  },
+  "changes": [
+    {
+      "dimension": "Declared over-cap body",
+      "original": "No early response after one byte; 413 after complete body/EOF.",
+      "fixed": "413 before the application received any body byte or EOF."
+    },
+    {
+      "dimension": "Chunked body cap",
+      "original": "No response at cap+1 bytes before EOF; 413 after the terminating input.",
+      "fixed": "413 on the first excess byte, before EOF, without draining later fragments."
+    },
+    {
+      "dimension": "Incomplete input",
+      "original": "Four handlers remained active for the bounded six-second observation; client disposal ended the probe.",
+      "fixed": "Four default-deadline stall/trickle cases returned408 after 10.0022..10.0036seconds; the read budget was not reset by fragments."
+    },
+    {
+      "dimension": "Complete raw bytes",
+      "original": "Tiny invalid-signature controls reached the original authentication error paths.",
+      "fixed": "Tiny/exact-cap requests preserved complete bytes; the real fixture signer HMAC was independently checked on two invalid-signature controls."
+    }
+  ],
+  "unchanged_contract": {
+    "fixture_cap_bytes": 100000,
+    "commerce_cap_bytes": 1048576,
+    "fixture_413": {
+      "code": "invalid_event",
+      "message": "Webhook is too large."
+    },
+    "commerce_413": {
+      "code": "event_size_limit",
+      "message": "The payment notification exceeds its byte cap."
+    },
+    "under_cap_signature_error_paths_preserved": true
+  },
+  "new_input_errors": {
+    "absolute_deadline": {
+      "status": 408,
+      "code": "request_body_timeout"
+    },
+    "disconnect": {
+      "asgi_status": 400,
+      "code": "request_body_incomplete",
+      "wire_response_claimed": false
+    }
+  },
+  "bounded_claims": [
+    "A route-local reader caps its collected bytes and applies one absolute ten-second input deadline.",
+    "The original six-second observation and the fixed ten-second policy are separate measurement windows; no claim about original retention beyond the observed window.",
+    "Both diagnostics kept all nine guarded business classes at zero and cleaned their owned process/listener.",
+    "No staged ingress, external payment/provider, global buffer/admission/concurrency, memory-growth or business/model timeout qualification."
+  ],
+  "preservation": {
+    "original_receipt_sha256": "036be04277da7e04d4bf87f1503a3da12fc1478a5413e25586209c665ce9edd6",
+    "fixed_receipt_sha256": "a02a984891288a182ac1908320f99c9e2c15c1b0aeecdf5ca43f07026620dae5",
+    "owner_receipt_sha256": "dcf97fcfb9752cc58db733e6d18fefdd067cbae3ac6c749abfd6a11c82aed9aa",
+    "private_originals_modified": false
+  }
+}

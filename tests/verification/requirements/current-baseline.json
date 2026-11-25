@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-11-24",
-  "audited_commit": "88278aa2013b26b11750f7f1c900f80eb5e24532",
+  "audited_commit": "d311fe22cede89a2e167a3119a9bef642431045d",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "preserved_inputs": {
@@ -99,23 +99,21 @@
       "repository": "https://github.com/arupcsedu/tulshe",
       "visibility": "private",
       "authenticated_account": "arupcsedu",
-      "observed_hosted_source": "4dbfbe6c8106cab23888b6e1d1ae5d392b009f3e",
-      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45445093476",
+      "observed_hosted_source": "b659b45b9b85ee2b9d0ccaa679ba0410015adeb0",
+      "observed_hosted_run": "https://github.com/arupcsedu/tulshe/actions/runs/45486275141",
       "observed_hosted_status": "success",
-      "new_product_integrated_push_verification": "The MCP browser PATH Node repair 88278aa passes 357 local safeguards and the original 14-milestone actual isolated MCP wrapper. The exact following metadata push requires its own complete hosted result; prior failed and successful heads remain separate.",
-      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-4dbfbe6.json",
+      "new_product_integrated_push_verification": "Six CPU/backend packets pass their stated local boundaries: renderer input validation and private scratch; CPU serving/proxy admission and deadlines with signed source compatibility; real CC0 CPU/API/browser output; 500 MiB account ZIP and 520 MiB rejection; 16-clip/100-caption/180-second 1080p editor and exact PCM; incremental webhook caps and ten-second body deadline. Raw model/account runner failures and independent reconciliations remain visible. The focused editor setup incident created four empty main test workspaces/projects and exact cleanup was independently confirmed. Prior b659b45 full hosted CI passed; the new integrated push still requires its own complete hosted result. Main service observation remains dated until owned deployment. No native/external/human/platform/fleet/kernel/fiat qualification follows.",
+      "observed_hosted_evidence": "artifacts/verification/github-ci/hosted-b659b45.json",
       "latest_observed_attempt": {
-        "source_commit": "d911831ae3fee9e01f53493494ca8888fe840013",
-        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45477573836",
-        "status": "failed",
-        "evidence": "artifacts/verification/github-ci/hosted-d911831.json",
-        "python_passed": 3559,
+        "source_commit": "b659b45b9b85ee2b9d0ccaa679ba0410015adeb0",
+        "run": "https://github.com/arupcsedu/tulshe/actions/runs/45486275141",
+        "status": "success",
+        "evidence": "artifacts/verification/github-ci/hosted-b659b45.json",
+        "python_passed": 3573,
         "python_skipped": 7,
         "python_deselected": 7,
         "web_tests_passed": 428,
-        "chromium_passed": 7,
-        "mcp_browser_started": false,
-        "failure_phase": "MCP browser checkout-only Node path assertion before startup"
+        "chromium_passed": 8
       },
       "previous_repair_attempt": {
         "source_commit": "dd9fa6cd1931060a6323bea60878f758ed0fbc96",
@@ -166,6 +164,14 @@
       "scope": "The MCP browser now resolves PATH Node first, falls back only to the existing checkout pin when absent, requires executable exact v22.23.5 with a five-second version check, and validates before creating fixture resources. Source-bound local safeguards pass 357 cases (315 CI and 42 contracts), including 14 new resolver cases; the actual isolated MCP wrapper passes its original 14 milestones with accounting and cleanup evidence. Hosted d911831 passed 3,559 Python cases, 428 web tests, seven Chromium cases, calculator 17 milestones/seven actual closed histories and exact FFmpeg mirror pins, then failed before MCP startup on its hardcoded local Node path. Its original failure is preserved. Production app/MCP service, web product, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact following push requires full hosted verification; the prior dated runtime observation remains unchanged.",
       "evidence": "artifacts/verification/ci-node-runtime-repair/integration.json",
       "main_restart_required": false,
+      "native_or_supplier_qualification_issued": false
+    },
+    "cpu_backend_wave_verification": {
+      "source_commit": "d311fe22cede89a2e167a3119a9bef642431045d",
+      "client_as_of": "2026-11-24",
+      "scope": "Six CPU/backend packets pass their stated local boundaries: renderer input validation and private scratch; CPU serving/proxy admission and deadlines with signed source compatibility; real CC0 CPU/API/browser output; 500 MiB account ZIP and 520 MiB rejection; 16-clip/100-caption/180-second 1080p editor and exact PCM; incremental webhook caps and ten-second body deadline. Raw model/account runner failures and independent reconciliations remain visible. The focused editor setup incident created four empty main test workspaces/projects and exact cleanup was independently confirmed. Prior b659b45 full hosted CI passed; the new integrated push still requires its own complete hosted result. Main service observation remains dated until owned deployment. No native/external/human/platform/fleet/kernel/fiat qualification follows.",
+      "evidence": "docs/dev/recursive-cpu-20261124.md",
+      "main_restart_performed": false,
       "native_or_supplier_qualification_issued": false
     }
   }

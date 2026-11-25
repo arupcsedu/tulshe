@@ -1,0 +1,783 @@
+{
+  "schema_version": "1.0.0",
+  "status": "bounded_component_reconciliation_not_a_second_campaign",
+  "bounded_reconciliation_passed": true,
+  "raw_campaign_passed": false,
+  "raw_campaign_result_sha256": "0391cb1461a902a7d0629eb056bdad16284857963812f80e6acf8eceb71e386e",
+  "raw_campaign_commit": "cf16b9a1dbcf248517a8999c14e33dfb5bbd6d19",
+  "raw_failure": "Case-sensitive decoder absence guard did not accept actual Docker lowercase diagnostic; seven actual business milestones passed. Raw failure remains byte-identical.",
+  "classifier_source_before": "e075779f469fdd231f12caad14d05eaf3913c91bf40e4aef1d601985c76ad4fa",
+  "classifier_source_after": "e075779f469fdd231f12caad14d05eaf3913c91bf40e4aef1d601985c76ad4fa",
+  "classifier_source_unchanged": true,
+  "original_campaign_browser_source_sha256": "c71ab72510623d0d6c00a121d63bf6ba813fd2a177d84f2917a1df1e48716fa9",
+  "classifier_controls": [
+    {
+      "case": "actual-lowercase",
+      "expected_absent": true,
+      "observed_absent": true,
+      "passed": true
+    },
+    {
+      "case": "titlecase-object",
+      "expected_absent": true,
+      "observed_absent": true,
+      "passed": true
+    },
+    {
+      "case": "uppercase-prefix",
+      "expected_absent": true,
+      "observed_absent": true,
+      "passed": true
+    },
+    {
+      "case": "bare-container",
+      "expected_absent": true,
+      "observed_absent": true,
+      "passed": true
+    },
+    {
+      "case": "daemon-absence",
+      "expected_absent": true,
+      "observed_absent": true,
+      "passed": true
+    },
+    {
+      "case": "mixed-case-prefix",
+      "expected_absent": true,
+      "observed_absent": true,
+      "passed": true
+    },
+    {
+      "case": "rc-success-not-absence",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "rc-other-error",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "rc-command-not-found",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "existing-inspect-result",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "empty-inspect-output",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "malformed-inspect-output",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "null-inspect-output",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "cannot-connect-daemon",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "permission-denied",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "tls-error",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "daemon-server-error",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "wrong-name",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "case-sensitive-name",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "second-diagnostic-line",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "embedded-other-message",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "empty-diagnostic",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "missing-name",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    },
+    {
+      "case": "foreign-name",
+      "expected_absent": false,
+      "observed_absent": false,
+      "passed": true
+    }
+  ],
+  "classifier_control_counts": {
+    "passed": 24,
+    "failed": 0
+  },
+  "app_module_imported_for_controls": false,
+  "read_only_exact_owned_name_inspections": [
+    {
+      "name": "tulshe-decode-fbbd123692e9015ec7aaf03c",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-fbbd123692e9015ec7aaf03c"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-fbbd123692e9015ec7aaf03c\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-be620eb14f884e1d82229d74",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-be620eb14f884e1d82229d74"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-be620eb14f884e1d82229d74\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-9c8a6b45abb0c5f7d5a22847",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-9c8a6b45abb0c5f7d5a22847"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-9c8a6b45abb0c5f7d5a22847\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-90c5376d44bec1592debeea9",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-90c5376d44bec1592debeea9"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-90c5376d44bec1592debeea9\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-13c10edd7c2bee2ed85e543f",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-13c10edd7c2bee2ed85e543f"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-13c10edd7c2bee2ed85e543f\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-a2299a2fa66686a0d4383497",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-a2299a2fa66686a0d4383497"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-a2299a2fa66686a0d4383497\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-1b40ae52bb745d4555f5c649",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-1b40ae52bb745d4555f5c649"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-1b40ae52bb745d4555f5c649\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-f7cebc305ff925305d898184",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-f7cebc305ff925305d898184"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-f7cebc305ff925305d898184\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-fd1add223ff7e433164ab8c9",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-fd1add223ff7e433164ab8c9"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-fd1add223ff7e433164ab8c9\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-b441fc2228ede4a155aa2083",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-b441fc2228ede4a155aa2083"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-b441fc2228ede4a155aa2083\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-7251201f7a9a58bb7b704669",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-7251201f7a9a58bb7b704669"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-7251201f7a9a58bb7b704669\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-d72215abfaf2b42b14b595bc",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-d72215abfaf2b42b14b595bc"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-d72215abfaf2b42b14b595bc\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-8fc2b91608b813b63191dc0e",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-8fc2b91608b813b63191dc0e"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-8fc2b91608b813b63191dc0e\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-3ba40e652408cf4bd2880551",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-3ba40e652408cf4bd2880551"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-3ba40e652408cf4bd2880551\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-97f6a57b11eddb2f9903dcc1",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-97f6a57b11eddb2f9903dcc1"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-97f6a57b11eddb2f9903dcc1\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-e6d004ed3a6c3357dfa00a0f",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-e6d004ed3a6c3357dfa00a0f"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-e6d004ed3a6c3357dfa00a0f\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-786eaa4b455412fbf6aeebb5",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-786eaa4b455412fbf6aeebb5"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-786eaa4b455412fbf6aeebb5\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-ee79678a566ae3cb7a26b026",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-ee79678a566ae3cb7a26b026"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-ee79678a566ae3cb7a26b026\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-1b4085ac330711018c025ae8",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-1b4085ac330711018c025ae8"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-1b4085ac330711018c025ae8\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-d96a50b62469231bf1f88a07",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-d96a50b62469231bf1f88a07"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-d96a50b62469231bf1f88a07\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-92b683d713955bc6a210fc9a",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-92b683d713955bc6a210fc9a"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-92b683d713955bc6a210fc9a\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-83d9453ac4e3bf9afa1aaf8d",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-83d9453ac4e3bf9afa1aaf8d"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-83d9453ac4e3bf9afa1aaf8d\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-ecf878c64c0533d6b4120fc2",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-ecf878c64c0533d6b4120fc2"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-ecf878c64c0533d6b4120fc2\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-32b11fc1cfdf3dce4d5d9096",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-32b11fc1cfdf3dce4d5d9096"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-32b11fc1cfdf3dce4d5d9096\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-77d598e6b9a4033b5b38389a",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-77d598e6b9a4033b5b38389a"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-77d598e6b9a4033b5b38389a\n",
+      "absent_by_corrected_classifier": true
+    },
+    {
+      "name": "tulshe-decode-db3044b5152d7f671d259dd9",
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "command": [
+        "docker",
+        "inspect",
+        "tulshe-decode-db3044b5152d7f671d259dd9"
+      ],
+      "returncode": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: tulshe-decode-db3044b5152d7f671d259dd9\n",
+      "absent_by_corrected_classifier": true
+    }
+  ],
+  "inspection_seconds": 1.352,
+  "new_container_starts": 0,
+  "container_removals": 0,
+  "new_upload_or_export_or_browser_or_model_or_gpu_or_database_requests": 0,
+  "actual_business_milestones": [
+    "actual-20mib-four-part-ui-upload-resumes-the-same-asset-without-repeating-confirmed-parts",
+    "twenty-five-distinct-max-size-originals-pass-real-offline-validation-and-encrypted-persistence",
+    "fresh-stepup-and-real-account-ui-download-deliver-the-complete-500mib-archive-with-exact-originals-and-no-secret-fields",
+    "actual-520mib-account-export-fails-closed-with-413-and-no-new-download",
+    "both-thirteen-asset-project-scope-archives-remain-exact-and-exportable-after-account-overflow",
+    "freshly-verified-foreign-account-cannot-export-an-owner-project",
+    "final-canonical-state-has-zero-financial-or-generation-effects-and-no-export-plaintext-residue"
+  ],
+  "actual_browser_stats": {
+    "expected": 1,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "actual_successful_part_count": 104,
+  "actual_successful_part_wire_bytes": 545259520,
+  "resumed_part_counts": {
+    "1": {
+      "requested": 1,
+      "accepted": 1
+    },
+    "2": {
+      "requested": 1,
+      "accepted": 1
+    },
+    "3": {
+      "requested": 3,
+      "accepted": 1
+    },
+    "4": {
+      "requested": 1,
+      "accepted": 1
+    }
+  },
+  "original_manifest_recomputed_from_recorded_patterns": [
+    {
+      "index": 0,
+      "sha256": "96e8a09bee875945064b3411eb6ca845de5e06fba6443ee18409f001fefe7490",
+      "bytes": 20971520
+    },
+    {
+      "index": 1,
+      "sha256": "d4364ce44aebdb45210dc9e34b90d77b5673295ee62727f7bb8fa39e52ed2b3e",
+      "bytes": 20971520
+    },
+    {
+      "index": 2,
+      "sha256": "a518b7bce3c4c77f4ca34785e0fa575bb04ce3b47f6e65122518610789e48486",
+      "bytes": 20971520
+    },
+    {
+      "index": 3,
+      "sha256": "558f26881ebd8c5fb4675db19714641b776e4204348b8e64bb232228b6b2abf8",
+      "bytes": 20971520
+    },
+    {
+      "index": 4,
+      "sha256": "13e11e4708d62809ecfacb487b40059b5fcc6393048600629782fbb94e265cd7",
+      "bytes": 20971520
+    },
+    {
+      "index": 5,
+      "sha256": "eda6025d3440644d1b324a451193f180671679b52c9dfa0895725680683d291e",
+      "bytes": 20971520
+    },
+    {
+      "index": 6,
+      "sha256": "1a7520e1d7bb19f72c9986e1a3c28b2925f86b1bea77721115e095a65441be79",
+      "bytes": 20971520
+    },
+    {
+      "index": 7,
+      "sha256": "d01e752cdaa18a14c8a99affb1826dd3a29175fb68e5c0b9b18af4e8209742a9",
+      "bytes": 20971520
+    },
+    {
+      "index": 8,
+      "sha256": "ad81e931212c9c89fabca35ece310163726e2f35a06a74d479a7ba0138a9eb9b",
+      "bytes": 20971520
+    },
+    {
+      "index": 9,
+      "sha256": "b9740c6685b56f421d78ecb16028896dea9e73c8861358d6097765e0e7c4963d",
+      "bytes": 20971520
+    },
+    {
+      "index": 10,
+      "sha256": "b875d928e7c16a6b02ca890631bf221b06c8ae343f78de6154ad5c85cc3564c9",
+      "bytes": 20971520
+    },
+    {
+      "index": 11,
+      "sha256": "412113285d20cb3e74fd24294f9646010ecd98eb9f31241e3ca56654120f4795",
+      "bytes": 20971520
+    },
+    {
+      "index": 12,
+      "sha256": "4c4df193a5505e91340c17d87e1572a8f4f5c5485afeccfb95a80b93dee19f52",
+      "bytes": 20971520
+    },
+    {
+      "index": 13,
+      "sha256": "70dbe50f4878e0c8c2608dd03721d6b07666a4ed68d8ba025dcf9e67efb7d337",
+      "bytes": 20971520
+    },
+    {
+      "index": 14,
+      "sha256": "2e82699241d152be06b64502f44f69642522e978f9c9ee3066cbe903f10d3764",
+      "bytes": 20971520
+    },
+    {
+      "index": 15,
+      "sha256": "9459caaaa69b6769795b398a3776763f52aee9677adac19eaab769391c4f3f7c",
+      "bytes": 20971520
+    },
+    {
+      "index": 16,
+      "sha256": "be80742628e604d1776dc9ad0e60aa460a6e7e282168b75cd6c3183119763603",
+      "bytes": 20971520
+    },
+    {
+      "index": 17,
+      "sha256": "22541214614c8e322fe306ab188c9d165ce162a5d73b9efed66affc99146f869",
+      "bytes": 20971520
+    },
+    {
+      "index": 18,
+      "sha256": "127233832bfe1054eabea27fa7582f08b176ebfa589ae97e0944378d1970f96a",
+      "bytes": 20971520
+    },
+    {
+      "index": 19,
+      "sha256": "c533343bcee717510c008bb8bf059dcd9c26757132019a7c3cc7f80f9484e44a",
+      "bytes": 20971520
+    },
+    {
+      "index": 20,
+      "sha256": "c79dd7ecf304030152054c0ec925cd30465264f7e654e6baf598f61488ebaf7e",
+      "bytes": 20971520
+    },
+    {
+      "index": 21,
+      "sha256": "48caa699e42e521446763f37b40caf042521fac91c05a065cf64936de2bd25d1",
+      "bytes": 20971520
+    },
+    {
+      "index": 22,
+      "sha256": "acfaf8d59df0f91aa9c9c8200d0f35beaca0a22f5506317aa7c3a6b5a6261b2f",
+      "bytes": 20971520
+    },
+    {
+      "index": 23,
+      "sha256": "01d45abeed2bace1be473c6bda2c5beb5371ecb5e55db646818680e01851fcdc",
+      "bytes": 20971520
+    },
+    {
+      "index": 24,
+      "sha256": "2a155d20adc814d6f82d2e12f70d33a011fed6268df8476f94c6f9e9b625cd02",
+      "bytes": 20971520
+    },
+    {
+      "index": 25,
+      "sha256": "59c4d37364fb885a92f2711c3b4864252647c4b2e5711aa3fb6327ea3827a3a9",
+      "bytes": 20971520
+    }
+  ],
+  "archive_stream_inspection_receipts": [
+    {
+      "project_id": null,
+      "asset_count": 25,
+      "entry_count": 26,
+      "original_bytes": 524288000,
+      "archive_bytes": 524310581,
+      "archive_sha256": "f0bf2d725e9c8f8c547198b321ea44aab859e4a656a0611f794a3cc922e4fb19",
+      "metadata_sha256": "9487138c5a2e8c73c977241f5fca7fe7dc2190d92d4dca9122f7a0e3fa673b05",
+      "secret_fields_absent": true,
+      "paths_and_scope_exact": true
+    },
+    {
+      "project_id": "project_ef4b50dc684b45a08c71980bbd2fc7c2",
+      "asset_count": 13,
+      "entry_count": 14,
+      "original_bytes": 272629760,
+      "archive_bytes": 272641818,
+      "archive_sha256": "e8fd76d45cb087bacf8973e2b9f3260274ff4fd3434ef5802014d9d44346cb99",
+      "metadata_sha256": "898a3dde5de5229bd759f9c15fb2ee60e0514205e7ff8036d70e2e850ec22783",
+      "secret_fields_absent": true,
+      "paths_and_scope_exact": true
+    },
+    {
+      "project_id": "project_b0a8682461c442f0a2852958903938eb",
+      "asset_count": 13,
+      "entry_count": 14,
+      "original_bytes": 272629760,
+      "archive_bytes": 272641820,
+      "archive_sha256": "16ad913d05f3b3a4c8eec8f74650399a3d399c0c92efa00afb1acf8733e02290",
+      "metadata_sha256": "ac504c33f53bab796462d80f8abf08f85f583f47eaa7e8a09cd93a77333f5123",
+      "secret_fields_absent": true,
+      "paths_and_scope_exact": true
+    }
+  ],
+  "zip_proof_boundary": "Each original ZIP entry was streamed and hashed by the frozen actual campaign before those download files were deleted; this reconciliation checks sealed per-entry receipts against independently recomputed pre-upload originals. No absent ZIP was claimed to be reopened.",
+  "actual_export_wire_observations": [
+    {
+      "status": 200,
+      "response_bytes": 524310581,
+      "header_seconds": 2.303073,
+      "whole_seconds": 4.07762
+    },
+    {
+      "status": 413,
+      "response_bytes": 140,
+      "header_seconds": 0.025737,
+      "whole_seconds": 0.026227
+    },
+    {
+      "status": 200,
+      "response_bytes": 272641818,
+      "header_seconds": 1.197957,
+      "whole_seconds": 1.976962
+    },
+    {
+      "status": 200,
+      "response_bytes": 272641820,
+      "header_seconds": 1.17439,
+      "whole_seconds": 2.079292
+    },
+    {
+      "status": 404,
+      "response_bytes": 79,
+      "header_seconds": 0.017196,
+      "whole_seconds": 0.017452
+    }
+  ],
+  "actual_ui_download_seconds": 5.749711743,
+  "actual_ui_download_events": 1,
+  "actual_overflow_status": 413,
+  "project_asset_distribution": [
+    13,
+    13
+  ],
+  "financial_and_generation_counts": {
+    "jobs": 0,
+    "quotes": 0,
+    "reservations": 0,
+    "journals": 0,
+    "postings": 0,
+    "inference_attempts": 0,
+    "admin_actions": 0,
+    "purchases": 0
+  },
+  "held_credits": 0,
+  "safety_qualified": false,
+  "production_export_scratch_empty_before_harness_cleanup": true,
+  "raw_remaining_owned_pids": [],
+  "raw_own_schema_process_port_plaintext_object_cleanup": {
+    "disposable_schema_removed": true,
+    "owned_processes_stopped": true,
+    "ports_released": true,
+    "plaintext_scratch_removed": true,
+    "fixture_objects_removed": true
+  },
+  "current_exact_scratch_and_fixture_objects_absent": true,
+  "remaining_run_files_max_bytes": 782853,
+  "root_postgres_cleanup": {
+    "container_removed": true,
+    "volume_removed": true,
+    "network_removed": true
+  },
+  "root_postgres_custody_sha256": "15d4beb0413c8ef8efe6dde4b2d499b379a8648462dca1889c450dd83b9af12b",
+  "runtime_source_paths_unchanged": 1967,
+  "seven_original_frozen_files_bound_by_raw_before_after_maps": true,
+  "started_at": "2026-11-25T00:09:11.010468+00:00",
+  "completed_at": "2026-11-25T00:09:12.362710+00:00"
+}

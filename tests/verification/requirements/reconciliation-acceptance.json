@@ -1102,8 +1102,8 @@
         "qualification",
         "fleet_capacity"
       ],
-      "remaining_detail": "The MCP browser now resolves PATH Node first, falls back only to the existing checkout pin when absent, requires executable exact v22.23.5 with a five-second version check, and validates before creating fixture resources. Source-bound local safeguards pass 357 cases (315 CI and 42 contracts), including 14 new resolver cases; the actual isolated MCP wrapper passes its original 14 milestones with accounting and cleanup evidence. Hosted d911831 passed 3,559 Python cases, 428 web tests, seven Chromium cases, calculator 17 milestones/seven actual closed histories and exact FFmpeg mirror pins, then failed before MCP startup on its hardcoded local Node path. Its original failure is preserved. Production app/MCP service, web product, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact following push requires full hosted verification; the prior dated runtime observation remains unchanged. Native/external/policy/human/platform/fleet/economics acceptance remains open; iOS/Android-dependent acceptance excluded.",
-      "next_action": "Verify the exact Node-fixture repair push through full backend/web/eight-browser CI and retained artifact/source/log/Temporal/accounting/cleanup proof. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and measured kernel/fiat prerequisites without inferred qualification.",
+      "remaining_detail": "Six CPU/backend packets pass their stated local boundaries: renderer input validation and private scratch; CPU serving/proxy admission and deadlines with signed source compatibility; real CC0 CPU/API/browser output; 500 MiB account ZIP and 520 MiB rejection; 16-clip/100-caption/180-second 1080p editor and exact PCM; incremental webhook caps and ten-second body deadline. Raw model/account runner failures and independent reconciliations remain visible. The focused editor setup incident created four empty main test workspaces/projects and exact cleanup was independently confirmed. Prior b659b45 full hosted CI passed; the new integrated push still requires its own complete hosted result. Main service observation remains dated until owned deployment. No native/external/human/platform/fleet/kernel/fiat qualification follows. Native-client acceptance remains excluded.",
+      "next_action": "Verify the exact integrated CPU/backend push through full backend/web/eight-browser CI and retained source/log/artifact/Temporal/accounting/cleanup proof, then refresh only owned backends at zero active work. Continue genuine native, approved-source, media/training, policy, human, platform, fleet and kernel/fiat prerequisites; restrict GPUs to physical 0 and 4 and retain unrelated allocations.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
@@ -1205,9 +1205,34 @@
         "artifacts/verification/ci-node-runtime-repair/guards.json",
         "artifacts/verification/ci-node-runtime-repair/integration.json",
         "artifacts/verification/ci-node-runtime-repair/owner-verifier.json",
-        "artifacts/verification/ci-node-runtime-repair/verification-history.json"
+        "artifacts/verification/ci-node-runtime-repair/verification-history.json",
+        "docs/dev/recursive-cpu-20261124.md",
+        "artifacts/verification/github-ci/hosted-b659b45.json",
+        "artifacts/verification/cpu-http-bounds/independent-history.json",
+        "artifacts/verification/cpu-http-bounds/independent.json",
+        "artifacts/verification/cpu-http-bounds/model-policy-guard-reconciliation.json",
+        "artifacts/verification/cpu-http-bounds/model-request-annotation-repair.json",
+        "artifacts/verification/cpu-http-bounds/model-web.json",
+        "artifacts/verification/cpu-http-bounds/owner.json",
+        "artifacts/verification/cpu-http-bounds/postgres-preparation.json",
+        "artifacts/verification/cpu-http-bounds/source-freeze.json",
+        "artifacts/verification/cpu-http-bounds/transport.json",
+        "artifacts/verification/account-export-envelope/account-web.json",
+        "artifacts/verification/account-export-envelope/decoder-absence-reconciliation.json",
+        "artifacts/verification/editor-envelope/editor-web.json",
+        "artifacts/verification/editor-envelope/focused-isolated.json",
+        "artifacts/verification/editor-envelope/incident-cleanup.json",
+        "artifacts/verification/editor-envelope/independent-media.json",
+        "artifacts/verification/editor-envelope/preparation-and-repairs.json",
+        "artifacts/verification/staging-renderer/independent.json",
+        "artifacts/verification/staging-renderer/owner.json",
+        "artifacts/verification/staging-renderer/plaintext-contract.json",
+        "artifacts/verification/webhook-body-bounds/comparison.json",
+        "artifacts/verification/webhook-body-bounds/http.json",
+        "artifacts/verification/webhook-body-bounds/original-source.json",
+        "artifacts/verification/webhook-body-bounds/owner-tests.json"
       ],
-      "rationale": "The MCP browser now resolves PATH Node first, falls back only to the existing checkout pin when absent, requires executable exact v22.23.5 with a five-second version check, and validates before creating fixture resources. Source-bound local safeguards pass 357 cases (315 CI and 42 contracts), including 14 new resolver cases; the actual isolated MCP wrapper passes its original 14 milestones with accounting and cleanup evidence. Hosted d911831 passed 3,559 Python cases, 428 web tests, seven Chromium cases, calculator 17 milestones/seven actual closed histories and exact FFmpeg mirror pins, then failed before MCP startup on its hardcoded local Node path. Its original failure is preserved. Production app/MCP service, web product, contracts/SDKs, migrations, prices and runtime config remain identical to deployed 108a137. The exact following push requires full hosted verification; the prior dated runtime observation remains unchanged."
+      "rationale": "Six CPU/backend packets pass their stated local boundaries: renderer input validation and private scratch; CPU serving/proxy admission and deadlines with signed source compatibility; real CC0 CPU/API/browser output; 500 MiB account ZIP and 520 MiB rejection; 16-clip/100-caption/180-second 1080p editor and exact PCM; incremental webhook caps and ten-second body deadline. Raw model/account runner failures and independent reconciliations remain visible. The focused editor setup incident created four empty main test workspaces/projects and exact cleanup was independently confirmed. Prior b659b45 full hosted CI passed; the new integrated push still requires its own complete hosted result. Main service observation remains dated until owned deployment. No native/external/human/platform/fleet/kernel/fiat qualification follows."
     },
     {
       "id": "EXECUTION.resume",

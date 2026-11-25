@@ -1,0 +1,146 @@
+{
+  "passed": true,
+  "completed_at": "2026-11-24T23:44:11.363987+00:00",
+  "worktree": "/raid/arup/tulshe-cpu-http-20261124",
+  "base_commit": "3cb2f7e5e41710bdc737ab0262551165faba22f7",
+  "command": [
+    "/raid/arup/tulshe-cpu-http-20261124/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "ml/test_serving_http.py",
+    "ml/test_cell_proxy.py",
+    "ml/test_private_cell.py",
+    "ml/test_private_registry.py",
+    "ml/test_private_launch.py",
+    "ml/test_pretrained_routing.py",
+    "--junitxml=/raid/arup/tulshe-cpu-http-20261124/.data/cpu-http-bounds-20261124/owner-final.xml"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 1.179,
+  "counts": {
+    "tests": 98,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 98
+  },
+  "source_baseline": {
+    "ml/serving_http.py": null,
+    "ml/serve_pretrained.py": "b1c920db4dc67bc5f2b3778e0cf9f2cf70d806183e204a05bc97a68a9d631872",
+    "ml/serve_private.py": "77456992262112419dce85226b20c7e07c0c94f38e3179105402538adfb4a55b",
+    "ml/pretrained_registry.py": "a86a44076a1b980f045733166fdc5cc616620fe86ac3cf2da841f61dddee5c44",
+    "ml/private_registry.py": "4238533f64942ae55de63fd0bc28194da82711946888ef57d131c42eab37685d",
+    "ml/launch_pretrained.py": "0dcb3b721580a65ed5db35475d3bab2665ad0462268959cdc01b5428f9f368ab",
+    "ml/launch_private.py": "54e7cdabbec4c807489ab22ae8ed1209e5b3633f31b89c4c21f8cd7e1945d715",
+    "ml/cell_proxy.py": "e5a3ac5bdc1c0dd326baaa55add1132d822a49e0e2e3c7ddccf9229c700f5c6d",
+    "ml/test_serving_http.py": null,
+    "ml/test_cell_proxy.py": null,
+    "ml/test_private_cell.py": "f71a3ca51e9a17440a42a748043b6fa232c7908ddfa8a72168b4769419a674ea",
+    "ml/test_private_registry.py": "7c3287cf27e420ac4d77984eccc6459fd6e05e6d6dda700283ab5ceed3fc221a",
+    "ml/test_private_launch.py": "29f1e683efac8921b89893dbb624db151d8307eb470fd53dfea6bcdb26df3eca",
+    "ml/test_pretrained_routing.py": "172fcaaf99fd5960c2fbf4ec598ee857bd80008260ff5b023e9373e3477e92da"
+  },
+  "source_before": {
+    "ml/serving_http.py": "14ad0fbcf28b315fabda2296d84f6ce61af77971c7299e9c5761aeb6f0cfafb3",
+    "ml/serve_pretrained.py": "d8ee1646c8422b2385ace49a54060a5a5fd561c0ef88a237b2691a288002b4fd",
+    "ml/serve_private.py": "9424c6ccc0e111e6eed453e0495f1642c2f968167198559fb0244e73fdeb227c",
+    "ml/pretrained_registry.py": "2b0e527e6e01228b5e79839925fcdf02d96ed442d241d662d759c9d3151eba61",
+    "ml/private_registry.py": "b4e8b855002698a85caa022d066cc0c6466ce3877ff3a81cce4c9bc476490953",
+    "ml/launch_pretrained.py": "9e11f5e96155a608d7a5b08cfaeefb41b3a22ee7cb0b87c1947cb87702ce99d7",
+    "ml/launch_private.py": "28a2a8289e7ea80870ea54bbfcb1a442db862b219baefdead008f8b6fcc949ea",
+    "ml/cell_proxy.py": "a7c18617c7528314f37952519dde0c00cdecbf9b91cedc26e5bec6973a0373ef",
+    "ml/pretrained.py": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227",
+    "ml/pipeline.py": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "ml/__init__.py": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4",
+    "ml/test_serving_http.py": "3bae93c1f9674a966638dd546b35db05e1b18618ce312a475078ec10f35e2808",
+    "ml/test_cell_proxy.py": "3f1ac3daad10ec8dd19239d13e72c60568f50062216de0d76fd97a8cfa3191f8",
+    "ml/test_private_cell.py": "28cdb91b522a5083559e24eab1803fcff5b3013e1982a682362a358a913fde41",
+    "ml/test_private_registry.py": "49b6db6ca29f6b62d331ca9f6f093eba5e8975abccedc4e6fe419ca436ea0b59",
+    "ml/test_private_launch.py": "29f1e683efac8921b89893dbb624db151d8307eb470fd53dfea6bcdb26df3eca",
+    "ml/test_pretrained_routing.py": "85a899fb7ff9474515d1092ef355cf0ee0e900798575ea796d0816389baee1e9"
+  },
+  "source_after": {
+    "ml/serving_http.py": "14ad0fbcf28b315fabda2296d84f6ce61af77971c7299e9c5761aeb6f0cfafb3",
+    "ml/serve_pretrained.py": "d8ee1646c8422b2385ace49a54060a5a5fd561c0ef88a237b2691a288002b4fd",
+    "ml/serve_private.py": "9424c6ccc0e111e6eed453e0495f1642c2f968167198559fb0244e73fdeb227c",
+    "ml/pretrained_registry.py": "2b0e527e6e01228b5e79839925fcdf02d96ed442d241d662d759c9d3151eba61",
+    "ml/private_registry.py": "b4e8b855002698a85caa022d066cc0c6466ce3877ff3a81cce4c9bc476490953",
+    "ml/launch_pretrained.py": "9e11f5e96155a608d7a5b08cfaeefb41b3a22ee7cb0b87c1947cb87702ce99d7",
+    "ml/launch_private.py": "28a2a8289e7ea80870ea54bbfcb1a442db862b219baefdead008f8b6fcc949ea",
+    "ml/cell_proxy.py": "a7c18617c7528314f37952519dde0c00cdecbf9b91cedc26e5bec6973a0373ef",
+    "ml/pretrained.py": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227",
+    "ml/pipeline.py": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "ml/__init__.py": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4",
+    "ml/test_serving_http.py": "3bae93c1f9674a966638dd546b35db05e1b18618ce312a475078ec10f35e2808",
+    "ml/test_cell_proxy.py": "3f1ac3daad10ec8dd19239d13e72c60568f50062216de0d76fd97a8cfa3191f8",
+    "ml/test_private_cell.py": "28cdb91b522a5083559e24eab1803fcff5b3013e1982a682362a358a913fde41",
+    "ml/test_private_registry.py": "49b6db6ca29f6b62d331ca9f6f093eba5e8975abccedc4e6fe419ca436ea0b59",
+    "ml/test_private_launch.py": "29f1e683efac8921b89893dbb624db151d8307eb470fd53dfea6bcdb26df3eca",
+    "ml/test_pretrained_routing.py": "85a899fb7ff9474515d1092ef355cf0ee0e900798575ea796d0816389baee1e9"
+  },
+  "source_unchanged_during_tests": true,
+  "production_sources": [
+    "ml/serving_http.py",
+    "ml/serve_pretrained.py",
+    "ml/serve_private.py",
+    "ml/pretrained_registry.py",
+    "ml/private_registry.py",
+    "ml/launch_pretrained.py",
+    "ml/launch_private.py",
+    "ml/cell_proxy.py"
+  ],
+  "unchanged_signed_source_members": [
+    "ml/pretrained.py",
+    "ml/pipeline.py",
+    "ml/lineage.py",
+    "ml/__init__.py"
+  ],
+  "owner_test_sources": [
+    "ml/test_serving_http.py",
+    "ml/test_cell_proxy.py",
+    "ml/test_private_cell.py",
+    "ml/test_private_registry.py",
+    "ml/test_private_launch.py",
+    "ml/test_pretrained_routing.py"
+  ],
+  "git_diff_check": {
+    "returncode": 0,
+    "output": ""
+  },
+  "source_formats": {
+    "legacy_public": {
+      "signed_members": 3,
+      "initializer_sha256": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4"
+    },
+    "current_public": 5,
+    "legacy_private": 6,
+    "current_private": 7,
+    "snapshot_directories": "exact closed entries; repository source hashing intentionally open"
+  },
+  "bounds": {
+    "http_default_max_connections": 16,
+    "http_nonqueued_operations": 1,
+    "header_total_seconds": 5,
+    "header_idle_seconds": 1,
+    "body_total_seconds": 5,
+    "body_idle_seconds": 1,
+    "write_seconds": 2,
+    "max_header_bytes": 16384,
+    "max_body_bytes": 16384,
+    "proxy_default_max_connections": 8,
+    "proxy_connect_seconds": 2,
+    "proxy_idle_seconds": 35,
+    "proxy_absolute_accept_to_close_seconds": 40
+  },
+  "boundaries": "No model/Torch inference, GPU, paid/vendor, downloads, live registry/cell changes, main ML edits, Git index or commits. Transport deadlines do not bound/cancel model work; the operation permit remains held until actual return. These connection/task/input bounds are not a total RSS/model-memory or throughput claim.",
+  "independent_acceptance": "71 actual HTTP cases across two prior finite runs plus final frozen11proxy run; independent aggregate remains separately source-qualified, no redundant rerun requested by root.",
+  "ci_proof_preserved_sha256": "0fbd6876ae644435997e311701512d0c5ab2d9ead8ccddf52fa47d8ecb16e276",
+  "outputs": {
+    "xml_sha256": "88ca2cc6ed6cc396a89d86342d07e4eec9b07ae4e9789a4a5a48de38113f1ae2",
+    "log_sha256": "85b7d041fce78fb2a9a405f53258c34c60660878f00e0ef3c4aa094ba42a7e3f",
+    "tracked_diff_sha256": "e97537c4be02e96e92a613880f5fbb4acdb30c6c73141313f8d18d9efb69996a"
+  }
+}

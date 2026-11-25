@@ -1,0 +1,377 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-25T01:28:20.431159+00:00",
+  "kind": "webhook_body_fixed_http",
+  "passed": true,
+  "source_commit": "d311fe22cede89a2e167a3119a9bef642431045d",
+  "owner_product_commit": "6cee1af7ddd2f7d7744b8879c0cc2a3dc61b6c5c",
+  "raw_result_sha256": "a02a984891288a182ac1908320f99c9e2c15c1b0aeecdf5ca43f07026620dae5",
+  "source_freeze_sha256": "905e92a28749c67cfac833f79f056b7d71081bf7eba5ae3a29e8a1f3f0dd1cd5",
+  "scope": "Fourteen actual raw-HTTP cases through guarded real API; direct ASGI only",
+  "actual_http_cases": 14,
+  "production_body_deadline_seconds": 10,
+  "trusted_short_deadline_override_used": false,
+  "outer_budget_seconds": 90,
+  "elapsed_seconds": 41.276028065010905,
+  "routes": {
+    "fixture": {
+      "path": "/v1/webhooks/fixture",
+      "cap_bytes": 100000
+    },
+    "commerce": {
+      "path": "/v1/webhooks/stripe",
+      "cap_bytes": 1048576
+    }
+  },
+  "cases": [
+    {
+      "case": 1,
+      "route_kind": "fixture",
+      "path": "/v1/webhooks/fixture",
+      "mode": "tiny",
+      "cap_bytes": 100000,
+      "client_response": {
+        "status": 401,
+        "code": "invalid_signature"
+      },
+      "asgi_observed_status": 401,
+      "asgi_received_bytes": 35,
+      "input_eof_observed": true,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 0.014550589956343174,
+      "input_sha256": "69631766ae0e24719675432686f52d377e930eb1273e61fb788bed0646d6cbfe",
+      "raw_bytes_and_real_fixture_signer_hmac_preserved": true
+    },
+    {
+      "case": 2,
+      "route_kind": "fixture",
+      "path": "/v1/webhooks/fixture",
+      "mode": "exact-cap",
+      "cap_bytes": 100000,
+      "client_response": {
+        "status": 401,
+        "code": "invalid_signature"
+      },
+      "asgi_observed_status": 401,
+      "asgi_received_bytes": 100000,
+      "input_eof_observed": true,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 0.0020552780479192734,
+      "input_sha256": "1f088e57a88936fa303e52c8d86330e7bec574ff051d6d96b03b4ab7390266b0",
+      "raw_bytes_and_real_fixture_signer_hmac_preserved": true
+    },
+    {
+      "case": 3,
+      "route_kind": "fixture",
+      "path": "/v1/webhooks/fixture",
+      "mode": "declared-overflow",
+      "cap_bytes": 100000,
+      "client_response": {
+        "status": 413,
+        "code": "invalid_event"
+      },
+      "asgi_observed_status": 413,
+      "asgi_received_bytes": 0,
+      "input_eof_observed": false,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 0.0011602677404880524
+    },
+    {
+      "case": 4,
+      "route_kind": "fixture",
+      "path": "/v1/webhooks/fixture",
+      "mode": "chunked-overflow",
+      "cap_bytes": 100000,
+      "client_response": {
+        "status": 413,
+        "code": "invalid_event"
+      },
+      "asgi_observed_status": 413,
+      "asgi_received_bytes": 100001,
+      "input_eof_observed": false,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 0.001697817351669073
+    },
+    {
+      "case": 5,
+      "route_kind": "fixture",
+      "path": "/v1/webhooks/fixture",
+      "mode": "stall",
+      "cap_bytes": 100000,
+      "client_response": {
+        "status": 408,
+        "code": "request_body_timeout"
+      },
+      "asgi_observed_status": 408,
+      "asgi_received_bytes": 1,
+      "input_eof_observed": false,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 10.003556506242603
+    },
+    {
+      "case": 6,
+      "route_kind": "fixture",
+      "path": "/v1/webhooks/fixture",
+      "mode": "trickle",
+      "cap_bytes": 100000,
+      "client_response": {
+        "status": 408,
+        "code": "request_body_timeout"
+      },
+      "asgi_observed_status": 408,
+      "asgi_received_bytes": 25,
+      "input_eof_observed": false,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 10.00222202995792
+    },
+    {
+      "case": 7,
+      "route_kind": "fixture",
+      "path": "/v1/webhooks/fixture",
+      "mode": "disconnect",
+      "cap_bytes": 100000,
+      "client_response": null,
+      "asgi_observed_status": 400,
+      "asgi_received_bytes": 1,
+      "input_eof_observed": false,
+      "client_disconnect_observed": true,
+      "active_at_completion": false,
+      "observed_seconds": 0.022380373906344175
+    },
+    {
+      "case": 8,
+      "route_kind": "commerce",
+      "path": "/v1/webhooks/stripe",
+      "mode": "tiny",
+      "cap_bytes": 1048576,
+      "client_response": {
+        "status": 401,
+        "code": "invalid_payment_notification"
+      },
+      "asgi_observed_status": 401,
+      "asgi_received_bytes": 35,
+      "input_eof_observed": true,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 0.0015688282437622547,
+      "input_sha256": "69631766ae0e24719675432686f52d377e930eb1273e61fb788bed0646d6cbfe"
+    },
+    {
+      "case": 9,
+      "route_kind": "commerce",
+      "path": "/v1/webhooks/stripe",
+      "mode": "exact-cap",
+      "cap_bytes": 1048576,
+      "client_response": {
+        "status": 401,
+        "code": "invalid_payment_notification"
+      },
+      "asgi_observed_status": 401,
+      "asgi_received_bytes": 1048576,
+      "input_eof_observed": true,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 0.0043615479953587055,
+      "input_sha256": "f2fa894a2a9af4ac3cd30a216d1f85ad476aea5e215d8508ee26755a14a461a0"
+    },
+    {
+      "case": 10,
+      "route_kind": "commerce",
+      "path": "/v1/webhooks/stripe",
+      "mode": "declared-overflow",
+      "cap_bytes": 1048576,
+      "client_response": {
+        "status": 413,
+        "code": "event_size_limit"
+      },
+      "asgi_observed_status": 413,
+      "asgi_received_bytes": 0,
+      "input_eof_observed": false,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 0.0014478210359811783
+    },
+    {
+      "case": 11,
+      "route_kind": "commerce",
+      "path": "/v1/webhooks/stripe",
+      "mode": "chunked-overflow",
+      "cap_bytes": 1048576,
+      "client_response": {
+        "status": 413,
+        "code": "event_size_limit"
+      },
+      "asgi_observed_status": 413,
+      "asgi_received_bytes": 1048577,
+      "input_eof_observed": false,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 0.005186934024095535
+    },
+    {
+      "case": 12,
+      "route_kind": "commerce",
+      "path": "/v1/webhooks/stripe",
+      "mode": "stall",
+      "cap_bytes": 1048576,
+      "client_response": {
+        "status": 408,
+        "code": "request_body_timeout"
+      },
+      "asgi_observed_status": 408,
+      "asgi_received_bytes": 1,
+      "input_eof_observed": false,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 10.002450531814247
+    },
+    {
+      "case": 13,
+      "route_kind": "commerce",
+      "path": "/v1/webhooks/stripe",
+      "mode": "trickle",
+      "cap_bytes": 1048576,
+      "client_response": {
+        "status": 408,
+        "code": "request_body_timeout"
+      },
+      "asgi_observed_status": 408,
+      "asgi_received_bytes": 25,
+      "input_eof_observed": false,
+      "client_disconnect_observed": false,
+      "active_at_completion": false,
+      "observed_seconds": 10.002732275053859
+    },
+    {
+      "case": 14,
+      "route_kind": "commerce",
+      "path": "/v1/webhooks/stripe",
+      "mode": "disconnect",
+      "cap_bytes": 1048576,
+      "client_response": null,
+      "asgi_observed_status": 400,
+      "asgi_received_bytes": 1,
+      "input_eof_observed": false,
+      "client_disconnect_observed": true,
+      "active_at_completion": false,
+      "observed_seconds": 0.022385367192327976
+    }
+  ],
+  "absolute_deadline_observation": {
+    "cases": 4,
+    "minimum_seconds": 10.00222202995792,
+    "maximum_seconds": 10.003556506242603,
+    "outcome": "All stalled and trickled requests produced 408 near the same absolute ten-second budget."
+  },
+  "under_cap_controls": {
+    "tiny_and_exact_cap_cases": 4,
+    "all_rejected_invalid_signatures_or_disabled_commerce_policy": true,
+    "fixture_raw_bytes_and_real_signer_hmac_preserved_cases": 2,
+    "accepted_payment_or_event_or_reducer_qualification": false
+  },
+  "disconnect_interpretation": "The two clients disconnected and received no wire response. The ASGI observer recorded status400 and each handler became inactive.",
+  "business_guard_counters": {
+    "database": 0,
+    "transaction": 0,
+    "migration": 0,
+    "reducer": 0,
+    "payment_secret": 0,
+    "vendor": 0,
+    "http": 0,
+    "socket": 0,
+    "subprocess": 0
+  },
+  "installed_guard_entrypoints": [
+    "socket.socket.connect",
+    "socket.socket.connect_ex",
+    "socket.create_connection",
+    "subprocess.Popen",
+    "os.system",
+    "http.client.HTTPConnection.connect",
+    "urllib.request.urlopen",
+    "httpx.Client.send",
+    "httpx.AsyncClient.send",
+    "psycopg.connect",
+    "psycopg.Connection.connect",
+    "psycopg.AsyncConnection.connect",
+    "services.api.db.transaction",
+    "services.api.db.migrate",
+    "services.api.db.audit",
+    "services.api.purchases.reduce_event",
+    "services.api.billing.grant",
+    "services.api.billing.journal",
+    "services.api.billing.settle",
+    "services.api.jobs.terminal",
+    "services.api.commerce.apply_canonical",
+    "services.api.commerce.bind",
+    "services.api.commerce.secret",
+    "services.api.payment_channels.StripeSandbox.checkout",
+    "services.api.payment_channels.StripeSandbox.notification",
+    "services.api.payment_channels.StripeSandbox.canonical",
+    "services.api.payment_channels.AppleSandbox.notification",
+    "services.api.payment_channels.AppleSandbox.canonical",
+    "services.api.payment_channels.GooglePlaySandbox.notification",
+    "services.api.payment_channels.GooglePlaySandbox.canonical"
+  ],
+  "installed_guard_count": 30,
+  "all_nine_guard_classes_zero": true,
+  "source_pin_count": 15,
+  "source_before_after_equal": true,
+  "source_sha256": {
+    "services/api/main.py": "e5ea82e066a1cc46c266881beff3be443c047817f2d859eca4f081e55c4797da",
+    "services/api/commerce.py": "a45c991f6a1aa2fe1ea2864d2a575f3d9bdd3d41ee3896f92d7d9530111521b8",
+    "services/api/request_body.py": "a9af78a4e5483e7d2ccfaa962a1e546138c80a8c436c8ff367bd3391c32b4556",
+    "services/api/errors.py": "5c7ca0ab8b491830515e6d8e5d345c2818c02405151ff79a104f5c68ceb5dbdb",
+    "services/api/db.py": "14d1187c8cfb27bf276eb3a1352355cde41dec610d87d039293583506a61f9af",
+    "services/api/purchases.py": "8d87a6e49d317c7b2606260a80157a7a41571e62ebe1c829a529ad326ead6d50",
+    "services/api/config.py": "e0c2bba379bbacb3c23867dd303a4cb4530b1fbe0e5c0b26c491638a78d98a8e",
+    "services/api/billing.py": "e79634b2c54a10c249b7b4ee2c8bc0b711fac451c5f59112a067a65779bb5d75",
+    "services/api/jobs.py": "fbac4c89f393052279416dbabc87c42f3bbfe03d054a072711ef5ace98c22fc5",
+    "services/api/payment_channels.py": "0963864c9c07fe4afdc4b40bdc8a5c3b41fc4f285c5bc2068ea8c7dec4161c57",
+    "observability/telemetry.py": "3cbeac712e42a7a993c97b5bc6c37de6169936a627e271dde03b8f13fb12838e",
+    "observability/error_boundary.py": "82d1f8799be02d3030331a45bb057c5a169e482cafb1b5cce73215fa14975fbe",
+    "tests/verification/webhook_body/campaign.py": "48c50833a37ad69a6b9da8b4c585a38bf9de9e65310ba61f32fb37eb9a8c3614",
+    "tests/verification/webhook_body/fixture.py": "b4d998177f84b80703a226a6fe026b4db75bef012315a8bcf575418fa8c40d4f",
+    "tests/verification/webhook_body/test_http.py": "922ccde729817929dda3ecce0751f88d1d510ecb3a64cc0452c7a573e4434dab"
+  },
+  "cleanup": {
+    "all_fourteen_requests_inactive": true,
+    "owned_server_pid": 2491709,
+    "owned_server_start_ticks": "384150505",
+    "owned_port": 46617,
+    "owned_process_stopped": true,
+    "owned_port_released": true,
+    "lifespan": "off",
+    "server_final_guard_counters": {
+      "database": 0,
+      "transaction": 0,
+      "migration": 0,
+      "reducer": 0,
+      "payment_secret": 0,
+      "vendor": 0,
+      "http": 0,
+      "socket": 0,
+      "subprocess": 0
+    },
+    "server_log_bytes": 0
+  },
+  "diagnostic_sha256": {
+    "server-final.json": "ebb64c90a586d3952407d4ad785d8e52dd5a854340d7925341ae6b1d1f65eefc",
+    "checkpoint.json": "7bfc8d22198cee0bc81ab2846092aecf4ca6213411fb779f0e1666cfd33baa49",
+    "server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "server-bootstrap.json": "c80a4fd1770cdef31374dafa311868b2b8c0dac220171ba25f2ff716eeb7080b"
+  },
+  "staged_ingress_or_external_payment_qualification": false,
+  "scope_limits": [
+    "Actual raw HTTP to the guarded loopback API with lifespan disabled; no staged Nginx/reverse-proxy deployment.",
+    "No external payment transport or accepted notification/canonical purchase state was qualified.",
+    "Route-local acquisition bounds only; transport/middleware allocations, global concurrency/admission and business/model work deadlines are outside this proof.",
+    "The fixture and Stripe-path requests are the tested public paths; other payment channels were not exercised."
+  ]
+}

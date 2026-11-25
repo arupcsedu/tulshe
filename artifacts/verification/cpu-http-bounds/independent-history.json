@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "distinct_final_cases": 82,
+  "final_frozen_case_groups": {
+    "http": 71,
+    "proxy": 11
+  },
+  "final_receipt_sha256": "d4d2cb54a92c296967d5ebebeca2bddaccff876ec1c9d219f1d6c8f9bb678692",
+  "owner_freeze_sha256": "d248c9e2b5680a931d652697cf365bd76579ce4f7ac5e5b5c2d26f9cd5c8da1a",
+  "all_18_owner_paths_match_frozen_hashes_now": true,
+  "executed_source_before_after": {
+    "ml/cell_proxy.py": "a7c18617c7528314f37952519dde0c00cdecbf9b91cedc26e5bec6973a0373ef",
+    "ml/launch_pretrained.py": "9e11f5e96155a608d7a5b08cfaeefb41b3a22ee7cb0b87c1947cb87702ce99d7",
+    "ml/launch_private.py": "28a2a8289e7ea80870ea54bbfcb1a442db862b219baefdead008f8b6fcc949ea",
+    "ml/pretrained_registry.py": "2b0e527e6e01228b5e79839925fcdf02d96ed442d241d662d759c9d3151eba61",
+    "ml/private_registry.py": "b4e8b855002698a85caa022d066cc0c6466ce3877ff3a81cce4c9bc476490953",
+    "ml/serve_pretrained.py": "d8ee1646c8422b2385ace49a54060a5a5fd561c0ef88a237b2691a288002b4fd",
+    "ml/serve_private.py": "9424c6ccc0e111e6eed453e0495f1642c2f968167198559fb0244e73fdeb227c",
+    "ml/serving_http.py": "14ad0fbcf28b315fabda2296d84f6ce61af77971c7299e9c5761aeb6f0cfafb3",
+    "ml/__init__.py": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4",
+    "ml/pipeline.py": "cec3ad64f3fe14e61013b786fe77f66b9ced9f343ce3fbb4624bd010c1c28809",
+    "ml/pretrained.py": "64d8eeba42e7d4a5d8b55749c3b39988f397a47f50eabf9a94d6bfc0b140e227",
+    "ml/lineage.py": "f141185519e5dc0e9aa8c75159a570ea7ce2a876770d164770741de21050355b",
+    "tests/verification/cpu_http/ACCEPTANCE.md": "7e6c638a3d0a143328a346491c476a54c41aea7adeff506242ae6730dffe264b",
+    "tests/verification/cpu_http/fixtures.py": "5836ef931d81cf99e053d133488af73150756d7be732a626cfd45fd2d263149e",
+    "tests/verification/cpu_http/test_http_acceptance.py": "01cff6927c091ec9297ef53e2311e18f61fd3cd59293d32b438f15e42b24eadf",
+    "tests/verification/cpu_http/test_proxy_acceptance.py": "a5e3614f933a4fa3455c92cd6bb80bb5a29c4c8efd6c5b70f0552bb454f8e539"
+  },
+  "previous_and_final_runs": [
+    {
+      "name": "candidate-second",
+      "tests": 65,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "fafea200ba9fe614fe9aa05c85f8a5d47d0b0f09f004414f1f96c7e0429ff36a"
+    },
+    {
+      "name": "http-new-lifecycle",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "0ba76ed8edc458a45b2adf060cfc14f17eb36487033ae1af6a3fb664f24bce0c"
+    },
+    {
+      "name": "proxy-frozen",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "7b00b5fa082855587ab42935e8cadf284810f741241059cc70805324cd63b44a"
+    },
+    {
+      "name": "final",
+      "tests": 82,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "3681604516cfd6ac924f9853d8732bbda8dec8c3f8681d4d20c0d4a82e2ce27b"
+    }
+  ],
+  "first_failures_preserved": [
+    "first.xml: verifier HTTPConnection import shadowing",
+    "proxy-first.xml: proxy missing EOF propagation plus verifier TIME_WAIT bind false-positive",
+    "proxy-after-eof.xml: proxy cancellation waiting on Server.wait_closed before owned-forward cleanup"
+  ],
+  "scope": "CPU actual loopback recording boundaries, no model/GPU/database/Docker/main-service execution. Frozen final82 run supersedes provisional-source runs for current exact bytes; those earlier runs are retained rather than counted twice.",
+  "cleanup": "Each case fixture asserts owned listener/thread/connection/operation or proxy/upstream task cleanup and released/rebindable loopback ports; first failed verifier/product runs remain separately retained."
+}

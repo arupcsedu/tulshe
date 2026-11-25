@@ -1,0 +1,36 @@
+{
+  "preserved_source_commit": "b659b45b9b85ee2b9d0ccaa679ba0410015adeb0",
+  "scope": "Previous fully passing MCP browser Node repair audit preserved verbatim before renderer/CPU transport/account/editor execution. Original brief and accepted inputs remain unchanged.",
+  "files": [
+    {
+      "original_path": "tests/verification/requirements/current-baseline.json",
+      "archive_path": "artifacts/verification/requirements/history/b659b45/current-baseline.json",
+      "sha256": "504c3ed1a34d8c69b8056cfb6ca4298f99adc796be0401593a128367e622dd8a"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-platform.json",
+      "archive_path": "artifacts/verification/requirements/history/b659b45/reconciliation-platform.json",
+      "sha256": "7db6bb4e820620fb060a8982a1c80211475145a5ab366ffb904dd25ab68639bf"
+    },
+    {
+      "original_path": "tests/verification/requirements/reconciliation-acceptance.json",
+      "archive_path": "artifacts/verification/requirements/history/b659b45/reconciliation-acceptance.json",
+      "sha256": "f87c21a6c7f7ccf63a87b90959bc93bba37e78197214583682b73cc0c8712768"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.json",
+      "archive_path": "artifacts/verification/requirements/history/b659b45/current-requirements.json",
+      "sha256": "3a0f8abdb22d60c175b6a7b079915a71e4dacc948c8a60837517d446db3df964"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-requirements.md",
+      "archive_path": "artifacts/verification/requirements/history/b659b45/current-requirements.md",
+      "sha256": "eb1266d83e11558e63593275da494c0684df869d9515aab1e4771499f07a0514"
+    },
+    {
+      "original_path": "artifacts/verification/requirements/current-audit-check.json",
+      "archive_path": "artifacts/verification/requirements/history/b659b45/current-audit-check.json",
+      "sha256": "7162821a7ff923a48ddd384e22fa71e0380bcb10a6310abab84d21d1998d1360"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-25T00:54:40.401720+00:00",
+  "qualified_source_commit": "64b598e6ec48377f413eb0a574a5f0e2928aab70",
+  "execution_plan": {
+    "version": 3,
+    "sha256": "4beade7a6ade2e2cbf6295b8120a429650246c69878a4947e3a14c5af1259634"
+  },
+  "kind": "editor_envelope_incident_cleanup",
+  "incident_occurred": true,
+  "scope": "Root earlier invoked focused tests without the explicit isolated environment; the default application database was selected.",
+  "original_test_outcome": {
+    "setup_errors": 10,
+    "qualification": false,
+    "preserved": true
+  },
+  "transient_main_database_effect": {
+    "empty_synthetic_workspaces_created": 4,
+    "empty_synthetic_projects_created": 4,
+    "rows_created": 8,
+    "user_assets_changed": false,
+    "user_jobs_changed": false,
+    "user_balances_changed": false
+  },
+  "cleanup": {
+    "scope": "Only exact audited fixture primary IDs after locked-row identity and scoped-reference checks.",
+    "workspace_rows_removed": 4,
+    "project_rows_removed": 4,
+    "all_eight_exact_rows_absent": true,
+    "cleanup_receipt_sha256": "4bb69dd8012ed684040a4b1b6828c06b3ec252a956cb4d04194a54dd6affb624",
+    "audit_receipt_sha256": "f275eaaecbf757065d6bba88905c8df957597206a3ac4bef025c4757da6bf7d6",
+    "user_asset_job_balance_mutations": false
+  },
+  "independent_verification": {
+    "passed": true,
+    "receipt_sha256": "35c09afb3b545c600ba6533e1ab8b57ca01d2ac6ffba95ed51e748e4da7e6e71",
+    "transaction_read_only": true,
+    "writes_performed": false,
+    "tests_or_codecs_rerun": false,
+    "workspaces_rows_remaining": 0,
+    "projects_rows_remaining": 0,
+    "reference_count_checks": 31,
+    "reference_counts": {
+      "assets.project_id": 0,
+      "assets.workspace_id": 0,
+      "audit.workspace_id": 0,
+      "cache_invalidations.workspace_id": 0,
+      "channel_checkout_attempts.workspace_id": 0,
+      "channel_links.workspace_id": 0,
+      "channel_observations.workspace_id": 0,
+      "credit_lots.workspace_id": 0,
+      "execution_leases.workspace_id": 0,
+      "inference_attempts.workspace_id": 0,
+      "jobs.project_id": 0,
+      "jobs.workspace_id": 0,
+      "journals.workspace_id": 0,
+      "memberships.workspace_id": 0,
+      "policy_reports.workspace_id": 0,
+      "project_history.project_id": 0,
+      "projects.parent_project_id": 0,
+      "projects.workspace_id": 0,
+      "purchases.workspace_id": 0,
+      "push_deliveries.workspace_id": 0,
+      "push_scopes.workspace_id": 0,
+      "quotes.project_id": 0,
+      "quotes.workspace_id": 0,
+      "research_stages.workspace_id": 0,
+      "research_tool_budgets.workspace_id": 0,
+      "rights_withdrawals.workspace_id": 0,
+      "runtime_purges.workspace_id": 0,
+      "safety_cases.workspace_id": 0,
+      "support_grants.workspace_id": 0,
+      "workspace_invites.workspace_id": 0,
+      "workspace_scheduler.workspace_id": 0
+    },
+    "no_scoped_references": true
+  },
+  "evidence_limit": "The independent review checked the exact synthetic fixture IDs and 31 scoped references; it is not a whole-database audit.",
+  "subsequent_qualification": "The separately identified ten-case isolated run and maximum browser campaign used explicit disposable database custody."
+}

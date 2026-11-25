@@ -1,0 +1,117 @@
+{
+  "passed": true,
+  "exports": {
+    "mp4": {
+      "sha256": "65b98ce381358f94514062be24ad1aa066ef74eb978d9ab817ee489cba698407",
+      "bytes": 4394339,
+      "full_strict_decode": true,
+      "probe": {
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "180.000000",
+          "size": "4394339",
+          "bit_rate": "195303"
+        },
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1920,
+            "height": 1080,
+            "sample_aspect_ratio": "1:1",
+            "display_aspect_ratio": "16:9",
+            "r_frame_rate": "24/1",
+            "avg_frame_rate": "24/1",
+            "time_base": "1/12288",
+            "duration": "180.000000",
+            "nb_frames": "4320",
+            "nb_read_frames": "4320"
+          },
+          {
+            "index": 1,
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "duration": "180.000000",
+            "nb_frames": "8439",
+            "nb_read_frames": "8438"
+          }
+        ],
+        "full_decode": true,
+        "_sandbox": {
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "policy": "decode-cell-v1",
+          "network": "none",
+          "full_decode": true,
+          "wall_seconds": 21.308921033050865
+        }
+      },
+      "lineage_exact": true,
+      "caption_mode": "burned_in"
+    },
+    "wav": {
+      "sha256": "d9f603dd99c3c6bb3ce2f4665fffa9591d9a3c47960d76f8c01d1f6bc279985e",
+      "bytes": 34560078,
+      "full_strict_decode": true,
+      "probe": {
+        "format": {
+          "format_name": "wav",
+          "duration": "180.000000",
+          "size": "34560078",
+          "bit_rate": "1536003"
+        },
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "pcm_s16le",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "duration": "180.000000",
+            "nb_read_frames": "2110"
+          }
+        ],
+        "full_decode": true,
+        "_sandbox": {
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "policy": "decode-cell-v1",
+          "network": "none",
+          "full_decode": true,
+          "wall_seconds": 0.4265660457313061
+        }
+      },
+      "lineage_exact": true,
+      "caption_mode": null,
+      "pcm": {
+        "frames_compared": 8640000,
+        "samples_compared": 17280000,
+        "canonical_pcm_bytes_compared": 34560000,
+        "sample_rate": 48000,
+        "channels": 2,
+        "output_sample_bits": 16,
+        "all_samples_exact": true,
+        "oracle": "Each actual original channel byte becomes (u8 - 128) << 8; no resampling/rematrix"
+      }
+    }
+  },
+  "all_16_clip_corners_verified": true,
+  "caption_on_off_changed_pixels": [
+    17400,
+    19860,
+    20276
+  ],
+  "caption_sample_count": 3,
+  "captions_bound_in_metadata": 100,
+  "all_original_checksums_unchanged": true,
+  "mp4_audio_note": "AAC fully decoded; lossy audio is not claimed PCM-identical",
+  "limits": "One deterministic workload; no complexity, throughput or latency SLA qualification"
+}

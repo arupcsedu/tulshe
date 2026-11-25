@@ -1,0 +1,355 @@
+{
+  "schema_version": "1.0.0",
+  "recorded_at": "2026-11-25T00:54:40.401720+00:00",
+  "qualified_source_commit": "64b598e6ec48377f413eb0a574a5f0e2928aab70",
+  "execution_plan": {
+    "version": 3,
+    "sha256": "4beade7a6ade2e2cbf6295b8120a429650246c69878a4947e3a14c5af1259634"
+  },
+  "kind": "editor_envelope_actual_web",
+  "passed": true,
+  "scope": "One deterministic synthetic CC0 isolated CPU workload; actual public API, Chromium, worker and pinned offline decoder. Not hosted CI, GPU, production safety, complexity or concurrency qualification.",
+  "campaign": {
+    "receipt_sha256": "6676558e97bdc34b232db798aefdeaa464dd1748169a769e8504c9b128a660d7",
+    "root_driver_receipt_sha256": "0f2e309ae59141a711d51087fdfffe074e2f980bb4ac4a075d9ec624b1bdaf90",
+    "elapsed_seconds": 231.546009,
+    "browser": {
+      "cases_passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "duration_seconds": 177.54567799999998,
+      "milestones": [
+        "seventeen-distinct-originals-uploaded-via-public-api-with-exact-checksums",
+        "actual-ui-sixteen-clips-one-hundred-captions-save-and-reload-exact-180s-1080p-version",
+        "six-public-timeline-rejections-and-one-project-wav-quote-rejection-create-no-job-reservation-or-wallet-change",
+        "actual-browser-mp4-export-one-submit-one-five-credit-settlement",
+        "actual-browser-wav-export-one-submit-one-five-credit-settlement",
+        "all-seventeen-public-original-downloads-retain-original-sha-and-size",
+        "third-browser-submit-cancelled-in-observed-queued-phase-with-five-credit-release",
+        "canonical-three-terminal-jobs-balanced-wallet-and-app-plaintext-empty-before-harness-cleanup"
+      ]
+    },
+    "job_submissions": 3,
+    "download_events": 2
+  },
+  "timeline": {
+    "revision": 4,
+    "initial_revision": 2,
+    "temporary_no_master_revision": 3,
+    "restored_version_reloaded_in_browser": true,
+    "clips": 16,
+    "clip_duration_ms": 11250,
+    "captions": 100,
+    "duration_ms": 180000,
+    "width": 1920,
+    "height": 1080
+  },
+  "original_inputs": {
+    "rights": "New deterministic synthetic CC0 media",
+    "stills": 16,
+    "master_files": 1,
+    "stills_pixels": [
+      320,
+      256
+    ],
+    "master": {
+      "format": "PCM unsigned8 stereo WAV",
+      "bytes": 17280044,
+      "sample_rate": 48000,
+      "channels": 2,
+      "frames": 8640000
+    },
+    "originals_verified": 17,
+    "all_public_download_sha256_unchanged": true,
+    "original_manifest_sha256": "eaf7b9f6ce4543dafb4f357819011644885600ba3cd390ceeb8ede068ffe6feb"
+  },
+  "negative_controls": [
+    {
+      "id": "seventeenth-clip",
+      "method": "PUT",
+      "endpoint": "project-timeline",
+      "status": 422,
+      "code": "invalid_request",
+      "details": {
+        "fields": [
+          "body.timeline.clips"
+        ]
+      }
+    },
+    {
+      "id": "one-hundred-first-caption",
+      "method": "PUT",
+      "endpoint": "project-timeline",
+      "status": 422,
+      "code": "invalid_request",
+      "details": {
+        "fields": [
+          "body.timeline.captions"
+        ]
+      }
+    },
+    {
+      "id": "duration-180001ms",
+      "method": "PUT",
+      "endpoint": "project-timeline",
+      "status": 422,
+      "code": "timeline_limit",
+      "details": {}
+    },
+    {
+      "id": "odd-width",
+      "method": "PUT",
+      "endpoint": "project-timeline",
+      "status": 422,
+      "code": "invalid_dimensions",
+      "details": {}
+    },
+    {
+      "id": "excess-pixels",
+      "method": "PUT",
+      "endpoint": "project-timeline",
+      "status": 422,
+      "code": "invalid_dimensions",
+      "details": {}
+    },
+    {
+      "id": "still-offset",
+      "method": "PUT",
+      "endpoint": "project-timeline",
+      "status": 422,
+      "code": "invalid_trim",
+      "details": {}
+    },
+    {
+      "id": "wav-with-stills-missing-master",
+      "method": "POST",
+      "endpoint": "project-export-quote",
+      "revision": 3,
+      "status": 422,
+      "code": "audio_source_required",
+      "details": {}
+    }
+  ],
+  "exports": {
+    "mp4": {
+      "bytes": 4394339,
+      "sha256": "65b98ce381358f94514062be24ad1aa066ef74eb978d9ab817ee489cba698407",
+      "caption_mode": "burned_in",
+      "retained_timeline_captions": 100,
+      "timeline_revision": 4,
+      "full_strict_decode": true,
+      "lineage_exact": true
+    },
+    "wav": {
+      "bytes": 34560078,
+      "sha256": "d9f603dd99c3c6bb3ce2f4665fffa9591d9a3c47960d76f8c01d1f6bc279985e",
+      "caption_mode": null,
+      "retained_timeline_captions": 100,
+      "timeline_revision": 4,
+      "full_strict_decode": true,
+      "lineage_exact": true
+    }
+  },
+  "media_verification": {
+    "artifact": "independent-media.json",
+    "sha256": "979035ec795bfc942723a2cbed235a0d5e9e70f07a5a7e9c235ee946353e5810",
+    "video_frames": 4320,
+    "video_dimensions": [
+      1920,
+      1080
+    ],
+    "video_frame_rate": "24/1",
+    "duration_seconds": 180.0,
+    "mp4_audio": {
+      "codec": "aac",
+      "sample_rate": 48000,
+      "channels": 2,
+      "lossy_pcm_identity_claimed": false
+    },
+    "wav_pcm": {
+      "frames_compared": 8640000,
+      "samples_compared": 17280000,
+      "canonical_pcm_bytes_compared": 34560000,
+      "sample_rate": 48000,
+      "channels": 2,
+      "output_sample_bits": 16,
+      "all_samples_exact": true,
+      "oracle": "Each actual original channel byte becomes (u8 - 128) << 8; no resampling/rematrix"
+    },
+    "clip_corners_verified": 16,
+    "caption_sample_pairs": 3,
+    "caption_on_off_changed_pixels": [
+      17400,
+      19860,
+      20276
+    ]
+  },
+  "accounting": {
+    "export_charges": [
+      5,
+      5
+    ],
+    "cancel": {
+      "observed_phase": "queued",
+      "charged_credits": 0,
+      "released_credits": 5,
+      "result": null
+    },
+    "settlement_or_release_journals": 3,
+    "result_events": 2,
+    "wallet_available_credits": 990,
+    "held_credits": 0,
+    "unbalanced_journals": 0
+  },
+  "effects": {
+    "inference_intents": 0,
+    "runtime_purges": 0,
+    "admin_actions": 0,
+    "outbound_http_attempts": 0,
+    "unexpected_subprocesses": 0,
+    "torch_imported": false
+  },
+  "cleanup": {
+    "owned_processes_stopped": true,
+    "owned_decoders_removed": true,
+    "owned_concat_directories_removed": true,
+    "disposable_schema_removed": true,
+    "ports_released": true,
+    "plaintext_scratch_removed": true,
+    "fixture_objects_removed": true,
+    "production_plaintext_empty_before_harness_cleanup": true,
+    "source_unchanged": true
+  },
+  "cleanup_counts": {
+    "decoder_invocations": 42,
+    "remaining_owned_decoders": 0,
+    "concat_directories": 21,
+    "production_concat_leftovers_before_harness_removal": 0,
+    "remaining_owned_concat_directories": 0,
+    "owned_plaintext_files_hashed_before_disposal": 80,
+    "pending_outbox": 0,
+    "nonterminal_jobs": 0
+  },
+  "production_leftovers_before_harness_disposal": {
+    "production_attempt_files": [],
+    "production_plaintext_files": [],
+    "production_concat_directories": [],
+    "decoder_staging_files": []
+  },
+  "postgres": {
+    "nonce": "5fc5da1a1047a5d00987f0f5",
+    "container_id": "f2479811881f0fac966854a79216b586cc2d6f3d9484b8b03df3be1f18bdc373",
+    "network_id": "5a56ea0002edb61ab38fe2ef7e0ca5f4583fe05f352e2359eb4b6903db79c96d",
+    "name": "tulshe-cpu-pg-5fc5da1a1047a5d00987f0f5",
+    "image_id": "sha256:d741b376874687de90374fd34f55c6b2760e8f7bd7e4ae5cd47f50757fc08cf8",
+    "container_removed": true,
+    "volume_removed": true,
+    "network_removed": true,
+    "main_database_touched": false,
+    "volume_name": "tulshe-cpu-pg-5fc5da1a1047a5d00987f0f5-data",
+    "network_name": "tulshe-cpu-pg-5fc5da1a1047a5d00987f0f5-net",
+    "custody_sha256": "53851ea813013578f3e903ffe601df1e580e0ef18093b8991ff4f4872811ea69"
+  },
+  "source": {
+    "files": 1975,
+    "before_after_equal": true,
+    "manifest_sha256": "644442da7afd2919b00a88aab30b9379c5b34893525dfb34579d5063acf3bd7d",
+    "manifest_encoding": "UTF-8 JSON sorted keys with compact separators; full map retained privately",
+    "reviewed_frozen_paths": 10
+  },
+  "private_diagnostic_manifest": {
+    "verified_files": 19,
+    "bytes": 1195009,
+    "files": {
+      "browser.log": {
+        "sha256": "d4f6c3f5e7a1b7b2618641346add3feba1d6000b1bab0c1d62b66da235b1d435",
+        "bytes": 231
+      },
+      "media-verifier.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "reviewed-plan.json": {
+        "sha256": "4beade7a6ade2e2cbf6295b8120a429650246c69878a4947e3a14c5af1259634",
+        "bytes": 6026
+      },
+      "browser-receipt.json": {
+        "sha256": "c0375e1b3b8976bc87cc83c7a3eb6eb40b406e80626016b17cf557e0453a6575",
+        "bytes": 111425
+      },
+      "report.json": {
+        "sha256": "edf840d121bb9002dd6f50530c6ac6732eeebe9bb038c2861dd4e685f6af484c",
+        "bytes": 4880
+      },
+      "concat-custody.json": {
+        "sha256": "5cb957d8b304cacbb714b83eb304f1f04c55d8fb50d060f4750289a5709b55d1",
+        "bytes": 2093
+      },
+      "before-disposal.json": {
+        "sha256": "598ad5bf1cce1cebf89f7e025e6a370c6d6cd328ae59e919745d75354c761228",
+        "bytes": 815563
+      },
+      "original-manifest.json": {
+        "sha256": "eaf7b9f6ce4543dafb4f357819011644885600ba3cd390ceeb8ede068ffe6feb",
+        "bytes": 6414
+      },
+      "worker-stop.json": {
+        "sha256": "a55a44d0a802bbfd5a3306aa3124314183bd40e5d039b814ab02123dca55e5af",
+        "bytes": 38
+      },
+      "checks.json": {
+        "sha256": "3d0c18b907d37c3ddef11d7f769567a0223001ee96e1ec716188eaa941a41062",
+        "bytes": 684
+      },
+      "decode-runtime.json": {
+        "sha256": "1254f0736e3d84ff17de7eafe1e2f720aaae03833ba89e66a8c27689d37f3d72",
+        "bytes": 938
+      },
+      "decoder-custody.json": {
+        "sha256": "a488259776c5ea164622a813e18c0d620e21d4fcd402015ba11ee51ab80ff782",
+        "bytes": 26850
+      },
+      "api.log": {
+        "sha256": "93a77ca342dc60b8deebcb55d74524607626eefb3a422e05094c0e65d418dd8d",
+        "bytes": 354
+      },
+      "canonical.json": {
+        "sha256": "af6901d1bea7ccfbf11b41fd4cae80345166193463f6a30ae3e949e71176f1ff",
+        "bytes": 207963
+      },
+      "independent-media.json": {
+        "sha256": "979035ec795bfc942723a2cbed235a0d5e9e70f07a5a7e9c235ee946353e5810",
+        "bytes": 3599
+      },
+      "web.log": {
+        "sha256": "fa732404f93601c01577dc2495df92cfb9b868da091010bac74d97e8b30e49b5",
+        "bytes": 4854
+      },
+      "test-output/.last-run.json": {
+        "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+        "bytes": 45
+      },
+      "media-verifier/concat-custody.json": {
+        "sha256": "27c1da28998397e908a0484ae94da87bd837c451e444e669dd05dd866a305717",
+        "bytes": 223
+      },
+      "media-verifier/decoder-custody.json": {
+        "sha256": "adb1f726e5872882eb027fa09190d0867b2b3af70bfde4bea5c323f8251b38be",
+        "bytes": 2829
+      }
+    }
+  },
+  "proof_order": {
+    "independent_media_verified_before_large_media_removal": true,
+    "production_leftovers_observed_before_harness_disposal": true,
+    "before_disposal_receipt_sha256": "598ad5bf1cce1cebf89f7e025e6a370c6d6cd328ae59e919745d75354c761228",
+    "canonical_receipt_sha256": "af6901d1bea7ccfbf11b41fd4cae80345166193463f6a30ae3e949e71176f1ff"
+  },
+  "resource_metrics_scope": "RSS sum and CPU ticks of observed live owned processes. API measures the API process only; browser includes Chromium descendants only. Decoder/container CPU is excluded. Sampling does not claim kernel high-water or lifetime CPU totals after descendants exit.",
+  "limitations": [
+    "One deterministic near-limit workload does not qualify all high-complexity audiovisual content or a production latency SLA.",
+    "WAV exactness and MP4 lossy audio validity are separate assertions.",
+    "Byte cap remains128MiB; this simple solid-color workload is not intended to synthesize exact cap-sized video."
+  ]
+}

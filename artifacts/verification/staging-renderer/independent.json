@@ -1,0 +1,299 @@
+{
+  "schema_version": "1.0.0",
+  "observed_at_utc": "2026-11-24T23:18:31.890270+00:00",
+  "passed": true,
+  "scope": "Independent source-only review plus43 pure in-memory render boundary checks after final owner freeze. No pytest/browser/network/SQL/Docker/deployment/model/GPU operations.",
+  "counts": {
+    "pure_cases": 43,
+    "passed": 43
+  },
+  "source_before": {
+    "infra/render_staging.py": "259aa9d3afc0f1509ff46f2f845f5b9ea32cb273ed8cf3f7e35a1aa3a6bb692a",
+    "infra/test_platform.py": "038e9a5644871eb51428235ac55df24fe89be191a9b83c913f35c906e58706c5"
+  },
+  "source_after": {
+    "infra/render_staging.py": "259aa9d3afc0f1509ff46f2f845f5b9ea32cb273ed8cf3f7e35a1aa3a6bb692a",
+    "infra/test_platform.py": "038e9a5644871eb51428235ac55df24fe89be191a9b83c913f35c906e58706c5"
+  },
+  "source_unchanged": true,
+  "owner_receipt_sha256": "cbe4c1754fd6a4ee8d2a30994adcd77e7461949103cda18085f30f3632090f61",
+  "prior_review": {
+    "path": ".data/staging-renderer-20261124/independent-review-before-region-storage.json",
+    "sha256": "c60335cfe38ea4691d1ab72b44f2de9cf7fc75695b9848fcd2a705519430a80b",
+    "scope": "Prior25namespace/Vault checks preserved before region/storage refinement"
+  },
+  "findings": [],
+  "reviewed_guards": [
+    "Namespace DNS1123label1..63; region is an ASCII label-value with alphanumeric ends; storage-class bounded63 DNSsubdomain has no empty or hyphen-ended labels",
+    "Writer-cell old environment identifier semantics preserved",
+    "Vault validates explicit parsed port and exact authority suffix; rejects credentials including emptyuserinfo, controls/whitespace/backslash,path/query/fragment",
+    "Valid HTTPS hostname/bracketed IPv6 origins and original strings preserved without DNS/privatehost/deployment claims",
+    "CLI render evaluation precedes write_text; owner actual subprocess cases cover no creation/overwrite on rejection"
+  ],
+  "cases": [
+    {
+      "id": "namespace-one-char-letter",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "namespace-one-char-number",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "namespace-dotted-rejected",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "namespace-trailing-hyphen",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "namespace63",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "namespace64",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "namespace-unicode",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "namespace-embedded-tab",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "namespace-bool",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-empty-userinfo",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-empty-user-password",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-embedded-carriage-return",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-leading-formfeed",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-unicode-whitespace",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-blank-port",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-arabic-port",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-port65535",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "vault-port65536",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-ipv6-min-port",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "vault-ipv6-junk-suffix",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-ipv6-double-port",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-empty-query",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-empty-fragment",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-backslash",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "vault-valid-value-preserved",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "region-trailing-hyphen",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "region-trailing-dot",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "region-valid-dotted",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "region-consecutive-dots-valid-label-value",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "region-single-numeric",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "region63",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "region64",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "storage-empty-label",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "storage-trailing-hyphen",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "storage-trailing-dot",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "storage-leading-dot",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "storage-label-leading-hyphen",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "storage-label-trailing-hyphen",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "storage-dotted-valid",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "storage63-dotted",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "storage64-dotted",
+      "passed": true,
+      "accepted": false,
+      "expected_acceptance": false
+    },
+    {
+      "id": "writer-legacy-trailing-dot",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    },
+    {
+      "id": "writer-legacy-trailing-hyphen",
+      "passed": true,
+      "accepted": true,
+      "expected_acceptance": true
+    }
+  ],
+  "side_effects": {
+    "tracked_source_writes": false,
+    "git_index": false,
+    "service_calls": false,
+    "runtime_actions": false
+  }
+}
