@@ -2,14 +2,19 @@
 
 ## Current local deployment
 
-All seven feature paths below are deployed with product source `caebbb1c`.
-All 15 owned services have fresh process identities and are healthy. The
-authenticated twelve-request smoke passes, including retention capabilities and
-served availability components; its one development session was logged out.
+All eight feature paths below are deployed. Web serves `407323c2`; all 14 backend
+processes retain their verified unchanged code and identities from `caebbb1c`.
+All 15 owned services are healthy. The authenticated fourteen-request smoke
+passes, including retention and served batch components; its one development
+session was logged out.
 Billing totals, the runtime file, 68 protected files, signed DENY policy, stash
 and 72 Docker identities remain unchanged. This refresh installed no dependency.
 
-The [latest deployment evidence](../../artifacts/verification/upload-retention-deployment/README.md)
+The [latest web deployment evidence](../../artifacts/verification/batch-availability-deployment/README.md)
+records one fresh web owner and fourteen preserved backends, with the same
+source, financial, runtime and protected-state checks.
+
+The previous [full deployment evidence](../../artifacts/verification/upload-retention-deployment/README.md)
 records the full refresh for the shared upload module after zero-work/hold and
 financial checks. The actual 61-case API and two-journey browser acceptance is
 bound to the unchanged tested product bytes.
@@ -86,8 +91,9 @@ model that does not declare one.
 The [independent evidence](../../artifacts/verification/batch-availability/README.md)
 preserves the first browser test's premature read of submitting state. Only the
 test wait changed; the four product source files are identical across both runs.
-Source maps and owned-resource cleanup pass. Local web refresh is pending;
-backend, contract and model qualification scopes are unchanged.
+Source maps and owned-resource cleanup pass. The web refresh and fourteen-request
+authenticated smoke pass; backend, contract and model qualification scopes are
+unchanged.
 
 ## November 24 feature implementation and local acceptance
 

@@ -11,7 +11,9 @@ locally with its guarded startup recovery preserved. Availability disclosure is
 now deployed on `b6813029`, refreshing only APIs and web while preserving the
 other twelve worker identities. New-upload retention is subsequently deployed
 on `caebbb1c` with all fifteen owned services refreshed. The twelve-request
-authenticated smoke and preservation checks pass for that current product.
+authenticated smoke and preservation checks pass. Batch term disclosure is now
+deployed on web source `407323c2`, preserving all fourteen backend identities;
+its fourteen-request authenticated smoke passes.
 
 1. Content availability disclosure passes 50 API checks, the actual nine-milestone
    document browser journey, all 570 web tests/build and 148 portable snapshots per
@@ -21,7 +23,7 @@ authenticated smoke and preservation checks pass for that current product.
    browser journeys, including genuine ordinary/multipart TXT completion and the
    Account policy/Project upload flow. Its full local service refresh passes.
    Batch term disclosure and identity recovery now pass 579 web tests/build,
-   83 API checks and two actual browser journeys. Finish its web-only refresh.
+   83 API checks and two actual browser journeys. Its web-only refresh also passes.
    Next confirmed gap: reject a new admission whose old quote exceeds the current
    workspace retention cap, while preserving existing-key recovery and stricter
    quotes after a policy relaxation. Reproduce it on fresh owned PostgreSQL first.

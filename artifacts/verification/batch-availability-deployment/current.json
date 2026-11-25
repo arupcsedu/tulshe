@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "batch-availability-web-only-deployment",
+  "deployed_product_commit": "407323c2735326b3f7772d8cf2875c80c0211d9f",
+  "observed_at_utc": "2026-11-25T08:39:59.390846+00:00",
+  "scope": "Local web-only refresh with fourteen untouched backend owners. Independent read-only reconciliation and a separate session/logout read smoke; no main batch/quote/job/upload/policy/payment/model/provider action or CI gate.",
+  "source": {
+    "files": 2157,
+    "manifest_sha256": "357b35f06d5f3b9f6f6f18ad7aac340c30392db2cae3653b9747fe0267dbbe41",
+    "main_clean_and_exact": true,
+    "candidate_head": "407323c2735326b3f7772d8cf2875c80c0211d9f",
+    "candidate_product_bytes_unchanged": true,
+    "candidate_root_owned_documentation_edits": [
+      "docs/dev/execution-queue.md",
+      "docs/dev/implementation-status.md"
+    ],
+    "approved_changed_web_paths": [
+      "apps/web/src/AvailabilityDetails.tsx",
+      "apps/web/src/GenerationLimit.tsx",
+      "apps/web/src/JobProgress.tsx",
+      "apps/web/src/project/BatchCreation.tsx"
+    ],
+    "unchanged_backend_runtime_contract_sdk_files": 543,
+    "backend_runtime_manifest_sha256": "595e3501250000082175b679c858c1c5653fcbf0bcdafbe1315f78769707ee8e",
+    "metadata_publication_is_not_a_test_rerun": true
+  },
+  "services": {
+    "refreshed": [
+      "web"
+    ],
+    "old_web_owner_and_process_group_gone": true,
+    "unchanged_backend_identities": 14,
+    "total_live_owned_identities": 15,
+    "backend_lifecycle_actions": 0,
+    "fresh_http_health": {
+      "8000": 200,
+      "8001": 200,
+      "5173": 200
+    }
+  },
+  "custody": {
+    "runtime_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+    "runtime_and_default_off_flags_unchanged": true,
+    "immutable_files_unchanged": 68,
+    "signed_lifetime_policies_verified_deny": 1,
+    "signed_deny_bindings_and_custody_preserved": true,
+    "expiry_signature_refresh_only": true,
+    "docker_metadata_records_unchanged": 72,
+    "distribution_versions_and_metadata_unchanged": true,
+    "dependency_installs": 0,
+    "stash_unchanged": true,
+    "historical_hashes_unchanged": true
+  },
+  "main_state": {
+    "fresh_read_only_fences": {
+      "nonterminal_jobs": 0,
+      "reserved_jobs": 0,
+      "active_admin_actions": 0,
+      "unfinished_outbox": 0,
+      "live_outbox_leases": 0,
+      "open_execution_leases": 0,
+      "held_credits": 0,
+      "unreleased_capacity": 0,
+      "quarantined_results": 0,
+      "runtime_purge_pending": 0,
+      "cache_invalidation_pending": 0,
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "deletion_backlog": 0
+    },
+    "business_financial_totals_unchanged": true,
+    "authenticated_smoke_requests": 14,
+    "batch_and_generation_modules_served": true,
+    "smoke_session_logged_out": true,
+    "post_logout_status": 401,
+    "main_business_submissions_and_workspace_policy_writes": 0,
+    "observer_scope": "Source/process/policy/Docker reads, one explicit read-only main database snapshot and three health GETs. No observer session or workload."
+  },
+  "isolated_acceptance": {
+    "artifact_path": "artifacts/verification/batch-availability/current.json",
+    "artifact_sha256": "0be4099e34b3e38f5c61b0c27a26031dae3b3742d19647a4f4ddfc5a692371ad",
+    "actual_test_source_commit": "fddace862c4daa73559ac9d9e39545b91d14f2fe",
+    "committed_test_files_matched": 2155,
+    "api_passed": 83,
+    "chromium_passed": 2,
+    "original_json_checks": 9,
+    "added_batch_checks": 5,
+    "first_click_jobs_and_holds": 0,
+    "lost_ack_reload_same_quote_key_job": true,
+    "separate_two_item_batch_jobs": 2,
+    "web_tests_supporting": 579,
+    "raw_source_closures_verified": [
+      {
+        "receipt_sha256": "39b99e0a89844c9f93d52b83f44a80a2263c11aeb059d88663cf4e169c0def21",
+        "source_commit": "fddace862c4daa73559ac9d9e39545b91d14f2fe",
+        "product_files": 13
+      },
+      {
+        "receipt_sha256": "1e87c43a7bc340d5ef145ff1ecdbf381df6a3f7404ad4f2dee5f08aa30d09a31",
+        "source_commit": "fddace862c4daa73559ac9d9e39545b91d14f2fe",
+        "product_files": 13
+      }
+    ],
+    "scope_note": "The exact committed production UI stayed unchanged across the QA-only uncertain-state wait correction. Main smoke submitted no batch."
+  },
+  "receipts": {
+    "deployment_sha256": "f50f888ef16179eed29296cd8d5e7689363e670fc92246c4d6899dffbbe8b784",
+    "smoke_sha256": "969d1ee222ab4b2fecf800401dffd042e82195ab0a39ef8b044282c6ce9698b0",
+    "gates_sha256": "3dcf08744e11ccef20779de568b64f1a6129443c17b57917b9dab659ae66a718",
+    "driver_sha256": "cf26771d6c7f8328df85ebb5b189d32210beb8210baad613e59b4c51a03876ab"
+  },
+  "preserved_history": {
+    "previous_five_feature_f6_f7_public_artifact_sha256": {
+      "artifacts/verification/local-feature-deployment/current.json": "fa4f88054c20efb3c62caee0e538e46dd4c035559c5c6a399bb07d8b40bff0e1",
+      "artifacts/verification/local-feature-deployment/README.md": "e211f6b039bc95a04cf19bdb0a085d24d1022cca834f520d88ffddb88a8c4bdb",
+      "artifacts/verification/content-availability-deployment/current.json": "8cc048b8950ee44096131d2006095fde69d560009f0cdb9e31b2226cd73fa3bb",
+      "artifacts/verification/content-availability-deployment/README.md": "ad8f32712eb7aa1db62e1784a1cd0b8e3c882ba6834c0e95e494184c9e089ab3",
+      "artifacts/verification/upload-retention-deployment/current.json": "f8303841df10620ba3460a3a6636d1bc782f7c504df46a2a322f1a7c89707990",
+      "artifacts/verification/upload-retention-deployment/README.md": "24f91a61c506f688eca200d4f00f8bb96a54b175f87da7c33cdf2938985b8f42"
+    },
+    "first_actual_f8_failed_outcome": {
+      "passed": false,
+      "coordinator_sha256": "414344f4dcb9faac79e99927a8445cd7ca33e3b4d1b49513f0445fca288a5414",
+      "browser_sha256": "99081539abbe7462b751483f4a6a15432db8ae839823e718d73ee5201d945b8f",
+      "reason": "QA read submitting before failed-ACK catch persisted uncertain; retry label is visible in both phases. Corrected only the wait for persisted uncertain plus enabled retry.",
+      "not_rewritten": true
+    },
+    "other_owner_preparation_failures_remain_in": "artifacts/verification/batch-availability/current.json"
+  },
+  "qualification": "Local UI behavior and handover only. Original JSON transport remains synthetic. No native/model/GPU/provider quality, human evaluation, ingress-security or production-scale qualification."
+}
