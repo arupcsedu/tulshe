@@ -72,4 +72,41 @@ class EditorConcatTests(unittest.TestCase):
    with wave.open(str(path.parent/'joined-audio.wav'),'rb') as source:self.assertEqual(source.getnframes(),48000);self.assertFalse(any(source.readframes(source.getnframes())))
   finally:BrokerTests.tearDownClass()
 
+
+ def test_private_broker_lease_scratch_symlink_keeps_canonical_paths_and_master(self):
+  from services.asset_processing.test_broker import BrokerTests
+  data=self.root/'symlink-broker-data';data.mkdir()
+  worker=self.root/'symlink-broker-worker';worker.mkdir()
+  (data/'scratch').symlink_to(worker,target_is_directory=True)
+  timeline={'clips':[{'asset_id':ident,'offset_ms':0,'duration_ms':500,'fade_in_ms':0,'fade_out_ms':0} for ident in ['video0','video1']],
+    'width':320,'height':256,'captions':[{'start_ms':0,'end_ms':800,'text':'Lease scratch caption'}],
+    'master_asset_id':'master','master_offset_ms':500}
+  BrokerTests.setUpClass()
+  try:
+   with patch.dict(os.environ,BrokerTests.env),patch.object(config,'DATA_ROOT',data),patch.object(editor,'materialize',side_effect=lambda workspace,project,ident,stack:self.sources[ident]):
+    for fmt in ['mp4','wav','mp3']:
+     ident='join_symlink_'+secrets.token_hex(8);token='lease_'+secrets.token_hex(16)
+     job={'id':ident,'_lease_token':token,'workspace_id':'synthetic_workspace','project_id':'synthetic_project',
+       'payload':{'project_id':'synthetic_project','capability_id':'export-'+fmt,'input':{'timeline':timeline,'timeline_revision':3},'limits':{'max_output_bytes':134217728}}}
+     path,mime,manifest=editor.export(job)
+     self.assertEqual(path.parent,worker/ident/token)
+     self.assertEqual(manifest['master'],{'asset_id':'master','sha256':self.sources['master'][1]['checksum'],'offset_ms':500,'duration_ms':1000})
+     self.assertEqual([row['asset_id'] for row in manifest['source_assets']],['video0','video1'])
+     self.assertEqual(manifest['captions'],timeline['captions']);self.assertTrue(manifest['originals_immutable'])
+     actual=probe(path,count_frames=True);self.assertTrue(actual['_sandbox']['full_decode']);self.assertEqual(actual['_sandbox']['network'],'none')
+     audio=[stream for stream in actual['streams'] if stream['codec_type']=='audio'];video=[stream for stream in actual['streams'] if stream['codec_type']=='video']
+     self.assertEqual(len(audio),1);self.assertEqual(int(audio[0]['sample_rate']),48000);self.assertEqual(audio[0]['channels'],2)
+     if fmt=='mp4':
+      self.assertEqual(mime,'video/mp4');self.assertEqual(manifest['caption_mode'],'burned_in')
+      self.assertEqual(len(video),1);self.assertEqual((video[0]['width'],video[0]['height'],int(video[0]['nb_read_frames'])),(320,256,24))
+      self.assertEqual((video[0]['codec_name'],audio[0]['codec_name']),('h264','aac'))
+     else:
+      self.assertEqual(video,[]);self.assertEqual(audio[0]['codec_name'],'pcm_s16le' if fmt=='wav' else 'mp3')
+     if fmt=='wav':
+      with wave.open(str(path),'rb') as decoded:
+       self.assertEqual((decoded.getnchannels(),decoded.getframerate(),decoded.getsampwidth(),decoded.getnframes()),(2,48000,2,48000))
+       self.assertEqual(decoded.readframes(decoded.getnframes()),self.pcm.tobytes()[24000*4:72000*4])
+   self.unchanged()
+  finally:BrokerTests.tearDownClass()
+
 if __name__=='__main__':unittest.main()

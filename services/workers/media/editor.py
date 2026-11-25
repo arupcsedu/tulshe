@@ -58,7 +58,7 @@ def export(job,cancelled=lambda:False):
 def _export(job,cancelled,stack):
     q=job['payload'];workspace=job['workspace_id'];project_id=q['project_id'];fmt=q['capability_id'].removeprefix('export-')
     from services.api.worker import attempt_folder
-    folder=attempt_folder(job);folder.mkdir(parents=True,exist_ok=True)
+    folder=attempt_folder(job).resolve();folder.mkdir(parents=True,exist_ok=True)
     path=folder/f'export.{fmt}'
     if cancelled():raise InterruptedError('Export cancelled')
     lineage=[]
