@@ -57,8 +57,11 @@ def inspect_downloads(folder):
             assert raw.startswith(b'%PDF-')
             assert not any(marker in raw for marker in (b'/JavaScript', b'/OpenAction', b'/Launch', b'/URI'))
             assert 'Complete report and provenance' in text and report['layout_version'] in text
+            from tests.verification.unicode_pdf.inspect_pdf import inspect_pdf
             current.update(text_sha256=hashlib.sha256(text.encode()).hexdigest(),
-                glyph_scope='Existing PDF font behavior; this is no Bengali/emoji shaping qualification.')
+                unicode_component=inspect_pdf(path, supported_texts=[
+                    'ক্ষুদ্র শিক্ষার্থীর কর্মে জ্ঞানের শক্তি;', 'Latinবাংলা2026;', 'ক্\u200dষ ক্\u200cষ।']),
+                glyph_scope='Verified Bengali/Latin component rendering; emoji, other scripts and human linguistic quality remain outside this profile.')
         compact = text.replace('\n', '').replace('\r', '')
         for section in report['sections']:
             assert section['title'] in text

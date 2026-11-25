@@ -2,8 +2,11 @@
 import hashlib,html,json
 from pathlib import Path
 import re
+import tempfile
 
 MAX_REPORT_BYTES=1024*1024
+MAX_PDF_PAGES=250
+MAX_PDF_BYTES=16*1024*1024
 
 def checked(report):
     if not isinstance(report,dict) or len(json.dumps(report,ensure_ascii=False).encode())>MAX_REPORT_BYTES:raise ValueError('Research document exceeds its bounded report size')
@@ -48,24 +51,15 @@ def markdown(report):
 
 def pdf(report,path,cancelled=lambda:False):
     checked(report)
-    import reportlab
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.ttfonts import TTFont
-    from reportlab.lib.styles import ParagraphStyle
-    from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer
-    font_name='TulsheVera'
-    if font_name not in pdfmetrics.getRegisteredFontNames():pdfmetrics.registerFont(TTFont(font_name,str(Path(reportlab.__file__).parent/'fonts'/'Vera.ttf')))
-    supported=pdfmetrics.getFont(font_name).face.charWidths
-    def text(value):
-        value=''.join(c if ord(c) in supported or c in '\n\t' else c.encode('unicode_escape').decode() for c in str(value))
-        return html.escape(value).replace('\n','<br/>')
-    style=ParagraphStyle('TulsheBody',fontName=font_name,fontSize=9,leading=13,spaceAfter=7,splitLongWords=True)
-    heading=ParagraphStyle('TulsheHeading',parent=style,fontSize=14,leading=18,spaceBefore=12)
+    from reportlab.platypus import SimpleDocTemplate
+    from .pdf_text import TextBlock,renderer_profile
+    profile=renderer_profile()
     items=[]
-    def add(value,kind=style):
+    def add(value,kind='body'):
         if cancelled():raise InterruptedError('Document export cancelled')
-        # Separate bounded paragraphs avoid one huge unbreakable flowable.
-        for chunk in [str(value)[i:i+6000] for i in range(0,len(str(value)),6000)] or ['']:items.append(Paragraph(text(chunk),kind))
+        items.append(TextBlock(str(value),font_size=14 if kind=='heading' else 9,
+                               space_before=12 if kind=='heading' else 0,cancelled=cancelled))
+    heading='heading'
     add(report.get('title','Research report'),heading)
     add('Coverage: '+str(report.get('coverage','unknown'))+'; '+str(report.get('completion_reason','unknown')))
     organized=section_content(report)
@@ -89,9 +83,19 @@ def pdf(report,path,cancelled=lambda:False):
     class BoundedDocument(SimpleDocTemplate):
         def afterPage(self):
             if cancelled():raise InterruptedError('Document export cancelled')
-            if self.page>250:raise ValueError('Research PDF exceeds its page ceiling')
-    BoundedDocument(str(path),title=str(report.get('title','Research report'))[:200],author='Tulshe',pageCompression=1).build(items)
-    if Path(path).stat().st_size>16*1024*1024:raise ValueError('Research PDF exceeds its byte ceiling')
+            if self.page>MAX_PDF_PAGES:raise ValueError('Research PDF exceeds its page ceiling')
+    # Only a complete bounded PDF replaces the owned output path. Cancellation,
+    # font/layout failures and page/byte ceilings remove their exact staging file.
+    path=Path(path)
+    with tempfile.NamedTemporaryFile(prefix='.research-pdf-',suffix='.tmp',dir=path.parent,delete=False) as stream:
+        staging=Path(stream.name)
+    try:
+        BoundedDocument(str(staging),title=str(report.get('title','Research report'))[:200],author='Tulshe',pageCompression=1,
+                        initialFontName=profile['font_names']['Latin']).build(items)
+        if staging.stat().st_size>MAX_PDF_BYTES:raise ValueError('Research PDF exceeds its byte ceiling')
+        staging.replace(path)
+    finally:staging.unlink(missing_ok=True)
+    return profile
 
 def html_document(report):
     checked(report)
@@ -116,8 +120,11 @@ def html_document(report):
     return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+title+'</title><body><main><h1>'+title+'</h1><p>Coverage: '+status+'</p>'+content+'<h2>Evidence</h2><ol>'+sources+'</ol><h2>Complete report and provenance</h2><pre style="white-space:pre-wrap">'+appendix+'</pre></main></body></html>'
 
 def export(report,fmt,path,cancelled=lambda:False):
+    profile=None
     if fmt=='md':Path(path).write_text(markdown(report),encoding='utf-8');mime='text/markdown'
-    elif fmt=='pdf':pdf(report,path,cancelled);mime='application/pdf'
+    elif fmt=='pdf':profile=pdf(report,path,cancelled);mime='application/pdf'
     elif fmt=='html':Path(path).write_text(html_document(report),encoding='utf-8');mime='text/html'
     else:raise ValueError('Unsupported research document format')
-    return mime,{'mime_type':mime,'size_bytes':Path(path).stat().st_size,'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest(),'report_export':True,'document_format':fmt,'complete_provenance':True}
+    metadata={'mime_type':mime,'size_bytes':Path(path).stat().st_size,'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest(),'report_export':True,'document_format':fmt,'complete_provenance':True}
+    if profile is not None:metadata['pdf_renderer_profile']=profile
+    return mime,metadata

@@ -1,0 +1,19 @@
+{
+  "fonts": {
+    "Bengali": {
+      "filename": "Lohit-Bengali.ttf",
+      "license_filename": "Lohit-Bengali-LICENSE.txt",
+      "license_sha256": "5716ba3f17050a0f669ab282776393bfeb9360140ff5191f3c6b348369267082",
+      "sha256": "403ab40ccdc302a38c85c9dfeb2bd5909d8d86e608b9c8417cd691154b68666f",
+      "size_bytes": 131568
+    },
+    "Latin": {
+      "filename": "DejaVuSans.ttf",
+      "license_filename": "DejaVuSans-LICENSE.txt",
+      "license_sha256": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9",
+      "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+      "size_bytes": 759720
+    }
+  },
+  "version": 1
+}

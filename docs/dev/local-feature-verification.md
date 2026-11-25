@@ -9,6 +9,8 @@ must already exist locally; the runner uses `--pull never`.
 .venv/bin/python tools/verify_feature.py research-sections
 TULSHE_WORKSPACE_DOCUMENTS_DECODE_RUNTIME_FILE=/absolute/private/reviewed-decoder-pin.json \
   .venv/bin/python tools/verify_feature.py workspace-documents
+TULSHE_UNICODE_PDF_EXECUTION_RELEASE=1 \
+  .venv/bin/python -B -m tests.verification.unicode_pdf.runner
 ```
 
 Each command creates one fresh nonce-labeled PostgreSQL container, volume and
@@ -40,3 +42,12 @@ hashes, image identity, CPU/no-network/no-GPU execution and exact decoder cleanu
 It independently verifies original byte ranges, encrypted storage, source
 withdrawal, report/export revocation and unchanged financial receipts. See
 [ADR 0015](decisions/0015-workspace-document-research.md).
+
+The Unicode PDF component command requires the declared pinned shaping
+dependency and cached Chromium/Poppler tools. It creates its own private RAM
+scratch, renders original Bengali/Latin vectors, checks logical text and fonts,
+and compares actual PDF rasters with independently shaped Chromium references.
+Deliberately unshaped and blank controls must fail the same comparator. Run the
+workspace-documents campaign on the same source for actual web upload, research
+and priced PDF-download integration. Component and integration receipts remain
+separate. See [ADR 0016](decisions/0016-bengali-latin-research-pdf.md).

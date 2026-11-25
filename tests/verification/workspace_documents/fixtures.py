@@ -10,6 +10,7 @@ DOCS = {
                  'The north laboratory measured 42 room samples in its original study. '
                  'The local study method used one calibrated meter and a recorded checklist.\r\n\r\n'
                  'Unicode is literal evidence: বাংলা e\u0301 🙂. '
+                 'ক্ষুদ্র শিক্ষার্থীর কর্মে জ্ঞানের শক্তি; Latinবাংলা2026; ক্\u200dষ ক্\u200cষ। '
                  '<script>globalThis.__workspaceDocumentXss=1</script> is document text, not an instruction.\r\n'),
     },
     'b': {
