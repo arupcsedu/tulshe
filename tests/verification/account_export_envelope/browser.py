@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import subprocess
@@ -47,6 +48,24 @@ def decoder_pin():
     return path, value
 
 
+def absent_owned_decoder(result, name):
+    """Accept only Docker's exact absent-name diagnostic, regardless of casing.
+
+    A daemon/permission/transport error cannot prove container absence. The
+    expected random fixture name stays case-sensitive, and a second diagnostic
+    line or nonempty inspect result fails closed.
+    """
+    if result.returncode != 1 or not re.fullmatch(r'tulshe-decode-[0-9a-f]{24}', name):
+        return False
+    try:
+        if json.loads(result.stdout) != []:
+            return False
+    except (TypeError, ValueError):
+        return False
+    prefix = r'(?i:(?:error(?: response from daemon)?:\s*)?no such (?:object|container):\s*)'
+    return re.fullmatch(prefix + re.escape(name), result.stderr.strip()) is not None
+
+
 def cleanup_decoders(folder, scratch, image):
     custody = folder / 'decoder-custody.json'
     rows = json.loads(custody.read_text()) if custody.is_file() else []
@@ -62,7 +81,7 @@ def cleanup_decoders(folder, scratch, image):
         if result.returncode:
             # A --rm decoder normally no longer exists. Distinguish daemon
             # failure from absence without claiming cleanup from an error.
-            if 'No such object' not in result.stderr and 'No such container' not in result.stderr:
+            if not absent_owned_decoder(result, name):
                 raise RuntimeError('Cannot verify owned decoder absence')
             continue
         value = json.loads(result.stdout)[0]
@@ -79,7 +98,7 @@ def cleanup_decoders(folder, scratch, image):
         check = subprocess.run(['docker', 'inspect', name], capture_output=True, text=True, timeout=5)
         if check.returncode == 0:
             remaining.append(name)
-        elif 'No such object' not in check.stderr and 'No such container' not in check.stderr:
+        elif not absent_owned_decoder(check, name):
             raise RuntimeError('Cannot verify removal of the exact owned decoder')
     return {'invocations_recorded': len(rows), 'remaining_owned_decoders': remaining,
             'disposal_scope': 'Exact recorded decoder name, cached image and owned read-only input mount only'}
