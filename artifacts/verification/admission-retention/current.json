@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "first-admission-retention",
+  "source_commit": "cd195a77b9a58338079ae46f1916e715988aadcb",
+  "preserved_baseline": {
+    "passed": false,
+    "requirement_passed": false,
+    "reproduction_completed": true,
+    "source_commit": "d8a833437ca2be2380d717e9143a86185ffb511c",
+    "old_quote_days": 30,
+    "current_workspace_days": 1,
+    "actual_admission_status": 202,
+    "actual_credits_held": 20,
+    "exact_cancel_replay_released": 20,
+    "charged": 0,
+    "final_held": 0,
+    "all_owned_cleanup_passed": true,
+    "receipt": {
+      "path": ".data/admission-retention/baseline-20261125T084343Z-41385d3a/result.json",
+      "sha256": "611beb6183422a4f24aa29ebe32cc2bcb2598445875ccf3360b99dde0f517366"
+    }
+  },
+  "source": {
+    "committed_gitblobs_matched": 2164,
+    "both_phase_maps_stable": true,
+    "manifest_sha256": "141c98c26708a0f62aed4daf62cbfece2035f201a0446ea933915ad64f51c883",
+    "jobs_py_sha256": "f32df5652cbb5290d59ae149bf6cf8f028cc553e2b72804a96eda4a01e540cc2"
+  },
+  "actual": {
+    "api_passed": 91,
+    "new_actual_pg_api_cases": 8,
+    "api_failures_errors_skips": 0,
+    "chromium_passed": 3,
+    "browser_failures_skips_flaky": 0,
+    "separate_journey_checks": [
+      9,
+      5,
+      4
+    ],
+    "first_actual_fixed_campaign_passed": true,
+    "stale_quote_status": 409,
+    "stale_quote_code": "stale_quote",
+    "rejected_admission_jobs_holds_delta": 0,
+    "rejected_admission_financial_queue_capacity_effects_unchanged": true,
+    "original_key_recovers_after_tightening_and_controlled_quote_expiry": true,
+    "conflicting_key_stays_conflict": true,
+    "both_observed_workspace_lock_orders_passed": true,
+    "quotes_and_accepted_payloads_immutable": true,
+    "fresh_one_day_quote_requires_explicit_create": true,
+    "same_retained_fresh_quote_key_admitted_once": true,
+    "completed_output_readable_after_reload": true
+  },
+  "accounting": {
+    "jobs": 9,
+    "attempts": 6,
+    "settlements": 9,
+    "charged": 120,
+    "released": 60,
+    "held": 0,
+    "new_browser_jobs": 1,
+    "new_browser_quotes": 2,
+    "new_browser_job_posts": 2,
+    "new_job_charged": 20,
+    "previous_eight_jobs_and_structured_events_unchanged": true,
+    "all_36_private_transport_rows_unchanged": true,
+    "private_call_counts": {
+      "tokenize": 24,
+      "engine": 6,
+      "closed": 6
+    },
+    "unexpected_browser_origins": 0
+  },
+  "api_corpus": {
+    "ordinary_cpu_fixture_only": true,
+    "all_queued_api_jobs_cancelled_without_execution": true,
+    "cases": [
+      "public tightening rejects old30-day quote and fresh1-day succeeds",
+      "stricter1-day quote survives public relaxation",
+      "default/equal/controlled-wider persisted policy stays plan-capped (three cases)",
+      "original-key recovery across policy/clock expiry and key conflict",
+      "settings-first and admission-first real PostgreSQL lock waits (two cases)"
+    ],
+    "controlled_boundaries": "Wider policy is owned persisted metadata; the public endpoint refuses it. Expiry uses jobs.now only; immutable quotes are not updated."
+  },
+  "cleanup": {
+    "owned_processes_descendants_ports_schemas_clean": true,
+    "owned_postgres_container_volume_network_removed": true,
+    "main_database_touched": false
+  },
+  "receipts": {
+    "api": {
+      "path": ".data/registered-json/20261125T085514Z-8a5a13b9/result.json",
+      "sha256": "33e6f0ba3785baaf6b391ad4692760badad34f9244e42e34c969accf13225a96"
+    },
+    "junit": {
+      "path": ".data/registered-json/20261125T085514Z-8a5a13b9/api-pytest.xml",
+      "sha256": "863730c8a6bc89857701b68b91f18c47f487a3712f3213d1c19b8f397fbff785"
+    },
+    "browser": {
+      "path": ".data/registered-json/20261125T085609Z-dd2333f9/result.json",
+      "sha256": "dc61cf63c836d94a3bfea5afd54c8a30e3807c66187db7ac7d869741bb41a66f"
+    },
+    "coordinator": {
+      "path": ".data/registered-json/coordinator-20261125T085512Z-a0ce1f05/result.json",
+      "sha256": "de705e019a17eb2f011ebc246bb3bbd7d9abdeec4a88cb313c57421f8869a888"
+    },
+    "original_json": {
+      "path": ".data/registered-json/20261125T085609Z-dd2333f9/registered-json-browser.json",
+      "sha256": "3f58e7f464081364a7ed76de810e4e3671e1fdda012134979b0ca1fbcde198f8"
+    },
+    "previous_batch": {
+      "path": ".data/registered-json/20261125T085609Z-dd2333f9/batch-availability-browser.json",
+      "sha256": "20513a88258d450e9f749775e049067c294aab1e315aea320d8f0e70c6b23e14"
+    },
+    "added_admission": {
+      "path": ".data/registered-json/20261125T085609Z-dd2333f9/admission-retention-browser.json",
+      "sha256": "57f439a52a7ce24c36d0ef22045b0ba6468c5a7d82bff3ed7e004521dcab0066"
+    }
+  },
+  "supporting_only": {
+    "previous_web_tests": 579,
+    "previous_build_passed": true,
+    "unchanged_exact_committed_web_inputs": 88,
+    "web_receipt": {
+      "path": ".data/batch-availability/web-20261125T082415Z/result.json",
+      "sha256": "3240499763d421ae142ab06cc44eeb93cfcae6493e5490e798d08797ce0276df"
+    },
+    "previous_portable_snapshots_per_language": 148,
+    "unchanged_exact_committed_portable_inputs": 34,
+    "portable_receipt": {
+      "path": ".data/retention-terms/portable-contracts.json",
+      "sha256": "8026d02648b08bce3e6b8013df24e2a595faafe11e6d89b501d76b65f8011656"
+    },
+    "no_fresh_execution_claim": true,
+    "prior_f8_failures_preserved_in": "artifacts/verification/batch-availability/current.json"
+  },
+  "independent_review": {
+    "passed": true,
+    "blockers": 0,
+    "scope": "Read-only actual JUnit, three receipt scopes, immutable source/Git blobs, admission effects, accounting and custody reconciliation; no extra tests/resources."
+  },
+  "limits": {
+    "native_gpu_model_human_production_qualified": false,
+    "scope": "Owned local API/PG/worker/Chromium. Synthetic private JSON transport and deterministic CPU text. Existing admitted-job/worker retention, contracts and dependencies remain outside this change."
+  }
+}

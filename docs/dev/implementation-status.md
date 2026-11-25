@@ -95,6 +95,28 @@ Source maps and owned-resource cleanup pass. The web refresh and fourteen-reques
 authenticated smoke pass; backend, contract and model qualification scopes are
 unchanged.
 
+## Current retention at first admission
+
+Source `cd195a7` rejects a new job when its saved quote promises longer retention
+than current plan/workspace/capability policy permits. It leaves immutable quotes
+and existing jobs intact. Authorized same-key recovery remains first, including
+after policy tightening or quote expiry; a stricter quote survives relaxation.
+
+The isolated pre-fix baseline reproduced a 30-day quote admitted after one-day
+policy, with a 20-credit hold. Its queued cancellation released all 20 credits;
+no worker or model ran. The corrected campaign passes all 91 API cases, including
+eight new cases and both observed PostgreSQL lock orders, plus three actual
+Chromium journeys. A real quote response held across a second browser's policy
+change receives `409 stale_quote` without admission effects. Its draft remains,
+fresh one-day terms pause inline, and explicit Create settles one CPU fixture job.
+
+Nine jobs reconcile 120 credits charged, 60 released and zero held. The previous
+eight jobs and all 36 recorded synthetic private transport rows remain unchanged.
+Source maps and owned-resource cleanup pass; see the
+[independent evidence](../../artifacts/verification/admission-retention/README.md).
+Local backend refresh is pending. The separate publication policy for work
+already admitted is preserved; no new policy is inferred for that work.
+
 ## November 24 feature implementation and local acceptance
 
 The user directed this wave to skip GitHub CI repair and implement features one

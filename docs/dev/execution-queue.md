@@ -24,9 +24,11 @@ its fourteen-request authenticated smoke passes.
    Account policy/Project upload flow. Its full local service refresh passes.
    Batch term disclosure and identity recovery now pass 579 web tests/build,
    83 API checks and two actual browser journeys. Its web-only refresh also passes.
-   Next confirmed gap: reject a new admission whose old quote exceeds the current
-   workspace retention cap, while preserving existing-key recovery and stricter
-   quotes after a policy relaxation. Reproduce it on fresh owned PostgreSQL first.
+   Current-retention admission is now implemented after an actual isolated
+   pre-fix reproduction, and passes 91 API cases plus three browser journeys.
+   Finish its accepted backend refresh. Next confirmed gap: disclose the existing
+   upstream source-availability limit before export, separately from price expiry
+   and hosted retention, while preserving uncertain export quote/key recovery.
 3. Continue remaining concrete product gaps sequentially. Native work uses only
    physical A100s 0 and 4 when their capacity is available; preserve unrelated
    workloads and keep external, human, platform and fleet prerequisites explicit.
