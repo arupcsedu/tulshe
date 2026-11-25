@@ -21,6 +21,8 @@ def child_environment(folder, schema, ports, dsn, scratch):
         'TULSHE_WORKSPACE_DOCUMENTS_WEB': 'http://127.0.0.1:' + str(ports['web']),
         'TULSHE_WORKSPACE_DOCUMENTS_OUTPUT': str(folder / 'browser-output'),
         'TULSHE_WORKSPACE_DOCUMENTS_REPORT': str(folder / 'browser-report.json'),
+        'NODE_DISABLE_COMPILE_CACHE': '1',
+        'PWTEST_CACHE_DIR': str(folder / 'playwright-transform-cache'),
         'TULSHE_PROFILE': 'cpu-dev', 'TULSHE_DATA_ROOT': str(folder / 'data'),
         'TULSHE_SIGNING_KEY': secrets.token_hex(32),
         'TULSHE_OBJECT_ENCRYPTION': '1', 'TULSHE_CRYPTO_KEYRING_FILE': str(folder / 'keys.json'),
