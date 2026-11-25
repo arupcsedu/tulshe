@@ -1,5 +1,21 @@
 # Remaining implementation execution queue
 
+## Native browser workflows accepted — November 25
+
+[Actual native web testing](native-web-20261125.md) passes eight text/JSON jobs
+on A1000 and four speech jobs on A1004 at product `ecdb6e4`. The real default512
+omission defect is corrected and passes 618 web tests/build plus the unchanged
+native browser case. Both journeys, ten native generation POSTs, seventeen
+milestones, twelve single settlements and complete restoration/cleanup pass.
+Main customer state and runtime/public qualification flags remain unchanged.
+
+Continue current browser campaigns for the other ten native profiles, followed
+by exact registered-format, calculator-tool and SGLang qualifications where
+their real prerequisites exist. Use only physical0/4 under the approved
+controlled pause/exact-restoration procedure. Human quality, FP8/64K, broader
+research/media/training, cost and deployment/fleet gates remain separate.
+Skip GitHub CI repair and hosted waits.
+
 ## Native execution completed on the selected cards — November 25
 
 [Actual native verification](native-two-a100-20261125.md) now passes eight

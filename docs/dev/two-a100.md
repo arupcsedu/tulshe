@@ -73,6 +73,12 @@ registration must also prove its actual allowed text-device assignment.
 
 ## Current native verification and capacity
 
+The later [native browser campaign](native-web-20261125.md) passes eight
+text/JSON jobs on0 and four speech jobs on4, including actual publication,
+recovery/cancellation, audio playback/download, billing and complete restoration.
+It uses product `ecdb6e4` with the corrected displayed-default quote parameters.
+The remaining ten model profiles still need current browser campaigns.
+
 On November25, the user approved temporarily stopping `ragbench_engine` and
 restoring its original container/configuration after verification. Actual native
 execution now passes eight text/JSON checks on physical A1000 and two speech

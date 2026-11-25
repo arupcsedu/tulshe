@@ -1,5 +1,23 @@
 # Implementation status
 
+## Latest native web acceptance
+
+[Real native browser verification](native-web-20261125.md) now passes on product
+`ecdb6e4`: eight text/JSON jobs on physical A1000 and four speech jobs on A1004,
+with seventeen browser milestones. Recovery, cancellation, withdrawal,
+truncation, publication/copy/history and speech playback/download pass. Twelve
+test jobs settle once with 200 charged, 200 released and zero held credits.
+
+The campaign exposed and fixed a real displayed-default mismatch: a visible
+512-token control omitted its value and selected the backend's 2,000-token API
+default. New composer quotes now include displayed defaults. All 618 web tests,
+TypeScript checks and the build pass; actual native wire data confirms 512.
+Both earlier failed campaigns remain preserved. The original foreign service
+is restored unchanged and healthy, both main APIs are restored, thirteen other
+service identities are retained, and all fifteen services are healthy. Temporary
+database/process/RAM resources are removed; main customer state is unchanged.
+Further profiles and quality/production acceptance remain in the queue below.
+
 ## Current local deployment
 
 Real native verification now passes on physical **A100 0 and A100 4** at product
@@ -10,9 +28,10 @@ on 4. The approved temporary interruption is complete; the original
 failures, cleanup and remaining profile/quality limits. No public native
 qualification flags were enabled.
 
-All eleven local feature packets below are deployed, now with the reviewed
-controller fingerprint correction in product source `253ea392` (64 controller
-tests pass). The earlier clip-framing deployment used `0c6b6459`.
+All eleven local feature packets below remain deployed. The latest frontend
+includes the displayed-default correction in `ecdb6e4`; backend/controller bytes
+retain the reviewed `253ea392` correction (64 controller tests passed there).
+The earlier clip-framing deployment used `0c6b6459`.
 All 15 owned services have fresh process identities and are healthy after the
 controller refresh. The earlier clip-framing deployment's authenticated
 sixteen-request smoke passes, including retention, batch, export and framing

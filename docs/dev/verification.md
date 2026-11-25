@@ -1,5 +1,16 @@
 # Verification and qualification
 
+## November 25 actual native browser acceptance
+
+[The native web report](native-web-20261125.md) and
+[source-bound evidence](../../artifacts/verification/native-web-20261125/current.json)
+record two actual Chromium journeys, twelve jobs, ten native generation POSTs,
+seventeen milestones and 200 charged/200 released/zero held test credits on
+physical A1000/4. The displayed-default fix passes 618 web tests/build and the
+unchanged 512-token native case. Cleanup and exact original restoration pass;
+both earlier false campaigns and their actual dispatch counts remain preserved.
+These results cover text, two built-in JSON presets and English stock speech.
+
 ## November 25 native execution on A100s 0 and 4
 
 The [native report](native-two-a100-20261125.md) and

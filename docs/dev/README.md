@@ -1,5 +1,13 @@
 # Local development and testing
 
+## November 25 actual native browser acceptance
+
+[Native web acceptance](native-web-20261125.md) passes twelve genuine-model jobs
+on physical A1000/4, recovery/cancellation/publication and audio playback/download,
+with reconciled billing and exact original service restoration. Product
+`ecdb6e4` also fixes displayed defaults missing from new quote requests; all
+618 web tests and the production build pass. Older reports retain their scope.
+
 ## November 25 native execution on A100s 0 and 4
 
 The [native report](native-two-a100-20261125.md) records eight actual text/JSON
