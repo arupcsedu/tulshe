@@ -14,7 +14,7 @@ test('encrypted original workspace TXT research retains exact evidence and withd
  const save=()=>writeFileSync(fixture.browser_receipt,JSON.stringify(receipt,null,2)+'\n');
  const check=(id:string)=>{checks.push({id,passed:true});writeFileSync(fixture.checks_file,JSON.stringify(checks,null,2)+'\n');save();};
  let headers:Record<string,string>={'X-Workspace-ID':'workspace_alpha'};
- page.on('request',r=>{if(new URL(r.url()).pathname==='/v1/jobs'&&r.method()==='POST'){receipt.job_posts++;save();}});
+ page.on('request',r=>{const pathname=new URL(r.url()).pathname;if(pathname==='/v1/jobs'&&r.method()==='POST'){receipt.job_posts++;save();}if(pathname==='/v1/assets/uploads'&&r.method()==='POST'){receipt.upload_reservations=(receipt.upload_reservations??0)+1;save();}});
  page.on('download',()=>{receipt.downloads++;save();});
  await page.route('**/*',async route=>{
   const url=new URL(route.request().url());if(!['http:','https:'].includes(url.protocol)||[api,web].includes(url.origin))await route.continue();
@@ -45,6 +45,22 @@ test('encrypted original workspace TXT research retains exact evidence and withd
   await page.getByLabel('Attach a file',{exact:true}).setInputFiles(file);const response=await complete;expect(response.status(),await response.text()).toBe(200);const asset=await response.json();
   expect(asset.state).toBe('ready');expect(asset.sha256).toBe(original.sha256);expect(asset.size_bytes).toBe(original.size_bytes);receipt.uploads[key]=asset;save();return asset;
  };
+ const savedText=async(keys:string[],older=false)=>{
+  const uploadsBefore=receipt.upload_reservations??0,jobsBefore=receipt.job_posts;
+  await page.getByRole('button',{name:'Choose project text files',exact:true}).click();
+  const picker=page.getByRole('region',{name:'Project text files',exact:true});
+  if(older){
+   await expect(picker).toContainText('No text files are loaded yet.');
+   for(let attempts=0;attempts<8;attempts++){
+    if((await Promise.all(keys.map(key=>picker.getByRole('button',{name:'Add '+fixture.originals[key].filename,exact:true}).count()))).every(Boolean))break;
+    await picker.getByRole('button',{name:'Load older project files',exact:true}).click();
+    await expect(picker.getByRole('status').filter({hasText:'Loading project text files'})).toHaveCount(0);
+   }
+  }
+  for(const key of keys){const add=picker.getByRole('button',{name:'Add '+fixture.originals[key].filename,exact:true});await expect(add).toBeEnabled();await add.click();await expect(add).toBeDisabled();}
+  expect(receipt.upload_reservations??0).toBe(uploadsBefore);expect(receipt.job_posts).toBe(jobsBefore);
+  await page.getByRole('button',{name:'Choose project text files',exact:true}).click();
+ };
  const create=async()=>{
   const quoted=page.waitForResponse(r=>new URL(r.url()).pathname==='/v1/quotes'&&r.request().method()==='POST');
   const admitted=page.waitForResponse(r=>new URL(r.url()).pathname==='/v1/jobs'&&r.request().method()==='POST');
@@ -69,7 +85,13 @@ test('encrypted original workspace TXT research retains exact evidence and withd
  try{
   headers=await login(page,/^Alice /,'workspace_alpha');const foreignPage=await foreign.newPage(),foreignHeaders=await login(foreignPage,/^Bob /,'workspace_beta');
   const wallet=await(await request('GET','/v1/billing/credits')).json();
-  await studio();const a=await attach('a'),b=await attach('b');
+  await studio();const a=await attach('a');
+  await page.goto(web+'/#/projects/'+a.project_id);await expect(page.getByRole('region',{name:'Project details'})).toBeVisible();
+  const projectComplete=page.waitForResponse(r=>/^\/v1\/assets\/[^/]+\/complete$/.test(new URL(r.url()).pathname)&&r.request().method()==='POST');
+  await page.getByLabel('Upload project source',{exact:true}).setInputFiles(path.join(fixture.originals_folder,fixture.originals.b.filename));
+  const uploadedB=await projectComplete;expect(uploadedB.status(),await uploadedB.text()).toBe(200);const b=await uploadedB.json();expect(b.state).toBe('ready');expect(b.sha256).toBe(fixture.originals.b.sha256);expect(b.size_bytes).toBe(fixture.originals.b.size_bytes);receipt.uploads.b=b;save();
+  await page.getByRole('button',{name:'Create in this project',exact:true}).click();await clearAttachments();await savedText(['a','b']);
+  await page.reload();await expect(page.getByLabel('Prompt',{exact:true})).toHaveValue(QUESTION);for(const key of ['a','b'])await expect(page.locator('.attachments')).toContainText(fixture.originals[key].filename);
   const first=await create();expect(first.quote.capability_id).toBe('research-documents-brief');expect(first.quote.routing.selection).toBe('auto');expect(first.quote.route).toBe('workspace-documents-readonly');
   expect(first.quote.document_sources.map((s:any)=>s.id)).toEqual([a.id,b.id]);
   for(const snapshot of first.quote.document_sources)expect(Object.keys(snapshot).sort()).toEqual(['checksum','expires_at','id','mime_type','size_bytes']);
@@ -84,7 +106,7 @@ test('encrypted original workspace TXT research retains exact evidence and withd
 
   await studio('research-documents-deep',brief.project_id);let lose=true,deepID='';
   await page.route('**/v1/jobs',async route=>{if(lose&&route.request().method()==='POST'){lose=false;const response=await route.fetch();expect(response.status()).toBe(202);deepID=(await response.json()).id;await route.abort('failed');}else await route.continue();});
-  await page.getByRole('region',{name:'Creation studio'}).getByRole('button',{name:'Create',exact:true}).click();await expect(page.getByRole('button',{name:'Retry creation',exact:true})).toBeVisible();await page.reload();await page.getByRole('button',{name:'Retry creation',exact:true}).click();
+  await page.getByRole('region',{name:'Creation studio'}).getByRole('button',{name:'Create',exact:true}).click();await expect(page.getByRole('button',{name:'Retry creation',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Choose project text files',exact:true})).toBeDisabled();await page.reload();await page.getByRole('button',{name:'Retry creation',exact:true}).click();
   const deep=await terminal(deepID,'partial');await page.unroute('**/v1/jobs');assertReport(deep.result.report,['a','b']);expect(deep.charged_credits).toBe(350);expect(deep.result.report.budget.captured_passages_limit).toBe(24);receipt.reports.deep=deep;save();await page.reload();await expect(page.getByRole('region',{name:'Executive findings',exact:true})).toBeVisible();check('explicit-deep-and-lost-ack-replay-preserve-original-byte-provenance-and-history');
 
   for(const format of ['md','html','pdf']){
@@ -95,7 +117,11 @@ test('encrypted original workspace TXT research retains exact evidence and withd
   check('three-real-report-export-quotes-jobs-downloads-preserve-document-lineage-and-checksums');
   await page.goto(web+'/#/projects/'+brief.project_id);const copied=page.waitForResponse(r=>new URL(r.url()).pathname===`/v1/projects/${brief.project_id}/branches`&&r.request().method()==='POST');await page.getByRole('button',{name:'Copy project',exact:true}).click();const copyResponse=await copied;expect(copyResponse.status()).toBe(201);receipt.branch=await copyResponse.json();for(const [id,mapped] of Object.entries(receipt.branch.asset_mapping) as [string,string][]){if(oldLinks[id])oldLinks[mapped]=await signed(mapped);}save();check('synchronous-project-copy-retains-dependent-export-authority-without-new-charge');
 
-  await studio('research-documents-brief',brief.project_id);await control(false);const cancel=await create();await expect.poll(async()=>(await evidence()).calls.document_captured).toBe(3);await page.getByRole('button',{name:'Cancel job',exact:true}).click();await control();const cancelled=await terminal(cancel.job.id,'cancelled');expect(cancelled.result).toBeNull();expect(cancelled.charged_credits).toBe(0);expect(cancelled.released_credits).toBe(80);receipt.cancel=cancelled;check('running-local-document-cancel-discards-captured-excerpts-and-releases-eighty-once');
+  await studio('research-documents-brief',brief.project_id);await clearAttachments();
+  const projectAssetsURL=(url:URL)=>url.pathname===`/v1/projects/${brief.project_id}/assets`;
+  await page.route(projectAssetsURL,async route=>{const url=new URL(route.request().url());url.searchParams.set('limit','1');receipt.paged_project_file_requests=(receipt.paged_project_file_requests??0)+1;save();await route.continue({url:url.href});});
+  await savedText(['a','b'],true);await page.unroute(projectAssetsURL);expect(receipt.paged_project_file_requests).toBeGreaterThanOrEqual(5);
+  await control(false);const cancel=await create();await expect.poll(async()=>(await evidence()).calls.document_captured).toBe(3);await page.getByRole('button',{name:'Cancel job',exact:true}).click();await control();const cancelled=await terminal(cancel.job.id,'cancelled');expect(cancelled.result).toBeNull();expect(cancelled.charged_credits).toBe(0);expect(cancelled.released_credits).toBe(80);receipt.cancel=cancelled;check('running-local-document-cancel-discards-captured-excerpts-and-releases-eighty-once');
   await studio('research-documents-brief',brief.project_id);await clearAttachments();const c=await attach('c');await control(false);const deleted=await create();await expect.poll(async()=>(await evidence()).calls.document_captured).toBe(4);const removal=await request('DELETE','/v1/assets/'+c.id);expect(removal.ok(),await removal.text()).toBe(true);await control();const removed=await terminal(deleted.job.id,'cancelled');expect(removed.result).toBeNull();expect(removed.charged_credits).toBe(0);expect(removed.released_credits).toBe(80);receipt.deleted_before_publication=removed;check('actual-source-delete-after-capture-prevents-publication-and-refunds-original-hold');
   await studio('research-documents-brief',brief.project_id);await clearAttachments();const d=await attach('d');const expiry=await create();const expiring=await terminal(expiry.job.id,'partial');assertReport(expiring.result.report,['d']);receipt.reports.expiring=expiring;oldLinks[d.id]=await signed(d.id);save();
 
@@ -119,6 +145,6 @@ test('encrypted original workspace TXT research retains exact evidence and withd
   for(const id of [a.id,b.id,d.id]){const denied=await foreignPage.request.get(api+'/v1/assets/'+id+'/download',{headers:foreignHeaders});expect(denied.status()).toBe(404);}for(const id of [brief.id,deep.id]){const denied=await foreignPage.request.get(api+'/v1/jobs/'+id,{headers:foreignHeaders});expect(denied.status()).toBe(404);}check('foreign-workspace-never-acquires-original-or-report-content');
   await expect.poll(async()=>{const value=await evidence();return [value.plaintext_transients,value.decoder_staging];},{timeout:10000}).toEqual([[],[]]);
   const final=await evidence(),after=await(await request('GET','/v1/billing/credits')).json();expect(final.jobs).toHaveLength(8);expect(final.settlements).toBe(8);expect(final.total_charge).toBe(525);expect(final.total_released).toBe(160);expect(final.held_credits).toBe(0);expect(wallet.available_credits-after.available_credits).toBe(525);expect(after.held_credits).toBe(0);
-  expect(final.model_stages).toBe(0);expect(final.inference_attempts).toBe(0);expect(final.unexpected_commands).toEqual([]);expect(final.unexpected_http).toEqual([]);expect(final.calls.forbidden_operation??0).toBe(0);expect(final.plaintext_transients).toEqual([]);expect(final.decoder_staging).toEqual([]);expect(final.decoder_calls).toHaveLength(4);expect(receipt.job_posts).toBe(9);expect(receipt.unexpected_origins).toEqual([]);receipt.final=final;save();check('eight-admissions-reconcile-525-charged-160-released-zero-holds-and-zero-model-search-provider-calls');
+  expect(final.model_stages).toBe(0);expect(final.inference_attempts).toBe(0);expect(final.unexpected_commands).toEqual([]);expect(final.unexpected_http).toEqual([]);expect(final.calls.forbidden_operation??0).toBe(0);expect(final.plaintext_transients).toEqual([]);expect(final.decoder_staging).toEqual([]);expect(final.decoder_calls).toHaveLength(4);expect(receipt.upload_reservations).toBe(4);expect(receipt.job_posts).toBe(9);expect(receipt.unexpected_origins).toEqual([]);receipt.final=final;save();check('eight-admissions-reconcile-525-charged-160-released-zero-holds-and-zero-model-search-provider-calls');
  }finally{await foreign.close().catch(()=>{});}
 });
