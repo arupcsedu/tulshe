@@ -9,8 +9,8 @@ through local API/browser campaigns; see the current
 [implementation status](implementation-status.md). Main remains on `7ceeb60`
 until the accepted feature branch is integrated and refreshed locally.
 
-1. Finish the final integrated structured-JSON and research-report regressions.
-   The finite 69-case existing lifecycle/account/worker regression has passed.
+1. The final integrated structured-JSON and research-report regressions pass on
+   `8497004`, as does the finite 69-case lifecycle/account/worker regression.
 2. Refresh all 15 owned application services after accepted integration and zero
    active work; preserve keys, registries, financial totals and runtime settings.
 3. Continue remaining concrete product gaps sequentially. Native work uses only

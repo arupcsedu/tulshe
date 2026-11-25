@@ -95,10 +95,14 @@ paginated requests traverse report-only pages to older TXT files. Four uploads,
 eight admitted jobs, 525 charged, 160 released and zero held remain unchanged.
 All source, original byte-range, PDF, privacy and exact cleanup checks pass.
 
-Final integrated structured-JSON/research-report regressions and a local refresh
-of the 15 owned application services are next. Main remains on `7ceeb60` until
-that accepted integration is refreshed. Native model verification still needs
-free capacity on physical A100s 0 and 4; unrelated workloads remain untouched.
+The [final local wave index](../../artifacts/verification/local-features-20261124/README.md)
+records passing integrated regressions on `8497004`: 83 structured-JSON API cases
+and its nine-milestone browser journey, plus 49 research-report cases and its
+ten-milestone browser journey. All owned PostgreSQL resources, processes and
+ports were removed with stable source maps and zero held credits. Main remains
+on `7ceeb60` until the accepted local integration refresh of all 15 owned
+application services. Native model verification still needs free capacity on
+physical A100s 0 and 4; unrelated workloads remain untouched.
 
 ## November 24 completed CPU/backend wave
 

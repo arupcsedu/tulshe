@@ -1,0 +1,245 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "status": "local_engineering_passed",
+  "scope": "Acceptance index for five local backend/web features; not completion or production qualification of every development prompt.",
+  "final_integrated_tested_source_commit": "8497004708c7e64ddd4f0807236e9e4ade4d37dc",
+  "metadata_index_created_after_runs": true,
+  "metadata_head_not_claimed_rerun": true,
+  "source_proof": {
+    "files": 2123,
+    "manifest_sha256": "c65e588a08869f8a601ef193ad82c5d0e277d4b48483e5630bf1c88f2669a70e",
+    "all_four_final_phase_source_maps_identical_before_after": true,
+    "all_captured_files_independently_match_exact_committed_git_blobs": true,
+    "original_feature_artifacts_match_final_tested_commit_and_were_not_rewritten": true
+  },
+  "features": [
+    {
+      "id": "F1",
+      "title": "Server-approved structured JSON formats",
+      "artifact": {
+        "path": "artifacts/verification/registered-json/current.json",
+        "sha256": "7da26c4f274eb449622851afd6143040235277a2ac2191726046948055a19827"
+      },
+      "tested_identity": {
+        "candidate_commit": "ea311a867afa4066c3509d2742993849447838c6"
+      },
+      "qualification_limits_and_prior_outcomes_retained_in_original_record": true
+    },
+    {
+      "id": "F2",
+      "title": "Verified evidence report sections",
+      "artifact": {
+        "path": "artifacts/verification/research-sections/current.json",
+        "sha256": "56df2e6017d9f23335e8d02217eec26fd8c81c810fe1b4459021c7bd2dbf2c0b"
+      },
+      "tested_identity": {
+        "candidate_commit": "8dc553365a1499e298fe3abe759c185c93200100"
+      },
+      "qualification_limits_and_prior_outcomes_retained_in_original_record": true
+    },
+    {
+      "id": "F3",
+      "title": "Encrypted uploaded TXT research",
+      "artifact": {
+        "path": "artifacts/verification/workspace-documents/current.json",
+        "sha256": "feb0feee377443d1ffc6e1c3ce6d81fe8b19c84d3ce1909e518684439c7958f9"
+      },
+      "tested_identity": {
+        "source_commit": "183002c3fd1fb2fbfecc1590c8796431efc678a5"
+      },
+      "qualification_limits_and_prior_outcomes_retained_in_original_record": true
+    },
+    {
+      "id": "F4",
+      "title": "Bengali and Latin shaped PDF export",
+      "artifact": {
+        "path": "artifacts/verification/unicode-pdf/current.json",
+        "sha256": "74fa540036ca6f7557d383b9f0ff1bdb49233b0e5c02de159cc86b7f14561067"
+      },
+      "tested_identity": {
+        "component_source_commit": "0ffef7476ca7a066709b69a2770ec864d02cfd3f",
+        "product_and_web_source_commit": "4b05d22037b2980dc82444371b3d2461e56b54fd"
+      },
+      "qualification_limits_and_prior_outcomes_retained_in_original_record": true
+    },
+    {
+      "id": "F5",
+      "title": "Choose existing project TXT files",
+      "artifact": {
+        "path": "artifacts/verification/project-text-picker/current.json",
+        "sha256": "3f28373f3cd41689ffd8cfa21613b5c90f4f971f69738bc3fe211c67f9ba9d9b"
+      },
+      "tested_identity": {
+        "source_commit": "2d7318e8e36f5bbb078ad8a843ff8ae56d72ce35"
+      },
+      "qualification_limits_and_prior_outcomes_retained_in_original_record": true
+    }
+  ],
+  "final_integrated_regressions": [
+    {
+      "feature": "F1",
+      "source_commit": "8497004708c7e64ddd4f0807236e9e4ade4d37dc",
+      "passed": true,
+      "api_tests_passed": 83,
+      "chromium_journeys_passed": 1,
+      "browser_milestones_passed": 9,
+      "jobs": 6,
+      "settlements": 6,
+      "charged_credits": 60,
+      "released_credits": 60,
+      "held_credits": 0,
+      "api": {
+        "path": ".data/registered-json/20261125T064719Z-bc694996/result.json",
+        "sha256": "5918e3d361c1576e4f34f9af591089e5d20735c52e73c0f7eda69589f079414b"
+      },
+      "browser": {
+        "path": ".data/registered-json/20261125T064807Z-f94409f2/result.json",
+        "sha256": "3be925d944897c8bc504770044ce8d14a73fe6e47164bd453c68440cf63f5a32"
+      },
+      "coordinator": {
+        "path": ".data/registered-json/coordinator-20261125T064717Z-505ac6a9/result.json",
+        "sha256": "40f725de142e83b8c9558d7b58e00eb0fae870bc4d76dd48cc0d0c5e17d62a3f"
+      },
+      "junit": {
+        "path": ".data/registered-json/20261125T064719Z-bc694996/api-pytest.xml",
+        "sha256": "bd79e495cf96acb0fb2732aa3b0337d8a9e0fdc2dc8217895cc69cea5250dcad"
+      },
+      "source_stable_and_owned_cleanup_complete": true
+    },
+    {
+      "feature": "F2",
+      "source_commit": "8497004708c7e64ddd4f0807236e9e4ade4d37dc",
+      "passed": true,
+      "api_tests_passed": 49,
+      "chromium_journeys_passed": 1,
+      "browser_milestones_passed": 10,
+      "jobs": 6,
+      "settlements": 6,
+      "charged_credits": 445,
+      "released_credits": 80,
+      "held_credits": 0,
+      "api": {
+        "path": ".data/research-sections/20261125T064719Z-c629971c/result.json",
+        "sha256": "2e3b9ce94b1817f52fbd8722a18a6624e69f999d0e6be4e4d98c384634dc0bf8"
+      },
+      "browser": {
+        "path": ".data/research-sections/20261125T064733Z-e961292b/result.json",
+        "sha256": "4407c27deed0384b6521198eec13b45ccca2a23df171a7ec02ecd52755c77c5b"
+      },
+      "coordinator": {
+        "path": ".data/research-sections/coordinator-20261125T064717Z-e4d02b8e/result.json",
+        "sha256": "e8618eba549583b042336c0b86ca1bb373e3a6db50e2cc73ee59259b4d8d9222"
+      },
+      "junit": {
+        "path": ".data/research-sections/20261125T064719Z-c629971c/api-pytest.xml",
+        "sha256": "6d5c15403c326858a5f7048acf62ff4bbb7fee8ec9023457aa988ff3ad39fa90"
+      },
+      "source_stable_and_owned_cleanup_complete": true
+    }
+  ],
+  "supporting_verification": {
+    "web": {
+      "passed": 507,
+      "build_passed": true,
+      "executed_source_commit": "2d7318e8e36f5bbb078ad8a843ff8ae56d72ce35",
+      "receipt": {
+        "path": ".data/project-text-picker/web-20261125T064412Z/result.json",
+        "sha256": "0d7abbb1d4bd8706ea10ff0e67eedfac974f7f9a1bab102d5cb5bdd95776fb70"
+      },
+      "web_source_bytes_unchanged_through_final_integrated_source": true,
+      "not_claimed_as_new_final_head_execution": true
+    },
+    "portable_contracts": {
+      "status": "passed",
+      "typed_snapshots_per_language": 146,
+      "languages": [
+        "typescript",
+        "swift",
+        "kotlin"
+      ],
+      "schema_validated_roundtrips": 438,
+      "receipt": {
+        "path": ".data/workspace-documents/portable-contracts.json",
+        "sha256": "c9d30ac185214ae2c3c3e795ec824c1c8d194b1ae09a680a7d1ce73021f04c11"
+      },
+      "recorded_input_closure_paths": 34,
+      "recorded_input_hashes_match_final_integrated_source": true,
+      "execution_scope": "Earlier portable compiler/codec checks before F3 commit; no device execution, and not a final-head rerun."
+    },
+    "existing_lifecycle_regressions": {
+      "reconciled_unique_cases_passed": 69,
+      "executed_source_commit": "a2e0cba8fd1531112b8878ca5c2c481a275585c2",
+      "passed_components": [
+        35,
+        17,
+        17
+      ],
+      "first_overall_failed_receipt_retained": {
+        "path": ".data/workspace-documents/existing-regression-20261125T060416Z-fbc90bf1/result.json",
+        "sha256": "fc9da3171ff3ba2ce0d8133fea710310b727eafadbc46be31c24721968bad6fd"
+      },
+      "corrected_final_group_receipt": {
+        "path": ".data/workspace-documents/existing-regression-20261125T060652Z-7759def0/result.json",
+        "sha256": "de1f6fc7efed74e0c57d37d098c9828adc7fa01393ad4e2deb63ee1c09a09e89"
+      },
+      "first_group_c_outcome": {
+        "passed": 15,
+        "failures": 2,
+        "scope": "Harness setup failures retained, not rewritten."
+      },
+      "decoder_invocations_in_accepted_groups": 23,
+      "failed_group_c_decoder_invocations_separately_retained": 8,
+      "prior_source_scope_only_no_final_head_rerun_claim": true
+    }
+  },
+  "qualification": {
+    "native_model_or_gpu": false,
+    "human_review": false,
+    "production_research_quality": false,
+    "production_concurrency": false,
+    "live_general_web_or_model_synthesis": false,
+    "notes": [
+      "F1 private completion/tokenizer transport is explicitly synthetic; it establishes protocol and UI behavior, not native inference or grammar qualification.",
+      "F2 uses original offline corpus evidence and controlled model tests; F3 is deterministic private byte-range excerpt research with no search/model calls.",
+      "F4 qualifies bounded Bengali/Latin PDF component behavior; unsupported scripts use explicit fallback, and RTL extraction/human linguistic review remain unqualified.",
+      "F5 adds UI selection of already authorized assets and does not add a new backend, contract or model capability.",
+      "Each linked feature preserves its own prior failures, exact tested identities and narrower qualification limits."
+    ]
+  },
+  "gpu_observation": {
+    "recorded_by": "root read-only observation",
+    "observed_utc": "2026-11-25T06:50:00Z",
+    "allowed_physical_a100_ids": [
+      0,
+      4
+    ],
+    "each_used_mib": 79495,
+    "each_free_mib": 1658,
+    "unrelated_workload_untouched": true,
+    "activation_or_eviction": false,
+    "new_gpu_probe_executed_by_reviewer": false
+  },
+  "github_ci": {
+    "repair_and_waits": "skipped_at_user_direction",
+    "new_hosted_ci_acceptance_claimed": false,
+    "prior_hosted_failure_and_success_evidence_retained": true
+  },
+  "deployment": {
+    "status": "pending",
+    "running_main_source_commit": "7ceeb60b12f2c1c32e378e49ef5899e8eb3337ef",
+    "service_refresh_pending": 15,
+    "local_features_deployed_to_main_claimed": false,
+    "deployment_evidence_to_be_added_by_root_after_separate_release": true
+  },
+  "cleanup": {
+    "final_f1_f2_owned_children_descendants_ports_schemas_and_postgres_resources_cleaned": true,
+    "main_database_touched": false,
+    "all_existing_feature_cleanup_receipts_retained": true
+  },
+  "independent_review": {
+    "passed": true,
+    "blockers": 0,
+    "method": "Read-only final actual JUnit, receipts, source maps, accounting and resource custody reconciliation. Matched exact committed blobs and unchanged supporting input closures. No new tests, services, database/model/GPU actions or GitHub calls."
+  }
+}
