@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "workspace-documents-readonly",
+  "source_commit": "183002c3fd1fb2fbfecc1590c8796431efc678a5",
+  "scope": "Original test-authored private UTF-8 TXT files, genuine encrypted public uploads and pinned offline decoder, actual local exact-excerpt research through PostgreSQL/API/worker/Chromium, and real downloads. API malformed-ready input fixtures are explicitly controlled encrypted fixtures and do not claim public scanner acceptance.",
+  "source_binding": {
+    "files": 2096,
+    "manifest_sha256": "5add54bd1b3d13e418b62040509ab045d1426112dd40663d198b47df49cc325c",
+    "api_browser_before_after_identical": true,
+    "independently_matches_exact_committed_git_tree": true
+  },
+  "actual_verification": {
+    "api_core": {
+      "passed": 42,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pure_engine_cases": 28,
+      "actual_postgresql_api_cases": 14,
+      "junit": {
+        "path": ".data/workspace-documents/20261125T055847Z-eb734448/api-pytest.xml",
+        "sha256": "70b7a2e3299945b8377575249ce602cf83012f1d2b40585d7afb7d83685ccd69"
+      },
+      "checks": [
+        "bounded strict UTF-8/no NUL/file and aggregate limits",
+        "foreign, expired, modified or non-ready sources rejected before holds",
+        "exact opaque quote snapshots and retention cap",
+        "caller-supplied authority rejected",
+        "real excerpt capture followed by independently committed expiry rejects publication with zero result events, one refund and stable idempotent replay"
+      ]
+    },
+    "chromium": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "milestones": [
+        {
+          "id": "genuine-encrypted-txt-auto-binds-opaque-snapshots-and-source-record-downloads-exact-original",
+          "passed": true
+        },
+        {
+          "id": "explicit-deep-and-lost-ack-replay-preserve-original-byte-provenance-and-history",
+          "passed": true
+        },
+        {
+          "id": "three-real-report-export-quotes-jobs-downloads-preserve-document-lineage-and-checksums",
+          "passed": true
+        },
+        {
+          "id": "synchronous-project-copy-retains-dependent-export-authority-without-new-charge",
+          "passed": true
+        },
+        {
+          "id": "running-local-document-cancel-discards-captured-excerpts-and-releases-eighty-once",
+          "passed": true
+        },
+        {
+          "id": "actual-source-delete-after-capture-prevents-publication-and-refunds-original-hold",
+          "passed": true
+        },
+        {
+          "id": "deletion-and-expiry-hide-api-sse-account-export-report-exports-and-old-fresh-copied-downloads-without-financial-loss",
+          "passed": true
+        },
+        {
+          "id": "foreign-workspace-never-acquires-original-or-report-content",
+          "passed": true
+        },
+        {
+          "id": "eight-admissions-reconcile-525-charged-160-released-zero-holds-and-zero-model-search-provider-calls",
+          "passed": true
+        }
+      ],
+      "admitted_jobs": 8,
+      "job_post_requests": 9,
+      "download_events": 6,
+      "browser_report": {
+        "path": ".data/workspace-documents/20261125T055902Z-5376dc85/browser-report.json",
+        "sha256": "cf4270d40dd0503f3b271dcb71e14759236454248b5e5c0a3abdf312fe6abbe9"
+      },
+      "browser_receipt_sha256": "73c2bbaa3b87f42579bbda5e11c32a976f50977912e178bb38bff6bbf6a4594f"
+    }
+  },
+  "evidence": {
+    "public_txt_uploads": 4,
+    "brief_sources": 2,
+    "deep_sources": 2,
+    "later_expired_report_sources": 1,
+    "all_saved_report_byte_ranges_and_utf8_excerpt_full_asset_sha256_independently_recomputed": true,
+    "original_authorized_download_sha256": "f06d20543d2e93f76c165ae0bd5042941a22aabd5592558ad45f4800700f089d",
+    "report_json_exact": true,
+    "markdown_html_unicode_inert": true,
+    "document_inspections": {
+      "md": {
+        "passed": true,
+        "size_bytes": 10880,
+        "sha256": "80f00ed75f4bb7a98d55bf20c2e1e504f3c5cedde4a7aba53a457c7b57596d24",
+        "exact_report_appendix_verified": true
+      },
+      "html": {
+        "passed": true,
+        "size_bytes": 12676,
+        "sha256": "0b6c6a0ce340de3480f528ef56995573f2b0aae95a7ef5db97914a633c310497",
+        "exact_report_appendix_verified": true,
+        "active_tags": 0,
+        "external_references": 0
+      },
+      "pdf": {
+        "passed": true,
+        "size_bytes": 30388,
+        "sha256": "4dfa1bbab2ba869c9eb8af08e53a6a2ab1e01401ff2eead50fa3167f782e0536",
+        "text_sha256": "3f49a4194df165dfef7bff9eea182de35fbcda67cd339b95f156da3ec54736f7",
+        "glyph_scope": "Existing PDF font behavior; this is no Bengali/emoji shaping qualification."
+      }
+    },
+    "account_zip": {
+      "sha256": "85200fa89e25a47cac133a636c3b3913737ac2c659cd2b58a1904f1fba902203",
+      "size_bytes": 40875
+    },
+    "revoked_content_absent_from_actual_account_zip": true,
+    "source_dialog_downloads_authorized_original": true,
+    "local_uri_never_used_for_external_navigation": true
+  },
+  "privacy_and_finance": {
+    "settlements": 8,
+    "charged_credits": 525,
+    "released_credits": 160,
+    "held_credits": 0,
+    "cancelled_jobs": 2,
+    "synchronous_project_branch_creates_no_job": true,
+    "lost_acknowledgement_reuses_existing_job": true,
+    "deletion_before_publication_blocks_captured_content": true,
+    "completed_source_deletion_or_expiry_hides_job_sse_account_export_report_export_original_and_copied_download_content": true,
+    "existing_financial_digest_unchanged_by_revocation": true,
+    "existing_audit_rows_unchanged": true,
+    "foreign_workspace_original_and_report_requests_denied": true
+  },
+  "actual_decoder_custody": {
+    "invocations": 4,
+    "unique_owned_names": 4,
+    "runtime_pin_sha256": "1254f0736e3d84ff17de7eafe1e2f720aaae03833ba89e66a8c27689d37f3d72",
+    "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+    "pinned_source_sha256": {
+      "services/asset_processing/worker.py": "84e453fdfee5beb7d66c50fff828a1c882d40a7071d77b976f3566b77b518ca6",
+      "infra/sandbox/Dockerfile": "60bb95f427ba10e774a5295d944a978720cbd28b0bc80acd02ba1e01b11b29a2",
+      "infra/sandbox/fonts.conf": "112b4a74dcfe26f5b28010c09f63ddd4d0e4eaaa376515f6a01f3575986386b0"
+    },
+    "command_source_sha256": "c2b222b328db55daa68c2c5fab44c81940c742146ba2238a2d3fde40fc6adee2",
+    "custody_receipt_sha256": "af8c90d27f8ba7995fd51721dc211ffc7b20d43ad25b2e213211545888194a95",
+    "cached_image_only_no_pull": true,
+    "cpu_only_no_gpu": true,
+    "network_none": true,
+    "read_only_owned_inputs": true,
+    "read_only_container": true,
+    "all_exact_owned_names_verified_absent": true
+  },
+  "forbidden_effects": {
+    "native_model_starts": 0,
+    "gpu_calls": 0,
+    "model_calls": 0,
+    "search_calls": 0,
+    "provider_calls": 0,
+    "research_stages": 0,
+    "inference_attempts": 0,
+    "unexpected_http_or_subprocess": 0,
+    "unexpected_browser_origins": 0,
+    "main_database_touched": false
+  },
+  "cleanup": {
+    "production_plaintext_before_fixture_disposal": {
+      "remaining_transients": [],
+      "decoder_cells": []
+    },
+    "inspection_before_disposal": {
+      "path": ".data/workspace-documents/20261125T055902Z-5376dc85/inspection-before-disposal.json",
+      "sha256": "c902b13747dcc9919fd13895b9784011fc48cce30981b3947dccca5be2123afb"
+    },
+    "inspection_completed_while_originals_and_downloads_present": true,
+    "api_and_browser_schemas_removed": true,
+    "owned_children_and_descendants_stopped": true,
+    "owned_ports_released": true,
+    "owned_decoders_removed": true,
+    "exact_owned_ram_scratch_disposed_after_inspection": true,
+    "owned_postgres_container_volume_network_removed": true,
+    "object_encryption_enabled": true,
+    "strict_plaintext_classifier_preserved": true
+  },
+  "receipts": {
+    "api": {
+      "path": ".data/workspace-documents/20261125T055847Z-eb734448/result.json",
+      "sha256": "a82ce2950f2b2824d99b78a4611e7c65ce5eeebe496a7a50bc68c260c25e6fa2"
+    },
+    "browser": {
+      "path": ".data/workspace-documents/20261125T055902Z-5376dc85/result.json",
+      "sha256": "9fd20fb41fdc09b760c676ec490c6128ef495f40a0e80b25da1fb5c2c2a77a54"
+    },
+    "coordinator": {
+      "path": ".data/workspace-documents/coordinator-20261125T055845Z-6fc21509/result.json",
+      "sha256": "ae6c0219442ffcc1d35b18a9360869f63f1a4a8107373e146a3cb8f03a6dbaec"
+    }
+  },
+  "prior_failed_campaigns_preserved": [
+    {
+      "source_commit": "3e619b48164f59a10410641993022f5c1d5f52ff",
+      "passed": false,
+      "coordinator": {
+        "path": ".data/workspace-documents/coordinator-20261125T055443Z-673e2463/result.json",
+        "sha256": "0256476142c40721fca4fe69d53b069283d4a7260a2c5d500504fabb7f636d6d"
+      },
+      "browser": {
+        "path": ".data/workspace-documents/20261125T055500Z-71638f25/result.json",
+        "sha256": "2a37b7f771768bc414be05d5b90876a17771c866e89264b10c3c0613c670bc9a"
+      },
+      "browser_checks_passed": 6,
+      "reason": "QA omitted the existing account-export identity step-up and stopped at HTTP403 after six browser milestones. The strict scratch classifier also retained tooling caches. No product bypass or acceptance was inferred.",
+      "owned_cleanup_completed": true
+    },
+    {
+      "source_commit": "0862179b876e369f1879e58dffa5566ff16e59b5",
+      "passed": false,
+      "coordinator": {
+        "path": ".data/workspace-documents/coordinator-20261125T055644Z-eec8f4f0/result.json",
+        "sha256": "5e2808302e732f5c86cd9adab3a3c791addae72c8349c56055aa89b6a478ab70"
+      },
+      "browser": {
+        "path": ".data/workspace-documents/20261125T055700Z-482c560b/result.json",
+        "sha256": "c596385fdde71caf35a22dae7d982e1cc9c27dcc5bfda3ac52a9c7352c4168cc"
+      },
+      "browser_checks_passed": 9,
+      "reason": "All nine browser milestones and document inspections passed, but the overall receipt remained false because 38 Node compile-cache and four Playwright transform-cache files occupied production TMPDIR. Final QA disables Node compile cache and moves Playwright cache to its private run folder; the strict plaintext classifier is unchanged.",
+      "owned_cleanup_completed": true
+    }
+  ],
+  "independent_review": {
+    "passed": true,
+    "blockers": 0,
+    "method": "Read-only reconciliation of actual JUnit, browser milestones, raw ledger/custody and before-disposal document-inspection receipts; exact committed source and original byte ranges independently recomputed. No additional runtime campaign was executed by the reviewer."
+  },
+  "qualification": {
+    "native_gpu": false,
+    "production_research_quality": false,
+    "human_review": false,
+    "development_safety_qualified": false,
+    "pdf_bengali_emoji_shaping": false,
+    "limitations": [
+      "This is deterministic local exact-excerpt research, with no narrative model synthesis or external search.",
+      "Test documents are original verification inputs and do not establish scientific truth or source independence.",
+      "PDF uses the existing font and Unicode escape fallback; Markdown and HTML retain Unicode."
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+# Uploaded workspace TXT research verification
+
+Accepted local candidate `183002c3fd1fb2fbfecc1590c8796431efc678a5` passed 42 independent core/API cases (28 pure engine and 14 actual PostgreSQL/API) and one real Chromium journey with nine milestones. All 2,096 committed source files matched the campaign’s unchanged before/after maps; manifest SHA256: `5add54bd1b3d13e418b62040509ab045d1426112dd40663d198b47df49cc325c`.
+
+Four original, test-authored private TXT files passed the actual pinned CPU offline decoder and public encrypted upload flow. Auto Brief, explicit Deep, retry after a lost acknowledgement, exact original-source download, report JSON, Markdown/HTML/PDF exports, project copying, cancellation and source revocation were exercised. Every saved report’s UTF-8 byte ranges and excerpt/full-file hashes were independently recomputed against the original test bytes. The real account archive was inspected before its plaintext disposal.
+
+Eight admitted jobs settled once: 525 credits charged, 160 released and zero held. Source deletion during captured work prevented publication. Completed-source deletion and expiry hid content across job/SSE/account-export/report-export and old, fresh or copied download routes. Existing financial and audit records remained unchanged; foreign-workspace reads failed. The actual-PG expiry-after-capture case also verified zero result events, one refund and stable replay identity.
+
+Both earlier overall failures remain false and retained in `current.json`: candidate `3e619b4` omitted the existing account-export identity step-up and stopped after six milestones; candidate `0862179` passed all nine milestones but failed the strict scratch cleanup check because Node/Playwright tooling caches remained in TMPDIR. The final QA change disabled Node compile cache and placed Playwright’s cache in the private run folder. Production memory-backed TMPDIR and the strict plaintext check remained unchanged.
+
+Final production plaintext and decoder staging were empty before harness originals/downloads were disposed. All four exact owned decoder names, child processes, ports, schemas, RAM scratch and the owned PostgreSQL container/volume/network were cleaned. The public summary retains receipt and artifact hashes, without document bodies, credentials, signed links or database connection details.
+
+This proves bounded local exact-excerpt functionality on original verification inputs. There were no model, search, provider or GPU calls. Native inference, production research quality, development safety, human review and Bengali/emoji PDF shaping remain unqualified. Markdown/HTML retain Unicode; PDF preserves the existing font/escape behavior.

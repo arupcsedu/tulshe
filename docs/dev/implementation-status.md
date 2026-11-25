@@ -37,10 +37,32 @@ outcomes remain visible and are not counted as passes.
 
 The integrated structured-JSON regression also passes on `8dc5533`: 83
 protocol/API cases and its nine-milestone browser journey. Uploaded UTF-8
-workspace-document research is the next sequential feature; existing research
-currently accepts file IDs without consuming their contents. Its implementation
-will bind actual uploaded bytes, local citations and derivative privacy before
-becoming available. Main remains on `7ceeb60` during this feature branch work.
+workspace-document research is accepted as described below. Main remains on
+`7ceeb60` during this feature branch work.
+
+## November 25 uploaded workspace text research
+
+Source `183002c` passes 42 independent engine/API cases and an actual Chromium
+journey with nine milestones. Four original TXT uploads pass the pinned offline
+CPU decoder and encrypted persistence. Brief and Deep reports cite exact original
+UTF-8 byte ranges; original downloads, Markdown/HTML/PDF exports, project copying,
+lost acknowledgement, cancellation, source deletion and expiry all pass.
+Eight jobs reconcile 525 credits charged, 160 released and zero held. Account
+archives and old, fresh and copied download links exclude withdrawn content;
+completed financial and existing audit records remain unchanged.
+
+The [independent evidence](../../artifacts/verification/workspace-documents/README.md)
+preserves two earlier failed harness outcomes: omitted account-export identity
+verification, then tool caches misclassified as application plaintext. The final
+run passes the unchanged strict plaintext check, source stability and exact
+process/schema/decoder/port/scratch/PostgreSQL cleanup. Root checks pass 149
+focused backend cases, all 498 web tests, a production build and 146 shared
+snapshots per portable codec. No search, model, provider or GPU work is claimed.
+
+The next sequential feature is genuine Bengali/Latin PDF shaping and logical
+text recovery. Native model verification still needs free capacity on physical
+A100s 0 and 4; unrelated workloads remain untouched. GitHub CI repair remains
+skipped under the user's current instruction.
 
 ## November 24 completed CPU/backend wave
 

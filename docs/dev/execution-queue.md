@@ -1,5 +1,24 @@
 # Remaining implementation execution queue
 
+## Current user priority — local features, November 25
+
+GitHub CI repair and hosted-check waits are skipped. Approved structured JSON
+formats, organized evidence reports and uploaded workspace text research are
+implemented and accepted through local API/browser campaigns; see the current
+[implementation status](implementation-status.md). Main remains on `7ceeb60`
+until the accepted feature branch is integrated and refreshed locally.
+
+1. Implement and verify Bengali/Latin PDF shaping and recoverable logical text.
+2. Run the finite existing lifecycle, account/export and worker regression set
+   against an explicitly owned disposable PostgreSQL instance, then refresh
+   owned application services after accepted integration and zero active work.
+3. Continue remaining concrete product gaps sequentially. Native work uses only
+   physical A100s 0 and 4 when their capacity is available; preserve unrelated
+   workloads and keep external, human, platform and fleet prerequisites explicit.
+
+The older queues below preserve historical actions; they do not override this
+instruction or request another GitHub CI repair cycle.
+
 ## November 24 completed CPU/backend wave
 
 The [seven-task CPU/backend wave](recursive-cpu-20261124.md), product `d84675b`, completes local renderer, CPU transport/model, account/archive, editor, scratch, webhook and registry-custody compatibility acceptance. The first integrated `466cef3` push failed one custody error-contract check after 3,842 Python passes; its web/browser stages were not reached. The corrected backup source passes 110 focused checks. Raw failures, independent reconciliations and exact test setup cleanup remain visible. The corrected integrated push and owned backend refresh are next; genuine native, external, human, platform, fleet and kernel/fiat prerequisites remain.
