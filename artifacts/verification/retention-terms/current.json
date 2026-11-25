@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "explicit-content-availability",
+  "tested_source_commit": "eb2cdd05d92ae44eb3122433d3cf3f6e8d8b6175",
+  "scope": "Local retention disclosure and admission/replay UI behavior; no model, GPU, human or production qualification.",
+  "source_binding": {
+    "captured_files": 2138,
+    "committed_git_blobs_independently_matched": 2137,
+    "all_executable_application_sources_committed": true,
+    "manifest_sha256": "6dc39a08a5874ee9facd2631c6044fb297bbe93d7afada391401ffae87b8d0da",
+    "api_browser_before_after_identical": true,
+    "one_captured_untracked_file": {
+      "path": "tests/verification/retention_terms/ACCEPTANCE.md",
+      "sha256": "13cf982c1594acde679238a1c34cd89380e18f2feb5bcbe33349fcb4eb72af32",
+      "scope": "Frozen non-executable QA acceptance note, stable in both phase captures; not a blob in the tested commit. Later metadata inclusion is not a rerun."
+    }
+  },
+  "actual_tests": {
+    "api_passed": 50,
+    "api_groups": {
+      "pure_engine": 28,
+      "existing_pg_api": 14,
+      "new_retention_pg_api": 8
+    },
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "chromium_passed": 1,
+    "browser_milestones_passed": 9,
+    "first_actual_campaign_passed": true,
+    "api_receipt": {
+      "path": ".data/workspace-documents/20261125T074201Z-f0851f88/result.json",
+      "sha256": "a47066a6a28e7621f7a63bfd9bf42f7ef5c328fa6f0c5bf9f1743d26d32e5eb6"
+    },
+    "api_junit": {
+      "path": ".data/workspace-documents/20261125T074201Z-f0851f88/api-pytest.xml",
+      "sha256": "f137dba6a573f370055829b8aa819e0ec99cbffd9c2e87df0b2353a9d1646208"
+    },
+    "browser_receipt": {
+      "path": ".data/workspace-documents/20261125T074222Z-a58daae5/result.json",
+      "sha256": "05bf851bcbb52a61dc42f5c1c09bac87881a046fd42d9736f5293f87b055b130"
+    },
+    "coordinator": {
+      "path": ".data/workspace-documents/coordinator-20261125T074159Z-e668a597/result.json",
+      "sha256": "7fc74adf168e05f171a39b5494e99a323d01156fcd332d6a8cdd097b5c0cd296"
+    }
+  },
+  "real_retention_proof": {
+    "pre_create_original_source_deadline": "2026-12-25T07:42:27.570833+00:00",
+    "accepted_history_deadline_after_reload": "2026-12-25T07:42:27.570833+00:00",
+    "raw_microsecond_datetime_preserved": true,
+    "real_workspace_override_after_catalog_load_days": 1,
+    "shorter_accepted_deadline": "2026-11-26T07:43:05.229417+00:00",
+    "first_click_job_posts": 0,
+    "first_click_added_quote_posts": 1,
+    "first_click_no_new_hold_or_job": true,
+    "second_click_same_quote_and_idempotency_key_no_quote_refetch": true,
+    "original_source_snapshots_unchanged": true,
+    "workspace_override_restored_null": true,
+    "existing_uncertain_submission_replay_retained": true
+  },
+  "accounting_and_resources": {
+    "jobs": 8,
+    "settlements": 8,
+    "job_posts_including_replay": 9,
+    "research_quote_posts": 5,
+    "upload_reservations": 4,
+    "genuine_decoder_invocations": 4,
+    "charged_credits": 525,
+    "released_credits": 160,
+    "held_credits": 0,
+    "exports_privacy_financial_audit_invariants_retained": true,
+    "production_plaintext_empty_before_disposal": true,
+    "owned_children_ports_schemas_decoders_ram_postgres_resources_cleaned": true,
+    "model_gpu_provider_calls": 0
+  },
+  "supporting_checks": {
+    "web_passed": 570,
+    "web_test_files": 23,
+    "build_passed": true,
+    "web_receipt": {
+      "path": ".data/retention-terms/web-20261125T074057Z/result.json",
+      "sha256": "2882a0c5cdf397f95ecda5dbe5251a9884b703b5123291f56313e14992b4f0f6"
+    },
+    "precommit_web_source_hashes_matched_to_actual_capture": 2137,
+    "not_claimed_as_postcommit_rerun": true,
+    "ui_owner_passed": 94,
+    "ui_owner_receipt": {
+      "path": ".data/availability-20261125/owner-freeze-v2.json",
+      "sha256": "820b98dfe21fe56211920914645c112f9c7e90fea0d84309723a705d65ce7ed8"
+    },
+    "ui_owner_overlaps_full_web": true,
+    "catalog_pure_passed": 8,
+    "catalog_pure_receipt": {
+      "path": ".data/retention-terms/pure/20261125T072516Z-c9a749cb/result.json",
+      "sha256": "ff9678bcc4f6b0243255234694509694028c41129a82b20893960a250bcd9f4d"
+    },
+    "portable_typed_snapshots_per_language": 148,
+    "portable_languages": [
+      "typescript",
+      "swift",
+      "kotlin"
+    ],
+    "portable_schema_validated_roundtrips": 444,
+    "primitive_invalid_wire_cases": 9,
+    "schema_only_range_cases": 2,
+    "portable_recorded_inputs_unchanged": 34,
+    "portable_receipt": {
+      "path": ".data/retention-terms/portable-contracts.json",
+      "sha256": "8026d02648b08bce3e6b8013df24e2a595faafe11e6d89b501d76b65f8011656"
+    },
+    "portable_is_codec_compiler_not_device_execution": true
+  },
+  "compatibility": {
+    "quote_retention_optional_integer_range": [
+      1,
+      180
+    ],
+    "longer_existing_workspace_policy_does_not_extend_plan_or_source_caps": true,
+    "catalog_absent_null_legacy_fields_preserved": true,
+    "ordinary_both_absent_legacy_terms_remain_unspecified": true,
+    "unusable_ready_terms_refresh_once_valid_ready_shorter_quote_preserves_identity": true,
+    "uncertain_admission_identity_preserved": true
+  },
+  "prior_failed_preparations_preserved": [
+    {
+      "kind": "catalog-pure",
+      "passed": false,
+      "receipt": {
+        "path": ".data/retention-terms/pure/20261125T072416Z-ed2a738f/result.json",
+        "sha256": "c78095fbf3233ef15fd7902689fb72326525e97e2ea40ff60aca6b1654144561"
+      },
+      "reason": "Initial catalog compatibility/fixture assumptions:7cases,6failures. Final8-case projection suite passed; raw false retained."
+    },
+    {
+      "kind": "portable-range-classification",
+      "passed": false,
+      "receipt": {
+        "path": ".data/retention-terms/portable-first-failed/result.json",
+        "sha256": "d8b8098d6bea1186cd861654af0dc653bbd35d8d01bfd389a0c3b6c9cef4f249"
+      },
+      "reason": "Integer values0/181 were wrongly classified as primitive decoder failures. They are schema/domain-range failures; final corpus separates9primitive-invalid from2schema-bound cases."
+    },
+    {
+      "kind": "web-launcher",
+      "passed": false,
+      "receipt": {
+        "path": ".data/retention-terms/web-20261125T073957Z/result.json",
+        "sha256": "6b5630abb2a908a91272dae595749bf32597ab78a9f94264c6d5fa5628072ea9"
+      },
+      "reason": "npm absent from default PATH; no tests started. Used existing pinned Node PATH without dependency installation."
+    },
+    {
+      "kind": "stale-web-fixture",
+      "passed": false,
+      "receipt": {
+        "path": ".data/retention-terms/web-20261125T074022Z/result.json",
+        "sha256": "1092d6b6f74f151d348d6330b12dc720baa42cab94c702e24308adda3a2025a7"
+      },
+      "reason": "569webpasses/1failure: a handbuilt capability fixture omitted retention while its quote declared30. Corrected only that test fixture; final570/build passed."
+    }
+  ],
+  "qualification": {
+    "native_inference_gpu": false,
+    "human_research_or_linguistic_quality": false,
+    "production_concurrency": false,
+    "notes": "Original browser documents are verification inputs. Controlled encrypted API sources test metadata/negative conditions; they are separate from genuine public upload/decoder proof. Portable codec coverage does not qualify native clients. Existing feature scope limits remain unchanged."
+  },
+  "independent_review": {
+    "passed": true,
+    "blockers": 0,
+    "method": "Read-only actual JUnit, raw retention-race assertions, source-map/Git blob, supporting input closure, accounting and cleanup reconciliation. No extra test campaign or resources."
+  }
+}

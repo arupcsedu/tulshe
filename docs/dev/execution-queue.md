@@ -10,10 +10,14 @@ through local API/browser campaigns; see the current
 integrated locally, all 15 owned services were refreshed, and the authenticated
 smoke passed. Independent evidence preserves the guarded startup recovery.
 
-1. The final integrated structured-JSON and research-report regressions pass on
-   `8497004`, as does the finite 69-case lifecycle/account/worker regression.
-2. Local service refresh and preservation checks passed. Continue only concrete
-   remaining product gaps and available qualification prerequisites.
+1. Content availability disclosure passes 50 API checks, the actual nine-milestone
+   document browser journey, all 570 web tests/build and 148 portable snapshots per
+   language on the source bindings recorded in its feature evidence. Finish its
+   integrated JSON/research regressions, then refresh the two APIs and web locally.
+2. Next confirmed gap: enforce the existing shorter workspace retention cap when
+   reserving a new upload. Existing policy updates clamp old assets, but new upload
+   reservations currently use only the plan. Verify ordinary and multipart paths,
+   policy-change ordering and actual encrypted TXT upload through the web.
 3. Continue remaining concrete product gaps sequentially. Native work uses only
    physical A100s 0 and 4 when their capacity is available; preserve unrelated
    workloads and keep external, human, platform and fleet prerequisites explicit.

@@ -18,6 +18,25 @@ Physical A100s 0 and 4 remain occupied by unrelated work, with 1,658 MiB free
 each at the last observation; native activation/qualification remains pending.
 GitHub CI repair and waits remain skipped under the user's current instruction.
 
+## Content availability disclosure
+
+Source `eb2cdd0` implements effective workspace retention in capability discovery,
+source expiry before Create, and the exact accepted document deadline in history.
+The real API campaign passes 50 checks; Chromium passes its full nine-milestone
+journey, including a workspace policy changed after selection. The first Create
+obtains the shorter terms without admitting a job or holding credits. The second
+uses the same quote and idempotency key. Eight jobs reconcile 525 credits charged,
+160 released and zero held; all owned resources were removed.
+
+All 570 web tests and the production build pass. Portable contracts pass 148
+snapshots per language (444 roundtrips), with legacy compatibility and separate
+primitive-type and JSON Schema range checks. The
+[feature evidence](../../artifacts/verification/retention-terms/README.md) preserves
+failed preparation/fixture outcomes and the exact source bindings. This sixth
+feature awaits integrated regressions and local API/web refresh; the five-feature
+deployment above remains the running baseline until its own handover is recorded.
+No native model, human review or production qualification is inferred.
+
 ## November 24 feature implementation and local acceptance
 
 The user directed this wave to skip GitHub CI repair and implement features one
