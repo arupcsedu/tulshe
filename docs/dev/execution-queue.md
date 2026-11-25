@@ -6,14 +6,16 @@ GitHub CI repair and hosted-check waits are skipped. Approved structured JSON
 formats, organized evidence reports, uploaded workspace text research,
 Bengali/Latin PDFs and saved project-file selection are implemented and accepted
 through local API/browser campaigns; see the current
-[implementation status](implementation-status.md). Product `6507ab69` is now
-integrated locally, all 15 owned services were refreshed, and the authenticated
-smoke passed. Independent evidence preserves the guarded startup recovery.
+[implementation status](implementation-status.md). Product `6507ab69` is integrated
+locally with its guarded startup recovery preserved. Availability disclosure is
+now deployed on `b6813029`, refreshing only APIs and web while preserving the
+other twelve worker identities. All fifteen services and the twelve-request
+authenticated smoke pass.
 
 1. Content availability disclosure passes 50 API checks, the actual nine-milestone
    document browser journey, all 570 web tests/build and 148 portable snapshots per
-   language on the source bindings recorded in its feature evidence. Finish its
-   integrated JSON/research regressions, then refresh the two APIs and web locally.
+   language on the source bindings recorded in its feature evidence. Integrated
+   JSON/research regressions and the selective local service refresh also pass.
 2. Next confirmed gap: enforce the existing shorter workspace retention cap when
    reserving a new upload. Existing policy updates clamp old assets, but new upload
    reservations currently use only the plan. Verify ordinary and multipart paths,

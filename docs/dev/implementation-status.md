@@ -2,13 +2,18 @@
 
 ## Current local deployment
 
-All five feature paths below are deployed with product source `6507ab69`.
-All 15 owned services have fresh process identities and pass their health
-checks. The authenticated ten-request smoke passes, including the new document
-capabilities and served saved-file picker; its one development session was
-logged out. Billing totals, the runtime file, 68 protected files, signed DENY
-policy, stash and 72 Docker identities remain unchanged. Only the pinned PDF
-shaping dependency was installed.
+All six feature paths below are deployed. The two APIs and web now serve
+`b6813029`; the other 12 workers retain their verified unchanged runtime closure
+and process identities from `6507ab69`. All 15 services are healthy. The
+authenticated twelve-request smoke passes, including retention capabilities and
+served availability components; its one development session was logged out.
+Billing totals, the runtime file, 68 protected files, signed DENY policy, stash
+and 72 Docker identities remain unchanged. This refresh installed no dependency.
+
+The [selective deployment evidence](../../artifacts/verification/content-availability-deployment/README.md)
+records the three fresh owners, twelve preserved owners and exact source/finance
+checks. Integrated JSON and research-report regressions pass on `b6813029` with
+83/49 API cases and 9/10 browser milestones; all owned resources were removed.
 
 The [independent deployment evidence](../../artifacts/verification/local-feature-deployment/README.md)
 preserves the first handover's overly strict wheel-extension check and the
@@ -33,8 +38,8 @@ snapshots per language (444 roundtrips), with legacy compatibility and separate
 primitive-type and JSON Schema range checks. The
 [feature evidence](../../artifacts/verification/retention-terms/README.md) preserves
 failed preparation/fixture outcomes and the exact source bindings. This sixth
-feature awaits integrated regressions and local API/web refresh; the five-feature
-deployment above remains the running baseline until its own handover is recorded.
+feature has passed its integrated regressions and local API/web refresh as
+recorded above. The earlier five-feature deployment evidence remains preserved.
 No native model, human review or production qualification is inferred.
 
 ## November 24 feature implementation and local acceptance

@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "content-availability-local-deployment",
+  "deployed_product_commit": "b6813029e1ba1f92acf8f89a0369cd2dc1f5fe75",
+  "observed_at_utc": "2026-11-25T07:54:40.666682+00:00",
+  "scope": "Local API/web-only refresh and read-only reconciliation. No CI gate, dependency installation, model/GPU/provider submission or new business job.",
+  "source": {
+    "files": 2140,
+    "manifest_sha256": "7932799e657738a54f641b84b1b5799986e10da0bdddba2e559c4119fe20f4ea",
+    "main_clean_and_exact": true,
+    "candidate_head": "b6813029e1ba1f92acf8f89a0369cd2dc1f5fe75",
+    "candidate_product_bytes_unchanged": true,
+    "candidate_root_owned_documentation_edits": [
+      "docs/dev/execution-queue.md",
+      "docs/dev/implementation-status.md"
+    ],
+    "publication_is_not_a_source_rerun": true
+  },
+  "services": {
+    "refreshed": [
+      "api",
+      "api-s3",
+      "web"
+    ],
+    "fresh_owner_count": 3,
+    "old_refreshed_identities_dead": true,
+    "unchanged_worker_consumer_identities": 12,
+    "total_healthy_owned_identities": 15,
+    "shared_runtime_files_unchanged": 363,
+    "shared_runtime_manifest_sha256": "41d063595027842c63289ce9ab4190c0e5a3727b106625f2d08668b2a7b6ab52",
+    "fresh_health_http": {
+      "8000": 200,
+      "8001": 200,
+      "5173": 200
+    }
+  },
+  "custody": {
+    "runtime_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+    "runtime_and_default_off_controls_unchanged": true,
+    "immutable_files_unchanged": 68,
+    "signed_lifetime_policies_verified_deny": 1,
+    "signed_release_bindings_and_custody_unchanged": true,
+    "only_expiry_and_signature_refresh_permitted": true,
+    "docker_records_unchanged": 72,
+    "installed_distribution_versions_and_metadata_unchanged": true,
+    "dependency_installs": 0,
+    "stash_reference_unchanged": true,
+    "historical_evidence_hashes_unchanged": true
+  },
+  "main_business_state": {
+    "fresh_read_only_fences": {
+      "nonterminal_jobs": 0,
+      "reserved_jobs": 0,
+      "active_admin_actions": 0,
+      "unfinished_outbox": 0,
+      "live_outbox_leases": 0,
+      "open_execution_leases": 0,
+      "held_credits": 0,
+      "unreleased_capacity": 0,
+      "quarantined_results": 0,
+      "runtime_purge_pending": 0,
+      "cache_invalidation_pending": 0,
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "deletion_backlog": 0
+    },
+    "business_and_financial_totals_unchanged": true,
+    "authentication_smoke": {
+      "requests": 12,
+      "session_logged_out": true,
+      "post_logout_status": 401,
+      "business_submissions": 0
+    },
+    "observer_actions": "Source/process/policy/Docker reads, one explicit read-only main database snapshot, and three unauthenticated health GETs. No sessions or workloads created by observer."
+  },
+  "local_acceptance": {
+    "f6_public_artifact": {
+      "path": "artifacts/verification/retention-terms/current.json",
+      "sha256": "d436cb87eb54418379e437d0ebb5981db93c70b35c159e480d4454f577e1fbad",
+      "actual_test_source": "eb2cdd05d92ae44eb3122433d3cf3f6e8d8b6175",
+      "api_passed": 50,
+      "chromium_passed": 1,
+      "browser_milestones": 9,
+      "source_scope": "Committed executable bytes; one captured frozen non-executable acceptance note was not a blob in the tested commit. Later metadata inclusion is not a rerun.",
+      "unchanged_product_files_bound_to_deployment": 7
+    },
+    "f1_f2_integration_summary_sha256": "451eb2b60149ef9938cf47a48f1c7024663c55ab6381afdff2234a73504aad19",
+    "f1_f2_source_commit": "b6813029e1ba1f92acf8f89a0369cd2dc1f5fe75",
+    "f1_f2_source_maps_verified": true,
+    "integrations": [
+      {
+        "feature": "F1",
+        "api_passed": 83,
+        "chromium_passed": 1,
+        "browser_milestones": 9,
+        "cleanup_passed": true,
+        "canonical_browser_journal_balance_sweep_not_collected": true
+      },
+      {
+        "feature": "F2",
+        "api_passed": 49,
+        "chromium_passed": 1,
+        "browser_milestones": 10,
+        "cleanup_passed": true,
+        "canonical_browser_journal_balance_sweep_not_collected": true
+      }
+    ]
+  },
+  "receipts": {
+    "deployment_sha256": "0306e47f5f17c3fa64a1b17d05d7b915be9a12dc80caa95d8c64290cecac0fca",
+    "smoke_sha256": "bce6ac274e62ba57fd43740781f2b0a025640398e9dbc477b4a1a053bcae4040",
+    "gates_sha256": "88caf65f24faec994aec56399738feefa968ca85164b4f66a8b0b12421caa61a",
+    "driver_sha256": "7914c20fe3501806114f5fe81659e0a0cfdee92466c0e3814e28cfe9e027fc99",
+    "integration_summary_sha256": "451eb2b60149ef9938cf47a48f1c7024663c55ab6381afdff2234a73504aad19"
+  },
+  "preserved_history": {
+    "five_feature_public_artifact": {
+      "path": "artifacts/verification/local-feature-deployment/current.json",
+      "sha256": "fa4f88054c20efb3c62caee0e538e46dd4c035559c5c6a399bb07d8b40bff0e1",
+      "unchanged": true
+    },
+    "earlier_five_feature_driver_failure": {
+      "passed": false,
+      "sha256": "b42ee5981fd8f0bef12f06161d126cba7389d3c4e9fa1dc6a99e330ab36d9b9a",
+      "not_rewritten": true
+    }
+  },
+  "qualification": "F1 transport remains synthetic and F2 uses frozen/control-model evidence. This refresh does not qualify native inference, GPU/model quality, external providers, human evaluation, ingress security or production scale."
+}
