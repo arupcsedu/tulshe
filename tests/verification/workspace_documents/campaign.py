@@ -69,22 +69,26 @@ def run(phase):
     _, decoder = reviewed_pin()
     scratch = Path('/dev/shm') / ('qa-workspace-documents-' + schema.removeprefix('qa_workspace_documents_'))
     scratch.mkdir(mode=0o700, exist_ok=False)
-    for name in ('decode', 'tmp', 'originals', 'downloads'):
-        (scratch / name).mkdir(mode=0o700)
-    for key, row in manifest().items():
-        target = scratch / 'originals' / row['filename']
-        target.write_bytes(original(key)['bytes'])
-        target.chmod(0o400)
-    write_json(folder / 'decode-runtime.json', decoder)
-    write_json(folder / 'original-manifest.json', manifest())
-    env = child_environment(folder, schema, ports, base, scratch)
-    result.update(decoder_pin_sha256=file_hash(folder / 'decode-runtime.json'),
-                  decoder_image_id=decoder['image_id'])
-    write_json(folder / 'control.json', {'release': True})
-    for name in ('control.key',):
-        path = folder / name
-        path.write_text(secrets.token_hex(32))
-        path.chmod(0o600)
+    try:
+        for name in ('decode', 'tmp', 'originals', 'downloads'):
+            (scratch / name).mkdir(mode=0o700)
+        for key, row in manifest().items():
+            target = scratch / 'originals' / row['filename']
+            target.write_bytes(original(key)['bytes'])
+            target.chmod(0o400)
+        write_json(folder / 'decode-runtime.json', decoder)
+        write_json(folder / 'original-manifest.json', manifest())
+        env = child_environment(folder, schema, ports, base, scratch)
+        result.update(decoder_pin_sha256=file_hash(folder / 'decode-runtime.json'),
+                      decoder_image_id=decoder['image_id'])
+        write_json(folder / 'control.json', {'release': True})
+        for name in ('control.key',):
+            path = folder / name
+            path.write_text(secrets.token_hex(32))
+            path.chmod(0o600)
+    except BaseException:
+        shutil.rmtree(scratch)
+        raise
     processes, handles = [], []
     sampler = ProcessSampler()
     created = False
