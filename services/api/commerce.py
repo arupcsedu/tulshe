@@ -163,8 +163,8 @@ def checkout(conn,workspace,user,product,key=None):
 
 @router.post('/v1/webhooks/{channel}')
 async def webhook(channel:str,request:Request):
-    raw=await request.body()
-    if len(raw)>1048576:fail(413,'event_size_limit','The payment notification exceeds its byte cap.')
+    from .request_body import read_body
+    raw=await read_body(request,max_bytes=1048576,oversize_code='event_size_limit',oversize_message='The payment notification exceeds its byte cap.')
     try:
         service=adapter(channel)
         if channel=='stripe':

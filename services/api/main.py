@@ -628,8 +628,8 @@ def purchase_list(request:Request):
 @app.post("/webhooks/fixture")
 @app.post("/v1/webhooks/fixture")
 async def fixture_webhook(request:Request):
-    raw=await request.body()
-    if len(raw)>100000:fail(413,"invalid_event","Webhook is too large.")
+    from .request_body import read_body
+    raw=await read_body(request,max_bytes=100000,oversize_code="invalid_event",oversize_message="Webhook is too large.")
     event=purchases.authenticate_webhook(raw,request.headers.get("x-fixture-signature",""))
     with transaction() as conn:return purchases.reduce_event(conn,event)
 
