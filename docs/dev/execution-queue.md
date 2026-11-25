@@ -16,6 +16,8 @@ deployed on web source `407323c2`, preserving all fourteen backend identities;
 its fourteen-request authenticated smoke passes. Current-retention admission is
 subsequently deployed on `5e03152e`, with all fifteen owned services refreshed
 and its authenticated smoke and preservation checks passing.
+Export source disclosure is subsequently deployed on `fa2edfc3`, with all
+fifteen owned services refreshed and its fifteen-request smoke passing.
 
 1. Content availability disclosure passes 50 API checks, the actual nine-milestone
    document browser journey, all 570 web tests/build and 148 portable snapshots per
@@ -31,11 +33,11 @@ and its authenticated smoke and preservation checks passing.
    Its backend refresh also passes. Export source-availability disclosure now
    passes 83 API cases, two browser journeys, all 593 web tests/build and 150
    portable snapshots per language. Final JSON/research regressions pass on
-   the same source. Its local service refresh is next.
+   the same source. Its full local service refresh and authenticated smoke pass.
 3. Continue remaining concrete product gaps sequentially. Native work uses only
    physical A100s 0 and 4 when their capacity is available; preserve unrelated
    workloads and keep external, human, platform and fleet prerequisites explicit.
-4. After export deployment, add optional image/video clip framing within the
+4. Next, add optional image/video clip framing within the
    original crop/trim scope. Current accepted presets retain center cropping;
    this is an extension, not a failed earlier acceptance. Preserve old snapshots,
    source authority, export identity and audio while proving actual CPU renderer,

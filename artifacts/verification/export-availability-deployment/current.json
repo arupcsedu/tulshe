@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "export-source-availability-full-owner-deployment",
+  "deployed_product_commit": "fa2edfc3c7fcd4e020f112c89f958e5de26265e9",
+  "reviewed_at_utc": "2026-11-25T09:35:56.285255+00:00",
+  "scope": "Completed local full-owner handover and session/read/logout smoke, independently reconciled by offline receipt/source/history hashes. No new observer runtime campaign.",
+  "source": {
+    "files": 2177,
+    "manifest_sha256": "2cabdc1a557a060a7b0dc03c1c7b4593587fbb56220d07f3ecf903c78e69283a",
+    "current_main_file_bytes_match_executed_map": true,
+    "git_clean_at_completed_deployment": true,
+    "fresh_git_state_probe_issued": false,
+    "candidate_product_bytes_unchanged": true,
+    "candidate_root_owned_documentation_edits": [
+      "docs/dev/execution-queue.md",
+      "docs/dev/implementation-status.md"
+    ],
+    "approved_production_changes": [
+      "apps/web/src/ExportAvailability.tsx",
+      "apps/web/src/project/ProjectDetail.tsx",
+      "contracts/checks/vectors.py",
+      "contracts/fixtures/contract-vectors.json",
+      "contracts/internal/model-release.schema.json",
+      "contracts/internal/provider-envelope.schema.json",
+      "contracts/internal/worker-envelope.schema.json",
+      "contracts/openapi.json",
+      "sdk/kotlin/TulsheModels.kt",
+      "sdk/swift/TulsheModels.swift",
+      "sdk/typescript/index.ts",
+      "services/api/jobs.py",
+      "tools/contracts.py"
+    ],
+    "sole_backend_runtime_change": "services/api/jobs.py",
+    "tested_product_ancestor": "27359f850c8cafefdc0f913bc0171f2e19128123",
+    "metadata_head_is_not_presented_as_a_test_rerun": true
+  },
+  "recorded_deployment_observations": {
+    "passed": true,
+    "owned_identities_refreshed": 15,
+    "api_first_zero_drain_all_old_owners_stopped_before_fast_forward": true,
+    "consumers_started_before_apis": true,
+    "runtime_default_off_controls_preserved": true,
+    "runtime_sha256": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+    "immutable_protected_files_unchanged": 68,
+    "signed_deny_lifetime_policies": 1,
+    "signed_deny_bindings_and_custody_preserved": true,
+    "only_policy_expiry_and_signature_may_refresh": true,
+    "docker_metadata_records_unchanged": 72,
+    "installed_distribution_metadata_unchanged": true,
+    "dependency_installs": 0,
+    "stash_and_historical_evidence_unchanged": true,
+    "work_and_financial_error_fences": {
+      "nonterminal_jobs": 0,
+      "reserved_jobs": 0,
+      "active_admin_actions": 0,
+      "unfinished_outbox": 0,
+      "live_outbox_leases": 0,
+      "open_execution_leases": 0,
+      "held_credits": 0,
+      "unreleased_capacity": 0,
+      "quarantined_results": 0,
+      "runtime_purge_pending": 0,
+      "cache_invalidation_pending": 0,
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0,
+      "terminal_unsettled": 0,
+      "deletion_backlog": 0
+    },
+    "business_financial_totals_unchanged_through_smoke": true,
+    "http_health": {
+      "8000": 200,
+      "8001": 200,
+      "5173": 200
+    }
+  },
+  "authenticated_smoke": {
+    "passed": true,
+    "requests": 15,
+    "export_availability_module_served": true,
+    "session_logged_out": true,
+    "post_logout_status": 401,
+    "main_export_quote_job_upload_or_policy_mutations": 0
+  },
+  "accepted_isolated_feature": {
+    "evidence": {
+      "path": "artifacts/verification/export-availability/current.json",
+      "sha256": "149b893856be2056af92aec8550da124a00ed2d45c596fe958726efce4e3ecd8"
+    },
+    "actual_tested_source_commit": "27359f850c8cafefdc0f913bc0171f2e19128123",
+    "workspace_api_cases": 83,
+    "workspace_chromium_journeys": 2,
+    "three_document_formats_show_exact_source_limits": true,
+    "source_limit_separate_from_price_expiry_and_hosted_retention": true,
+    "markdown_uncertain_recovery_same_quote_key_job": true,
+    "uncertain_export_quote_refetches": 0,
+    "accounting": {
+      "jobs": 8,
+      "settlements": 8,
+      "charged": 525,
+      "released": 160,
+      "held": 0,
+      "job_posts": 10,
+      "research_quote_posts": 5,
+      "successful_export_quote_posts": 3,
+      "combined_original_uploads": 5,
+      "api_decoder_invocations": 2,
+      "browser_decoder_invocations": 5,
+      "model_stages_and_inference_attempts": 0
+    },
+    "document_inspection": {
+      "download_sha256": {
+        "md": "a376214fc161e68c72864a15c7d1a2656bf88c902c87cd372b4c4255f3418198",
+        "html": "6f9e9f1d51cef5ff23d47af7ebaac008291ce814fde41542c04a9888aed07290",
+        "pdf": "5288d7348c0f8fb74321f35ff885725b5497d00e81e22c9e32d300b9bff7d70c"
+      },
+      "pdf_supported_bengali_latin_phrases": 3,
+      "pdf_embedded_unicode_fonts": [
+        "DejaVuSans",
+        "Lohit-Bengali"
+      ],
+      "pdf_replacement_private_use_or_supported_script_escape_substitutions": 0,
+      "revoked_content_absent_from_actual_account_zip": true,
+      "existing_f6_f7_scopes_preserved": true,
+      "md_html_report_appendices_exact": true,
+      "pdf_complete_appendix_sections_and_digests_verified": true,
+      "original_source_downloads_verified": true
+    },
+    "integrated_regressions": {
+      "source_commit": "27359f850c8cafefdc0f913bc0171f2e19128123",
+      "registered_json_api_cases": 91,
+      "registered_json_browser_tests": 3,
+      "registered_json_milestones": [
+        9,
+        5,
+        4
+      ],
+      "registered_json_jobs_charged_released_held": [
+        9,
+        120,
+        60,
+        0
+      ],
+      "research_sections_api_cases": 49,
+      "research_sections_browser_tests": 1,
+      "research_sections_milestones": 10,
+      "research_sections_jobs_charged_released_held": [
+        6,
+        445,
+        80,
+        0
+      ],
+      "all_phase_maps_match_same_2175_committed_files": true,
+      "all_owned_cleanup_passed": true,
+      "reconciliation": {
+        "path": ".data/export-availability/final-integration-reconciliation.json",
+        "sha256": "92a886708e2625ec4664c24a07652ebf0c8a48e887ac63d87f1121c03d9a4e96"
+      }
+    },
+    "supporting_checks": {
+      "web_tests": 593,
+      "owner_focused": 46,
+      "portable_snapshots_per_language": 150,
+      "portable_roundtrips": 450
+    },
+    "six_raw_phase_receipts": [
+      {
+        "path": "/raid/arup/tulshe-features-20261124/.data/workspace-documents/20261125T092122Z-28a26b03/result.json",
+        "sha256": "fbee6c0b3a37a8a41143df29a6ab498ae22754669e0e7b08dea5d6c5e6a167d1",
+        "phase": "api",
+        "selected_source_files_verified": 13
+      },
+      {
+        "path": "/raid/arup/tulshe-features-20261124/.data/workspace-documents/20261125T092214Z-a27f2fe8/result.json",
+        "sha256": "7d27437ca7f76f644bec44897f9346736c3edce7926deadc0db24ab63cb1f31a",
+        "phase": "browser",
+        "selected_source_files_verified": 13
+      },
+      {
+        "path": "/raid/arup/tulshe-features-20261124/.data/registered-json/20261125T092335Z-cd4b7057/result.json",
+        "sha256": "14004250c71bf91a6f1e3c6264f92fbfe4df085a972b6b99915117a1a4759d5b",
+        "phase": "api",
+        "selected_source_files_verified": 13
+      },
+      {
+        "path": "/raid/arup/tulshe-features-20261124/.data/registered-json/20261125T092431Z-06a478dd/result.json",
+        "sha256": "7dfaaafcda1ef60abfe27227b0fc891552c75ff70b8bf8036425a9349f2b9499",
+        "phase": "browser",
+        "selected_source_files_verified": 13
+      },
+      {
+        "path": "/raid/arup/tulshe-features-20261124/.data/research-sections/20261125T092335Z-3d47b92a/result.json",
+        "sha256": "3766952f7eb05288acee8f95c64ec0ac06cfea11929db5f1e03198edd507c4f8",
+        "phase": "api",
+        "selected_source_files_verified": 13
+      },
+      {
+        "path": "/raid/arup/tulshe-features-20261124/.data/research-sections/20261125T092349Z-517c58e1/result.json",
+        "sha256": "866ca0342629d9ec564b501d3b07c29f7028db1c2f2c6fff3209f0684e1b283e",
+        "phase": "browser",
+        "selected_source_files_verified": 13
+      }
+    ],
+    "fixture_scope": "Real offline report worker on controlled encrypted originals; media uses controlled ready duration/expiry metadata only, with no media decoding/generation claim. Independent timestamp arithmetic never calls producer source_expiry as oracle."
+  },
+  "receipts": {
+    "deployment": {
+      "path": ".data/features-20261124/export-availability-deployment/execute-20261125T093245Z-fa2edfc3-d424b7f6/result.json",
+      "sha256": "b43d1c6085f02b8836a2bdc11c992becc488fe80036606df74e6fb67e2d23c5b"
+    },
+    "authenticated_smoke": {
+      "path": ".data/features-20261124/export-availability-deployment/smoke-20261125T093310Z/result.json",
+      "sha256": "89cab263088c5ab309a5e239eb1e3c2d3420a10aabf34449c02b9679c75315a2"
+    },
+    "sealed_gates_sha256": "1139dfa04cb275163c14f75ec52081bcc482513d9b4d9c66c99c798adb7ae3fc",
+    "driver_sha256": "409171069d1a30f8e4a29bdfed22b6737d507b8c8612d9e5a5b2ae32ea926e7b"
+  },
+  "preserved_history": {
+    "prior_deployment_files": {
+      "artifacts/verification/local-feature-deployment/current.json": "fa4f88054c20efb3c62caee0e538e46dd4c035559c5c6a399bb07d8b40bff0e1",
+      "artifacts/verification/local-feature-deployment/README.md": "e211f6b039bc95a04cf19bdb0a085d24d1022cca834f520d88ffddb88a8c4bdb",
+      "artifacts/verification/content-availability-deployment/current.json": "8cc048b8950ee44096131d2006095fde69d560009f0cdb9e31b2226cd73fa3bb",
+      "artifacts/verification/content-availability-deployment/README.md": "ad8f32712eb7aa1db62e1784a1cd0b8e3c882ba6834c0e95e494184c9e089ab3",
+      "artifacts/verification/upload-retention-deployment/current.json": "f8303841df10620ba3460a3a6636d1bc782f7c504df46a2a322f1a7c89707990",
+      "artifacts/verification/upload-retention-deployment/README.md": "24f91a61c506f688eca200d4f00f8bb96a54b175f87da7c33cdf2938985b8f42",
+      "artifacts/verification/batch-availability-deployment/current.json": "8177603180f0bfe4def81788562b44acaaaaabe063df06f88dfd030e0a527f67",
+      "artifacts/verification/batch-availability-deployment/README.md": "33c823dc6ffacae8bba080c90776717e157ba774862b3f40a999662bae5b5fb5",
+      "artifacts/verification/admission-retention-deployment/current.json": "a74c1f516c2075734f47514450a5de2aeab52cf78ea29ab3a3d1481559a30d2c",
+      "artifacts/verification/admission-retention-deployment/README.md": "ebfb8805a047186d47abb7579bb66cb26527110f9e8c2fc1e9f3da1ff4c897b0"
+    },
+    "historical_receipt_hashes_verified_now": 35,
+    "preparation_diagnostic": {
+      "passed": false,
+      "generation_started": false,
+      "path": ".data/export-availability/contracts-first-launch.json",
+      "sha256": "bfd39c0083f9816b7d3d228d779675157bd01644e5598961fd879d25111f5096",
+      "scope": "Unsupported --generate CLI option rejected before generation; not a schema or test failure.",
+      "raw_outcome_rewritten": false
+    },
+    "earlier_failures_unchanged": true
+  },
+  "independent_review": {
+    "passed": true,
+    "method": "Read completed deployment/smoke/gates/accepted evidence, directly hash all2177 main files and candidate product bytes, six13-path raw source maps and preserved history. No Git command, coordinator/product import, DB, HTTP, process or service action.",
+    "fresh_runtime_observations_issued": false,
+    "qualification_from_live_checks": "Completed root deployment and smoke receipts, not a new independent resource run."
+  },
+  "qualification": {
+    "local_source_handover_only": true,
+    "native_model_gpu_human_production_qualified": false,
+    "no_provider_payment_ingress_or_production_scale_qualification": true
+  }
+}

@@ -2,15 +2,19 @@
 
 ## Current local deployment
 
-All nine feature paths below are deployed with product source `5e03152e`.
+All ten feature paths below are deployed with product source `fa2edfc3`.
 All 15 owned services have fresh process identities and are healthy. The
-authenticated fourteen-request smoke
-passes, including retention and served batch components; its one development
+authenticated fifteen-request smoke
+passes, including retention, batch and export components; its one development
 session was logged out.
 Billing totals, the runtime file, 68 protected files, signed DENY policy, stash
 and 72 Docker identities remain unchanged. This refresh installed no dependency.
 
-The [latest deployment evidence](../../artifacts/verification/admission-retention-deployment/README.md)
+The [latest deployment evidence](../../artifacts/verification/export-availability-deployment/README.md)
+records the full refresh for export source disclosure and shared contracts after
+zero-work/hold and financial checks. No model or business submission ran on main.
+
+The previous [deployment evidence](../../artifacts/verification/admission-retention-deployment/README.md)
 records the full refresh for the shared admission module after zero-work/hold
 and financial checks, preserving the original failed requirement baseline.
 
@@ -140,7 +144,8 @@ and owned-resource cleanup checks pass; see the
 
 Final JSON and research regressions also pass on this source: 91 and 49 API
 cases, three and one browser journeys respectively. Their accounting and owned
-resource cleanup pass. Local deployment is pending; no native model or human
+resource cleanup pass. The local full refresh and fifteen-request authenticated
+smoke also pass; no native model or human
 qualification is inferred from these CPU and controlled transport campaigns.
 
 ## November 24 feature implementation and local acceptance
