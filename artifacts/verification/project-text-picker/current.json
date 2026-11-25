@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0.0",
+  "passed": true,
+  "feature": "saved-project-text-picker",
+  "source_commit": "2d7318e8e36f5bbb078ad8a843ff8ae56d72ce35",
+  "scope": "Web UI for choosing existing authorized project TXT assets for the existing workspace-documents research route, with actual PostgreSQL/API/worker/Chromium integration. No new backend, contracts, inference, model or provider capability.",
+  "source_binding": {
+    "files": 2121,
+    "manifest_sha256": "10f56af3bdfa1dacd423e984e96eb83a8bfd0166e5876c578c3ee182deb05d30",
+    "api_browser_before_after_identical": true,
+    "all_captured_source_files_independently_match_exact_committed_git_blobs": true,
+    "feature_source_sha256": {
+      "apps/web/src/App.tsx": "7398c4835d17238d0ba29dd854da34106fc0a0af5ea4cc54a1bee6f8df566d15",
+      "apps/web/src/ProjectTextPicker.tsx": "6372f62f07a66f204e9fbdd2cb6c739b0eb254b33e551b2cec26295ed7dd4968",
+      "apps/web/tests/projectTextPicker.test.ts": "45a89dd557f380ab9801b5d13aecbe637119d484233c1b4f104aaf16f672dee6",
+      "apps/web/tests/browser/backend-workspace-documents.spec.ts": "7e77c386ca15aacad920ba768335bcef435248fd4fe56c572513776a9a77fabc",
+      "docs/dev/decisions/0017-saved-project-research-files.md": "fca69bc0f8a5ee45ced5fef38de9c3e1ee2ca1acd160ff104f4fbe0f23194d16"
+    }
+  },
+  "verification": {
+    "actual_api_core": {
+      "passed": 42,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "receipt": {
+        "path": ".data/workspace-documents/20261125T064021Z-3f7334c7/result.json",
+        "sha256": "3c463c26fae9b6081ddad6bb4985b0731539c7c11f9e923f1586823fcabea2b4"
+      },
+      "junit": {
+        "path": ".data/workspace-documents/20261125T064021Z-3f7334c7/api-pytest.xml",
+        "sha256": "3e7ca2b362229610c99d4fc7e172e0280fce35d4119b0ce08792f70fc1adc925"
+      }
+    },
+    "actual_chromium": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "milestones_passed": 9,
+      "milestones": [
+        {
+          "id": "genuine-encrypted-txt-auto-binds-opaque-snapshots-and-source-record-downloads-exact-original",
+          "passed": true
+        },
+        {
+          "id": "explicit-deep-and-lost-ack-replay-preserve-original-byte-provenance-and-history",
+          "passed": true
+        },
+        {
+          "id": "three-real-report-export-quotes-jobs-downloads-preserve-document-lineage-and-checksums",
+          "passed": true
+        },
+        {
+          "id": "synchronous-project-copy-retains-dependent-export-authority-without-new-charge",
+          "passed": true
+        },
+        {
+          "id": "running-local-document-cancel-discards-captured-excerpts-and-releases-eighty-once",
+          "passed": true
+        },
+        {
+          "id": "actual-source-delete-after-capture-prevents-publication-and-refunds-original-hold",
+          "passed": true
+        },
+        {
+          "id": "deletion-and-expiry-hide-api-sse-account-export-report-exports-and-old-fresh-copied-downloads-without-financial-loss",
+          "passed": true
+        },
+        {
+          "id": "foreign-workspace-never-acquires-original-or-report-content",
+          "passed": true
+        },
+        {
+          "id": "eight-admissions-reconcile-525-charged-160-released-zero-holds-and-zero-model-search-provider-calls",
+          "passed": true
+        }
+      ],
+      "receipt": {
+        "path": ".data/workspace-documents/20261125T064036Z-51924811/result.json",
+        "sha256": "f3c5b152a49162ad6b9d1c3cc61a68130229d2874f22305cdd435dbcabc61e9c"
+      },
+      "browser_report": {
+        "path": ".data/workspace-documents/20261125T064036Z-51924811/browser-report.json",
+        "sha256": "82ed715ade59535815cf1835a2e9f30251659c1f6e4d007e70285221aaac17ad"
+      },
+      "browser_receipt_sha256": "3fd186906745a9169b3b96a9bf07da380ce0246ed992c5b8d74f12b4f67d8e57"
+    },
+    "root_full_web": {
+      "passed": 507,
+      "test_files_passed": 21,
+      "build_passed": true,
+      "receipt": {
+        "path": ".data/project-text-picker/web-20261125T064412Z/result.json",
+        "sha256": "0d7abbb1d4bd8706ea10ff0e67eedfac974f7f9a1bab102d5cb5bdd95776fb70"
+      },
+      "logs": [
+        {
+          "name": "web",
+          "exit_code": 0,
+          "sha256": "3b2e955cbf30e4ab817023b59332029c5702c4f356d19a2f629232ab81fd051c",
+          "path": ".data/project-text-picker/web-20261125T064412Z/web.log"
+        },
+        {
+          "name": "build",
+          "exit_code": 0,
+          "sha256": "d431a46d657a68637fc6bda9c2d3c421502cec71a0bf100b7b3b63f8db09a86d",
+          "path": ".data/project-text-picker/web-20261125T064412Z/build.log"
+        }
+      ]
+    },
+    "owner_focused_report": {
+      "reported_passed": 58,
+      "new_picker_cases_included": 9,
+      "evidence_kind": "Reported tool output; no separate raw58 receipt claimed. The auditable507-case full web run contains this focused group.",
+      "not_additive_to_full_web": true
+    }
+  },
+  "actual_ui_assertions": {
+    "original_a_uploaded_through_composer": true,
+    "original_b_uploaded_through_project_details": true,
+    "existing_a_b_selected_without_reupload_or_job_creation": true,
+    "fresh_authorized_asset_lookup_before_attachment": true,
+    "draft_reload_restores_prompt_and_original_asset_ids": true,
+    "uncertain_submission_locks_picker_and_retry_reuses_job": true,
+    "genuine_cursor_pagination_requests": 5,
+    "pagination_method": "Existing public project-assets GET changed only by lowering limit to1; backend, cursor generation and response bodies unmodified. Three real exported assets occupy newer pages before saved TXT files.",
+    "upload_reservations": 4,
+    "admitted_jobs": 8,
+    "job_post_requests": 9,
+    "decoder_invocations": 4,
+    "first_actual_feature_attempt_passed": true
+  },
+  "retained_integration": {
+    "settlements": 8,
+    "charged_credits": 525,
+    "released_credits": 160,
+    "held_credits": 0,
+    "json_original_markdown_html_pdf_account_archive_checks_passed": true,
+    "deletion_expiry_foreign_scope_and_financial_audit_invariants_passed": true,
+    "pdf_renderer_profile": {
+      "profile": "bengali-latin-harfbuzz-v1",
+      "scripts": [
+        "Bengali",
+        "Latin"
+      ],
+      "font_names": {
+        "Latin": "TulsheLatin-ae7b7855e115a596",
+        "Bengali": "TulsheBengali-403ab40ccdc302a3"
+      },
+      "font_sha256": {
+        "Latin": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+        "Bengali": "403ab40ccdc302a38c85c9dfeb2bd5909d8d86e608b9c8417cd691154b68666f"
+      },
+      "source_sha256": "5ce15c36c20725840581f052db03a760aabf68ba5bff49f69b0ff3487c4e4663",
+      "harfbuzz_version": "15.0.0",
+      "reportlab_version": "5.1.0",
+      "uharfbuzz_version": "0.57.0",
+      "logical_text_policy": "pdf-actualtext-utf16be-v1",
+      "unsupported_script_policy": "visible-unicode-escape-v1"
+    },
+    "actual_pdf_sha256": "fa596e4a2eb04366496b07ed42e676eaa5eebcc11b667992406dc14074427660",
+    "actual_pdf_unicode_component": {
+      "passed": true,
+      "sha256": "fa596e4a2eb04366496b07ed42e676eaa5eebcc11b667992406dc14074427660",
+      "size_bytes": 56306,
+      "text_sha256": "e0cad01b7c2178c94f6209164c007b77eaa7feeda2699e84fcf6ce18f72c971a",
+      "visible_text_sha256": "d79113f62ef3dc8b17344cd388d1910035bcd65fad33083f00f78c1eca79264f",
+      "supported_texts_verified": 3,
+      "fonts": [
+        {
+          "name": "AAAAAA+DejaVuSans",
+          "embedded": true,
+          "subset": true,
+          "unicode_map": true
+        },
+        {
+          "name": "AAAAAA+Lohit-Bengali",
+          "embedded": true,
+          "subset": true,
+          "unicode_map": true
+        }
+      ],
+      "replacement_or_private_use_characters": 0,
+      "supported_bengali_unicode_escape_replacements": 0,
+      "appendix_ascii_json_escapes_allowed": true,
+      "tools": {
+        "pdftotext": {
+          "path": "/usr/bin/pdftotext",
+          "sha256": "0fb98ea179e19154a90202608c164f2a319b79f16576fa6534b2d601033565e7"
+        },
+        "pdffonts": {
+          "path": "/usr/bin/pdffonts",
+          "sha256": "9855e69c629b8d67423864ba4657750efba3c76370ca02106b157668e9c2190c"
+        }
+      },
+      "scope": "Bengali/Latin component extraction and embedded-font checks; no human or model qualification."
+    },
+    "previous_f4_evidence": {
+      "path": "artifacts/verification/unicode-pdf/current.json",
+      "sha256_at_tested_commit": "74fa540036ca6f7557d383b9f0ff1bdb49233b0e5c02de159cc86b7f14561067"
+    },
+    "old_f4_evidence_rewritten": false
+  },
+  "cleanup": {
+    "source_stable": true,
+    "all_owned_processes_and_descendants_stopped": true,
+    "owned_ports_released": true,
+    "owned_api_and_browser_schemas_removed": true,
+    "all_four_exact_owned_decoder_names_absent": true,
+    "production_plaintext_empty_before_harness_disposal": true,
+    "before_disposal_receipt": {
+      "path": ".data/workspace-documents/20261125T064036Z-51924811/inspection-before-disposal.json",
+      "sha256": "0922993767014c6ef0ac8cba2ee25b4e949b05b182863476d50800b2f37c6ad1"
+    },
+    "exact_owned_ram_scratch_removed": true,
+    "owned_postgres_container_volume_network_removed": true,
+    "coordinator": {
+      "path": ".data/workspace-documents/coordinator-20261125T064019Z-7288a93c/result.json",
+      "sha256": "b3b4f1c5c4a4c2e3b124e8873f1f03f9eafcd81816501f9760f9df8427a50e1a"
+    },
+    "main_database_touched": false
+  },
+  "forbidden_effects": {
+    "additional_uploads_due_to_saved_selection": 0,
+    "additional_jobs_due_to_saved_selection": 0,
+    "model_calls": 0,
+    "gpu_calls": 0,
+    "provider_calls": 0,
+    "model_stages": 0,
+    "inference_attempts": 0
+  },
+  "independent_review": {
+    "passed": true,
+    "blockers": 0,
+    "method": "Read-only actual JUnit/Chromium/custody and ledger reconciliation, exact2121-file captured source maps matched committed Git blobs, feature source guards reviewed. No extra resource or test campaign executed by reviewer."
+  },
+  "qualification": {
+    "native_model_gpu": false,
+    "human_linguistic_review": false,
+    "production_research_quality": false,
+    "new_backend_or_contract_qualification": false,
+    "notes": [
+      "The existing byte-range workspace TXT research and Bengali/Latin PDF component remain the retained workflow.",
+      "This UI integration evidence does not expand the qualified model, script, source or production-concurrency scope."
+    ]
+  }
+}

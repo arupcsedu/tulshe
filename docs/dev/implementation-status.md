@@ -84,10 +84,21 @@ observed geometric precision with unchanged comparison thresholds and PDFs.
 No human linguistic, RTL/CJK/emoji, PDF/UA, native-model or production
 qualification is inferred.
 
-The next sequential feature lets fresh research prompts select existing project
-TXT files without uploading them again. Main remains on `7ceeb60` until accepted
-integration is refreshed. Native model verification still needs free capacity on
-physical A100s 0 and 4; unrelated workloads remain untouched.
+## Saved project text-file selection
+
+Source `2d7318e` adds a compact research file picker with fresh asset validation,
+pagination, draft recovery and submission locking. All 507 web tests and the
+production build pass. The [independent evidence](../../artifacts/verification/project-text-picker/README.md)
+records 42 API cases and the full nine-milestone Chromium journey. A source
+uploaded from Project details is reused without another upload; five genuine
+paginated requests traverse report-only pages to older TXT files. Four uploads,
+eight admitted jobs, 525 charged, 160 released and zero held remain unchanged.
+All source, original byte-range, PDF, privacy and exact cleanup checks pass.
+
+Final integrated structured-JSON/research-report regressions and a local refresh
+of the 15 owned application services are next. Main remains on `7ceeb60` until
+that accepted integration is refreshed. Native model verification still needs
+free capacity on physical A100s 0 and 4; unrelated workloads remain untouched.
 
 ## November 24 completed CPU/backend wave
 

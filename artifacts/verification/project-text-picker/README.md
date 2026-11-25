@@ -1,0 +1,9 @@
+# Saved project TXT picker verification
+
+Candidate `2d7318e8e36f5bbb078ad8a843ff8ae56d72ce35` passed its first actual integration campaign: 42 core/API cases and one Chromium journey covering all nine milestones. The captured 2,121-file source maps remained unchanged and were independently matched to exact committed Git blobs. The full web suite passed 507 tests across 21 files, and the production TypeScript/Vite build passed. The owner reported 58 focused passes, including nine new picker cases; these overlap the full suite and are not added as separate independent coverage.
+
+The browser uploaded original A through the composer and B through Project Details, then selected saved A/B without another upload or job. Reload restored the prompt and asset IDs. A lost acknowledgement locked the picker and retried the existing job. After three real report exports, lowering only the public GET page limit to one exercised five genuine cursor requests to reach the saved TXT files; backend responses and cursor generation were unchanged.
+
+Totals remained four upload reservations, four real offline decoders and eight admitted jobs (nine POSTs including replay). Eight single settlements charged 525 credits, released 160 and left zero held. Original/JSON/Markdown/HTML/PDF/account-archive downloads, source revocation, foreign scope, cancellation and unchanged financial/audit history remained verified. The Bengali/Latin PDF renderer and prior F4 evidence were retained without changing their qualification scope.
+
+Production plaintext was empty before fixture disposal. All owned processes, ports, schemas, decoder names, RAM scratch and the PostgreSQL container/volume/network were cleaned. No model, provider or GPU calls occurred. This feature adds web selection of existing authorized files; it introduces no backend, contract or model capability. Human linguistic review, native inference, production research quality and concurrency are outside this evidence.
