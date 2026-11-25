@@ -29,7 +29,10 @@ try{
  const context=await browser.newContext({viewport:{width:2000,height:900},deviceScaleFactor:1});
  await context.route('**/*',async route=>{result.unexpected_requests.push(route.request().url());await route.abort('blockedbyclient');});
  const page=await context.newPage();page.setDefaultTimeout(15000);
- await page.setContent(`<html><head><style>${fontCss}\nhtml,body{margin:0;padding:0;background:white;color:black}#line{font-family:${family.join(',')};font-size:24px;font-weight:400;font-style:normal;font-kerning:normal;font-variant-ligatures:normal;line-height:70px;white-space:pre;width:2000px;height:70px;overflow:hidden}</style></head><body><div id="line"></div></body></html>`);
+ await page.setContent(`<html><head><style>${fontCss}\nhtml,body{margin:0;padding:0;background:white;color:black}#line{font-family:${family.join(',')};font-size:24px;font-weight:400;font-style:normal;font-kerning:normal;font-variant-ligatures:normal;text-rendering:geometricPrecision;line-height:70px;white-space:pre;width:2000px;height:70px;overflow:hidden}</style></head><body><div id="line"></div></body></html>`);
+ // Compare unhinted vector advances; default screen rendering rounds them.
+ result.text_rendering=await page.locator('#line').evaluate(node=>getComputedStyle(node).textRendering);
+ if(result.text_rendering.toLowerCase()!=='geometricprecision')throw new Error('Vector-precision reference was not applied');
  await page.evaluate(()=>document.fonts.ready);
  for(let index=0;index<spec.vectors.length;index++){
   const [id,text]=spec.vectors[index];await page.locator('#line').evaluate((node,value)=>{node.textContent=value},text);

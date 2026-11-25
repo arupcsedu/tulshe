@@ -18,6 +18,9 @@ qualification for that script.
 Generate a finite PDF component fixture with the production TextBlock. Independently
 render each same logical string in cached Chromium using only the exact pinned
 font bytes, a CSS font size matching the PDF's 96-DPI raster size, and no network.
+The DOM uses observed `text-rendering: geometricPrecision` so its advances match
+unhinted PDF design units. Default screen hinting rounds advances and accumulates
+spacing differences; its original failed comparison is retained separately.
 Compare ink crops with bounded translation and antialiasing tolerance; preserve
 the expected/actual/difference montage and per-vector metrics. Require deliberately
 unshaped Bengali and blank-image negative controls to fail the same comparator.

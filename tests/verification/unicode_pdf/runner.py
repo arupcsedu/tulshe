@@ -219,7 +219,7 @@ def main():
         reference = json.loads((folder / 'reference.json').read_text())
         assert code == 0 and reference['passed'] and not reference['unexpected_requests']
         result['chromium'] = {key: reference[key] for key in ('chromium_executable',
-            'chromium_executable_sha256', 'chromium_version', 'playwright_version', 'unexpected_requests')}
+            'chromium_executable_sha256', 'chromium_version', 'playwright_version', 'unexpected_requests', 'text_rendering')}
         phase = 'independent-raster-comparison'
         for source, prefix in [(rendered['positive_pdf'], 'actual'), (rendered['unshaped_pdf'], 'unshaped')]:
             subprocess.run([tools['pdftoppm']['path'], '-r', '96', '-png', source,
