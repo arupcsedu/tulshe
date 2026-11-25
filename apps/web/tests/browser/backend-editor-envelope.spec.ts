@@ -132,7 +132,8 @@ test('maximum saved editor snapshot exports actual 1080p MP4 and exact stereo WA
  check('six-public-timeline-rejections-and-one-project-wav-quote-rejection-create-no-job-reservation-or-wallet-change');
 
  async function submit(format:string){
-  await page.getByRole('combobox',{name:/^Export format/}).selectOption(format);
+  const selector=page.getByRole('combobox',{name:/^Export format/});
+  if(await selector.inputValue()!==format)await selector.selectOption(format);
   await expect(page.locator('.export-controls')).toContainText('5 credits maximum');
   const admitted=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/jobs'&&response.request().method()==='POST');
   await page.getByRole('button',{name:'Export',exact:true}).click();
