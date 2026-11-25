@@ -2,15 +2,18 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import base64
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+import zlib
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -36,6 +39,37 @@ def isolated_environment(folder, scratch):
         NODE_DISABLE_COMPILE_CACHE='1', PWTEST_CACHE_DIR=str(folder / 'playwright-transform-cache'),
         TMPDIR=str(scratch / 'tmp'), TULSHE_PLAINTEXT_TMPDIR=str(scratch))
     return environment
+
+
+def actual_text_spans(path):
+    """Boundedly inspect this owned fixture PDF, independent of Poppler bidi.
+
+    This is a narrow inspector for the renderer's ASCII85/Flate content streams,
+    not a general PDF parser. Unsupported RTL extraction is outside this profile,
+    while its original logical ActualText metadata must still remain exact.
+    """
+    path = Path(path)
+    assert path.stat().st_size <= 16 * 1024 * 1024
+    raw, result, total, streams = path.read_bytes(), [], 0, 0
+    for match in re.finditer(rb'stream\r?\n(.*?)endstream', raw, flags=re.S):
+        streams += 1
+        assert streams <= 128
+        data = match.group(1).strip(b'\r\n')
+        header = raw[max(0, match.start() - 200):match.start()]
+        try:
+            if b'ASCII85Decode' in header:
+                data = base64.a85decode(data, adobe=True)
+            decoder = zlib.decompressobj()
+            decoded = decoder.decompress(data, 4 * 1024 * 1024 + 1)
+            assert len(decoded) <= 4 * 1024 * 1024 and decoder.eof
+        except (ValueError, zlib.error):
+            continue
+        total += len(decoded)
+        assert total <= 16 * 1024 * 1024
+        for encoded in re.findall(rb'/ActualText\s*<FEFF([0-9a-fA-F]*)>', decoded):
+            assert len(encoded) <= 1024 * 1024
+            result.append(bytes.fromhex(encoded.decode('ascii')).decode('utf-16-be'))
+    return result
 
 
 def main():
@@ -160,8 +194,15 @@ def main():
         if pages and not pages[-1].strip():
             pages.pop()
         assert len(pages) == len(rendered['logical_vectors'])
-        assert all(page.strip('\r\n') == expected for page, (_, expected) in zip(pages, rendered['logical_vectors']))
-        result['logical_pages_exact'] = len(pages)
+        assert actual_text_spans(rendered['positive_pdf']) == [text for _, text in rendered['logical_vectors']]
+        assert all(page.strip('\r\n') == expected for page, (_, expected)
+                   in zip(pages[:-1], rendered['logical_vectors'][:-1]))
+        result['actualtext_original_logical_spans_exact'] = len(pages)
+        result['supported_poppler_logical_pages_exact'] = len(pages) - 1
+        result['unsupported_rtl_extraction'] = {
+            'qualified': False, 'actualtext_original_exact': True,
+            'poppler_text_sha256': hashlib.sha256(pages[-1].strip('\r\n').encode()).hexdigest(),
+            'reason': 'RTL is outside the Bengali/Latin profile. Poppler may add bidi controls or reorder unsupported RTL text; original ActualText remains exact and the explicit visual escape fallback is compared separately.'}
         page_text = subprocess.run([tools['pdftotext']['path'], '-enc', 'UTF-8', '-raw',
             rendered['pagination_pdf'], '-'], capture_output=True, text=True, timeout=15, check=True).stdout
         assert 2 <= page_text.count('\f') <= 16
