@@ -632,7 +632,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -660,7 +660,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -3273,6 +3273,57 @@
       }
     },
     {
+      "id": "quote-approved-web-sections-pins",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "research-web-brief",
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "data_handling_terms": "Synthetic current pipeline codec fixture only; no network requests or source-policy approval.",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "research_brief",
+        "model_id": "approved-web-extractive",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "approved-web-synthetic-profile-aaaaaaaaaaaa",
+        "research_web_pins": {
+          "pipeline_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "pipeline_release_id": "approved-web-extractive-v2",
+          "profile_id": "synthetic-codec-profile",
+          "profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_relation_policy": "explicit-source-facts-v1",
+          "verifier": "exact-source-substring-sha256-v1"
+        },
+        "route": "approved-web-readonly",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v2"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
       "id": "quote-provider-policy-pins",
       "schema": "Quote",
       "value": {
@@ -4621,7 +4672,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -4649,7 +4700,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -7711,7 +7762,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -7739,7 +7790,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -9954,7 +10005,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -9982,7 +10033,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -12760,7 +12811,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -12788,7 +12839,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -14827,7 +14878,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null
@@ -14855,7 +14906,7 @@
             "provider": null,
             "qualified": false,
             "readiness": "dev_ready",
-            "release_id": "fixture-research-v1",
+            "release_id": "fixture-research-v2",
             "retention_days": 30,
             "route": "fixture-sglang",
             "unavailable_reason": null

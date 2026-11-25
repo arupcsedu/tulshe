@@ -52,7 +52,8 @@ def failure_details(error):
 
 def _terminal_options(job):
     from .fixed_tools import selected
-    return {'expected_worker_lease':job.get('_lease_token')} if selected(job.get('payload',{})) else {}
+    payload=job.get('payload',{})
+    return {'expected_worker_lease':job.get('_lease_token')} if selected(payload) or payload.get('mode') in {'research_brief','deep_research'} else {}
 
 
 def _text_intent(job, *, structured=False):
@@ -189,7 +190,7 @@ def execute(job):
     try:return _execute(job,lost)
     except LeaseLost:
         from .fixed_tools import selected
-        if not selected(job['payload']):raise
+        if not selected(job['payload']) and job['payload'].get('mode') not in {'research_brief','deep_research'}:raise
         # A worker refund can lose its lease while waiting for a credit lot.
         # The transaction has rolled back; a current owner decides the outcome.
         return
@@ -410,7 +411,7 @@ def _execute(job,lost):
                 if tool_workflow:jobs.terminal(conn,workspace,ident,'failed',error=error,**_terminal_options(job))
                 elif sglang_text and not jobs.text_profile_current(current['payload']):_withdrawn_text(conn,job)
                 elif native_text and not structured and current['output_text']:jobs.terminal(conn,workspace,ident,'partial',0,{'text':current['output_text'],'provenance':result['provenance'],'notice':'Saved partial text; no automatic inference replay or charge without final usage.'},error)
-                else:jobs.terminal(conn,workspace,ident,"failed",error=error)
+                else:jobs.terminal(conn,workspace,ident,"failed",error=error,**_terminal_options(job))
 
 def _publish(job,result,path,mime,metadata):
     """Commit verified bytes and result together, after cancellation arbitration."""
@@ -470,9 +471,12 @@ def _hold_result(conn,job,result,decision,asset_id=None):
     from . import crypto
     from .operations import assert_writer
     assert_writer(conn)
+    research=job['payload'].get('mode') in {'research_brief','deep_research'}
+    if research and not _owns(conn,job):raise LeaseLost('A stale research worker cannot quarantine a report')
     sealed=crypto.seal_json(result,context='quarantined-job:'+job['workspace_id']+':'+job['id'])
     conn.execute('INSERT INTO quarantined_results(job_id,asset_id,result_ciphertext) VALUES(%s,%s,%s) ON CONFLICT(job_id) DO NOTHING',(job['id'],asset_id,jsonb(sealed)))
     conn.execute("UPDATE jobs SET state='validating',result=NULL,output_text='',error=%s,updated_at=now() WHERE id=%s",(jsonb({'code':'safety_review_required','message':'The result is held for a safety decision.','details':decision.public()}),job['id']))
+    if research and not _owns(conn,job):raise LeaseLost('The research hold lease expired before retention')
     from .execution_accounting import close as close_lease
     close_lease(conn,job['id'],'safety_hold',expected_token=job.get('_lease_token'))
     conn.execute('UPDATE outbox SET done=true,lease_until=NULL,lease_token=NULL WHERE job_id=%s',(job['id'],))
@@ -520,6 +524,7 @@ def _finish(conn,job,result,*,safety_decision=None):
     accepted_report_digest=None
     def research_guard():
         nonlocal accepted_report_digest
+        if not _owns(conn,job):raise LeaseLost('The research publication lease was superseded')
         fingerprint=research_report.report_digest(result)
         if accepted_report_digest is not None and fingerprint!=accepted_report_digest:
             raise ResearchError('REPORT_POLICY','The scanned report changed before settlement')
@@ -533,14 +538,14 @@ def _finish(conn,job,result,*,safety_decision=None):
     decision=safety_decision or safety.check_output(conn,job,text=result.get('text') if 'text' in result else json.dumps(result.get('report',{}),sort_keys=True,ensure_ascii=False))
     if not jobs.text_profile_current(current['payload']):
         _withdrawn_text(conn,job);return
-    if decision.status=='block':
-        jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()},**_terminal_options(job));return
-    if decision.status!='allow':_hold_result(conn,job,result,decision);return
     if organized_research:
-        # Also applies when staff release the original encrypted safety hold.
+        # Recheck before either a safety hold or any terminal output decision.
         try:research_guard()
         except ResearchError as exc:
             _invalid_research(conn,job,current,exc);return
+    if decision.status=='block':
+        jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()},**_terminal_options(job));return
+    if decision.status!='allow':_hold_result(conn,job,result,decision);return
     if current['payload'].get('route')=='trained-private-smollm-cpu' and not publishable(conn,current):return
     result.setdefault('provenance',{})['safety']=decision.public()
     sglang=current['payload'].get('route')=='native-sglang-text'
@@ -570,6 +575,7 @@ def _finish(conn,job,result,*,safety_decision=None):
     _complete_text_result(conn,job,current,result)
 
 def _invalid_research(conn,job,current,error):
+    if not _owns(conn,job):raise LeaseLost('A stale research worker cannot settle or refund after publication validation')
     web=current['payload'].get('route')=='approved-web-readonly'
     jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
         'code':'research_source_unavailable' if web else 'research_report_invalid',
@@ -607,7 +613,7 @@ def _complete_text_result(conn,job,current,result,*,structured=False,publication
     jobs.emit(conn,job["id"],"result",result)
     if result.get('usage'):conn.execute('UPDATE inference_attempts SET usage=%s,updated_at=now() WHERE job_id=%s',(jsonb(result['usage']),job['id']))
     if publication_guard:publication_guard()
-    jobs.terminal(conn,job["workspace_id"],job["id"],state,charged,result,**_terminal_options(job))
+    jobs.terminal(conn,job["workspace_id"],job["id"],state,charged,result,publication_guard=publication_guard,**_terminal_options(job))
 
 def resolve_quarantined(conn,case,decision):
     """Private staff resolution publishes the original bytes, never another inference."""

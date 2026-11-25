@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from services.research.report import FROZEN_RELEASE,WEB_RELEASE
 VERSION = "1.0.0"
 FIXTURE_PRICE_VERSION = "price_2026_11_v5"
 NOW = "2026-11-14T20:00:00Z"
@@ -134,7 +135,7 @@ for name in ["Capability","Quote","ArtifactManifest"]:
     schemas[name]["properties"]["adapter_digest"]={"type":"string","pattern":"^[0-9a-f]{64}$"}
 schemas["Quote"]["properties"]["provider_details"]=ANY
 schemas["ResearchWebPins"] = obj({
-    "pipeline_release_id": enum(["approved-web-extractive-v1"]),
+    "pipeline_release_id": enum(["approved-web-extractive-v1",WEB_RELEASE]),
     "pipeline_digest": {"type":"string","pattern":"^[0-9a-f]{64}$"},
     "profile_id": {"type":"string","minLength":1,"maxLength":64},
     "profile_sha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
@@ -602,7 +603,7 @@ def fixtures():
     asset = {"id": "asset_fixture", "workspace_id": ws["id"], "project_id": project["id"], "filename": "evidence.txt", "mime_type": "text/plain", "size_bytes": 18, "sha256": hashlib.sha256(b"Synthetic evidence").hexdigest(), "state": "uploading", "created_at": NOW, "expires_at": "2026-12-14T20:00:00Z"}
     events = [{"id": f"job_fixture:{seq}", "job_id": "job_fixture", "sequence": seq, "type": ty, "data": data, "created_at": NOW} for seq, ty, data in [(1,"state",{"state":"queued"}),(2,"state",{"state":"processing"}),(3,"token",{"text":"Welcome to Tulshe."}),(4,"state",{"state":"validating"}),(5,"result",{"state":"completed","charged_credits":20,"released_credits":0})]]
     caps = []
-    for id_, mode, price, route, release, paid, limits in [("text-standard","text",20,"fixture-vllm","fixture-text-v1",False,{"input_tokens":8000,"output_tokens":2000}),("research-brief","research_brief",80,"fixture-sglang","fixture-research-v1",False,{"searches":12,"pages":10}),("research-deep","deep_research",350,"fixture-sglang","fixture-research-v1",True,{"searches":60,"pages":20}),("song-standard","song",50,"native-codec-fixture","fixture-media-v1",False,{"duration_seconds":120}),("speech-standard","speech",60,"native-codec-fixture","fixture-media-v1",False,{"duration_seconds":60}),("effects-standard","effects",50,"native-codec-fixture","fixture-media-v1",False,{"duration_seconds":30}),("video-draft","video",225,"native-codec-fixture","fixture-media-v1",True,{"duration_seconds":5,"width":1280,"height":720}),("video-quality","video",500,"native-codec-fixture","fixture-media-v1",True,{"duration_seconds":6,"width":1920,"height":1080})]:
+    for id_, mode, price, route, release, paid, limits in [("text-standard","text",20,"fixture-vllm","fixture-text-v1",False,{"input_tokens":8000,"output_tokens":2000}),("research-brief","research_brief",80,"fixture-sglang",FROZEN_RELEASE,False,{"searches":12,"pages":10}),("research-deep","deep_research",350,"fixture-sglang",FROZEN_RELEASE,True,{"searches":60,"pages":20}),("song-standard","song",50,"native-codec-fixture","fixture-media-v1",False,{"duration_seconds":120}),("speech-standard","speech",60,"native-codec-fixture","fixture-media-v1",False,{"duration_seconds":60}),("effects-standard","effects",50,"native-codec-fixture","fixture-media-v1",False,{"duration_seconds":30}),("video-draft","video",225,"native-codec-fixture","fixture-media-v1",True,{"duration_seconds":5,"width":1280,"height":720}),("video-quality","video",500,"native-codec-fixture","fixture-media-v1",True,{"duration_seconds":6,"width":1920,"height":1080})]:
         caps.append({"id":id_,"name":id_.replace("-"," ").title(),"mode":mode,"model_id":"fixture-text" if mode=="text" else "fixture-research" if mode in ["research_brief","deep_research"] else "fixture-media", "route":route,"release_id":release,"readiness":"dev_ready","qualified":False,"environment_profile":"cpu-dev","available":True,"unavailable_reason":None,"price_credits":price,"parameters":{},"limits":limits,"languages":["en"],"external":False,"provider":None,"retention_days":30,"paid_only":paid})
     for ext_id, ext_mode, ext_price in [("external-video", "video", 124), ("external-audio", "song", 21)]:
         caps.append({"id": ext_id, "name": ext_id.replace("-", " ").title() + " fixture", "mode": ext_mode, "model_id": ext_id + "-fixture", "route": "fixture-mcp", "release_id": "fixture-provider-v1", "readiness": "dev_ready", "qualified": False, "environment_profile": "cpu-dev", "available": True, "price_credits": ext_price, "parameters": {}, "limits": {"duration_seconds": 5 if ext_mode == "video" else 120}, "languages": ["en"], "external": True, "provider": "fixture-provider", "paid_only": True, "provider_details": {"region": "us", "retention_policy": "fixture-no-external-transfer", "policy_version": "fixture-consent-v1", "data_destination": "local deterministic fixture", "live_enabled": False}})

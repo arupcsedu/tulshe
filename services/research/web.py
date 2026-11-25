@@ -23,7 +23,9 @@ from .engine import ResearchBudget, ResearchError, _integer_limit, canonical_url
 from .fetch import GuardedFetcher, SourcePolicy, pinned_get
 from .relations import VERSION as RELATION_VERSION, annotate
 
-RELEASE = "approved-web-extractive-v2"
+from .report import WEB_RELEASE
+
+RELEASE = WEB_RELEASE
 PARTIAL_TERMS = "Captured verified excerpts may be delivered and charged within the quoted maximum when source or attempt budgets end. No usable verified excerpts means zero charge."
 MAX_CONFIG_BYTES = 65536
 MAX_SEARCH_BYTES = 524288

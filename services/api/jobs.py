@@ -416,19 +416,19 @@ def admit(conn,workspace,user,quote_id,key):
     audit(conn,workspace["id"],user["user_id"],"job.admitted",ident,{"quote_id":quote_id,"max_credits":q["max_credits"]})
     return public_job(get_job(conn,workspace["id"],ident))
 
-def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expected_worker_lease=None):
+def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expected_worker_lease=None,publication_guard=None):
     conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace,))
     job=internal_job(conn,workspace,ident,True)
     if job["state"] in config.TERMINAL: return public_job(job,conn=conn)
     from .operations import assert_writer
     assert_writer(conn)
     from . import fixed_tools
-    worker_refund_fenced=fixed_tools.selected(job['payload']) and expected_worker_lease is not None
+    worker_refund_fenced=(fixed_tools.selected(job['payload']) or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
     def check_worker_lease():
         from .worker import _owns,LeaseLost
         assert_writer(conn)
         if not isinstance(expected_worker_lease,str) or not expected_worker_lease or not _owns(conn,{**job,'_lease_token':expected_worker_lease}):
-            raise LeaseLost('A stale calculator worker cannot commit settlement after a blocked credit lot')
+            raise LeaseLost('A stale worker cannot commit settlement after a blocked credit lot')
     if worker_refund_fenced:check_worker_lease()
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
     if job['payload'].get('route')==sglang_text.ROUTE:
@@ -460,6 +460,7 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
             validate_publication(conn,job,result)
     billing.settle(conn,job,charged)
     if worker_refund_fenced:check_worker_lease()
+    if publication_guard:publication_guard()
     if state=='completed' and fixed_tools.selected(job['payload']):
         # A reserved credit-lot lock can wait after the earlier proof. The
         # publication savepoint rolls settlement and output back on withdrawal.

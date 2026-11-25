@@ -30,6 +30,11 @@ layout fields. A late failure rolls back result/validating events and releases
 the original hold once. Approved-web reports retain their existing stricter
 source authority, retention and budget checks. Other organized reports retain
 their accepted source scope, component pins and attempt/evidence budgets.
+New accepted release/pipeline identities require section metadata even when both
+optional fields have been removed. Research worker leases are checked before and
+after credit settlement and in late failure/hold paths. Expiry rolls back writes
+without refunding or charging from the stale worker; the next owner may retain
+the original report once. Tokenless authorized staff release remains supported.
 
 The browser verifies saved source digests, quote support and section references.
 Invalid organization falls back to captured supported claims with a visible

@@ -1,11 +1,12 @@
 from . import config, routing
 from .limits import upload_policy
+from services.research.report import FROZEN_RELEASE
 
 def capabilities(plan,workspace_id=None):
     specs=[
       ("text-standard","text","Qwen interactive · fixture",20,"fixture-vllm","fixture-text-v1",{"max_input_tokens":8000,"max_output_tokens":2000}),
-      ("research-brief","research_brief","Research Brief · frozen corpus",80,"fixture-sglang","fixture-research-v1",{"max_searches":12,"max_pages":10,"max_output_tokens":2500}),
-      ("research-deep","deep_research","Deep Research · frozen corpus",350,"fixture-sglang","fixture-research-v1",{"max_searches":60,"max_pages":20,"max_output_tokens":6000}),
+      ("research-brief","research_brief","Research Brief · frozen corpus",80,"fixture-sglang",FROZEN_RELEASE,{"max_searches":12,"max_pages":10,"max_output_tokens":2500}),
+      ("research-deep","deep_research","Deep Research · frozen corpus",350,"fixture-sglang",FROZEN_RELEASE,{"max_searches":60,"max_pages":20,"max_output_tokens":6000}),
       ("song-standard","song","Song · synthetic codec test",50,"native-codec-fixture","fixture-media-v1",{"max_duration_seconds":120}),
       ("speech-standard","speech","Speech · synthetic codec test",60,"native-codec-fixture","fixture-media-v1",{"max_duration_seconds":60}),
       ("effects-standard","effects","Effects · synthetic codec test",50,"native-codec-fixture","fixture-media-v1",{"max_duration_seconds":30}),

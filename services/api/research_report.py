@@ -6,9 +6,19 @@ import hashlib
 from services.research.engine import ResearchError,verify_report
 
 
+def requires_sections(quote):
+    from services.research.report import REPORT_RELEASES
+    if quote.get('mode') not in {'research_brief','deep_research'}:return False
+    route=quote.get('route');expected=REPORT_RELEASES.get(route)
+    if expected is None:return False
+    if quote.get('release_id')==expected:return True
+    pins=quote.get('research_web_pins' if route=='approved-web-readonly' else 'research_model_pins',{})
+    return isinstance(pins,dict) and pins.get('pipeline_release_id')==expected
+
+
 def selected(quote,result):
     report=result.get('report')
-    return quote.get('route')=='approved-web-readonly' or isinstance(report,dict) and ('layout_version' in report or 'sections' in report)
+    return requires_sections(quote) or quote.get('route')=='approved-web-readonly' or isinstance(report,dict) and ('layout_version' in report or 'sections' in report)
 
 
 def report_digest(result):
@@ -46,6 +56,11 @@ def _budget(quote,report):
 
 def validate_publication(quote,result):
     if not selected(quote,result):return
+    if requires_sections(quote):
+        from services.research.report import VERSION
+        report=result.get('report')
+        if not isinstance(report,dict) or report.get('layout_version')!=VERSION or 'sections' not in report:
+            raise ResearchError('REPORT_POLICY','The accepted research release requires verified report sections')
     if quote.get('route')=='approved-web-readonly':
         from .research_web import validate_publication as validate_web
         return validate_web(quote,result)

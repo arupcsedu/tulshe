@@ -27,6 +27,16 @@ charge zero, release the original 80-credit hold once, and perform no model call
 The deletion case proves a live organized report cannot downgrade into legacy
 publication after its canonical digest was accepted.
 
+Additional actual PostgreSQL cases expire the exact claimed lease from a separate
+connection after safety, after a result-event write, and before an invalid-report
+refund. A fourth case holds only the exact reserved credit lot, proves a real
+PostgreSQL lock wait, expires the lease from another connection, then releases
+the lot. Every stale call must raise `LeaseLost`, retain the original 80-credit
+hold and processing state, and leave zero result events or settlements. After
+restoring hooks, a new lease publishes the original verified report exactly once.
+The newer accepted release also rejects removal of both layout fields before the
+first publication check. These cases use original synthetic evidence only.
+
 The browser campaign has six actual jobs: Brief and Deep Research over
 a frozen independently authored synthetic corpus; three real project document
 exports (Markdown, HTML, PDF); and one bounded running cancellation.

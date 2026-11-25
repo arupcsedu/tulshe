@@ -5867,7 +5867,8 @@
           },
           "pipeline_release_id": {
             "enum": [
-              "approved-web-extractive-v1"
+              "approved-web-extractive-v1",
+              "approved-web-extractive-v2"
             ],
             "type": "string"
           },

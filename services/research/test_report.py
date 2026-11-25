@@ -8,9 +8,10 @@ from .engine import ResearchError,run_research,verify_report
 from .live import run_live_research
 from .model import (run_model_research,checked_selection,verify_selections,
                     _selection_categories,component_pins,PIPELINE_RELEASE)
-from .report import VERSION,TITLES,THEMATIC_KINDS,attach_sections,verify_sections
+from .report import (VERSION,TITLES,THEMATIC_KINDS,attach_sections,verify_sections,
+                     FROZEN_RELEASE,LIVE_RELEASE,MODEL_RELEASE,WEB_RELEASE,REPORT_RELEASES)
 from . import test_model as model_test,test_live as live_test
-from .web import parse_profile,run_web_research,RELEASE as WEB_RELEASE
+from .web import parse_profile,run_web_research,RELEASE as WEB_PIPELINE_RELEASE
 
 
 def plain_report(count=4):
@@ -18,6 +19,17 @@ def plain_report(count=4):
     first=report['claims'][0]
     report['claims']=[{**first,'id':'claim_'+str(i+1)} for i in range(count)]
     return report
+
+
+def test_all_organized_pipeline_release_identities_share_one_authority():
+    from .registry import capabilities,model_capabilities
+    assert REPORT_RELEASES=={'fixture-sglang':FROZEN_RELEASE,'wikipedia-readonly':LIVE_RELEASE,
+                            'wikipedia-qwen38-research':MODEL_RELEASE,'approved-web-readonly':WEB_RELEASE}
+    assert FROZEN_RELEASE=='fixture-research-v2'
+    assert PIPELINE_RELEASE==component_pins()['pipeline_release_id']==MODEL_RELEASE
+    assert WEB_PIPELINE_RELEASE==WEB_RELEASE=='approved-web-extractive-v2'
+    assert all(cap['release_id']==LIVE_RELEASE for cap in capabilities('creator',30,enabled=True))
+    assert all(cap['release_id']==MODEL_RELEASE for cap in model_capabilities('creator',30,enabled=False))
 
 
 def test_layout_is_only_a_view_with_canonical_order_and_unchanged_evidence():
@@ -178,4 +190,4 @@ def test_approved_web_layout_is_rebuilt_inside_existing_byte_limit():
     verify_report(report,allowed_hosts=profile.hosts)
     assert report['layout_version']==VERSION and report['coverage']=='partial'
     assert len(json.dumps(report,ensure_ascii=False).encode())<=report['output_limit_bytes']
-    assert report['component_pins']['pipeline_release_id']==WEB_RELEASE=='approved-web-extractive-v2'
+    assert report['component_pins']['pipeline_release_id']==WEB_PIPELINE_RELEASE==WEB_RELEASE=='approved-web-extractive-v2'

@@ -1,5 +1,6 @@
 """Explicit, narrow no-cost retrieval profile; no arbitrary web/model claim."""
 import os
+from .report import LIVE_RELEASE
 DATA_HANDLING_TERMS = ('The question (up to 512 characters) is sent to English Wikipedia. No workspace files are sent. '
                        'Results are captured Wikipedia summaries, not full-web research or independent corroboration.')
 def capabilities(plan,retention_days,*,enabled=None):
@@ -7,7 +8,7 @@ def capabilities(plan,retention_days,*,enabled=None):
  result=[]
  for ident,mode,label,price,searches,pages in [('research-live-brief','research_brief','Wikipedia Brief · live read-only',80,12,10),('research-live-deep','deep_research','Wikipedia Deep · live read-only',350,60,20)]:
   entitled=plan!='free' or mode=='research_brief';available=enabled and entitled
-  result.append({'id':ident,'name':label,'label':label,'mode':mode,'model_id':'wikipedia-summary-extractive','route':'wikipedia-readonly','release_id':'wikipedia-research-v2','price_credits':price,
+  result.append({'id':ident,'name':label,'label':label,'mode':mode,'model_id':'wikipedia-summary-extractive','route':'wikipedia-readonly','release_id':LIVE_RELEASE,'price_credits':price,
                  'readiness':'dev_ready' if enabled else 'blocked','qualified':False,'environment_profile':'live-read-only','available':available,
                  'unavailable_code':None if available else 'route_unavailable' if not enabled else 'entitlement_required',
                  'unavailable_reason':None if available else 'The explicit Wikipedia read-only profile is disabled.' if not enabled else 'A paid plan is required.',

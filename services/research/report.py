@@ -6,6 +6,16 @@ another model call. The caller still verifies captured sources and quotations.
 from .engine import ResearchError
 
 VERSION = 'verified-evidence-sections-v1'
+FROZEN_RELEASE = 'fixture-research-v2'
+LIVE_RELEASE = 'wikipedia-research-v2'
+MODEL_RELEASE = 'wikipedia-qwen38-verified-quotes-v3'
+WEB_RELEASE = 'approved-web-extractive-v2'
+REPORT_RELEASES = {
+    'fixture-sglang':FROZEN_RELEASE,
+    'wikipedia-readonly':LIVE_RELEASE,
+    'wikipedia-qwen38-research':MODEL_RELEASE,
+    'approved-web-readonly':WEB_RELEASE,
+}
 TITLES = {
     'executive_summary':'Executive findings',
     'background':'Background',

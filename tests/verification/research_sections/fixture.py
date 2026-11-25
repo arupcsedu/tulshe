@@ -72,7 +72,7 @@ def api(folder, port):
     def evidence(request: Request):
         authorized(request)
         with db.transaction() as conn:
-            rows = conn.execute('SELECT id,project_id,mode,state,charged_credits,released_credits,result,output_text,payload FROM jobs ORDER BY created_at,id').fetchall()
+            rows = conn.execute('SELECT id,project_id,state,charged_credits,released_credits,result,output_text,payload FROM jobs ORDER BY created_at,id').fetchall()
             held = conn.execute('SELECT COALESCE(sum(held),0) n FROM credit_lots').fetchone()['n']
             settlements = conn.execute("SELECT count(*) n FROM journals WHERE operation_id LIKE 'settle:%'").fetchone()['n']
             model_stages = conn.execute('SELECT count(*) n FROM research_stages').fetchone()['n']
@@ -80,6 +80,7 @@ def api(folder, port):
             events = conn.execute('SELECT type,count(*) n FROM job_events GROUP BY type').fetchall()
         for row in rows:
             payload = row.pop('payload')
+            row['mode'] = payload['mode']
             row['capability_id'] = payload['capability_id']
             row['source_report_job_id'] = payload['input'].get('report_job_id')
         path = folder / 'calls.jsonl'

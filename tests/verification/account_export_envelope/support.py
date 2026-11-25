@@ -119,6 +119,7 @@ class ProcessSampler:
     """100-ms observed process-tree RSS/CPU; no systemwide/foreign attribution."""
     def __init__(self):
         self.roots = {}
+        self.root_starts = {}
         self.peaks = {}
         self.rows = []
         self.identities = {}
@@ -134,7 +135,10 @@ class ProcessSampler:
         self.roots[role] = process.pid
         rows = self._processes()
         if process.pid in rows:
+            self.root_starts[role] = rows[process.pid]['start_ticks']
             self.identities[process.pid] = rows[process.pid]['start_ticks']
+        else:
+            self.root_starts[role] = None
 
     @staticmethod
     def _processes():
@@ -159,7 +163,8 @@ class ProcessSampler:
             processes = self._processes()
             row = {'seconds': round(time.monotonic() - self.started, 4)}
             for role, pid in tuple(self.roots.items()):
-                members = {pid} if pid in processes else set()
+                owned_root = pid in processes and processes[pid]['start_ticks'] == self.root_starts.get(role)
+                members = {pid} if owned_root else set()
                 while True:
                     expanded = members | {p for p, value in processes.items() if value['parent'] in members}
                     if members == expanded:
@@ -168,7 +173,7 @@ class ProcessSampler:
                 for member in members:
                     self.identities[member] = processes[member]['start_ticks']
                 if role == 'api':
-                    members = {pid} if pid in processes else set()
+                    members = {pid} if owned_root else set()
                 if role == 'browser':
                     members = {p for p in members if 'chrome' in processes[p]['command'].lower()}
                 rss = sum(processes[p]['rss'] for p in members)

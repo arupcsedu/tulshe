@@ -789,7 +789,7 @@ export interface JobDraft {
   task_type: "text" | "research";
 }
 export interface ResearchWebPins {
-  pipeline_release_id: "approved-web-extractive-v1";
+  pipeline_release_id: "approved-web-extractive-v1" | "approved-web-extractive-v2";
   pipeline_digest: string;
   profile_id: string;
   profile_sha256: string;

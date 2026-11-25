@@ -36,6 +36,24 @@ def test_report_snapshot_binds_all_retained_evidence_even_if_layout_is_removed()
     with pytest.raises(ResearchError):report_digest({'report':None})
 
 
+@pytest.mark.parametrize('route',['fixture-sglang','wikipedia-readonly','wikipedia-qwen38-research','approved-web-readonly'])
+def test_new_accepted_research_release_cannot_downgrade_to_legacy_before_publication(route):
+    from services.research.report import REPORT_RELEASES
+    report=fixture();del report['sections'];del report['layout_version']
+    accepted={**quote(route),'release_id':REPORT_RELEASES[route]}
+    assert selected(accepted,{'report':report})
+    with pytest.raises(ResearchError,match='requires verified report sections'):validate_publication(accepted,{'report':report})
+
+
+def test_approved_web_opaque_release_retains_versioned_pipeline_layout_authority():
+    from services.research.report import WEB_RELEASE
+    report=fixture();del report['sections'];del report['layout_version']
+    accepted={**quote('approved-web-readonly'),'release_id':'approved-web-reviewed-profile-'+'a'*12,
+        'research_web_pins':{'pipeline_release_id':WEB_RELEASE}}
+    assert selected(accepted,{'report':report})
+    with pytest.raises(ResearchError,match='requires verified report sections'):validate_publication(accepted,{'report':report})
+
+
 @pytest.mark.parametrize('fault',['reference','digest','quote','unknown-route','wrong-mode','one-layout-field'])
 def test_organized_publication_rejects_changed_evidence_or_authority(fault):
     report=fixture();accepted=quote()

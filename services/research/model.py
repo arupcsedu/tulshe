@@ -12,14 +12,14 @@ from .engine import ResearchBudget,ResearchError,_integer_limit,verify_report
 from .live import HOST,SCOPE_NOTE,run_live_research
 from .index import VectorIndex,IndexVersion,packed
 from .relations import analyze as analyze_relations,annotate as annotate_relations,VERSION as RELATION_VERSION
-from .report import attach_sections,THEMATIC_KINDS
+from .report import attach_sections,THEMATIC_KINDS,MODEL_RELEASE
 from services.workers.retrieval import client as retrieval
 from services.workers.retrieval.pins import MODELS,TOKENIZERS,RELEASE,IMAGE,ADAPTER_DIGEST
 from services.workers.retrieval.runtime import RetrievalError
 from services.workers.text_client import generate_text
 from services.workers.text_adapter import TextAdapterError
 
-PIPELINE_RELEASE='wikipedia-qwen38-verified-quotes-v3'
+PIPELINE_RELEASE=MODEL_RELEASE
 MODEL_PIN={
  'model_id':'Qwen/Qwen3.8-27B','release_id':'qwen38-27b-37561816-sglang-0519',
  'checkpoint_digest':'08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566',

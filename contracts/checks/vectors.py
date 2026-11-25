@@ -78,6 +78,12 @@ def build_vectors(fixtures):
         mode="research_brief",model_id="approved-web-extractive",route="approved-web-readonly",
         release_id="synthetic-web-contract-v1",research_web_pins=web_pins,
         data_handling_terms="Synthetic contract codec fixture only; no network requests or source-policy approval."))
+    from services.research.report import WEB_RELEASE
+    add("quote-approved-web-sections-pins", "Quote", dict(quote,capability_id="research-web-brief",
+        mode="research_brief",model_id="approved-web-extractive",route="approved-web-readonly",
+        release_id="approved-web-synthetic-profile-"+"a"*12,
+        research_web_pins={**web_pins,"pipeline_release_id":WEB_RELEASE},
+        data_handling_terms="Synthetic current pipeline codec fixture only; no network requests or source-policy approval."))
     add("quote-provider-policy-pins", "Quote", dict(quote,provider_profile_id="synthetic-contract-profile",provider_profile_digest="b"*64,provider_details={"id":"fixture-provider","region":"us","policy_version":"fixture-consent-v1","retention_policy":"No external transfer; contract codec fixture only.","currency":"USD","max_spend_minor":65}))
     for state in ["uploading", "scanning", "ready", "rejected", "deleted", "expired"]:
         add("asset-" + state, "Asset", dict(asset, state=state))

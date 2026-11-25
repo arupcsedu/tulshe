@@ -28,11 +28,16 @@ test('verified research sections preserve canonical evidence and real inert docu
   await target.goto(web);await target.getByRole('button',{name:'Connect workspace',exact:true}).first().click();
   await target.getByRole('button',{name}).click();await expect(target.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
  };
+ const selectProject=async(id:string)=>{
+  const details=page.locator('details.advanced-options');
+  if(await details.getAttribute('open')===null)await details.locator('summary').click();
+  await page.getByLabel('Save to project',{exact:true}).selectOption(id);
+ };
  const create=async(capability:string,projectID?:string)=>{
   await page.getByRole('button',{name:'Create',exact:true}).first().click();
   await page.getByLabel('Creation type',{exact:true}).selectOption('research');
   await page.getByLabel('Model',{exact:true}).selectOption(capability);
-  if(projectID)await page.getByLabel('Save to project',{exact:true}).selectOption(projectID);
+  if(projectID)await selectProject(projectID);
   await page.getByLabel('Prompt',{exact:true}).fill('Synthetic solar research evidence sections.');
   const admitted=page.waitForResponse(r=>new URL(r.url()).pathname==='/v1/jobs'&&r.request().method()==='POST');
   await page.getByRole('region',{name:'Creation studio'}).getByRole('button',{name:'Create',exact:true}).click();
@@ -77,7 +82,7 @@ test('verified research sections preserve canonical evidence and real inert docu
   else await route.continue();
  });
  await page.getByRole('button',{name:'Create',exact:true}).first().click();await page.getByLabel('Creation type',{exact:true}).selectOption('research');
- await page.getByLabel('Model',{exact:true}).selectOption('research-deep');await page.getByLabel('Save to project',{exact:true}).selectOption(brief.project_id);
+ await page.getByLabel('Model',{exact:true}).selectOption('research-deep');await selectProject(brief.project_id);
  await page.getByLabel('Prompt',{exact:true}).fill('Synthetic solar research evidence sections.');
  await page.getByRole('region',{name:'Creation studio'}).getByRole('button',{name:'Create',exact:true}).click();
  await expect(page.getByRole('button',{name:'Retry creation',exact:true})).toBeVisible();await page.reload();await page.getByRole('button',{name:'Retry creation',exact:true}).click();

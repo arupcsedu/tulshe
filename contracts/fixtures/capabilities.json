@@ -51,7 +51,7 @@
       "provider": null,
       "qualified": false,
       "readiness": "dev_ready",
-      "release_id": "fixture-research-v1",
+      "release_id": "fixture-research-v2",
       "retention_days": 30,
       "route": "fixture-sglang",
       "unavailable_reason": null
@@ -79,7 +79,7 @@
       "provider": null,
       "qualified": false,
       "readiness": "dev_ready",
-      "release_id": "fixture-research-v1",
+      "release_id": "fixture-research-v2",
       "retention_days": 30,
       "route": "fixture-sglang",
       "unavailable_reason": null
