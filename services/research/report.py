@@ -17,6 +17,8 @@ REPORT_RELEASES = {
     'wikipedia-readonly':LIVE_RELEASE,
     'wikipedia-qwen38-research':MODEL_RELEASE,
     'approved-web-readonly':WEB_RELEASE,
+    'approved-web-qwen38-research':'approved-web-grounded-reasoning-v1',
+    'original-corpus-qwen38-reasoning':'original-corpus-native-reasoning-v1',
     DOCUMENT_ROUTE:DOCUMENT_RELEASE,
 }
 TITLES = {

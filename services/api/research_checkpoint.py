@@ -58,7 +58,7 @@ def tool_budget(job):
         q=job['payload'];limits=q['limits'];parameters=q['parameters']
         ceilings={'search':min(limits.get('max_searches',0),parameters.get('max_searches',limits.get('max_searches',0))),
           'page':min(limits.get('max_pages',0),parameters.get('max_pages',limits.get('max_pages',0))),
-          'evidence_unit':limits.get('max_evidence_units',32000 if q['mode']=='deep_research' else 12000) if q['route']=='approved-web-readonly' else limits.get('max_tokens',32000 if q['mode']=='deep_research' else 12000),
+          'evidence_unit':limits.get('max_evidence_units',32000 if q['mode']=='deep_research' else 12000) if q['route']in {'approved-web-readonly','approved-web-qwen38-research'} else limits.get('max_tokens',32000 if q['mode']=='deep_research' else 12000),
           'embedding_input':limits.get('max_embedding_inputs',21),'rerank_pair':limits.get('max_rerank_pairs',20)}
         if kind not in ceilings or type(units) is not int or units<0:raise ValueError('Invalid research attempt budget kind or units')
         with transaction() as conn:

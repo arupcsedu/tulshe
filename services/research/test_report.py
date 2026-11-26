@@ -24,9 +24,12 @@ def plain_report(count=4):
 
 def test_all_organized_pipeline_release_identities_share_one_authority():
     from .registry import capabilities,model_capabilities
+    from .web_reasoning import ROUTE as reasoned_web, RELEASE as reasoned_web_release
+    from .frozen_reasoning import ROUTE as original_corpus, RELEASE as original_corpus_release
     assert REPORT_RELEASES=={'fixture-sglang':FROZEN_RELEASE,'wikipedia-readonly':LIVE_RELEASE,
                             'wikipedia-qwen38-research':MODEL_RELEASE,'approved-web-readonly':WEB_RELEASE,
-                            DOCUMENT_ROUTE:DOCUMENT_RELEASE}
+                            DOCUMENT_ROUTE:DOCUMENT_RELEASE,reasoned_web:reasoned_web_release,
+                            original_corpus:original_corpus_release}
     assert FROZEN_RELEASE=='fixture-research-v2'
     assert PIPELINE_RELEASE==component_pins()['pipeline_release_id']==MODEL_RELEASE
     assert WEB_PIPELINE_RELEASE==WEB_RELEASE=='approved-web-extractive-v2'

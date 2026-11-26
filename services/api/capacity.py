@@ -32,7 +32,7 @@ def requirements(q):
     tokens=0;gpu=0
     if route in {'trained-smollm-cpu','trained-private-smollm-cpu'}:pool='cpu-trained'
     elif route in {'native-vllm-text','native-dedicated-text'}:pool='gpu-text'
-    elif route in {'wikipedia-qwen38-research','native-sglang-text'}:pool='gpu-research'
+    elif route in {'wikipedia-qwen38-research','approved-web-qwen38-research','original-corpus-qwen38-reasoning','native-sglang-text'}:pool='gpu-research'
     elif route=='native-diffusers-image':pool='gpu-image'
     elif route=='native-conditioned-video':
         pool=q.get('resource_pool_id','gpu-media')

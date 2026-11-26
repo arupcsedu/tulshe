@@ -2,6 +2,7 @@ import type {Claim,ResearchReport,ResearchSection,Source} from '../../../sdk/typ
 import {Icon} from './icons';
 import {sha256UTF8} from './registeredJSON';
 import {validWorkspaceSource} from './workspaceDocuments';
+import {checkedInterpretation,originalFictionalOrigin} from './researchInterpretation';
 
 export const RESEARCH_LAYOUT='verified-evidence-sections-v1';
 export const SECTION_TITLES={executive_summary:'Executive findings',background:'Background',findings:'Findings',methods:'Methods',applications:'Applications',timeline:'Timeline',risks:'Risks and tradeoffs',discrepancies:'Possible source discrepancies',limitations:'Limitations and open questions'} as const;
@@ -65,10 +66,19 @@ export function verifiedReportSections(report:ResearchReport):ResearchSection[]|
 export default function ResearchReportView({report,partial,onSource,onExport}:{report:ResearchReport;partial:boolean;onSource:(source:Source)=>void;onExport:()=>void}){
  const sections=verifiedReportSections(report),hasLayout=report.layout_version!==undefined||report.sections!==undefined;
  const savedClaims=Array.isArray(report.claims)?report.claims:[],captured=capturedReportClaims(report);
+ const interpretation=checkedInterpretation(report,sections!==null&&captured.length===savedClaims.length);
  const claims=new Map(savedClaims.map((claim,index)=>[claim.id,{claim,index}]));
  const renderClaim=(claim:Claim,index:number,prefix='claim')=><div className="claim" key={claim.id} id={`${prefix}-${claim.id}`}><span className="claim-number">{String(index+1).padStart(2,'0')}</span><div><p>{claim.text}</p>{claim.conflict&&<span className="inline-error">Possible source disagreement</span>}<div className="claim-sources">{(claim.source_ids??[]).map(id=>{const source=report.sources.find(row=>row.id===id);return source?<button key={id} onClick={()=>onSource(source)}><Icon name="research" size={12}/>{source.title}</button>:<span key={id}>Evidence unavailable</span>;})}</div></div></div>;
  return <article className="research-report" aria-label="Research report"><div className="eyebrow">{partial?'PARTIAL REPORT':'SOURCE-BACKED REPORT'}</div><h3>{report.title??'Research findings'}</h3>
   <p className="fine-print">Coverage: {report.coverage}. Findings link to captured source passages; grouping does not establish independent corroboration.</p>
+  {originalFictionalOrigin(report)&&<p className="fine-print">Original fictional records · CC0 · no live web search.</p>}
+  {interpretation&&<section aria-label="Model interpretation" className="research-section"><h4>Model interpretation</h4>
+   <p className="fine-print">This interpretation cites captured quotations. Semantic support and independent corroboration have not been independently assessed.</p>
+   {interpretation.sections.map(section=><div key={section.kind}><h5>{{overview:'Overview',comparison:'Comparison',limitations:'Interpretation limitations'}[section.kind]}</h5>
+    {section.paragraphs.map((paragraph,index)=><div key={index}><p>{paragraph.text}</p><div className="claim-sources">{paragraph.claim_ids.map(id=>{const row=claims.get(id)!;const source=report.sources.find(s=>s.id===row.claim.source_ids[0])!;return <button key={id} onClick={()=>onSource(source)}>Evidence {row.index+1}</button>;})}</div></div>)}
+   </div>)}
+  </section>}
+  {(report as ResearchReport&{reasoning?:unknown}).reasoning!==undefined&&!interpretation&&(report.qualification?.llm_synthesis===true)&&<p role="alert">The saved interpretation could not be matched to its captured evidence. Source quotations remain below.</p>}
   {hasLayout&&!sections&&<p role="alert">Report sections could not be verified. Showing the saved evidence instead.</p>}
   {!hasLayout&&captured.length!==savedClaims.length&&<p role="alert">Some saved findings could not be matched to the captured evidence.</p>}
   {sections?sections.map(section=><section key={section.id} aria-label={section.title} className="research-section"><h4>{section.title}</h4>

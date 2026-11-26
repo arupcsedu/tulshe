@@ -221,10 +221,12 @@ def _execute(job,lost):
     native_conditioned=q['environment_profile']=='gpu-staging' and q['route']=='native-conditioned-video' and q['mode']=='video'
     live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
     model_research='research' in q['mode'] and q['route']=='wikipedia-qwen38-research' and q['environment_profile']=='research-staging'
+    original_reasoning=q['mode']=='research_brief' and q['route']=='original-corpus-qwen38-reasoning' and q['environment_profile']=='research-original-staging'
+    web_reasoning='research' in q['mode'] and q['route']=='approved-web-qwen38-research' and q['environment_profile']=='research-staging'
     web_research='research' in q['mode'] and q['route']=='approved-web-readonly' and q['environment_profile']=='approved-web-read-only'
     document_research='research' in q['mode'] and q['route']=='workspace-documents-readonly'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
         if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
         if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
@@ -233,7 +235,7 @@ def _execute(job,lost):
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
         if document_research and q['environment_profile']!='workspace-documents-local':raise ValueError('The local workspace document profile changed')
-        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
         if structured:
             fixed_json.assert_current(q)
             fixed_json.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
@@ -363,6 +365,32 @@ def _execute(job,lost):
                     if not documents_live(conn,q):raise ValueError('An accepted workspace document is unavailable')
                     with load_documents(conn,workspace,q['project_id'],q.get('document_sources')) as documents:
                         result['report']=run_document_research(q['input']['prompt'],q['mode'],documents,cancelled=interrupted)
+            elif original_reasoning:
+                from services.research.frozen_reasoning import run_frozen_reasoning
+                from .research_checkpoint import callbacks
+                intent,complete=callbacks(job)
+                report=run_frozen_reasoning(q['input']['prompt'],q['mode'],limits,expected_pins=q.get('research_model_pins'),
+                    job_id=ident,workspace_id=workspace,model_intent=intent,model_result=complete,cancelled=interrupted)
+                result['report']=report
+                stages=report['model_stages'];usage=[s['usage']for s in stages if s.get('usage')]
+                unknown=[s['stage']for s in stages if not s.get('usage')]
+                result['usage']={k:sum(s[k]for s in usage)for k in ('input_tokens','output_tokens','total_tokens')}
+                result['usage'].update(authoritative=not unknown,scope='completed_model_stages'if unknown else'all_model_stages',unknown_stages=unknown)
+            elif web_reasoning:
+                from services.research.web_reasoning import run_web_reasoning
+                from .research_checkpoint import callbacks,tool_budget,budget_snapshot
+                intent,complete=callbacks(job)
+                report=run_web_reasoning(q['input']['prompt'],q['mode'],limits,expected_pins=q.get('research_model_pins'),
+                    job_id=ident,workspace_id=workspace,model_intent=intent,model_result=complete,
+                    tool_reserve=tool_budget(job),cancelled=interrupted)
+                durable=budget_snapshot(ident);report['budget']['durable_attempts']=durable
+                for kind,field in [('search','searches_used'),('page','pages_used'),('evidence_unit','evidence_units_used')]:
+                    if kind in durable:report['budget'][field]=durable[kind]['used']
+                result['report']=report
+                stages=report['model_stages'];usage=[s['usage']for s in stages if s.get('usage')]
+                unknown=[s['stage']for s in stages if not s.get('usage')]
+                result['usage']={k:sum(s[k]for s in usage)for k in ('input_tokens','output_tokens','total_tokens')}
+                result['usage'].update(authoritative=not unknown,scope='completed_model_stages'if unknown else'all_model_stages',unknown_stages=unknown)
             elif web_research:
                 from services.research.web import run_web_research
                 from .research_checkpoint import tool_budget,budget_snapshot
@@ -539,7 +567,9 @@ def _finish(conn,job,result,*,safety_decision=None):
         fingerprint=research_report.report_digest(result)
         if accepted_report_digest is not None and fingerprint!=accepted_report_digest:
             raise ResearchError('REPORT_POLICY','The scanned report changed before settlement')
-        research_report.validate_publication(current['payload'],result,conn=conn)
+        if current['payload'].get('route')in {'approved-web-qwen38-research','original-corpus-qwen38-reasoning'}:
+            research_report.validate_publication(current['payload'],result,conn=conn,job_id=current['id'])
+        else:research_report.validate_publication(current['payload'],result,conn=conn)
         accepted_report_digest=fingerprint
     if organized_research:
         try:research_guard()
@@ -587,7 +617,7 @@ def _finish(conn,job,result,*,safety_decision=None):
 
 def _invalid_research(conn,job,current,error):
     if not _owns(conn,job):raise LeaseLost('A stale research worker cannot settle or refund after publication validation')
-    web=current['payload'].get('route')=='approved-web-readonly'
+    web=current['payload'].get('route')in {'approved-web-readonly','approved-web-qwen38-research'}
     jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
         'code':'research_source_unavailable' if web else 'research_report_invalid',
         'message':'The accepted research source policy is unavailable. Your hold was released.' if web else 'The research report could not be verified. Your hold was released.',

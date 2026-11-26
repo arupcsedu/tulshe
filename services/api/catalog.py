@@ -71,6 +71,14 @@ def capabilities(plan,workspace_id=None):
         cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
         cap.setdefault('partial_terms',routing.PARTIAL_TERMS)
         result.append(cap)
+    from services.research.web_reasoning import capabilities as reasoned_web_capabilities
+    for cap in reasoned_web_capabilities(plan,config.PLANS[plan]['retention_days']):
+        cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
+        result.append(cap)
+    from services.research.frozen_reasoning import capabilities as original_reasoning_capabilities
+    for cap in original_reasoning_capabilities(plan,config.PLANS[plan]['retention_days']):
+        cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
+        result.append(cap)
     from services.research.registry import model_capabilities as research_model_capabilities
     for cap in research_model_capabilities(plan,config.PLANS[plan]['retention_days']):
         cap.setdefault('cancel_terms',routing.CANCEL_TERMS)

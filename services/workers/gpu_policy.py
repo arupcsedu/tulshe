@@ -49,7 +49,7 @@ def physical_device(payload, profile=None):
     route = payload.get('route')
     if route in TEXT_ROUTES:
         device = 0
-    elif route in {'wikipedia-qwen38-research', 'native-sglang-text'}:
+    elif route in {'wikipedia-qwen38-research', 'approved-web-qwen38-research', 'original-corpus-qwen38-reasoning', 'native-sglang-text'}:
         device = 0 if profile_name(profile) == DEFAULT_PROFILE else 2
     elif route == 'native-diffusers-image':
         device = 0 if profile_name(profile) == DEFAULT_PROFILE else 1
@@ -58,7 +58,7 @@ def physical_device(payload, profile=None):
     elif route == 'native-conditioned-video':
         device = 4 if profile_name(profile) == DEFAULT_PROFILE else (
             1 if payload.get('resource_pool_id') == 'gpu-image' else 4)
-    elif (payload.get('environment_profile') in {'gpu-staging', 'research-staging', 'gpu-dedicated-cache'}
+    elif (payload.get('environment_profile') in {'gpu-staging', 'research-staging', 'research-original-staging', 'gpu-dedicated-cache'}
           or isinstance(route, str) and route.startswith('native-') and route != 'native-codec-fixture'):
         raise GPUProfileError('No physical GPU placement is defined for this route.')
     else:

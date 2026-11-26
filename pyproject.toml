@@ -19,6 +19,7 @@ push = ["httpx[http2]==0.28.1", "h2==4.4.1"]
 include = ["services*", "ml*"]
 
 [tool.setuptools.package-data]
+"services.research" = ["fixtures/*.json"]
 "services.workers.media" = ["fonts/*.ttf", "fonts/*.json", "fonts/*.txt", "fonts/*.md", "fonts/LICENSE*"]
 
 [tool.pytest.ini_options]

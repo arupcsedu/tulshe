@@ -218,7 +218,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     if cap['mode']=='image' and inputs.get('asset_ids') and not cap.get('supports_reference_images',False):
         fail(422,'unsupported_conditioning','This image model currently accepts text prompts only.')
     if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
-    research_routes={'wikipedia-readonly','wikipedia-qwen38-research','approved-web-readonly'}
+    research_routes={'wikipedia-readonly','wikipedia-qwen38-research','approved-web-readonly','approved-web-qwen38-research','original-corpus-qwen38-reasoning'}
     if cap['route'] in research_routes:
         if len(prompt)>512:fail(422,'input_limit_exceeded','The selected research service accepts a question of up to 512 characters.')
         if inputs.get('asset_ids') or any(inputs.get(key) for key in ('lyrics','style','master_asset_id','master_offset_ms')):
@@ -434,6 +434,18 @@ def admit(conn,workspace,user,quote_id,key):
     if q['consent'] and q['consent'].get('provider') not in workspace['provider_allowlist']:fail(403,'provider_not_allowed','This provider is disabled by the workspace administrator.')
     from . import capacity
     resource,policy=capacity.check(conn,q)
+    if q['route']=='approved-web-qwen38-research':
+        from services.research.web_reasoning import assert_current as assert_reasoning
+        from services.research.engine import ResearchError
+        try:assert_reasoning(q.get('research_model_pins'))
+        except ResearchError:
+            fail(409,'release_withdrawn','The accepted research source or model profile changed. Request a fresh quote.')
+    if q['route']=='original-corpus-qwen38-reasoning':
+        from services.research.frozen_reasoning import assert_current as assert_original_reasoning
+        from services.research.engine import ResearchError
+        try:assert_original_reasoning(q.get('research_model_pins'))
+        except ResearchError:
+            fail(409,'release_withdrawn','The accepted original corpus or local model changed. Request a fresh quote.')
     assert_text_quote(q,(q.get('text_profile_sha256') or '') if q.get('route')==sglang_text.ROUTE else None)
     # Capacity arbitration can wait for another transaction. Qualification may
     # be withdrawn during that wait, before this transaction creates any hold.

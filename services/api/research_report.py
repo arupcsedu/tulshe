@@ -12,7 +12,7 @@ def requires_sections(quote):
     route=quote.get('route');expected=REPORT_RELEASES.get(route)
     if expected is None:return False
     if quote.get('release_id')==expected:return True
-    field='research_web_pins' if route=='approved-web-readonly' else 'research_document_pins' if route=='workspace-documents-readonly' else 'research_model_pins'
+    field='research_web_pins' if route in {'approved-web-readonly','approved-web-qwen38-research'} else 'research_document_pins' if route=='workspace-documents-readonly' else 'research_model_pins'
     pins=quote.get(field,{})
     return isinstance(pins,dict) and pins.get('pipeline_release_id')==expected
 
@@ -55,13 +55,19 @@ def _budget(quote,report):
         raise ValueError('Captured evidence exceeds the retained evidence budget')
 
 
-def validate_publication(quote,result,*,conn=None):
+def validate_publication(quote,result,*,conn=None,job_id=None):
     if not selected(quote,result):return
     if requires_sections(quote):
         from services.research.report import VERSION
         report=result.get('report')
         if not isinstance(report,dict) or report.get('layout_version')!=VERSION or 'sections' not in report:
             raise ResearchError('REPORT_POLICY','The accepted research release requires verified report sections')
+    if quote.get('route')=='original-corpus-qwen38-reasoning':
+        from .research_frozen_reasoning import validate_publication as validate_original_reasoning
+        return validate_original_reasoning(quote,result,conn=conn,job_id=job_id)
+    if quote.get('route')=='approved-web-qwen38-research':
+        from .research_reasoning import validate_publication as validate_reasoning
+        return validate_reasoning(quote,result,conn=conn,job_id=job_id)
     if quote.get('route')=='approved-web-readonly':
         from .research_web import validate_publication as validate_web
         return validate_web(quote,result)

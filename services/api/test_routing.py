@@ -3,6 +3,8 @@ from copy import deepcopy
 from types import SimpleNamespace
 from services.research.model import PARTIAL_TERMS as MODEL_RESEARCH_PARTIAL_TERMS
 from services.research.web import PARTIAL_TERMS as WEB_RESEARCH_PARTIAL_TERMS
+from services.research.web_reasoning import PARTIAL_TERMS as WEB_REASONING_PARTIAL_TERMS
+from services.research.frozen_reasoning import PARTIAL_TERMS as ORIGINAL_REASONING_PARTIAL_TERMS
 from unittest.mock import patch
 import unittest
 from fastapi import HTTPException
@@ -25,7 +27,17 @@ class RoutingTests(unittest.TestCase):
                     self.assertEqual(cap['partial_terms'],'No unchecked or incomplete clip is published. Cancellation or unusable output releases the hold. P2 composition preserves the accepted original master.')
                     continue
                 self.assertEqual(cap["cancel_terms"],routing.CANCEL_TERMS)
-                self.assertEqual(cap["partial_terms"],{"native-vllm-text":routing.NATIVE_TEXT_PARTIAL_TERMS,"native-sglang-text":routing.NATIVE_TEXT_PARTIAL_TERMS,"native-dedicated-text":routing.NATIVE_TEXT_PARTIAL_TERMS,"wikipedia-qwen38-research":MODEL_RESEARCH_PARTIAL_TERMS,"approved-web-readonly":WEB_RESEARCH_PARTIAL_TERMS}.get(cap["route"],routing.PARTIAL_TERMS))
+                expected_terms={
+                    "native-vllm-text":routing.NATIVE_TEXT_PARTIAL_TERMS,
+                    "native-sglang-text":routing.NATIVE_TEXT_PARTIAL_TERMS,
+                    "native-dedicated-text":routing.NATIVE_TEXT_PARTIAL_TERMS,
+                    "wikipedia-qwen38-research":MODEL_RESEARCH_PARTIAL_TERMS,
+                    "approved-web-readonly":WEB_RESEARCH_PARTIAL_TERMS,
+                    "approved-web-qwen38-research":WEB_REASONING_PARTIAL_TERMS,
+                    "original-corpus-qwen38-reasoning":ORIGINAL_REASONING_PARTIAL_TERMS,
+                    "workspace-documents-readonly":'Verified matching excerpts may be delivered and charged within the quoted maximum. No usable verified excerpts means zero charge. Cancellation before publication releases the hold.',
+                }
+                self.assertEqual(cap["partial_terms"],expected_terms.get(cap["route"],routing.PARTIAL_TERMS))
     def test_difficulty_routes_research_and_video_to_existing_prices(self):
         for group, easy, advanced, price in [("research","research-brief","research-deep",350),("video","video-draft","video-quality",500)]:
             for level in ("simple","standard"):
