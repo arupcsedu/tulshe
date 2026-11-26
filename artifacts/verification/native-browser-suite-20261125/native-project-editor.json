@@ -1,0 +1,388 @@
+{
+  "account_archive": {
+    "actual_account_stepup_and_zip_ui": true,
+    "all_original_content_sha256_verified_before_disposal": true,
+    "assets": 6,
+    "jobs": 7,
+    "same_identity_reauthenticated_via_existing_ui": true,
+    "sha256": "34e470c362f15cf9ba80955f0d3b745da34444615cecb3974fbaf06cee6d4ff4",
+    "size_bytes": 4466160
+  },
+  "actual_generation_device": 4,
+  "allowed_physical_devices": [
+    0,
+    4
+  ],
+  "application_decoder_diagnostics": {
+    "all_finished_successfully": true,
+    "exact_original_call_result_exception_delegation": true,
+    "no_observed_sandbox_or_diagnostic_errors": true,
+    "observed_operations": 11,
+    "scope": "Observed application child operations only; independent parent verification uses its own actual pinned broker calls."
+  },
+  "before_cleanup_verification": {
+    "active_caption_difference_pixels": 12932,
+    "caption_off_control_difference_pixels": 0,
+    "exact_original_native_master_pcm_excerpt": true,
+    "frame_order_trim_comparisons": [
+      {
+        "correct_maximum": 8,
+        "correct_native_frame_mae": 1.9264819637345678,
+        "frame": "actual-first",
+        "reversed_source_control_mae": 82.7009693287037,
+        "wrong_source_rejected": true
+      },
+      {
+        "correct_maximum": 8,
+        "correct_native_frame_mae": 1.6996262538580247,
+        "frame": "actual-second",
+        "reversed_source_control_mae": 83.0151205632716,
+        "wrong_source_rejected": true
+      }
+    ],
+    "full_export_video_frames": 96,
+    "full_export_wav_frames": 192000,
+    "full_native_master_frames": 480000,
+    "full_native_video_frames_each": 121,
+    "h264_aac_full_decode": true,
+    "mp3_full_decode": true,
+    "performed_before_disposal": true,
+    "sample_bits": 16,
+    "second_decode_decryption_or_database_read_by_this_audit": false,
+    "stereo_pcm_sample_rate": 48000,
+    "video_frame_rate": 24
+  },
+  "browser": {
+    "actual_five_minute_expiry_http_status": 403,
+    "actual_ui_renewal_returns_original_bytes": true,
+    "all_native_and_export_previews_ended_at_normal_speed": true,
+    "authenticated_foreign_lookup_and_download_mint_denied": true,
+    "engines": {
+      "chromium": "159.0.8154.6",
+      "firefox": "159.0",
+      "webkit": "27.2"
+    },
+    "milestones_passed": 7,
+    "playwright_tests_passed": 1,
+    "secondary_browser_native_generations_added": 0,
+    "secondary_browsers_reopened_original_native_jobs": true,
+    "signed_bearer_cross_session_denial_claimed": false
+  },
+  "captured_restoration": {
+    "all_host_after_rows_independently_joined": true,
+    "all_host_docker_identities": 74,
+    "current_readiness_claimed": false,
+    "foreign_static_config_unchanged": true,
+    "main_database_untouched": true,
+    "main_services": 15,
+    "original_missing_foreign_identity_recovery_claimed": false,
+    "owned_music_starts": 1,
+    "owned_music_stops": 1,
+    "owned_pg_container_volume_network_removed": true,
+    "owned_ram_data_processes_schema_ports_removed": true,
+    "owned_video_starts": 1,
+    "owned_video_stops": 1,
+    "passed": true,
+    "preserved_main_owners": 13,
+    "private_trace_media_may_remain": true,
+    "prospective_foreign_baseline_bound": true,
+    "selected_project_docker_identities": 73,
+    "two_main_apis_freshly_restored": true,
+    "wan_prior_failure_retroactively_accepted": false
+  },
+  "ci_and_native_mobile_included": false,
+  "editor": {
+    "canvas": {
+      "frame_rate": 24,
+      "height": 720,
+      "width": 1280
+    },
+    "captions": [
+      {
+        "end_ms": 3000,
+        "start_ms": 0,
+        "text": "Original native generated sources"
+      }
+    ],
+    "clip_durations_ms": [
+      2000,
+      2000
+    ],
+    "clip_offsets_ms": [
+      1000,
+      500
+    ],
+    "master_duration_ms": 4000,
+    "master_offset_ms": 1000,
+    "original_generated_same_project_lineage": true,
+    "original_source_bytes_and_encryption_unchanged": true,
+    "source_uploads": 0,
+    "timeline_source_order": [
+      "native-editor-yellow-pyramid",
+      "native-editor-blue-cube"
+    ]
+  },
+  "editor_scratch_path_fix_sha256": "9df236e62156770239acb8e50f01e804412ade9c05f82043eb855968b657023c",
+  "exports": [
+    {
+      "actual_ended_preview": true,
+      "duration_ms": 4000,
+      "format": "mp4",
+      "sha256": "f00cccce0dc4894974c245eeaa5476654b60a323ad73ed4b9cdcff76c3d03f1c",
+      "size_bytes": 540272
+    },
+    {
+      "actual_ended_preview": true,
+      "duration_ms": 4000,
+      "format": "wav",
+      "sha256": "2f20b05dd5d08a09ab10e95bc2364e331de11c04ef3b3d18efd0b7cfbe49daa4",
+      "size_bytes": 768078
+    },
+    {
+      "actual_ended_preview": true,
+      "duration_ms": 4032,
+      "format": "mp3",
+      "sha256": "5a7c58896e7744519f1503b3e06f0e092ec07cfa597888043cdf4aced9c36e66",
+      "size_bytes": 64748
+    }
+  ],
+  "independent_audit": {
+    "checks_passed": 304,
+    "sha256": "30ac9d77d5d935fdba8e888ac49c7ce238633104f2f901ecfe0f47fd498ed706"
+  },
+  "kind": "native-generated-project-editor-and-three-browser-exports",
+  "native_sources": [
+    {
+      "actual_ended_preview": true,
+      "case": "native-editor-master",
+      "original_wire_request_sha256": "7bf164f73098a88adf6673af111ef429a022b6f2257944b38af17b8f91eb4962",
+      "phase": "music",
+      "pins": {
+        "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+        "model_id": "ACE-Step/Ace-Step1.5",
+        "release_id": "acestep15-turbo-19671f40-native-v1",
+        "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+        "upstream_revision": "19671f406d603126926c1b7e2adc169acbcade22"
+      },
+      "sha256": "6c90b635ed3d3fd388edba65d1391ac2275c2e3f5e8c00cb92276f5b09a6e660",
+      "size_bytes": 1920044
+    },
+    {
+      "actual_ended_preview": true,
+      "case": "native-editor-blue-cube",
+      "original_wire_request_sha256": "1b52f9e459c52db1eb7d650a22e61836a41a61009760da49bb0e3a71b5df2e54",
+      "phase": "video",
+      "pins": {
+        "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+        "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+        "release_id": "kandinsky6-lite-distill-4c487e8b-d043-offload-v2",
+        "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+        "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81"
+      },
+      "sha256": "09e04bc2f4f8e47184752e06621e0a99e9ae45b0588efe667b44d96433261601",
+      "size_bytes": 606047
+    },
+    {
+      "actual_ended_preview": true,
+      "case": "native-editor-yellow-pyramid",
+      "original_wire_request_sha256": "4bec01c0983a7439b6d8e72c0d1885d10730ef3c11da1362946360114c0c8112",
+      "phase": "video",
+      "pins": {
+        "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+        "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+        "release_id": "kandinsky6-lite-distill-4c487e8b-d043-offload-v2",
+        "runtime_image_digest": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+        "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81"
+      },
+      "sha256": "df5315ffd8c81355b9d67628c4f8029af6e229dc7fed6fb0a7d42a697c14abd0",
+      "size_bytes": 472376
+    }
+  ],
+  "passed": true,
+  "prior_false_editor_windows": [
+    {
+      "counts_in_this_packet": false,
+      "passed": false,
+      "stage": "startup",
+      "window_sha256": "25d5e2362ac37ea1b3531501a4f2f72841338cb06429dfb8a8781dd8bc9a473b"
+    },
+    {
+      "counts_in_this_packet": false,
+      "passed": false,
+      "stage": "catalog",
+      "window_sha256": "07a14adb6b2ee9a0ce3f4359760a3b94cd98ebe130edf7d9bc09d7cd1c9b3dd9"
+    },
+    {
+      "counts_in_this_packet": false,
+      "passed": false,
+      "stage": "selector",
+      "window_sha256": "531395db90c373d345de8ea16fce98ca3830cfdf1386f479d4f7632147a597f3"
+    },
+    {
+      "counts_in_this_packet": false,
+      "passed": false,
+      "stage": "first_decoder_rejection",
+      "window_sha256": "6728681cf057d51dfb81b684708d27e78dd9847655d205a5abfa48c081011d99"
+    },
+    {
+      "counts_in_this_packet": false,
+      "passed": false,
+      "stage": "diagnosed_symlink_recipe_rejection",
+      "window_sha256": "2941b7301f8824992a0a4603502208fdc6a3a1ae0c05c99e962588f6e14f8ca0"
+    },
+    {
+      "counts_in_this_packet": false,
+      "passed": false,
+      "stage": "same_format_automation_cleared_quote",
+      "window_sha256": "2288d9e518a420e712c3d3b3950283b2f5723234615d458d27075525b907b715"
+    },
+    {
+      "counts_in_this_packet": false,
+      "passed": false,
+      "stage": "recent_authentication_correctly_required",
+      "window_sha256": "0884d25c2fe5d74b442f0b62d56a43bf96553858a58cfba03a06f6c52c7a90ba"
+    },
+    {
+      "counts_in_this_packet": false,
+      "passed": false,
+      "stage": "independent_frame_oracle_lexical_symlink_path",
+      "window_sha256": "1e62ca8d243c5170fd3fe80acefb07d06cac2e5e9947b8ada1be028a05f521e4"
+    }
+  ],
+  "prior_retry4_observed_recipe_error_and_fixed_symlink_path": true,
+  "product_displayed_defaults_fix_commit": "ecdb6e4d5ab6a4fe388f9a0451218d6906ddbb79",
+  "receipts": {
+    "application_call_observations": "9fbe1c7841e329ace6c587dae859b890b6fcb170437d0216580f0882713b2bd0",
+    "auditor_source": "0297d4b69764f730e07d403758c06594fd67c65ce840b33300a03f4a3065fd5e",
+    "broker_dispatch_claim_1": "5932b71a9c3d24407678ddeed779544f024a061a26557ba10db1f3f1a671cd48",
+    "broker_dispatch_claim_10": "f1a5afc9152dad6134fc91fce652b0f29661a1632c4f4e1d03480f724f1eb236",
+    "broker_dispatch_claim_11": "3f2a6fdc096a208814e7e5978b32cd18a5e07475745659cba7f321972e6825a3",
+    "broker_dispatch_claim_2": "c8dfb8844abcba7c0e5c286e21c66831840fa0acfc2ca1a781495bbcaeab7acd",
+    "broker_dispatch_claim_3": "b98c6a220e153b8b4d1236b783af778a0704fe7d9ceaff164ccc7d346f259f28",
+    "broker_dispatch_claim_4": "e308dae58844d1b0cb0bc7351e2a6923d671dc4652483efb95453b05ca3e69af",
+    "broker_dispatch_claim_5": "5ee288458bd65f981aa816d14f76e6223a62f7fca709cebd17528fea7e7ebc9c",
+    "broker_dispatch_claim_6": "d6cadbd6eda2fa30deea66e770bf8b76174fceb2a3ef024b2c78cd529a53cbfa",
+    "broker_dispatch_claim_7": "09aa3796dbfee3c7d12adc74fe63cf1c8593121bf6cf0c8a21ec2351b8a40054",
+    "broker_dispatch_claim_8": "8ea357dfd7a8518044610223bab582217852bcdb088cdd485b0d8291e688eb18",
+    "broker_dispatch_claim_9": "08fa709fcb0935fa5868a587067611077b2ea1bfc6c45c7678bf53f8e461e2a9",
+    "browser_fixture": "b51ed4d7ede065538e0b55be34b84de703ca4a26e201e3c9700ef4a9c7cf5222",
+    "browser_milestones": "4f4c64ecfd2ce8ea1241f33ab9f8e9f5b6ccd0e2a0ac2a3565caedccbe8677f9",
+    "browser_receipt": "cc8373ad1ad3f7f06b27dd55c0ed8f9a30b860802ec3755debb9736f6a64be8e",
+    "campaign_plan": "b8ef23adcdc0468b9fcc2c9a1aaf33f8c99c21b3516a73519f6b8ce3f970956e",
+    "canonicalized_independent_frame_helper": "8bf2a4d555b0a1ca51b20878e8ccdfae0d20bdb0a1cd197d87e5924b1ca1beb5",
+    "committed_editor_scratch_path_fix": "9df236e62156770239acb8e50f01e804412ade9c05f82043eb855968b657023c",
+    "existing_browser_runtime_0": "6c52704b4e7a33bb1982e075347f19158be4ab63c21c564e4e0b58afad9e3508",
+    "existing_browser_runtime_1": "09d995af2870052ddbb4197187f7b5e99a5f3a463704043da02ff972deac4370",
+    "existing_browser_runtime_2": "104934831714f325a021bdcecfbc442f4b3e5e67207fc7403d53e9b0030052a4",
+    "final_window": "32e4ffc399ddc4b5e14755f9be9db7f84f85768f350feb9a415f5204f0721e33",
+    "foreign_after": "0966f9d3ea83431940b61006a08cf1bcdb90233d8a686c331dc2bc8952ce0abe",
+    "foreign_before": "913fc2cb9c2cb0f331916615e5600a1daacc8d93e7f60eba388712a2b043a055",
+    "frozen_input_0": "985e47784d959625f49ea1e0271f967c91699eb9970d8d38306c60c7350afd9e",
+    "frozen_input_1": "ec30d6e14e0551f8d97c4aeeb1ebc191988dde284f67687635ce5202c42c1526",
+    "frozen_input_10": "8bf2a4d555b0a1ca51b20878e8ccdfae0d20bdb0a1cd197d87e5924b1ca1beb5",
+    "frozen_input_11": "037ef703297f28dbb33352825fa300dade223439c36f84e1ca06a7bb4a1ea5b1",
+    "frozen_input_2": "c230e16a1b63a8cd97549172792e0f59161e334727d89ef6ee944ad598cece82",
+    "frozen_input_3": "808bfacaac7ab7142d5ac2eafc12773d19efadc1a84f64034e34a0116c50b9c2",
+    "frozen_input_4": "282dd4cd4bc218a4866c802a70998ec2a18586da8c9d0afa9414c524bc30248f",
+    "frozen_input_5": "e132108f285b0b45fbeae8bf364e6b0a8279126d8380f7d80b7939ac6a4a10d2",
+    "frozen_input_6": "a60726289a28c999edcf16850c1cd91291ae57f0bef7d233a1d6f42cb631ed14",
+    "frozen_input_7": "cce1fc443cf3f1dc78e325c0fdb45f97b320233892cf2297dcd6d42dc24290b1",
+    "frozen_input_8": "b8ef23adcdc0468b9fcc2c9a1aaf33f8c99c21b3516a73519f6b8ce3f970956e",
+    "frozen_input_9": "6a4a13466eb2acbb010882f081dcb20adc8f88bf2cf66f3c8d8846810792f01d",
+    "immutable_accepted_native_public_sglang_packet": "fa6b548ad15bd0d3e67105cf48ebd74e0eb6c091fd5cd3ce5f1a710c83075d88",
+    "immutable_prior_accepted_conditioned": "4b34c9f6d42255de818ddc0d649daae0ee022331658f7c5855ad72cc6eef8728",
+    "immutable_prior_accepted_effects-sdvideo": "6ed43843bfc2d35c9310de9c05a493da238e93680f761ebb67baaf1978dd9128",
+    "immutable_prior_accepted_image-music": "99ac79878b70fa35be422edab0eb0262b1634c70ce5146a357ca77f49dd08170",
+    "immutable_prior_accepted_long-media": "5ec91a56457796d9136ceb405aa60be62838c85e050e7fcf7c55c29e373e9a4f",
+    "immutable_prior_accepted_media-recovery": "894de561d2759dc957c393b2c196b2b06ee2fe8dd0dfca6ed712404e65cee140",
+    "immutable_prior_accepted_registered-json": "cfba312c0e03f559ab044f904362d927002e04d89b2610eb94deb82b14b603bd",
+    "immutable_prior_accepted_research": "f1c42a6185dcb818e8ef412e488e20481c2884097dbb065b9a5e351b2632b298",
+    "immutable_prior_accepted_research-exports": "94b7801e2039d46f6dd20ca1b5c243e82d13f734775475b5e5594c5039f82cef",
+    "immutable_prior_accepted_text-recovery": "acc131cac88de19f9f0dfc90eb932b421d75ab8c5854d038ea73729514cdef17",
+    "immutable_prior_accepted_text-speech": "d467038a5ecca97d5ab974f8cd3269e837c3f732ecc6e8b2a2a8ee8010ebb98b",
+    "independent_root_phase_readiness_music": "a3d23b8c66855734c390a8a09103ec4a8586edad944297a1e5bbbe4c1487276f",
+    "independent_root_phase_readiness_video": "64bdad13fee3921f01b12a21e24a733f3c8862ae5de837f4cfa40de63111b76c",
+    "literal_case_source": "e132108f285b0b45fbeae8bf364e6b0a8279126d8380f7d80b7939ac6a4a10d2",
+    "main_custody_after": "549589f7afd195356bbb1c69d9c522a08676a658d022509e075a58b878a3fba8",
+    "main_custody_before": "38888fe0838701650d22de2f144a28cb14f849d75c5eaa756f5cac2c4fc04b1b",
+    "native-editor-blue-cube_generation_claim": "8cd0d03dffbf88df84c938166722ae7a3c6d1547984d017e685a4a56c35d7a7e",
+    "native-editor-blue-cube_original_wire_request": "1b52f9e459c52db1eb7d650a22e61836a41a61009760da49bb0e3a71b5df2e54",
+    "native-editor-master_generation_claim": "e2c8a6a92d9c12f7c0cb45604a4fe0ffc8b02eb65a6ad9e6276b82f598b17531",
+    "native-editor-master_original_wire_request": "7bf164f73098a88adf6673af111ef429a022b6f2257944b38af17b8f91eb4962",
+    "native-editor-yellow-pyramid_generation_claim": "2473424712abbeba2f53bf2ca76eb9f1d7e8804c1794afb58749e74896ab1a46",
+    "native-editor-yellow-pyramid_original_wire_request": "4bec01c0983a7439b6d8e72c0d1885d10730ef3c11da1362946360114c0c8112",
+    "original_wan_false_window": "41560e2bcc2fbf93dfb0872fcbcd15b97bef47c0658035cb42a1fa3b40e4b714",
+    "owned_postgres_final_custody": "63ba3f0fede3cb85a33396648b1d21fd2a719fbe4d8bb1ec0d6b22fec5abd07c",
+    "persistent_broker_symlink_regression": "e45a85bc4d694203298734cc48ed073cb0eefb0c67614cd65893c93a54206dfa",
+    "phase_configuration": "019a5ce46354917ff594028d93409fb870ad84c9744f0e586940d5e177368d26",
+    "phase_execution_intent": "af4937b1b60bf0e6e8dd7e9b37dfa579454c3ad673227d473786ed947fbe75cf",
+    "phase_ready_music": "86e61b560bd7b716d85cf554c1295306afb40fc6d5e62427246a81ad72d99c3c",
+    "phase_ready_video": "671c561080f13cd315ff4542f9e5ea6ba7a1b047820eb87794693129b0e4164f",
+    "phase_request_music": "7588f5128b4575156a0b2a1f326adb9f66a7a26ecacbe1b9a98566ed77ece86d",
+    "phase_request_video": "df24e89800d8dbfff1896b49478ffffaa89470d1152d6cc402d4d94f263d9755",
+    "phase_result": "8d4cbbc49e1f1563cee1296676afc446d482b3f2f3461636a30d71f91c57acce",
+    "post_parser_generation_baseline": "5e626c033060b019cef04e76e2cb9e212e176680f431d0ef64470ed218e6baf5",
+    "post_parser_operational_snapshot": "dedfa0001baed0449d0848b77e9e7f36e8254c2fee65830e018ed96e470dc865",
+    "prior_false_editor_catalog": "07a14adb6b2ee9a0ce3f4359760a3b94cd98ebe130edf7d9bc09d7cd1c9b3dd9",
+    "prior_false_editor_diagnosed_symlink_recipe_rejection": "2941b7301f8824992a0a4603502208fdc6a3a1ae0c05c99e962588f6e14f8ca0",
+    "prior_false_editor_first_decoder_rejection": "6728681cf057d51dfb81b684708d27e78dd9847655d205a5abfa48c081011d99",
+    "prior_false_editor_independent_frame_oracle_lexical_symlink_path": "1e62ca8d243c5170fd3fe80acefb07d06cac2e5e9947b8ada1be028a05f521e4",
+    "prior_false_editor_recent_authentication_correctly_required": "0884d25c2fe5d74b442f0b62d56a43bf96553858a58cfba03a06f6c52c7a90ba",
+    "prior_false_editor_same_format_automation_cleared_quote": "2288d9e518a420e712c3d3b3950283b2f5723234615d458d27075525b907b715",
+    "prior_false_editor_selector": "531395db90c373d345de8ea16fce98ca3830cfdf1386f479d4f7632147a597f3",
+    "prior_false_editor_startup": "25d5e2362ac37ea1b3531501a4f2f72841338cb06429dfb8a8781dd8bc9a473b",
+    "prior_inert_dom_browser_platform_preflight": "873c64cc9e19d997db3e7e50d888e29e1755100cb89caed53ba44756bfa26fb7",
+    "prior_retry3_false_phase": "acc71327d2c0d0c24713e957d6e28d269eb5298f279988930f31a04a83826172",
+    "prior_retry4_diagnostic_calls": "4528fe6c55b6159e79b5604aa9f018b804597c17cf207d4e92312e3a8f171b3b",
+    "prior_retry4_false_phase": "6eb78b4b1a9fd47ff86bbdb58958f0cd5f13d9f301af43831706c0919b2737a8",
+    "prior_retry6_false_phase": "a67d7791c6aadaae2ff12837e64874820bd3c2ace4f8e5131bbfc40390642c23",
+    "prior_retry7_false_phase": "e16b5dec9d0679eb0a58c94b7f613b804248a9bb4e93ffc236e8c20015de508f",
+    "prospective_foreign_baseline": "f2e35b1e61c0066eac11c67ad0b62fc18019cf132383b18146d2455de3cd27f1",
+    "retained_native_frame_oracle_symlink_cpu_preflight": "4bb457e26dff6895703f53487ac852a4132a469b5227fbc56ecf016f7da85f2e",
+    "root_retained_all_host_after": "fdda3108b6b43d6ae5d7a2fff059840929fc8bf539a2347caafc498090923733",
+    "runtime_configuration_0": "1254f0736e3d84ff17de7eafe1e2f720aaae03833ba89e66a8c27689d37f3d72",
+    "runtime_configuration_1": "653ae913ccd82efaf6df473e02797fc4b4ede804e861ee6c08f64a592d7c6a91",
+    "runtime_configuration_2": "4cfba4322f99764c07ff21fbaf68458408c6c80dab4bdea62377ffd2df3cdbf0",
+    "runtime_configuration_3": "2667009f68223544bd595f2c2e67dc7e63c1ec3baf375bacf05c74fe90da7535",
+    "runtime_configuration_4": "139be0aba429d4120071d6d902c8f09fde8cbac71ad2df7e4971aabf586300a2",
+    "support_source_0": "3bbb521d301e8a5d4724a9c3f663d7d3d4a53eebe46676c6ae2b7eef46367bd0",
+    "support_source_1": "42a5d7e3f94fcae3a5968e7be0c673a89eb64c4a32efd6d2cb9be86cd539b65f",
+    "window_execution_intent": "e4805025133da469cad86771e9e78c7ee41cda6ff218eabe301b6e0437406961",
+    "window_plan": "1b750fff30cbb68eadca47da9c068ab0c9b510effc0ee105bf481f90cf731627"
+  },
+  "scope_limits": [
+    "Independent retained-file reconciliation only; no new DB query, asset decryption, media decode, HTTP/GPU/model/container/browser/Git action.",
+    "Full downloaded media, exact native-master PCM, original-order frame controls, caption presence and Account ZIP bytes were verified by the bound campaign before its owned RAM/data cleanup. This audit joins those captured observations; it does not decode or reopen removed files.",
+    "Cleanup covers owned RAM/data/schema/processes/ports and owned PostgreSQL resources. Private retained Playwright traces may contain media; no blanket removal of private plaintext evidence is claimed.",
+    "Three fresh native web jobs supply the project directly, without reimport or substitution of prior failed-run bytes. Prior exact-byte CPU preflight is component evidence only.",
+    "Native transport counts are three original external POSTs, not GPU kernel, internal scheduler or model forward-pass counters. Ordinary media has no global text-workflow journal.",
+    "Browser proof is one Chromium Playwright test with real manual Firefox and WebKit logins, existing-job previews and history; it is not native mobile Safari coverage.",
+    "Caption pixels prove presence against an off control; text identity is frozen snapshot/manifest/renderer, not OCR or a human quality review. MP3/AAC are not claimed bit-identical to original PCM.",
+    "Foreign denial covers authenticated job reads and download-link minting; it does not claim that already-issued signed URLs are session-bound.",
+    "Root restoration and readiness are historical captured observations, not current live readiness. All eight earlier false editor windows and original Wan custody failure remain false.",
+    "The prior retry6 correctly required recent authentication after the real link-expiry wait. This journey signs out and back in through the actual UI as the same original workspace identity before sensitive Account verification; no session lifetime, security gate or clock is changed.",
+    "Retry4 retained diagnostics directly record sandbox_recipe_invalid; root CPU replay reproduces the lexical scratch-symlink path mismatch and the committed editor fix canonicalizes the attempt folder. Earlier failed records remain false; component replay alone is not fresh web acceptance.",
+    "Seventy-three selected project identities are independently joined from retained before/after rows. All seventy-four host identities are checked by the source-bound successful root window; a later supplied root all-host-after receipt, if present, is joined directly and labeled separately.",
+    "The prior retry7 passed all seven browser milestones but failed a lexical-symlink frame-oracle request. The root CPU preflight independently reproduces that closed-recipe rejection and verifies canonicalized frame extraction with content-identical retained5 bytes; it does not reconstruct the removed7 ZIP, retroactively accept7, or replace this new campaign actual-media and Account ZIP checks.",
+    "This editor acceptance uses committed source63d3bb5. The separately immutable accepted public SGLang packet remains a source79e83 proof and was not rerun or requalified by this editor campaign.",
+    "No semantic model quality, load/SLO, cost, production/fleet, hosted CI repair/wait or native mobile acceptance."
+  ],
+  "source_commit": "63d3bb502819225e06bef6c53b414a7e71eb2c56",
+  "totals": {
+    "charged_credits": 515,
+    "closed_cpu_leases": 3,
+    "closed_physical4_leases": 3,
+    "completed_cpu_exports": 3,
+    "completed_native_jobs": 3,
+    "global_text_inference_intents": 0,
+    "held_credits": 0,
+    "jobs": 7,
+    "native_runtime_purges_done_once": 3,
+    "native_transport_posts": 3,
+    "once_settlements": 7,
+    "original_native_operations_inferred": 3,
+    "queued_cancelled_cpu_exports": 1,
+    "released_credits": 5
+  },
+  "version": 1
+}

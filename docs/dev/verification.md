@@ -1,3 +1,5 @@
+Eighteen accepted native web packets reconcile 61 jobs and 55 external generation POSTs, with 3015 credits charged, 360 released and zero held. All 12 configured native profiles/cells plus two isolated 9B cache variants have bounded accepted coverage. The separate FP8 diagnostic reached first-linear Python entry but produced no verified native output; the separate fifteen-service source63 refresh passed captured smoke/custody. Both are excluded from web totals. The original 193 requirements remain incomplete. See [native browser verification](native-browser-suite-20261125.md).
+
 # Verification and qualification
 
 ## November 25 actual native browser acceptance

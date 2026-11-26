@@ -1,0 +1,37 @@
+{
+  "accepted_packet": false,
+  "accepted_totals": {
+    "charged_credits": 0,
+    "jobs": 0,
+    "native_transport_posts": 0
+  },
+  "captured_custody": {
+    "current_readiness_claimed": false,
+    "foreign_absence_passed": true,
+    "main_apis_restored": true,
+    "operational_custody_passed": true,
+    "owned_cleanup_passed": true
+  },
+  "excluded_from_accepted_totals": true,
+  "failure": "Actual first phase validator raised NameError for an undefined model pin constant after the vLLM browser passed. The whole and phase stay false; SGLang was not reached. Later fresh success does not relabel this attempt.",
+  "kind": "native-dedicated-cache-first-validator-failure",
+  "observed_only": {
+    "browser_exit_code": 0,
+    "engine": "vllm",
+    "raw_native_qualification_posts": 4,
+    "web_native_transport_posts": 2
+  },
+  "passed": false,
+  "phase_passed": false,
+  "receipt_sha256": {
+    "fresh_independent_audit": "89bbf89c80bfd759e1ac82b4b1d2970c16ba2b97c6a5a94cbac00d2b2cad1107",
+    "phase": "2d3b69257f53f61d8ff7a7d49d7a8b8889b881e1c5d38f51898fb6650a8a4492",
+    "window": "6c77e3238c1f0b7606e06108f9349a1644a4f4eaa48a55e3040e5c841177c29c"
+  },
+  "scope_limits": [
+    "The retained failed snapshot lacks historical asset/deletion-outbox rows. Later partial offline replay stops at that real missing-data boundary; no historical rows or full pass are invented."
+  ],
+  "source_commit": "63d3bb502819225e06bef6c53b414a7e71eb2c56",
+  "version": 1,
+  "whole_window_passed": false
+}

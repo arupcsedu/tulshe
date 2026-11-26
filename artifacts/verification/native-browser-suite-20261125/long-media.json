@@ -1,0 +1,168 @@
+{
+  "accounting": {
+    "charged_credits": 325,
+    "closed_execution_leases": 2,
+    "held_credits": 0,
+    "jobs": 2,
+    "native_generation_posts": 2,
+    "once_runtime_purges_done": 2,
+    "once_settlements": 2,
+    "public_admission_posts": 2,
+    "quote_posts": 2,
+    "released_credits": 0,
+    "scope": "Seeded staging credits; main finance unchanged.",
+    "separate_fenced_global_inference_intents": 2
+  },
+  "independent_reconciliation": {
+    "checks": 49,
+    "passed": true,
+    "scope": "File-only reconciliation of actual wire/browser/decoder/finance/restoration records; no new decode after RAM disposal."
+  },
+  "limits": [
+    "Music is an actual fixed120second48kHzstereoPCM16 original-lyrics case with full normal-speed playback and full5760000-frame decode; lyric intelligibility/order and human quality remain unqualified.",
+    "Video is genuinely upscaled1280x720 from864x480 via pinned base+SR models,121frames at24fps; native720p remains false.",
+    "Native/client validation and a separate full downloaded-MP4 broker decode ran before disposal; later offline audit reconciles records only.",
+    "No human audiovisual/conditioning quality, load/SLO/cost, production main activation, hosted CI or mobile acceptance follows."
+  ],
+  "main_custody": {
+    "docker_inventory_preserved": 72,
+    "historical_evidence_hashes_preserved": 47,
+    "main_public_activation_changed": false,
+    "main_services_preserved": 15,
+    "passed": true,
+    "protected_files_preserved": 68,
+    "runtime_source_business_and_finance_unchanged": true,
+    "stash_distributions_and_signed_deny_binding_preserved": true
+  },
+  "music120": {
+    "accepted_quote_wire_artifact_pins_match": true,
+    "authenticated_foreign_job_and_asset_download_denied_404": true,
+    "browser_milestones": 3,
+    "browser_playback": [
+      {
+        "case": "music120-lyrics",
+        "preview": {
+          "current_time": 120,
+          "duration": 120,
+          "ended": true,
+          "full_normal_speed_playback_elapsed_ms": 121065,
+          "playback_rate": 1
+        },
+        "sha256": "31648066ab71065fe9e5fe9694e2e32444962748d728a95eb65cc372d93a8e64"
+      }
+    ],
+    "charged_credits": 100,
+    "completed_history_preserves_original_job_quote_artifact": true,
+    "download_full_decode_records": [
+      {
+        "channels": 2,
+        "frames_fully_decoded": 5760000,
+        "full_decode": true,
+        "rms_pcm": 4465.403549343312,
+        "sample_bits": 16,
+        "sample_rate": 48000,
+        "sha256": "31648066ab71065fe9e5fe9694e2e32444962748d728a95eb65cc372d93a8e64",
+        "size_bytes": 23040044
+      }
+    ],
+    "held_credits": 0,
+    "jobs": 1,
+    "native_generation_posts": 1,
+    "once_settlement_purge_and_closed_execution_lease": true,
+    "passed": true,
+    "physical_device": 4,
+    "public_admission_posts": 1,
+    "quote_posts": 1,
+    "released_credits": 0,
+    "separate_fenced_global_inference_intents": 1
+  },
+  "passed": true,
+  "receipt_sha256": {
+    "after": "332e967c3b3b5b240e3d3f633bd7be8e2d58b0f555aad375435dcaa2d31dda18",
+    "before": "727c4e8f346c1c93fb790334845b9cbfe172c69fe7966892c02fd0ba9b0ac16c",
+    "campaign_plan": "5184f3dcd5b6c66a0742593de5a2befcb9d46f8c506559a614c30bd77d73a3e5",
+    "independent_acceptance": "6442f6e05f7fb6935960bc2f4f1dd4f207ef29aa912aa3cb2c043729f5f4d241",
+    "music120": "2f970b83f7e1cf96535e6b00bfa42b09fe9b40d85285a9e382d040d68f402782",
+    "video720": "b1e97c74c20b6c12ce12fe5330e126423602fc7d6604133bd4813efb4b46a394",
+    "window": "0541651808ea424ea6afbe03db143d51d1b4efd9438acae8e22f6a14271c0ae4",
+    "window_plan": "94b03b68fa538b318fa8a5e5f5e5b68a2aea7368d4fe432f7996f5b198db3269"
+  },
+  "restoration": {
+    "actual_tulshe_phase_device": 4,
+    "completed_at": "2026-11-25T17:47:28.892442+00:00",
+    "main_apis_restored": true,
+    "original_foreign_configuration_unchanged": true,
+    "original_foreign_devices": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "original_foreign_http_status": 200,
+    "owned_cleanup_passed": true,
+    "owned_postgres_container_volume_network_removed": true,
+    "passed": true,
+    "tulshe_allowed_devices": [
+      0,
+      4
+    ]
+  },
+  "schema_version": 1,
+  "scope": "Bounded genuine120second ACE music and upscaled720p Kandinsky Chromium web/API/worker acceptance in disposable PostgreSQL, sequentially on physical A1004 within allowed0/4 placement.",
+  "source_commit": "4b329c55a201f4b22a1917ec7a84aecf7038ae7a",
+  "video720": {
+    "accepted_quote_wire_artifact_pins_match": true,
+    "authenticated_foreign_job_and_asset_download_denied_404": true,
+    "browser_milestones": 3,
+    "browser_playback": [
+      {
+        "case": "upscaled720-video",
+        "preview": {
+          "current_time": 5.061995,
+          "decoded_video_frames": 121,
+          "duration": 5.061995,
+          "ended": true,
+          "height": 720,
+          "playback_rate": 1,
+          "width": 1280
+        },
+        "sha256": "1452e50051d9407ab17a0f92b3725a3e4c39b57b7a278fc81449a6a4b5e133a4"
+      }
+    ],
+    "charged_credits": 225,
+    "completed_history_preserves_original_job_quote_artifact": true,
+    "download_full_decode_records": [
+      {
+        "audio_codec": "aac",
+        "audio_duration_seconds": 5.061995,
+        "av_drift_ms": 20,
+        "frame_rate": "24/1",
+        "frames_fully_decoded": 121,
+        "full_decode": true,
+        "height": 720,
+        "independent_download_decode_sandbox": {
+          "full_decode": true,
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "network": "none",
+          "policy": "decode-cell-v1",
+          "wall_seconds": 1.3892973638139665
+        },
+        "sha256": "1452e50051d9407ab17a0f92b3725a3e4c39b57b7a278fc81449a6a4b5e133a4",
+        "size_bytes": 1814767,
+        "video_codec": "h264",
+        "video_duration_seconds": 5.041667,
+        "width": 1280
+      }
+    ],
+    "held_credits": 0,
+    "jobs": 1,
+    "native_generation_posts": 1,
+    "once_settlement_purge_and_closed_execution_lease": true,
+    "passed": true,
+    "physical_device": 4,
+    "public_admission_posts": 1,
+    "quote_posts": 1,
+    "released_credits": 0,
+    "separate_fenced_global_inference_intents": 1
+  }
+}

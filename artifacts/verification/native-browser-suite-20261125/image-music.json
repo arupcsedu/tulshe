@@ -1,0 +1,190 @@
+{
+  "accounting": {
+    "charged_credits": 120,
+    "closed_execution_leases": 3,
+    "held_credits": 0,
+    "jobs": 3,
+    "native_generation_posts": 3,
+    "once_runtime_purges_done": 3,
+    "one_settlement_per_job": true,
+    "public_admission_posts": 4,
+    "quote_posts": 3,
+    "released_credits": 0,
+    "scope": "Seeded isolated staging credits; main customer records and finance unchanged."
+  },
+  "earlier_failed_window": {
+    "charged_credits": 20,
+    "failure": "Private browser foreign-user check preceded login completion; genuine401 retained. Fresh successor waits for authenticated Bob and requires404.",
+    "held_credits": 0,
+    "image_jobs": 1,
+    "music_attempted": false,
+    "native_generation_posts": 1,
+    "passed": false,
+    "positive_image_decode_proof_retained_separately": true,
+    "restoration_passed": true
+  },
+  "image": {
+    "accepted_quote_wire_artifact_pins_and_hashes_reconciled": true,
+    "authenticated_foreign_job_and_asset_download_denied_404": true,
+    "browser_journeys": 1,
+    "browser_milestones": 3,
+    "browser_preview": [
+      {
+        "case": "flux-recovery",
+        "preview": {
+          "image_complete": true,
+          "natural_height": 256,
+          "natural_width": 256
+        },
+        "sha256": "4fdf8b92f04c8f89ad24d1cb1459551cddb83485724ab72c3f0bbba5c91bf0ba"
+      }
+    ],
+    "charged_credits": 20,
+    "closed_execution_leases": 1,
+    "download_full_decode_records": [
+      {
+        "color_mode": "RGB",
+        "full_decode": true,
+        "fully_decoded_pixel_bytes": 196608,
+        "height": 256,
+        "independent_decoder": "Pillow12.0.0",
+        "pixel_sha256": "982bf0bc71e76a24d500405e66fd3e4fff7dc98422294806885b678abb994d2c",
+        "sha256": "4fdf8b92f04c8f89ad24d1cb1459551cddb83485724ab72c3f0bbba5c91bf0ba",
+        "size_bytes": 51729,
+        "strict_png_crc_zlib": true,
+        "width": 256
+      }
+    ],
+    "held_credits": 0,
+    "jobs": 1,
+    "native_generation_posts": 1,
+    "once_runtime_purges_done": true,
+    "one_settlement_per_job": true,
+    "owned_phase_cleanup_passed": true,
+    "passed": true,
+    "physical_device": 0,
+    "public_admission_posts": 2,
+    "quote_posts": 1,
+    "released_credits": 0,
+    "source_configuration_unchanged": true
+  },
+  "image_lost_public_ack_recovered_original_quote_key_body_and_job": true,
+  "independent_reconciliation": {
+    "passed": true,
+    "scope": "Read-only reconciliation of retained genuine wire, browser, full decoder records, finance, leases, purges and custody; no second PCM/PNG decode after removal."
+  },
+  "limits": [
+    "This records bounded FLUX256square/4steps and ACE10second instrumental/original-lyrics flows; it does not qualify all image/music presets or human semantic/lyrics quality.",
+    "Other native profiles, registered JSON/calculator tools and SGLang require separate campaigns.",
+    "The earlier failed media window remains false; no failed job or generation intent was replayed.",
+    "No production load/SLO/cost, hosted CI or mobile qualification follows. No paid provider was called."
+  ],
+  "main_custody": {
+    "docker_inventory_preserved": 72,
+    "historical_evidence_hashes_preserved": 47,
+    "main_public_activation_changed": false,
+    "main_services_preserved": 15,
+    "passed": true,
+    "protected_files_preserved": 68,
+    "runtime_source_business_and_finance_unchanged": true,
+    "stash_distributions_and_signed_deny_binding_preserved": true
+  },
+  "music": {
+    "accepted_quote_wire_artifact_pins_and_hashes_reconciled": true,
+    "authenticated_foreign_job_and_asset_download_denied_404": true,
+    "browser_journeys": 1,
+    "browser_milestones": 3,
+    "browser_preview": [
+      {
+        "case": "instrumental",
+        "preview": {
+          "current_time": 10,
+          "duration": 10,
+          "ended": true
+        },
+        "sha256": "e2243ea343de6c40721cfd2e2e40574ed83ce44698999ddb1d1a9d52b6821ea3"
+      },
+      {
+        "case": "lyrical",
+        "preview": {
+          "current_time": 10,
+          "duration": 10,
+          "ended": true
+        },
+        "sha256": "ca49a9679cb96916134b9681d6979c1c1d465302f0d06c570de0d11ba6754e7c"
+      }
+    ],
+    "charged_credits": 100,
+    "closed_execution_leases": 2,
+    "download_full_decode_records": [
+      {
+        "channels": 2,
+        "frames_fully_decoded": 480000,
+        "full_decode": true,
+        "rms_pcm": 2654.7171402844015,
+        "sample_bits": 16,
+        "sample_rate": 48000,
+        "sha256": "e2243ea343de6c40721cfd2e2e40574ed83ce44698999ddb1d1a9d52b6821ea3",
+        "size_bytes": 1920044
+      },
+      {
+        "channels": 2,
+        "frames_fully_decoded": 480000,
+        "full_decode": true,
+        "rms_pcm": 3006.4938939875424,
+        "sample_bits": 16,
+        "sample_rate": 48000,
+        "sha256": "ca49a9679cb96916134b9681d6979c1c1d465302f0d06c570de0d11ba6754e7c",
+        "size_bytes": 1920044
+      }
+    ],
+    "held_credits": 0,
+    "jobs": 2,
+    "native_generation_posts": 2,
+    "once_runtime_purges_done": true,
+    "one_settlement_per_job": true,
+    "owned_phase_cleanup_passed": true,
+    "passed": true,
+    "physical_device": 4,
+    "public_admission_posts": 2,
+    "quote_posts": 2,
+    "released_credits": 0,
+    "source_configuration_unchanged": true
+  },
+  "passed": true,
+  "receipt_sha256": {
+    "after": "bfc1ca36096374e595410f61b352cec72b95ab70d67cea6468974c104b5f4784",
+    "before": "bd01039649d67d73f9219317ffd3bc17eaa7a377f1d65f8376ef74bc271b29ea",
+    "campaign_plan": "ed18f62d55abcda11f9629175ab88ce0854577339796883192805a4aa13293b7",
+    "earlier_failed_window": "1f8ebea2df8d00e251d8fbab295be91703ed2aefe8cb6b657c59a980cd0efaed",
+    "first_failure_audit": "c8aa5370cc1a39ce35bbd0efc2fc7a9f1949ab47c8b0d086dd35d257c5f6217f",
+    "image": "467681c77505eb93576a50ae066027976fef59d1caa31158e3af5d369aa4781f",
+    "independent_acceptance": "a6c11fe6e5ff342bc51742513aef556eefabb81e0ea4aa3913d4a9e555133262",
+    "music": "a390cb8052e0e7236be4b174e7b83aa47e903605770e2809658262fca2a0e683",
+    "window": "297ec7f115e4e658aaf76e888acc513437306749e37110723aa0e51e1ff2276a",
+    "window_plan": "f3f67da3bf6e3b80bc9c2b02245b7c5490cbf1ab189af95356f8fee0a1226d0b"
+  },
+  "restoration": {
+    "completed_at": "2026-11-25T17:26:04.965601+00:00",
+    "foreign_restoration_is_separate_from_tulshe_test_scope": true,
+    "main_apis_restored": true,
+    "original_foreign_configuration_unchanged": true,
+    "original_foreign_devices": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "original_foreign_http_status": 200,
+    "owned_cleanup_passed": true,
+    "owned_postgres_container_volume_network_removed": true,
+    "passed": true,
+    "tulshe_test_devices": [
+      0,
+      4
+    ]
+  },
+  "schema_version": 1,
+  "scope": "Bounded genuine native image/music Chromium web/API/worker acceptance in disposable PostgreSQL on physical A100s0 and4.",
+  "source_commit": "4b329c55a201f4b22a1917ec7a84aecf7038ae7a"
+}

@@ -1,0 +1,304 @@
+{
+  "allowed_tulshe_physical_a100s": [
+    0,
+    4
+  ],
+  "displayed_defaults_fix_commit": "ecdb6e4d5ab6a4fe388f9a0451218d6906ddbb79",
+  "independent_file_reconciliation": {
+    "bound_receipt_hashes_verified": 18,
+    "checks_passed": 55,
+    "decode_and_decryption_evidence_scope": "Full decode/decryption ran before owned plaintext disposal; this later audit joins retained exact receipts only.",
+    "fresh_http_gpu_database_or_container_actions": false,
+    "passed": true,
+    "second_output_decode_or_decryption_performed": false
+  },
+  "kind": "actual-native-conditioned-browser-acceptance",
+  "limitations": [
+    "The reference-image output omits model_conditions_on_audio; absence is retained as absence and is not promoted to a positive or negative native capability fact. Accepted image-route policy is separately recorded as false.",
+    "Audio conditioning preserves the original uploaded master bytes and excerpt lineage. AAC output is not bit-identical original audio.",
+    "Finite web/native contract acceptance does not qualify human semantic/audio/visual quality, likeness/lip sync, throughput, load/SLO or production eligibility.",
+    "GitHub CI repair/waits and native iOS/Android client acceptance are excluded.",
+    "Wan and later registered/SGLang/calculator work are outside this two-job accepted packet."
+  ],
+  "phases": [
+    {
+      "accepted_conditioning_policy": {
+        "master_audio": "editor-only",
+        "model_conditions_on_audio": false,
+        "performer_consent_required": false,
+        "reference_image": "required",
+        "target": "kandinsky6-image"
+      },
+      "accounting": {
+        "balanced_journals_and_exact_wallet_projection": true,
+        "charged_credits": 180,
+        "closed_physical4_leases": 1,
+        "completed": 1,
+        "held_credits": 0,
+        "jobs": 1,
+        "native_purges_done": 1,
+        "purge_attempts": 1,
+        "released_credits": 0,
+        "single_settlements": 1
+      },
+      "browser": {
+        "authenticated_foreign_job_output_and_input_access_denied": true,
+        "download_bytes_sha256_matches_native_and_independent_decode": true,
+        "milestones_passed": 3,
+        "preview_decoded_video_frames": 121,
+        "preview_ended": true,
+        "preview_playback_rate": 1,
+        "public_admission_posts": 1,
+        "public_quote_posts": 1,
+        "same_job_quote_artifact_after_reload": true
+      },
+      "capability_id": "video-kandinsky6-image",
+      "cleanup_passed": true,
+      "environment_profile": "gpu-staging",
+      "input": {
+        "actual_ready_upload_and_pinned_full_scan": true,
+        "at_rest_encryption_algorithm": "AES-256-GCM-chunked-v1",
+        "master_offset_ms": 0,
+        "metadata_plaintext_sha256_matches_original": true,
+        "mime_type": "image/png",
+        "original_controlled_test_input": true,
+        "post_generation_full_source_download_sha256_matches_original": true,
+        "role": "reference",
+        "scan_network": "none",
+        "scan_policy": "decode-cell-v1",
+        "scan_runtime_image_digest": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+        "sha256": "b98d939065fb3c4151fb7b3f67919d1015a55029b6ec7f9d5f7283e1a8023626",
+        "size_bytes": 5488,
+        "technical": {
+          "color_mode": "RGB",
+          "height": 704,
+          "width": 1024
+        }
+      },
+      "logical_pool": "gpu-media",
+      "native_generation": {
+        "actual_original_uploaded_bytes_equal_native_input": true,
+        "attempts_per_job": 1,
+        "no_model_retry": true,
+        "posts": 1,
+        "separate_fenced_global_intents": 1
+      },
+      "output": {
+        "audio_duration_seconds": 5.061995,
+        "av_drift_ms": 20,
+        "codec": "h264+aac",
+        "compressed_master_audio_bit_identically_preserved": false,
+        "download_decode_network": "none",
+        "download_decode_policy": "decode-cell-v1",
+        "download_decode_runtime_image_digest": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+        "download_full_decode": true,
+        "frame_count": 121,
+        "frame_rate": "24/1",
+        "height": 480,
+        "master_source_unchanged": null,
+        "mime_type": "video/mp4",
+        "prepublication_full_decode": true,
+        "public_model_conditions_on_audio": {
+          "field_present": false,
+          "value": null
+        },
+        "qualified": false,
+        "sha256": "4bbadb47790d45d248d55199a70f5cc086cae615b443c7e8f15468568f2d0c9b",
+        "size_bytes": 640070,
+        "source_hash_lineage_and_expiry_bound": true,
+        "synthetic": false,
+        "video_duration_seconds": 5.041667,
+        "width": 864
+      },
+      "physical_a100": 4,
+      "pins": {
+        "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+        "conditioning_adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c",
+        "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+        "release_id": "kandinsky6-i2av-4c487e8b-d043-v1",
+        "runtime_image_digest": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12"
+      },
+      "profile": "conditioned-image",
+      "quote_parameters": {
+        "duration_seconds": 5,
+        "height": 480,
+        "num_inference_steps": 10,
+        "seed": 42,
+        "width": 864
+      },
+      "route": "native-conditioned-video",
+      "source_and_configuration_unchanged": true,
+      "status": "passed",
+      "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81"
+    },
+    {
+      "accepted_conditioning_policy": {
+        "master_audio": "required",
+        "model_conditions_on_audio": true,
+        "performer_consent_required": false,
+        "reference_image": "unsupported",
+        "target": "kandinsky6-master-audio"
+      },
+      "accounting": {
+        "balanced_journals_and_exact_wallet_projection": true,
+        "charged_credits": 180,
+        "closed_physical4_leases": 1,
+        "completed": 1,
+        "held_credits": 0,
+        "jobs": 1,
+        "native_purges_done": 1,
+        "purge_attempts": 1,
+        "released_credits": 0,
+        "single_settlements": 1
+      },
+      "browser": {
+        "authenticated_foreign_job_output_and_input_access_denied": true,
+        "download_bytes_sha256_matches_native_and_independent_decode": true,
+        "milestones_passed": 3,
+        "preview_decoded_video_frames": 121,
+        "preview_ended": true,
+        "preview_playback_rate": 1,
+        "public_admission_posts": 1,
+        "public_quote_posts": 1,
+        "same_job_quote_artifact_after_reload": true
+      },
+      "capability_id": "video-kandinsky6-audio",
+      "cleanup_passed": true,
+      "environment_profile": "gpu-staging",
+      "input": {
+        "actual_ready_upload_and_pinned_full_scan": true,
+        "at_rest_encryption_algorithm": "AES-256-GCM-chunked-v1",
+        "master_offset_ms": 1000,
+        "metadata_plaintext_sha256_matches_original": true,
+        "mime_type": "audio/wav",
+        "original_controlled_test_input": true,
+        "post_generation_full_source_download_sha256_matches_original": true,
+        "role": "master",
+        "scan_network": "none",
+        "scan_policy": "decode-cell-v1",
+        "scan_runtime_image_digest": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+        "sha256": "ea6a93a1af760f9ba865c78809fdb8e2495140b17614cbdfec9548aaffae1fa8",
+        "size_bytes": 384044,
+        "technical": {
+          "channels": 1,
+          "duration_ms": 8000,
+          "frames": 192000,
+          "sample_bits": 16,
+          "sample_rate": 24000
+        }
+      },
+      "logical_pool": "gpu-image",
+      "native_generation": {
+        "actual_original_uploaded_bytes_equal_native_input": true,
+        "attempts_per_job": 1,
+        "no_model_retry": true,
+        "posts": 1,
+        "separate_fenced_global_intents": 1
+      },
+      "output": {
+        "audio_duration_seconds": 5.041678,
+        "av_drift_ms": 0,
+        "codec": "h264+aac",
+        "compressed_master_audio_bit_identically_preserved": false,
+        "download_decode_network": "none",
+        "download_decode_policy": "decode-cell-v1",
+        "download_decode_runtime_image_digest": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+        "download_full_decode": true,
+        "frame_count": 121,
+        "frame_rate": "24/1",
+        "height": 480,
+        "master_source_unchanged": true,
+        "mime_type": "video/mp4",
+        "prepublication_full_decode": true,
+        "public_model_conditions_on_audio": {
+          "field_present": true,
+          "value": true
+        },
+        "qualified": false,
+        "sha256": "768b3449c016259ea52dc4292077692ae7bb639dcb9b8f0ab451314ad47376f9",
+        "size_bytes": 1848076,
+        "source_hash_lineage_and_expiry_bound": true,
+        "synthetic": false,
+        "video_duration_seconds": 5.041667,
+        "width": 864
+      },
+      "physical_a100": 4,
+      "pins": {
+        "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+        "conditioning_adapter_digest": "7d192188e867c365e269a2238c2a646ae647d0155cd229cea6c8a2ecd564791f",
+        "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+        "release_id": "kandinsky6-a2av-4c487e8b-native-v1",
+        "runtime_image_digest": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34"
+      },
+      "profile": "conditioned-audio",
+      "quote_parameters": {
+        "duration_seconds": 5,
+        "height": 480,
+        "num_inference_steps": 10,
+        "seed": 42,
+        "width": 864
+      },
+      "route": "native-conditioned-video",
+      "source_and_configuration_unchanged": true,
+      "status": "passed",
+      "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81"
+    }
+  ],
+  "prepared_for_publication_at": "2026-11-25T18:22:24.800647+00:00",
+  "receipt_sha256": {
+    "after": "2a8408f008dd2024c7b3fcb1bf464e18ae7b76fe75de358dd7e4d3d04ebf71d3",
+    "before": "f46a68476e8570a1dadb14161c3015d038738c0945d9eafb3c9c3e2f2074a2c3",
+    "campaign_plan": "e5d6ca478fc656db13e9ab575ef5d7c33d25bb90aaebcf7ed1aee43896bd9e17",
+    "conditioned-audio": "885c9123fceda5db5e15c4ac9cd468686642ef651bcfc89375e59043d7677cac",
+    "conditioned-audio_intent": "ba0d2c2df8e4b5e6381ce96c90d6cd99627b8595197e4993ad67d5d3612356e5",
+    "conditioned-audio_native_intent": "50fd3609144fdaf5ebda4d1f3e6f854a69655cad42e84d279333784630e3767c",
+    "conditioned-audio_original": "ea6a93a1af760f9ba865c78809fdb8e2495140b17614cbdfec9548aaffae1fa8",
+    "conditioned-audio_wire": "a9ec6128ca0a37b8e6b513ebe7bb5cb460a5b66fe190e4d7f1257f1efdbd9402",
+    "conditioned-image": "bc4ea1f69fa6a862e2c50d2a5a0ce3fa6039a32c973f2134b04bd05024f7d57f",
+    "conditioned-image_intent": "434cf5a386ffb320318146d237125db01de7b5ab05ee4e08ea6b447383efdddb",
+    "conditioned-image_native_intent": "c0cd4349a487dad46a76a6b3798fc7c7092a220eedad50dfc4d434b52b658c24",
+    "conditioned-image_original": "b98d939065fb3c4151fb7b3f67919d1015a55029b6ec7f9d5f7283e1a8023626",
+    "conditioned-image_wire": "0a6d6e6b87d2f2f7ecc77e610f1fa9a50ca08c5ee3916971e03d448e51674c56",
+    "foreign-inspect-after": "aeb793591139d3b2f0f89efebe88b5d9338f2b85c4bb42eed202a11097e45437",
+    "foreign-inspect-before": "693074148cf3f019f1d161b6b63e269d6fb5850ce2f62f7ac58b0d44dba5be9a",
+    "independent_acceptance": "f3fe01833dffd47b79a3ff5043ae3a395495fa331d30039c64fb5d12e6efe562",
+    "independent_audit_source": "84cb7c5f6f286beba99fb11b4749fd21ecb1e6d8bfafac10cb1b2de49e6f5b95",
+    "postgres": "9e19001ee5ab355aa56ce6d7a17873b579e321941fc224d76be943dd28086871",
+    "window": "f5a80861df6da25d0d9a7b84984adf415a31991ce761cf51fed403edd823088d",
+    "window_plan": "656972ffabb769b36ba7d65f9bd7221f86493f2c05f29731c74ecb7c6d7fc7df"
+  },
+  "recorded_at": "2026-11-25T18:06:13.373794+00:00",
+  "restoration_at_window_completion": {
+    "existing_container_inventory_preserved": 72,
+    "foreign_readiness_http_status": 200,
+    "historical_evidence_hashes_preserved": 47,
+    "main_apis_restored": true,
+    "main_custody_passed": true,
+    "main_services_configurations_preserved": 15,
+    "model_start_stop_counts": {
+      "conditioned-audio_start": 1,
+      "conditioned-audio_stop": 1,
+      "conditioned-image_start": 1,
+      "conditioned-image_stop": 1
+    },
+    "original_foreign_configuration_unchanged_and_restored": true,
+    "owned_cleanup_passed": true,
+    "owned_postgresql_container_volume_and_network_removed": true,
+    "passed": true,
+    "protected_files_preserved": 68,
+    "scope": "Historical completion of this accepted window; this packet does not assert the live state of any later native window.",
+    "source_runtime_main_finance_stash_and_installed_distributions_unchanged": true
+  },
+  "schema_version": 1,
+  "scope": "Two actual native conditioned-video web workflows through production web/API/worker code in isolated owned PostgreSQL. Source uploads are original controlled test fixtures, not model output substitutes. No production/main qualification activation.",
+  "source_commit": "4b329c55a201f4b22a1917ec7a84aecf7038ae7a",
+  "status": "passed",
+  "totals": {
+    "charged_credits": 360,
+    "held_credits": 0,
+    "jobs": 2,
+    "native_posts": 2,
+    "released_credits": 0,
+    "separate_fenced_global_intents": 2
+  }
+}

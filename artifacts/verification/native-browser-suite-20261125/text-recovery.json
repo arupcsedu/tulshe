@@ -1,0 +1,170 @@
+{
+  "accounting": {
+    "balanced_double_entry_journals": true,
+    "completed_client_state": "completed",
+    "completed_finish_reason": "length",
+    "completed_native_usage": {
+      "authoritative": true,
+      "cached_tokens": 0,
+      "input_tokens": 55,
+      "output_tokens": 512
+    },
+    "media_runtime_purges_expected": 0,
+    "no_fabricated_partial_usage": true,
+    "one_settlement_per_job": true,
+    "stopped_client_state": "cancelled",
+    "wallet_projections_match": true
+  },
+  "actual_generation_device": 0,
+  "allowed_physical_devices": [
+    0,
+    4
+  ],
+  "browser": {
+    "authenticated_foreign_job_draft_events_denied": true,
+    "copy_and_history_verified": true,
+    "engine": "Chromium",
+    "milestones_passed": 4,
+    "tests_passed": 1,
+    "unexpected_origins": 0
+  },
+  "captured_restoration": {
+    "current_readiness_claimed": false,
+    "main_database_untouched": true,
+    "main_health_statuses": [
+      200,
+      200,
+      200
+    ],
+    "main_services": 15,
+    "native_start_count": 1,
+    "native_stop_count": 1,
+    "original_missing_foreign_identity_recovery_claimed": false,
+    "owned_pg_container_volume_network_removed": true,
+    "owned_processes_schema_ports_plaintext_removed": true,
+    "passed": true,
+    "preserved_main_owners": 13,
+    "prior_wan_failure_retroactively_accepted": false,
+    "prospective_baseline_bound": true,
+    "two_main_apis_freshly_restored": true
+  },
+  "cases": {
+    "recovered-child": {
+      "charge_state": "settled",
+      "charged_credits": 20,
+      "client_state": "completed",
+      "persisted_native_token_events": 512,
+      "released_credits": 0,
+      "requested_output_ceiling": 512,
+      "result_text_sha256": "b60a6b9ee17a52c84492c70b9e6896fb6c90c650159a6590705c36d49ea59e55",
+      "result_text_utf8_bytes": 2664,
+      "state": "completed"
+    },
+    "stop-parent": {
+      "charge_state": "released",
+      "charged_credits": 0,
+      "client_state": "cancelled",
+      "persisted_native_token_events": 24,
+      "released_credits": 20,
+      "requested_output_ceiling": 1024,
+      "result_text_sha256": "d6509de44189fca27438aa85709b6cb299f6667e3d4bdf909808bbd9cb5cd056",
+      "result_text_utf8_bytes": 136,
+      "state": "partial"
+    }
+  },
+  "ci_and_native_mobile_included": false,
+  "independent_audit": {
+    "checks_passed": 48,
+    "sha256": "30b989af615303e249c3bf49d622b662625925965fdf75692cd3d03fef951fe4"
+  },
+  "kind": "native-web-text-recovery",
+  "passed": true,
+  "pins": {
+    "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+    "engine": "vllm",
+    "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+    "model_id": "Qwen/Qwen3.5-9B",
+    "release_id": "qwen35-9b-c2022362-vllm-0191",
+    "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  },
+  "product_displayed_defaults_fix_commit": "ecdb6e4d5ab6a4fe388f9a0451218d6906ddbb79",
+  "qualification_scope": {
+    "cache_enabled": false,
+    "historical_raw_proof_source": "aea80f673ce55e589c27de0ae43b9fff3254027f",
+    "new_authority_minted": false,
+    "plain_gpu_staging_only": true,
+    "production_qualified": false
+  },
+  "receipts": {
+    "accepted_runtime_before": "1f693a9a1e1ce6d830a5fb10723c232b52443387fd46abfa1b54eb8a9f172192",
+    "browser_fixture": "ed5f0c47b17190aedfa82350d0b60dc57b83d3770540a52d6ebb6971e81361ad",
+    "browser_receipt": "a014909cd31c5a3ce289e9e95d197173caeddc2a53f4a1b4c3407496bc7767d9",
+    "campaign_plan": "c9bcef22e8a1ab7b563f2aceb829aca8c1c63952cded5a7c14c59faccd511a41",
+    "custody_after": "08bd9f3abb9777e7817c55930ff897815723ae5553c385f7d225a5483186000d",
+    "custody_before": "26efc6116cbcf0c7f799056e04852706970f0c836bef16bcad73e67c2ae6860e",
+    "final_window": "fa43b59a719deab7d9640b948a76378afae9612234a2ec8fe249457778f0702e",
+    "foreign_after": "c0d7d10df2030bb0c8f8ada16782002ddcb6ddefdc3381e4c07de48690f4c33b",
+    "foreign_before": "2f49065bb6bd9b63073787b33261cd7c562e6842fd3f892645e650da034ed153",
+    "historical_native_1": "9915e9fcd40edf16149860f2965a7e8dd5f6634ca2e5ccebf06a149f016816a9",
+    "historical_native_2": "fa0bbcb7d36598e18da58c0b2527ef9b82b03d849baebe521b6cf6b597bf2686",
+    "historical_native_3": "94b1ad5d362c9f035a6691d81bc9c22f799aff7915844abdc2cea3187720ba12",
+    "native_call_observations": "bc86f295659c2a9629bc6a3b9287505ea73ee04afe3c439aec120a93ae4cbdac",
+    "phase_result": "16f965528b5115f340924137cb54654b4ce21b7f71c225cd30f47221f7005907",
+    "postgres_final_custody": "cfcc5db32fc952837da567115e089b02c3a5493df990179c1680373053eeda5b",
+    "prospective_foreign_baseline": "f2e35b1e61c0066eac11c67ad0b62fc18019cf132383b18146d2455de3cd27f1",
+    "recovered-child_original_request": "6140be6950f599b0c21bf62a71dfc2d05f0bee317e0c89532aab2a162273772c",
+    "recovered-child_transport_claim": "3ae60bc7fe992c94a07155255ec2ee46e7315bdacb7f0be3eb9d39cd2409c387",
+    "script_application_py": "5126b039c3ca45f953aea1440d045daf359dc97e2dd690ca2a3cec903767e0c1",
+    "script_browser_spec_js": "8aae46f2f448aa4b34c553cf52b59e5b788101ae998ab737b9a579a1ec2df6cc",
+    "script_campaign_py": "ed9e458b82cdc700c72ef9e4ca82e97bd106f8879ae1efc8aa44dfeaf8bb18f1",
+    "script_definitions_py": "f066e7c20d0d98363dbaa7251ce0db0ae59eaa0b38f347494b3b489f7f485967",
+    "script_runtime_json": "1f693a9a1e1ce6d830a5fb10723c232b52443387fd46abfa1b54eb8a9f172192",
+    "stop-parent_original_request": "47155a90e90283f3b261041cccf8fb5306456d91c350e9763806b8c1728e78c8",
+    "stop-parent_transport_claim": "50587db8f5dd2d85d909292931f3377ee71e4177d97274665282e0494f80c809",
+    "window_plan": "d1eb140b1f45b30a959df2aa5aeb962a835bc03f7dc83f9ab278df8cdd9e574d"
+  },
+  "recovery": {
+    "actual_browser_offline_ms_minimum": 1000,
+    "actual_stop_after_visible_persisted_native_text": true,
+    "authenticated_sse_cursor_sequence": 3,
+    "automatic_reconnect_transport_scope": "Live UI recovery may use snapshots; a separate authenticated actual SSE request proves exact persisted suffix replay.",
+    "browser_recorded_raw_sse_bytes": 146072,
+    "browser_recorded_raw_sse_sha256": "96199ea09c2ff7421006fba9b9e03f202653bdcc6a65a0f774b74b2afda166bb",
+    "canonical_suffix_events": 514,
+    "exact_suffix_independently_matched": true,
+    "generation_retries": 0,
+    "parent_snapshot_immutable": true,
+    "result_events_in_suffix": 1,
+    "same_job_after_reload": true,
+    "saved_partial_and_full_release": true,
+    "terminal_events_in_suffix": 1,
+    "use_as_draft_same_project_child": true,
+    "worker_loss_exercised": false
+  },
+  "route": "native-vllm-text",
+  "scope_limits": [
+    "Native wire claims and delegated HTTP status are not an independent network capture.",
+    "Actual removed own-schema and client-journal data are reconciled from retained pre-teardown observations; no second DB/SQLite query.",
+    "Browser Copy/history/foreign404/offline/Stop interactions are attributed to the passed actual browser and frozen source.",
+    "SSE event suffix is independently compared; original raw SSE bytes are represented only by their browser-recorded hash/size.",
+    "The child reaches its output cap with finish_reason length; no complete twenty-paragraph or quality claim.",
+    "Captured restoration is historical; this audit makes no current live-readiness claim.",
+    "Prior Wan custody failure remains separate and false."
+  ],
+  "source_commit": "4b329c55a201f4b22a1917ec7a84aecf7038ae7a",
+  "totals": {
+    "captured_client_journal_rows": 2,
+    "charged_credits": 20,
+    "closed_physical0_leases": 2,
+    "global_inference_intents": 2,
+    "held_credits": 0,
+    "jobs": 2,
+    "native_generation_posts": 2,
+    "public_admission_posts": 2,
+    "public_quote_posts": 2,
+    "released_credits": 20
+  },
+  "version": 1
+}

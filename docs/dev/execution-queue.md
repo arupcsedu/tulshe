@@ -1,3 +1,5 @@
+Eighteen accepted native web packets reconcile 61 jobs and 55 external generation POSTs, with 3015 credits charged, 360 released and zero held. All 12 configured native profiles/cells plus two isolated 9B cache variants have bounded accepted coverage. The separate FP8 diagnostic reached first-linear Python entry but produced no verified native output; the separate fifteen-service source63 refresh passed captured smoke/custody. Both are excluded from web totals. The original 193 requirements remain incomplete. See [native browser verification](native-browser-suite-20261125.md).
+
 # Remaining implementation execution queue
 
 ## Native browser workflows accepted — November 25
@@ -178,7 +180,7 @@ whole-brief review after this packet.
    default and hosted Python lanes; the preceding calculator run omitted its
    30 calculator guards.
 2. When genuine runtime prerequisites exist, continue exact native parser/tool/
-   reasoning, quality, locale, load and FP8/public64K qualification. Use only
+   reasoning, quality, locale, load and FP8/public 64K qualification. Use only
    physical A100s 0 and 4; retain unrelated `ragbench_engine` allocations and
    qualify each profile before activation.
 3. Resolve actual search/source approval and full-report synthesis, supported
@@ -240,7 +242,7 @@ GitHub section tracks each later integrated source's separate outcome.
 | 1 | Continue public JSON/schema/tool integration (I1.structured/I2.structured) | One answer-json-v1 preset now has public quote/capability, full-request tokenizer, durable whole-result and web wiring. Public SGLang wiring now exists; broader approved schemas/tools/reasoning remain open. Native activation requires exact qualification; synthetic fixtures grant none. |
 | 1 | Complete per-attempt GPU-time/cost integration (EXECUTION.gpu-reservation/SCENARIO.ECON-01) | Existing process samples are not remote per-request kernel attribution. Actual measurements and rates remain separate prerequisites. |
 | 1 | Activate and qualify required cold/cache profiles when allowed cards are free | Use only A100 0/4; retain the unrelated allocation, drain active work and preserve faults. [Controller](two-a100.md) and [GPU0 cache](runbooks/dedicated-text-cache.md) runbooks apply. |
-| 2 | Continue full general-web reasoning, FP8/public64K, supported video/LTX and broader adapter/media-training work | Exact source/runtime/access/rights requirements and independent quality/semantic evaluation are listed in the report; these remain source/engineering gaps as well as qualification work. |
+| 2 | Continue full general-web reasoning, FP8/public 64K, supported video/LTX and broader adapter/media-training work | Exact source/runtime/access/rights requirements and independent quality/semantic evaluation are listed in the report; these remain source/engineering gaps as well as qualification work. |
 | 2 | Execute external, policy, human, deployment and fleet gates when prerequisites exist | No policy, credentials, human observations or physical fleet are invented. iOS/Android-dependent acceptance remains excluded. |
 
 The public SGLang push240d211 and execution lease/report push2b3e5cf passed

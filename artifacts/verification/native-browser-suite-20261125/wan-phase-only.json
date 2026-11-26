@@ -1,0 +1,205 @@
+{
+  "accepted_parameters": {
+    "duration_seconds": 5,
+    "height": 704,
+    "num_inference_steps": 40,
+    "seed": 42,
+    "width": 1024
+  },
+  "actual_physical_a100": 4,
+  "allowed_tulshe_physical_a100s": [
+    0,
+    4
+  ],
+  "browser": {
+    "authenticated_foreign_job_output_and_both_input_access_denied_404": true,
+    "both_fresh_original_source_downloads_equal_original_sha256": true,
+    "complete_download_hash_equals_native_artifact": true,
+    "completed_same_job_quote_artifact_history": true,
+    "milestones": 4,
+    "passed": true,
+    "positive_progress_same_job_quote_after_reload_offline_reconnect": true,
+    "preview_decoded_frames": 80,
+    "preview_ended": true,
+    "preview_playback_rate": 1,
+    "public_admissions": 1,
+    "public_quotes": 1
+  },
+  "capability_id": "video-wan22-performer",
+  "counts_in_accepted_suite_totals": false,
+  "displayed_defaults_fix_commit": "ecdb6e4d5ab6a4fe388f9a0451218d6906ddbb79",
+  "independent_file_reconciliation": {
+    "checks_passed": 54,
+    "fresh_runtime_actions": false,
+    "scope": "Reconciles retained actual full decode/decryption/native/browser records after plaintext disposal; no second output decode/decryption or live readiness probe.",
+    "second_decode_or_decryption_performed": false
+  },
+  "inputs": [
+    {
+      "encryption_algorithm": "AES-256-GCM-chunked-v1",
+      "mime_type": "image/png",
+      "role": "reference",
+      "safety_qualified": false,
+      "scan_full_decode": true,
+      "scan_image_digest": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "scan_network": "none",
+      "scan_policy": "decode-cell-v1",
+      "sha256": "52358b1367dcc1dfde4b4fedf90a67d52957145e6e187e5c84df6e009d7117b9",
+      "size_bytes": 7139,
+      "source_download_sha256_verified": true,
+      "technical": {
+        "color_mode": "RGB",
+        "height": 704,
+        "width": 1024
+      }
+    },
+    {
+      "encryption_algorithm": "AES-256-GCM-chunked-v1",
+      "mime_type": "audio/wav",
+      "role": "master",
+      "safety_qualified": false,
+      "scan_full_decode": true,
+      "scan_image_digest": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "scan_network": "none",
+      "scan_policy": "decode-cell-v1",
+      "sha256": "d637667e0447a193f1f8b2dc61a8a9daef21bdc9f1ac73c8ddfb2536f37ff5b1",
+      "size_bytes": 384044,
+      "source_download_sha256_verified": true,
+      "technical": {
+        "channels": 1,
+        "duration_ms": 8000,
+        "frames": 192000,
+        "sample_bits": 16,
+        "sample_rate": 24000
+      }
+    }
+  ],
+  "limitations": [
+    "Native phase passes but original full window remains false. Wan is not added to accepted suite totals.",
+    "No actual-person consent, likeness, lip-sync, audio-fidelity, human-quality, load/SLO or production qualification.",
+    "No current original-foreign readiness or exact restoration acceptance is claimed. Parent owns any recovery with separate evidence.",
+    "GitHub CI repair/waits and native iOS/Android acceptance remain excluded."
+  ],
+  "logical_pool": "gpu-image",
+  "master_excerpt": {
+    "assembly": "Accepted excerpt conditions native wav2vec generation and is then muxed for output assembly. Compressed AAC is not byte-identical original master.",
+    "duration_ms": 5000,
+    "master_audio_preserved": false,
+    "model_conditions_on_audio": true,
+    "offset_ms": 1000,
+    "original_master_source_unchanged": true
+  },
+  "native_generation": {
+    "accepted_source_bytes_and_consent_equal_actual_native_body": true,
+    "attempts_per_job": 1,
+    "fenced_global_intents": 1,
+    "native_completion_seconds": 2660.619222191628,
+    "no_model_retry": true,
+    "posts": 1
+  },
+  "native_phase_acceptance_passed": true,
+  "original_fixture_rights": {
+    "fictional_artwork_no_actual_person": true,
+    "license": "CC0-1.0",
+    "native_model_generation_used_for_test_input": false,
+    "original_tone_melody_no_person_recording": true,
+    "scope": "Seven accepted UI fields authorize only animation of these original controlled fictional-artwork inputs; actual-person consent/likeness/lip-sync/audio-fidelity qualification is false."
+  },
+  "original_window": {
+    "custody_error": "Existing Docker identity inventory changed",
+    "native_workflows_passed": true,
+    "operational_custody_passed": false,
+    "original_false_receipt_preserved": true,
+    "owned_cleanup_passed": true,
+    "passed": false,
+    "restoration_error": "Exact container inspection failed",
+    "restoration_passed": false,
+    "separate_recovery_receipt_required_for_future_restoration_claim": true
+  },
+  "output": {
+    "audio_duration_seconds": 5.0,
+    "av_drift_ms": 0,
+    "codec": "h264+aac",
+    "decoder_network": "none",
+    "decoder_policy": "decode-cell-v1",
+    "decoder_runtime_image_digest": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+    "download_pinned_full_decode_before_disposal": true,
+    "expiry_within_both_original_source_deadlines": true,
+    "frame_rate": "16/1",
+    "frames": 80,
+    "height": 704,
+    "mime_type": "video/mp4",
+    "prepublication_pinned_full_decode": true,
+    "qualified": false,
+    "sha256": "088e4bafec05303959c1500337432d5baa34aeaa22c7ec05f0eb0f78e12529db",
+    "size_bytes": 941771,
+    "synthetic": false,
+    "video_duration_seconds": 5.0,
+    "width": 1024
+  },
+  "owned_phase_cleanup": {
+    "main_apis_restored": true,
+    "main_source_runtime_finance_stash_distributions_protected_and_historical_snapshots_unchanged": true,
+    "passed": true,
+    "postgres_container_volume_network_removed": true,
+    "processes_schema_ports_ram_plaintext_removed": true
+  },
+  "passed": false,
+  "phase_accounting": {
+    "browser_milestones": 4,
+    "charged_credits": 225,
+    "closed_physical4_leases": 1,
+    "fenced_global_intents": 1,
+    "held_credits": 0,
+    "jobs": 1,
+    "native_posts": 1,
+    "purges_done_once": 1,
+    "released_credits": 0
+  },
+  "pins": {
+    "checkpoint_digest": "bf8c28cad9bf25401a3faf449ed0038476f402830beaee67b74c36d58373c260",
+    "conditioning_adapter_digest": "1c4b785ce545fa8d502ac44e286a27a4595306a19c246e08f66322b226c500d6",
+    "model_id": "Wan-AI/Wan2.2-S2V-14B",
+    "release_id": "wan22-s2v-dab4e9c5-native-v1",
+    "runtime_image_digest": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+    "source_revision": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+    "upstream_revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b"
+  },
+  "progress": {
+    "canonical_events": 84,
+    "maximum_actual_native_forward_returns": 80,
+    "positive_same_job_reload_and_offline_recovery": true,
+    "total": 80
+  },
+  "receipt_sha256": {
+    "browser": "aa3f7c0aa64b1dbb5472e3cb4aef4cf20aef7d1aa1d3d93f65e255c791d44f3d",
+    "campaign_plan": "cc6697868b3e81cc89bc8984c8a37c40c387bf6c74b047955e389fcbd88f7c76",
+    "delegated_http_calls": "8e0f61052d28f3dcae3dcf4cdecaff98f1e4da2c59117fe2708f42bc4c8d5731",
+    "independent_phase_audit": "cb4edbf143a76cc813394e20ac795f726bbaabc1361358649362260557a549b6",
+    "master_original": "d637667e0447a193f1f8b2dc61a8a9daef21bdc9f1ac73c8ddfb2536f37ff5b1",
+    "native_intent": "68775735231cf76902b5a231d6d5f57f175027609a1fb3e7c426cf5e0bce548c",
+    "native_request": "944e0cea91f8b40a4bbee54af132138e345fb7044900621b02ce5bb84dbf453d",
+    "original_rights": "5b9be2d37d2bbbfd1c0309ef2ac0f9d19a8f4099f85693cbf7811ceb1148200e",
+    "original_window": "41560e2bcc2fbf93dfb0872fcbcd15b97bef47c0658035cb42a1fa3b40e4b714",
+    "phase": "d21dd1e44f66948d7a8fb787f5a9b6145316aff4e10a4e032e147ca30eb8d7a0",
+    "phase_intent": "f8d48d4016f7213f4f261e8a9de68071a914de04a088e816960325dbcde2a5a9",
+    "postgres": "4ddb8fa62b8dd4e5f50d75b0bda8c700107ff2ae8ea663b9d35cb7565b0797ce",
+    "reference_original": "52358b1367dcc1dfde4b4fedf90a67d52957145e6e187e5c84df6e009d7117b9",
+    "window_after": "318788d99eab7dcebe6bb197dc53be0cde781c2dab645a6fdaf9db684fd31136",
+    "window_before": "c40437e3adcdb23a1ad985056e8bf47002586e9f3979530494e703b052e559fd",
+    "window_plan": "745f74a1c8d948308db52feb15026d9457d833c385a26c800595270f7fa024f5"
+  },
+  "recorded_at": "2026-11-25T18:57:11.475902+00:00",
+  "route": "native-conditioned-video",
+  "schema_version": 1,
+  "scope": "One genuine Wan performer-animation web/API/worker job using original fictional artwork and tone melody inputs. Native/browser/canonical phase passes; original enclosing window remains false because exact foreign restoration and Docker identity custody failed. No suite acceptance is inferred.",
+  "scoped_consent": {
+    "actual_person_consent_verified": false,
+    "canonical_utf8_sha256": "907530248e86ca0245070b5edde313c99896bbefe585992d2d3a3e114f07b963",
+    "exact_seven_fields_bound": true,
+    "likeness_lip_sync_audio_fidelity_qualified": false,
+    "scope": "Original controlled fictional artwork animation only."
+  },
+  "source_commit": "4b329c55a201f4b22a1917ec7a84aecf7038ae7a",
+  "status": "native_phase_passed_restoration_not_accepted"
+}

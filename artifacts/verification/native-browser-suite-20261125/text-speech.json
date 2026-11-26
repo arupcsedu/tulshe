@@ -1,0 +1,302 @@
+{
+  "accounting": {
+    "charged_credits": 200,
+    "closed_execution_leases": 10,
+    "held_credits": 0,
+    "jobs": 12,
+    "journals_balanced_and_wallet_projections_match": true,
+    "native_generation_post_attempts": 10,
+    "one_settlement_per_job": true,
+    "released_credits": 200,
+    "scope": "Two disposable schemas, separate from unchanged main business ledger. Credits are staging units, not measured fiat costs."
+  },
+  "displayed_defaults_fix": {
+    "accepted_quote_parameter_tokens": 512,
+    "backend_omission_behavior_unchanged": true,
+    "batch_behavior_unchanged": true,
+    "displayed_default_tokens": 512,
+    "existing_accepted_quote_key_recovery_preserved": true,
+    "native_request_tokens": 512,
+    "native_wire_sha256": "52e407b644cd3e37f6ea33f0d4fa0320ffce70f144495a684dca92a00d5d65ff"
+  },
+  "earlier_failed_windows_retained": [
+    {
+      "actual_native_web_post_attempts": 2,
+      "first_failed_result_zero_count_was_unpopulated_not_zero_dispatch": true,
+      "passed": false,
+      "restoration_passed": true,
+      "stage": "private_request_annotation_scope"
+    },
+    {
+      "actual_native_web_post_attempts": 5,
+      "passed": false,
+      "product_default_mismatch_subsequently_fixed": true,
+      "restoration_passed": true,
+      "stage": "displayed512_omitted_then_native2000_blocked_before_dispatch"
+    }
+  ],
+  "independent_reconciliation": {
+    "passed": true,
+    "receipt_sha256": "b96041ed5e337bb0de60bb169d32e0d729484886908f3481be335131e3ee60ca",
+    "scope": "File-only independent reconciliation of actual native requests, source/profile/tokenizer lineage, browser outcomes, billing, PCM records and restoration. No new native execution or second PCM decode after disposal."
+  },
+  "limits": [
+    "Actual browser/API/worker/real-model evidence covers plain text, built-in answer/outline JSON and English stock-voice speech only.",
+    "No native proof for registered/custom schemas, calculator tools, SGLang, other ten native profiles, FP8/64K or full general-web reasoning follows.",
+    "Text cancellation proves client/application behavior and settlement; authoritative final model usage and remote CUDA abort remain unproved.",
+    "Campaign Python fully decoded both downloaded WAVs before disposal; later independent offline review reconciles decoder records and manifests, without a second decode of removed PCM.",
+    "No human language/audio quality, representative load/latency/cost, production fleet, hosted CI or mobile-client qualification is claimed."
+  ],
+  "main_custody": {
+    "business_and_finance_unchanged": true,
+    "docker_inventory_preserved": 72,
+    "historical_receipts_preserved": 47,
+    "immutable_records_preserved": 68,
+    "installed_distributions_and_original_stash_preserved": true,
+    "main_public_json_activation": false,
+    "passed": true,
+    "runtime_unchanged": true,
+    "signed_deny_binding_preserved": true
+  },
+  "original_native_qualification_commit": "aea80f673ce55e589c27de0ae43b9fff3254027f",
+  "passed": true,
+  "receipt_sha256": {
+    "after": "662825a002d37ca4eb2183e074bcff3d53a85a63ed85e10bc2cffe55d19e0154",
+    "before": "1556484ea639b53e8cc10caa02a5931b6627a3696bf0dd5181a40ba03b1bf0f7",
+    "build_log": "b93171fcb48992027e404696aeb8945e761fc31bdb55bcc7b76276b4b428eb2e",
+    "campaign_plan": "e892f799c2d43145567ecfe1c862537e41f03edf5a62e1770defd1fd3596af4c",
+    "focused_log": "3a25061c91a7b8c049f5acbc4f6bc7aeb9e55bbeab402ca80178b9e0e192894d",
+    "foreign_after": "6b071b948c4717a18c0078e005138e36a441611849294a849a1a901407be4a46",
+    "foreign_before": "5b2e5d191e3cf60acdd7c02436f75388e3ca4d81015147e5c77b972660ae5cf5",
+    "full_web_log": "74b7c575cf95d73261212e85f0be258bd16092fffbb0ddf3ab4a000201577beb",
+    "independent_acceptance": "b96041ed5e337bb0de60bb169d32e0d729484886908f3481be335131e3ee60ca",
+    "live": "397b6a3304c5c726e664ec8fc076dfa105664d1b4d9b905c331108703f36515a",
+    "old_calls1": "07141866e17c0312ce0aa6b461a0b43ad4c83b5759f0a12665e51df53c9cf6f2",
+    "old_phase1": "bcf32398a12edb9294a3e8a085472232cee0b21b8c8944f35c9223b1cbb22507",
+    "old_phase2": "6a8a4f88e416eb9b191120c34c57a1bd7f54e9c8ff022ec430ec525494439cd1",
+    "old_window1": "ac1ea14d2265eff8f8ab3f137d97ee28d7e08efd1cc4719dd32f66cfe76045d5",
+    "old_window2": "afb3e69512ef778cf36e0c259785d50299f89e41ccc77f8caae16e6b167b2942",
+    "profile": "fa0bbcb7d36598e18da58c0b2527ef9b82b03d849baebe521b6cf6b597bf2686",
+    "raw_native": "94b1ad5d362c9f035a6691d81bc9c22f799aff7915844abdc2cea3187720ba12",
+    "reuse": "ea5d8b47cc6434017d198ccaa6eb39211d4f429301d40634b8a24227e66dc2cb",
+    "reused_profile": "fa0bbcb7d36598e18da58c0b2527ef9b82b03d849baebe521b6cf6b597bf2686",
+    "reused_runtime": "e160e16139de972131f60a4af6415f153f26504e9c19e908edb786059d70cdba",
+    "speech": "3a70265602f676bb3f224f7465f1dee669c5186d975c7da8b872047df42d88f9",
+    "text": "e99e616f9b57c28f261c857a8de63625882f54cd59c169589370cd51d9f0bb76",
+    "types_log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "web_tests": "5c0f90eb682d583f65b93a4986b460fc88fed3ee10e7a041cbf474c3ca941c7e",
+    "window": "9915e9fcd40edf16149860f2965a7e8dd5f6634ca2e5ccebf06a149f016816a9",
+    "window_plan": "9e738be270b6b6fb44b3f135953a39c13c44eca27cbbf538a215688a01117b16"
+  },
+  "restoration": {
+    "faults": [],
+    "foreign_original_restoration_devices": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "foreign_restoration_devices_are_not_tulshe_test_devices": true,
+    "independent_live_checked_at": "2026-11-25T16:45:59.210955+00:00",
+    "main_apis_restored": true,
+    "main_services_healthy_and_runtime_bound": 15,
+    "original_foreign_configuration_unchanged": true,
+    "original_foreign_health_status": 200,
+    "other_main_service_identities_preserved": 13,
+    "owned_canonical_profiles_stopped_and_attested": 12,
+    "owned_postgres_container_volume_network_removed": true,
+    "passed": true,
+    "test_controls_and_tokenizer_released": true
+  },
+  "schema_version": 1,
+  "scope": "Bounded actual native web/API/worker acceptance on physical A100s 0 and 4; customer-main activation and production release qualification remain separate.",
+  "source_lineage": {
+    "current_web_acceptance_recorded_separately": true,
+    "native_protocol_sha256": {
+      "services/workers/fixed_json.py": "33de8d10647beda4c9a60c7ca6730afd8deca9fdf2bfa93511c2b132bc204a1c",
+      "services/workers/json_presets.py": "b452eaad1072509df86c0ed890d1252113397e022f47b6556150a91cef4f6792",
+      "services/workers/text_adapter.py": "d85efc7bdf8964c84b049483b8370713150c893cbf41d43e4833a7c6f779d739",
+      "services/workers/text_client.py": "713973bf4d31462e71fc8c2b3ec1a7bb967ae76d4b3e29021e8f4806616817e6",
+      "services/workers/text_parsing.py": "7ee52dccff7b47ea29c761db71d36b93771ebb9b1db5d71bdbc88776255cb297",
+      "services/workers/text_registry.py": "de7889db0f05c84b6fb515f28dbd70c9010a04d5ad0ae1e3295712cfd847094f",
+      "services/workers/text_tokenizer.py": "edb4f0a71a50cfe974f92f989042de379885d07d06348cc7c29da88afb56c505"
+    },
+    "native_protocol_source_bytes_identical": true,
+    "original_genuine_native_proof_reused": true,
+    "original_qualification_pending_markers_preserved": true,
+    "qualified_runtime_and_profile_copied_unchanged": true,
+    "web_fix_tested_candidate_sha256": {
+      "apps/web/src/App.tsx": "a4de95fb00b7704d25e9ee5135ba6aae36485d0831a96dc2ea0aa9c8e7f2cf4f",
+      "apps/web/src/composer.ts": "911bbd834ff929f5e75fb0f0f6fb9246d08d5dc8ae7dcdbc60bf1af88df38881",
+      "apps/web/tests/composer.test.ts": "35372e89b50792b43ca073cc796617e67adfc3dc99c0720c28331b271276af14"
+    }
+  },
+  "speech": {
+    "browser_journeys": 1,
+    "browser_milestones": 7,
+    "closed_physical_device": 4,
+    "global_text_inference_intents": 0,
+    "jobs": 4,
+    "lost_admission_acknowledgement_same_key_body_job": true,
+    "native_generation_post_attempts": 3,
+    "native_request_purges_done": 4,
+    "outputs": [
+      {
+        "browser_playback_ended": true,
+        "channels": 1,
+        "duration_ms": 3040,
+        "frames_fully_decoded": 72960,
+        "full_pcm_decode_before_disposal": true,
+        "language": "en",
+        "sample_bits": 16,
+        "sample_rate": 24000,
+        "sha256": "ac5e50242e703321fe63783d03b3008a6d1c0d9ff21ef56a0f84601bde88d4e5",
+        "size_bytes": 145964,
+        "voice": "Ryan"
+      },
+      {
+        "browser_playback_ended": true,
+        "channels": 1,
+        "duration_ms": 2800,
+        "frames_fully_decoded": 67200,
+        "full_pcm_decode_before_disposal": true,
+        "language": "en",
+        "sample_bits": 16,
+        "sample_rate": 24000,
+        "sha256": "4643ba60f2ac16b4da18ed949703eb244bcced55c2cc15630dfc478f5550478d",
+        "size_bytes": 134444,
+        "voice": "Aiden"
+      }
+    ],
+    "passed": true,
+    "queued_and_inflight_cancellation_passed": true,
+    "runtime_pins": {
+      "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+      "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "release_id": "qwen3tts-06b-85e237c1-011-v1",
+      "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "upstream_revision": "85e237c12c027371202489a0ec509ded67b5e4b5"
+    }
+  },
+  "text": {
+    "browser_journeys": 1,
+    "browser_milestones": 10,
+    "cases": [
+      {
+        "authoritative_usage": {
+          "authoritative": true,
+          "cached_tokens": 0,
+          "input_tokens": 73,
+          "output_tokens": 6
+        },
+        "case": "answer",
+        "charged_credits": 20,
+        "released_credits": 0,
+        "requested_maximum_output_tokens": 128,
+        "state": "completed"
+      },
+      {
+        "case": "inflight_cancel",
+        "charged_credits": 0,
+        "released_credits": 20,
+        "requested_maximum_output_tokens": 256,
+        "state": "cancelled"
+      },
+      {
+        "authoritative_usage": {
+          "authoritative": true,
+          "cached_tokens": 0,
+          "input_tokens": 175,
+          "output_tokens": 68
+        },
+        "case": "outline",
+        "charged_credits": 20,
+        "released_credits": 0,
+        "requested_maximum_output_tokens": 256,
+        "state": "completed"
+      },
+      {
+        "authoritative_usage": {
+          "authoritative": true,
+          "cached_tokens": 0,
+          "input_tokens": 23,
+          "output_tokens": 15
+        },
+        "case": "plain",
+        "charged_credits": 20,
+        "released_credits": 0,
+        "requested_maximum_output_tokens": 64,
+        "state": "completed"
+      },
+      {
+        "case": "queued_cancel",
+        "charged_credits": 0,
+        "released_credits": 20,
+        "requested_maximum_output_tokens": 128,
+        "state": "cancelled"
+      },
+      {
+        "authoritative_usage": {
+          "authoritative": true,
+          "cached_tokens": 0,
+          "input_tokens": 73,
+          "output_tokens": 14
+        },
+        "case": "recovery",
+        "charged_credits": 20,
+        "released_credits": 0,
+        "requested_maximum_output_tokens": 128,
+        "state": "completed"
+      },
+      {
+        "case": "truncation",
+        "charged_credits": 0,
+        "released_credits": 20,
+        "requested_maximum_output_tokens": 1,
+        "state": "failed"
+      },
+      {
+        "case": "withdrawal",
+        "charged_credits": 0,
+        "released_credits": 20,
+        "requested_maximum_output_tokens": 512,
+        "state": "failed"
+      }
+    ],
+    "closed_physical_device": 0,
+    "completed_json_values_independently_validated": 3,
+    "exact_native_tokenizer_bridge_calls": 29,
+    "jobs": 8,
+    "native_generation_post_attempts": 7,
+    "native_profile_ids": [
+      "answer-json-v1",
+      "outline-json-v1"
+    ],
+    "passed": true,
+    "runtime_pins": {
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "engine": "vllm",
+      "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    },
+    "tokenizer_receipt_manifest_sha256": "3f413ec85c2ab0f4dc0c05dc60fafa1e46eb115cb19c527e1e14eaf1a9861980"
+  },
+  "tulshe_generation_devices": [
+    0,
+    4
+  ],
+  "web_product_commit": "ecdb6e4d5ab6a4fe388f9a0451218d6906ddbb79",
+  "web_regressions": {
+    "all_web_tests": 618,
+    "dependency_installs": 0,
+    "focused_composer_tests": 27,
+    "precommit_test_worktree_head": "aea80f673ce55e589c27de0ae43b9fff3254027f",
+    "production_build_passed": true,
+    "tested_candidate_bytes_match_integrated_product": true,
+    "typescript_passed": true
+  }
+}

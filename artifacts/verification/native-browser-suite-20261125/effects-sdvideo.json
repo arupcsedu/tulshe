@@ -1,0 +1,162 @@
+{
+  "accounting": {
+    "charged_credits": 275,
+    "closed_execution_leases": 2,
+    "held_credits": 0,
+    "jobs": 2,
+    "native_generation_posts": 2,
+    "once_runtime_purges_done": 2,
+    "once_settlements": 2,
+    "public_admission_posts": 2,
+    "quote_posts": 2,
+    "released_credits": 0,
+    "scope": "Seeded staging credits; main finance unchanged."
+  },
+  "effects": {
+    "accepted_quote_wire_artifact_pins_match": true,
+    "authenticated_foreign_job_and_asset_download_denied_404": true,
+    "browser_milestones": 3,
+    "browser_playback": [
+      {
+        "case": "moss-effects",
+        "preview": {
+          "current_time": 1.92,
+          "duration": 1.92,
+          "ended": true
+        },
+        "sha256": "5c9fed877aafe39a025e6e799b3570f7f96db83ff349a774d85e6c6c3e1987cf"
+      }
+    ],
+    "charged_credits": 50,
+    "completed_history_preserves_original_job_quote_artifact": true,
+    "download_full_decode_records": [
+      {
+        "channels": 1,
+        "frames_fully_decoded": 46080,
+        "full_decode": true,
+        "rms_pcm": 6616.603526703031,
+        "sample_bits": 16,
+        "sample_rate": 24000,
+        "sha256": "5c9fed877aafe39a025e6e799b3570f7f96db83ff349a774d85e6c6c3e1987cf",
+        "size_bytes": 92204
+      }
+    ],
+    "held_credits": 0,
+    "jobs": 1,
+    "native_generation_posts": 1,
+    "once_settlement_purge_and_closed_execution_lease": true,
+    "passed": true,
+    "physical_device": 4,
+    "public_admission_posts": 1,
+    "quote_posts": 1,
+    "released_credits": 0
+  },
+  "independent_reconciliation": {
+    "checks": 37,
+    "passed": true,
+    "scope": "File-only reconciliation of actual wire/browser/decoder/finance/restoration records; no new decode after RAM disposal."
+  },
+  "limits": [
+    "Effects requests a2second maximum; actual output is1.920seconds/46080mono24kHzPCM frames.",
+    "Video is SD864x480/121frames/24fps withAAC audio. It is not a720p/1080p or conditioned workflow qualification.",
+    "Native worker/client prepublication full decode and a separate full downloaded-MP4 broker decode ran before disposal; later offline audit reconciles records only.",
+    "No semantic/human audio/video quality, native kernel-abort, load/SLO/cost, production main activation, hosted CI or mobile acceptance follows."
+  ],
+  "main_custody": {
+    "docker_inventory_preserved": 72,
+    "historical_evidence_hashes_preserved": 47,
+    "main_public_activation_changed": false,
+    "main_services_preserved": 15,
+    "passed": true,
+    "protected_files_preserved": 68,
+    "runtime_source_business_and_finance_unchanged": true,
+    "stash_distributions_and_signed_deny_binding_preserved": true
+  },
+  "passed": true,
+  "receipt_sha256": {
+    "after": "ff93b06b15f607f82917785d4726f3ac044560ad9aff509f35100d93caa0a5bf",
+    "before": "5e33569075e3a67fa23c8d1a0557ad6fa177c7331d677f9a411d1d57cd1dcb7b",
+    "campaign_plan": "02b78d53a589690b86745e1d187592ccfce82c2574300f5d3dafa3f77f14b7c2",
+    "effects": "8ed8bcced83f8bde848c7dddad970bda5319f559b81d80d847117571007170b9",
+    "independent_acceptance": "b8ad9eab280ede4f1ef8e4f2f4b4dc956136bd133185f40172331013e7d3b4ee",
+    "video": "6efdca8bdd8cda99d60d9c5e2f6db5bc4f2bf88e92a15871f76a7ecbead48276",
+    "window": "72a8bda620f4b9352f649f51eaf231503a8ab5d55416a4918d74adf33c622bbd",
+    "window_plan": "b61bfb3f4cdc554bbf6f9de911407615a9b181df76047fb8c1d88923b3ef7eb0"
+  },
+  "restoration": {
+    "actual_tulshe_phase_device": 4,
+    "completed_at": "2026-11-25T17:35:35.377877+00:00",
+    "main_apis_restored": true,
+    "original_foreign_configuration_unchanged": true,
+    "original_foreign_devices": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "original_foreign_http_status": 200,
+    "owned_cleanup_passed": true,
+    "owned_postgres_container_volume_network_removed": true,
+    "passed": true,
+    "tulshe_allowed_devices": [
+      0,
+      4
+    ]
+  },
+  "schema_version": 1,
+  "scope": "Bounded genuine MOSS effects and Kandinsky SD video Chromium web/API/worker acceptance in disposable PostgreSQL, sequentially on physical A1004 within allowed0/4 placement.",
+  "source_commit": "4b329c55a201f4b22a1917ec7a84aecf7038ae7a",
+  "video": {
+    "accepted_quote_wire_artifact_pins_match": true,
+    "authenticated_foreign_job_and_asset_download_denied_404": true,
+    "browser_milestones": 3,
+    "browser_playback": [
+      {
+        "case": "sd-video",
+        "preview": {
+          "current_time": 5.061995,
+          "decoded_video_frames": 121,
+          "duration": 5.061995,
+          "ended": true,
+          "height": 480,
+          "width": 864
+        },
+        "sha256": "09e04bc2f4f8e47184752e06621e0a99e9ae45b0588efe667b44d96433261601"
+      }
+    ],
+    "charged_credits": 225,
+    "completed_history_preserves_original_job_quote_artifact": true,
+    "download_full_decode_records": [
+      {
+        "audio_codec": "aac",
+        "audio_duration_seconds": 5.061995,
+        "av_drift_ms": 20,
+        "frame_rate": "24/1",
+        "frames_fully_decoded": 121,
+        "full_decode": true,
+        "height": 480,
+        "independent_download_decode_sandbox": {
+          "full_decode": true,
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "network": "none",
+          "policy": "decode-cell-v1",
+          "wall_seconds": 0.7059261151589453
+        },
+        "sha256": "09e04bc2f4f8e47184752e06621e0a99e9ae45b0588efe667b44d96433261601",
+        "size_bytes": 606047,
+        "video_codec": "h264",
+        "video_duration_seconds": 5.041667,
+        "width": 864
+      }
+    ],
+    "held_credits": 0,
+    "jobs": 1,
+    "native_generation_posts": 1,
+    "once_settlement_purge_and_closed_execution_lease": true,
+    "passed": true,
+    "physical_device": 4,
+    "public_admission_posts": 1,
+    "quote_posts": 1,
+    "released_credits": 0
+  }
+}

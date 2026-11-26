@@ -1,0 +1,49 @@
+{
+  "accepted_totals": {
+    "charged_credits": 0,
+    "jobs": 0,
+    "native_transport_posts": 0,
+    "released_credits": 0
+  },
+  "bound_receipts": {
+    "all-host-after-root.json_3": "b7451d203edd174de72ea12ebbe6d24253b3b837c8162fb9b9128a9a1224aba9",
+    "browser.json_0": "81395f3da691be82b329496afae95a4d37f5ad331a5312b49212bee225f95103",
+    "result.json_1": "fcb3cc3c0350b724a9f9f904b2cd5261cf45f3e75cd93821b4cb247c3ddede71",
+    "result.json_2": "e3973ae51b0c3f157d8595a2dd6a0032451e6d08a1c990a721457a34b3673833",
+    "result.json_4": "b6b98acf78935b34d1e07fbf3ada9fa64ef3a01d81224204ea34c74183e5cc38"
+  },
+  "browser_passed": true,
+  "captured_custody": {
+    "all_host_count": 73,
+    "foreign_lifecycle_mutations": 0,
+    "foreign_restoration_claimed": false,
+    "main_apis_restored": true,
+    "operational_custody_passed": true,
+    "owned_cleanup_passed": true,
+    "prospective_foreign_absence_passed": true
+  },
+  "excluded_from_accepted_totals": true,
+  "failure": "Independent campaign capture filter indexed job_id on actual tokenizer response_capture records. Native application transport and fault boundaries were not synthesized. The full corrected validator later replayed against exact retained original actual inputs, but the original phase/window remain failed.",
+  "independent_failure_review_sha256": "d1c6db990a2e5bf8e9f7d14dc5cdb1f2d237187d01e84f5d5e880a06465cd99c",
+  "kind": "native-text-engine-loss-first-validator-failure",
+  "observed_only": {
+    "actual_engine_sigkills": 2,
+    "browser_milestones": 7,
+    "charged_credits": 20,
+    "held_credits": 0,
+    "jobs": 3,
+    "raw_native_control_posts": 1,
+    "released_credits": 40,
+    "web_native_transport_posts": 3
+  },
+  "passed": false,
+  "phase_passed": false,
+  "scope_limits": [
+    "File-only direct receipt reconciliation; no runtime/HTTP/DB/GPU/model/lifecycle/Git call or new decryption.",
+    "Derived offline preflight is a test of the schema-safe harness filter, not retrospective native whole-window acceptance.",
+    "Fresh retry uses new raw control/model epochs/native jobs and must pass every original unchanged acceptance/custody gate."
+  ],
+  "source_commit": "63d3bb502819225e06bef6c53b414a7e71eb2c56",
+  "version": 1,
+  "whole_window_passed": false
+}

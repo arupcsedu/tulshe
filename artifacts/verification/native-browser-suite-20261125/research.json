@@ -1,0 +1,183 @@
+{
+  "accounting": {
+    "charged_credits": 430,
+    "closed_execution_leases": 2,
+    "held_credits": 0,
+    "jobs": 2,
+    "native_generation_posts": 4,
+    "once_settlements": 2,
+    "public_admission_posts": 2,
+    "quote_posts": 2,
+    "released_credits": 0,
+    "scope": "Seeded staging credits; main finance unchanged."
+  },
+  "independent_reconciliation": {
+    "passed": true,
+    "scope": "Read-only raw native/SSE/tokenizer/retrieval/source joins plus retained canonical/export/pre-disposal checkpoint-decryption verification records. No new inference or second decryption after database disposal."
+  },
+  "limits": [
+    "Both real native planning and quotation-selection stages parsed successfully, but findings remain exact verified captured Wikipedia quotations rather than general factual entailment or independent corroboration.",
+    "Reports deliberately remain partial and qualified:false; no full-web research, human audit, public SGLang structured profile or64K qualification follows.",
+    "No load/SLO/cost, production main activation, hosted CI or mobile acceptance follows.",
+    "Cross-workspace denial directly tested each job GET; report JSON export is a local browser download after authorized job retrieval, not a separate server export endpoint test."
+  ],
+  "main_custody": {
+    "docker_inventory_preserved": 72,
+    "historical_evidence_hashes_preserved": 47,
+    "main_public_activation_changed": false,
+    "main_services_preserved": 15,
+    "passed": true,
+    "protected_files_preserved": 68,
+    "runtime_source_business_and_finance_unchanged": true,
+    "stash_distributions_and_signed_deny_binding_preserved": true
+  },
+  "passed": true,
+  "receipt_sha256": {
+    "after": "0c12d7cdf8c2460b88b604c2917ea22973199d87e93d2bc26667bc223cbfc917",
+    "before": "2d44c8e48dc86d9f562cd4985355c8cbb2bfee4713c8ebb66a9695fd05dfc381",
+    "campaign_plan": "0e1053bb8a8d4ffd9bee1e52849807d128f9528c68c9296ed59c099ddbb69d9f",
+    "dependency_preflight": "6908759305cb43198c3e6304f8ffeb4135c11169cf0db4ac710638ac53898c87",
+    "independent_acceptance": "8a6a6536ad0f214895e34ac6c64695f454db2f547bc0f1b89e85b3b1df8db189",
+    "phase": "7e33220007b980675ae766d69afa47e4e145424fba2d4a57fe911b7d128b4b21",
+    "window": "e833d87134b698cc1502ce4969c84060a0177404b6177fefd6a397d3427ac268",
+    "window_plan": "acfab0dd6ba7b853470e70be4d1ce2d41144edfef7ed649d1b41a1775cde4880"
+  },
+  "research": {
+    "authenticated_foreign_job_gets_denied_404": true,
+    "browser_json_downloads_match_canonical_reports": true,
+    "browser_milestones": 5,
+    "canonical_completed_stage_checkpoints": 4,
+    "claims_have_exact_captured_source_substring_support": true,
+    "durable_completed_text_attempts": 4,
+    "expected_job_state": "partial",
+    "global_text_inference_intents": 0,
+    "jobs": 2,
+    "native_model_posts": 4,
+    "passed": true,
+    "physical_device": 0,
+    "real_cpu_retrieval_posts": 6,
+    "real_pinned_tls_wikipedia_gets": 8,
+    "real_tokenizer_posts": 4,
+    "reason": "Useful verified quotations cover a bounded Wikipedia corpus; partial source scope is disclosed.",
+    "rejected_native_stage_selections": 0,
+    "reports": [
+      {
+        "actual_retrieval_posts": 3,
+        "actual_source_gets": 3,
+        "case": "brief",
+        "charged_credits": 80,
+        "claims": 6,
+        "human_quality_qualified": false,
+        "llm_synthesis": true,
+        "native_stages": [
+          {
+            "application_selection_valid": true,
+            "canonical_request_hash": "de60f19962e6c0411e563cbb5da9d6e3c982dc58e672ccbfea6b214840bfda0e",
+            "finish_reason": "stop",
+            "output_text_sha256": "11f29a357c9202ead22914245aa269371b2660cc447d3d029a18b8c6a1a7db3c",
+            "request_sha256": "f2e9709a324c64f621fd60c2da25c5290d69fe614bdeb4a3aaa435b1da306cf9",
+            "response_sha256": "1b4930b8c8105d25e39d69430cf94a63888418d858cab4ec1cc48b1ec5de2482",
+            "stage": "plan",
+            "tokenizer_response_sha256": "8f254ed0adde370952a381db57e90b709b6eb4abf6a48ec66b0f9567f895b708",
+            "usage": {
+              "authoritative": true,
+              "input_tokens": 78,
+              "output_tokens": 32,
+              "total_tokens": 110
+            }
+          },
+          {
+            "application_selection_valid": true,
+            "canonical_request_hash": "f4b4e942c65f71869426d1e95413bea7b8304c0385d9e4c415812d869da9ed60",
+            "finish_reason": "stop",
+            "output_text_sha256": "f1d46b9c90e9c163f450398d97cb322f2295b4b029b934386edc487a00890aa2",
+            "request_sha256": "166831e2e8c1de8bb7a52f28691be7eb7e87622e37d832c703bb60c11ae50d4c",
+            "response_sha256": "4eb8e8ec1d7b155ae138b7041283b820b9cbea7f194b130fdf143565f04062fe",
+            "stage": "synthesis",
+            "tokenizer_response_sha256": "43fff83c5279156b790de5d338220f572e15e9e82fe6708da212bb6e7ac40f7c",
+            "usage": {
+              "authoritative": true,
+              "input_tokens": 536,
+              "output_tokens": 468,
+              "total_tokens": 1004
+            }
+          }
+        ],
+        "sources": 2,
+        "synthesis_kind": "model-selected-exact-quotes"
+      },
+      {
+        "actual_retrieval_posts": 3,
+        "actual_source_gets": 5,
+        "case": "deep",
+        "charged_credits": 350,
+        "claims": 3,
+        "human_quality_qualified": false,
+        "llm_synthesis": true,
+        "native_stages": [
+          {
+            "application_selection_valid": true,
+            "canonical_request_hash": "acef4d84eddd0ee4433143268358d9077c770ea06dc6b83f856cb6c32536212b",
+            "finish_reason": "stop",
+            "output_text_sha256": "9d1f1ecdf85764194a5931875a80fd6152703792882e450dfa010cd4192187de",
+            "request_sha256": "8037b7721c8834c4785d981832e18fb2e2ff0795203c63e89a73b6632cd74c2a",
+            "response_sha256": "0d2effc0f116c859ba1b853714fc266d9840811900917d0448b73fef03794cef",
+            "stage": "plan",
+            "tokenizer_response_sha256": "e6f99aab6961a4b36d6ce13ea7d441fe9fd67cdd457c4edf6cad98bddede5912",
+            "usage": {
+              "authoritative": true,
+              "input_tokens": 81,
+              "output_tokens": 60,
+              "total_tokens": 141
+            }
+          },
+          {
+            "application_selection_valid": true,
+            "canonical_request_hash": "f11a8e612eecb42226263e76b4961d044541d2e0a1f21c99eba5d2340be65999",
+            "finish_reason": "stop",
+            "output_text_sha256": "978a2d02d463b7e62b8f725a3676d27dc6db93817eacbb19368c33d87d21fc05",
+            "request_sha256": "b14dce00cfa3959b497785abc837ebb3fe0c6c8c7e20d097bb01e46dbab33879",
+            "response_sha256": "d932e9a24740b7274e8c462912c65dc27da16be0c346f51afab44274bb4086fd",
+            "stage": "synthesis",
+            "tokenizer_response_sha256": "6a71d306454b3233fd441be4448000361d4fbf8dd2f0a81ad06ccc36938c421d",
+            "usage": {
+              "authoritative": true,
+              "input_tokens": 619,
+              "output_tokens": 231,
+              "total_tokens": 850
+            }
+          }
+        ],
+        "sources": 4,
+        "synthesis_kind": "model-selected-exact-quotes"
+      }
+    ],
+    "runtime_media_purges": 0,
+    "source_drawers_sections_citations_and_history_passed": true,
+    "source_passages_revisions_hashes_exactly_match_captured_responses": true,
+    "valid_native_stage_selections": 4
+  },
+  "restoration": {
+    "actual_tulshe_phase_device": 0,
+    "completed_at": "2026-11-25T17:54:36.302819+00:00",
+    "main_apis_restored": true,
+    "original_foreign_configuration_unchanged": true,
+    "original_foreign_devices": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "original_foreign_http_status": 200,
+    "owned_cleanup_passed": true,
+    "owned_postgres_container_volume_network_removed": true,
+    "passed": true,
+    "tulshe_allowed_devices": [
+      0,
+      4
+    ]
+  },
+  "schema_version": 1,
+  "scope": "Bounded genuine Qwen3.8-27B brief/deep Wikipedia research through Chromium production web/API/worker code on physical A1000, with genuine CPU embedding/reranking and native tokenizer.",
+  "source_commit": "4b329c55a201f4b22a1917ec7a84aecf7038ae7a"
+}

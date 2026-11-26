@@ -1,0 +1,162 @@
+{
+  "actual_generation_device": 0,
+  "allowed_physical_devices": [
+    0,
+    4
+  ],
+  "browser": {
+    "actual_account_stepup_zip_download": true,
+    "authenticated_foreign_jobs_and_retained_schemas_denied": true,
+    "engine": "Chromium",
+    "existing_response_format_dropdown": true,
+    "immutable_values_survive_withdrawal": true,
+    "milestones_passed": 9,
+    "schema_validated_json_render_copy_history": true,
+    "tests_passed": 1,
+    "unexpected_origins": 0
+  },
+  "calculator_dependency": {
+    "actual_input_tokens": 452,
+    "actual_native_post_attempts": 1,
+    "actual_native_tokenizations": 1,
+    "authority_minted": false,
+    "feasible": false,
+    "final_stage_run": false,
+    "gate": "Fixed named call rejected because current vLLM launch lacks tool-call parser. Parser-free product candidate unapplied; supported runtime variant needs fresh genuine qualification.",
+    "http_status": 400,
+    "included_in_accepted_web_totals": false,
+    "successful_model_generations": 0
+  },
+  "captured_restoration": {
+    "current_live_readiness_claimed": false,
+    "exact_prospective_foreign_raw_configuration_restored": true,
+    "main_database_untouched": true,
+    "operational_custody_passed": true,
+    "original_missing_foreign_identity_recovery_claimed": false,
+    "owned_processes_schema_ports_plaintext_and_postgres_removed": true,
+    "passed": true,
+    "prior_wan_failure_retroactively_accepted": false,
+    "prospective_baseline_bound": true,
+    "two_main_apis_restored": true
+  },
+  "cases": {
+    "admitted_authority_withdrawal": {
+      "charge_state": "released",
+      "charged_credits": 0,
+      "global_inference_intents": 0,
+      "jobs": 1,
+      "native_posts": 0,
+      "released_credits": 20
+    },
+    "one_token_truncation": {
+      "charge_state": "released",
+      "charged_credits": 0,
+      "jobs": 1,
+      "native_posts": 1,
+      "no_partial_json_published": true,
+      "released_credits": 20
+    },
+    "two_completed_formats": {
+      "charged_credits": 40,
+      "customer_values_published": false,
+      "jobs": 2,
+      "native_posts": 2,
+      "released_credits": 0,
+      "schemas_and_values_independently_validated": true,
+      "version": 2
+    }
+  },
+  "fresh_qualification": {
+    "actual_raw_native_posts": 4,
+    "actual_tokenizer_ids_usage_current_parser_schema_proven": true,
+    "automatic_post_retries": 0,
+    "included_in_web_totals": false,
+    "isolated_profile_only": true,
+    "main_public_activation": false,
+    "quality_qualified": false,
+    "unicode_schema_transport_behavior_only": true
+  },
+  "independent_reconciliation": {
+    "actual_account_zip_fully_verified_before_disposal": true,
+    "bound_input_hashes_verified": 40,
+    "checks_passed": 38,
+    "later_audit_opened_removed_ram_zip": false,
+    "passed": true
+  },
+  "kind": "native-web-registered-json",
+  "limits": [
+    "Separate raw qualification and calculator400 are excluded from accepted web POST totals.",
+    "Text uses global/client intents and zero media purges; other native routes retain their distinct protocols.",
+    "No customer prompts, JSON values, raw resource/container/process identifiers, paths, credentials or schemas.",
+    "AccountZIP checks bind pre-disposal records; no later DB/SQLite/ZIP reopening, decode or decryption.",
+    "Finite schema/transport/usage/UI acceptance is not semantic quality, production qualification or live readiness.",
+    "Earlier false windows remain false; GitHub CI and native mobile acceptance are excluded."
+  ],
+  "original_failed_attempt": {
+    "actual_native_web_posts": 3,
+    "cause": "Private validator expected settled for refunded failed job; production correctly returned released. Fresh successor corrected expectation and used new genuine proof and intents.",
+    "charged_credits": 40,
+    "held_credits": 0,
+    "included_in_accepted_totals": false,
+    "passed": false,
+    "released_credits": 20,
+    "restoration_passed": true
+  },
+  "passed": true,
+  "pins": {
+    "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+    "engine": "vllm",
+    "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+    "model_id": "Qwen/Qwen3.5-9B",
+    "release_id": "qwen35-9b-c2022362-vllm-0191",
+    "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  },
+  "protocol_accounting": {
+    "balanced_double_entry_journals": true,
+    "captured_client_text_journal_rows": 3,
+    "global_text_inference_intents": 3,
+    "media_runtime_purges_expected": 0,
+    "one_settlement_per_job": true,
+    "wallet_projections_match": true
+  },
+  "protocol_source_hashes_sha256": "664320bb752dcfdc3112b3ed0ff3e2958dcbecc6dde13f94b85f228bf8579b48",
+  "receipt_sha256": {
+    "accepted_phase": "7e2506c32dbccdfa6d6312bbad2d7fd7e6ee9aab3ad89c9d451b2e48a10fe7eb",
+    "accepted_window": "4667237fe92c6cc7c69210a349fadc1039ece3ab1a57b1a181106b0c72a523d8",
+    "browser_record": "c631b6190185a4c96d47a63eb2d3cab65f7827fac8454ef675281bb4e4cc9d0c",
+    "calculator_dependency_failure": "71910b9a2cb2bece46737d0efd16089d98c49a1fb9850010fa479c8de05addeb",
+    "campaign_plan": "e21c197c807d6013fdc21cb07557a9bd37008541d1aa875c3d7077cc3eafad99",
+    "custody_after": "26efc6116cbcf0c7f799056e04852706970f0c836bef16bcad73e67c2ae6860e",
+    "custody_before": "787986166c61fae249401b9da04ebb4b87105c84897c7487a171a9491c83f450",
+    "foreign_after": "2f49065bb6bd9b63073787b33261cd7c562e6842fd3f892645e650da034ed153",
+    "foreign_before": "bea3e0a2007c5c31332ae071f9cd01e30ce574999f95b08c90a06fe88b82a7a1",
+    "fresh_raw_qualification": "532f3a99dd0736f43b61d0598f8c7206096da9107b9cb046da77eb8cc0ee619c",
+    "independent_acceptance": "d1d8680d769b70f1f366b9ac4b136d3f6b04a234167791aba816c0df432ffa2f",
+    "isolated_runtime_initial": "0b3acbb1282e289a1e888acad65c6c3c04a3fc51b0a6459c983688dfc0376d61",
+    "native_wire_observations": "926ffdde8ddc50dcaa7bbf5dd4c14c6820475259ea1f15ef2fa09115a90a7784",
+    "original_failed_attempt_audit": "ea2ffe78f90199dec4ccacd0e04161964cae8fdaf2d31417ba0287b0073b3781",
+    "postgres_final_custody": "fa12c228ae970f76b0afba5e82c04fb99f4ca1333b2c03f07ce4e639e8639e2d",
+    "private_profile_qualification": "52f69e2c6bedfc469b3d737370da057dae8901d62e786147742fb056c8f71c2a",
+    "script_application": "d75b33d76d67005ab2df22d078b5d561d0e3078801528cb92179376839b68012",
+    "script_browser": "78feb34726a2757860522c2791e8c561093e395a9c5cd53c1c6575a5cbee5ca4",
+    "script_campaign": "d3d77dc9f281e2f0e8910488850dc324b8f467076a860b86fd3be59cd1085d5a",
+    "script_qualification": "580098d2e0e87b0b91f72da9822da150b51b764b9d49e879629dbe604bcf4f37",
+    "window_plan": "3e720853f02ebd15a4b249c2eb3fe430fbd5d2860ba25b5b05c8acdc0e6785af"
+  },
+  "schema_version": 1,
+  "scope": "Two approved version2 registered JSON formats through existing web/API/worker, genuine native truncation and pre-generation authority withdrawal refunds. Finite staging acceptance.",
+  "source_commit": "4b329c55a201f4b22a1917ec7a84aecf7038ae7a",
+  "totals": {
+    "charged_credits": 40,
+    "closed_physical0_leases": 4,
+    "held_credits": 0,
+    "jobs": 4,
+    "native_generation_posts": 3,
+    "public_admission_posts": 4,
+    "public_quote_posts": 4,
+    "released_credits": 40,
+    "single_settlements": 4
+  }
+}
