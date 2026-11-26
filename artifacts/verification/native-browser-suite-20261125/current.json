@@ -269,24 +269,39 @@
       "packet": "wan-absence-baseline",
       "released_credits": 0,
       "single_settlements": 1
+    },
+    {
+      "browser_milestones": 6,
+      "charged_credits": 20,
+      "closed_cpu_execution_leases": 0,
+      "closed_execution_leases_total": 1,
+      "closed_physical_execution_leases": 1,
+      "held_credits": 0,
+      "idempotent_native_transport_replays": 0,
+      "jobs": 1,
+      "native_transport_posts": 1,
+      "original_native_operations_inferred": 1,
+      "packet": "original-corpus-reasoning",
+      "released_credits": 0,
+      "single_settlements": 1
     }
   ],
   "accepted_totals": {
-    "accepted_campaign_packets": 18,
+    "accepted_campaign_packets": 19,
     "accepted_dedicated_cache_engine_variants": 2,
     "accepted_native_profiles": 12,
-    "browser_milestones": 126,
-    "charged_credits": 3015,
+    "browser_milestones": 132,
+    "charged_credits": 3035,
     "closed_cpu_execution_leases": 6,
-    "closed_execution_leases_total": 57,
-    "closed_physical_execution_leases": 51,
+    "closed_execution_leases_total": 58,
+    "closed_physical_execution_leases": 52,
     "held_credits": 0,
     "idempotent_native_transport_replays": 1,
-    "jobs": 61,
-    "native_transport_posts": 55,
-    "original_native_operations_inferred": 54,
+    "jobs": 62,
+    "native_transport_posts": 56,
+    "original_native_operations_inferred": 55,
     "released_credits": 360,
-    "single_settlements": 61
+    "single_settlements": 62
   },
   "browser_milestones_scope": "Sum of each accepted packet's recorded finite browser milestone count; not independent model generations.",
   "canonical_profile_count_scope": "Twelve accepted applied native profiles/cells, including long and conditioned variants; this is not twelve distinct model families. Editor, calculator, recovery and public SGLang workflows reuse already-counted cells. Two dedicated 9B cache engine variants are recorded separately.",
@@ -297,6 +312,8 @@
     "fp8_native_completion_qualified": false,
     "full_original_brief_complete": false,
     "main_fifteen_service_refresh_completed": true,
+    "source39_default_off_main_refresh_completed": true,
+    "source39_original_corpus_native_web_passed": true,
     "source63_native_web_wave_complete": true
   },
   "concrete_remaining_gates": [
@@ -326,9 +343,9 @@
       "status": "independent_evaluation_required"
     },
     {
-      "boundary": "Bounded Wikipedia retrieval and source-literal reports do not establish general-web source coverage, semantic contradiction, independent corroboration or full-report reasoning. Reviewed no-paid search/source access, licenses/retention/terms and independent audit are required.",
+      "boundary": "Commit 39b17b0 implements separate default-off approved-web and original-corpus reasoning routes. The original fictional CC0 two-record counterpart passed one native/web synthesis with citation/source/usage/checkpoint guards; it supplies no live-source approval or semantic entailment. Approved live sources, licenses/retention/terms, actual live-source/native qualification, independent contradiction/corroboration and human evaluation remain required. Main new-route flags remain off.",
       "gate": "general_web_research",
-      "status": "broader_sources_and_semantics_unqualified"
+      "status": "bounded_original_corpus_native_verified_approved_live_web_and_semantics_unqualified"
     },
     {
       "boundary": "Unsupported1080p, unavailable Z-Image/reference editing, permissioned LTX conditioning and broader/longer media presets need compatible exact runtime/weights/access and rights. Finite music120/upscaled720/Wan technical outputs do not imply general human or lip-sync/likeness qualification.",
@@ -369,6 +386,11 @@
       "boundary": "Actual separately audited source63 refresh restarted15 exact owned service identities with30 lifecycle actions and bounded synthetic login/six GETs/logout 401, preserving captured73RAW/72selected/68protected/47historical/business/runtime/foreign absence. This is a historical captured observation, not a new live-readiness check or native-model activation.",
       "gate": "source63_main_service_refresh",
       "status": "fifteen_service_refresh_completed"
+    },
+    {
+      "boundary": "The current-source original-corpus positive path was isolated and explicitly labeled fictional CC0; approved live-web reasoning remains default-off with policy and native publication gates unchanged. Captured 15 main services reload kept both flags disabled. No general production activation, current readiness or whole193 promotion is implied.",
+      "gate": "source39_default_off_feature_activation",
+      "status": "native_original_corpus_mechanics_verified_main_flags_remain_off"
     }
   ],
   "dedicated_cache_scope": "Two separately signed isolated Qwen3.5-9B engine profiles use fresh exact ephemeral vLLM and SGLang cells on physical0. They are separate from the twelve accepted canonical applied profiles and do not qualify canonical 27B or main shared/cold cache settings.",
@@ -452,6 +474,17 @@
       "passed": false,
       "positive_image_decode_proof_retained_separately": true,
       "restoration_passed": true
+    },
+    "original_corpus_first_discovery_window": {
+      "accepted": false,
+      "cause": "The intended browser passed six milestones, but unanchored test discovery also collected a preserved historical spec with a still-closed source-commit guard. Unexpected test1 made the entire phase/window false; no later independent publication negatives or acceptance were run. Fresh exact-spec successor does not promote this failed attempt.",
+      "counts_in_accepted_totals": false,
+      "native_web_posts": 1,
+      "phase_passed": false,
+      "phase_sha256": "b6106187d1687c62fa6ec6c68d91b143bbc0e1b53503f6071a6f1f4e79a9a7ab",
+      "source_commit": "39b17b0e45a47efd8068374294ff2f548db81cde",
+      "whole_passed": false,
+      "whole_sha256": "9de8297ca5b2981332d3efd823d2b742d5ca149eeea689d2f947210d8507db56"
     },
     "original_receipts_unchanged": true,
     "public_sglang_two_earlier_windows": {
@@ -564,12 +597,12 @@
       "source_bound_packet": "wan-current-deployment-phase-only.json"
     }
   },
-  "operation_count_scope": "Fifty-four original web job/stage operation identities inferred from accepted original transports plus one proven identical Store transport replay. Two engine-loss operations retain unknown terminal usage and genuine free partials. These are not successful-generation or GPU-kernel counters.",
+  "operation_count_scope": "Fifty-five original web job/stage operation identities inferred from accepted original transports plus one proven identical Store transport replay. Two engine-loss operations retain unknown terminal usage and genuine free partials. These are not successful-generation or GPU-kernel counters.",
   "original_requirement_ids": 193,
   "pending": [],
-  "planned_count_scope": "The eighteen campaign-packet target is now met by actual accepted whole workflows. This bounded target does not mean all original 193 requirements, FP8/public64K, quality/load or fleet/platform conditions are complete.",
-  "planned_expected_clean_packet_count": 18,
-  "prepared_at": "2026-11-26T02:05:22.954046+00:00",
+  "planned_count_scope": "Nineteen actual whole-passing source-bound packets, not completion of all 193 requirements. The new original-corpus route reuses qualified BF16 research physical0; it does not add a canonical model/profile family.",
+  "planned_expected_clean_packet_count": 19,
+  "prepared_at": "2026-11-26T03:08:37.083166+00:00",
   "profiles": [
     {
       "charged_credits": 80,
@@ -859,9 +892,22 @@
       "released_credits": 0,
       "source_bound_packet": "wan-absence-baseline.json",
       "status": "passed"
+    },
+    {
+      "canonical_profile": "qwen38-wikipedia-research",
+      "charged_credits": 20,
+      "coverage": "One original fictional two-record CC0 corpus, one real BF16 native synthesis stage with4000-input/1024-output limits, citation-bound interpretation rendered in UI, source drawers/JSON export/reloaded history/foreign404, one encrypted checkpoint and SQLite row/closed GPU 0 lease/settlement; three genuine ciphertext/usage/source-pin publication rejections rolled back without extra native calls. No external source network or semantic-truth/live-source qualification.",
+      "held_credits": 0,
+      "jobs": 1,
+      "native_posts": 1,
+      "physical_device": 0,
+      "profile": "qwen38-original-corpus-reasoning",
+      "released_credits": 0,
+      "source_bound_packet": "original-corpus-reasoning.json",
+      "status": "passed"
     }
   ],
-  "prose_revision_scope": "Final closure metadata and two distinct non-web support artifacts only; every eighteen accepted web packet and prior failure/reference artifact remains byte-identical.",
+  "prose_revision_scope": "One actual original-corpus accepted web packet plus a separate commit 39b17b0 default-off service-refresh support artifact and explicit API test-count correction. All 18 previous accepted packet files and failure/reference/non-web support artifacts remain byte-identical.",
   "protocol_scope": "Text intents/SQLite, research encrypted stages/retrieval budgets and distinct media purge protocols remain packet-specific. Ordinary-media recovery legitimately sends two identical transport POSTs for one original Store operation; no text/global inference journal is invented.",
   "receipt_packets_sha256": {
     "calculator": "f9f1180d187a0b0738436ab56b1e6ede37df322cb6704ca3829721393ecfdf13",
@@ -873,6 +919,7 @@
     "long-media": "5ec91a56457796d9136ceb405aa60be62838c85e050e7fcf7c55c29e373e9a4f",
     "media-recovery": "894de561d2759dc957c393b2c196b2b06ee2fe8dd0dfca6ed712404e65cee140",
     "native-project-editor": "1b17d27a6e000af237276358bfe9bd2592ff2570c8e3f694515f6b7771fbae93",
+    "original-corpus-reasoning": "dd028eb26a6e4f808bdd868f6c9f82896b4d893733dbd7cc58129506e09281b5",
     "public-sglang": "fa6b548ad15bd0d3e67105cf48ebd74e0eb6c091fd5cd3ce5f1a710c83075d88",
     "public-sglang-current-parser": "bd93a13bda6f854bdb4a7c090397a13cd1ebe099a64d2e7e7e935d9e620498dc",
     "registered-json": "cfba312c0e03f559ab044f904362d927002e04d89b2610eb94deb82b14b603bd",
@@ -883,7 +930,7 @@
     "text-speech": "d467038a5ecca97d5ab974f8cd3269e837c3f732ecc6e8b2a2a8ee8010ebb98b",
     "wan-absence-baseline": "ae565d227ca5a178dcb9a3dff4293bcd559153890fc578ee806e431eeda1c11f"
   },
-  "regression_scope": "Integrated displayed-default fix ecdb passes618webtests,27focusedtests,TypeScript andproductionbuild on exact tested code. Native512case passes unchanged. Earlier native proof sourceAEA and successful web sourceECDB are retained in text-speech lineage; later accepted campaigns bind source4b. No test rerun is inferred from a metadata commit. Source79e additionally binds the real3s SGLang discovery read timeout and canonical editor scratch-path fix; their actual source tests and fresh native windows are distinct from earlier frontend regression receipts. The separate actual fifteen-service source63 refresh passed after all six required native windows, preserving captured business/runtime/custody; no previous regression is silently rerun by it. Current source63 additionally carries the optional evidence-bound forced-named-stop compatibility fix; fresh calculator and SGLang63 workflows validate it without changing legacy JSON/default/parallel gates. Exact two-stage raw qualification and native full-tool tokenization precede isolated calculator authority; current main qualified/public flags remain unchanged.",
+  "regression_scope": "Integrated displayed-default fix ecdb passes618webtests,27focusedtests,TypeScript andproductionbuild on exact tested code. Native512case passes unchanged. Earlier native proof sourceAEA and successful web sourceECDB are retained in text-speech lineage; later accepted campaigns bind source4b. No test rerun is inferred from a metadata commit. Source79e additionally binds the real3s SGLang discovery read timeout and canonical editor scratch-path fix; their actual source tests and fresh native windows are distinct from earlier frontend regression receipts. The separate actual fifteen-service source63 refresh passed after all six required native windows, preserving captured business/runtime/custody; no previous regression is silently rerun by it. Historical source63 additionally carries the optional evidence-bound forced-named-stop compatibility fix; fresh calculator and SGLang63 workflows validate it without changing legacy JSON/default/parallel gates. Exact two-stage raw qualification and native full-tool tokenization precede isolated calculator authority; current main qualified/public flags remain unchanged. Commit 39b17b0 additionally binds actual187 unit tests,623 frontend tests,TypeScript/Vite and packaged exact original corpus JSON. API coverage is 162 distinct executed passes across two owned-PostgreSQL runs: the initial162-collected run executed152 and skipped10; those same10 later passed with zero skips after the native window had fully cleaned up. The old overcounted pre-native metadata/XML remain preserved and explicitly corrected; the supplement is not pre-native evidence and adds no model/web calls.",
   "remaining_gate_evidence_sha256": {
     "artifacts/verification/fp8-recovery/20261120-skipwarmup-8k-native/result.json": "de7b80cb4bdb6bace8df8b100402aed30d576bba8634911476d0f46a8cc847d3",
     "artifacts/verification/fp8-recovery/20261120-skipwarmup-8k/result.json": "bfceb40c27fa0ee70b0896f85f6a51241c782a4f3e845eebe67853949b6d9c16",
@@ -891,16 +938,39 @@
     "artifacts/verification/fp8-stacks/admission-analysis.json": "a82f90e6c59b0e038cc17306ac57e9ebac199e0f1245930c933f4a877a2c3638"
   },
   "research_derivative_scope": "The child native synthesis completed valid JSON with an empty findings array, so its two claims are honest captured-evidence fallback. No successful child model selection or full-web research claim.",
-  "restoration_scope": "The original six accepted packets restored their original foreign deployment. Registered JSON, text recovery, research derivatives and media recovery restored the separately authorized prospective deployment under its exact sealed baseline. The accepted SGLang79, editor8, named calculator and current-parser SGLang windows each restored their separately bound current foreign deployment under their own fresh 73-selected / 74-all-host baseline. Both prior Wan whole-window failures remain false and excluded. The later accepted engine-loss and dedicated-cache whole windows bind a prospective absence policy: externally removed foreign deployments remain absent, with no foreign lifecycle, recreation or restoration claim. These later captures bind 72 selected / 73 all-host / 15 main services. All restoration and absence observations are historical captures, not current live readiness. The newly accepted Wan whole window also preserves prospective foreign absence with 72 selected / 73 all-host / 15 main services and zero foreign lifecycle or restoration claim. Neither earlier failed Wan window is retroactively accepted.",
-  "runtime_configuration_scope": "Before the new source79e native windows, the parser-enabled text variant replaced only its stopped canonical record/config while retaining the original stopped container for rollback. Main feature flags and customer finance remain unchanged. No old runtime receipt was rewritten. The new accepted calculator profile exists only in its disposed isolated workflow context/private qualification files; main runtime carries the configured actual parser setting and no qualified calculator authority.",
+  "restoration_scope": "The original six accepted packets restored their original foreign deployment. Registered JSON, text recovery, research derivatives and media recovery restored the separately authorized prospective deployment under its exact sealed baseline. The accepted SGLang79, editor8, named calculator and current-parser SGLang windows each restored their separately bound current foreign deployment under their own fresh 73-selected / 74-all-host baseline. Both prior Wan whole-window failures remain false and excluded. The later accepted engine-loss and dedicated-cache whole windows bind a prospective absence policy: externally removed foreign deployments remain absent, with no foreign lifecycle, recreation or restoration claim. These later captures bind 72 selected / 73 all-host / 15 main services. All restoration and absence observations are historical captures, not current live readiness. The newly accepted Wan whole window also preserves prospective foreign absence with 72 selected / 73 all-host / 15 main services and zero foreign lifecycle or restoration claim. Neither earlier failed Wan window is retroactively accepted. The new commit 39b17b0 original-corpus whole window separately preserves prospective absence with72 selected / 73 all-host / 15 main identities and no foreign lifecycle/restoration claim; the separate commit 39b17b0 default-off reload is historical deployment evidence, not fresh readiness.",
+  "runtime_configuration_scope": "Before the new source79e native windows, the parser-enabled text variant replaced only its stopped canonical record/config while retaining the original stopped container for rollback. Main feature flags and customer finance remain unchanged. No old runtime receipt was rewritten. The new accepted calculator profile exists only in its disposed isolated workflow context/private qualification files; main runtime carries the configured actual parser setting and no qualified calculator authority. Both new research-route flags remain default-off in the main app. Genuine fresh isolated source39 BF16 profile authority was minted only after four native controls, and the one original-corpus web job used its own environment, database, keys and profile; no main public-profile authority was activated.",
   "schema_version": 1,
-  "scope": "Eighteen accepted source-bound web campaign packets cover twelve canonical applied native profiles plus two isolated dedicated 9B cache engine variants. The fresh original-artwork Wan absence-only whole window passes independently; both earlier Wan whole windows remain false and excluded.",
+  "scope": "Nineteen accepted source-bound web campaign packets cover twelve canonical applied native profiles plus two isolated dedicated 9B cache engine variants. The new commit 39b17b0 original fictional CC0 corpus interpretation has genuine current-source native/web/crypto/finance/cleanup/custody proof; it does not qualify live general-web reasoning or semantic truth. All 18 previous accepted packet bytes and earlier failures remain unchanged.",
   "second_decode_or_decryption_claimed_by_later_file_audits": false,
-  "source_commit": "63d3bb502819225e06bef6c53b414a7e71eb2c56",
-  "source_lineage_scope": "The first eleven accepted packet files retain their actual earlier source commits. Among the first fourteen accepted packets, editor8, the fresh named calculator and current-parser SGLang bind source 63d3bb502819225e06bef6c53b414a7e71eb2c56. Subsequent engine-loss and both dedicated-cache engine views also bind that same source. The earlier accepted SGLang79 campaign remains distinct. Aggregate metadata does not relabel any old native facts, packet bytes or source identities. The new whole-passing Wan packet also binds source 63d3bb502819225e06bef6c53b414a7e71eb2c56. Its older failed packets retain their actual source identities and false whole-window status.",
+  "source39_regression_receipts": {
+    "api_case_reconciliation_sha256": "53865949e64d64344d9c995604abf1c9771445b92af5c6ad07d3a3304b5bdef9",
+    "api_distinct_executed_passes_across_runs": 162,
+    "api_initial_collected": 162,
+    "api_initial_executed_passes": 152,
+    "api_initial_skipped": 10,
+    "api_supplement_after_native_window": true,
+    "api_supplement_executed_passes": 10,
+    "api_supplement_sha256": "e0451e15d8ca3690f8380b36c66269de25624a40f706f6ecb92a0e2a5461ffe7",
+    "api_supplement_skipped": 0,
+    "apply_set_sha256": "e52b409e378e5e5e7b440aa0fbcc22d6000ba4972052e3e2074b58f35f662ef9",
+    "frontend_executed_passes": 623,
+    "incorrect_initial_metadata_preserved": true,
+    "no_new_native_web_counts": true,
+    "unit_executed_passes": 187
+  },
+  "source_commit": "39b17b0e45a47efd8068374294ff2f548db81cde",
+  "source_lineage_scope": "The first eleven accepted packet files retain their actual earlier source commits. Among the first fourteen accepted packets, editor8, the fresh named calculator and current-parser SGLang bind source 63d3bb502819225e06bef6c53b414a7e71eb2c56. Subsequent engine-loss and both dedicated-cache engine views also bind that same source. The earlier accepted SGLang79 campaign remains distinct. Aggregate metadata does not relabel any old native facts, packet bytes or source identities. The new whole-passing Wan packet also binds source 63d3bb502819225e06bef6c53b414a7e71eb2c56. Its older failed packets retain their actual source identities and false whole-window status. The separate nineteenth packet binds commit `39b17b0`, exact20-file root apply set and four fresh raw BF16 SGLang qualification calls before one native original-corpus web stage. Neither source63 nor any earlier native packet is relabeled.",
   "status": "partial-suite-acceptance",
-  "support_scope": "Two separately audited non-web artifacts are excluded from all accepted web packet/job/generation/credit/lease/milestone totals. The FP8 attempt has no verified native completion; the fifteen-service refresh captures one synthetic auth smoke, not a model or web-generation workflow.",
+  "support_scope": "Three separately audited non-web artifacts are excluded from all accepted web packet/job/generation/credit/lease/milestone totals: the failed-native-completion FP8 diagnostic, historical source63 service refresh, and commit 39b17b0 default-off service reload. Regression receipts also add no native web counts.",
   "supporting_non_web_artifacts": {
+    "default-off-service-refresh-source39": {
+      "included_in_accepted_web_totals": false,
+      "independent_audit_sha256": "aa5f0c0c6abc7b398992785d444c0d1e6872071086dc57626efe071932086c5e",
+      "scope": "Actual source39 fifteen-service default-off reload before native acceptance; all 15 actual two-flag observations disabled,30 lifecycle actions, captured smoke/custody. Historical six source63 native windows remain provenance and do not qualify new source. No new web/model generation.",
+      "sha256": "b14d85290cbf02e24efcd5303539238439c0d8ed6a6b46c25518f69131a761e2",
+      "source_bound_packet": "default-off-service-refresh-source39.json"
+    },
     "fp8-first-forward-diagnostic": {
       "included_in_accepted_web_totals": false,
       "independent_audit_sha256": "5aea709d0c99945b828eeb80005629fb828a29b7250a62984645df374a54bc13",
@@ -921,5 +991,5 @@
     0,
     4
   ],
-  "web_post_count_scope": "Fifty-five actual external generation transport POSTs associated with accepted web workflows. Separate raw controls/qualifications, failed attempts, tokenizations and internal health work are excluded. The separate one-request FP8 diagnostic is also excluded."
+  "web_post_count_scope": "Fifty-six actual external generation transport POSTs associated with accepted web workflows. Separate raw controls/qualifications, failed attempts, tokenizations, internal health work and the separate FP8 diagnostic are excluded."
 }
