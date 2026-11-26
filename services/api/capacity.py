@@ -17,7 +17,7 @@ TERMINAL_SQL="('completed','partial','failed','cancelled')"
 
 def queue_for(q):
     if q['mode']=='export':return 'encoding'
-    if q['route']=='native-sglang-text':return 'research'
+    if q['route'] in {'native-sglang-text','native-sglang-text-64k-bf16'}:return 'research'
     if 'research' in q['mode']:return 'research'
     if q['route'].startswith(('fixture-provider','live-provider-')):return 'provider'
     if q['mode']=='text':return 'interactive'
@@ -32,6 +32,7 @@ def requirements(q):
     tokens=0;gpu=0
     if route in {'trained-smollm-cpu','trained-private-smollm-cpu'}:pool='cpu-trained'
     elif route in {'native-vllm-text','native-dedicated-text'}:pool='gpu-text'
+    elif route=='native-sglang-text-64k-bf16':pool='gpu-research64k'
     elif route in {'wikipedia-qwen38-research','approved-web-qwen38-research','original-corpus-qwen38-reasoning','native-sglang-text'}:pool='gpu-research'
     elif route=='native-diffusers-image':pool='gpu-image'
     elif route=='native-conditioned-video':
@@ -47,7 +48,10 @@ def requirements(q):
         tokens=limits.get('max_input_tokens',8000)+params.get('max_output_tokens',limits.get('max_output_tokens',2000))
     elif 'research' in mode and route not in {'approved-web-readonly','workspace-documents-readonly'}:
         tokens=limits.get('max_model_input_tokens',16000)+limits.get('max_model_output_tokens',limits.get('max_output_tokens',6000))
-    if pool=='gpu-text':gpu=180000
+    if route=='native-sglang-text-64k-bf16':
+        tokens+=2
+    if pool=='gpu-research64k':gpu=600000
+    elif pool=='gpu-text':gpu=180000
     elif pool=='gpu-research':gpu=180000 if route=='native-sglang-text' else 600000 # text or two research stages
     elif pool=='gpu-image':
         if route=='native-conditioned-video' and q.get('conditioning',{}).get('target')=='wan22-performer':

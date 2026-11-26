@@ -41,7 +41,7 @@ class PerformerConsent(StrictModel):
     accepted_at:str=Field(min_length=1,max_length=64)
 
 class JobInput(StrictModel):
-    prompt:str=Field(min_length=1,max_length=32000)
+    prompt:str=Field(min_length=1,max_length=262144) # Route-aware legacy/64K bounds run before any quote mutation.
     asset_ids:list[str]=Field(default_factory=list,max_length=20)
     lyrics:str|None=Field(default=None,max_length=16000)
     style:str|None=Field(default=None,max_length=2000)
@@ -423,7 +423,7 @@ def job_stop(ident:str,request:Request):
         if job['payload']['route']=='trained-private-smollm-cpu':
             from .private_adapter import publishable
             if not publishable(conn,job):return jobs.public_job(jobs.internal_job(conn,workspace['id'],ident),conn=conn)
-        native=job['payload']['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'}
+        native=job['payload']['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu','native-sglang-text-64k-bf16'}
         charged=max(1,min(job["max_credits"],len(job["output_text"])*job["max_credits"]//400)) if job["output_text"] and not native else 0
         return jobs.terminal(conn,workspace["id"],ident,"partial" if job["output_text"] else "cancelled",charged,{"text":job["output_text"],"provenance":{"synthetic":not native,'environment_profile':job['payload']['environment_profile'],'model_id':job['payload']['model_id'],'release_id':job['payload']['release_id']}})
 

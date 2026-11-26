@@ -30,6 +30,7 @@ class RoutingTests(unittest.TestCase):
                 expected_terms={
                     "native-vllm-text":routing.NATIVE_TEXT_PARTIAL_TERMS,
                     "native-sglang-text":routing.NATIVE_TEXT_PARTIAL_TERMS,
+                    "native-sglang-text-64k-bf16":routing.NATIVE_TEXT_PARTIAL_TERMS+' The separate long-context execution is bounded to ten minutes; queue time is separate.',
                     "native-dedicated-text":routing.NATIVE_TEXT_PARTIAL_TERMS,
                     "wikipedia-qwen38-research":MODEL_RESEARCH_PARTIAL_TERMS,
                     "approved-web-readonly":WEB_RESEARCH_PARTIAL_TERMS,

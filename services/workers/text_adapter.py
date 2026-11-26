@@ -72,11 +72,13 @@ class RuntimeConfig:
         if self.max_input_tokens<1 or self.max_output_tokens<1 or self.context_window<1 or self.concurrency<1:raise TextAdapterError("INVALID_LIMITS","Positive runtime limits are required")
 
 class TextAdapter:
-    def __init__(self,config:RuntimeConfig,tokenize_chat:Callable[[list[dict]],list[int]],*,service_token:str,http_client:httpx.AsyncClient|None=None,clock:Callable[[],float]=time.time,tokenize_request:Callable[[dict],list[int]]|None=None,cache_store=None):
+    def __init__(self,config:RuntimeConfig,tokenize_chat:Callable[[list[dict]],list[int]],*,service_token:str,http_client:httpx.AsyncClient|None=None,clock:Callable[[],float]=time.time,tokenize_request:Callable[[dict],list[int]]|None=None,cache_store=None,stream_read_timeout_seconds:float=60):
         if not service_token or len(service_token)>4096:raise TextAdapterError("SERVICE_AUTH","Private runtime authentication is required")
         self.config=config;self.tokenize_chat=tokenize_chat;self.tokenize_request=tokenize_request;self.service_token=service_token;self.clock=clock
         self.http=http_client or httpx.AsyncClient(base_url=config.base_url,timeout=30,follow_redirects=False,trust_env=False)
         self._owns_http=http_client is None;self._active=0;self._draining=False;self._attempts=set()
+        if type(stream_read_timeout_seconds)not in(int,float)or not math.isfinite(stream_read_timeout_seconds)or not 0<stream_read_timeout_seconds<=180:raise TextAdapterError("INVALID_LIMITS","A bounded private read timeout is required")
+        self.stream_read_timeout_seconds=stream_read_timeout_seconds
         self.cache_store=cache_store
         if config.cache_mode=='dedicated_workspace' and cache_store is None:
             from .text_cache import configured
@@ -163,7 +165,7 @@ class TextAdapter:
 
     @asynccontextmanager
     async def _open_stream(self,headers,body,deadline,cancel_event,lease_valid):
-        context=self.http.stream("POST","/v1/chat/completions",headers=headers,json=body,timeout=min(60,max(0.01,deadline-self.clock())))
+        context=self.http.stream("POST","/v1/chat/completions",headers=headers,json=body,timeout=min(self.stream_read_timeout_seconds,max(0.01,deadline-self.clock())))
         opening=asyncio.create_task(context.__aenter__());entered=False
         try:
             while not opening.done():

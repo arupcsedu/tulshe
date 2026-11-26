@@ -6,6 +6,9 @@ ROOT=Path(__file__).resolve().parents[2]
 MODEL_ID='Qwen/Qwen3.5-9B';RELEASE_ID='qwen35-9b-c2022362-vllm-0191'
 _CACHE={'at':0.0,'value':{},'stamp':None};_LOCK=threading.Lock()
 def token(profile="interactive"):
+ if profile=="research64k_bf16":
+  file=Path(os.getenv("TULSHE_RESEARCH64K_BF16_TOKEN_FILE",str(ROOT/".data/research64k-bf16-runtime.token")))
+  return file.read_text().strip() if file.is_file() else ""
  file=Path(os.getenv('TULSHE_RESEARCH_TOKEN_FILE' if profile=='research' else 'TULSHE_TEXT_TOKEN_FILE',str(ROOT/('.data/research-runtime.token' if profile=='research' else '.data/text-runtime.token'))))
  return file.read_text().strip() if file.is_file() else ''
 def private_origin(value,*,dedicated=False):
@@ -16,6 +19,13 @@ def private_origin(value,*,dedicated=False):
  if parsed.port is not None and not 1<=parsed.port<=65535:raise ValueError('Invalid private text port')
  return value.rstrip('/')
 def configuration(profile="interactive"):
+ if profile=="research64k_bf16":
+  file=Path(os.getenv("TULSHE_RESEARCH64K_BF16_RUNTIME_FILE",str(ROOT/".data/research64k-bf16-runtime.json")))
+  value=json.loads(file.read_text()) if file.is_file() else {}
+  if value:
+   value["base_url"]=private_origin(value.get("base_url"))
+   if value.get("tokenizer_base_url"):value["tokenizer_base_url"]=private_origin(value["tokenizer_base_url"])
+  return value
  file=Path(os.getenv('TULSHE_RESEARCH_RUNTIME_FILE' if profile=='research' else 'TULSHE_TEXT_RUNTIME_FILE',str(ROOT/('.data/research-runtime.json' if profile=='research' else '.data/text-runtime.json'))))
  value=json.loads(file.read_text()) if file.is_file() else {}
  if value:

@@ -3006,6 +3006,42 @@
       },
       "ExportedJob": {
         "additionalProperties": true,
+        "allOf": [
+          {
+            "else": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "prompt": {
+                      "maxLength": 32000
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "capability_id": {
+                  "const": "text-qwen38-27b-64k-bf16"
+                }
+              },
+              "required": [
+                "capability_id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "prompt": {
+                      "maxLength": 262144
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "accepted_terms": {
             "additionalProperties": true,
@@ -3959,6 +3995,42 @@
       },
       "JobDraft": {
         "additionalProperties": false,
+        "allOf": [
+          {
+            "else": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "prompt": {
+                      "maxLength": 32000
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "capability_id": {
+                  "const": "text-qwen38-27b-64k-bf16"
+                }
+              },
+              "required": [
+                "capability_id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "prompt": {
+                      "maxLength": 262144
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "capability_id": {
             "type": "string"
@@ -4110,7 +4182,8 @@
             "$ref": "#/components/schemas/PerformerConsent"
           },
           "prompt": {
-            "maxLength": 32000,
+            "description": "Bounded transport ceiling; only the explicit qualified BF16 64K capability accepts beyond legacy 32000 Unicode codepoints. Exact route UTF-8 and full-template token admission remain authoritative.",
+            "maxLength": 262144,
             "minLength": 1,
             "type": "string"
           },
@@ -5159,6 +5232,40 @@
         "additionalProperties": true,
         "allOf": [
           {
+            "else": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "prompt": {
+                      "maxLength": 32000
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "capability_id": {
+                  "const": "text-qwen38-27b-64k-bf16"
+                }
+              },
+              "required": [
+                "capability_id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "prompt": {
+                      "maxLength": 262144
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
             "if": {
               "properties": {
                 "route": {
@@ -5450,6 +5557,42 @@
       },
       "QuoteRequest": {
         "additionalProperties": true,
+        "allOf": [
+          {
+            "else": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "prompt": {
+                      "maxLength": 32000
+                    }
+                  }
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "capability_id": {
+                  "const": "text-qwen38-27b-64k-bf16"
+                }
+              },
+              "required": [
+                "capability_id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "prompt": {
+                      "maxLength": 262144
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "capability_id": {
             "description": "Use auto for server-owned task/difficulty routing, or an exact existing capability ID.",

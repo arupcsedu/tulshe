@@ -64,11 +64,10 @@ def _text_intent(job, *, structured=False):
         current=jobs.internal_job(conn,job['workspace_id'],job['id'],True)
         if not _owns(conn,job):raise LeaseLost('Text dispatch lease was superseded')
         request_hash=q['input_digest']
-        sglang=q.get('route')=='native-sglang-text'
+        sglang=jobs.public_text_profile(q)
         if sglang:
-            from services.workers import sglang_text
             if current['state'] in config.TERMINAL or current['cancel_requested']:raise InterruptedError('Text work was cancelled before dispatch')
-            sglang_text.assert_current(current['payload'])
+            sglang.assert_current(current['payload'])
             if (current['payload'].get('text_profile_sha256')!=q.get('text_profile_sha256')
                     or current['payload']['input_digest']!=q['input_digest']):
                 raise ValueError('The accepted text profile or input changed before dispatch')
@@ -212,8 +211,8 @@ def _execute(job,lost):
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
     trained_text=q['mode']=='text' and q['route']=='trained-smollm-cpu' and q['environment_profile']=='cpu-pretrained-staging'
     private_text=q['mode']=='text' and q['route']=='trained-private-smollm-cpu' and q['environment_profile']=='cpu-private-pretrained-staging'
-    sglang_text=q['route']=='native-sglang-text'
-    native_text=(q['mode']=='text' and (q['route'],q['environment_profile']) in {('native-vllm-text','gpu-staging'),('native-sglang-text','gpu-staging'),('native-dedicated-text','gpu-dedicated-cache')}) or trained_text or private_text
+    sglang_text=jobs.public_text_profile(q)
+    native_text=(q['mode']=='text' and (q['route'],q['environment_profile']) in {('native-vllm-text','gpu-staging'),('native-sglang-text','gpu-staging'),('native-sglang-text-64k-bf16','gpu-staging-64k-bf16'),('native-dedicated-text','gpu-dedicated-cache')}) or trained_text or private_text
     native_speech=q['mode']=='speech' and q['route']=='native-qwen3-tts' and q['environment_profile']=='gpu-staging'
     native_media=q['environment_profile']=='gpu-staging' and (q['mode'],q['route']) in {('song','native-acestep-music'),('video','native-kandinsky6-video'),('effects','native-moss-effects')}
     native_video720=q['environment_profile']=='gpu-staging' and q['route']=='native-kandinsky-video-720' and q['mode']=='video'
@@ -246,8 +245,7 @@ def _execute(job,lost):
             with transaction() as conn:_finish(conn,job,result)
             return
         if sglang_text:
-            from services.workers.sglang_text import assert_current
-            assert_current(q)
+            sglang_text.assert_current(q)
             if not structured:
                 from services.workers.text_preflight import input_tokens
                 input_tokens(q['input']['prompt'],q,q['parameters'],workspace_id=workspace)
@@ -276,7 +274,7 @@ def _execute(job,lost):
             else:
                 cache_args={key:q[key] for key in ('cache_profile_id','cache_profile_digest','deployment_cell_id') if q.get(key)}
                 if q['route']=='native-dedicated-text':cache_args['runtime_profile']='dedicated'
-                if sglang_text:cache_args.update(runtime_profile='research',text_profile_sha256=q['text_profile_sha256'])
+                if sglang_text:cache_args.update(runtime_profile=sglang_text.RUNTIME_PROFILE,text_profile_sha256=q['text_profile_sha256'])
                 if structured:cache_args['output_profile']=q['output_profile']
                 result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),tokenizer_digest=q.get('tokenizer_digest'),template_digest=q.get('template_digest'),upstream_revision=q.get('upstream_revision'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])},**cache_args))
         elif native_conditioned:
@@ -589,7 +587,7 @@ def _finish(conn,job,result,*,safety_decision=None):
     if decision.status!='allow':_hold_result(conn,job,result,decision);return
     if current['payload'].get('route')=='trained-private-smollm-cpu' and not publishable(conn,current):return
     result.setdefault('provenance',{})['safety']=decision.public()
-    sglang=current['payload'].get('route')=='native-sglang-text'
+    sglang=jobs.public_text_profile(current['payload'])
     if structured or sglang or tool_workflow:
         try:
             # A later profile withdrawal must roll back even result/event writes
@@ -598,8 +596,7 @@ def _finish(conn,job,result,*,safety_decision=None):
                 if tool_workflow:validate_calculator(conn,current,result)
                 if structured:fixed_json.validate_publication(current['payload'],result)
                 if sglang:
-                    from services.workers.sglang_text import assert_current
-                    assert_current(current['payload'])
+                    sglang.assert_current(current['payload'])
                 if not _owns(conn,job):raise LeaseLost('JSON publication lease was superseded')
                 _complete_text_result(conn,job,current,result,structured=structured or tool_workflow)
         except fixed_json.JSON_ERRORS:

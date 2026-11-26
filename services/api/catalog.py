@@ -58,6 +58,10 @@ def capabilities(plan,workspace_id=None):
     native_sglang=sglang_capability(config.PLANS[plan]['retention_days'])
     native_sglang.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)
     result.append(native_sglang)
+    from services.workers.sglang64k_text import capability as long_text_capability
+    long_text=long_text_capability(config.PLANS[plan]['retention_days'])
+    long_text.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS+' The separate long-context execution is bounded to ten minutes; queue time is separate.')
+    result.append(long_text)
     from services.workers.text_registry import dedicated_capabilities
     for cap in dedicated_capabilities(config.PLANS[plan]['retention_days'],workspace_id):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)

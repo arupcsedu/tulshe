@@ -97,7 +97,7 @@ export function supportsImageReferences(capability?: Capability): boolean {
 export function supportsPromptFiles(capability?:Capability,parameters:Record<string,unknown>={}):boolean {
   if(parameters.tool_preset!==undefined)return false;
   if(capability&&['research_brief','deep_research'].includes(capability.mode))return capability.route===DOCUMENT_ROUTE;
-  if(capability?.mode==='text'&&['native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'].includes(capability.route))return false;
+  if(capability?.mode==='text'&&['native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu','native-sglang-text-64k-bf16'].includes(capability.route))return false;
   return !(capability?.mode==='video' && !capability.conditioning && capability.inputs?.length===1 && capability.inputs[0]==='text');
 }
 export function promptFileError(capability:Capability|undefined,assets:unknown[],parameters:Record<string,unknown>={}):string|null {

@@ -6,10 +6,10 @@ from .text_adapter import RuntimeConfig,TextAdapterError
 
 def input_tokens(prompt,cap,parameters,*,_transport=None,workspace_id=None):
     dedicated=cap.get('route')=='native-dedicated-text'
-    sglang=cap.get('route')=='native-sglang-text'
+    from .sglang_text import profile_for_route
+    sglang=profile_for_route(cap.get('route'))
     if sglang:
-        from .sglang_text import assert_current,RUNTIME_PROFILE
-        cfg=assert_current(cap);secret=text_registry.token(RUNTIME_PROFILE)
+        cfg=sglang.assert_current(cap);secret=text_registry.token(sglang.RUNTIME_PROFILE)
     elif dedicated:
         if not workspace_id:raise TextAdapterError('CACHE_TENANT_REQUIRED','Dedicated tokenization requires the trusted workspace')
         cfg=text_registry.dedicated_configuration(workspace_id,cap.get('cache_profile_id'),cache_profile_digest=cap.get('cache_profile_digest'),deployment_cell_id=cap.get('deployment_cell_id'));secret=text_registry.dedicated_token(workspace_id,cap['cache_profile_id'])
@@ -40,7 +40,7 @@ def input_tokens(prompt,cap,parameters,*,_transport=None,workspace_id=None):
     except (httpx.HTTPError,ValueError,AttributeError):raise TextAdapterError('TOKENIZER_FAILED','The exact tokenizer did not complete') from None
     if not isinstance(tokens,list) or type(value.get('count')) is not int or value['count']!=len(tokens) or any(type(token) is not int or token<0 for token in tokens):raise TextAdapterError('TOKENIZER_FAILED','The exact tokenizer returned invalid token identities')
     if sglang:
-        assert_current(cap)
+        sglang.assert_current(cap)
         if value.get('max_model_len')!=runtime.context_window:raise TextAdapterError('TOKENIZER_FAILED','The tokenizer context differs from the accepted profile')
     if len(tokens)>min(runtime.max_input_tokens,input_limit) or len(tokens)+maximum+runtime.reserved_context_tokens>runtime.context_window:raise TextAdapterError('TOKEN_LIMIT','The templated request exceeds the exact admitted context')
     return len(tokens)

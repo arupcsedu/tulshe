@@ -7,26 +7,30 @@ from .catalog import capabilities
 from services.workers import sglang_text
 from services.workers.text_adapter import TextAdapterError
 
+def public_text_profile(value):return sglang_text.profile_for_route(value.get('route'))
+
 TEXT_PROFILE_ERRORS=(TextAdapterError,OSError,ValueError,TypeError,KeyError,AttributeError)
 
 def text_profile_current(accepted):
     """Fresh operator eligibility only; health never withdraws saved history."""
-    if accepted.get('route')!=sglang_text.ROUTE:return True
-    try:sglang_text.assert_current(accepted);return True
+    profile=public_text_profile(accepted)
+    if profile is None:return True
+    try:profile.assert_current(accepted);return True
     except TEXT_PROFILE_ERRORS:return False
 
 def text_events_allowed(row):
     from . import fixed_tools
     if fixed_tools.selected(row['payload']):return row['state']=='completed'
-    if row['payload'].get('route')!=sglang_text.ROUTE:return True
+    if public_text_profile(row['payload']) is None:return True
     if row['state'] in {'completed','partial'}:return True # Already validated safe history.
     if row['state'] in {'failed','cancelled'}:return False
     return text_profile_current(row['payload'])
 
 def assert_text_quote(capability,expected=None):
-    if capability.get('route')!=sglang_text.ROUTE:return
+    profile=public_text_profile(capability)
+    if profile is None:return
     try:
-        sglang_text.assert_current(capability)
+        profile.assert_current(capability)
         if expected is not None and capability.get('text_profile_sha256')!=expected:
             raise TextAdapterError('TEXT_PROFILE_MISMATCH','The accepted text profile changed.')
     except TEXT_PROFILE_ERRORS:
@@ -143,6 +147,9 @@ def input_draft(conn,workspace,ident):
     return {'schema_version':'1.0.0','parent_job_id':parent['id'],'project_id':parent['project_id'],'capability_id':q['capability_id'],'mode':q['mode'],'model_id':q['model_id'],'release_id':q['release_id'],'input':deepcopy(q['input']),'parameters':deepcopy(q.get('parameters',{})),'selection':'explicit','difficulty':route.get('difficulty') if route.get('difficulty') in {'simple','standard','advanced'} else 'standard','mode_group':group,'task_type':group}
 
 def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_profile=None,accepted_text_profile_sha256=None,accepted_tool_profile=None,accepted_tool_profile_sha256=None):
+    from .prompt_envelope import validate as prompt_transport,PromptEnvelopeError
+    try:prompt_transport(body)
+    except PromptEnvelopeError as error:fail(422,'input_limit_exceeded',str(error))
     project(conn,workspace["id"],body["project_id"])
     parent=body.get('parent_job_id')
     if parent:draft_parent(conn,workspace['id'],parent,body['project_id'])
@@ -155,6 +162,8 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         return (cap,resolution) if with_routing else cap
     from .operations import filter_capabilities,assert_route
     cap,resolution=routing.resolve(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))["capabilities"],body)
+    try:prompt_transport(body,resolved=cap)
+    except PromptEnvelopeError as error:fail(422,'input_limit_exceeded',str(error))
     assert_text_quote(cap,accepted_text_profile_sha256)
     if 'tool_preset' in body.get('parameters',{}):
         if ('output_preset' in body['parameters'] or cap['mode']!='text' or cap['route'] not in {'native-vllm-text','native-sglang-text','fixture-vllm'}
@@ -210,14 +219,14 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     if not isinstance(prompt,str) or not prompt.strip(): fail(422,"invalid_input","Enter a prompt or research question.")
     max_input=cap["limits"].get("max_input_tokens",8000)
     # Conservative UTF-8 byte envelope bounds tokenizer overhead for the fixture profile.
-    if cap['route'] not in {'native-vllm-text','native-sglang-text','native-dedicated-text'} and len(prompt.encode())>max_input-128: fail(422,"input_limit_exceeded","Prompt exceeds this route's admitted input envelope.")
-    if len(prompt.encode())>131072:fail(422,'input_limit_exceeded','Prompt exceeds the bounded transport size.')
+    if cap['route'] not in {'native-vllm-text','native-sglang-text','native-dedicated-text','native-sglang-text-64k-bf16'} and len(prompt.encode())>max_input-128: fail(422,"input_limit_exceeded","Prompt exceeds this route's admitted input envelope.")
+    if cap['route']!='native-sglang-text-64k-bf16' and len(prompt.encode())>131072:fail(422,'input_limit_exceeded','Prompt exceeds the bounded transport size.')
     for ident in inputs.get("asset_ids",[]):
         asset=conn.execute("SELECT * FROM assets WHERE id=%s AND workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now()",(ident,workspace["id"],body["project_id"])).fetchone()
         if not asset: fail(422,"asset_not_ready","An attached asset is unavailable or is still being checked.")
     if cap['mode']=='image' and inputs.get('asset_ids') and not cap.get('supports_reference_images',False):
         fail(422,'unsupported_conditioning','This image model currently accepts text prompts only.')
-    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
+    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu','native-sglang-text-64k-bf16'} and inputs.get('asset_ids'):fail(422,'unsupported_conditioning','This text profile accepts plain prompts; attachment parsing has not been qualified.')
     research_routes={'wikipedia-readonly','wikipedia-qwen38-research','approved-web-readonly','approved-web-qwen38-research','original-corpus-qwen38-reasoning'}
     if cap['route'] in research_routes:
         if len(prompt)>512:fail(422,'input_limit_exceeded','The selected research service accepts a question of up to 512 characters.')
@@ -270,7 +279,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         try:settings(prompt,params)
         except MediaError as error:fail(422,error.code.lower(),str(error))
         return (cap,resolution) if with_routing else cap
-    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu'}:
+    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu','native-sglang-text-64k-bf16'}:
         if set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the options declared for this text model.')
         if any(inputs.get(key) for key in ('lyrics','style','master_offset_ms')):fail(422,'unsupported_conditioning','This text model accepts a plain text prompt only.')
     if cap['route'] in research_routes and set(params)-set(cap['parameters']):fail(422,'unsupported_parameter','Choose only the declared bounded research budgets.')
@@ -294,7 +303,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     if params.get("aspect_ratio","16:9") not in {"16:9","9:16","1:1"}: fail(422,"invalid_parameter","Choose an admitted aspect ratio.")
     if "resolution" in params and params["resolution"]!=cap["limits"].get("resolution"):
         fail(422,"invalid_parameter","Resolution does not match the selected preset.")
-    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text'} and cap.get('output_profile') is None and cap.get('tool_profile') is None:
+    if cap['route'] in {'native-vllm-text','native-sglang-text','native-dedicated-text','native-sglang-text-64k-bf16'} and cap.get('output_profile') is None and cap.get('tool_profile') is None:
         from services.workers.text_preflight import input_tokens
         from services.workers.text_adapter import TextAdapterError
         try:input_tokens(prompt,cap,params,workspace_id=workspace['id'])
@@ -370,7 +379,7 @@ def admit(conn,workspace,user,quote_id,key):
     if not row: fail(404,"not_found","Quote is unavailable.")
     if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
     q=row["payload"]
-    assert_text_quote(q,(q.get('text_profile_sha256') or '') if q.get('route')==sglang_text.ROUTE else None)
+    assert_text_quote(q,(q.get('text_profile_sha256') or '') if public_text_profile(q) is not None else None)
     from . import fixed_json,fixed_tools
     if fixed_tools.selected(q):
         try:fixed_tools.assert_current(q)
@@ -446,7 +455,7 @@ def admit(conn,workspace,user,quote_id,key):
         try:assert_original_reasoning(q.get('research_model_pins'))
         except ResearchError:
             fail(409,'release_withdrawn','The accepted original corpus or local model changed. Request a fresh quote.')
-    assert_text_quote(q,(q.get('text_profile_sha256') or '') if q.get('route')==sglang_text.ROUTE else None)
+    assert_text_quote(q,(q.get('text_profile_sha256') or '') if public_text_profile(q) is not None else None)
     # Capacity arbitration can wait for another transaction. Qualification may
     # be withdrawn during that wait, before this transaction creates any hold.
     if fixed_json.selected(q):
@@ -487,9 +496,10 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
             raise LeaseLost('A stale worker cannot commit settlement after a blocked credit lot')
     if worker_refund_fenced:check_worker_lease()
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
-    if job['payload'].get('route')==sglang_text.ROUTE:
+    profile=public_text_profile(job['payload'])
+    if profile is not None:
         if state in {'completed','partial'}:
-            try:sglang_text.assert_current(job['payload'])
+            try:profile.assert_current(job['payload'])
             except TEXT_PROFILE_ERRORS:
                 if state=='completed':raise # Publication savepoint must roll back its events too.
                 state,charged,result='failed',0,None

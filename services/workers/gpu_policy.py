@@ -49,6 +49,8 @@ def physical_device(payload, profile=None):
     route = payload.get('route')
     if route in TEXT_ROUTES:
         device = 0
+    elif route=='native-sglang-text-64k-bf16':
+        device=0
     elif route in {'wikipedia-qwen38-research', 'approved-web-qwen38-research', 'original-corpus-qwen38-reasoning', 'native-sglang-text'}:
         device = 0 if profile_name(profile) == DEFAULT_PROFILE else 2
     elif route == 'native-diffusers-image':

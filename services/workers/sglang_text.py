@@ -189,3 +189,14 @@ def capability(retention_days):
         'parameters': {'max_output_tokens': {'type': 'integer', 'minimum': 1,
                         'maximum': 2000, 'default': 512, 'title': 'Maximum output tokens'}},
     }
+
+
+def profile_for_route(route):
+    """Exact public profiles; never infer precision/context from a similar ID."""
+    if route==ROUTE:
+        from . import sglang_text
+        return sglang_text
+    if route=='native-sglang-text-64k-bf16':
+        from . import sglang64k_text
+        return sglang64k_text
+    return None
