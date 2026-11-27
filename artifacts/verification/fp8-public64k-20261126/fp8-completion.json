@@ -67,16 +67,17 @@
   "model": "Qwen/Qwen3.8-27B-FP8",
   "observed_cold_first_marlin_build_seconds": 316.368400475,
   "original_120_second_timeout_remains_failed": true,
-  "original_failed_packet_sha256": "f28ca25b75c4adc4fd0214924480fc626dae97e30bf84c361a8c013aef2c1ad9",
   "passed": true,
   "physical_device": 0,
   "precision_scope": "Stored FP8 weights; actual Marlin W8A16 with BF16 activations on SM80, no native FP8 activation hardware claim.",
+  "prior_diagnostic_only_packet_sha256": "f28ca25b75c4adc4fd0214924480fc626dae97e30bf84c361a8c013aef2c1ad9",
   "public_profile_qualified": false,
   "schema_version": 1,
   "scope": [
     "Both real responses completed with authoritative native usage and DONE/EOF.",
     "Warm process copied only committed hash-verified cache artifacts; the observed first FP8 leaf loaded the seeded library without Ninja.",
     "Whole verification durations include startup and cleanup and are not request latency or an SLO.",
-    "No CUDA operator timing, human quality, full-context FP8 or public FP8 qualification claim."
+    "No CUDA operator timing, human quality, full-context FP8 or public FP8 qualification claim.",
+    "The earlier120-second native-completion attempt remains failed; its successful diagnostic-only capture receipt retains its original scope and is not promoted to native completion."
   ]
 }

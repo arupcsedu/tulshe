@@ -41,7 +41,7 @@
   "native_mobile_client_acceptance_excluded": true,
   "original_requirement_ledger_promoted": false,
   "packets_sha256": {
-    "fp8-completion.json": "3ffd614bdeca8b61ed32261f8664c005acfbbd515eb156bab17123fca5e9687e",
+    "fp8-completion.json": "719f60584e2dea93f7c0489da15728f650364b8cdf313f4d7a3fcccd283907dc",
     "public64k-bf16.json": "f146e3e87d81da25f6fddc9291349d568b2e4ddc71f7807f10a72a24ceca0ff3"
   },
   "prepared_at": "2026-11-26T19:17:00.275501-05:00",

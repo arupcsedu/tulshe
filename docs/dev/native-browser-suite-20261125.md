@@ -1,6 +1,6 @@
 # Native browser verification
 
-The later [FP8 completion and BF16 64K browser report](fp8-public64k-native-20261126.md) closes those two bounded native verification gates. The nineteen-packet totals below retain this earlier wave's source and acceptance scope; its failed FP8 diagnostic remains failed.
+The later [FP8 completion and BF16 64K browser report](fp8-public64k-native-20261126.md) closes those two bounded native verification gates. The nineteen-packet totals below retain this earlier wave's source and acceptance scope; its earlier FP8 diagnostic-only receipt retains its scope and is not promoted to native completion.
 
 Nineteen accepted source-bound campaign packets reconcile 62 web jobs and 56 external native generation transport POSTs: 55 original operation identities inferred and one proven identical Store replay. They record 3035 credits charged, 360 released, zero held, 62 once settlements, 52 GPU plus 6 CPU closed leases and 132 browser milestones. The same 12 configured native profiles/cells plus two dedicated 9B cache variants remain counted; the new workflow reuses BF16 research on physical GPU 0. These are finite mechanical tests, not completion of all 193 original requirements.
 
