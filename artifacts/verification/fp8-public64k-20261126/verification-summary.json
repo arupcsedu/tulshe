@@ -1,0 +1,75 @@
+{
+  "client_date": "2026-11-26",
+  "client_timezone": "America/New_York",
+  "default_off_reload": {
+    "all_existing_resource_pools_and_main_work_finance_preserved": true,
+    "all_three_feature_flags_off": true,
+    "migration": "036_public64k_capacity.sql",
+    "migration_commands": 1,
+    "result_sha256": "47a58e7998fff7a85152db8242657079bb2a3f65e3787a659ef906c536fd336a",
+    "schema_versions_after": 35,
+    "schema_versions_before": 34,
+    "services_refreshed": 15,
+    "source_commit": "d38bf279218cf49845967672c981032c02a4b260"
+  },
+  "false_whole_windows_excluded": [
+    {
+      "reason": "Effective mount list order differed; stopped before model create and generation.",
+      "result_sha256": "e5c810720e9da670a84938cc58031c613c2375b025c072bb9f4d57a42cf4828c"
+    },
+    {
+      "reason": "Functional raw/browser phase passed but cleanup observer read protected process environment during exit.",
+      "result_sha256": "3cccb515ed9c9bcc8698ae171cf679a460646a477169978a88981d9181f954f5"
+    },
+    {
+      "reason": "Functional raw/browser phase passed; exit observer still read metadata before terminal process state.",
+      "result_sha256": "1fd4bdabae3b56b42831a6e93ac7372463b8d2ca3fc2f9750cb9f958044c934b"
+    }
+  ],
+  "final_cleanup_fix": "After full live process identity/environment checks and one pidfd SIGTERM, wait on PID/start-ticks/exit state only; transient UID is observational and does not authorize another signal or count as exit. Only terminal state or actual absence acknowledges exit.",
+  "fp8_tested_source": "d37f60250a4680eff965d7ae1466b86e49eb3e26",
+  "full_original_193_requirements_complete": false,
+  "hosted_ci_repair_and_waits_skipped": true,
+  "independent_public64k_audit_sha256": "63cc3cbb63e3ad0feafef4f223dc0a68b6ee67cb9e2f671c5fcba9d9dc65e7eb",
+  "independent_public64k_file_checks": 11859,
+  "main_public64k_enabled": false,
+  "main_public64k_runtime_installed": false,
+  "manual_reconciliation_support_sha256": {
+    "manual-cleanup-3fb00975": "08c37aaa8aaace120c1b16baa0584fd096016893d34204099ca7052c5e9880c7",
+    "manual-cleanup-da2d7d47": "caad1bde78cd41d6118fb4982272b2a025a0f62c292c7d010f6278daee27e41e"
+  },
+  "native_mobile_client_acceptance_excluded": true,
+  "original_requirement_ledger_promoted": false,
+  "packets_sha256": {
+    "fp8-completion.json": "3ffd614bdeca8b61ed32261f8664c005acfbbd515eb156bab17123fca5e9687e",
+    "public64k-bf16.json": "f146e3e87d81da25f6fddc9291349d568b2e4ddc71f7807f10a72a24ceca0ff3"
+  },
+  "prepared_at": "2026-11-26T19:17:00.275501-05:00",
+  "regressions": {
+    "actual_owned_cpu_child_cleanup_passed": true,
+    "actual_postsignal_cpu_receipt_sha256": "c877ad4dbf07fcfb8b08838beb597c8c872fabf9e2a390afd574f10f5e4cecc6",
+    "api_reconciliation_sha256": "428188293c8a5c3abdfe1f6e3f505b44231767354dcfe20d328562f2087f6901",
+    "contract_fixtures": 14,
+    "contract_schemas": 120,
+    "contract_snapshots": 154,
+    "contracts_regeneration_and_validation_passed": true,
+    "distinct_api_cases_passed_across_two_runs": 165,
+    "frontend_receipt_sha256": "86606169e9456cb7318a300d65ed0d84d732bc06efd3afd562b232e25a85d07b",
+    "frontend_unit_cases_passed": 627,
+    "harness_cpu_receipt_sha256": "65d95ad599e7d31c2b4a7796acc01a660c15d86004bdf522abb2ef20dc33baa7",
+    "initial_api_case_passes": 162,
+    "initial_api_test_failures_preserved": 3,
+    "runtime_harness_cpu_cases_passed": 39,
+    "same_corrected_api_cases_passed": 3,
+    "skipped_or_unexecuted_api_cases": 0,
+    "typescript_no_emit_passed": true,
+    "unit_receipt_sha256": "0d8e77d6ed9bc3407003e45ab048b74f55f31b6044645f2f6891de6e22abc4a1",
+    "vite_build_passed": true,
+    "worker_and_api_unit_cases_passed": 163
+  },
+  "root_post_terminal_custody_sha256": "4427c17358bf672377b03b38535c1eace99d744cc1cc0bdd2bcd5af5f97f4f71",
+  "schema_version": 1,
+  "scope": "One accepted complete BF16 64K web window plus two separate accepted non-web FP8 completion windows. Older failed windows are retained and excluded. Controlled development safety, not production moderation, semantic quality, full-context FP8, load or latency SLO qualification. Prior native-browser suite counts remain historical and are not requalified by this follow-up.",
+  "status": "FOCUSED_NATIVE_VERIFICATION_PASSED",
+  "tested_product_source": "d38bf279218cf49845967672c981032c02a4b260"
+}

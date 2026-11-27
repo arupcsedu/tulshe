@@ -539,6 +539,17 @@
       "retained_immutable": true
     }
   },
+  "later_focused_followup": {
+    "bf16_public64k_browser_whole_window_passed": true,
+    "client_date": "2026-11-26",
+    "earlier_totals_and_failed_diagnostic_unchanged": true,
+    "fp8_metered_native_completion_passed": true,
+    "full_original_brief_complete": false,
+    "main_public64k_enabled": false,
+    "packet": "../fp8-public64k-20261126/verification-summary.json",
+    "scope": "The pending/concrete_remaining_gates fields above describe the earlier dated wave. These two bounded mechanical follow-up gates are now passed; production activation and broader quality/load conditions remain separate. No historical packet is requalified for the new source.",
+    "sha256": "c73fcea993326c7298496b4827a807595c20bf6a698865e09819a7ea23105913"
+  },
   "main_customer_finance_and_runtime_flags_unchanged": true,
   "master_state_scope": "Frozen preparation-time planning snapshot only; actual sanitized accepted packets and completed windows are the acceptance authority, not stale prepared/pending fields or current live readiness.",
   "master_state_sha256": "14811cd6c9c0ade2baec5be3eeb1f2d27bbfa3c749c66f49a4e2cd16d47f0a78",

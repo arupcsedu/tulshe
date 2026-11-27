@@ -1,0 +1,82 @@
+{
+  "accepted_web_jobs_added": 0,
+  "allowed_physical_a100s": [
+    0,
+    4
+  ],
+  "cases": {
+    "cold": {
+      "actual_text": "4",
+      "finish_reason": {
+        "matched": 248046,
+        "type": "stop"
+      },
+      "fresh_process_cache_reuse_verified": false,
+      "http_status": 200,
+      "native_done": true,
+      "native_generation_posts": 1,
+      "owned_cleanup_main_restoration_and_custody_passed": true,
+      "passed": true,
+      "request_sha256": "31dacfcad8341ea3533220c14414fac5a88ce116b69912febcc3e0933aceb5bb",
+      "response_sha256": "d410e25c9fa74cbd0438599ac1c0fe3b0ae71ed41090a37dae25200d1b312dfe",
+      "source_commit": "d37f60250a4680eff965d7ae1466b86e49eb3e26",
+      "transport_eof": true,
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 2
+      },
+      "whole_verification_seconds_including_startup_and_cleanup": 472.248,
+      "whole_window_sha256": "c29db818195332c37e07dfea58ca31da404d6e3a9f37815210e81b66cd0dd98b"
+    },
+    "fresh_process_with_verified_cache": {
+      "actual_text": "4",
+      "finish_reason": {
+        "matched": 248046,
+        "type": "stop"
+      },
+      "fresh_process_cache_reuse_verified": true,
+      "http_status": 200,
+      "native_done": true,
+      "native_generation_posts": 1,
+      "owned_cleanup_main_restoration_and_custody_passed": true,
+      "passed": true,
+      "request_sha256": "27b7bbc521c0ece7f94facccfe30fa75e9169aa1777d130eb503ca13c087a7f2",
+      "response_sha256": "1038f4b180deaca01081667917d06f7f52397d7a3bc1c908ed44ee3ba764fe01",
+      "source_commit": "d37f60250a4680eff965d7ae1466b86e49eb3e26",
+      "transport_eof": true,
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 2
+      },
+      "whole_verification_seconds_including_startup_and_cleanup": 124.273,
+      "whole_window_sha256": "0a29349b9fe8853db06452c6e05958f4fef124df0cce073155870a02c2974157"
+    }
+  },
+  "client_date": "2026-11-26",
+  "client_timezone": "America/New_York",
+  "cold_request_allowance_seconds": 900,
+  "fresh_process_cached_request_allowance_seconds": 120,
+  "independent_reviews_sha256": {
+    "all-host-after-cold-terminal.json": "69578b49b1b572a5e24b797ce003e3b8887e29db945fa2d44f66bbfd19634597",
+    "all-host-after-warm-terminal.json": "46710651608d852ba220ca79bf6ece55a60b616904b4975cdd228042ff9d4ce6",
+    "independent-cold-completion-file-review.json": "ad002e636e7c41e089cf98ffbf08b83b36ebd04eeb241030197e3d4e2a224662",
+    "independent-warm-cache-reuse-file-review.json": "b9360369bc904584ed299c6ae28664f522ac8404f7db5ea46ee895a805507474",
+    "root-cold-terminal-verification-v2.json": "8279ade61405ad79b3f52731108c41c159a0a9f61a709ad6f43a2ef8c186e688"
+  },
+  "kind": "fp8-metered-native-completion-non-web",
+  "model": "Qwen/Qwen3.8-27B-FP8",
+  "observed_cold_first_marlin_build_seconds": 316.368400475,
+  "original_120_second_timeout_remains_failed": true,
+  "original_failed_packet_sha256": "f28ca25b75c4adc4fd0214924480fc626dae97e30bf84c361a8c013aef2c1ad9",
+  "passed": true,
+  "physical_device": 0,
+  "precision_scope": "Stored FP8 weights; actual Marlin W8A16 with BF16 activations on SM80, no native FP8 activation hardware claim.",
+  "public_profile_qualified": false,
+  "schema_version": 1,
+  "scope": [
+    "Both real responses completed with authoritative native usage and DONE/EOF.",
+    "Warm process copied only committed hash-verified cache artifacts; the observed first FP8 leaf loaded the seeded library without Ninja.",
+    "Whole verification durations include startup and cleanup and are not request latency or an SLO.",
+    "No CUDA operator timing, human quality, full-context FP8 or public FP8 qualification claim."
+  ]
+}
