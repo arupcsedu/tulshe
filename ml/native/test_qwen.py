@@ -99,3 +99,34 @@ def test_cpu_conditional_generation_import_does_not_require_container_uid_in_pas
     from torch._inductor.runtime.cache_dir_utils import cache_dir
     assert Qwen3_5ForConditionalGeneration.__name__=='Qwen3_5ForConditionalGeneration'
     assert cache_dir()==str(tmp_path/'torchinductor')and not torch.cuda.is_initialized()
+
+
+@pytest.mark.skipif(not all(__import__('importlib.util',fromlist=['find_spec']).find_spec(name)is not None
+    for name in('torch','transformers')),reason='Pinned CPU tokenizer regression runs in worker image; host has no tensor libraries')
+def test_actual_pinned_tokenizer_chat_template_returns_bounded_2d_tensor_without_model_or_gpu():
+    import os
+    from pathlib import Path
+    import torch
+    from transformers import AutoTokenizer
+    base=Path(os.getenv('TULSHE_TEST_QWEN_BASE','/raid/arup/.cache/tulshe-models/Qwen3.5-9B/'+qwen.REVISION))
+    assert base.is_dir()and not base.is_symlink()
+    manifest=json.loads((base/'tulshe-snapshot.json').read_text())
+    assert manifest['checkpoint_digest']==qwen.BASE_DIGEST and manifest['upstream_revision']==qwen.REVISION
+    tokenizer=AutoTokenizer.from_pretrained(str(base),local_files_only=True,trust_remote_code=False)
+    ids=qwen._chat_tokens(tokenizer,'Name the original project marker.')
+    assert torch.is_tensor(ids)and ids.ndim==2 and ids.shape[0]==1 and 1<=ids.shape[1]<=128
+    assert ids.device.type=='cpu'and ids.dtype==torch.long and not torch.cuda.is_initialized()
+
+
+@pytest.mark.skipif(__import__('importlib.util',fromlist=['find_spec']).find_spec('torch')is None,
+    reason='Actual tensor shape checks run in pinned CPU worker image')
+def test_chat_token_transport_explicitly_rejects_dict_wrong_rank_and_oversized_tensor():
+    import torch
+    class Tokenizer:
+        def __init__(self,value):self.value=value;self.options=None
+        def apply_chat_template(self,messages,**kwargs):self.options=kwargs;return self.value
+    good=Tokenizer(torch.zeros((1,4),dtype=torch.long));assert qwen._chat_tokens(good,'Bounded').shape==(1,4)
+    assert good.options['return_dict']is False and good.options['return_tensors']=='pt'
+    for value in({'input_ids':torch.zeros((1,4),dtype=torch.long)},torch.zeros(4,dtype=torch.long),
+        torch.zeros((2,4),dtype=torch.long),torch.zeros((1,129),dtype=torch.long),torch.zeros((1,4),dtype=torch.float32)):
+        with pytest.raises(NativeError):qwen._chat_tokens(Tokenizer(value),'Bounded')

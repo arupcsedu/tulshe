@@ -92,6 +92,13 @@ def test_expired_authority_erases_local_key_and_corpus_when_stage_is_unavailable
     assert json.loads(path.with_suffix('.retired.json').read_bytes())['retired']is True
     assert c.cleanup_requests()==0
 
+def test_cancelled_without_checkpoint_is_confirmed_terminal_without_returning_payload(world):
+    world.behavior['terminal']='cancelled'
+    world.behavior['mutation']=lambda state:state.update(encrypted_result_base64=None)
+    with world.make()as client,pytest.raises(c.NativeError)as error:
+        client.operation('workspace-a','request-a','train',world.payload,world.registry)
+    assert error.value.code=='NATIVE_OPERATION_CANCELLED'and error.value.native_terminal is True
+
 
 def test_lost_post_ack_reconciles_get_once_without_repeat_generation(world):
     world.behavior['post']='lost'

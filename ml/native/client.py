@@ -115,7 +115,8 @@ class Client:
   cipher=state.get('encrypted_result_base64')
   if state['state']=='failed':
    code=state.get('error_code')or metadata.get('error_code');error=NativeError(code if isinstance(code,str)and re.fullmatch('[A-Z0-9_]{1,80}',code)else'NATIVE_OPERATION_FAILED');error.native_terminal=True;raise error
-  require(state['state']=='completed'or state['state']=='cancelled'and operation=='train'and cipher,'NATIVE_OPERATION_'+str(state['state']).upper())
+  if not(state['state']=='completed'or state['state']=='cancelled'and operation=='train'and cipher):
+   error=NativeError('NATIVE_OPERATION_'+str(state['state']).upper());error.native_terminal=state['state']=='cancelled';raise error
   require(isinstance(cipher,str)and len(cipher)<=self.profile['max_bundle_bytes']*2,'RESULT_CIPHER')
   import hashlib
   require(metadata.get('encrypted_blob_sha256')==hashlib.sha256(base64.b64decode(cipher,validate=True)).hexdigest(),'RESULT_CIPHER')

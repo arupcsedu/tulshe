@@ -56,6 +56,7 @@ def world(monkeypatch):
     def transaction():yield conn
     monkeypatch.setattr(n,'transaction',transaction);monkeypatch.setattr(native_registry,'configured',lambda:registry)
     monkeypatch.setattr(n,'enabled',lambda:True)
+    monkeypatch.setattr(n,'assert_run_runtime',lambda *_:None)
     monkeypatch.setattr(admin,'private_workspace_owner',lambda _conn,_workspace:owner['value'])
     def staff(_conn,row,lost,**kwargs):
         events.append('staff-check')
@@ -64,7 +65,9 @@ def world(monkeypatch):
     row={'id':'action-current','operator_id':'operator-a','lease_token':'lease-a','kind':'native_training.train',
         'parameters':{'profile_id':'qwen35-9b-lora','dataset_id':'dataset-a','steps':4,'seed':42}}
     calls=[]
-    def native(*args,**kwargs):calls.append((args,kwargs));return {'result':{'state':'completed'},'bundle':{}}
+    def native(*args,**kwargs):
+        calls.append((args,kwargs));packet={'result':{'state':'completed'},'bundle':{}}
+        return kwargs['persist'](packet)if kwargs.get('persist')else packet
     monkeypatch.setattr(n,'native_operation',native)
     return SimpleNamespace(conn=conn,registry=registry,events=events,owner=owner,row=row,lost=threading.Event(),calls=calls,native=native,transaction=transaction)
 

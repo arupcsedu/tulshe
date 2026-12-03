@@ -36,14 +36,21 @@ def callback(row,lost):
 def snapshot(request):
  from ml.native.registry import configured
  with transaction()as conn:workspace,_=scope(conn,request)
- value=configured().status(workspace);profiles=[]
+ value=configured().status(workspace);profiles=[];runtimes={}
  for ident in PROFILES:
   p=profile(ident);available=False;reason='Native training is disabled.'
   if enabled():
-   try:stage(ident);available=True;reason=None
+   try:runtimes[ident]=stage(ident)['runtime_image_digest'];available=True;reason=None
    except (ValueError,OSError):reason='The pinned native executor has not been installed.'
   profiles.append({'id':ident,'label':p['label'],'model_id':p['model_id'],'available':available,'reason':reason,'limits':{'max_steps':4,'rank':2,'seed':42,'max_execution_seconds':p['max_execution_seconds'],'fixture_only':True,'production_eligible':False}})
+ for run in value['runs']:
+  run['runtime_compatible']=bool(run.get('metrics')and run['metrics'].get('runtime_image_digest')==runtimes.get(run['profile_id']))
+  if not run['runtime_compatible']:
+   run['can_resume']=False;run['compatibility_reason']='Run a fresh experiment for the currently installed runtime.'
  return {**value,'profiles':profiles,'training_paused':value.get('training_paused',value.get('paused',False))}
+
+def assert_run_runtime(run):
+ require(isinstance(run.get('metrics'),dict)and run['metrics'].get('runtime_image_digest')==stage(run['profile_id'])['runtime_image_digest'],'NATIVE_TRAINING_RUNTIME_CHANGED')
 
 def completed_source(conn,workspace,action_id,kind=None):
  row=conn.execute("SELECT a.kind,a.result FROM admin_actions a JOIN native_training_actions n ON n.action_id=a.id WHERE a.id=%s AND n.workspace_id=%s AND a.state='completed' AND a.cancel_requested=false",(action_id,workspace)).fetchone()
@@ -53,6 +60,7 @@ def dataset_authority(conn,registry,workspace,dataset_id):
  from .admin import private_workspace_owner
  item=registry.dataset(workspace,dataset_id)
  require(private_workspace_owner(conn,workspace)==item['owner_id'],'NATIVE_OWNER_CHANGED')
+ require(not conn.execute("SELECT 1 FROM admin_actions a JOIN native_training_actions n ON n.action_id=a.id WHERE n.workspace_id=%s AND a.kind='native_training.withdraw' AND a.parameters->>'dataset_id'=%s AND a.state IN ('queued','running') AND a.cancel_requested=false LIMIT 1",(workspace,dataset_id)).fetchone(),'NATIVE_WITHDRAWAL_PENDING')
  completed_source(conn,workspace,item['action_id'],{'native_training.dataset_fixture'})
  return item
 
@@ -60,7 +68,8 @@ def release_training_sources(conn,registry,workspace,release):
  from .native_private import _training_runs,_sql
  root,runs=_training_runs(registry,workspace,release)
  dataset_authority(conn,registry,workspace,release['dataset_id'])
- for run in runs:_sql(conn,workspace,release['owner_id'],run['action_id'],{'native_training.train','native_training.resume'},run)
+ for run in runs:
+  assert_run_runtime(run);_sql(conn,workspace,release['owner_id'],run['action_id'],{'native_training.train','native_training.resume'},run)
  _sql(conn,workspace,release['owner_id'],release['evaluation_action_id'],{'native_training.evaluate'},root)
 
 def begin_gpu(row,lost,p):
@@ -89,7 +98,7 @@ def begin_gpu(row,lost,p):
   with transaction()as conn:conn.execute("UPDATE native_training_actions SET execution_state='done',updated_at=now() WHERE action_id=%s AND execution_state='preparing'",(row['id'],))
   raise
 
-def native_operation(row,lost,registry,workspace,profile_id,operation,payload,*,release_id=None):
+def native_operation(row,lost,registry,workspace,profile_id,operation,payload,*,release_id=None,persist=None):
  p=profile(profile_id);staff_check=callback(row,lost)
  def check():
   staff_check()
@@ -102,9 +111,13 @@ def native_operation(row,lost,registry,workspace,profile_id,operation,payload,*,
   with Client(profile_id)as client:
    value=client.operation(workspace,row['id'],operation,payload,registry,authority=check,release_id=release_id)
    confirmed=True
-   try:client.purge(workspace,row['id'])
-   except (ValueError,OSError,httpx.HTTPError):pass # Request expiry erases its key if this worker is unavailable.
-   return value
+   check();stored=persist(value)if persist else value;check()
+   # Erase transport keys only after validated durable registry acceptance.
+   # Failed validation retains the original encrypted attempt for GET recovery.
+   if persist:
+    try:client.purge(workspace,row['id'])
+    except (ValueError,OSError,httpx.HTTPError):pass
+   return stored
  except NativeError as error:
   if getattr(error,'native_terminal',False):confirmed=True
   raise
@@ -167,6 +180,7 @@ def perform(row,lost):
   return {k:v for k,v in value.items()if k!='policies'}
  if kind in{'native_training.train','native_training.resume'}:
   prior=registry.run(workspace,p['run_id'])if kind.endswith('.resume')else None
+  if prior:assert_run_runtime(prior)
   profile_id=prior['profile_id']if prior else p['profile_id'];dataset_id=prior['dataset_id']if prior else p['dataset_id']
   with transaction()as conn:
    authority(conn,row,lost);dataset_authority(conn,registry,workspace,dataset_id)
@@ -175,17 +189,17 @@ def perform(row,lost):
   run=registry.create_run(workspace,owner,profile_id,dataset_id,row['id'],steps,resume_run_id=prior['id']if prior else None)
   payload={'dataset':registry.dataset_payload(workspace,dataset_id),'steps':steps,'seed':42}
   if prior:payload['checkpoint_bundle']=registry.checkpoint_bundle(workspace,prior['id'])
-  packet=native_operation(row,lost,registry,workspace,profile_id,'train',payload);check()
-  value=registry.save_training(workspace,run['id'],packet['result'],packet['bundle']);check();return value
+  value=native_operation(row,lost,registry,workspace,profile_id,'train',payload,persist=lambda packet:registry.save_training(workspace,run['id'],packet['result'],packet['bundle']));check();return value
  if kind=='native_training.evaluate':
   run=registry.run(workspace,p['run_id'])
+  assert_run_runtime(run)
   with transaction()as conn:
    authority(conn,row,lost);dataset_authority(conn,registry,workspace,run['dataset_id']);completed_source(conn,workspace,run['action_id'])
   registry.evaluate(workspace,run['id'],row['id'])
-  packet=native_operation(row,lost,registry,workspace,run['profile_id'],'evaluate',{'dataset':registry.dataset_payload(workspace,run['dataset_id']),'adapter_bundle':registry.run_adapter_bundle(workspace,run['id'])});check()
-  value=registry.save_evaluation(workspace,run['id'],packet['result']);check();return value
+  value=native_operation(row,lost,registry,workspace,run['profile_id'],'evaluate',{'dataset':registry.dataset_payload(workspace,run['dataset_id']),'adapter_bundle':registry.run_adapter_bundle(workspace,run['id'])},persist=lambda packet:registry.save_evaluation(workspace,run['id'],packet['result']));check();return value
  if kind=='native_training.register':
   run=registry.run(workspace,p['run_id'])
+  assert_run_runtime(run)
   with transaction()as conn:
    authority(conn,row,lost);dataset_authority(conn,registry,workspace,run['dataset_id']);completed_source(conn,workspace,run['action_id']);completed_source(conn,workspace,run['evaluation_action_id'],{'native_training.evaluate'})
   value=registry.register(workspace,run['id'],row['id']);check()
@@ -198,9 +212,10 @@ def perform(row,lost):
   registry.deploy(workspace,release['id'],row['id']);spec=profile(release['profile_id'])
   parameters={'max_output_tokens':12}if spec['mode']=='text'else{'duration_seconds':10,'seed':42,'num_inference_steps':8}if spec['mode']=='song'else{'width':256,'height':256,'num_inference_steps':4,'seed':42}
   prompt='Name the original project marker.'if spec['mode']=='text'else'An original gentle sine tone with a soft pulsing rhythm.'if spec['mode']=='song'else'An original red square on a plain cream background.'
-  packet=native_operation(row,lost,registry,workspace,spec['id'],'infer',{'adapter_bundle':registry.adapter_bundle(workspace,release['id']),'prompt':prompt,'parameters':parameters},release_id=release['id']);check()
-  runtime=stage(spec['id']);receipt={'actual_inference':True,'result_digest':digest(packet),'adapter_sha256':release['adapter_sha256'],'runtime_image_digest':runtime['runtime_image_digest'],'executor_digest':runtime['executor_digest'],'production_eligible':False}
-  value=registry.save_deployment(workspace,release['id'],receipt);check();return value
+  def persist(packet):
+   runtime=stage(spec['id']);receipt={'actual_inference':True,'result_digest':digest(packet),'adapter_sha256':release['adapter_sha256'],'runtime_image_digest':runtime['runtime_image_digest'],'executor_digest':runtime['executor_digest'],'production_eligible':False}
+   return registry.save_deployment(workspace,release['id'],receipt)
+  value=native_operation(row,lost,registry,workspace,spec['id'],'infer',{'adapter_bundle':registry.adapter_bundle(workspace,release['id']),'prompt':prompt,'parameters':parameters},release_id=release['id'],persist=persist);check();return value
  raise NativeError('UNSUPPORTED_NATIVE_ACTION')
 
 def reconcile():

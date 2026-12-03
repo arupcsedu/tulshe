@@ -275,6 +275,15 @@ def evaluate(base_path,adapter_path,dataset,*,work_path=None,seed=42,max_wall_se
     return {'before':before,'after':after,'adapter_sha256':manifest['adapter_sha256'],'dataset_digest':dataset_digest(dataset),
         'independently_recomputed':True,'kernel_profile_digest':bundle['kernel_profile_digest'],'quality_qualified':False,'production_eligible':False}
 
+def _chat_tokens(tokenizer,prompt):
+    """Use the explicit tensor transport across tokenizer default changes."""
+    import torch
+    ids=tokenizer.apply_chat_template([{'role':'user','content':prompt}],tokenize=True,add_generation_prompt=True,
+        enable_thinking=False,return_tensors='pt',return_dict=False)
+    require(torch.is_tensor(ids)and ids.ndim==2 and ids.shape[0]==1 and ids.dtype==torch.long and
+        1<=ids.shape[1]<=MAX_TOKENS,'INFERENCE_TOKEN_LIMIT')
+    return ids
+
 def infer(base_path,adapter_path,prompt,parameters,output_path=None,*,cancelled=lambda:False,max_wall_seconds=300):
     _budget(0,2,42,max_wall_seconds);_runtime();read_adapter(adapter_path)
     require(isinstance(prompt,str)and 1<=len(prompt.encode())<=512 and prompt.isascii()and '\x00'not in prompt,'PROMPT_LIMIT')
@@ -284,8 +293,7 @@ def infer(base_path,adapter_path,prompt,parameters,output_path=None,*,cancelled=
     import torch
     from transformers import StoppingCriteria,StoppingCriteriaList
     tokenizer=bundle['tokenizer'];model=bundle['model'];model.eval();model.gradient_checkpointing_disable()
-    ids=tokenizer.apply_chat_template([{'role':'user','content':prompt}],tokenize=True,add_generation_prompt=True,enable_thinking=False,return_tensors='pt').to('cuda:0')
-    require(ids.shape[1]<=MAX_TOKENS,'INFERENCE_TOKEN_LIMIT')
+    ids=_chat_tokens(tokenizer,prompt).to('cuda:0')
     class Stop(StoppingCriteria):
         def __call__(self,input_ids,scores,**kwargs):guard();return False
     with torch.no_grad():generated=model.generate(input_ids=ids,max_new_tokens=parameters.get('max_output_tokens',12),do_sample=False,

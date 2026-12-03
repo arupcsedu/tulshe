@@ -186,7 +186,7 @@ class Installer:
         old_env=dict(row.split('=',1)for row in template['Config'].get('Env',[])if'='in row)
         allowed={'PATH','LD_LIBRARY_PATH','NVIDIA_DRIVER_CAPABILITIES','NVIDIA_REQUIRE_CUDA','CUDA_VERSION','LANG','LC_ALL'}
         env={**image_env,**{k:v for k,v in old_env.items()if k in allowed}}
-        env.update(PYTHONPATH='/opt/tulshe',PYTHONDONTWRITEBYTECODE='1',PYTHONHASHSEED='42',NVIDIA_VISIBLE_DEVICES=str(p['device']),
+        env.update(PYTHONPATH='/opt/tulshe:/opt/acestep'if p['module']=='ace'else'/opt/tulshe',PYTHONDONTWRITEBYTECODE='1',PYTHONHASHSEED='42',NVIDIA_VISIBLE_DEVICES=str(p['device']),
             CUDA_VISIBLE_DEVICES='0',CUBLAS_WORKSPACE_CONFIG=':4096:8',HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',HF_HUB_DISABLE_TELEMETRY='1',
             TULSHE_NATIVE_RUNTIME_IMAGE_DIGEST=image,TULSHE_NATIVE_GPU_UUID=self.gpu_uuid,TULSHE_NATIVE_GPU_LOCK=f"/shared/gpu{p['device']}.lock",TULSHE_NATIVE_TOKEN_FILE='/run/native.token',
             HOME='/scratch/home',USER='tulshe-training',LOGNAME='tulshe-training',HF_HOME='/scratch/hf',TMPDIR='/scratch',XDG_CACHE_HOME='/scratch/cache',

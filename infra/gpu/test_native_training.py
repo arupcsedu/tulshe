@@ -55,6 +55,7 @@ def test_only_one_missing_executor_created_stopped_and_all_originals_preserved(w
     assert env['CUBLAS_WORKSPACE_CONFIG']==':4096:8'and env['HF_HUB_OFFLINE']==env['TRANSFORMERS_OFFLINE']=='1'
     assert env['NVARCH']=='x86_64'and env['UV_LINK_MODE']=='copy'and env['TOKENIZERS_PARALLELISM']=='false'
     assert env['USER']==env['LOGNAME']=='tulshe-training'
+    assert env['PYTHONPATH']==('/opt/tulshe:/opt/acestep'if p['module']=='ace'else'/opt/tulshe')
     assert env['TORCHINDUCTOR_CACHE_DIR']=='/scratch/torchinductor'and env['NUMBA_CACHE_DIR']=='/scratch/numba'
     if p['mode']!='text':assert mounts['/broker']['RW']is False and env['TULSHE_DECODE_MODE']=='broker'
     else:assert'/broker'not in mounts

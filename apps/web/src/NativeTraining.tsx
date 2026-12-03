@@ -18,7 +18,7 @@ export type NativeTrainingKind=keyof typeof actionFields;
 type Parameters=Record<string,string|number|boolean>;
 export interface NativeTrainingProfile {id:NativeTrainingProfileID;label:string;model_id:string;available:boolean;reason?:string|null;limits:Record<string,unknown>}
 export interface NativeTrainingDataset {id:string;profile_id:NativeTrainingProfileID;state:string;namespace?:string;object_count?:number;rights?:unknown}
-export interface NativeTrainingRun {id:string;profile_id:NativeTrainingProfileID;dataset_id?:string;state:string;checkpoint_id?:string|null;total_steps?:number;metrics:Record<string,unknown>|null;can_resume:boolean;evaluation?:Record<string,unknown>|null}
+export interface NativeTrainingRun {id:string;profile_id:NativeTrainingProfileID;dataset_id?:string;state:string;checkpoint_id?:string|null;total_steps?:number;runtime_compatible?:boolean;compatibility_reason?:string;metrics:Record<string,unknown>|null;can_resume:boolean;evaluation?:Record<string,unknown>|null}
 export interface NativeTrainingRelease {id:string;profile_id:NativeTrainingProfileID;state:string;namespace:string;evaluation?:Record<string,unknown>|null}
 export interface NativeTrainingOverview {profiles:NativeTrainingProfile[];datasets:NativeTrainingDataset[];runs:NativeTrainingRun[];releases:NativeTrainingRelease[];training_paused:boolean}
 export interface NativeTrainingPending {key:string;kind:NativeTrainingKind;parameters:Parameters;workspaceID:string;userID:string}
@@ -61,6 +61,7 @@ export function canResumeNativeTraining(run:NativeTrainingRun,additional:number)
 export function NativeTrainingRunEvidence({run}:{run:NativeTrainingRun}){
  const total=completedNativeTrainingSteps(run),evaluation=run.evaluation??run.metrics?.evaluation;
  return <div><p>Run {run.id} · {run.state}</p><p>Saved checkpoint: {run.checkpoint_id??'None recorded'}. Completed optimizer steps: {total===null?'Unknown':total}.</p>
+  {run.runtime_compatible===false&&<p>{run.compatibility_reason??'Run a fresh experiment for the current runtime.'}</p>}
   <details><summary>Recorded training metrics</summary><pre>{JSON.stringify(run.metrics??{},null,2)}</pre></details>
   {evaluation?<details><summary>Independent evaluation evidence</summary><pre>{JSON.stringify(evaluation,null,2)}</pre></details>:<p>No independent evaluation is recorded for this run.</p>}
  </div>;
@@ -99,7 +100,7 @@ export default function NativeTraining({workspaceID,canOperate,onError}:{workspa
  const runs=data?.runs.filter(value=>value.profile_id===profileID)??[],releases=data?.releases.filter(value=>value.profile_id===profileID)??[];
  const dataset=datasets.find(value=>value.id===datasetID),run=runs.find(value=>value.id===runID),release=releases.find(value=>value.id===releaseID);
  const blocked=!canOperate||!scopeMatches||busy||!!pending,working=(data?.runs??[]).some(value=>active(value.state))||!!latest&&active(latest.state);
- const datasetReady=dataset&&['ready','approved'].includes(dataset.state),checkpointReady=run&&!!run.checkpoint_id&&!active(run.state);
+ const datasetReady=dataset&&['ready','approved'].includes(dataset.state),checkpointReady=run&&!!run.checkpoint_id&&run.runtime_compatible!==false&&!active(run.state);
  async function queue(kind:NativeTrainingKind,parameters:Parameters,recovery=false){
   if(locked.current||!canOperate||!scopeMatches||(!recovery&&pending))return;
   locked.current=true;setBusy(true);setError('');setMessage('');failureSignature.current='';const generation=epoch.current;
