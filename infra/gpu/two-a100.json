@@ -1,15 +1,1 @@
-{
-  "schema_version": "1.0.0",
-  "id": "two-a100",
-  "allowed_devices": [0, 4],
-  "maximum_a100_devices": 2,
-  "runtime_mode": "exclusive-cold-profiles",
-  "maximum_running_cells_per_device": 1,
-  "groups": {
-    "0": ["text", "research", "image"],
-    "4": ["speech", "music", "music120", "video", "video720", "effects", "conditioned-image", "conditioned-audio", "wan"]
-  },
-  "automatic_model_start": false,
-  "display_gpu_allowed": false,
-  "foreign_workload_eviction": false
-}
+{"allowed_devices":[0,4],"automatic_model_start":false,"display_gpu_allowed":false,"foreign_workload_eviction":false,"groups":{"0":["text","research","image","image-reference","zimage"],"4":["speech","music","music120","video","video720","effects","conditioned-image","conditioned-audio","wan","video-native720","video-native1080"]},"id":"two-a100","maximum_a100_devices":2,"maximum_running_cells_per_device":1,"runtime_mode":"exclusive-cold-profiles","schema_version":"1.0.0"}

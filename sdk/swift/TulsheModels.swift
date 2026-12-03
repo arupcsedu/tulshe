@@ -797,6 +797,8 @@ public struct ConditioningAssetRef: Codable, Sendable {
     public let `sha256`: String
     public let `mime_type`: String
     public let `size_bytes`: Int64
+    public let `width`: Int64?
+    public let `height`: Int64?
     public let `expires_at`: String
 }
 extension ConditioningAssetRef {
@@ -807,6 +809,8 @@ extension ConditioningAssetRef {
         case `sha256`
         case `mime_type`
         case `size_bytes`
+        case `width`
+        case `height`
         case `expires_at`
     }
     public init(from decoder: Decoder) throws {
@@ -817,6 +821,8 @@ extension ConditioningAssetRef {
         self.`sha256` = try c.decode(String.self, forKey: .`sha256`)
         self.`mime_type` = try c.decode(String.self, forKey: .`mime_type`)
         self.`size_bytes` = try c.decode(Int64.self, forKey: .`size_bytes`)
+        self.`width` = try c.decodeIfPresent(Int64.self, forKey: .`width`)
+        self.`height` = try c.decodeIfPresent(Int64.self, forKey: .`height`)
         self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
     }
     public func encode(to encoder: Encoder) throws {
@@ -827,6 +833,8 @@ extension ConditioningAssetRef {
         try c.encode(self.`sha256`, forKey: .`sha256`)
         try c.encode(self.`mime_type`, forKey: .`mime_type`)
         try c.encode(self.`size_bytes`, forKey: .`size_bytes`)
+        try c.encodeIfPresent(self.`width`, forKey: .`width`)
+        try c.encodeIfPresent(self.`height`, forKey: .`height`)
         try c.encode(self.`expires_at`, forKey: .`expires_at`)
     }
 }
@@ -1423,21 +1431,25 @@ extension ImageSettings {
 public struct ImageInput: Codable, Sendable {
     public let `prompt`: String
     public let `asset_ids`: [String]?
+    public let `reference_asset_id`: String?
 }
 extension ImageInput {
     private enum CodingKeys: String, CodingKey {
         case `prompt`
         case `asset_ids`
+        case `reference_asset_id`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.`prompt` = try c.decode(String.self, forKey: .`prompt`)
         self.`asset_ids` = try c.decodeIfPresent([String].self, forKey: .`asset_ids`)
+        self.`reference_asset_id` = try c.decodeIfPresent(String.self, forKey: .`reference_asset_id`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(self.`prompt`, forKey: .`prompt`)
         try c.encodeIfPresent(self.`asset_ids`, forKey: .`asset_ids`)
+        try c.encodeIfPresent(self.`reference_asset_id`, forKey: .`reference_asset_id`)
     }
 }
 public struct JobCreate: Codable, Sendable {

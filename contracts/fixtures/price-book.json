@@ -207,6 +207,32 @@
       "mode": "image"
     },
     {
+      "capability_id": "image-flux-klein-edit",
+      "credits": 20,
+      "limits": {
+        "dimension_multiple": 32,
+        "max_height": 1024,
+        "max_images": 1,
+        "max_input_tokens": 8000,
+        "max_output_bytes": 8388608,
+        "max_pixels": 1048576,
+        "max_reference_bytes": 20971520,
+        "max_reference_height": 1024,
+        "max_reference_image_pixels": 1048576,
+        "max_reference_images": 1,
+        "max_reference_width": 1024,
+        "max_steps": 4,
+        "max_width": 1024,
+        "min_reference_dimension": 32,
+        "reference_dimension_multiple": 32,
+        "reference_mime_types": [
+          "image/png",
+          "image/jpeg"
+        ]
+      },
+      "mode": "image"
+    },
+    {
       "capability_id": "speech-qwen3-06b",
       "credits": 60,
       "limits": {
@@ -294,6 +320,108 @@
         "sr_steps_per_tile": 2,
         "sr_tiles": 6,
         "width": 1280
+      },
+      "mode": "video"
+    },
+    {
+      "capability_id": "video-kandinsky-native720",
+      "credits": 225,
+      "limits": {
+        "base_geometry": [
+          1280,
+          720
+        ],
+        "crop_pixels": {
+          "bottom": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0
+        },
+        "final_geometry": [
+          1280,
+          720
+        ],
+        "frame_count": 121,
+        "frame_rate": 24.0,
+        "height": 720,
+        "max_duration_seconds": 5,
+        "max_execution_seconds": 900,
+        "max_input_bytes": 384,
+        "max_input_characters": 384,
+        "max_output_bytes": 41943040,
+        "max_torch_bytes": 68719476736,
+        "minimum_live_free_bytes": 8589934592,
+        "native_1080_generation": false,
+        "native_720_generation": true,
+        "native_generation": true,
+        "raw_generated_geometry": [
+          1280,
+          720
+        ],
+        "spatial_resampling": false,
+        "sr_evaluations": 0,
+        "sr_steps_per_tile": 0,
+        "sr_tiles": 0,
+        "vae_tiling": {
+          "tile_sample_min_height": 256,
+          "tile_sample_min_num_frames": 16,
+          "tile_sample_min_width": 256,
+          "tile_sample_stride_height": 192,
+          "tile_sample_stride_num_frames": 12,
+          "tile_sample_stride_width": 192
+        },
+        "width": 1280
+      },
+      "mode": "video"
+    },
+    {
+      "capability_id": "video-kandinsky-native1080-crop",
+      "credits": 500,
+      "limits": {
+        "base_geometry": [
+          1920,
+          1088
+        ],
+        "crop_pixels": {
+          "bottom": 4,
+          "left": 0,
+          "right": 0,
+          "top": 4
+        },
+        "final_geometry": [
+          1920,
+          1080
+        ],
+        "frame_count": 121,
+        "frame_rate": 24.0,
+        "height": 1080,
+        "max_duration_seconds": 5,
+        "max_execution_seconds": 1800,
+        "max_input_bytes": 384,
+        "max_input_characters": 384,
+        "max_output_bytes": 41943040,
+        "max_torch_bytes": 68719476736,
+        "minimum_live_free_bytes": 8589934592,
+        "native_1080_generation": false,
+        "native_720_generation": false,
+        "native_generation": true,
+        "raw_generated_geometry": [
+          1920,
+          1088
+        ],
+        "spatial_resampling": false,
+        "sr_evaluations": 0,
+        "sr_steps_per_tile": 0,
+        "sr_tiles": 0,
+        "vae_tiling": {
+          "tile_sample_min_height": 256,
+          "tile_sample_min_num_frames": 16,
+          "tile_sample_min_width": 256,
+          "tile_sample_stride_height": 192,
+          "tile_sample_stride_num_frames": 12,
+          "tile_sample_stride_width": 192
+        },
+        "width": 1920
       },
       "mode": "video"
     },

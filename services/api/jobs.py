@@ -205,6 +205,14 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         from .conditioning import validate_quote as validate_conditioning
         validate_conditioning(conn,workspace['id'],body,cap)
         return (cap,resolution) if with_routing else cap
+    from . import image_edit
+    if image_edit.selected(cap):
+        image_edit.validate_quote(conn,workspace['id'],body,cap)
+        return (cap,resolution) if with_routing else cap
+    if cap['route']=='native-kandinsky-video-hd':
+        from .video_hd import validate_inputs
+        validate_inputs(inputs,body.get('parameters',{}),cap['id'])
+        return (cap,resolution) if with_routing else cap
     if cap['route']=='native-kandinsky-video-720':
         from .video720 import validate_inputs
         validate_inputs(inputs,body.get('parameters',{}))
@@ -342,6 +350,8 @@ def quote(conn,workspace,user,body):
     if cap['route']=='native-conditioned-video':
         from .conditioning import validate_quote as validate_conditioning
         payload['conditioning_refs']=validate_conditioning(conn,workspace['id'],body,cap)
+    from . import image_edit
+    if image_edit.selected(cap):payload['conditioning_refs']=image_edit.validate_quote(conn,workspace['id'],body,cap)
     if cap.get('data_handling_terms'):payload['data_handling_terms']=cap['data_handling_terms']
     if cap.get('research_model_pins'):payload['research_model_pins']=cap['research_model_pins']
     if cap.get('research_web_pins'):payload['research_web_pins']=cap['research_web_pins']
@@ -389,6 +399,8 @@ def admit(conn,workspace,user,quote_id,key):
         except fixed_json.JSON_ERRORS:
             fail(409,'release_withdrawn','The accepted JSON output profile changed. Request a fresh quote.')
     if q.get('parent_job_id'):draft_parent(conn,workspace['id'],q['parent_job_id'],q['project_id'])
+    from . import image_edit
+    if image_edit.selected(q):image_edit.validate_accepted(conn,q)
     from .operations import assert_route
     assert_route(conn,q)
     if q['route']=='trained-private-smollm-cpu':
@@ -419,9 +431,17 @@ def admit(conn,workspace,user,quote_id,key):
         if q.get('conditioning',{}).get('target')!=cap.get('conditioning',{}).get('target') or accepted_execution_seconds(q)!=execution_seconds(cap):
             fail(409,'release_withdrawn','The accepted execution budget changed. Request a fresh quote.')
         validate_accepted(conn,q)
+    from . import image_edit
+    if image_edit.selected(q):
+        if q.get('conditioning')!=cap.get('conditioning') or q.get('limits')!=cap.get('limits'):
+            fail(409,'release_withdrawn','The accepted image-edit policy changed. Request a fresh quote.')
+        image_edit.validate_accepted(conn,q)
     if q.get('research_model_pins') and q['research_model_pins']!=cap.get('research_model_pins'):fail(409,'release_withdrawn','The accepted research pipeline changed. Request a fresh quote before starting it.')
-    if q['route']=='native-kandinsky-video-720' and q.get('limits')!=cap.get('limits'):
+    if q['route'] in {'native-kandinsky-video-720','native-kandinsky-video-hd'} and q.get('limits')!=cap.get('limits'):
         fail(409,'release_withdrawn','The accepted video component pins or execution limits changed. Request a fresh quote.')
+    if q['route']=='native-kandinsky-video-hd':
+        from .video_hd import validate_admission
+        validate_admission(q,cap)
     if q.get('research_web_pins')!=cap.get('research_web_pins'):
         fail(409,'release_withdrawn','The accepted research source policy changed. Request a fresh quote before starting it.')
     if q.get('research_document_pins')!=cap.get('research_document_pins') or q.get('document_sources')!=cap.get('document_sources'):

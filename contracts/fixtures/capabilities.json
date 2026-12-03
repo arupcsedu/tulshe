@@ -574,6 +574,119 @@
       "unavailable_reason": "The compatible pinned image worker is not ready; no model substitution is permitted."
     },
     {
+      "auto_eligible": false,
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "checkpoint_digest": "d84b269db35a50f33bfd2abeedd6c2beebef7f84f04420a98940eafc2d2cf3f6",
+      "checkpoint_revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "conditioning": {
+        "adapter_digest": "3fb54c076352513aa5889e783e5a721f41ce6bbcc458ec88796e6b20ed3438c9",
+        "master_audio": "unsupported",
+        "model_conditions_on_audio": false,
+        "performer_consent_required": false,
+        "reference_image": "required",
+        "target": "flux2-klein-reference"
+      },
+      "conditioning_adapter_digest": "3fb54c076352513aa5889e783e5a721f41ce6bbcc458ec88796e6b20ed3438c9",
+      "data_handling_terms": "One authorized immutable PNG/JPEG reference is staged only in the local private worker for the accepted edit. It is decoded to RGB without spatial resizing or cropping. Original source bytes are unchanged; derived retention cannot outlast the source. Transient source/result payloads are purged after publication or cancellation. User inputs are excluded from training.",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "image-flux-klein-edit",
+      "input_training_included": false,
+      "inputs": [
+        "text",
+        "image"
+      ],
+      "label": "FLUX.2 Klein 4B · reference edit",
+      "languages": [
+        "en"
+      ],
+      "license": "Apache-2.0",
+      "limitation": "One aligned reference image and one output PNG only. This is an explicit local engineering image-edit profile; identity preservation, mask editing, additional references and human quality are unqualified.",
+      "limits": {
+        "dimension_multiple": 32,
+        "max_height": 1024,
+        "max_images": 1,
+        "max_input_tokens": 8000,
+        "max_output_bytes": 8388608,
+        "max_pixels": 1048576,
+        "max_reference_bytes": 20971520,
+        "max_reference_height": 1024,
+        "max_reference_image_pixels": 1048576,
+        "max_reference_images": 1,
+        "max_reference_width": 1024,
+        "max_steps": 4,
+        "max_width": 1024,
+        "min_reference_dimension": 32,
+        "reference_dimension_multiple": 32,
+        "reference_mime_types": [
+          "image/png",
+          "image/jpeg"
+        ]
+      },
+      "mode": "image",
+      "model_id": "black-forest-labs/FLUX.2-klein-4B",
+      "name": "FLUX.2 Klein 4B · reference edit",
+      "output_mime_types": [
+        "image/png"
+      ],
+      "outputs": [
+        "image"
+      ],
+      "paid_only": false,
+      "parameters": {
+        "height": {
+          "default": 512,
+          "maximum": 1024,
+          "minimum": 256,
+          "multipleOf": 32,
+          "title": "Output height (pixels)",
+          "type": "integer"
+        },
+        "num_inference_steps": {
+          "default": 4,
+          "enum": [
+            4
+          ],
+          "maximum": 4,
+          "minimum": 4,
+          "title": "Model inference steps",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 0,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "width": {
+          "default": 512,
+          "maximum": 1024,
+          "minimum": 256,
+          "multipleOf": 32,
+          "title": "Output width (pixels)",
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 20,
+      "price_scope": "Provisional local engineering credits; reference-edit quality and production pricing unqualified.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "flux2-klein-e7b7dc27-d037-reference-v1",
+      "retention_days": 30,
+      "route": "native-diffusers-image",
+      "runtime_image_digest": null,
+      "runtime_version": "diffusers==0.37.0",
+      "supports_reference_audio": false,
+      "supports_reference_images": true,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The exact pinned FLUX reference-edit runtime is not ready; text-only or other image workers cannot substitute."
+    },
+    {
       "available": false,
       "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
       "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
@@ -1071,6 +1184,286 @@
       "supports_reference_images": false,
       "unavailable_code": "route_unavailable",
       "unavailable_reason": "The exact isolated upscaled720 worker is not enabled or healthy."
+    },
+    {
+      "adapter_digest": "f920533e0a4c0893132a7aa72e5321feb394ac35c6243a083498306d1e655554",
+      "auto_eligible": false,
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "video-kandinsky-native720",
+      "inputs": [
+        "text"
+      ],
+      "label": "Kandinsky6 · native 720p engineering video",
+      "languages": [
+        "en"
+      ],
+      "license": "MIT; component licenses retained in the immutable base snapshot.",
+      "limitation": "Generates 1280×720 directly without SR or spatial resizing. 121 frames at 24 fps (about 5.042 seconds). Explicit engineering profile; visual quality, six-second output, production reliability and latency are unqualified. User prompts are excluded from training.",
+      "limits": {
+        "base_geometry": [
+          1280,
+          720
+        ],
+        "crop_pixels": {
+          "bottom": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0
+        },
+        "final_geometry": [
+          1280,
+          720
+        ],
+        "frame_count": 121,
+        "frame_rate": 24.0,
+        "height": 720,
+        "max_duration_seconds": 5,
+        "max_execution_seconds": 900,
+        "max_input_bytes": 384,
+        "max_input_characters": 384,
+        "max_output_bytes": 41943040,
+        "max_torch_bytes": 68719476736,
+        "minimum_live_free_bytes": 8589934592,
+        "native_1080_generation": false,
+        "native_720_generation": true,
+        "native_generation": true,
+        "raw_generated_geometry": [
+          1280,
+          720
+        ],
+        "spatial_resampling": false,
+        "sr_evaluations": 0,
+        "sr_steps_per_tile": 0,
+        "sr_tiles": 0,
+        "vae_tiling": {
+          "tile_sample_min_height": 256,
+          "tile_sample_min_num_frames": 16,
+          "tile_sample_min_width": 256,
+          "tile_sample_stride_height": 192,
+          "tile_sample_stride_num_frames": 12,
+          "tile_sample_stride_width": 192
+        },
+        "width": 1280
+      },
+      "mode": "video",
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "name": "Kandinsky6 · native 720p engineering video",
+      "output_mime_types": [
+        "video/mp4"
+      ],
+      "outputs": [
+        "video",
+        "audio"
+      ],
+      "paid_only": false,
+      "parameters": {
+        "duration_seconds": {
+          "default": 5,
+          "enum": [
+            5
+          ],
+          "maximum": 5,
+          "minimum": 5,
+          "type": "integer"
+        },
+        "height": {
+          "default": 720,
+          "enum": [
+            720
+          ],
+          "maximum": 720,
+          "minimum": 720,
+          "type": "integer"
+        },
+        "num_inference_steps": {
+          "default": 10,
+          "enum": [
+            10
+          ],
+          "maximum": 10,
+          "minimum": 10,
+          "type": "integer"
+        },
+        "seed": {
+          "default": 42,
+          "enum": [
+            42
+          ],
+          "maximum": 42,
+          "minimum": 42,
+          "type": "integer"
+        },
+        "width": {
+          "default": 1280,
+          "enum": [
+            1280
+          ],
+          "maximum": 1280,
+          "minimum": 1280,
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 225,
+      "price_scope": "Provisional local engineering credits; production pricing and quality unqualified.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "kandinsky6-lite-native720-4c487e8b-v1",
+      "retention_days": 30,
+      "route": "native-kandinsky-video-hd",
+      "runtime_image_digest": null,
+      "runtime_version": "BF16 base 10 forwards; CPU offload; tiled VAE decode; zero SR",
+      "supports_reference_audio": false,
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The exact native HD profile has not completed qualification or is unavailable."
+    },
+    {
+      "adapter_digest": "f920533e0a4c0893132a7aa72e5321feb394ac35c6243a083498306d1e655554",
+      "auto_eligible": false,
+      "available": false,
+      "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+      "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+      "checkpoint_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+      "environment_profile": "gpu-staging",
+      "external": false,
+      "id": "video-kandinsky-native1080-crop",
+      "inputs": [
+        "text"
+      ],
+      "label": "Kandinsky6 · native 1088p cropped to 1080p engineering video",
+      "languages": [
+        "en"
+      ],
+      "license": "MIT; component licenses retained in the immutable base snapshot.",
+      "limitation": "Generates 1920×1088 directly, then removes exactly four rows at the top and bottom to output 1920×1080; no SR or spatial resizing. 121 frames at 24 fps (about 5.042 seconds). Explicit engineering profile; visual quality, six-second output, production reliability and latency are unqualified. User prompts are excluded from training.",
+      "limits": {
+        "base_geometry": [
+          1920,
+          1088
+        ],
+        "crop_pixels": {
+          "bottom": 4,
+          "left": 0,
+          "right": 0,
+          "top": 4
+        },
+        "final_geometry": [
+          1920,
+          1080
+        ],
+        "frame_count": 121,
+        "frame_rate": 24.0,
+        "height": 1080,
+        "max_duration_seconds": 5,
+        "max_execution_seconds": 1800,
+        "max_input_bytes": 384,
+        "max_input_characters": 384,
+        "max_output_bytes": 41943040,
+        "max_torch_bytes": 68719476736,
+        "minimum_live_free_bytes": 8589934592,
+        "native_1080_generation": false,
+        "native_720_generation": false,
+        "native_generation": true,
+        "raw_generated_geometry": [
+          1920,
+          1088
+        ],
+        "spatial_resampling": false,
+        "sr_evaluations": 0,
+        "sr_steps_per_tile": 0,
+        "sr_tiles": 0,
+        "vae_tiling": {
+          "tile_sample_min_height": 256,
+          "tile_sample_min_num_frames": 16,
+          "tile_sample_min_width": 256,
+          "tile_sample_stride_height": 192,
+          "tile_sample_stride_num_frames": 12,
+          "tile_sample_stride_width": 192
+        },
+        "width": 1920
+      },
+      "mode": "video",
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "name": "Kandinsky6 · native 1088p cropped to 1080p engineering video",
+      "output_mime_types": [
+        "video/mp4"
+      ],
+      "outputs": [
+        "video",
+        "audio"
+      ],
+      "paid_only": false,
+      "parameters": {
+        "duration_seconds": {
+          "default": 5,
+          "enum": [
+            5
+          ],
+          "maximum": 5,
+          "minimum": 5,
+          "type": "integer"
+        },
+        "height": {
+          "default": 1080,
+          "enum": [
+            1080
+          ],
+          "maximum": 1080,
+          "minimum": 1080,
+          "type": "integer"
+        },
+        "num_inference_steps": {
+          "default": 10,
+          "enum": [
+            10
+          ],
+          "maximum": 10,
+          "minimum": 10,
+          "type": "integer"
+        },
+        "seed": {
+          "default": 42,
+          "enum": [
+            42
+          ],
+          "maximum": 42,
+          "minimum": 42,
+          "type": "integer"
+        },
+        "width": {
+          "default": 1920,
+          "enum": [
+            1920
+          ],
+          "maximum": 1920,
+          "minimum": 1920,
+          "type": "integer"
+        }
+      },
+      "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+      "price_credits": 500,
+      "price_scope": "Provisional local engineering credits; production pricing and quality unqualified.",
+      "provider": null,
+      "provider_details": {},
+      "qualified": false,
+      "readiness": "blocked",
+      "release_id": "kandinsky6-lite-native1088-crop1080-4c487e8b-v1",
+      "retention_days": 30,
+      "route": "native-kandinsky-video-hd",
+      "runtime_image_digest": null,
+      "runtime_version": "BF16 base 10 forwards; CPU offload; tiled VAE decode; zero SR",
+      "supports_reference_audio": false,
+      "supports_reference_images": false,
+      "unavailable_code": "route_unavailable",
+      "unavailable_reason": "The exact native HD profile has not completed qualification or is unavailable."
     },
     {
       "adapter_digest": "1ca5b0f543f63070536491688e3f663334061c461348427adc8f65494c25c36e",

@@ -1,5 +1,57 @@
 import type {Asset,Capability,JobInput} from '../../../sdk/typescript';
+
 export interface ConditionedDraft {reference:string;master:string;offset:number;subject:string;evidence:string;acceptedAt:string}
 export const emptyConditioning=():ConditionedDraft=>({reference:'',master:'',offset:0,subject:'',evidence:'',acceptedAt:''});
-export function conditioningInput(capability:Capability|undefined,draft:ConditionedDraft):Omit<JobInput,'prompt'|'asset_ids'>{const policy=capability?.conditioning;if(!policy)return {};return {...(policy.reference_image==='required'&&draft.reference?{reference_asset_id:draft.reference}:{}),...(policy.master_audio!=='unsupported'&&draft.master?{master_asset_id:draft.master,master_offset_ms:draft.offset}:{}),...(policy.performer_consent_required&&draft.acceptedAt?{performer_consent:{accepted:true,purpose:'performer-animation',version:'performer-animation-v1',subject_id:draft.subject.trim(),reference_asset_id:draft.reference,evidence_id:draft.evidence.trim(),accepted_at:draft.acceptedAt}}:{})};}
-export function conditioningError(capability:Capability|undefined,draft:ConditionedDraft,assets:Asset[],projectID:string):string|null {const policy=capability?.conditioning;if(!policy)return null;const reference=assets.find(asset=>asset.id===draft.reference),master=assets.find(asset=>asset.id===draft.master);if(policy.reference_image==='required'&&!reference)return 'Choose an accepted reference image from this project.';if(policy.master_audio==='required'&&!master)return 'Choose an accepted master audio file from this project.';for(const asset of [reference,master])if(asset&&(asset.project_id!==projectID||asset.state!=='ready'||(asset.expires_at&&Date.parse(asset.expires_at)<=Date.now())))return 'The selected source is not available in this project. Upload or choose an accepted source.';if(reference&&!['image/png','image/jpeg'].includes(reference.mime_type))return 'Use a validated PNG or JPEG reference image.';if(master&&master.mime_type!=='audio/wav')return 'Use a validated PCM WAV master audio file.';if(master&&(!Number.isSafeInteger(draft.offset)||draft.offset<0||draft.offset>120000||draft.offset+5000>(master.technical?.duration_ms??0)))return 'Choose a complete five-second excerpt within the master audio file.';if(policy.performer_consent_required&&(!draft.acceptedAt||!draft.subject.trim()||!draft.evidence.trim()))return 'Record the performer identity, permission evidence and explicit permission before creating.';return null;}
+
+export function conditioningInput(capability:Capability|undefined,draft:ConditionedDraft):Omit<JobInput,'prompt'|'asset_ids'> {
+ const policy=capability?.conditioning;
+ if(!policy)return {};
+ return {...(policy.reference_image==='required'&&draft.reference?{reference_asset_id:draft.reference}:{}),
+  ...(policy.master_audio!=='unsupported'&&draft.master?{master_asset_id:draft.master,master_offset_ms:draft.offset}:{}),
+  ...(policy.performer_consent_required&&draft.acceptedAt?{performer_consent:{accepted:true,purpose:'performer-animation',version:'performer-animation-v1',subject_id:draft.subject.trim(),reference_asset_id:draft.reference,evidence_id:draft.evidence.trim(),accepted_at:draft.acceptedAt}}:{})};
+}
+
+export function conditioningDescription(capability:Capability|undefined):string {
+ const policy=capability?.conditioning;
+ if(!policy)return '';
+ if(capability?.mode==='image'&&policy.reference_image==='required')return 'This model edits the selected reference using your prompt. The original file is kept unchanged.';
+ if(policy.model_conditions_on_audio)return 'This model uses the selected audio excerpt as conditioning.';
+ if(policy.master_audio==='editor-only')return 'The reference image guides the video. An optional master is retained for final composition with the original source.';
+ return 'Use the selected validated reference image for this model.';
+}
+
+function imageEditReferenceError(capability:Capability,asset:Asset):string|null {
+ if(capability.conditioning?.target!=='flux2-klein-reference')return null;
+ const limits=capability.limits??{};
+ const bound=(name:string,fallback:number)=>{
+  const value=limits[name];
+  return typeof value==='number'&&Number.isSafeInteger(value)&&value>0?value:fallback;
+ };
+ const width=asset.technical?.width??asset.manifest?.width,height=asset.technical?.height??asset.manifest?.height;
+ const minimum=Math.max(32,bound('min_reference_dimension',32)),maximumWidth=Math.min(1024,bound('max_reference_width',1024)),maximumHeight=Math.min(1024,bound('max_reference_height',1024));
+ const multiple=bound('reference_dimension_multiple',32),pixels=Math.min(1048576,bound('max_reference_image_pixels',1048576));
+ if(typeof width!=='number'||typeof height!=='number'||!Number.isSafeInteger(width)||!Number.isSafeInteger(height))return 'Choose a reference image with validated dimensions.';
+ if(width<minimum||height<minimum||width>maximumWidth||height>maximumHeight||width%multiple||height%multiple||width*height>pixels)return `Choose a reference image from ${minimum} to ${maximumWidth} × ${maximumHeight} pixels in multiples of ${multiple}.`;
+ const bytes=Math.min(20971520,bound('max_reference_bytes',20971520));
+ if(!Number.isSafeInteger(asset.size_bytes)||asset.size_bytes<1||asset.size_bytes>bytes)return 'Choose a reference image within the displayed file-size limit.';
+ if(!asset.expires_at||!Number.isFinite(Date.parse(asset.expires_at)))return 'The reference expiry is unavailable. Refresh source files and choose an accepted image.';
+ return null;
+}
+
+export function conditioningError(capability:Capability|undefined,draft:ConditionedDraft,assets:Asset[],projectID:string):string|null {
+ const policy=capability?.conditioning;
+ if(!policy)return null;
+ // Inputs hidden by the selected model are excluded from both the canonical
+ // request and validation; a saved audio draft cannot block an image-only edit.
+ const reference=policy.reference_image==='required'?assets.find(asset=>asset.id===draft.reference):undefined;
+ const master=policy.master_audio!=='unsupported'?assets.find(asset=>asset.id===draft.master):undefined;
+ if(policy.reference_image==='required'&&!reference)return 'Choose an accepted reference image from this project.';
+ if(policy.master_audio==='required'&&!master)return 'Choose an accepted master audio file from this project.';
+ for(const asset of [reference,master])if(asset&&(asset.project_id!==projectID||asset.state!=='ready'||(asset.expires_at&&(!Number.isFinite(Date.parse(asset.expires_at))||Date.parse(asset.expires_at)<=Date.now()))))return 'The selected source is not available in this project. Upload or choose an accepted source.';
+ if(reference&&!['image/png','image/jpeg'].includes(reference.mime_type))return 'Use a validated PNG or JPEG reference image.';
+ if(reference&&capability){const error=imageEditReferenceError(capability,reference);if(error)return error;}
+ if(master&&master.mime_type!=='audio/wav')return 'Use a validated PCM WAV master audio file.';
+ if(master&&(!Number.isSafeInteger(draft.offset)||draft.offset<0||draft.offset>120000||draft.offset+5000>(master.technical?.duration_ms??0)))return 'Choose a complete five-second excerpt within the master audio file.';
+ if(policy.performer_consent_required&&(!draft.acceptedAt||!draft.subject.trim()||!draft.evidence.trim()))return 'Record the performer identity, permission evidence and explicit permission before creating.';
+ return null;
+}

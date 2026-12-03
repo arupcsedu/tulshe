@@ -218,6 +218,7 @@ def _execute(job,lost):
     native_speech=q['mode']=='speech' and q['route']=='native-qwen3-tts' and q['environment_profile']=='gpu-staging'
     native_media=q['environment_profile']=='gpu-staging' and (q['mode'],q['route']) in {('song','native-acestep-music'),('video','native-kandinsky6-video'),('effects','native-moss-effects')}
     native_video720=q['environment_profile']=='gpu-staging' and q['route']=='native-kandinsky-video-720' and q['mode']=='video'
+    native_video_hd=q['environment_profile']=='gpu-staging' and q['route']=='native-kandinsky-video-hd' and q['mode']=='video'
     native_music120=q['environment_profile']=='gpu-staging' and q['route']=='native-acestep-music-120' and q['mode']=='song'
     native_conditioned=q['environment_profile']=='gpu-staging' and q['route']=='native-conditioned-video' and q['mode']=='video'
     live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
@@ -227,7 +228,7 @@ def _execute(job,lost):
     web_research='research' in q['mode'] and q['route']=='approved-web-readonly' and q['environment_profile']=='approved-web-read-only'
     document_research='research' in q['mode'] and q['route']=='workspace-documents-readonly'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
         if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
         if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
@@ -236,7 +237,7 @@ def _execute(job,lost):
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
         if document_research and q['environment_profile']!='workspace-documents-local':raise ValueError('The local workspace document profile changed')
-        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
         if structured:
             fixed_json.assert_current(q)
             fixed_json.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
@@ -297,9 +298,15 @@ def _execute(job,lost):
             return
         elif native_image:
             from services.workers.image.client import generate_image
+            from . import image_edit
             folder=attempt_folder(job)
             path=folder/'image.png'
-            metadata=generate_image(q['input']['prompt'],q['parameters'],path,capability_id=q['capability_id'],request_id=ident,job_id=ident,workspace_id=workspace,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),cancelled=interrupted)
+            kwargs=dict(capability_id=q['capability_id'],request_id=ident,job_id=ident,workspace_id=workspace,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),cancelled=interrupted)
+            if image_edit.selected(q):
+                with image_edit.local_reference(q) as reference:
+                    metadata=generate_image(q['input']['prompt'],q['parameters'],path,reference=reference,conditioning_refs=q['conditioning_refs'],conditioning_adapter_digest=q['conditioning_adapter_digest'],**kwargs)
+                image_edit.validate_output_binding(q,metadata)
+            else:metadata=generate_image(q['input']['prompt'],q['parameters'],path,**kwargs)
             result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision') if key in metadata})
             _publish(job,result,path,'image/png',metadata)
             return
@@ -315,6 +322,13 @@ def _execute(job,lost):
             path=attempt_folder(job)/'video.mp4'
             metadata=generate(job,path,cancelled=interrupted)
             result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision','adapter_digest','native_720_generation','input_training_included') if key in metadata})
+            _publish(job,result,path,'video/mp4',metadata)
+            return
+        elif native_video_hd:
+            from .video_hd import generate
+            path=attempt_folder(job)/'video.mp4'
+            metadata=generate(job,path,cancelled=interrupted)
+            result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision','adapter_digest','native_generation','native_720_generation','native_1080_generation','input_training_included') if key in metadata})
             _publish(job,result,path,'video/mp4',metadata)
             return
         elif native_music120:
@@ -455,6 +469,7 @@ def _execute(job,lost):
 def _publish(job,result,path,mime,metadata):
     """Commit verified bytes and result together, after cancellation arbitration."""
     q=job['payload'];ident=job['id'];workspace=job['workspace_id'];asset_id=uid('asset')
+    from . import image_edit
     manifest={**metadata,**result['provenance'],'schema_version':'1.0.0','asset_id':asset_id,'workspace_id':workspace,'project_id':q['project_id'],'job_id':ident,'capability_id':q['capability_id'],'created_at':now().isoformat(),'expires_at':(now()+timedelta(days=q['retention_days'])).isoformat()}
     object_key=f'{workspace}/{asset_id}';target=None;published=False
     try:
@@ -464,6 +479,9 @@ def _publish(job,result,path,mime,metadata):
             current=jobs.internal_job(conn,workspace,ident,True)
             if not _owns(conn,job):raise LeaseLost('Artifact scan lease was superseded')
             if current['state'] in config.TERMINAL:return
+            if image_edit.selected(q):
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),image_edit.source_expiry(q)).isoformat()
+                image_edit.validate_publication(conn,q,manifest)
             if q['route']=='editor-export':
                 from .editing import validate_export,source_expiry
                 validate_export(conn,{'id':workspace},q)
@@ -486,6 +504,10 @@ def _publish(job,result,path,mime,metadata):
                 jobs.terminal(conn,workspace,ident,'cancelled');return
             from .operations import assert_route
             assert_route(conn,q,accepted=True)
+            if image_edit.selected(q):
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),image_edit.source_expiry(q)).isoformat()
+                image_edit.validate_publication(conn,q,manifest)
+                stored_metadata['manifest']=manifest
             if q['route']=='editor-export':
                 from .editing import validate_export,source_expiry
                 validate_export(conn,{'id':workspace},q)
@@ -559,6 +581,16 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     if current["state"] in config.TERMINAL:return
     if current['cancel_requested']:
         jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled',**_terminal_options(job));return
+    from . import image_edit
+    from fastapi import HTTPException
+    reference_edit=image_edit.selected(current['payload'])
+    def reference_guard():
+        if not _owns(conn,job):raise LeaseLost('A stale reference-edit worker cannot publish or settle')
+        image_edit.validate_result_publication(conn,current['payload'],result)
+    if reference_edit:
+        try:reference_guard()
+        except HTTPException:
+            _invalid_image_edit(conn,job,result);return
     from . import fixed_json,fixed_tools
     structured=fixed_json.selected(current['payload']);tool_workflow=fixed_tools.selected(current['payload'])
     if tool_workflow:
@@ -593,6 +625,10 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
         try:cache_guard()
         except TextAdapterError:
             cache_withdrawn();return
+    if reference_edit:
+        try:reference_guard()
+        except HTTPException:
+            _invalid_image_edit(conn,job,result);return
     if current['payload'].get('route')=='trained-private-smollm-cpu':
         from .private_adapter import publishable
         if not publishable(conn,current):return
@@ -619,6 +655,10 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     from . import safety
     if _automatic:job['_automatic_validated_result']=deepcopy(result)
     decision=safety_decision or safety.check_output(conn,job,text=result.get('text') if 'text' in result else json.dumps(result.get('report',{}),sort_keys=True,ensure_ascii=False))
+    if reference_edit:
+        try:reference_guard()
+        except HTTPException:
+            _invalid_image_edit(conn,job,result);return
     if _automatic and decision.status=='allow':
         job['_automatic_output_decision']=decision
         safety.assert_automatic_output_current(decision)
@@ -673,7 +713,26 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
                 _complete_text_result(conn,job,current,result,publication_guard=research_guard)
         except ResearchError as exc:_invalid_research(conn,job,current,exc)
         return
+    if reference_edit:
+        try:
+            with conn.transaction():
+                _complete_text_result(conn,job,current,result,publication_guard=reference_guard)
+        except HTTPException:
+            _invalid_image_edit(conn,job,result)
+        return
     _complete_text_result(conn,job,current,result)
+
+def _invalid_image_edit(conn,job,result):
+    """Withdraw the original held artifact and refund once, without inference."""
+    if not _owns(conn,job):raise LeaseLost('A stale reference-edit worker cannot refund')
+    for manifest in result.get('assets',[]):
+        if isinstance(manifest,dict) and manifest.get('asset_id'):
+            row=conn.execute('SELECT id FROM assets WHERE id=%s AND workspace_id=%s AND metadata->\'manifest\'->>\'job_id\'=%s',
+                             (manifest['asset_id'],job['workspace_id'],job['id'])).fetchone()
+            if row:assets.tombstone(conn,job['workspace_id'],row['id'])
+    conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
+    jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
+        'code':'image_reference_changed','message':'The accepted reference or edit profile became unavailable. Your hold was released.'},**_terminal_options(job))
 
 def _invalid_research(conn,job,current,error):
     if not _owns(conn,job):raise LeaseLost('A stale research worker cannot settle or refund after publication validation')

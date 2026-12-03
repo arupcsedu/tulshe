@@ -219,6 +219,8 @@ data class ConditioningAssetRef(
     val `sha256`: String,
     val `mime_type`: String,
     val `size_bytes`: Long,
+    val `width`: Long? = null,
+    val `height`: Long? = null,
     val `expires_at`: String,
 )
 @Serializable
@@ -370,6 +372,7 @@ data class ImageSettings(
 data class ImageInput(
     val `prompt`: String,
     val `asset_ids`: List<String>? = null,
+    val `reference_asset_id`: String? = null,
 )
 @Serializable
 data class JobCreate(

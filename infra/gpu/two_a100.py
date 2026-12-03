@@ -46,7 +46,7 @@ class Cell:
     text:bool=False
 
 
-CELLS={
+BASE_CELLS={
  'text':Cell('tulshe-text-gpu0',0,18000,8000,65536,600,True),
  'research':Cell('tulshe-research-gpu2',0,18001,8000,75776,600,True),
  'image':Cell('tulshe-image-gpu1',0,18101,18101,32768),
@@ -60,6 +60,16 @@ CELLS={
  'conditioned-audio':Cell('tulshe-conditioned-audio-gpu1',4,18109,18109,53248),
  'wan':Cell('tulshe-conditioned-wan-gpu1',4,18110,18110,61440,900),
 }
+
+# Optional profiles are installed explicitly. Their absence does not invalidate
+# the preserved twelve-cell deployment or create/start any model automatically.
+OPTIONAL_CELLS={
+ 'image-reference':Cell('tulshe-image-reference-gpu0',0,18101,18101,32768),
+ 'zimage':Cell('tulshe-zimage-gpu0',0,18114,18114,32768),
+ 'video-native720':Cell('tulshe-video-native720-gpu4',4,18115,18115,34816,900),
+ 'video-native1080':Cell('tulshe-video-native1080-gpu4',4,18116,18116,53248,1200),
+}
+CELLS={**BASE_CELLS,**OPTIONAL_CELLS}
 
 
 def require(value,message):
@@ -128,11 +138,16 @@ def layout():
             value.get('maximum_a100_devices')==2 and value.get('maximum_running_cells_per_device')==1,
             'The reviewed two-A100 layout changed.')
     require(set(allowed_devices(DEFAULT_PROFILE))=={0,4},'The two-A100 software allowlist changed.')
-    require({name for names in value['groups'].values() for name in names}==set(CELLS),
+    groups=value.get('groups',{})
+    require(isinstance(groups,dict) and set(groups)=={'0','4'} and
+            all(isinstance(names,list) and all(isinstance(name,str) for name in names) for names in groups.values()),
+            'The cold profile groups changed.')
+    names=[name for group in groups.values() for name in group]
+    require(len(names)==len(set(names)) and set(BASE_CELLS)<=set(names)<=set(CELLS),
             'The cold profile registry does not match the layout.')
-    for key,cell in CELLS.items():
-        require_device(cell.device,DEFAULT_PROFILE)
-        require(key in value['groups'][str(cell.device)],'A cold profile is assigned to another GPU.')
+    for key in names:
+        cell=CELLS[key];require_device(cell.device,DEFAULT_PROFILE)
+        require(key in groups[str(cell.device)],'A cold profile is assigned to another GPU.')
     return value
 
 
@@ -219,7 +234,7 @@ def attest_clone(key,row,record):
 
 def plan(docker):
     value=layout();baseline=json.loads(BASELINE.read_text());rows={}
-    for key,cell in CELLS.items():
+    for key,cell in BASE_CELLS.items():
         row=docker.inspect(cell.name);attest_original(key,row,baseline)
         network=docker.network(row['HostConfig']['NetworkMode'])
         require(network.get('Internal') is True,'A GPU cell network permits external egress.')
@@ -229,7 +244,7 @@ def plan(docker):
                          'image':rows[key]['Image'],'previous_devices':device_ids(rows[key]),
                          'assigned_device':cell.device,'initial_state':'stopped',
                          'shared_directory':str(STATE/'devices'/str(cell.device))}
-                      for key,cell in CELLS.items()}}
+                      for key,cell in BASE_CELLS.items()}}
     return rows,summary
 
 
@@ -237,7 +252,8 @@ def applied(docker):
     path=STATE/'applied.json'
     require(path.is_file() and not path.is_symlink(),'Apply the two-A100 stopped-cell layout first.')
     result=json.loads(path.read_text());require(result.get('profile')==DEFAULT_PROFILE,'Unexpected applied deployment.')
-    require(set(result['cells'])==set(CELLS),'The configured cold profile registry is incomplete.')
+    require(isinstance(result.get('cells'),dict) and set(BASE_CELLS)<=set(result['cells'])<=set(CELLS),
+            'The configured cold profile registry is incomplete or contains an unknown optional profile.')
     for key,record in result['cells'].items():
         row=docker.inspect(CELLS[key].name);attest_clone(key,row,record)
         require(row['Id']==record['id'],'Canonical name does not resolve to its configured cell.')
@@ -516,7 +532,9 @@ def assert_fault_controls_clear(base):
 
 def activate(docker,key):
     status(docker)
-    deployment=applied(docker);cell=CELLS[key];require_device(cell.device,DEFAULT_PROFILE)
+    deployment=applied(docker)
+    require(key in deployment['cells'],'The requested cold profile is not installed; install its reviewed stopped cell first.')
+    cell=CELLS[key];require_device(cell.device,DEFAULT_PROFILE)
     owned={record['id'] for record in deployment['cells'].values()}
     blocked=foreign_allocations(docker,cell.device,owned)
     require(not blocked,'Foreign GPU allocation blocks activation: '+', '.join(blocked))
@@ -526,6 +544,7 @@ def activate(docker,key):
 
 
 def activate_owned(docker,key,deployment):
+    require(key in deployment['cells'],'The requested cold profile is not installed; no peer was stopped.')
     cell=CELLS[key]
     try:
         for peer,record in deployment['cells'].items():

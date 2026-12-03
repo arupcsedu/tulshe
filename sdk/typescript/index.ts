@@ -182,6 +182,8 @@ export interface ConditioningAssetRef {
   sha256: string;
   mime_type: string;
   size_bytes: number;
+  width?: number;
+  height?: number;
   expires_at: string;
 }
 export interface ConditioningRefs {
@@ -319,6 +321,7 @@ export interface ImageSettings {
 export interface ImageInput {
   prompt: string;
   asset_ids?: Array<string>;
+  reference_asset_id?: string;
 }
 export interface JobCreate {
   quote_id: string;
@@ -999,8 +1002,8 @@ export interface AdminOverview {
 }
 export interface GPUDeviceSnapshot {
   device: 0 | 4;
-  cold_profiles: Array<"text" | "research" | "image" | "speech" | "music" | "music120" | "video" | "video720" | "effects" | "conditioned-image" | "conditioned-audio" | "wan">;
-  running_profiles: Array<"text" | "research" | "image" | "speech" | "music" | "music120" | "video" | "video720" | "effects" | "conditioned-image" | "conditioned-audio" | "wan"> | null;
+  cold_profiles: Array<"text" | "research" | "image" | "speech" | "music" | "music120" | "video" | "video720" | "effects" | "conditioned-image" | "conditioned-audio" | "wan" | "image-reference" | "zimage" | "video-native720" | "video-native1080">;
+  running_profiles: Array<"text" | "research" | "image" | "speech" | "music" | "music120" | "video" | "video720" | "effects" | "conditioned-image" | "conditioned-audio" | "wan" | "image-reference" | "zimage" | "video-native720" | "video-native1080"> | null;
   maintenance: boolean | null;
   fault: boolean | null;
   foreign_allocation_count: number | null;

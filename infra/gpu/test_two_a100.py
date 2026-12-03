@@ -71,12 +71,18 @@ class FakeDocker:
 @pytest.fixture
 def world(tmp_path,monkeypatch):
     root=tmp_path/'project';root.mkdir();state=root/'.data/two-a100'
-    layout=root/'two-a100.json';layout.write_bytes(deploy.LAYOUT.read_bytes())
+    layout=root/'two-a100.json';definition=json.loads(deploy.LAYOUT.read_text())
+    # The host layout may already declare every installed optional profile.
+    # This fixture models the preserved base deployment independently; each
+    # optional-profile test adds only the declarations it is exercising.
+    definition['groups']={str(device):[key for key,cell in deploy.BASE_CELLS.items()if cell.device==device]
+                          for device in(0,4)}
+    layout.write_text(json.dumps(definition))
     baseline=root/'baseline.json';rows={};snapshot={}
     monkeypatch.setattr(deploy,'ROOT',root);monkeypatch.setattr(deploy,'STATE',state)
     monkeypatch.setattr(deploy,'LAYOUT',layout);monkeypatch.setattr(deploy,'BASELINE',baseline)
     monkeypatch.setattr(deploy.subprocess,'check_output',lambda *_a,**_k:pytest.fail('CPU fixture reached a host/GPU command'))
-    for key,cell in deploy.CELLS.items():
+    for key,cell in deploy.BASE_CELLS.items():
         previous=2 if key=='research' else 1 if key in {'image','conditioned-audio','wan'} else cell.device
         private=root/'.data'/key;private.mkdir(parents=True)
         token=private/'service.token';token.write_text('synthetic-service-token-of-sufficient-length');token.chmod(0o600)
@@ -107,7 +113,7 @@ def world(tmp_path,monkeypatch):
     return {'root':root,'state':state,'rows':rows,'baseline':json.loads(baseline.read_text()),'docker':FakeDocker(rows)}
 
 
-@pytest.mark.parametrize('key',list(deploy.CELLS))
+@pytest.mark.parametrize('key',list(deploy.BASE_CELLS))
 def test_creation_keeps_model_command_and_private_isolation_while_remapping_only_two_gpus(world,key):
     original=deepcopy(world['rows'][key]);cell=deploy.CELLS[key]
     body=deploy.creation_body(key,original)
@@ -231,6 +237,109 @@ def activation(world,monkeypatch):
     monkeypatch.setattr(deploy,'start_proxy',lambda d,key,row:events.append(('proxy',key,deploy.CELLS[key].port,deploy.CELLS[key].upstream)))
     docker.operations.clear()
     return docker,deployment,events
+
+
+def install_optional_fixture(world,keys):
+    """Publish explicit, stopped, sealed fake rows; never install a real model."""
+    docker=world['docker'];path=world['state']/'applied.json';deployment=json.loads(path.read_text())
+    value=json.loads(deploy.LAYOUT.read_text())
+    for key in keys:
+        cell=deploy.OPTIONAL_CELLS[key];template=world['rows']['image'if cell.device==0 else'video']
+        body=deploy.creation_body(key,template);body['Cmd'][-1]=str(cell.upstream)
+        ident=docker.create(cell.name,body)
+        deployment['cells'][key]={'id':ident,'image':template['Image'],'original_id':template['Id'],
+            'assigned_device':cell.device,'fingerprint':deploy.fingerprint(docker.inspect(ident))}
+        group=value['groups'][str(cell.device)]
+        if key not in group:group.append(key)
+    path.write_text(json.dumps(deployment));deploy.LAYOUT.write_text(json.dumps(value))
+    docker.operations.clear();return deployment
+
+
+@pytest.mark.parametrize('declare_all_optionals',[False,True])
+def test_optional_registry_does_not_require_install_or_create_optional_rows_during_base_apply(world,declare_all_optionals):
+    docker=world['docker'];assert len(deploy.BASE_CELLS)==12 and len(deploy.OPTIONAL_CELLS)==4
+    assert set(deploy.CELLS)==set(deploy.BASE_CELLS)|set(deploy.OPTIONAL_CELLS)
+    if declare_all_optionals:
+        definition=json.loads(deploy.LAYOUT.read_text())
+        for key,cell in deploy.OPTIONAL_CELLS.items():definition['groups'][str(cell.device)].append(key)
+        deploy.LAYOUT.write_text(json.dumps(definition))
+    assert set(deploy.plan(docker)[0])==set(deploy.BASE_CELLS)
+    result=deploy.apply(docker);assert set(result['cells'])==set(deploy.BASE_CELLS)
+    assert len([op for op in docker.operations if op[0]=='create'])==12
+    assert not any(docker.inspect(cell.name)for cell in deploy.OPTIONAL_CELLS.values())
+
+
+@pytest.mark.parametrize('keys',[
+    ['image-reference'],['zimage'],['video-native720'],['video-native1080'],
+    ['image-reference','zimage'],list(deploy.OPTIONAL_CELLS),
+])
+def test_layout_and_applied_accept_only_installed_optional_subset_with_exact_custody(world,keys):
+    docker=world['docker'];deploy.apply(docker);deployment=install_optional_fixture(world,keys)
+    assert {key for keys_in_group in deploy.layout()['groups'].values()for key in keys_in_group}==set(deploy.BASE_CELLS)|set(keys)
+    assert set(deploy.applied(docker)['cells'])==set(deploy.BASE_CELLS)|set(keys)
+    assert set(deploy.status(docker)['cells'])==set(deployment['cells'])
+    assert docker.operations==[]
+    for key in keys:
+        cell=deploy.CELLS[key];row=docker.inspect(deployment['cells'][key]['id'])
+        assert deploy.device_ids(row)==[cell.device] and cell.device in {0,4}
+        assert row['Config']['Cmd'][-1]==str(cell.upstream)==str(cell.port)
+        assert not row['State']['Running']
+
+
+@pytest.mark.parametrize('mutation',['missing-base','unknown','duplicate','wrong-device','extra-group'])
+def test_layout_rejects_optional_inventory_or_device_changes(world,mutation):
+    value=json.loads(deploy.LAYOUT.read_text())
+    if mutation=='missing-base':value['groups']['0'].remove('image')
+    elif mutation=='unknown':value['groups']['0'].append('unreviewed-profile')
+    elif mutation=='duplicate':value['groups']['0'].append('image')
+    elif mutation=='wrong-device':value['groups']['4'].append('image-reference')
+    elif mutation=='extra-group':value['groups']['1']=[]
+    deploy.LAYOUT.write_text(json.dumps(value))
+    with pytest.raises(RuntimeError):deploy.layout()
+    assert world['docker'].operations==[]
+
+
+@pytest.mark.parametrize('mutation',['missing-base','unknown','changed-image','changed-fingerprint','wrong-device','running-peer'])
+def test_applied_optional_records_preserve_exact_registry_pins_and_single_owner(world,mutation):
+    docker=world['docker'];deploy.apply(docker);deployment=install_optional_fixture(world,['image-reference'])
+    row=docker.rows[deployment['cells']['image-reference']['id']]
+    if mutation=='missing-base':deployment['cells'].pop('text')
+    elif mutation=='unknown':deployment['cells']['unreviewed-profile']=deployment['cells']['image-reference']
+    elif mutation=='changed-image':row['Image']='sha256:'+digest('unreviewed-optional-image')
+    elif mutation=='changed-fingerprint':row['Config']['Cmd'].append('--unreviewed')
+    elif mutation=='wrong-device':row['HostConfig']['DeviceRequests'][0]['DeviceIDs']=['4']
+    elif mutation=='running-peer':
+        row['State']['Running']=True;docker.rows[deployment['cells']['image']['id']]['State']['Running']=True
+    (world['state']/'applied.json').write_text(json.dumps(deployment))
+    with pytest.raises(RuntimeError):deploy.status(docker)
+    assert docker.operations==[]
+
+
+@pytest.mark.parametrize('key',list(deploy.OPTIONAL_CELLS))
+def test_known_optional_profile_requires_install_before_maintenance_or_peer_eviction(world,monkeypatch,key):
+    docker=world['docker'];deploy.apply(docker);docker.operations.clear()
+    def forbidden(*_args,**_kwargs):pytest.fail('Uninstalled optional profile reached a lifecycle action')
+    monkeypatch.setattr(deploy,'admission_maintenance',forbidden);monkeypatch.setattr(deploy,'hardware',forbidden)
+    with pytest.raises(RuntimeError,match='not installed'):deploy.activate(docker,key)
+    assert docker.operations==[]
+
+
+def test_optional_switch_drains_same_gpu_peers_and_preserves_other_gpu(world,monkeypatch):
+    docker,_deployment,events=activation(world,monkeypatch)
+    deployment=install_optional_fixture(world,['image-reference','zimage','video-native1080'])
+    peer=deployment['cells']['image-reference']['id'];other=deployment['cells']['video-native1080']['id']
+    docker.rows[peer]['State']['Running']=True;docker.rows[other]['State']['Running']=True
+    result=deploy.activate(docker,'zimage')
+    assert docker.operations==[('stop',peer),('start',deployment['cells']['zimage']['id'])]
+    assert result['running_profiles']=={0:['zimage'],4:['video-native1080']}
+    assert events==[('maintenance-enter',0),('drained',0),('proxy','zimage',18114,18114),('maintenance-exit',0)]
+
+
+def test_optional_and_legacy_image_share_one_port_only_under_gpu_exclusion():
+    assert deploy.CELLS['image'].port==deploy.CELLS['image-reference'].port==18101
+    assert deploy.CELLS['image'].device==deploy.CELLS['image-reference'].device==0
+    assert deploy.CELLS['video-native720'].port==18115 and deploy.CELLS['video-native720'].device==4
+    assert deploy.CELLS['video-native1080'].port==18116 and deploy.CELLS['video-native1080'].device==4
 
 
 def test_fingerprint_preserves_the_false_seal_for_nullable_docker_default_without_mutation(world):

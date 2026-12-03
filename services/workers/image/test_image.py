@@ -29,7 +29,7 @@ class ImageTests(unittest.TestCase):
   model=MODELS['image-flux-klein'];status={'ready':True,'model_id':model['model_id'],'release_id':model['release_id'],'upstream_revision':model['revision'],'checkpoint_digest':model['checkpoint_digest']}
   rows=capabilities('free',7,status=status);self.assertTrue(rows[0]['available']);self.assertFalse(rows[1]['available'])
   status['checkpoint_digest']='wrong';self.assertFalse(capabilities('free',7,status=status)[0]['available'])
-  self.assertTrue(all(not row['supports_reference_images'] for row in rows))
+  self.assertTrue(all(not row['supports_reference_images']for row in rows[:2]));self.assertTrue(rows[2]['supports_reference_images']);self.assertFalse(rows[2]['available'])
  def test_private_transport_auth_pin_dedup_and_cancelled_replay(self):
   model=MODELS['image-flux-klein']
   class Stub:

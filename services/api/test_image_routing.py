@@ -8,7 +8,7 @@ class ImageRoutingTests(unittest.TestCase):
  def test_images_are_declared_with_compatible_blocked_model_candidates(self):
   with patch('services.workers.image.registry.runtime_status',return_value={}):catalog=capabilities('creator')
   images=[cap for cap in catalog['capabilities'] if cap['mode']=='image']
-  self.assertEqual({cap['id'] for cap in images},{'image-flux-klein','image-z-turbo'})
+  self.assertEqual({cap['id'] for cap in images},{'image-flux-klein','image-z-turbo','image-flux-klein-edit'})
   self.assertTrue(all(not cap['available'] and not cap['qualified'] for cap in images))
   self.assertTrue(all(cap['environment_profile']=='gpu-staging' for cap in images))
   self.assertEqual(catalog['uploads']['max_size_bytes'],20971520)

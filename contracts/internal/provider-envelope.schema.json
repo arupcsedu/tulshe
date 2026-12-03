@@ -1884,6 +1884,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "height": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "mime_type": {
             "type": "string"
           },
@@ -1895,6 +1899,10 @@
             "type": "string"
           },
           "size_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "width": {
             "minimum": 0,
             "type": "integer"
           },
@@ -3651,7 +3659,11 @@
                 "effects",
                 "conditioned-image",
                 "conditioned-audio",
-                "wan"
+                "wan",
+                "image-reference",
+                "zimage",
+                "video-native720",
+                "video-native1080"
               ],
               "type": "string"
             },
@@ -3713,7 +3725,11 @@
                     "effects",
                     "conditioned-image",
                     "conditioned-audio",
-                    "wan"
+                    "wan",
+                    "image-reference",
+                    "zimage",
+                    "video-native720",
+                    "video-native1080"
                   ],
                   "type": "string"
                 },
@@ -3751,6 +3767,9 @@
           "prompt": {
             "maxLength": 8000,
             "minLength": 1,
+            "type": "string"
+          },
+          "reference_asset_id": {
             "type": "string"
           }
         },

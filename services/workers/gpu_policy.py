@@ -13,7 +13,7 @@ PROFILES = {DEFAULT_PROFILE: (0, 4), LEGACY_PROFILE: (0, 1, 2, 4)}
 TEXT_ROUTES = frozenset({'native-vllm-text', 'native-dedicated-text'})
 MEDIA_ROUTES = frozenset({'native-qwen3-tts', 'native-acestep-music',
                           'native-acestep-music-120', 'native-kandinsky6-video',
-                          'native-kandinsky-video-720', 'native-moss-effects'})
+                          'native-kandinsky-video-720', 'native-kandinsky-video-hd', 'native-moss-effects'})
 
 
 class GPUProfileError(ValueError):
