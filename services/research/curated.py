@@ -10,7 +10,7 @@ from .engine import ResearchError, canonical_url
 
 KIND = 'curated-primary-v1'
 MAX_ENTRIES = 64
-MAX_CLAIMS_PER_SOURCE = 3
+MAX_CLAIMS_PER_SOURCE = 8
 MAX_CLAIM_CHARS = 800
 STOP = frozenset('a an and are as at be been by can could describe did do does explain for from had has have how i in into is it its may of on or our should show than that the their them there these they this those to up us was were what when where which who why will with would you your'.split())
 

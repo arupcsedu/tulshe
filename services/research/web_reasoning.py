@@ -62,10 +62,31 @@ def _question_excerpt(question,text):
  start=max(candidates,key=lambda offset:(len(terms & set(re.findall(r'[^\W_]+',text[offset:offset+640].casefold()))),-offset))
  return text[start:start+640]
 
+def _selected_claims(question,report):
+ """Keep source diversity inside the fixed native evidence envelope."""
+ claims=report['claims'];stop={'what','when','where','which','with','from','that','this','does','have','about','according','explain','their','these'}
+ terms={part for part in re.findall(r'[^\W_]+',question.casefold())if len(part)>2 and part not in stop}
+ comparisons=[fact for row in report.get('evidence_relations',[])if row.get('kind')=='possible_conflict'for fact in row.get('evidence',[])]
+ def score(claim):
+  return len(terms & set(re.findall(r'[^\W_]+',claim['text'].casefold())))+100*int(any(fact.get('source_id')in claim['source_ids']and fact.get('quote')in claim['text']for fact in comparisons))
+ groups={}
+ for index,claim in enumerate(claims):groups.setdefault(claim['source_ids'][0],[]).append((index,claim))
+ for values in groups.values():values.sort(key=lambda row:(-score(row[1]),row[0]))
+ selected=[];seen=set();quota=2 if len(groups)<=MAX_EVIDENCE//2 else 1
+ for round_index in range(quota):
+  for values in groups.values():
+   if round_index<len(values)and len(selected)<MAX_EVIDENCE:
+    index,claim=values[round_index];selected.append(claim);seen.add(index)
+ for index,claim in sorted(enumerate(claims),key=lambda row:(-score(row[1]),row[0])):
+  if len(selected)>=MAX_EVIDENCE:break
+  if index not in seen:selected.append(claim);seen.add(index)
+ return selected
+
 def stage_input(question,report):
  need(isinstance(question,str)and 0<len(question.strip())<=512,'INVALID_INPUT')
  evidence=[]
- for claim in report['claims'][:MAX_EVIDENCE]:
+ selected=_selected_claims(question,report)
+ for claim in selected:
   evidence.append({'claim_id':claim['id'],'quote':_question_excerpt(question,claim['text']),'source_ids':claim['source_ids']})
  corpus={'sources':[{'id':s['id'],'url':s['url'],'digest':s['digest']}for s in report['sources']],
          'claims':[{'id':c['id'],'text':c['text'],'source_ids':c['source_ids']}for c in report['claims']]}
@@ -76,7 +97,7 @@ def stage_input(question,report):
   if row.get('kind')!='possible_conflict':continue
   quotes=[]
   for fact in row.get('evidence',[])[:2]:
-   refs=[claim['id'] for claim in report['claims'][:MAX_EVIDENCE] if fact.get('source_id') in claim['source_ids'] and fact.get('quote') in claim['text']]
+   refs=[claim['id'] for claim in selected if fact.get('source_id') in claim['source_ids'] and fact.get('quote') in claim['text']]
    if refs:quotes.append({'quote':fact['quote'][:700],'claim_ids':refs,'source_id':fact['source_id']})
   if len(quotes)==2:comparisons.append({'status':row.get('status'),'independent':False,'evidence':quotes})
  prompt=('Return only JSON with sections and open_questions. Sections have kind (overview, comparison, or limitations) '

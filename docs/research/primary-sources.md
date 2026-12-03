@@ -55,14 +55,15 @@ Robots denial/unavailability, prohibited archival/snippet metadata and unlisted
 curated redirects fail closed. Failed attempts stay consumed.
 
 HTML capture prefers editorial main/article content and excludes navigation,
-interactive/executable content and media. Up to three query-relevant exact
+interactive/executable content and media. Up to eight query-relevant exact
 sentence/windows per page become claims; whole captured passages and response
 hashes remain distinct. No substring match is represented as independent semantic
 verification. The source drawer displays license, attribution, capture expiry and
 publication/retrieval separately, while JSON export retains the same evidence.
 Source-declared dates are labeled unqualified; missing/ambiguous dates stay unknown.
 
-Native interpretation receives bounded exact excerpts and stable publication
+Native interpretation retains at most eight excerpts with source-balanced selection
+and receives stable publication
 context. Its claim references and original encrypted checkpoint are validated at
 publication, including held release. A completed/uncertain stage cannot silently
 run again. The comparison detector retains legacy v1 records and adds v2's narrow

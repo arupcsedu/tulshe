@@ -22,3 +22,11 @@ def test_capture_timestamps_do_not_change_a_completed_model_request_identity():
  first=web_reasoning.request_hash('Describe the stable source finding.',report,{'scope':'synthetic-unit'})
  report['sources'][0]['retrieved_at']='2026-12-03T02:00:00Z'
  assert web_reasoning.request_hash('Describe the stable source finding.',report,{'scope':'synthetic-unit'})==first
+
+
+def test_fixed_native_evidence_envelope_keeps_later_source_groups_visible():
+ claims=[{'id':'c_'+str(i),'text':'Hubble source evidence '+str(i)+'.','source_ids':['s_'+str(i//8)]}for i in range(24)]
+ report={'claims':claims,'sources':[{'id':'s_'+str(i)}for i in range(3)]}
+ selected=web_reasoning._selected_claims('Hubble source evidence comparison',report)
+ assert len(selected)==8 and len({c['id']for c in selected})==8
+ assert all(sum(c['source_ids']==['s_'+str(i)]for c in selected)>=2 for i in range(3))

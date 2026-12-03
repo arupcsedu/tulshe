@@ -115,3 +115,11 @@ def test_exact_excerpts_preserve_decimal_values_and_bounded_substrings():
     assert any('67.4'in row for row in rows) and any('73.2'in row for row in rows)
     assert 1<=len(rows)<=3 and all(row in passage and 20<=len(row)<=800 for row in rows)
     assert curated.excerpts(passage,'unmatchedxyzzy')==[]
+
+
+def test_source_fact_cap_does_not_preclude_eight_independent_requested_details():
+ from services.research import curated
+ passage=' '.join('Solar evidence detail '+str(i)+' is a distinct original bounded finding.' for i in range(12))
+ claims=curated.excerpts(passage,'List the distinct solar evidence details.')
+ assert len(claims)==curated.MAX_CLAIMS_PER_SOURCE==8
+ assert len(set(claims))==8 and all(value in passage and len(value)<=800 for value in claims)
