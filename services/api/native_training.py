@@ -176,7 +176,7 @@ def perform(row,lost):
   for envelope in value.get('policies',[]):
    try:
     with Client(envelope['manifest']['profile_id'],current=False)as client:client.policy(envelope)
-   except (ValueError,OSError):pass
+   except (ValueError,OSError,httpx.HTTPError):pass
   return {k:v for k,v in value.items()if k!='policies'}
  if kind in{'native_training.train','native_training.resume'}:
   prior=registry.run(workspace,p['run_id'])if kind.endswith('.resume')else None

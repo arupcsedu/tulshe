@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import importlib.util,threading
 from pathlib import Path
 import pytest
+import httpx
 from fastapi import HTTPException
 from . import native_training as n,admin
 from ml.native import registry as native_registry
@@ -173,6 +174,37 @@ def test_withdrawal_stays_authoritative_when_cold_executor_is_unavailable(world,
     monkeypatch.setattr(n,'Client',Unavailable)
     assert n.perform(world.row,world.lost)=={'withdrawn':True}
     assert [call[0]for call in world.registry.calls]==['dataset','withdraw']and world.calls==[]
+
+
+def test_authoritative_withdrawal_survives_cold_policy_disconnect_after_output_revocation(world,monkeypatch):
+    from . import native_private
+    world.row.update(kind='native_training.withdraw',parameters={'dataset_id':'dataset-a'})
+    monkeypatch.setattr(n,'enabled',lambda:False)
+    monkeypatch.setattr(n,'begin_gpu',lambda *_args,**_kwargs:pytest.fail('Withdrawal attempted GPU activation'))
+    events=[];revoked={'value':False};envelope={'manifest':{'profile_id':'qwen35-9b-lora','allowed':False}}
+    def withdraw(workspace,dataset):
+        assert(workspace,dataset)==('workspace-a','dataset-a')
+        revoked['value']=True;events.append('registry-withdrawn')
+        return {'id':dataset,'revoked':True,'policies':[envelope]}
+    def revoke_outputs(conn,workspace,dataset):
+        assert conn is world.conn and revoked['value']is True
+        assert(workspace,dataset)==('workspace-a','dataset-a');events.append('outputs-revoked')
+    class ColdClient:
+        def __init__(self,ident,*,current):
+            assert ident=='qwen35-9b-lora'and current is False
+        def __enter__(self):return self
+        def __exit__(self,kind,_error,_traceback):
+            assert kind is httpx.RemoteProtocolError;events.append('client-closed');return False
+        def policy(self,value):
+            assert value is envelope and events==['registry-withdrawn','outputs-revoked']
+            events.append('cold-policy-disconnect')
+            raise httpx.RemoteProtocolError('Synthetic cold worker closed before sending a response')
+    monkeypatch.setattr(world.registry,'withdraw',withdraw)
+    monkeypatch.setattr(native_private,'revoke_outputs',revoke_outputs)
+    monkeypatch.setattr(n,'Client',ColdClient)
+    assert n.perform(world.row,world.lost)=={'id':'dataset-a','revoked':True}
+    assert revoked['value']is True and world.calls==[]
+    assert events==['registry-withdrawn','outputs-revoked','cold-policy-disconnect','client-closed']
 
 
 def test_legacy_training_is_disabled_before_subprocess_or_filesystem(world,monkeypatch,tmp_path):
