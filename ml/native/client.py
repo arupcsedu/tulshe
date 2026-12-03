@@ -3,7 +3,7 @@
 The API retains request keys and corpus payloads encrypted. A lost POST is only
 reconciled by GET; it never starts a second training or inference operation.
 """
-import base64,fcntl,json,os,re,secrets,time
+import base64,fcntl,json,os,re,secrets,time,sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 import httpx
@@ -125,7 +125,36 @@ class Client:
   return value
  def cancel(self,workspace,request_id):return self.request('POST','/v1/native/'+request_id+'/cancel',workspace,{})
  def purge(self,workspace,request_id):
-  value=self.request('DELETE','/v1/native/'+request_id,workspace);require(value.get('purged')is True,'PURGE_PENDING');self.retire(workspace,request_id);return value.get('pending')is False
+  try:value=self.request('DELETE','/v1/native/'+request_id,workspace)
+  except httpx.HTTPError:value=self.purge_terminal_store(workspace,request_id)
+  require(value.get('purged')is True,'PURGE_PENDING');self.retire(workspace,request_id);return value.get('pending')is False
+ def purge_terminal_store(self,workspace,request_id):
+  """Erase a closed attempt while its cold model cell is stopped.
+
+  This acknowledges payload erasure only. GPU drain remains owned by the
+  executor receipt and physical custody fence; active attempts require its RPC.
+  """
+  require(ident(workspace)and ident(request_id),'REQUEST_SCOPE')
+  folder=ROOT/'.data/native-training/profiles'/self.profile['id']/'runtime'/'attempts';path=folder/'attempts.sqlite'
+  require(folder.is_dir()and not folder.is_symlink()and folder.resolve()==folder and not folder.stat().st_mode&0o077,'RUNTIME_PURGE_SCOPE')
+  require(path.is_file()and not path.is_symlink()and path.stat().st_nlink==1 and path.stat().st_uid==os.getuid()and not path.stat().st_mode&0o077,'RUNTIME_PURGE_SCOPE')
+  conn=sqlite3.connect('file:'+str(path)+'?mode=rw',uri=True,timeout=2);conn.row_factory=sqlite3.Row
+  try:
+   conn.execute('PRAGMA secure_delete=ON')
+   with conn:
+    conn.execute('BEGIN IMMEDIATE')
+    require([r[1]for r in conn.execute('PRAGMA table_info(attempts)')]==['workspace','id','profile','operation','body_hash','state','metadata','ciphertext','purged','cancelled'],'RUNTIME_PURGE_SCHEMA')
+    row=conn.execute('SELECT * FROM attempts WHERE workspace=?AND id=?',(workspace,request_id)).fetchone()
+    if row is None:
+     conn.execute('INSERT INTO attempts VALUES(?,?,?,?,?,?,?,?,?,?)',(workspace,request_id,self.profile['id'],'purge','purged-before-dispatch','purged','{}',None,1,1))
+    else:
+     require(row['profile']==self.profile['id'],'RUNTIME_PURGE_SCOPE')
+     require(row['state']in{'completed','failed','cancelled','purged'},'PURGE_PENDING')
+     metadata=json.loads(row['metadata'])
+     if metadata:require(metadata.get('workspace_id')==workspace and metadata.get('request_id')==request_id and metadata.get('profile_id')==self.profile['id'],'RUNTIME_PURGE_SCOPE')
+     conn.execute("UPDATE attempts SET state='purged',ciphertext=NULL,purged=1,cancelled=1 WHERE workspace=?AND id=?",(workspace,request_id))
+  finally:conn.close()
+  return {'purged':True,'pending':False,'request_id':request_id}
  def retire(self,workspace,request_id):
   path=self.path(workspace,request_id)
   with self.locked():

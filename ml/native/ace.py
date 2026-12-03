@@ -349,6 +349,39 @@ def train_loop(spec, loader, base_path, work_path, *, dataset, steps=4, resume_p
         'state': status, 'total_steps': state['global_step']}
 
 
+def cached_batches(directory, paths, *, expected_count, guard=lambda: None):
+    """Load only this owned split through the pinned upstream path sanitizer."""
+    directory = Path(directory)
+    require(directory.is_absolute() and directory.resolve() == directory and directory.is_dir() and
+        not directory.is_symlink() and directory.stat().st_uid == os.getuid(), 'PREPROCESS_SCOPE')
+    require(type(expected_count) is int and expected_count in (1, 2) and isinstance(paths, list) and
+        len(paths) == expected_count, 'PREPROCESS_FAILED')
+    files = [Path(value) for value in paths]
+    require(len(set(files)) == expected_count and all(file.parent == directory and file.suffix == '.pt' and
+        file.is_file() and not file.is_symlink() and file.resolve() == file and file.stat().st_nlink == 1 and
+        file.stat().st_uid == os.getuid() for file in files), 'PREPROCESS_SCOPE')
+    manifest = directory / 'manifest.json'
+    require(manifest.is_file() and not manifest.is_symlink() and manifest.stat().st_nlink == 1 and
+        manifest.stat().st_uid == os.getuid() and manifest.stat().st_size <= 1024**2 and
+        {file.name for file in directory.iterdir()} == {file.name for file in files} | {'manifest.json'}, 'PREPROCESS_SCOPE')
+    value = json.loads(manifest.read_text(), object_pairs_hook=_unique_json)
+    require(type(value) is dict and value.get('samples') == [file.name for file in files] and
+        type(value.get('num_samples')) is int and value['num_samples'] == expected_count, 'PREPROCESS_FAILED')
+    from acestep.training.data_module import PreprocessedTensorDataset, collate_preprocessed_batch
+    from acestep.training.path_safety import get_safe_root, set_safe_root
+    previous = get_safe_root()
+    try:
+        set_safe_root(str(directory)); guard()
+        cached = PreprocessedTensorDataset(str(directory))
+        require(len(cached) == expected_count and cached.valid_paths == [str(file) for file in files], 'PREPROCESS_FAILED')
+        result = []
+        for index in range(expected_count):
+            guard(); result.append(collate_preprocessed_batch([cached[index]]))
+        return result
+    finally:
+        set_safe_root(previous)
+
+
 def _bundle(base_path, work, dataset=None, *, rank=2, seed=42, guard=lambda: None):
     import torch
     from services.workers.media.native.music import NativeMusicGenerator
@@ -359,7 +392,6 @@ def _bundle(base_path, work, dataset=None, *, rank=2, seed=42, guard=lambda: Non
     batches = {'train': [], 'eval': []}
     if dataset is not None:
         from acestep.training.dataset_builder import DatasetBuilder, AudioSample
-        from acestep.training.data_module import PreprocessedTensorDataset, collate_preprocessed_batch
         from services.workers.media.native.train_ace import load_pcm_fixture
         import acestep.training.dataset_builder_modules.preprocess as preprocessing
         original = preprocessing.load_audio_stereo; preprocessing.load_audio_stereo = load_pcm_fixture
@@ -372,8 +404,7 @@ def _bundle(base_path, work, dataset=None, *, rank=2, seed=42, guard=lambda: Non
                 directory = Path(work) / 'tensors' / split
                 paths, _ = builder.preprocess_to_tensors(handler, str(directory), max_duration=5, preprocess_mode='lora')
                 require(len(paths) == (2 if split == 'train' else 1), 'PREPROCESS_FAILED'); guard()
-                cached = PreprocessedTensorDataset(str(directory))
-                batches[split] = [collate_preprocessed_batch([cached[index]]) for index in range(len(cached))]
+                batches[split] = cached_batches(directory, paths, expected_count=2 if split == 'train' else 1, guard=guard)
         finally:
             preprocessing.load_audio_stereo = original
     if dataset is not None:

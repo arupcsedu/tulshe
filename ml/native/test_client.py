@@ -47,7 +47,9 @@ def world(tmp_path,monkeypatch):
             if behavior['post']=='absent':states.pop(key);raise httpx.ConnectError('Synthetic request never delivered',request=request)
             return httpx.Response(202,json=states[key])
         if request.method=='GET':return httpx.Response(200,json=states[key])if key in states else httpx.Response(404,json={'error':{'code':'NATIVE_REQUEST_UNKNOWN'}})
-        if request.method=='DELETE':return httpx.Response(200,json=behavior['purge'])
+        if request.method=='DELETE':
+            if behavior.get('purge_offline'):raise httpx.ConnectError('Synthetic cold cell',request=request)
+            return httpx.Response(200,json=behavior['purge'])
         if request.method=='POST'and request.url.path.endswith('/cancel'):return httpx.Response(200,json={'cancelled':True,'pending':False})
         return httpx.Response(422,json={'error':{'code':'POLICY_DENIED'}})
     payload={'dataset':{'dataset':{'dataset_id':'dataset-original','text':'Private in-memory original fixture marker'}},'steps':2,'seed':42}
@@ -98,6 +100,31 @@ def test_cancelled_without_checkpoint_is_confirmed_terminal_without_returning_pa
     with world.make()as client,pytest.raises(c.NativeError)as error:
         client.operation('workspace-a','request-a','train',world.payload,world.registry)
     assert error.value.code=='NATIVE_OPERATION_CANCELLED'and error.value.native_terminal is True
+
+@pytest.mark.parametrize('state',['completed','failed','cancelled','purged','processing','queued'])
+def test_cold_cell_purge_erases_only_terminal_scoped_ciphertexts_without_starting_gpu(world,state):
+    import sqlite3
+    folder=world.folder/'runtime/attempts';folder.mkdir(parents=True,mode=0o700);path=folder/'attempts.sqlite'
+    conn=sqlite3.connect(path)
+    conn.execute('CREATE TABLE attempts(workspace TEXT,id TEXT,profile TEXT,operation TEXT,body_hash TEXT,state TEXT,metadata TEXT,ciphertext TEXT,purged INTEGER,cancelled INTEGER,PRIMARY KEY(workspace,id))')
+    for workspace in('workspace-a','workspace-b'):
+        metadata={'workspace_id':workspace,'request_id':'request-a','profile_id':PROFILE}
+        conn.execute('INSERT INTO attempts VALUES(?,?,?,?,?,?,?,?,?,?)',(workspace,'request-a',PROFILE,'infer','e'*64,state,json.dumps(metadata),'encrypted-original-'+workspace,0,0))
+    conn.commit();conn.close();path.chmod(0o600);world.behavior['purge_offline']=True
+    with world.make()as client:
+        client.operation('workspace-a','request-a','train',world.payload,world.registry)
+        intent=client.path('workspace-a','request-a')
+        if state in{'processing','queued'}:
+            with pytest.raises(c.NativeError)as error:client.purge('workspace-a','request-a')
+            assert error.value.code=='PURGE_PENDING'and intent.exists()
+        else:assert client.purge('workspace-a','request-a')is True and not intent.exists()
+    conn=sqlite3.connect(path)
+    a=conn.execute('SELECT state,ciphertext,purged FROM attempts WHERE workspace=?',('workspace-a',)).fetchone()
+    b=conn.execute('SELECT ciphertext,purged FROM attempts WHERE workspace=?',('workspace-b',)).fetchone();conn.close()
+    assert b==('encrypted-original-workspace-b',0)
+    assert a==((state,'encrypted-original-workspace-a',0)if state in{'processing','queued'}else('purged',None,1))
+    assert [request.method for request in world.requests]==['POST','DELETE']
+    if state not in{'processing','queued'}:assert b'encrypted-original-workspace-a'not in path.read_bytes()
 
 
 def test_lost_post_ack_reconciles_get_once_without_repeat_generation(world):

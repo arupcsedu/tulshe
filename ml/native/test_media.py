@@ -5,10 +5,93 @@ import json
 from pathlib import Path
 import random
 import struct
+import sys
 from types import SimpleNamespace
 
 import pytest
 from . import ace, flux, checkpoint, profiles
+
+
+def _cached_fixture(directory, names=('one.pt', 'two.pt')):
+    directory.mkdir(parents=True)
+    for name in names: (directory / name).write_bytes(b'explicit fake cached tensor for path-only test')
+    ace.write_json(directory / 'manifest.json', {'samples': list(names), 'num_samples': len(names)})
+    return [str(directory / name) for name in names]
+
+
+@pytest.fixture
+def fake_cached_upstream(monkeypatch):
+    state = {'root': '/original-owned-app-root', 'calls': []}
+    def set_root(value): state['root'] = value
+    class Dataset:
+        def __init__(self, directory):
+            assert state['root'] == directory
+            self.valid_paths = [str(Path(directory) / name) for name in json.loads((Path(directory) / 'manifest.json').read_text())['samples']]
+            state['calls'].append('constructor')
+        def __len__(self): return len(self.valid_paths)
+        def __getitem__(self, index):
+            assert state['root'] == str(Path(self.valid_paths[index]).parent)
+            state['calls'].append(index); return {'path': self.valid_paths[index]}
+    def collate(values):
+        assert state['root'] == str(Path(values[0]['path']).parent)
+        state['calls'].append('collate'); return values
+    monkeypatch.setitem(sys.modules, 'acestep.training.data_module', SimpleNamespace(PreprocessedTensorDataset=Dataset, collate_preprocessed_batch=collate))
+    monkeypatch.setitem(sys.modules, 'acestep.training.path_safety', SimpleNamespace(get_safe_root=lambda: state['root'], set_safe_root=set_root))
+    return state
+
+
+def test_cached_split_scopes_upstream_root_during_all_loading_and_restores_it(tmp_path, fake_cached_upstream):
+    directory = tmp_path / 'owned' / 'train'; paths = _cached_fixture(directory)
+    batches = ace.cached_batches(directory, paths, expected_count=2)
+    assert len(batches) == 2 and fake_cached_upstream['root'] == '/original-owned-app-root'
+    assert fake_cached_upstream['calls'] == ['constructor', 0, 'collate', 1, 'collate']
+    with pytest.raises(InterruptedError):
+        ace.cached_batches(directory, paths, expected_count=2, guard=lambda: (_ for _ in ()).throw(InterruptedError()))
+    assert fake_cached_upstream['root'] == '/original-owned-app-root'
+
+
+@pytest.mark.parametrize('corruption', ['symlink', 'manifest_escape', 'manifest_count', 'extra_file', 'missing_file', 'directory_symlink'])
+def test_cached_split_rejects_nonlocal_or_incomplete_file_closure_before_loading(tmp_path, fake_cached_upstream, corruption):
+    directory = tmp_path / 'owned' / 'train'; paths = _cached_fixture(directory)
+    if corruption == 'symlink':
+        outside = tmp_path / 'foreign.pt'; outside.write_bytes(b'foreign')
+        Path(paths[0]).unlink(); Path(paths[0]).symlink_to(outside)
+    elif corruption == 'manifest_escape': ace.write_json(directory / 'manifest.json', {'samples': ['../one.pt', 'two.pt'], 'num_samples': 2})
+    elif corruption == 'manifest_count': ace.write_json(directory / 'manifest.json', {'samples': ['one.pt', 'two.pt'], 'num_samples': 1})
+    elif corruption == 'extra_file': (directory / 'foreign.pt').write_bytes(b'extra')
+    elif corruption == 'missing_file': Path(paths[0]).unlink()
+    else:
+        link = tmp_path / 'alias'; link.symlink_to(directory, target_is_directory=True); directory = link
+        paths = [str(link / Path(file).name) for file in paths]
+    with pytest.raises(ace.NativeTrainingError): ace.cached_batches(directory, paths, expected_count=2)
+    assert fake_cached_upstream['root'] == '/original-owned-app-root' and fake_cached_upstream['calls'] == []
+
+
+def test_actual_upstream_cached_dataset_roundtrip_outside_app_cwd_on_cpu(tmp_path, monkeypatch):
+    """Root also runs this inside the pinned ACE image; no model/CUDA is loaded."""
+    torch = pytest.importorskip('torch')
+    pytest.importorskip('acestep.training.data_module')
+    from acestep.training.path_safety import get_safe_root, set_safe_root
+    app = tmp_path / 'app'; app.mkdir(); monkeypatch.chdir(app)
+    directory = tmp_path / 'owned-scratch' / 'tensors' / 'train'; directory.mkdir(parents=True)
+    paths = []
+    for index in range(2):
+        path = directory / ('original-' + str(index) + '.pt')
+        torch.save({'target_latents': torch.full((3, 64), float(index)), 'attention_mask': torch.ones(3),
+            'encoder_hidden_states': torch.full((2, 8), float(index + 1)), 'encoder_attention_mask': torch.ones(2),
+            'context_latents': torch.full((3, 65), float(index + 2)), 'metadata': {'original_cpu_fixture': index}}, path)
+        paths.append(str(path))
+    ace.write_json(directory / 'manifest.json', {'samples': [Path(value).name for value in paths], 'num_samples': 2})
+    previous = get_safe_root(); set_safe_root(str(app))
+    try:
+        batches = ace.cached_batches(directory, paths, expected_count=2)
+        assert get_safe_root() == str(app) and len(batches) == 2
+        for index, batch in enumerate(batches):
+            assert tuple(batch['target_latents'].shape) == (1, 3, 64)
+            assert torch.equal(batch['target_latents'], torch.full((1, 3, 64), float(index)))
+            assert batch['metadata'] == [{'original_cpu_fixture': index}]
+            assert all(value.device.type == 'cpu' for value in batch.values() if torch.is_tensor(value))
+    finally: set_safe_root(previous)
 
 
 @pytest.mark.parametrize('plugin', [ace, flux])
