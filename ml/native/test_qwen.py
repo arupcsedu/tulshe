@@ -79,3 +79,23 @@ def test_infer_refuses_changed_artifact_before_loading_torch(tmp_path,monkeypatc
     monkeypatch.setenv('TULSHE_NATIVE_RUNTIME_IMAGE_DIGEST','sha256:'+'a'*64)
     monkeypatch.setattr(qwen,'_bundle',lambda *args,**kwargs:pytest.fail('Invalid artifact reached model loading'))
     with pytest.raises(NativeError):qwen.infer(tmp_path,tmp_path/'missing','Bounded prompt',{'max_output_tokens':12})
+
+
+@pytest.mark.skipif(not all(__import__('importlib.util',fromlist=['find_spec']).find_spec(name)is not None
+    for name in('torch','transformers')),reason='Pinned CPU worker image verifies actual dependency import; host has no tensor libraries')
+def test_cpu_conditional_generation_import_does_not_require_container_uid_in_passwd(tmp_path,monkeypatch):
+    """Import-only regression for the actual Torch/Transformers initialization failure."""
+    import getpass,pwd
+    monkeypatch.setenv('CUDA_VISIBLE_DEVICES','')
+    monkeypatch.setenv('USER','tulshe-training');monkeypatch.setenv('LOGNAME','tulshe-training')
+    monkeypatch.setenv('HOME',str(tmp_path/'home'));monkeypatch.setenv('HF_HOME',str(tmp_path/'hf'))
+    monkeypatch.setenv('TORCHINDUCTOR_CACHE_DIR',str(tmp_path/'torchinductor'));monkeypatch.setenv('NUMBA_CACHE_DIR',str(tmp_path/'numba'))
+    monkeypatch.setenv('HF_HUB_OFFLINE','1');monkeypatch.setenv('TRANSFORMERS_OFFLINE','1')
+    def missing(_uid):raise KeyError('Synthetic arbitrary runtime UID absent from /etc/passwd')
+    monkeypatch.setattr(pwd,'getpwuid',missing)
+    assert getpass.getuser()=='tulshe-training'
+    import torch
+    from transformers import Qwen3_5ForConditionalGeneration
+    from torch._inductor.runtime.cache_dir_utils import cache_dir
+    assert Qwen3_5ForConditionalGeneration.__name__=='Qwen3_5ForConditionalGeneration'
+    assert cache_dir()==str(tmp_path/'torchinductor')and not torch.cuda.is_initialized()

@@ -54,6 +54,8 @@ def test_only_one_missing_executor_created_stopped_and_all_originals_preserved(w
     assert env['TULSHE_NATIVE_GPU_LOCK']==f"/shared/gpu{p['device']}.lock"and env['CUDA_VISIBLE_DEVICES']=='0'
     assert env['CUBLAS_WORKSPACE_CONFIG']==':4096:8'and env['HF_HUB_OFFLINE']==env['TRANSFORMERS_OFFLINE']=='1'
     assert env['NVARCH']=='x86_64'and env['UV_LINK_MODE']=='copy'and env['TOKENIZERS_PARALLELISM']=='false'
+    assert env['USER']==env['LOGNAME']=='tulshe-training'
+    assert env['TORCHINDUCTOR_CACHE_DIR']=='/scratch/torchinductor'and env['NUMBA_CACHE_DIR']=='/scratch/numba'
     if p['mode']!='text':assert mounts['/broker']['RW']is False and env['TULSHE_DECODE_MODE']=='broker'
     else:assert'/broker'not in mounts
     folder=native.INSTALL_DIR/ident;record=json.loads((folder/'stage.json').read_text())
@@ -180,3 +182,16 @@ def test_image_credentials_are_rejected_while_exact_boolean_tokenizer_setting_is
     installer.builder=build
     with pytest.raises(RuntimeError,match='credential environment'):installer.stage()
     assert world.docker.operations==[]
+
+
+def test_nonroot_user_without_passwd_entry_resolves_identity_from_staged_environment(world,monkeypatch):
+    import getpass,pwd
+    installer=world.native_installer();installer.stage()
+    env=dict(item.split('=',1)for item in world.docker.operations[0][2]['Env'])
+    for name in('LOGNAME','USER','LNAME','USERNAME'):monkeypatch.delenv(name,raising=False)
+    def absent_user(_uid):raise KeyError('Synthetic arbitrary non-root container UID')
+    monkeypatch.setattr(pwd,'getpwuid',absent_user)
+    with pytest.raises(KeyError):getpass.getuser()
+    monkeypatch.setenv('LOGNAME',env['LOGNAME']);monkeypatch.setenv('USER',env['USER'])
+    assert getpass.getuser()=='tulshe-training'
+    assert env['TORCHINDUCTOR_CACHE_DIR'].startswith('/scratch/')and env['NUMBA_CACHE_DIR'].startswith('/scratch/')

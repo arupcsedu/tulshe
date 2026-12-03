@@ -189,7 +189,8 @@ class Installer:
         env.update(PYTHONPATH='/opt/tulshe',PYTHONDONTWRITEBYTECODE='1',PYTHONHASHSEED='42',NVIDIA_VISIBLE_DEVICES=str(p['device']),
             CUDA_VISIBLE_DEVICES='0',CUBLAS_WORKSPACE_CONFIG=':4096:8',HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',HF_HUB_DISABLE_TELEMETRY='1',
             TULSHE_NATIVE_RUNTIME_IMAGE_DIGEST=image,TULSHE_NATIVE_GPU_UUID=self.gpu_uuid,TULSHE_NATIVE_GPU_LOCK=f"/shared/gpu{p['device']}.lock",TULSHE_NATIVE_TOKEN_FILE='/run/native.token',
-            HOME='/scratch/home',HF_HOME='/scratch/hf',TMPDIR='/scratch',XDG_CACHE_HOME='/scratch/cache')
+            HOME='/scratch/home',USER='tulshe-training',LOGNAME='tulshe-training',HF_HOME='/scratch/hf',TMPDIR='/scratch',XDG_CACHE_HOME='/scratch/cache',
+            TORCHINDUCTOR_CACHE_DIR='/scratch/torchinductor',NUMBA_CACHE_DIR='/scratch/numba')
         selected={'/runtime':(str(runtime),False),'/shared':(str(ctl.STATE/'devices'/str(p['device'])),False),'/models':(str(self.base),True),
             '/run/native.token':(str(token),True),'/run/native-public.pem':(str(PUBLIC_KEY),True)}
         if p['mode']!='text':
