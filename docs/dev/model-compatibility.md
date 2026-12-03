@@ -1,5 +1,7 @@
 # Model and runtime compatibility
 
+December 3 advanced media: [five completed native main-web cases](advanced-media-20261203.md) now cover FLUX reference editing, Z-Image, direct 1280×720 generation and 1920×1088 generation cropped exactly to 1920×1080. The new video profiles use no SR or spatial resampling and emit 121 frames at 24 fps (about 5.042 seconds). Exact native 1080p and six-second video are not claimed. Text remains active on A100 0 and the verified native 720p CPU parent on 4; other media sessions use explicit cold-profile activation. LTX remains gated; all model-quality flags remain false.
+
 December 3: [broader native compatibility and main activation](native-expansion-20261203.md) passed for additional registered schemas, fixed calculator tools, original-corpus interpretation and both dedicated 9B cache engines. Canonical 9B text/JSON/calculator is active on GPU 0; verified SGLang/research and caches are serial cold profiles and disabled after testing. GPU 4 is idle. This establishes protocol/web/recovery mechanics, with isolated synthetic required-safety fixtures and development safety in main. It adds no model-quality or production qualification.
 
 

@@ -1,0 +1,636 @@
+{
+  "schema_version": "1.0.0",
+  "date": "2026-12-03",
+  "publication_state": "reviewed_native_engineering_evidence",
+  "all_native_features_verified": false,
+  "global_quality_qualified": false,
+  "completed_native_main_web_cases": [
+    {
+      "case": "flux-base",
+      "scope": "individual_main_web_client_case",
+      "case_passed": true,
+      "state": "completed",
+      "physical_gpu": 0,
+      "admission_requests": 1,
+      "settled": true,
+      "preview_loaded": true,
+      "preview_dimensions": [
+        256,
+        256
+      ],
+      "download_checksum_matches_output": true,
+      "output_sha256": "1291b851586899304303f87e6c08ece3ee36adb8291e27d609543e83531eab96",
+      "metadata": {
+        "capability_id": "image-flux-klein",
+        "model_id": "black-forest-labs/FLUX.2-klein-4B",
+        "release_id": "flux2-klein-e7b7dc27-d037-v1",
+        "checkpoint_digest": "d84b269db35a50f33bfd2abeedd6c2beebef7f84f04420a98940eafc2d2cf3f6",
+        "upstream_revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+        "runtime_image_digest": "sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6",
+        "width": 256,
+        "height": 256,
+        "num_inference_steps": 4,
+        "synthetic": false,
+        "qualified": false
+      },
+      "source_receipt_sha256": "88f9f015a2f9e630202067e331ac15b0d0ce69083734622220d1fc74bdebc8c1",
+      "aggregate_report_passed": false,
+      "aggregation_note": "Only the completed base case is cited. The earlier combined report includes a separate failed edit case; successful editing is verified by its own later receipt.",
+      "dispatch_mode": "ordinary_durable_local_worker",
+      "actual_temporal_workflow": false
+    },
+    {
+      "case": "flux-edit",
+      "scope": "individual_main_web_client_case",
+      "case_passed": true,
+      "state": "completed",
+      "physical_gpu": 0,
+      "admission_requests": 1,
+      "settled": true,
+      "preview_loaded": true,
+      "preview_dimensions": [
+        256,
+        256
+      ],
+      "download_checksum_matches_output": true,
+      "output_sha256": "aee1a531e3228f008d3587b0b116f4008ea137eaef133e0d8b9ec6857e3d27be",
+      "metadata": {
+        "capability_id": "image-flux-klein-edit",
+        "model_id": "black-forest-labs/FLUX.2-klein-4B",
+        "release_id": "flux2-klein-e7b7dc27-d037-reference-v1",
+        "checkpoint_digest": "d84b269db35a50f33bfd2abeedd6c2beebef7f84f04420a98940eafc2d2cf3f6",
+        "upstream_revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+        "runtime_image_digest": "sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6",
+        "conditioning_adapter_digest": "3fb54c076352513aa5889e783e5a721f41ce6bbcc458ec88796e6b20ed3438c9",
+        "width": 256,
+        "height": 256,
+        "num_inference_steps": 4,
+        "synthetic": false,
+        "qualified": false
+      },
+      "source_receipt_sha256": "ad001fd9c51336c121108239ceae62a88d3972975c0fea94d28046c3c1ab150f",
+      "reference_checks": {
+        "one_bound_reference": true,
+        "original_source_checksum_unchanged": true,
+        "output_retention_within_source_retention": true,
+        "input_training_excluded": true,
+        "source_dimensions": [
+          256,
+          256
+        ],
+        "processing": "RGB conversion; no spatial resize or crop"
+      },
+      "dispatch_mode": "ordinary_durable_local_worker",
+      "actual_temporal_workflow": false
+    },
+    {
+      "case": "zimage",
+      "scope": "individual_main_web_client_case",
+      "case_passed": true,
+      "state": "completed",
+      "physical_gpu": 0,
+      "admission_requests": 1,
+      "settled": true,
+      "preview_loaded": true,
+      "preview_dimensions": [
+        512,
+        512
+      ],
+      "download_checksum_matches_output": true,
+      "output_sha256": "74bd471eb60ddbd7750a709220b7f782e4cc6422009dbadd69e72b17b40b580c",
+      "metadata": {
+        "capability_id": "image-z-turbo",
+        "model_id": "Tongyi-MAI/Z-Image-Turbo",
+        "release_id": "z-image-turbo-f332072a-d037-v1",
+        "checkpoint_digest": "57374f33c873b792370a051b21bbf823462594aefea4b6aba9730cbc4259e017",
+        "upstream_revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+        "runtime_image_digest": "sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6",
+        "width": 512,
+        "height": 512,
+        "num_inference_steps": 9,
+        "synthetic": false,
+        "qualified": false
+      },
+      "source_receipt_sha256": "36dd072d336080e25d7bca7f317423bc6f3933f9b1c816db7af7f2a63b043a52",
+      "dispatch_mode": "ordinary_durable_local_worker",
+      "actual_temporal_workflow": false
+    },
+    {
+      "case": "hd720-r2",
+      "scope": "individual_main_web_client_case",
+      "case_passed": true,
+      "state": "completed",
+      "physical_gpu": 4,
+      "admission_requests": 1,
+      "settled": true,
+      "charged_credits": 225,
+      "preview_playback_ended": true,
+      "preview_dimensions": [
+        1280,
+        720
+      ],
+      "download_checksum_matches_output": true,
+      "output_checksum_matches_native_child": true,
+      "output_sha256": "0a75865669ede95aae40a234162a91c746235ab8f1f9e2cda017dcfa9ccff38a",
+      "metadata": {
+        "capability_id": "video-kandinsky-native720",
+        "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+        "release_id": "kandinsky6-lite-native720-4c487e8b-v1",
+        "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+        "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+        "runtime_image_digest": "sha256:a74c33d2f22e35c5b63d07ba7fd98686deed99cf3ab46c208ce8737a827dc2fb",
+        "adapter_digest": "680b5a52f761d083b4c6121b0594775f9c8824af86babbfb486daf763d5b1e35",
+        "width": 1280,
+        "height": 720,
+        "num_inference_steps": 10,
+        "synthetic": false,
+        "qualified": false
+      },
+      "source_receipt_sha256": "4db022d58fab263150512a727e9ba35e334bf7fe712c118c1465c3d37c5ba2c1",
+      "child_receipt_sha256": "7a1e82da8bd0b81601090eba33eb2683b41f9f84fe0219f7b95aca1a82894ec0",
+      "private_runtime_receipt_sha256": "c0d63f2f51c91bced12cf06f92a1bde403e9438a43dd17cc985d1df53bab1a20",
+      "physical_gpu_process_receipt_sha256": "54f8f2e5fdd6b478cff82490981227d8e6ecb8f15231e1e25d5dc2cd14af7292",
+      "private_runtime_payload_purged": true,
+      "cuda_synchronized_before_child_exit": true,
+      "operator_checked_physical_gpu_namespace_binding": true,
+      "dispatch_mode": "ordinary_durable_local_worker",
+      "actual_temporal_workflow": false
+    },
+    {
+      "case": "hd1080",
+      "scope": "individual_main_web_client_case",
+      "case_passed": true,
+      "state": "completed",
+      "physical_gpu": 4,
+      "admission_requests": 1,
+      "settled": true,
+      "charged_credits": 500,
+      "preview_playback_ended": true,
+      "preview_dimensions": [
+        1920,
+        1080
+      ],
+      "download_checksum_matches_output": true,
+      "output_checksum_matches_native_child": true,
+      "output_sha256": "8c859717c1b30405f995a88d6be6943d6cc6c44c021f47131682fc7122ba8ef6",
+      "metadata": {
+        "capability_id": "video-kandinsky-native1080-crop",
+        "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+        "release_id": "kandinsky6-lite-native1088-crop1080-4c487e8b-v1",
+        "checkpoint_digest": "621637cdcb802269d61656707c06d5f7411dce73ee31fb3fbfb48daf165fc560",
+        "upstream_revision": "4c487e8b4aeeb9059e5a77905aa2ddb59ec28f81",
+        "runtime_image_digest": "sha256:a74c33d2f22e35c5b63d07ba7fd98686deed99cf3ab46c208ce8737a827dc2fb",
+        "adapter_digest": "680b5a52f761d083b4c6121b0594775f9c8824af86babbfb486daf763d5b1e35",
+        "width": 1920,
+        "height": 1080,
+        "num_inference_steps": 10,
+        "synthetic": false,
+        "qualified": false
+      },
+      "source_receipt_sha256": "d2b0f5e956ce3509fad62c8728e1ad3f1cf65d8944d8553c840d8e5ab5f16d0b",
+      "child_receipt_sha256": "5cfad0464db5618df013e58c420d78894f083fa7991d7cc0bd3b2f1914098f43",
+      "private_runtime_receipt_sha256": "e0ce44d352b119cf12978e3f9daaa3086f1b759bb632804b1abd582f93e9df5c",
+      "physical_gpu_process_receipt_sha256": "dbaeb707cb1adb8436c9fe70fc5d12d857209effaa379e8ff3545796bb123d54",
+      "private_runtime_payload_purged": true,
+      "cuda_synchronized_before_child_exit": true,
+      "operator_checked_physical_gpu_namespace_binding": true,
+      "dispatch_mode": "ordinary_durable_local_worker",
+      "actual_temporal_workflow": false
+    }
+  ],
+  "reference_edit_controls": {
+    "explicit_capability": "image-flux-klein-edit",
+    "one_reference_required": true,
+    "mime_types": [
+      "image/png",
+      "image/jpeg"
+    ],
+    "max_source_bytes": 20971520,
+    "min_dimension": 32,
+    "max_dimension": 1024,
+    "dimension_multiple": 32,
+    "max_source_pixels": 1048576,
+    "spatial_resize_or_crop": false,
+    "frozen_bindings": [
+      "workspace",
+      "project",
+      "source_identity",
+      "sha256",
+      "mime_type",
+      "size_bytes",
+      "width",
+      "height",
+      "expiry",
+      "model",
+      "checkpoint",
+      "runtime_image",
+      "adapter"
+    ],
+    "revalidation_boundaries": [
+      "quote",
+      "admission",
+      "dispatch",
+      "publication",
+      "settlement",
+      "held_output_release"
+    ],
+    "invalid_source_withdraws_derived_result": true,
+    "held_recovery_reuses_original_artifact": true,
+    "idempotent_refund": true,
+    "cleanup_boundaries": [
+      "completion",
+      "cancellation",
+      "failure",
+      "restart",
+      "withdrawal"
+    ],
+    "legacy_text_only_protocol_compatible": true
+  },
+  "native_hd": {
+    "quality_qualified": false,
+    "automatic_selection_eligible": false,
+    "runtime_image_digest": "sha256:a74c33d2f22e35c5b63d07ba7fd98686deed99cf3ab46c208ce8737a827dc2fb",
+    "adapter_digest": "680b5a52f761d083b4c6121b0594775f9c8824af86babbfb486daf763d5b1e35",
+    "physical_gpu": 4,
+    "isolated_cuda_child": true,
+    "super_resolution_evaluations": 0,
+    "spatial_resampling": false,
+    "fixed_frame_count": 121,
+    "frame_rate": 24,
+    "nominal_duration_seconds": 5.041666666666667,
+    "six_second_output_supported": false,
+    "native720": {
+      "capability_id": "video-kandinsky-native720",
+      "raw_geometry": [
+        1280,
+        720
+      ],
+      "final_geometry": [
+        1280,
+        720
+      ],
+      "crop_pixels": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "native_result_status": "completed_main_web_pass",
+      "verified": true,
+      "final_outcome": {
+        "base_transformer_evaluations": 10,
+        "sr_transformer_evaluations": 0,
+        "generation_chains": 1,
+        "raw_generated_frames": {
+          "dtype": "float32",
+          "sha256": "72f56071fa863923b484ac4beda1fbf1a8519b2b70869cbb570e0f9f148d9ca6",
+          "shape": [
+            121,
+            720,
+            1280,
+            3
+          ]
+        },
+        "final_frames": {
+          "dtype": "uint8",
+          "sha256": "68146f52648e19985a602cbee7f7b9affea19f7d1b071f1706f648c7facc68da",
+          "shape": [
+            121,
+            720,
+            1280,
+            3
+          ]
+        },
+        "native_720_generation": true,
+        "native_1080_generation": false,
+        "spatial_resampling": false,
+        "final_resize": "none",
+        "wall_seconds": 349.54386312514544,
+        "torch_peak_allocated_bytes": 17250410496,
+        "torch_peak_reserved_bytes": 17265852416,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "h264+aac",
+        "av_drift_ms": 20,
+        "duration_ms": 5042,
+        "frame_count": 121,
+        "frame_rate": 24.0,
+        "qualified": false,
+        "synthetic": false,
+        "status": "completed_and_verified_through_main_web_client",
+        "generation_wall_time_scope": "one native engineering generation; not a production latency guarantee",
+        "full_broker_av_decode": true,
+        "browser_playback_ended": true,
+        "download_sha256_matches_output": true,
+        "charged_credits": 225,
+        "private_runtime_payload_purged": true,
+        "cuda_synchronized_before_child_exit": true,
+        "physical_gpu": 4,
+        "operator_checked_namespace_binding": true,
+        "raw_native_generation_verified": true
+      },
+      "operator_fill_required": false
+    },
+    "native1088_crop1080": {
+      "capability_id": "video-kandinsky-native1080-crop",
+      "raw_geometry": [
+        1920,
+        1088
+      ],
+      "final_geometry": [
+        1920,
+        1080
+      ],
+      "crop_pixels": {
+        "left": 0,
+        "right": 0,
+        "top": 4,
+        "bottom": 4
+      },
+      "exact_native_1920x1080": false,
+      "native_result_status": "completed_main_web_pass",
+      "verified": true,
+      "final_outcome": {
+        "base_transformer_evaluations": 10,
+        "sr_transformer_evaluations": 0,
+        "generation_chains": 1,
+        "raw_generated_frames": {
+          "dtype": "float32",
+          "sha256": "1b91a858bdbf389c9e30faf4adff2b6aa28592107b6cb575cebd98f6ca691823",
+          "shape": [
+            121,
+            1088,
+            1920,
+            3
+          ]
+        },
+        "final_frames": {
+          "dtype": "uint8",
+          "sha256": "4fe69cac0b4173701cdd1dd9c76622235c7f65d4f32e38711f84faa33839b042",
+          "shape": [
+            121,
+            1080,
+            1920,
+            3
+          ]
+        },
+        "base_geometry": [
+          1920,
+          1088
+        ],
+        "final_geometry": [
+          1920,
+          1080
+        ],
+        "crop_pixels": {
+          "bottom": 4,
+          "left": 0,
+          "right": 0,
+          "top": 4
+        },
+        "native_720_generation": false,
+        "native_1080_generation": false,
+        "spatial_resampling": false,
+        "final_resize": "none",
+        "wall_seconds": 1295.4747969871387,
+        "torch_peak_allocated_bytes": 20675939328,
+        "torch_peak_reserved_bytes": 24033361920,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "h264+aac",
+        "av_drift_ms": 20,
+        "duration_ms": 5042,
+        "frame_count": 121,
+        "frame_rate": 24.0,
+        "qualified": false,
+        "synthetic": false,
+        "status": "completed_and_verified_through_main_web_client",
+        "generation_wall_time_scope": "one native engineering generation; not a production latency guarantee",
+        "full_broker_av_decode": true,
+        "browser_playback_ended": true,
+        "download_sha256_matches_output": true,
+        "charged_credits": 500,
+        "private_runtime_payload_purged": true,
+        "cuda_synchronized_before_child_exit": true,
+        "physical_gpu": 4,
+        "operator_checked_namespace_binding": true,
+        "raw_native_generation_verified": true
+      },
+      "operator_fill_required": false
+    },
+    "first720_attempt": {
+      "status": "failed_before_transformer_evaluation",
+      "failure_class": "TypeError",
+      "cause": "Duplicate keyword during progress initialization",
+      "transformer_evaluations": 0,
+      "published_video": false,
+      "charged_credits": 0,
+      "released_hold_credits": 225,
+      "charge_state": "released",
+      "progress_initialization_fix_applied": true,
+      "fix_commit_prefix": "7357"
+    },
+    "qualified": false,
+    "verification_scope": "One separate main-web native run completed for each HD profile; exact native1920x1080 and six-second output are not claimed."
+  },
+  "ltx": {
+    "capability_id": "video-ltx25-audio",
+    "status": "blocked_external_access_and_preflight",
+    "native_verified": false,
+    "model_revision": "49b093a39c19169a8a81721dcc541e07e945232f",
+    "anonymous_weight_head_status": 401,
+    "credential_available": false,
+    "weight_body_downloaded": false,
+    "license_acceptance_performed": false,
+    "bypass_or_substitution_performed": false,
+    "source_receipt_sha256": "02314c3459cd025f118ffd86082e53af288add9b590f6a10c7765bea105bd5d8",
+    "remaining_prerequisites": [
+      "Approved model access and custom license decision",
+      "Complete immutable six-component snapshot and runtime pins",
+      "LTX-specific component validation before readiness",
+      "Distinct port from music120",
+      "Explicit physical-4 gpu-media configuration and health",
+      "Actual native fit, AV alignment, quality, cancellation/drain and main-client publication verification"
+    ],
+    "main_web_blocked_state_verified": true,
+    "main_web_price_credits": 0,
+    "main_web_lifecycle_receipt_sha256": "4ae77c20a176a241f21efb03219f498e07d1eaee0167723b3317b28ac9aec61a"
+  },
+  "test_batches": [
+    {
+      "name": "focused_backend_media_controller_workflow",
+      "passed": 264,
+      "scope": "Pure CPU; fixtures do not qualify native quality."
+    },
+    {
+      "name": "final_owned_postgresql_api_environment",
+      "passed": 219,
+      "skipped": 0,
+      "main_database_touched": false,
+      "temporary_database_resources_removed": true
+    },
+    {
+      "name": "web",
+      "passed": 637,
+      "typecheck_and_build_passed": true
+    },
+    {
+      "name": "installer_controller_launch",
+      "passed": 163,
+      "new_installer_cases": 14,
+      "overlaps_focused_batch": true
+    },
+    {
+      "name": "targeted_HD",
+      "passed": 85,
+      "overlaps_other_batches": true
+    },
+    {
+      "name": "Temporal_policy",
+      "passed": 64,
+      "overlaps_other_batches": true,
+      "native_generation_calls": 0
+    }
+  ],
+  "operator_checkpoint": {
+    "final_restoration_confirmed": true,
+    "healthy_main_services": 15,
+    "final_running_profiles": {
+      "0": "text",
+      "4": "video-native720"
+    },
+    "gpu4_parent": "CPU-only between requests; CUDA child exists only during a video job",
+    "other_advanced_profiles": "Stopped cold profiles; explicit activation required",
+    "original_container_configurations_preserved": 75,
+    "base_cell_records_preserved": 12,
+    "canonical_cells": 16,
+    "total_containers": 81,
+    "archived_owned_pre_progress_fix_HD_cells": 2
+  },
+  "operator_commands": [
+    ".venv/bin/python -m infra.gpu.advanced_media plan",
+    ".venv/bin/python -m infra.gpu.advanced_media stage",
+    ".venv/bin/python -m infra.gpu.advanced_media plan",
+    ".venv/bin/python -m infra.gpu.advanced_media stage",
+    ".venv/bin/python -m infra.gpu.two_a100 status",
+    ".venv/bin/python -m infra.gpu.two_a100 activate image-reference",
+    ".venv/bin/python -m infra.gpu.two_a100 activate zimage",
+    ".venv/bin/python -m infra.gpu.two_a100 activate video-native720",
+    ".venv/bin/python -m infra.gpu.two_a100 activate video-native1080",
+    ".venv/bin/python -m infra.gpu.two_a100 activate text"
+  ],
+  "ui_flow": {
+    "image_generation": [
+      "Select Images in the mode dropdown",
+      "Select an available image model",
+      "Enter the prompt",
+      "Choose Create",
+      "Preview or download completed output"
+    ],
+    "reference_edit": [
+      "Select the explicit FLUX reference-edit model",
+      "Select one authorized current-project image",
+      "Enter the editing prompt",
+      "Choose Create",
+      "Preview or download completed output"
+    ],
+    "hd_engineering": [
+      "Use an explicitly approved and available Videos engineering model",
+      "Enter the prompt",
+      "Keep its fixed profile controls",
+      "Choose Create",
+      "Wait for validated completion before preview/download"
+    ],
+    "separate_review_button_required": false,
+    "browser_selection_automatically_loads_cold_gpu_model": false
+  },
+  "publication_checks_remaining": [],
+  "temporal_native_hd_policy": {
+    "accepted_generation_budget_seconds": {
+      "native720": 900,
+      "native1088_crop1080": 1800
+    },
+    "activity_start_to_close_seconds": {
+      "native720": 960,
+      "native1088_crop1080": 1860
+    },
+    "activity_schedule_to_close_seconds": {
+      "native720": 1200,
+      "native1088_crop1080": 2100
+    },
+    "inference_attempts": 1,
+    "main_restarted_after_policy_fix": true,
+    "policy_checks_passed": 64,
+    "native_generation_count_added_by_policy_tests": 0,
+    "qualification_scope": "64 pure tests for future orchestrated mode; no actual main-native Temporal workflow",
+    "actual_main_native_temporal_workflow_tested": false,
+    "actual_main_orchestrator_flag_unset": true
+  },
+  "all_five_targeted_ungated_native_cases_verified": true,
+  "remaining_external_native_blocker": "LTX approved access, exact component/runtime staging and dedicated activation preflight",
+  "source_lifecycle_main_web": {
+    "passed": true,
+    "source_deletes": 1,
+    "quote_requests": 0,
+    "generation_requests": 0,
+    "source_and_edited_child_metadata_status_after_deletion": 404,
+    "new_download_access_status_after_deletion": 404,
+    "previously_issued_download_access_status_after_deletion": 404,
+    "source_receipt_sha256": "4ae77c20a176a241f21efb03219f498e07d1eaee0167723b3317b28ac9aec61a",
+    "original_source_unchanged_before_deletion": true
+  },
+  "actual_native_dispatch": {
+    "mode": "ordinary_durable_local_dispatcher",
+    "real_worker_lease_and_ledger": true,
+    "orchestrator_flag_unset": true,
+    "temporal_workflow_identifier_present": false,
+    "temporal_dispatch_timestamp_present": false,
+    "main_native_temporal_qualification_claimed": false,
+    "existing_main_orchestrator_flags_preserved": true,
+    "source_receipt_sha256": "f334ae41c3f4ce5c305da4e4a8e0ae3c6c1a05fbf0d059b4202aa7c2b5c01647"
+  },
+  "public_installer": {
+    "module": "infra.gpu.advanced_media",
+    "actions": [
+      "plan",
+      "stage"
+    ],
+    "plan_read_only": true,
+    "stage_creates_missing_stopped_cells_only": true,
+    "automatic_upgrade": false,
+    "automatic_start": false,
+    "feature_flag_changes": false,
+    "checkpoint_downloads": false,
+    "installed_profiles": [
+      "image-reference",
+      "zimage",
+      "video-native720",
+      "video-native1080"
+    ],
+    "missing_profiles": [],
+    "real_stage_result": "already_installed_noop",
+    "real_stage_model_starts": 0,
+    "real_stage_generation_calls": 0,
+    "plan_receipt_sha256": "5643471e7eee7adf49ea22cdd8f9c912adba22572801dcac084a21620b6d2e23",
+    "stage_receipt_sha256": "ec061ce5bc395344ffdd3337ed2392d21b8ee2ab021f1fdb5ba93f116b6bdc3a"
+  },
+  "final_root_audits": {
+    "passed": true,
+    "healthy_main_services": 15,
+    "successful_native_browser_jobs": 5,
+    "failed_before_denoising_jobs_refunded": 1,
+    "charged_engineering_credits": 785,
+    "released_engineering_credits": 225,
+    "held_credits": 0,
+    "original_container_configurations_preserved": 75,
+    "original_stash_preserved": true,
+    "signed_private_model_DENY_verified": true,
+    "private_runtime_payloads_purged": true,
+    "fault_fences_present": false,
+    "runtime_environment_change": "Added the two HD catalog flags; previous preferences preserved",
+    "final_web_availability_verified": true,
+    "native_calls_in_final_readonly_browser": 0,
+    "ordinary_local_dispatch_preserved": true
+  },
+  "implementation_commit": "595b0fe305899de010865b84b19cccc4ab63a414"
+}
