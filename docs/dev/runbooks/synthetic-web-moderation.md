@@ -42,3 +42,26 @@ and WebKit. See
 jobs each generated once; one earlier held harness attempt was removed with the
 schema. The fixture API stopped and no `web_safety_*` schemas remained. Initial
 browser harness failures are retained separately in the independent evidence.
+
+## Retained text recovery
+
+In required mode, an output held because its scanner was unavailable or
+unqualified exposes **Retry safety check** in its safety case. This calls
+`POST /v1/safety/cases/{case_id}/recheck` with `{}` using the ordinary workspace,
+write-role and CSRF checks. It checks the encrypted original result and its
+digest; it does not quote, reserve credits or run inference again. The previous
+case keeps its policy, scanner and expiry; its successor cannot extend expiry.
+A pending manual review remains manual after a policy or scanner change.
+
+Publication checks current policy/scanner bindings again after scanning and at
+settlement. A stale automatic allow retains the original output under a current
+review. Staff cannot publish a stale case. A withdrawn model/schema/cache
+profile refunds instead of publishing. Stop or Cancel of held text removes the
+private result, cancels its pending output cases and releases the hold once;
+later approval returns `410 safety_case_expired`. Already published partial
+text keeps its accepted Stop behavior.
+
+These recovery mechanics are distinct from moderation quality. The synthetic
+scanner remains confined to disposable integration environments. Main-app
+native engineering canaries use its explicit development safety configuration;
+no synthetic fixture qualifies or enables production moderation.

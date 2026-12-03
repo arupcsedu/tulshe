@@ -24,6 +24,8 @@ def studio(actor, tmp_path, monkeypatch):
     seen = SimpleNamespace(cfg=qualified_fixture(), requests=[], engine=[], count=19,
                            hook=None, health=True, json_answer={'answer':'Original synthetic SG answer.'},
                            plain_answer='Original synthetic SG answer.', finish='stop')
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION', 'synthetic-policy')
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE', 'synthetic-scanner')
     monkeypatch.setenv(sg.ENABLE_FLAG, '1')
     monkeypatch.setenv('TULSHE_RESEARCH_MODEL_ENABLED', '0')
     monkeypatch.setenv('TULSHE_TEXT_ATTEMPT_DB', str(tmp_path/'sg-attempts.sqlite'))

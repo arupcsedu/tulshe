@@ -6258,6 +6258,113 @@
         ],
         "type": "object"
       },
+      "SafetyAppealRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "SafetyCase": {
+        "additionalProperties": true,
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "original_case_id": {
+            "type": "string"
+          },
+          "phase": {
+            "enum": [
+              "input",
+              "output",
+              "upload"
+            ],
+            "type": "string"
+          },
+          "recheckable": {
+            "type": "boolean"
+          },
+          "rechecked": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "allow",
+              "review",
+              "block",
+              "released",
+              "appealed",
+              "cancelled",
+              "expired"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "workspace_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "job_id",
+          "asset_id",
+          "phase",
+          "status",
+          "created_at",
+          "updated_at",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "SafetyRecheckRequest": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
       "Session": {
         "additionalProperties": true,
         "properties": {

@@ -1,5 +1,7 @@
 """Durable dispatcher for explicit fixture and pinned private engine routes."""
 import argparse
+from copy import deepcopy
+import hashlib
 import shutil
 import time
 import threading
@@ -522,6 +524,35 @@ def _hold_result(conn,job,result,decision,asset_id=None):
     jobs.emit(conn,job['id'],'state',{'state':'validating','step':'Safety decision pending','case_id':decision.case_id})
 
 def _finish(conn,job,result,*,safety_decision=None):
+    """Rollback a stale automatic publication, then retain the same validated result."""
+    # Explicit staff/recheck recovery already has a typed current-policy guard;
+    # its 409 must roll back the caller's transaction rather than manufacture a
+    # successor case or discard an existing quarantine.
+    if job.get('_safety_publication_guard'):
+        return _finish_core(conn,job,result,safety_decision=safety_decision)
+    from . import safety
+    try:
+        with conn.transaction():
+            return _finish_core(conn,job,result,safety_decision=safety_decision,_automatic=True)
+    except safety.OutputDecisionChanged:
+        original=job.get('_automatic_validated_result');previous=job.get('_automatic_output_decision')
+        if not isinstance(original,dict) or not isinstance(previous,safety.Decision):raise
+        conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(job['workspace_id'],))
+        current=jobs.internal_job(conn,job['workspace_id'],job['id'],True)
+        if not _owns(conn,job):raise LeaseLost('A stale worker cannot retain a safety result')
+        if current['state']in config.TERMINAL:return
+        if current['cancel_requested']:
+            jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled',**_terminal_options(job));return
+        review,asset_id=safety.current_output_review(conn,job,original,previous)
+        # Reuse every original profile/cache/research/calculator validator. The
+        # supplied review performs neither another scan nor another inference.
+        return _finish_core(conn,job,original,safety_decision=review,safety_asset_id=asset_id)
+    finally:
+        job.pop('_automatic_validated_result',None)
+        job.pop('_automatic_output_decision',None)
+        job.pop('_safety_publication_guard',None)
+
+def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_automatic=False):
     conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(job["workspace_id"],))
     current=jobs.internal_job(conn,job["workspace_id"],job["id"],True)
     if not _owns(conn,job):raise LeaseLost('The terminal lease was superseded')
@@ -544,12 +575,24 @@ def _finish(conn,job,result,*,safety_decision=None):
             _invalid_json(conn,job);return
     elif 'structured_output' in result:
         raise ValueError('An undeclared structured output cannot be published')
-    if current['payload']['route']=='native-dedicated-text':
-        # A source deletion/retirement may fence the namespace after the bridge
-        # completed its stream. Recheck immutable scope before final settlement.
+    dedicated_cache=current['payload']['route']=='native-dedicated-text'
+    if dedicated_cache:
         from services.workers.text_registry import dedicated_configuration
+        from services.workers.text_adapter import TextAdapterError
         accepted=current['payload']
-        dedicated_configuration(job['workspace_id'],accepted['cache_profile_id'],cache_profile_digest=accepted['cache_profile_digest'],deployment_cell_id=accepted['deployment_cell_id'])
+        def cache_guard():
+            # Staff recovery intentionally has no worker token: the execution
+            # lease was closed on the safety hold. A live worker still needs its
+            # original current lease at every publication/settlement boundary.
+            if not _owns(conn,job):raise LeaseLost('A stale cache worker cannot publish or settle')
+            dedicated_configuration(job['workspace_id'],accepted['cache_profile_id'],cache_profile_digest=accepted['cache_profile_digest'],deployment_cell_id=accepted['deployment_cell_id'])
+        def cache_withdrawn():
+            if not _owns(conn,job):raise LeaseLost('A stale cache worker cannot refund')
+            conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(job['id'],))
+            _withdrawn_text(conn,job)
+        try:cache_guard()
+        except TextAdapterError:
+            cache_withdrawn();return
     if current['payload'].get('route')=='trained-private-smollm-cpu':
         from .private_adapter import publishable
         if not publishable(conn,current):return
@@ -574,7 +617,18 @@ def _finish(conn,job,result,*,safety_decision=None):
         except ResearchError as exc:
             _invalid_research(conn,job,current,exc);return
     from . import safety
+    if _automatic:job['_automatic_validated_result']=deepcopy(result)
     decision=safety_decision or safety.check_output(conn,job,text=result.get('text') if 'text' in result else json.dumps(result.get('report',{}),sort_keys=True,ensure_ascii=False))
+    if _automatic and decision.status=='allow':
+        job['_automatic_output_decision']=decision
+        safety.assert_automatic_output_current(decision)
+        job['_safety_publication_guard']=lambda:safety.assert_automatic_output_current(decision)
+    if dedicated_cache:
+        # A scanner may take up to45s; TTL, deletion or retirement can change the
+        # cache authority while that HTTP boundary is in flight.
+        try:cache_guard()
+        except TextAdapterError:
+            cache_withdrawn();return
     if not jobs.text_profile_current(current['payload']):
         _withdrawn_text(conn,job);return
     if organized_research:
@@ -584,7 +638,7 @@ def _finish(conn,job,result,*,safety_decision=None):
             _invalid_research(conn,job,current,exc);return
     if decision.status=='block':
         jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()},**_terminal_options(job));return
-    if decision.status!='allow':_hold_result(conn,job,result,decision);return
+    if decision.status!='allow':_hold_result(conn,job,result,decision,safety_asset_id);return
     if current['payload'].get('route')=='trained-private-smollm-cpu' and not publishable(conn,current):return
     result.setdefault('provenance',{})['safety']=decision.public()
     sglang=jobs.public_text_profile(current['payload'])
@@ -603,6 +657,15 @@ def _finish(conn,job,result,*,safety_decision=None):
             if tool_workflow:_invalid_tool(conn,job)
             elif sglang and not jobs.text_profile_current(current['payload']):_withdrawn_text(conn,job)
             else:_invalid_json(conn,job)
+        return
+    if dedicated_cache:
+        try:
+            # Include output/event writes and the billing lock wait in the same
+            # savepoint. A late withdrawal rolls them back before one refund.
+            with conn.transaction():
+                _complete_text_result(conn,job,current,result,publication_guard=cache_guard)
+        except TextAdapterError:
+            cache_withdrawn()
         return
     if organized_research:
         try:
@@ -637,6 +700,12 @@ def _withdrawn_text(conn,job):
         'code':'text_profile_withdrawn','message':'The accepted text profile changed. Your hold was released.','details':{}},**_terminal_options(job))
 
 def _complete_text_result(conn,job,current,result,*,structured=False,publication_guard=None):
+    safety_guard=job.get('_safety_publication_guard')
+    if safety_guard:
+        previous_guard=publication_guard
+        def publication_guard():
+            safety_guard()
+            if previous_guard:previous_guard()
     if publication_guard:publication_guard()
     if structured:
         conn.execute('UPDATE jobs SET output_text=%s WHERE id=%s',(result['text'],job['id']))
@@ -653,9 +722,48 @@ def _complete_text_result(conn,job,current,result,*,structured=False,publication
     if publication_guard:publication_guard()
     jobs.terminal(conn,job["workspace_id"],job["id"],state,charged,result,publication_guard=publication_guard,**_terminal_options(job))
 
+def _held_text_subject(case,result):
+    """The accepted safety digest binds the retained bytes, not a later rewrite."""
+    from .errors import fail
+    text=result.get('text') if 'text' in result else json.dumps(result.get('report',{}),sort_keys=True,ensure_ascii=False)
+    if not isinstance(text,str) or hashlib.sha256(text.encode()).hexdigest()!=case['subject_digest']:
+        fail(409,'safety_subject_changed','The retained output no longer matches its original safety case.')
+    return text
+
+def _recheck_quarantined(conn,case):
+    from . import crypto,safety,operations
+    from .errors import fail
+    job=jobs.internal_job(conn,case['workspace_id'],case['job_id'],True)
+    if (case.get('asset_id') or job['state']!='validating' or job['cancel_requested']
+            or job['payload'].get('mode') not in {'text','research_brief','deep_research'}):
+        fail(409,'safety_recheck_unavailable','This job no longer has a recoverable retained text result.')
+    operations.assert_route(conn,job['payload'],accepted=True)
+    held=conn.execute('SELECT * FROM quarantined_results WHERE job_id=%s FOR UPDATE',(job['id'],)).fetchone()
+    if not held:fail(409,'safety_recheck_unavailable','The original retained result is unavailable.')
+    result=crypto.open_json(held['result_ciphertext'],context='quarantined-job:'+job['workspace_id']+':'+job['id'])
+    text=_held_text_subject(case,result)
+    decision=safety.scan(case['subject_digest'],workspace_id=case['workspace_id'],phase='output',text=text)
+    decision=safety.record_recheck(conn,case,decision)
+    fresh=conn.execute('SELECT * FROM safety_cases WHERE id=%s FOR UPDATE',(decision.case_id,)).fetchone()
+    if decision.status=='allow':
+        job['_hold_text']=True
+        job['_safety_publication_guard']=lambda:safety.assert_case_current(fresh)
+        _finish(conn,job,result,safety_decision=decision)
+        conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
+    elif decision.status=='block':
+        resolve_quarantined(conn,fresh,{'status':'block','reason_code':decision.reason_code,'policy_version':decision.policy_version})
+    else:
+        conn.execute("UPDATE jobs SET error=%s,updated_at=now() WHERE id=%s",
+                     (jsonb({'code':'safety_review_required','message':'The retained result is waiting for a current safety decision.',
+                             'details':decision.public()}),job['id']))
+        jobs.emit(conn,job['id'],'state',{'state':'validating','step':'Safety decision pending','case_id':decision.case_id})
+    return dict(fresh)
+
 def resolve_quarantined(conn,case,decision):
     """Private staff resolution publishes the original bytes, never another inference."""
     from . import crypto,safety,operations
+    if decision['status']=='recheck':return _recheck_quarantined(conn,case)
+    if decision['status']=='allow' and case.get('phase') in {'output','upload'}:safety.assert_case_current(case)
     asset=None
     if case.get('asset_id'):asset=conn.execute('SELECT * FROM assets WHERE id=%s AND workspace_id=%s FOR UPDATE',(case['asset_id'],case['workspace_id'])).fetchone()
     job=jobs.internal_job(conn,case['workspace_id'],case['job_id'],True) if case.get('job_id') else None
@@ -681,7 +789,9 @@ def resolve_quarantined(conn,case,decision):
         held=conn.execute('SELECT * FROM quarantined_results WHERE job_id=%s FOR UPDATE',(job['id'],)).fetchone()
         if not held:raise ValueError('The quarantined result is unavailable')
         result=crypto.open_json(held['result_ciphertext'],context='quarantined-job:'+job['workspace_id']+':'+job['id'])
+        if not asset:_held_text_subject(case,result)
         job['_hold_text']=True
+        job['_safety_publication_guard']=lambda:safety.assert_case_current(case)
         approved=safety.Decision('allow',decision.get('reason_code','review_approved'),decision.get('policy_version',case['policy_version']),case.get('scanner_release'),True,case['id'])
         _finish(conn,job,result,safety_decision=approved)
         conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))

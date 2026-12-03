@@ -34,6 +34,8 @@ def studio(actor, tmp_path, monkeypatch):
     seen = SimpleNamespace(cfg=qualified_fixture(), requests=[], engine=[], count=19,
                            hook=None, health=True, json_answer={'answer':'Original synthetic SG answer.'},
                            plain_answer='Original synthetic SG answer.', finish='stop')
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION', 'synthetic-policy')
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE', 'synthetic-scanner')
     monkeypatch.setenv(sg.ENABLE_FLAG, '1')
     monkeypatch.setenv('TULSHE_RESEARCH_MODEL_ENABLED', '0')
     monkeypatch.setenv('TULSHE_TEXT_ATTEMPT_DB', str(tmp_path/'sg-attempts.sqlite'))
@@ -164,6 +166,8 @@ def test_withdrawn_authority_does_not_break_accounting_or_queued_cancellation(st
 
 
 def test_export_quote_keeps_real_export_project_marker(actor,monkeypatch):
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION','synthetic-export-policy')
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE','synthetic-export-scanner')
     monkeypatch.setattr(safety,'scan',lambda *_a,**_k:
         safety.Decision('allow','allowed','synthetic-export-policy','synthetic-export-scanner',True))
     client,_login,_workspace=actor

@@ -15,6 +15,8 @@ def studio(actor, monkeypatch):
     client, login, workspace = actor
     monkeypatch.setenv('TULSHE_CALCULATOR_FIXTURE_ENABLED','1')
     monkeypatch.setattr(text_registry,'status',lambda:{})
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION','synthetic-calculator')
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE','synthetic-scanner')
     monkeypatch.setattr(safety,'scan',lambda *_a,**_k:safety.Decision('allow','allowed','synthetic-calculator','synthetic-scanner',True))
     project=client.post('/v1/projects',json={'name':'Synthetic calculator'}).json()
     def quote(parameters=None,prompt='Add seven and five.',**extra):

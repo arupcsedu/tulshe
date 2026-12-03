@@ -5231,3 +5231,95 @@ extension SupportDiagnostics {
         try c.encode(self.`payment_details_included`, forKey: .`payment_details_included`)
     }
 }
+public struct SafetyCase: Codable, Sendable {
+    public let `id`: String
+    public let `workspace_id`: String
+    public let `job_id`: String?
+    public let `asset_id`: String?
+    public let `phase`: String
+    public let `status`: String
+    public let `created_at`: String
+    public let `updated_at`: String
+    public let `expires_at`: String
+    public let `recheckable`: Bool?
+    public let `rechecked`: Bool?
+    public let `original_case_id`: String?
+    public let `duplicate`: Bool?
+}
+extension SafetyCase {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `workspace_id`
+        case `job_id`
+        case `asset_id`
+        case `phase`
+        case `status`
+        case `created_at`
+        case `updated_at`
+        case `expires_at`
+        case `recheckable`
+        case `rechecked`
+        case `original_case_id`
+        case `duplicate`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`job_id` = try c.decode(String?.self, forKey: .`job_id`)
+        self.`asset_id` = try c.decode(String?.self, forKey: .`asset_id`)
+        self.`phase` = try c.decode(String.self, forKey: .`phase`)
+        self.`status` = try c.decode(String.self, forKey: .`status`)
+        self.`created_at` = try c.decode(String.self, forKey: .`created_at`)
+        self.`updated_at` = try c.decode(String.self, forKey: .`updated_at`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`recheckable` = try c.decodeIfPresent(Bool.self, forKey: .`recheckable`)
+        self.`rechecked` = try c.decodeIfPresent(Bool.self, forKey: .`rechecked`)
+        self.`original_case_id` = try c.decodeIfPresent(String.self, forKey: .`original_case_id`)
+        self.`duplicate` = try c.decodeIfPresent(Bool.self, forKey: .`duplicate`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`job_id`, forKey: .`job_id`)
+        try c.encode(self.`asset_id`, forKey: .`asset_id`)
+        try c.encode(self.`phase`, forKey: .`phase`)
+        try c.encode(self.`status`, forKey: .`status`)
+        try c.encode(self.`created_at`, forKey: .`created_at`)
+        try c.encode(self.`updated_at`, forKey: .`updated_at`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encodeIfPresent(self.`recheckable`, forKey: .`recheckable`)
+        try c.encodeIfPresent(self.`rechecked`, forKey: .`rechecked`)
+        try c.encodeIfPresent(self.`original_case_id`, forKey: .`original_case_id`)
+        try c.encodeIfPresent(self.`duplicate`, forKey: .`duplicate`)
+    }
+}
+public struct SafetyRecheckRequest: Codable, Sendable {
+}
+extension SafetyRecheckRequest {
+    private enum CodingKeys: String, CodingKey {
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+    }
+}
+public struct SafetyAppealRequest: Codable, Sendable {
+    public let `reason`: String
+}
+extension SafetyAppealRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `reason`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`reason` = try c.decode(String.self, forKey: .`reason`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`reason`, forKey: .`reason`)
+    }
+}

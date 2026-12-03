@@ -326,6 +326,18 @@ schemas["SupportDiagnostics"]=obj({"workspace_id":S,"jobs":arr(obj({"state":enum
 
 schemas["PushRegistrationRequest"]["allOf"]=[{"if":{"properties":{"platform":{"const":"ios"}},"required":["platform"]},"then":{"properties":{"token":{"type":"string","pattern":"^(?:[0-9a-fA-F]{2}){16,256}$"}}},"else":{"properties":{"token":{"type":"string","minLength":16,"maxLength":4096,"pattern":"^[!-~]+$"}}}}]
 
+schemas.update({
+ "SafetyCase": obj({
+     "id":S,"workspace_id":S,"job_id":nullable(S),"asset_id":nullable(S),
+     "phase":enum(["input","output","upload"]),
+     "status":enum(["allow","review","block","released","appealed","cancelled","expired"]),
+     "created_at":DT,"updated_at":DT,"expires_at":DT,"recheckable":B,
+     "rechecked":B,"original_case_id":S,"duplicate":B},
+     ["id","workspace_id","job_id","asset_id","phase","status","created_at","updated_at","expires_at"]),
+ "SafetyRecheckRequest": obj({},additionalProperties=False),
+ "SafetyAppealRequest": obj({"reason":{"type":"string","minLength":10,"maxLength":2000}},["reason"],additionalProperties=False),
+})
+
 paths = {}
 def operation(path, method, name, response=None, request=None, *, scoped=True, status=200, description="", params=()):
     parameters = list(params)
@@ -408,6 +420,14 @@ operation("/v1/admin/writer/promote","post","adminWriterPromote","WriterState","
 operation("/v1/admin/billing/purchases","get","adminPurchases","AdminPurchaseList",scoped=False,params=[{"in":"query","name":"workspace_id","required":True,"schema":S}])
 operation("/v1/admin/billing/events","post","adminBillingEvent","AdminBillingResult","AdminBillingEvent",scoped=False)
 operation("/v1/admin/support/{workspace_id}/diagnostics","get","adminSupportDiagnostics","SupportDiagnostics",scoped=False)
+
+operation("/v1/safety/cases/{ident}","get","safetyCase","SafetyCase")
+operation("/v1/safety/cases/{ident}/appeal","post","appealSafetyCase","SafetyCase","SafetyAppealRequest")
+operation("/v1/safety/cases/{ident}/recheck","post","recheckSafetyCase","SafetyCase","SafetyRecheckRequest",
+          description="Rescan only the existing retained output under current policy. Does not create a job, reserve more credits or start another generation. Server recheckable determines eligibility; manual review and original expiry are preserved.")
+for safety_path in ("/v1/safety/cases/{ident}/appeal","/v1/safety/cases/{ident}/recheck"):
+    for status in ("410","503"):
+        paths[safety_path]["post"]["responses"][status]={"description":"Expired safety case" if status=="410" else "Safety publication service unavailable", "content":{"application/json":{"schema":ref("ErrorResponse")}}}
 
 openapi = {"openapi": "3.1.0", "info": {"title": "Tulshe API", "version": VERSION, "description": "Versioned local development baseline. Qualification is explicit per capability; fixture passes carry no production evidence."}, "servers": [{"url": "http://localhost:8000"}], "paths": paths, "components": {"schemas": schemas, "parameters": {"WorkspaceId": {"name": "X-Workspace-ID", "in": "header", "required": True, "schema": S}, "CsrfToken": {"name": "X-CSRF-Token", "in": "header", "required": False, "schema": S, "description": "Required for cookie-authenticated mutations; Bearer sessions are not cookie authenticated."}}, "securitySchemes": {"SessionCookie": {"type": "apiKey", "in": "cookie", "name": "tulshe_session"}, "BearerSession": {"type": "http", "scheme": "bearer"}}}}
 

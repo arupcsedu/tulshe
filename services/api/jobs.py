@@ -524,6 +524,15 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
         elif state=='completed':
             from .calculator_checkpoints import validate_publication
             validate_publication(conn,job,result)
+    if state in {'failed','cancelled'} and job['payload'].get('mode') in {'text','research_brief','deep_research'}:
+        # A held text/report is private original output, never a public partial.
+        # Keep input decisions, explicit block history and asset-backed results.
+        held_text=conn.execute('SELECT job_id FROM quarantined_results WHERE job_id=%s AND asset_id IS NULL FOR UPDATE',(ident,)).fetchone()
+        conn.execute("UPDATE safety_cases SET status='cancelled',updated_at=now() WHERE job_id=%s AND workspace_id=%s AND phase='output' AND asset_id IS NULL AND status IN ('review','appealed')",(ident,workspace))
+        conn.execute('DELETE FROM quarantined_results WHERE job_id=%s AND asset_id IS NULL',(ident,))
+        if held_text:
+            charged,result=0,None
+            conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
     billing.settle(conn,job,charged)
     if worker_refund_fenced:check_worker_lease()
     if publication_guard:publication_guard()

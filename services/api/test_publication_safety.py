@@ -22,6 +22,13 @@ def actor(tmp_path,monkeypatch):
     key=tmp_path/'keyring.json';create_keyring(key)
     token=tmp_path/'ops.token';token.write_text('synthetic-private-operations-token-32chars');token.chmod(0o600)
     monkeypatch.setenv('TULSHE_CRYPTO_KEYRING_FILE',str(key));monkeypatch.setenv('TULSHE_OPERATIONS_TOKEN_FILE',str(token));monkeypatch.setenv('TULSHE_SAFETY_MODE','required')
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION','synthetic-policy-v1')
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE','synthetic-scanner-v1')
+    monkeypatch.setenv('TULSHE_TEXT_CACHE_ROOT',str(tmp_path/'cache'))
+    monkeypatch.setenv('TULSHE_TEXT_CACHE_PUBLIC_KEY_FILE',str(tmp_path/'cache/authority-public.pem'))
+    monkeypatch.setenv('TULSHE_TRAINED_REGISTRY',str(tmp_path/'public-registry'))
+    monkeypatch.setenv('TULSHE_PRIVATE_REGISTRY_ROOT',str(tmp_path/'private-registry'))
+    monkeypatch.setenv('TULSHE_LINEAGE_ROOT',str(tmp_path/'lineage'))
     monkeypatch.setattr(config,'DATA_ROOT',tmp_path/'data')
     user=uid('qa_user');workspace=uid('qa_workspace')
     with transaction() as conn:
@@ -74,6 +81,7 @@ def test_cancelled_review_never_reopens_and_releases_hold(actor,monkeypatch):
     held=client.get('/v1/jobs/'+job['id']).json();case=held['error']['details']['case_id']
     assert client.post('/v1/jobs/'+job['id']+'/cancel').json()['state']=='cancelled'
     response=client.post('/internal/operations/safety/'+case+'/resolve',json={'decision':'allow','reason':'Synthetic decision after cancellation must not reopen.','evidence_id':'synthetic-evaluation-002'})
-    assert response.status_code==200,response.text
+    assert response.status_code==410,response.text
+    assert response.json()['error']['code']=='safety_case_expired'
     result=client.get('/v1/jobs/'+job['id']).json()
     assert result['state']=='cancelled' and result['charged_credits']==0 and result['result'] is None

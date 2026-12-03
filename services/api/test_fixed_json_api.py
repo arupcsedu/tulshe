@@ -17,6 +17,8 @@ def studio(actor, monkeypatch):
     client, _login, workspace = actor
     monkeypatch.setattr(config, 'PROFILE', 'cpu-dev')
     monkeypatch.setenv('TULSHE_FIXED_JSON_FIXTURE_ENABLED', '1')
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION','synthetic-json-policy')
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE','synthetic-scanner')
     monkeypatch.setattr(text_registry, 'status', lambda: {})
     monkeypatch.setattr(safety, 'scan', lambda *_a, **_k:
                         safety.Decision('allow', 'allowed', 'synthetic-json-policy', 'synthetic-scanner', True))
@@ -342,6 +344,8 @@ def test_native_full_request_overhead_rejects_before_any_credit_hold(native_stud
 @pytest.mark.parametrize('withdrawn', [False, True])
 def test_reviewed_json_reuses_validated_bytes_and_rechecks_profile_before_release(studio, monkeypatch, withdrawn):
     client, _workspace, _quote, _admit = studio
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION','synthetic-policy-v1')
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE','synthetic-scanner-v1')
     monkeypatch.setattr(safety, 'scan', lambda *_args, phase, **_kwargs:
         safety.Decision('allow' if phase == 'input' else 'review',
                         'allowed' if phase == 'input' else 'manual_review',

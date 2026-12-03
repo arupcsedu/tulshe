@@ -594,3 +594,27 @@ offline-tool checks passed 21/21. Source snapshots and initial failures remain i
 their separate evidence records. Blinded paired-promotion and configurable
 real-engine load tools now exist; actual reviewer/model/load campaigns remain
 open qualification work and all current profiles retain their stated limits.
+
+
+### 2026-12-02 — Native coverage expansion in progress
+
+User scope: additional schema/tool/original-corpus reasoning and dedicated cache
+configurations, required-safety recovery, followed by separate main-web activation.
+Physical GPU allowance remains A100s **0 and 4**. GitHub CI repair and native mobile
+acceptance are outside this wave.
+
+Implemented current-policy publication guards, retained-output safety recheck,
+contextual web recovery, typed cache withdrawal/refund and held-text cancellation
+cleanup. Disposable PostgreSQL recovery checks: **44 passed**, zero skips.
+Frontend units: **627 passed**; text worker units: **204 passed**. Contract check
+and web build passed. The first broader API run retained **324 passes / 12
+failures**: existing synthetic SG scanner decisions did not match their fixture
+policy/scanner environment. Those fixtures are now explicit; the broader rerun
+is in progress. These CPU results do not qualify a native model.
+
+Full local 9B and 27B model inventories passed hash verification. Fresh raw native
+controls, CPU/native tokenizer replay, isolated required-mode browser matrices,
+and separate main-web canaries remain execution gates. Synthetic required-mode
+scanner evidence is protocol/recovery evidence only; ordinary main remains in
+its explicit development safety mode. Source-bound evidence will be published
+when those gates complete.

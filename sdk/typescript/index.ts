@@ -1178,6 +1178,26 @@ export interface SupportDiagnostics {
   media_included: boolean;
   payment_details_included: boolean;
 }
+export interface SafetyCase {
+  id: string;
+  workspace_id: string;
+  job_id: string | null;
+  asset_id: string | null;
+  phase: "input" | "output" | "upload";
+  status: "allow" | "review" | "block" | "released" | "appealed" | "cancelled" | "expired";
+  created_at: string;
+  updated_at: string;
+  expires_at: string;
+  recheckable?: boolean;
+  rechecked?: boolean;
+  original_case_id?: string;
+  duplicate?: boolean;
+}
+export interface SafetyRecheckRequest {
+}
+export interface SafetyAppealRequest {
+  reason: string;
+}
 
 export class TulsheApiError extends Error {
   constructor(public status: number, public detail: ErrorDetail) { super(detail.message); }

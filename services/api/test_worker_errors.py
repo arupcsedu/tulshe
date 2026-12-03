@@ -11,6 +11,8 @@ from .test_capacity import account,admit
 
 @pytest.fixture
 def worker_world(actor,monkeypatch):
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION','synthetic-worker-v1')
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE','synthetic-scanner-v1')
     monkeypatch.setattr(safety,'scan',lambda *a,**k:safety.Decision('allow','allowed','synthetic-worker-v1','synthetic-scanner-v1',True))
     return actor
 

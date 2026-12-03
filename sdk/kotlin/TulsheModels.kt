@@ -1342,3 +1342,26 @@ data class SupportDiagnostics(
     val `media_included`: Boolean,
     val `payment_details_included`: Boolean,
 )
+@Serializable
+data class SafetyCase(
+    val `id`: String,
+    val `workspace_id`: String,
+    val `job_id`: String?,
+    val `asset_id`: String?,
+    val `phase`: String,
+    val `status`: String,
+    val `created_at`: String,
+    val `updated_at`: String,
+    val `expires_at`: String,
+    val `recheckable`: Boolean? = null,
+    val `rechecked`: Boolean? = null,
+    val `original_case_id`: String? = null,
+    val `duplicate`: Boolean? = null,
+)
+@Serializable
+data class SafetyRecheckRequest(
+)
+@Serializable
+data class SafetyAppealRequest(
+    val `reason`: String,
+)
