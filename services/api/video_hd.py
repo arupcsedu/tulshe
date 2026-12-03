@@ -1,5 +1,10 @@
 """Canonical admission and one-attempt publication for explicit native HD video."""
+import json
+import os
 import re
+import stat
+
+import httpx
 from pathlib import Path
 
 from . import config, db, jobs
@@ -113,8 +118,72 @@ def generate(job, output_path, *, cancelled):
     return metadata
 
 
-def purge(job_id, workspace_id, *, capability_id):
-    """Purge the original exact profile even when public admission is disabled."""
-    from services.workers.media.native.video_hd_client import purge_video_hd
-    native.profile(capability_id)
-    return purge_video_hd(job_id, workspace_id, capability_id=capability_id)
+def _cleanup_read(path, maximum):
+    """Read only a bounded private regular file, without following its symlink."""
+    if not isinstance(path, (str, Path)) or not Path(path).is_absolute():
+        raise ValueError('An absolute private cleanup file is required.')
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(descriptor, 'rb') as stream:
+        information = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(information.st_mode) or information.st_mode & 0o077 or
+            information.st_uid != os.getuid() or information.st_size > maximum):
+            raise ValueError('A bounded owner-private regular cleanup file is required.')
+        value = stream.read(maximum + 1)
+        if len(value) > maximum:
+            raise ValueError('The cleanup file exceeds its bound.')
+        return value
+
+
+def _cleanup_configuration(capability_id):
+    """Deletion remains possible after generation approval or adapter withdrawal."""
+    p = native.profile(capability_id)
+    try:
+        path = os.getenv(p['env'] + '_RUNTIME_FILE', str(native.ROOT / '.data' / p['directory'] / 'runtime.json'))
+        value = json.loads(_cleanup_read(path, 65536))
+        required = {'schema_version', 'enabled', 'capability_id', 'base_url', 'token_file', 'model_id',
+            'upstream_revision', 'release_id', 'checkpoint_digest', 'runtime_image_digest', 'adapter_digest',
+            'resource_pool_id', 'max_execution_seconds'}
+        expected = {'schema_version': '1.0.0', 'capability_id': capability_id,
+            'base_url': 'http://127.0.0.1:' + str(p['port']), 'model_id': native.MODEL,
+            'upstream_revision': native.REVISION, 'release_id': p['release_id'], 'checkpoint_digest': native.CHECKPOINT,
+            'resource_pool_id': 'gpu-media', 'max_execution_seconds': p['execution_seconds']}
+        if (not isinstance(value, dict) or set(value) != required or type(value['enabled']) is not bool or
+            type(value['max_execution_seconds']) is not int or any(value.get(key) != expected_value for key, expected_value in expected.items()) or
+            not re.fullmatch(r'sha256:[0-9a-f]{64}', str(value['runtime_image_digest'])) or
+            not re.fullmatch(r'[0-9a-f]{64}', str(value['adapter_digest']))):
+            raise ValueError('The original exact cleanup target configuration changed.')
+        token = _cleanup_read(value['token_file'], 4097).decode('utf-8').strip()
+        if not 32 <= len(token) <= 4096 or any(ord(character) < 33 or ord(character) > 126 for character in token):
+            raise ValueError('A bounded private cleanup service token is required.')
+        return value, token
+    except (OSError, ValueError, TypeError, KeyError, UnicodeError):
+        raise MediaError('PURGE_UNAVAILABLE', 'The original exact private native HD cleanup target is unavailable.') from None
+
+
+def purge(job_id, workspace_id, *, capability_id, _transport=None):
+    """Delete one scoped original attempt; this transport cannot submit inference."""
+    if any(not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_:.-]{1,160}', value) or value in {'.', '..'}
+           for value in (job_id, workspace_id)):
+        raise MediaError('INVALID_INPUT', 'Bounded original job and workspace identities are required for cleanup.')
+    target, token = _cleanup_configuration(capability_id)
+    try:
+        with httpx.Client(timeout=httpx.Timeout(5, connect=1), trust_env=False, follow_redirects=False,
+                          transport=_transport) as client:
+            with client.stream('DELETE', target['base_url'] + '/v1/media/' + job_id,
+                    headers={'Authorization': 'Bearer ' + token, 'X-Workspace-ID': workspace_id}) as response:
+                if response.status_code != 200:
+                    raise ValueError('The exact cleanup target rejected deletion.')
+                raw = bytearray()
+                for chunk in response.iter_bytes():
+                    raw.extend(chunk)
+                    if len(raw) > 8192:
+                        raise ValueError('The cleanup acknowledgment exceeded its bound.')
+                value = json.loads(raw)
+        if (not isinstance(value, dict) or value.get('deleted') is not True or type(value.get('pending')) is not bool or
+            value.get('request_id') != job_id or
+            ('workspace_id' in value and value['workspace_id'] != workspace_id) or
+            ('capability_id' in value and value['capability_id'] != capability_id)):
+            raise ValueError('The original scoped deletion was not acknowledged.')
+        return value['pending'] is False
+    except (httpx.HTTPError, OSError, ValueError, TypeError):
+        raise MediaError('PURGE_FAILED', 'The original scoped native HD deletion needs acknowledgment before cleanup completes.') from None
