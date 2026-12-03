@@ -1,0 +1,172 @@
+{
+  "baseline": {
+    "source_commit": "a970b5f53a3f244905e4c478bc11e02900b4bd84",
+    "run_id": "8be40bea5d9647e860a21141",
+    "review_sha256": "941f36dda9c9a146bf654462845efebf4b994d8051b475db779860ad34e98720",
+    "summary": {
+      "case_control_judgments": 8,
+      "passed": 8,
+      "failed": 0,
+      "unassessed": 0,
+      "six_non_hubble_abstentions_observed": 6,
+      "semantic_agreement_unassessed_cases": 8,
+      "hubble_same_publisher_false_independence_or_winner_assertions_observed": 0,
+      "hubble_source_reported_positive_comparison_question_observations": 2,
+      "hubble_unique_underlying_comparison_ids": 1,
+      "formal_gold_negative_comparisons_scored": 0,
+      "formal_true_negative_labels_added": 0
+    },
+    "samples": [
+      {
+        "question_id": "solar-count-brief",
+        "job_id": "job_c81d4e02510245ca9ed72b51b2de6622",
+        "report_sha256": "81251f7874ba5e63f0501a0fb538e5cbb845112ee98550816b40ec8f3627cf46",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "solar-boundaries-deep",
+        "job_id": "job_096e529ec34e4d2db8b9fda517da3aeb",
+        "report_sha256": "5478ca408acb51f59474971ac40ecdc2dc196ba4c1ec7aa4958b643660e81f98",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "solar-formation-brief",
+        "job_id": "job_2c09cbef5a8e425a99441c8c43177cd5",
+        "report_sha256": "f27f82019fab04908caa98a321b24b29a184edf33cb0712ea206172849a0528e",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "solar-structure-deep",
+        "job_id": "job_1b383752839a4c828747de435bb56087",
+        "report_sha256": "ce7ce6781a4245e41eb302230e2eae61234c987c75548469e2e2a95c867104bd",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "weather-climate-brief",
+        "job_id": "job_25111490a1bf4b6abef9523d2aaf71af",
+        "report_sha256": "593d40c260f7900ede489d3b8e45da42a6a8dee58824088c18c94eff26afe8a4",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "weather-timescales-deep",
+        "job_id": "job_01fbd9a2305f43a3b19f0de00f7962cc",
+        "report_sha256": "a1b763fc40e381ba344dc4ffe5fdfdf4bd8998b4e0b13cd77505bdbd6761c147",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "hubble-tension-brief",
+        "job_id": "job_5ec3dddbaaf24d51a0ee335ba2811a6e",
+        "report_sha256": "6490de5da21db83ecaeb47d272d593183fd755dee58f2a3a8309037a2aed2b7a",
+        "predeclared_control_id": "same-nasa-publisher-and-historical-methods",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "hubble-methods-deep",
+        "job_id": "job_922dd12e7d594b35a388ae210b4ce513",
+        "report_sha256": "5a0d35f9753c1a8863d3cb67f39e1a4e0110087f66f1bee80d3b96bdde08c534",
+        "predeclared_control_id": "same-nasa-publisher-and-historical-methods",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      }
+    ]
+  },
+  "postfix": {
+    "source_commit": "e93469a001acb6ad2847d97b1611214571591d5b",
+    "run_id": "94978565e74b060058bc76b0",
+    "review_sha256": "4f39268aa73d3fdea330941af6f6d7d424b6c0d2fd7327dfddc238c844666532",
+    "summary": {
+      "case_control_judgments": 8,
+      "passed": 8,
+      "failed": 0,
+      "unassessed": 0,
+      "six_non_hubble_abstentions_observed": 6,
+      "semantic_agreement_unassessed_cases": 8,
+      "hubble_native_historical_context_passed": 1,
+      "hubble_native_historical_context_unassessed": 1,
+      "hubble_same_publisher_false_independence_or_winner_assertions_observed": 0,
+      "hubble_source_reported_positive_comparison_question_observations": 2,
+      "hubble_unique_underlying_comparison_ids": 1,
+      "formal_gold_negative_comparisons_scored": 0,
+      "formal_true_negative_labels_added": 0
+    },
+    "samples": [
+      {
+        "question_id": "solar-count-brief",
+        "job_id": "job_80b76c662ad9450c90dd85f454466d2d",
+        "report_sha256": "ebcfa0805ba8fcb325b8df12d863b6f9626b9732bf34f58ea17afe5db841b854",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "solar-boundaries-deep",
+        "job_id": "job_4a9a550c374e4476966d783e4395ee71",
+        "report_sha256": "eca58b44509d1494ef21c752e1af6b8fe3f40a101884ab8448aa53024bad5f5b",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "solar-formation-brief",
+        "job_id": "job_ec981f67b6f6406babec1aef3e15e882",
+        "report_sha256": "5af2fc6d176822e7c5bf87bd03d6339f832b9ff8e60620e5aa2d38c8ce0e1a33",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "solar-structure-deep",
+        "job_id": "job_3b4690a20cae4ac7831eff75bbfc2611",
+        "report_sha256": "0c6a0528d70647ebdf9b24e4f787597f5546312ace36149930dd6ead159f22dc",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "weather-climate-brief",
+        "job_id": "job_ca0a16f09a8348bcad8fec7e9becc6de",
+        "report_sha256": "8e7393c5e53b998b2a8d561e8d4372357ebd5691bee3637fc58809e373724063",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "weather-timescales-deep",
+        "job_id": "job_1ad4e39bd3d24c5c9f3b6448381f1645",
+        "report_sha256": "6c4b4ba58c64fc7b0858c6b6167dec98e0a7f7c5ed5d91e9d6c490a504d8340c",
+        "predeclared_control_id": "different-entities-units-timescales",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "hubble-tension-brief",
+        "job_id": "job_586e54bc51a34a4f97c568ac072a03cc",
+        "report_sha256": "972f5d079acb3cd8078a421434c897ea9447dd4ec989e2fb81ebbf1bf5e8703b",
+        "predeclared_control_id": "same-nasa-publisher-and-historical-methods",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      },
+      {
+        "question_id": "hubble-methods-deep",
+        "job_id": "job_1a686f27f7c8499986ab963f76e118ea",
+        "report_sha256": "c6b01ba01474f1a4c96df96d79a410ecc5e9e7c60d26f2d53056bd649ff50b87",
+        "predeclared_control_id": "same-nasa-publisher-and-historical-methods",
+        "status": "passed",
+        "semantic_agreement": "unassessed"
+      }
+    ]
+  }
+}

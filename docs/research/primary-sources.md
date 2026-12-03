@@ -4,8 +4,7 @@ The new explicit `research-primary-brief` and `research-primary-deep` capabiliti
 capture current permitted public pages from a reviewed collection. Their
 `research-primary-reasoned-brief/deep` counterparts add one local SGLang stage.
 They use the existing approved-web routes and canonical quote, job, source-policy,
-retention and settlement guards. Auto remains unchanged. Native/browser and
-quality campaign results are recorded separately after execution.
+retention and settlement guards. Auto remains unchanged. [Actual native/browser results and quality limitations](../dev/live-research-20261203.md) record the completed bounded campaign.
 
 Discovery matches the question against local reviewed titles/topics. No question,
 workspace file or credential is sent to a search service. One local discovery unit
@@ -56,7 +55,7 @@ curated redirects fail closed. Failed attempts stay consumed.
 
 HTML capture prefers editorial main/article content and excludes navigation,
 interactive/executable content and media. Up to eight source-local relevance-ranked exact context
-windows per page become claims, each at most640characters. Repeated title and
+windows per page become claims, each at most 640 characters. Repeated title and
 navigation terms are downweighted; nearby definitions, antecedents and causal
 details remain together. Abbreviations and decimals retain their sentence context.
 Whole captured passages and response hashes remain distinct. No substring match is represented as independent semantic
@@ -107,3 +106,5 @@ measurement-method negatives, and an affirmative unresolved tension. Two separat
 browser controls cover a true local no-match and queued policy withdrawal.
 Representative general-web coverage, human audits and production SLOs remain
 independent qualification work.
+
+The installed deployment keeps extractive primary-source research enabled with normal 9B text. Local interpretation was verified through the ordinary web client and is off by default; its automated quality gate remains false. See the linked December 3 report for exact coverage, citation-local errors and retention disposal.

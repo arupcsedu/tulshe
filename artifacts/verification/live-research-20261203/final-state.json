@@ -1,0 +1,79 @@
+{
+  "implementation_commit": "e93469a001acb6ad2847d97b1611214571591d5b",
+  "observed_at": "2026-12-03T15:15:02.449404+00:00",
+  "main_services": {
+    "api": true,
+    "api-s3": true,
+    "worker": true,
+    "worker-media": true,
+    "worker-image": true,
+    "worker-short-media": true,
+    "worker-long-media": true,
+    "worker-research": true,
+    "worker-provider": true,
+    "worker-encoding": true,
+    "cleanup": true,
+    "admin-worker": true,
+    "web": true,
+    "temporal-interactive": true,
+    "temporal-long-media": true
+  },
+  "health": {
+    "api": 200,
+    "api_s3": 200,
+    "web": 200
+  },
+  "physical_GPUs_allowed": [
+    0,
+    4
+  ],
+  "active_profiles": {
+    "0": [
+      "text"
+    ],
+    "4": []
+  },
+  "primary_extractive_enabled": true,
+  "primary_reasoned_enabled": false,
+  "reasoned_native_path_verified_in_main": true,
+  "reasoned_quality_qualified": false,
+  "main_job_count": 884,
+  "exact_own_main_delta": {
+    "jobs": 2,
+    "quotes": 2,
+    "execution_receipts": 2,
+    "journals": 4,
+    "postings": 8,
+    "available_credits": -160,
+    "charged_credits": 160,
+    "released_credits": 0,
+    "fiat_events": 0,
+    "schema_migrations": 0
+  },
+  "work_and_financial_errors": {
+    "nonterminal_jobs": 0,
+    "reserved_jobs": 0,
+    "active_admin_actions": 0,
+    "unfinished_outbox": 0,
+    "live_outbox_leases": 0,
+    "open_execution_leases": 0,
+    "held_credits": 0,
+    "unreleased_capacity": 0,
+    "quarantined_results": 0,
+    "runtime_purge_pending": 0,
+    "cache_invalidation_pending": 0,
+    "unbalanced_journals": 0,
+    "wallet_projection_drift": 0,
+    "terminal_unsettled": 0,
+    "deletion_backlog": 0
+  },
+  "same75container_ids_and_configs": true,
+  "private_DENY_state_preserved": true,
+  "private_DENY_expiry_envelope_refreshed_by_normal_reconciliation": true,
+  "preserved_existing_stash": true,
+  "safety_mode": "development",
+  "source_policy_expires_at": "2027-01-02T00:00:00Z",
+  "public_source_retention_days": 7,
+  "tested_application_code_and_contract_bytes_match_deployed": true,
+  "documentation_updated_after_verification": true
+}

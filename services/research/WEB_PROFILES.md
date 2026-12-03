@@ -143,3 +143,5 @@ report = run_web_research(
 Record the actual service/source approvals, frozen pins, attempts, source receipts
 and result separately from offline evidence. The implementation campaign did
 not supply or activate an approved SearXNG service and made no real search call.
+
+Actual December 3 NASA/NWS access, web/native integration, automated quality results and final activation are recorded in [live primary-source research](../../docs/dev/live-research-20261203.md). Extractive primary research is active; native interpretation remains unqualified and off by default.

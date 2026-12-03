@@ -1,0 +1,208 @@
+{
+  "schema_version": "captured-source-quality-v1",
+  "release_set_id": "actual-primary-science-94978565e74b060058bc76b0",
+  "release_set_digest": "c32973ac8dd45fcd53ded4997e258c93fecb8cdec57aeedf602db104c8a6ce2c",
+  "annotation_kind": "actual-source-automated",
+  "annotation_provenance": {
+    "completed_at": "2026-12-03T15:06:49.203197+00:00",
+    "dataset_id": "primary-science-live-research-20261203-v2",
+    "dataset_sha256": "d9a8a5c08029ee4044bf07c8d07bf4ae8ae58b6148f5d792a75ae97c13da7bc9",
+    "evaluator_id": "codex-independent-live-research-evaluation-postfix-regression-20261203",
+    "method": "captured-source-gold-rules-v1"
+  },
+  "source_scope": {
+    "hosts": [
+      "science.nasa.gov",
+      "www.weather.gov"
+    ],
+    "policy_receipt_sha256": "c7d16da1fbbf8fa51aa913a83441fa3f6f600f6091a9b47ec1709ca941feefa9",
+    "profile_id": "curated-primary-science-20261203",
+    "profile_sha256": "0905441bad22b4a2d4377681ea85f535d3f344d1ee6bc4d7afb65928ab449929"
+  },
+  "human_attestation_supplied": false,
+  "questions": 8,
+  "brief_questions": 4,
+  "deep_questions": 4,
+  "claims": 87,
+  "claims_assessed": 87,
+  "supported_claims": 87,
+  "claims_unassessed": 0,
+  "quote_bound_claims": 87,
+  "material_facts": 28,
+  "covered_material_facts": 26,
+  "full_reports": 0,
+  "partial_reports": 8,
+  "empty_reports": 0,
+  "interpretation_paragraphs": 15,
+  "interpretation_paragraphs_assessed": 11,
+  "supported_interpretation_paragraphs": 8,
+  "interpretation_paragraphs_unassessed": 4,
+  "comparison_gold_positive": 2,
+  "comparison_gold_negative": 0,
+  "comparison_gold_unassessed": 0,
+  "comparison_predictions_positive": 2,
+  "comparison_true_positive": 2,
+  "comparison_false_positive": 0,
+  "comparison_false_negative": 0,
+  "comparison_true_negative": 0,
+  "comparison_unassessed": 0,
+  "input_tokens": 9972,
+  "output_tokens": 2618,
+  "paid_upstream_calls": 0,
+  "claim_support_precision": 1.0,
+  "claim_assessment_coverage": 1.0,
+  "exact_quote_binding_precision": 1.0,
+  "material_fact_coverage": 0.9285714285714286,
+  "interpretation_support_precision": 0.7272727272727273,
+  "interpretation_assessment_coverage": 0.7333333333333333,
+  "contradiction_precision": 1.0,
+  "contradiction_recall": 1.0,
+  "report_quality_rubric": {
+    "relevance": {
+      "mean": 2.75,
+      "assessed": 8,
+      "unassessed": 0,
+      "maximum": 4
+    },
+    "completeness": {
+      "mean": 3.75,
+      "assessed": 8,
+      "unassessed": 0,
+      "maximum": 4
+    },
+    "clarity": {
+      "mean": 2.375,
+      "assessed": 8,
+      "unassessed": 0,
+      "maximum": 4
+    },
+    "source_context": {
+      "mean": 2.625,
+      "assessed": 8,
+      "unassessed": 0,
+      "maximum": 4
+    },
+    "uncertainty": {
+      "mean": 3.25,
+      "assessed": 8,
+      "unassessed": 0,
+      "maximum": 4
+    }
+  },
+  "full_report_rate": 0.0,
+  "median_wall_seconds": 15.917747,
+  "p95_wall_seconds": 23.8197,
+  "minimum_questions": {
+    "deep_research": 4,
+    "research_brief": 4
+  },
+  "enough_release_questions": true,
+  "bounded_dataset_targets": {
+    "enough_bounded_questions": true,
+    "claim_support_at_least_95_percent": true,
+    "material_fact_coverage_at_least_90_percent": true,
+    "all_sources_quote_bound": true,
+    "interpretation_support_at_least_95_percent": false,
+    "comparison_precision_at_least_95_percent": true,
+    "comparison_recall_at_least_90_percent": true,
+    "all_gold_comparisons_assessed": true,
+    "rubric_at_least_3_of_4": false
+  },
+  "bounded_dataset_target_met": false,
+  "research_quality_gate_met": false,
+  "samples": [
+    {
+      "question_id": "solar-count-brief",
+      "report_sha256": "ebcfa0805ba8fcb325b8df12d863b6f9626b9732bf34f58ea17afe5db841b854",
+      "claims": 8,
+      "material_facts": 3,
+      "covered_material_facts": 3,
+      "interpretation_paragraphs": 0,
+      "supported_interpretation_paragraphs": 0,
+      "comparisons": []
+    },
+    {
+      "question_id": "solar-boundaries-deep",
+      "report_sha256": "eca58b44509d1494ef21c752e1af6b8fe3f40a101884ab8448aa53024bad5f5b",
+      "claims": 8,
+      "material_facts": 3,
+      "covered_material_facts": 2,
+      "interpretation_paragraphs": 2,
+      "supported_interpretation_paragraphs": 1,
+      "comparisons": []
+    },
+    {
+      "question_id": "solar-formation-brief",
+      "report_sha256": "5af2fc6d176822e7c5bf87bd03d6339f832b9ff8e60620e5aa2d38c8ce0e1a33",
+      "claims": 8,
+      "material_facts": 3,
+      "covered_material_facts": 3,
+      "interpretation_paragraphs": 2,
+      "supported_interpretation_paragraphs": 2,
+      "comparisons": []
+    },
+    {
+      "question_id": "solar-structure-deep",
+      "report_sha256": "0c6a0528d70647ebdf9b24e4f787597f5546312ace36149930dd6ead159f22dc",
+      "claims": 8,
+      "material_facts": 4,
+      "covered_material_facts": 4,
+      "interpretation_paragraphs": 3,
+      "supported_interpretation_paragraphs": 0,
+      "comparisons": []
+    },
+    {
+      "question_id": "weather-climate-brief",
+      "report_sha256": "8e7393c5e53b998b2a8d561e8d4372357ebd5691bee3637fc58809e373724063",
+      "claims": 7,
+      "material_facts": 4,
+      "covered_material_facts": 4,
+      "interpretation_paragraphs": 0,
+      "supported_interpretation_paragraphs": 0,
+      "comparisons": []
+    },
+    {
+      "question_id": "weather-timescales-deep",
+      "report_sha256": "6c4b4ba58c64fc7b0858c6b6167dec98e0a7f7c5ed5d91e9d6c490a504d8340c",
+      "claims": 8,
+      "material_facts": 4,
+      "covered_material_facts": 4,
+      "interpretation_paragraphs": 2,
+      "supported_interpretation_paragraphs": 2,
+      "comparisons": []
+    },
+    {
+      "question_id": "hubble-tension-brief",
+      "report_sha256": "972f5d079acb3cd8078a421434c897ea9447dd4ec989e2fb81ebbf1bf5e8703b",
+      "claims": 16,
+      "material_facts": 3,
+      "covered_material_facts": 3,
+      "interpretation_paragraphs": 3,
+      "supported_interpretation_paragraphs": 1,
+      "comparisons": [
+        {
+          "id": "nasa-overview-source-reported-hubble-tension",
+          "gold_label": "possible_conflict",
+          "prediction": "possible_conflict"
+        }
+      ]
+    },
+    {
+      "question_id": "hubble-methods-deep",
+      "report_sha256": "c6b01ba01474f1a4c96df96d79a410ecc5e9e7c60d26f2d53056bd649ff50b87",
+      "claims": 24,
+      "material_facts": 4,
+      "covered_material_facts": 3,
+      "interpretation_paragraphs": 3,
+      "supported_interpretation_paragraphs": 2,
+      "comparisons": [
+        {
+          "id": "nasa-overview-source-reported-hubble-tension",
+          "gold_label": "possible_conflict",
+          "prediction": "possible_conflict"
+        }
+      ]
+    }
+  ],
+  "qualification_note": "Actual-source receipt/automated gold-rule annotations are declared source-bound inputs, not authenticated network capture or human review. Quote integrity, limited gold-rule support, interpretation support, unassessed comparisons, coverage, rubric and wall timings have separate denominators. Possible conflicts do not prove a source false. This bounded set cannot establish production research quality or an SLO."
+}

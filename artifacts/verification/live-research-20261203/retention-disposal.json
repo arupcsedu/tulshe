@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "disposed_at": "2026-12-03T15:23:48.246267+00:00",
+  "disposal_before_earliest_seven_day_source_expiry": true,
+  "owned_reference_RAM_removed": true,
+  "private_capture_report_and_export_copies_removed": true,
+  "browser_traces_and_ephemeral_fixture_keys_removed": true,
+  "own_disposable_PG_schemas_containers_volumes_networks_removed": true,
+  "original_failed_driver_outcomes_and_source_free_metadata_retained": true,
+  "file_count_removed": 152,
+  "bytes_removed": 80756492,
+  "inventory_sha256": "0f8c961475b8212a2b23d6e91922a05ead3c3d95c6781189c6c404ad0ac91254",
+  "main_application_reports_retained": 2,
+  "main_application_reports_max_retention_days": 7,
+  "main_application_reports_earliest_expiry": "2026-12-10T15:05:11.614682+00:00",
+  "scope": "Only exact root-owned QA capture/reference/annotation/run paths were removed. Active main reports keep their accepted source/workspace retention. Git contains source-free hashes, metrics and source-policy metadata.",
+  "main_report_expiry_verified_from_actual_readonly_database_at": "2026-12-03T15:25:02.585204+00:00",
+  "main_report_expiry_provenance": "Actual scoped read-only query of the two retained main reports after private QA artifact disposal"
+}

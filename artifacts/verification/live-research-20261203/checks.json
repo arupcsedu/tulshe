@@ -1,0 +1,40 @@
+{
+  "research_unit": {
+    "passed": 285,
+    "junit_sha256": "f10fe10e5d6009fa090892fc56870bd88fadb60962c31a4a59000c7ce0647291"
+  },
+  "owned_postgresql_API": {
+    "passed": 102,
+    "receipt_sha256": "656c366bc79d41792963d390817696bf21f4ce465bad222da09f37e1367a623b",
+    "owned_container_volume_network_removed": true,
+    "tested_application_code_and_contract_bytes_match_deployed": true,
+    "documentation_only_changes_after_check": [
+      "services/research/WEB_PROFILES.md"
+    ]
+  },
+  "web_unit": {
+    "passed": 632,
+    "receipt_sha256": "598ca9b41aa7873e4d1d0e2278f185504427ca18a1d273b2e648ab3d48966d09",
+    "frontend_unchanged_during_retrieval_fix": true
+  },
+  "web_build": {
+    "passed": true,
+    "receipt_sha256": "2607dbc92028cdaa6567cfff639294e786bbc36bcd43af54c0bc575994e476c4"
+  },
+  "contracts": {
+    "passed": true,
+    "receipt_sha256": "ee2ef96ff33571a9e49567c1cec3c076ddded9d8355db2028348b32f4ce5ce34"
+  },
+  "browser_and_native": {
+    "baseline_combined_ten": true,
+    "postfix_ten": true,
+    "ordinary_main_two": true,
+    "source_responses_mocked": false,
+    "GPU_devices_allowed": [
+      0,
+      4
+    ],
+    "native_device_used": 0
+  },
+  "GitHub_CI_repair_or_wait_performed": false
+}

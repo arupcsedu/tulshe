@@ -1,0 +1,475 @@
+{
+  "implementation_commit": "e93469a001acb6ad2847d97b1611214571591d5b",
+  "annotation_scope": "Actual permitted sources; development safety; same eight predeclared questions before/after retrieval fix; main canaries assess integration.",
+  "phases": [
+    {
+      "phase": "baseline",
+      "source_commit": "a970b5f53a3f244905e4c478bc11e02900b4bd84",
+      "jobs": [
+        {
+          "name": "solar-count-brief",
+          "id": "job_c81d4e02510245ca9ed72b51b2de6622",
+          "state": "partial",
+          "charged_credits": 80,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "81251f7874ba5e63f0501a0fb538e5cbb845112ee98550816b40ec8f3627cf46",
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "solar-boundaries-deep",
+          "id": "job_096e529ec34e4d2db8b9fda517da3aeb",
+          "state": "partial",
+          "charged_credits": 350,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "5478ca408acb51f59474971ac40ecdc2dc196ba4c1ec7aa4958b643660e81f98",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1102,
+            "output_tokens": 321,
+            "total_tokens": 1423
+          },
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "solar-formation-brief",
+          "id": "job_2c09cbef5a8e425a99441c8c43177cd5",
+          "state": "partial",
+          "charged_credits": 80,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "f27f82019fab04908caa98a321b24b29a184edf33cb0712ea206172849a0528e",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1110,
+            "output_tokens": 429,
+            "total_tokens": 1539
+          },
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "solar-structure-deep",
+          "id": "job_1b383752839a4c828747de435bb56087",
+          "state": "partial",
+          "charged_credits": 350,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "ce7ce6781a4245e41eb302230e2eae61234c987c75548469e2e2a95c867104bd",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1110,
+            "output_tokens": 455,
+            "total_tokens": 1565
+          },
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "weather-climate-brief",
+          "id": "job_25111490a1bf4b6abef9523d2aaf71af",
+          "state": "partial",
+          "charged_credits": 80,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "593d40c260f7900ede489d3b8e45da42a6a8dee58824088c18c94eff26afe8a4",
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "weather-timescales-deep",
+          "id": "job_01fbd9a2305f43a3b19f0de00f7962cc",
+          "state": "partial",
+          "charged_credits": 350,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "a1b763fc40e381ba344dc4ffe5fdfdf4bd8998b4e0b13cd77505bdbd6761c147",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1004,
+            "output_tokens": 296,
+            "total_tokens": 1300
+          },
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "hubble-tension-brief",
+          "id": "job_5ec3dddbaaf24d51a0ee335ba2811a6e",
+          "state": "partial",
+          "charged_credits": 80,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "6490de5da21db83ecaeb47d272d593183fd755dee58f2a3a8309037a2aed2b7a",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1403,
+            "output_tokens": 538,
+            "total_tokens": 1941
+          },
+          "sources": 2,
+          "claims": 16,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "hubble-methods-deep",
+          "id": "job_922dd12e7d594b35a388ae210b4ce513",
+          "state": "partial",
+          "charged_credits": 350,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "5a0d35f9753c1a8863d3cb67f39e1a4e0110087f66f1bee80d3b96bdde08c534",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1704,
+            "output_tokens": 535,
+            "total_tokens": 2239
+          },
+          "sources": 3,
+          "claims": 24,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "nomatch-control",
+          "id": "job_160f753507f1495cbe557e3146832ac5",
+          "state": "partial",
+          "charged_credits": 0,
+          "released_credits": 80,
+          "held_credits": 0,
+          "report_sha256": "04996289794bc24cb674521cba51d281d3a58976db011deb4ce2eac98a801b49",
+          "sources": 0,
+          "claims": 0,
+          "coverage": "none",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "withdraw-control",
+          "id": "job_e8a75dae42cc44de830e2f4a78a956a4",
+          "state": "failed",
+          "charged_credits": 0,
+          "released_credits": 80,
+          "held_credits": 0
+        }
+      ],
+      "job_count": 10,
+      "native_completed": 6,
+      "charged": 1720,
+      "released": 160,
+      "held": 0,
+      "read_only_canonical_join_passed": true,
+      "canonical_receipt_sha256": "e260bd0a328cb3ac8427251754f6b6103b1702423cc9a241e6c20f031f1ed0f3",
+      "input_tokens": 7433,
+      "output_tokens": 2574
+    },
+    {
+      "phase": "postfix",
+      "source_commit": "e93469a001acb6ad2847d97b1611214571591d5b",
+      "jobs": [
+        {
+          "name": "solar-count-brief",
+          "id": "job_80b76c662ad9450c90dd85f454466d2d",
+          "state": "partial",
+          "charged_credits": 80,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "ebcfa0805ba8fcb325b8df12d863b6f9626b9732bf34f58ea17afe5db841b854",
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "solar-boundaries-deep",
+          "id": "job_4a9a550c374e4476966d783e4395ee71",
+          "state": "partial",
+          "charged_credits": 350,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "eca58b44509d1494ef21c752e1af6b8fe3f40a101884ab8448aa53024bad5f5b",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1499,
+            "output_tokens": 333,
+            "total_tokens": 1832
+          },
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "solar-formation-brief",
+          "id": "job_ec981f67b6f6406babec1aef3e15e882",
+          "state": "partial",
+          "charged_credits": 80,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "5af2fc6d176822e7c5bf87bd03d6339f832b9ff8e60620e5aa2d38c8ce0e1a33",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1490,
+            "output_tokens": 314,
+            "total_tokens": 1804
+          },
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "solar-structure-deep",
+          "id": "job_3b4690a20cae4ac7831eff75bbfc2611",
+          "state": "partial",
+          "charged_credits": 350,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "0c6a0528d70647ebdf9b24e4f787597f5546312ace36149930dd6ead159f22dc",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1712,
+            "output_tokens": 541,
+            "total_tokens": 2253
+          },
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "weather-climate-brief",
+          "id": "job_ca0a16f09a8348bcad8fec7e9becc6de",
+          "state": "partial",
+          "charged_credits": 80,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "8e7393c5e53b998b2a8d561e8d4372357ebd5691bee3637fc58809e373724063",
+          "sources": 1,
+          "claims": 7,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "weather-timescales-deep",
+          "id": "job_1ad4e39bd3d24c5c9f3b6448381f1645",
+          "state": "partial",
+          "charged_credits": 350,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "6c4b4ba58c64fc7b0858c6b6167dec98e0a7f7c5ed5d91e9d6c490a504d8340c",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1365,
+            "output_tokens": 362,
+            "total_tokens": 1727
+          },
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "hubble-tension-brief",
+          "id": "job_586e54bc51a34a4f97c568ac072a03cc",
+          "state": "partial",
+          "charged_credits": 80,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "972f5d079acb3cd8078a421434c897ea9447dd4ec989e2fb81ebbf1bf5e8703b",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 1902,
+            "output_tokens": 524,
+            "total_tokens": 2426
+          },
+          "sources": 2,
+          "claims": 16,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "hubble-methods-deep",
+          "id": "job_1a686f27f7c8499986ab963f76e118ea",
+          "state": "partial",
+          "charged_credits": 350,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "c6b01ba01474f1a4c96df96d79a410ecc5e9e7c60d26f2d53056bd649ff50b87",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 2004,
+            "output_tokens": 544,
+            "total_tokens": 2548
+          },
+          "sources": 3,
+          "claims": 24,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "nomatch-control",
+          "id": "job_c15dc943dece4a99a3fb0389c44c6f87",
+          "state": "partial",
+          "charged_credits": 0,
+          "released_credits": 80,
+          "held_credits": 0,
+          "report_sha256": "ef151d71d85b458a208e06d9fcc4c04e278816df71987703410fb81da67dbf3a",
+          "sources": 0,
+          "claims": 0,
+          "coverage": "none",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "withdraw-control",
+          "id": "job_4d2bcba5d6414c45ac65155a133a1b9a",
+          "state": "failed",
+          "charged_credits": 0,
+          "released_credits": 80,
+          "held_credits": 0
+        }
+      ],
+      "job_count": 10,
+      "native_completed": 6,
+      "charged": 1720,
+      "released": 160,
+      "held": 0,
+      "read_only_canonical_join_passed": true,
+      "canonical_receipt_sha256": "9f0cba639eafd5a6a3a41e6f6911ee93196a4b7a9fb825fe1a02f074e4812d9f",
+      "input_tokens": 9972,
+      "output_tokens": 2618
+    },
+    {
+      "phase": "main",
+      "source_commit": "e93469a001acb6ad2847d97b1611214571591d5b",
+      "jobs": [
+        {
+          "name": "main-primary-nws-extractive",
+          "id": "job_5c0c85501d874a5a8e4dc2775c4d8349",
+          "state": "partial",
+          "charged_credits": 80,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "d5e5b2963ff190598d4cbe36dba0fe9d6a400d5ca0fabe91f0e06048723bc859",
+          "physical_device": null,
+          "sources": 1,
+          "claims": 7,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        },
+        {
+          "name": "main-primary-hubble-reasoned",
+          "id": "job_cd898a6f949d4e0288583b1bf1b2ab49",
+          "state": "partial",
+          "charged_credits": 80,
+          "released_credits": 0,
+          "held_credits": 0,
+          "report_sha256": "56ede07c137e2acc7b9b4af00056148e3a5775032b3dce6ed2b7c4520ed30904",
+          "usage": {
+            "input_tokens": 1607,
+            "output_tokens": 553,
+            "total_tokens": 2160,
+            "authoritative": true
+          },
+          "physical_device": 0,
+          "sources": 1,
+          "claims": 8,
+          "coverage": "partial",
+          "human_audited": false,
+          "quality_qualified": false
+        }
+      ],
+      "job_count": 2,
+      "native_completed": 1,
+      "charged": 160,
+      "released": 0,
+      "held": 0,
+      "read_only_canonical_join_passed": true,
+      "canonical_receipt_sha256": "62adcd74ceb8abb9664b5d96bc22abe2ea977e3e0ede2e3fe7313601bf743c53",
+      "input_tokens": 1607,
+      "output_tokens": 553
+    }
+  ],
+  "successful_combined_jobs": 22,
+  "successful_combined_native_calls": 13,
+  "total_own_jobs_including_earlier_extractive": 23,
+  "total_own_charged": 3680,
+  "total_own_released": 320,
+  "held_credits": 0,
+  "prior_failed_windows_preserved": [
+    {
+      "kind": "receipt-name collision before browser",
+      "jobs": 0,
+      "native": 0
+    },
+    {
+      "kind": "source deep-link dialog after first extractive report",
+      "jobs": 1,
+      "native": 0,
+      "charged": 80
+    },
+    {
+      "kind": "CPU process launch stopped before admission; cause unresolved",
+      "jobs": 0,
+      "native": 0
+    },
+    {
+      "kind": "zero-charge control expected settled instead of released",
+      "existing_jobs": 9,
+      "included_in_baseline_combined_ten": true,
+      "continuation_new_jobs": 1,
+      "continuation_new_native": 0,
+      "original_failed_receipts_remain_failed": true
+    }
+  ],
+  "native_count_basis": "One completed immutable client request joined to native usage and original encrypted PostgreSQL synthesis. No independent server counter, packet capture or CUDA utilization meter.",
+  "main_delta": {
+    "jobs": 2,
+    "quotes": 2,
+    "execution_receipts": 2,
+    "journals": 4,
+    "postings": 8,
+    "available_credits": -160,
+    "charged_credits": 160,
+    "released_credits": 0,
+    "fiat_events": 0,
+    "schema_migrations": 0
+  },
+  "safety_mode": "development",
+  "source_responses_mocked": false,
+  "human_attestation_supplied": false
+}

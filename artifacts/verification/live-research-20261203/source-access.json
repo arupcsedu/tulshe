@@ -1,0 +1,253 @@
+{
+  "profile_id": "curated-primary-science-20261203",
+  "profile_version": "curated-primary-v2-context-20261203",
+  "profile_sha256": "0905441bad22b4a2d4377681ea85f535d3f344d1ee6bc4d7afb65928ab449929",
+  "profile_file_sha256": "eb0ce0e594b401cb6f3378ceac657e47c772866df34241e532d51eef89568105",
+  "policy_review_receipt_sha256": "c7d16da1fbbf8fa51aa913a83441fa3f6f600f6091a9b47ec1709ca941feefa9",
+  "reviewed_at": "2026-12-03T14:06:47.762253+00:00",
+  "expires_at": "2027-01-02T00:00:00Z",
+  "human_attestation_supplied": false,
+  "question_transferred_to_sources_or_search": false,
+  "source_scope": "Five literal primary pages, two publishers; NASA historical articles share one publisher. Local discovery, bounded collection coverage.",
+  "local_retention_days": 7,
+  "server_log_retention_claimed": false,
+  "approved_pages": [
+    {
+      "title": "Hubble Constant and Tension",
+      "url": "https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-constant-and-tension/",
+      "topics": [
+        "Hubble constant",
+        "Hubble tension",
+        "cosmic expansion",
+        "Planck",
+        "cosmic microwave background",
+        "distance ladder",
+        "Cepheid",
+        "supernovae"
+      ]
+    },
+    {
+      "title": "Improved Hubble Yardstick Gives Fresh Evidence for New Physics in the Universe",
+      "url": "https://science.nasa.gov/missions/hubble/improved-hubble-yardstick-gives-fresh-evidence-for-new-physics-in-the-universe/",
+      "topics": [
+        "Hubble constant",
+        "Hubble tension",
+        "Planck",
+        "distance ladder",
+        "cosmic expansion",
+        "universe",
+        "67",
+        "73"
+      ]
+    },
+    {
+      "title": "Cosmic Magnifying Glasses Yield Independent Measure of Universe's Expansion",
+      "url": "https://science.nasa.gov/missions/hubble/cosmic-magnifying-glasses-yield-independent-measure-of-universes-expansion/",
+      "topics": [
+        "Hubble constant",
+        "Hubble tension",
+        "Planck",
+        "gravitational lens",
+        "cosmic expansion",
+        "universe",
+        "67",
+        "73"
+      ]
+    },
+    {
+      "title": "Solar System Facts",
+      "url": "https://science.nasa.gov/solar-system/solar-system-facts/",
+      "topics": [
+        "solar system",
+        "planet",
+        "planets",
+        "dwarf planets",
+        "Sun",
+        "Pluto"
+      ]
+    },
+    {
+      "title": "Climate versus Weather",
+      "url": "https://www.weather.gov/climateservices/CvW",
+      "topics": [
+        "weather",
+        "climate",
+        "atmosphere",
+        "forecast",
+        "climate normals"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "host": "science.nasa.gov",
+      "license": "NASA informational/editorial text use with attribution; third-party content excluded",
+      "retention_days": 7,
+      "max_capture_chars": 16000
+    },
+    {
+      "host": "www.weather.gov",
+      "license": "NWS public-domain text unless marked otherwise; attribution and no endorsement",
+      "retention_days": 7,
+      "max_capture_chars": 5000
+    }
+  ],
+  "actual_access_probes": [
+    {
+      "url": "https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-constant-and-tension/",
+      "host": "science.nasa.gov",
+      "passed": true,
+      "body_retained": false,
+      "actual_pinned_public_TLS": true,
+      "GET_attempts": 2,
+      "robots": {
+        "status": 200,
+        "sha256": "a040536bacce7845d5ebbb6aafe55a058159db1898404dbb1f453dde835cfeb4",
+        "bytes": 118,
+        "allowed": true,
+        "crawl_delay_seconds": null,
+        "request_rate": null
+      },
+      "page": {
+        "status": 200,
+        "sha256": "aaa3f2f5aa6ed0526b1894e9bdff0510e3dfe928f6db5b0bfdc9ea2b8eea5f22",
+        "bytes": 302146,
+        "mime": "text/html; charset=UTF-8",
+        "x_robots_tag": null,
+        "content_encoding": "identity"
+      },
+      "elapsed_seconds": 1.322
+    },
+    {
+      "url": "https://science.nasa.gov/missions/hubble/improved-hubble-yardstick-gives-fresh-evidence-for-new-physics-in-the-universe/",
+      "host": "science.nasa.gov",
+      "passed": true,
+      "body_retained": false,
+      "actual_pinned_public_TLS": true,
+      "GET_attempts": 2,
+      "robots": {
+        "status": 200,
+        "sha256": "a040536bacce7845d5ebbb6aafe55a058159db1898404dbb1f453dde835cfeb4",
+        "bytes": 118,
+        "allowed": true,
+        "crawl_delay_seconds": null,
+        "request_rate": null
+      },
+      "page": {
+        "status": 200,
+        "sha256": "4fc589a6160e65608bacb6b074c333d164d3db3c42dc6bc157ceb9af7a0929ac",
+        "bytes": 345301,
+        "mime": "text/html; charset=UTF-8",
+        "x_robots_tag": null,
+        "content_encoding": "identity"
+      },
+      "elapsed_seconds": 2.602
+    },
+    {
+      "url": "https://science.nasa.gov/missions/hubble/cosmic-magnifying-glasses-yield-independent-measure-of-universes-expansion/",
+      "host": "science.nasa.gov",
+      "passed": true,
+      "body_retained": false,
+      "actual_pinned_public_TLS": true,
+      "GET_attempts": 2,
+      "robots": {
+        "status": 200,
+        "sha256": "a040536bacce7845d5ebbb6aafe55a058159db1898404dbb1f453dde835cfeb4",
+        "bytes": 118,
+        "allowed": true,
+        "crawl_delay_seconds": null,
+        "request_rate": null
+      },
+      "page": {
+        "status": 200,
+        "sha256": "434c42e3d67cef866e6150845739a6224975c19d37dfa1067cb122772ee0491c",
+        "bytes": 323627,
+        "mime": "text/html; charset=UTF-8",
+        "x_robots_tag": null,
+        "content_encoding": "identity"
+      },
+      "elapsed_seconds": 2.044
+    },
+    {
+      "url": "https://science.nasa.gov/solar-system/solar-system-facts/",
+      "host": "science.nasa.gov",
+      "passed": true,
+      "body_retained": false,
+      "actual_pinned_public_TLS": true,
+      "GET_attempts": 2,
+      "robots": {
+        "status": 200,
+        "sha256": "a040536bacce7845d5ebbb6aafe55a058159db1898404dbb1f453dde835cfeb4",
+        "bytes": 118,
+        "allowed": true,
+        "crawl_delay_seconds": null,
+        "request_rate": null
+      },
+      "page": {
+        "status": 200,
+        "sha256": "49d32d1cf565f5fe2084fd1a7554a1aa9c4492281ddab381bbe8a502b628510a",
+        "bytes": 313822,
+        "mime": "text/html; charset=UTF-8",
+        "x_robots_tag": null,
+        "content_encoding": "identity"
+      },
+      "elapsed_seconds": 1.314
+    },
+    {
+      "url": "https://www.usgs.gov/faqs/what-difference-between-earthquake-magnitude-and-earthquake-intensity-what-modified-mercalli",
+      "host": "www.usgs.gov",
+      "passed": false,
+      "body_retained": false,
+      "actual_pinned_public_TLS": true,
+      "GET_attempts": 2,
+      "robots": {
+        "status": 200,
+        "sha256": "20fea4f9e919c333a73389ce5c419f5f653451423d5116a837d4548f8f0d0c57",
+        "bytes": 1636,
+        "allowed": true,
+        "crawl_delay_seconds": null,
+        "request_rate": null
+      },
+      "error_class": "ResearchError",
+      "error_code": "SOURCE_UNAVAILABLE",
+      "elapsed_seconds": 4.244
+    },
+    {
+      "url": "https://www.weather.gov/climateservices/CvW",
+      "host": "www.weather.gov",
+      "passed": true,
+      "body_retained": false,
+      "actual_pinned_public_TLS": true,
+      "GET_attempts": 2,
+      "robots": {
+        "status": 404,
+        "sha256": "53af482b02d673db526f544ac3c2ff1d7018505a9e1275f4164b80c0ac0eb32f",
+        "bytes": 28808,
+        "allowed": true,
+        "crawl_delay_seconds": null,
+        "request_rate": null
+      },
+      "page": {
+        "status": 200,
+        "sha256": "fa0fe5c3259da0b8829acd202babfb384ee5baf9c8b89ee9ba17ac27b7324aad",
+        "bytes": 31700,
+        "mime": "text/html; charset=UTF-8",
+        "x_robots_tag": null,
+        "content_encoding": "identity"
+      },
+      "elapsed_seconds": 2.215
+    }
+  ],
+  "probe_receipt_sha256": "3e3352b327352dbb307299d630a2bd22585f5c3d8595f7e64875fb7839cf42bb",
+  "blocked_sources": [
+    {
+      "host": "www.usgs.gov",
+      "reason": "SOURCE_UNAVAILABLE",
+      "approved_for_active_collection": false
+    }
+  ],
+  "official_rights_references": [
+    "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "https://www.weather.gov/disclaimer"
+  ]
+}

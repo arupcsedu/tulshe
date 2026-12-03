@@ -1,4 +1,4 @@
-Live research implementation is now undergoing real-source/native web verification. The [reviewed primary-source design and policy](../research/primary-sources.md) adds five NASA/NWS pages, source retention disclosure, bounded interpretation and a separate automated quality audit. Actual acceptance is recorded after the campaign completes.
+Live primary-source research implementation, access/retention checks, browser/native integration and automated evaluation are complete for the [December 3 bounded wave](live-research-20261203.md). The same-set regression delivers 26/28 strict fact anchors and 27/28 source-bound semantic facts; interpretation/citation and clarity failures keep research-quality qualification false. Five NASA/NWS pages are live, extractive research remains enabled, and model-assisted research was verified in main then left off by default.
 
 December 3 checkpoint: [December 3 native expansion](native-expansion-20261203.md) completed 31 browser jobs / 37 native generation calls, including nine ordinary-main jobs. All 15 main services are healthy, canonical 9B is active on A100 0, and A100 4 is idle. Required-safety recovery has isolated synthetic-fixture scope; main remains development safety. The original 193-requirement brief remains incomplete.
 
@@ -628,3 +628,21 @@ not qualified by this wave. The original 193-row ledger is unchanged. GitHub CI
 repair and waits remain skipped. Next independent qualification work is a real
 moderation scanner, representative quality/load campaigns and any separately
 selected cache/model combinations; no tasks remain within this bounded wave.
+
+
+### December 3 — Actual primary-source research and quality audit
+
+See [implementation and measured limitations](live-research-20261203.md) and
+[machine evidence](../../artifacts/verification/live-research-20261203/campaigns.json).
+This wave reconciles 22 combined browser jobs and 13 native calls, including two
+ordinary-main jobs; one earlier extractive harness run is retained separately.
+Source rules, publication/retention disclosures, comparison integrity,
+quote/paragraph/fact/rubric auditing and source-local contextual retrieval are
+implemented. All 285 research and 102 API tests pass, alongside the unchanged
+632 frontend tests, build and contracts.
+
+All 15 services are healthy. Normal 9B/calculator service uses A100 0; A100 4 is
+idle. Live primary-source extractive research is enabled. Native interpretation
+was verified in main, remains unqualified and is off by default. General search,
+representative holdouts, citation-local quality improvements and human/production
+qualification remain. The original 193-requirement brief remains incomplete.
