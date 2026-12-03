@@ -1141,7 +1141,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -1196,7 +1196,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -5011,7 +5011,7 @@
         ],
         "completion_reason": "source_budget_exhausted",
         "component_pins": {
-          "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+          "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
           "pipeline_release_id": "workspace-text-research-v1",
           "source_scope": "selected-workspace-text-v1",
           "verifier": "workspace-text-byte-range-sha256-v1",
@@ -5132,7 +5132,7 @@
         "project_id": "project_fixture",
         "release_id": "workspace-text-research-v1",
         "research_document_pins": {
-          "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+          "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
           "pipeline_release_id": "workspace-text-research-v1",
           "source_scope": "selected-workspace-text-v1",
           "verifier": "workspace-text-byte-range-sha256-v1",
@@ -5202,7 +5202,7 @@
             ],
             "completion_reason": "source_budget_exhausted",
             "component_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -5881,7 +5881,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -5936,7 +5936,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -9113,7 +9113,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -9168,7 +9168,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -11498,7 +11498,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -11553,7 +11553,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -14448,7 +14448,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -14503,7 +14503,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -16657,7 +16657,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",
@@ -16712,7 +16712,7 @@
             "readiness": "dev_ready",
             "release_id": "workspace-text-research-v1",
             "research_document_pins": {
-              "pipeline_digest": "26e42592c8cd648560c471aed1c60623a9212afbb44fe22e9ffbe39fa45c333f",
+              "pipeline_digest": "0e133083d6391e2af21bb7c52c5aec76695a6c78c1a4e7e582334c9038e63b08",
               "pipeline_release_id": "workspace-text-research-v1",
               "source_scope": "selected-workspace-text-v1",
               "verifier": "workspace-text-byte-range-sha256-v1",

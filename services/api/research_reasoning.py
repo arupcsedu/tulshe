@@ -9,7 +9,7 @@ def _validate_publication(quote,result,*,conn,job_id):
     qualification=report.get('qualification',{})
     # Frozen corpus mechanics can never masquerade as approved live research.
     protocol.need(qualification.get('profile')==protocol.RELEASE and qualification.get('synthetic_corpus')is False
-                  and qualification.get('live_search')is True and qualification.get('qualified')is False
+                  and qualification.get('qualified')is False
                   and qualification.get('human_audited')is False and qualification.get('independent_corroboration')is False,'REPORT_POLICY')
     from .research_web import validate_publication as validate_sources
     validate_sources(quote,result) # Original source, expiry, budgets and citation verifier.

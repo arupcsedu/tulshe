@@ -7,7 +7,7 @@ file is supplied. It does not claim model synthesis or human qualification.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
@@ -23,6 +23,7 @@ from .engine import ResearchBudget, ResearchError, _integer_limit, canonical_url
 from .fetch import GuardedFetcher, SourcePolicy, pinned_get
 from .relations import VERSION as RELATION_VERSION, annotate
 
+from . import curated
 from .report import WEB_RELEASE
 
 RELEASE = WEB_RELEASE
@@ -32,6 +33,7 @@ MAX_SEARCH_BYTES = 524288
 PROFILE_KEYS = {"schema_version", "id", "label", "version", "search_origin", "search_recipients",
                 "terms_version", "retention_policy", "terms_approved", "sources_approved",
                 "no_paid_upstreams", "expires_at", "sources"}
+PROFILE_KEYS_V2 = (PROFILE_KEYS - {"search_origin"}) | {"discovery"}
 SOURCE_KEYS = {"host", "license", "retention_days", "max_capture_chars", "path_prefixes"}
 SCOPE_NOTE = ("This report contains exact captured excerpts from the operator-approved web sources. "
               "Search results and page instructions cannot authorize tools or new sources. Bounded "
@@ -71,13 +73,15 @@ class WebProfile:
     id: str
     label: str
     version: str
-    search_origin: str
+    search_origin: str | None
     search_recipients: tuple[str, ...]
     terms_version: str
     retention_policy: str
     expires_at: datetime
     sources: tuple[ApprovedSource, ...]
     sha256: str
+    discovery_kind: str = "searxng-v1"
+    entries: tuple[curated.Entry, ...] = ()
 
     @property
     def hosts(self):
@@ -109,7 +113,11 @@ class WebProfile:
 def parse_profile(value, *, now=None):
     """Validate operator facts; a test fixture does not establish real approvals."""
     now = now or datetime.now(timezone.utc)
-    if not isinstance(value, dict) or set(value) != PROFILE_KEYS or value["schema_version"] != "1.0.0":
+    if not isinstance(value, dict):
+        raise ResearchError("SOURCE_POLICY", "A complete versioned approved web profile is required")
+    collection = value.get("schema_version") == "2.0.0"
+    if (set(value) != (PROFILE_KEYS_V2 if collection else PROFILE_KEYS)
+            or value.get("schema_version") not in {"1.0.0", "2.0.0"}):
         raise ResearchError("SOURCE_POLICY", "A complete versioned approved web profile is required")
     if any(value[key] is not True for key in ("terms_approved", "sources_approved", "no_paid_upstreams")):
         raise ResearchError("SOURCE_POLICY", "Search/source terms and no-paid-upstream policy must be reviewed")
@@ -117,22 +125,29 @@ def parse_profile(value, *, now=None):
         raise ResearchError("SOURCE_POLICY", "A bounded immutable profile ID is required")
     for key, maximum in [("label", 120), ("version", 100), ("terms_version", 100), ("retention_policy", 500)]:
         _text(value[key], maximum, key)
-    origin = value["search_origin"]
-    if not isinstance(origin, str) or len(origin) > 512:
-        raise ResearchError("SOURCE_POLICY", "A fixed HTTPS search origin is required")
-    part = urlsplit(origin)
-    try:
-        _host(part.hostname)
-        checked = canonical_url(origin, {part.hostname})
-    except (ResearchError, ValueError):
-        raise ResearchError("SOURCE_POLICY", "A fixed HTTPS search origin is required") from None
-    if part.path not in {"", "/"} or part.query or part.fragment:
-        raise ResearchError("SOURCE_POLICY", "Search origin cannot contain paths, query or fragment")
-    recipients = value["search_recipients"]
-    if not isinstance(recipients, list) or not 1 <= len(recipients) <= 16 or any(not isinstance(item, str) for item in recipients) or len(set(recipients)) != len(recipients):
-        raise ResearchError("SOURCE_POLICY", "The reviewed query recipients must be explicit")
-    for recipient in recipients:
-        _text(recipient, 120, "query recipient")
+    if collection:
+        discovery = value["discovery"]
+        if (not isinstance(discovery, dict) or set(discovery) != {"kind", "entries"}
+                or discovery["kind"] != curated.KIND or value["search_recipients"] != []):
+            raise ResearchError("SOURCE_POLICY", "A curated collection must declare literal entries and no query recipients")
+        checked = None; recipients = []
+    else:
+        origin = value["search_origin"]
+        if not isinstance(origin, str) or len(origin) > 512:
+            raise ResearchError("SOURCE_POLICY", "A fixed HTTPS search origin is required")
+        part = urlsplit(origin)
+        try:
+            _host(part.hostname)
+            checked = canonical_url(origin, {part.hostname})
+        except (ResearchError, ValueError):
+            raise ResearchError("SOURCE_POLICY", "A fixed HTTPS search origin is required") from None
+        if part.path not in {"", "/"} or part.query or part.fragment:
+            raise ResearchError("SOURCE_POLICY", "Search origin cannot contain paths, query or fragment")
+        recipients = value["search_recipients"]
+        if not isinstance(recipients, list) or not 1 <= len(recipients) <= 16 or any(not isinstance(item, str) for item in recipients) or len(set(recipients)) != len(recipients):
+            raise ResearchError("SOURCE_POLICY", "The reviewed query recipients must be explicit")
+        for recipient in recipients:
+            _text(recipient, 120, "query recipient")
     try:
         expiry = datetime.fromisoformat(value["expires_at"].replace("Z", "+00:00"))
         if expiry.tzinfo is None or expiry <= now:
@@ -161,9 +176,10 @@ def parse_profile(value, *, now=None):
             if not isinstance(prefix, str) or not prefix.startswith("/") or len(prefix) > 256 or any(c in prefix for c in "\\%?#") or any(ord(c) < 33 or ord(c) == 127 for c in prefix) or any(piece in {".", ".."} for piece in prefix.split("/")):
                 raise ResearchError("SOURCE_POLICY", "Source path prefixes must be literal bounded paths")
         sources.append(ApprovedSource(policy, tuple(prefixes)))
-    return WebProfile(value["id"], value["label"], value["version"], checked.rstrip("/"), tuple(recipients),
-                      value["terms_version"], value["retention_policy"], expiry, tuple(sources),
-                      hashlib.sha256(_packed(value).encode()).hexdigest())
+    profile = WebProfile(value["id"], value["label"], value["version"], checked.rstrip("/") if checked else None, tuple(recipients),
+                         value["terms_version"], value["retention_policy"], expiry, tuple(sources),
+                         hashlib.sha256(_packed(value).encode()).hexdigest(), curated.KIND if collection else "searxng-v1")
+    return replace(profile, entries=curated.parse_entries(discovery["entries"], profile.source_for)) if collection else profile
 
 
 def load_profile(*, expected_sha256=None):
@@ -199,7 +215,7 @@ def load_profile(*, expected_sha256=None):
 
 
 def component_pins(profile):
-    files = ["web.py", "fetch.py", "engine.py", "relations.py", "report.py"]
+    files = ["web.py", "curated.py", "fetch.py", "engine.py", "relations.py", "report.py"]
     manifest = [{"file": name, "sha256": hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()} for name in files]
     return {"pipeline_release_id": RELEASE, "pipeline_digest": hashlib.sha256(_packed(manifest).encode()).hexdigest(),
             "profile_id": profile.id, "profile_sha256": profile.sha256,
@@ -207,6 +223,12 @@ def component_pins(profile):
 
 
 def data_handling_terms(profile):
+    if profile.discovery_kind == curated.KIND:
+        return ("The question (up to512characters) is matched locally against the reviewed primary-source collection. "
+                "It is not sent to a search service or source host. Only matching, preapproved literal page URLs are fetched from "
+                + ", ".join(sorted(profile.hosts)) + ". No workspace files, credentials or query text are transferred. "
+                "This is bounded curated coverage, not full-web search. Captured excerpts retain source attribution and the shortest "
+                "source/workspace/plan retention. Source policy: " + profile.terms_version + ".")
     return ("The question (up to512characters) is sent to " + profile.label + " and its reviewed query recipients: "
             + ", ".join(profile.search_recipients) + ". Only approved public source hosts are fetched: "
             + ", ".join(sorted(profile.hosts)) + ". No workspace files are sent. The report contains captured exact excerpts, "
@@ -228,8 +250,15 @@ def capabilities(plan, retention_days, *, profile=None, enabled=None):
     ]:
         entitled = plan != "free" or mode == "research_brief"
         available = bool(enabled and entitled)
+        collection = enabled and profile.discovery_kind == curated.KIND
+        if collection:
+            searches=1
+            pages=min(pages,len(profile.entries))
+        if collection:
+            ident = "research-primary-deep" if mode == "deep_research" else "research-primary-brief"
+            label = "Primary Sources Deep · live collection" if mode == "deep_research" else "Primary Sources Brief · live collection"
         result.append({"id": ident, "name": label, "label": label, "mode": mode,
-            "model_id": "approved-web-extractive", "route": "approved-web-readonly",
+            "model_id": "approved-primary-extractive" if collection else "approved-web-extractive", "route": "approved-web-readonly",
             "release_id": "approved-web-" + profile.id + "-" + profile.sha256[:12] if enabled else RELEASE,
             "price_credits": price, "readiness": "dev_ready" if enabled else "blocked", "qualified": False,
             "environment_profile": "approved-web-read-only", "available": available,
@@ -237,11 +266,11 @@ def capabilities(plan, retention_days, *, profile=None, enabled=None):
             "unavailable_reason": None if available else "The reviewed web search/source profile is disabled or unavailable." if not enabled else "A paid plan is required.",
             "languages": ["en"], "inputs": ["text"], "outputs": ["report"], "supports_reference_images": False,
             "limits": {"max_searches": searches, "max_pages": pages, "max_evidence_units": 32000 if mode == "deep_research" else 12000, "max_report_bytes": 120000},
-            "parameters": {"max_searches": {"type": "integer", "minimum": 1, "maximum": searches, "default": searches, "title": "Search budget"},
+            "parameters": {"max_searches": {"type": "integer", "minimum": 1, "maximum": searches, "default": searches, "title": "Discovery budget" if collection else "Search budget"},
                            "max_pages": {"type": "integer", "minimum": 1, "maximum": pages, "default": pages, "title": "Page budget"}},
             **({"research_web_pins": component_pins(profile)} if enabled else {}), "external": False, "paid_only": mode == "deep_research",
             "retention_days": min(retention_days, profile.minimum_retention_days) if enabled else retention_days,
-            "provider": None, "provider_details": {}, "source_scope": "Operator-approved web hosts and paths",
+            "provider": None, "provider_details": {}, "source_scope": "Reviewed primary-source collection; local question matching" if collection else "Operator-approved web hosts and paths",
             "data_handling_terms": data_handling_terms(profile) if enabled else "No question is transferred while this profile is disabled.",
             "partial_terms": PARTIAL_TERMS,
             "price_scope": "Provisional local engineering price; reviewed deployment declares no paid upstream search calls.",
@@ -288,6 +317,8 @@ class PolicyFetcher(GuardedFetcher):
                 raise
             raise ResearchError("URL_POLICY", "A valid approved HTTPS source URL is required") from None
         self.profile.source_for(value)
+        if self.profile.discovery_kind == curated.KIND and value not in {entry.url for entry in self.profile.entries}:
+            raise ResearchError("URL_POLICY", "A curated page redirect cannot expand the reviewed literal collection")
         return value
 
 
@@ -300,6 +331,7 @@ def run_web_research(prompt, mode="research_brief", limits=None, *, expected_pin
     configured = profile is None
     profile = profile or load_profile(expected_sha256=(expected_pins or {}).get("profile_sha256"))
     pins = component_pins(profile)
+    collection = profile.discovery_kind == curated.KIND
     if expected_pins is not None and expected_pins != pins:
         raise ResearchError("PROFILE_CHANGED", "Accepted web pipeline/source pins differ from this runtime")
     if limits is None:
@@ -325,7 +357,10 @@ def run_web_research(prompt, mode="research_brief", limits=None, *, expected_pin
                        _integer_limit(limits, ("evidence_units", "max_evidence_units", "tokens", "max_tokens"), 32000 if deep else 12000), reserve=tool_reserve)
     deadline = time.monotonic() + (120 if deep else 60)
     request = _request or pinned_get
-    sources = []; claims = []; unresolved = [SCOPE_NOTE]; seen_urls = set(); seen_digests = set()
+    scope_note = ("This report contains live captured excerpts only from the reviewed primary-source collection. "
+                  "Local lexical discovery does not search the full web. Exact quotations and multiple hosts do not establish "
+                  "independent corroboration, semantic support or complete coverage.") if collection else SCOPE_NOTE
+    sources = []; claims = []; unresolved = [scope_note]; seen_urls = set(); seen_digests = set()
     reason = "scope_limited_approved_web"; attempted = []; search_page = 1
     query = prompt.strip()[:512]
     def check():
@@ -355,27 +390,32 @@ def run_web_research(prompt, mode="research_brief", limits=None, *, expected_pin
                 reason = "page_budget_exhausted"; break
             if not budget.reserve("search"):
                 reason = "search_budget_exhausted"; break
-            attempted.append({"page": search_page, "query": query})
-            url = profile.search_origin + "/search?" + urlencode({"q": query, "format": "json", "categories": "general", "language": "en", "pageno": search_page, "safesearch": 2})
-            code, headers, raw = bounded_request(url, deadline=deadline, cancelled=cancelled, maximum=MAX_SEARCH_BYTES, accept="application/json")
-            if code != 200 or "application/json" not in headers.get("content-type", "").lower() or headers.get("content-encoding", "identity").lower() not in {"", "identity"}:
-                raise ResearchError("SEARCH_UNAVAILABLE", "The approved search service did not return bounded JSON")
-            if len(raw) > MAX_SEARCH_BYTES:
-                raise ResearchError("SOURCE_TOO_LARGE", "Search results exceed their byte limit")
-            try:
-                data = json.loads(raw)
-            except (ValueError, UnicodeDecodeError):
-                raise ResearchError("MALFORMED_SOURCE", "Search results must be JSON") from None
-            if not isinstance(data, dict) or not isinstance(data.get("results"), list) or len(data["results"]) > 100:
-                raise ResearchError("MALFORMED_SOURCE", "Search results have invalid bounded cardinality")
+            attempted.append({"page": search_page, "query": query,
+                              **({"method": curated.KIND, "query_transferred": False} if collection else {})})
+            if collection:
+                # This is actual local discovery, not a fabricated remote search response.
+                candidates = curated.candidates(profile.entries, query)
+            else:
+                url = profile.search_origin + "/search?" + urlencode({"q": query, "format": "json", "categories": "general", "language": "en", "pageno": search_page, "safesearch": 2})
+                code, headers, raw = bounded_request(url, deadline=deadline, cancelled=cancelled, maximum=MAX_SEARCH_BYTES, accept="application/json")
+                if code != 200 or "application/json" not in headers.get("content-type", "").lower() or headers.get("content-encoding", "identity").lower() not in {"", "identity"}:
+                    raise ResearchError("SEARCH_UNAVAILABLE", "The approved search service did not return bounded JSON")
+                if len(raw) > MAX_SEARCH_BYTES:
+                    raise ResearchError("SOURCE_TOO_LARGE", "Search results exceed their byte limit")
+                try:
+                    data = json.loads(raw)
+                except (ValueError, UnicodeDecodeError):
+                    raise ResearchError("MALFORMED_SOURCE", "Search results must be JSON") from None
+                if not isinstance(data, dict) or not isinstance(data.get("results"), list) or len(data["results"]) > 100:
+                    raise ResearchError("MALFORMED_SOURCE", "Search results have invalid bounded cardinality")
+                candidates = data["results"]
         except ResearchError as exc:
             if exc.code in {"SOURCE_POLICY", "PROFILE_CHANGED"}:
                 raise
             reason = {"CANCELLED": "cancelled", "DEADLINE": "deadline_exhausted"}.get(exc.code, "search_unavailable")
             unresolved.append("Search attempt ended: " + exc.code); break
-        candidates = data["results"]
         if not candidates:
-            reason = "search_results_exhausted"; break
+            reason = "no_matching_curated_sources" if collection else "search_results_exhausted"; break
         accepted_candidates = 0
         for row in candidates:
             if not isinstance(row, dict) or not isinstance(row.get("url"), str):
@@ -410,7 +450,11 @@ def run_web_research(prompt, mode="research_brief", limits=None, *, expected_pin
                 source = {"id": ident, "title": title, "published_at": None, "conflict": False,
                           **captured, "expires_at": expiry.isoformat(), "attribution": title + " — " + urlsplit(captured["url"]).hostname}
                 sources.append(source)
-                claims.append({"id": "claim_" + str(len(claims) + 1), "text": source["passage"], "source_ids": [ident], "supported": True, "conflict": False})
+                excerpts = curated.excerpts(source["passage"], query) if collection else [source["passage"]]
+                for excerpt in excerpts:
+                    claims.append({"id": "claim_" + str(len(claims) + 1), "text": excerpt, "source_ids": [ident], "supported": True, "conflict": False})
+                if collection and not excerpts:
+                    unresolved.append("A captured approved page had no bounded lexical match to the question; it supplies no finding.")
             except ResearchError as exc:
                 if exc.code in {"SOURCE_POLICY", "PROFILE_CHANGED"}:
                     raise
@@ -421,6 +465,8 @@ def run_web_research(prompt, mode="research_brief", limits=None, *, expected_pin
             break
         if accepted_candidates == 0:
             reason = "approved_results_exhausted"; break
+        if collection:
+            reason = "curated_results_exhausted"; break
         search_page += 1
     # A withdrawal invalidates even previously captured unpublished evidence.
     try:
@@ -434,15 +480,17 @@ def run_web_research(prompt, mode="research_brief", limits=None, *, expected_pin
         "claims": claims, "sources": sources, "coverage": "partial" if claims else "none", "completion_reason": reason, "output_limit_bytes": report_limit,
         "unresolved_questions": unresolved, "budget": budget.snapshot(), "component_pins": pins, "evidence_relations": relations,
         "plan": {"question": prompt, "mode": mode, "read_only": True, "corpus_version": profile.id + ":" + profile.version,
-                 "branches": ["approved SearXNG search", "guarded licensed page capture", "exact excerpt verification"],
-                 "synthesis": "extractive-live", "source_scope": "Operator-approved web hosts and paths", "search_attempts": attempted,
+                 "branches": ["local reviewed primary collection discovery" if collection else "approved SearXNG search", "guarded licensed page capture", "exact excerpt verification"],
+                 "synthesis": "extractive-live", "source_scope": "Reviewed primary-source collection" if collection else "Operator-approved web hosts and paths", "search_attempts": attempted,
                  "query_disclosure": data_handling_terms(profile), "source_relation_policy": RELATION_VERSION},
-        "qualification": {"profile": "approved-web-read-only", "synthetic_corpus": False, "live_search": True, "llm_synthesis": False,
+        "qualification": {"profile": "approved-web-read-only", "synthetic_corpus": False, "live_search": not collection, "live_capture": bool(sources),
+                          "discovery_method": profile.discovery_kind, "llm_synthesis": False,
                           "independent_corroboration": False, "human_audited": False, "qualified": False, "paid_upstream_calls": False,
-                          "search_cost_basis": "operator-declared no-paid-upstream deployment; no supplier invoice qualification"}}
+                          "search_cost_basis": "local curated discovery; no question transfer or paid search" if collection else "operator-declared no-paid-upstream deployment; no supplier invoice qualification"}}
     def rebuild():
         report["summary"] = "\n\n".join(claim["text"] for claim in claims) or "No usable verified excerpts were captured from the approved web profile."
         report["coverage"] = "partial" if claims else "none"
+        report["qualification"]["live_capture"] = bool(sources)
         report["evidence_relations"] = annotate(sources, claims)
         from .report import attach_sections
         attach_sections(report)
@@ -456,19 +504,26 @@ def run_web_research(prompt, mode="research_brief", limits=None, *, expected_pin
         if sources and rebuild() > capture_report_limit:
             source = sources[0]; original = source["passage"]
             source.update(captured_excerpt_digest=source["digest"], captured_excerpt_chars=len(original))
+            original_claims = list(claims)
             low, high = 0, len(original)
             while low < high:
                 middle = (low + high + 1) // 2
                 source["passage"] = original[:middle]
                 source["digest"] = hashlib.sha256(source["passage"].encode()).hexdigest()
-                claims[0]["text"] = source["passage"]
+                if collection:
+                    claims[:] = [claim for claim in original_claims if source["id"] not in claim["source_ids"] or claim["text"] in source["passage"]]
+                else:
+                    claims[0]["text"] = source["passage"]
                 if rebuild() <= capture_report_limit:
                     low = middle
                 else:
                     high = middle - 1
             source["passage"] = original[:low]
             source["digest"] = hashlib.sha256(source["passage"].encode()).hexdigest()
-            claims[0]["text"] = source["passage"]
+            if collection:
+                claims[:] = [claim for claim in original_claims if source["id"] not in claim["source_ids"] or claim["text"] in source["passage"]]
+            else:
+                claims[0]["text"] = source["passage"]
             if not source["passage"].strip():
                 sources.clear(); claims.clear()
         if rebuild() > capture_report_limit:

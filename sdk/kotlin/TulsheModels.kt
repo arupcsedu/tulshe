@@ -391,13 +391,18 @@ data class Source(
     val `version_url`: String? = null,
     val `license`: String? = null,
     val `attribution`: String? = null,
+    val `expires_at`: String? = null,
+    val `retention_days`: Long? = null,
+    val `capture_policy`: String? = null,
+    val `publication_metadata`: Map<String, JsonElement>? = null,
+    val `response_sha256`: String? = null,
+    val `extraction_method`: String? = null,
     val `source_kind`: String? = null,
     val `asset_id`: String? = null,
     val `full_asset_sha256`: String? = null,
     val `start_byte`: Long? = null,
     val `end_byte`: Long? = null,
     val `filename`: String? = null,
-    val `expires_at`: String? = null,
 )
 @Serializable
 data class Claim(

@@ -338,13 +338,18 @@ export interface Source {
   version_url?: string;
   license?: string;
   attribution?: string;
+  expires_at?: string;
+  retention_days?: number;
+  capture_policy?: string;
+  publication_metadata?: Record<string, unknown>;
+  response_sha256?: string;
+  extraction_method?: string;
   source_kind?: "workspace_text";
   asset_id?: string;
   full_asset_sha256?: string;
   start_byte?: number;
   end_byte?: number;
   filename?: string;
-  expires_at?: string;
 }
 export interface Claim {
   id: string;
@@ -814,7 +819,7 @@ export interface ResearchWebPins {
   profile_id: string;
   profile_sha256: string;
   verifier: "exact-source-substring-sha256-v1";
-  source_relation_policy: "explicit-source-facts-v1";
+  source_relation_policy: "explicit-source-facts-v1" | "explicit-source-facts-v2";
 }
 export interface ResearchDocumentSource {
   id: string;

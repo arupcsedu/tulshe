@@ -6131,7 +6131,8 @@
           },
           "source_relation_policy": {
             "enum": [
-              "explicit-source-facts-v1"
+              "explicit-source-facts-v1",
+              "explicit-source-facts-v2"
             ],
             "type": "string"
           },
@@ -6465,6 +6466,9 @@
           "canonical_url": {
             "type": "string"
           },
+          "capture_policy": {
+            "type": "string"
+          },
           "conflict": {
             "type": "boolean"
           },
@@ -6478,6 +6482,9 @@
           },
           "expires_at": {
             "format": "date-time",
+            "type": "string"
+          },
+          "extraction_method": {
             "type": "string"
           },
           "filename": {
@@ -6509,6 +6516,10 @@
           "passage": {
             "type": "string"
           },
+          "publication_metadata": {
+            "additionalProperties": true,
+            "type": "object"
+          },
           "published_at": {
             "anyOf": [
               {
@@ -6519,6 +6530,15 @@
                 "type": "null"
               }
             ]
+          },
+          "response_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "retention_days": {
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
           },
           "retrieved_at": {
             "format": "date-time",

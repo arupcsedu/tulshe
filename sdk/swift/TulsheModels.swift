@@ -1471,13 +1471,18 @@ public struct Source: Codable, Sendable {
     public let `version_url`: String?
     public let `license`: String?
     public let `attribution`: String?
+    public let `expires_at`: String?
+    public let `retention_days`: Int64?
+    public let `capture_policy`: String?
+    public let `publication_metadata`: [String: JSONValue]?
+    public let `response_sha256`: String?
+    public let `extraction_method`: String?
     public let `source_kind`: String?
     public let `asset_id`: String?
     public let `full_asset_sha256`: String?
     public let `start_byte`: Int64?
     public let `end_byte`: Int64?
     public let `filename`: String?
-    public let `expires_at`: String?
 }
 extension Source {
     private enum CodingKeys: String, CodingKey {
@@ -1495,13 +1500,18 @@ extension Source {
         case `version_url`
         case `license`
         case `attribution`
+        case `expires_at`
+        case `retention_days`
+        case `capture_policy`
+        case `publication_metadata`
+        case `response_sha256`
+        case `extraction_method`
         case `source_kind`
         case `asset_id`
         case `full_asset_sha256`
         case `start_byte`
         case `end_byte`
         case `filename`
-        case `expires_at`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1519,13 +1529,18 @@ extension Source {
         self.`version_url` = try c.decodeIfPresent(String.self, forKey: .`version_url`)
         self.`license` = try c.decodeIfPresent(String.self, forKey: .`license`)
         self.`attribution` = try c.decodeIfPresent(String.self, forKey: .`attribution`)
+        self.`expires_at` = try c.decodeIfPresent(String.self, forKey: .`expires_at`)
+        self.`retention_days` = try c.decodeIfPresent(Int64.self, forKey: .`retention_days`)
+        self.`capture_policy` = try c.decodeIfPresent(String.self, forKey: .`capture_policy`)
+        self.`publication_metadata` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`publication_metadata`)
+        self.`response_sha256` = try c.decodeIfPresent(String.self, forKey: .`response_sha256`)
+        self.`extraction_method` = try c.decodeIfPresent(String.self, forKey: .`extraction_method`)
         self.`source_kind` = try c.decodeIfPresent(String.self, forKey: .`source_kind`)
         self.`asset_id` = try c.decodeIfPresent(String.self, forKey: .`asset_id`)
         self.`full_asset_sha256` = try c.decodeIfPresent(String.self, forKey: .`full_asset_sha256`)
         self.`start_byte` = try c.decodeIfPresent(Int64.self, forKey: .`start_byte`)
         self.`end_byte` = try c.decodeIfPresent(Int64.self, forKey: .`end_byte`)
         self.`filename` = try c.decodeIfPresent(String.self, forKey: .`filename`)
-        self.`expires_at` = try c.decodeIfPresent(String.self, forKey: .`expires_at`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1543,13 +1558,18 @@ extension Source {
         try c.encodeIfPresent(self.`version_url`, forKey: .`version_url`)
         try c.encodeIfPresent(self.`license`, forKey: .`license`)
         try c.encodeIfPresent(self.`attribution`, forKey: .`attribution`)
+        try c.encodeIfPresent(self.`expires_at`, forKey: .`expires_at`)
+        try c.encodeIfPresent(self.`retention_days`, forKey: .`retention_days`)
+        try c.encodeIfPresent(self.`capture_policy`, forKey: .`capture_policy`)
+        try c.encodeIfPresent(self.`publication_metadata`, forKey: .`publication_metadata`)
+        try c.encodeIfPresent(self.`response_sha256`, forKey: .`response_sha256`)
+        try c.encodeIfPresent(self.`extraction_method`, forKey: .`extraction_method`)
         try c.encodeIfPresent(self.`source_kind`, forKey: .`source_kind`)
         try c.encodeIfPresent(self.`asset_id`, forKey: .`asset_id`)
         try c.encodeIfPresent(self.`full_asset_sha256`, forKey: .`full_asset_sha256`)
         try c.encodeIfPresent(self.`start_byte`, forKey: .`start_byte`)
         try c.encodeIfPresent(self.`end_byte`, forKey: .`end_byte`)
         try c.encodeIfPresent(self.`filename`, forKey: .`filename`)
-        try c.encodeIfPresent(self.`expires_at`, forKey: .`expires_at`)
     }
 }
 public struct Claim: Codable, Sendable {

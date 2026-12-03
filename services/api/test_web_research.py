@@ -61,6 +61,8 @@ def web_world(environment, monkeypatch):
     monkeypatch.setenv("TULSHE_RESEARCH_WEB_ENABLED", "1")
     monkeypatch.setenv("TULSHE_RESEARCH_WEB_PROFILE_FILE", str(path))
     monkeypatch.setenv("TULSHE_RESEARCH_MODEL_ENABLED", "0")
+    monkeypatch.setenv("TULSHE_SAFETY_POLICY_VERSION", "policy-v1")
+    monkeypatch.setenv("TULSHE_SAFETY_SCANNER_RELEASE", "scanner-v1")
     monkeypatch.setattr(safety, "scan", lambda *_a, **_k:safety.Decision("allow","synthetic","policy-v1","scanner-v1",True))
     with db.transaction() as conn:
         conn.execute("INSERT INTO projects(id,workspace_id,name) VALUES('web_project','workspaceA','Synthetic web research')")

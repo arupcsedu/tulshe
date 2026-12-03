@@ -1,3 +1,5 @@
+Live research implementation is now undergoing real-source/native web verification. The [reviewed primary-source design and policy](../research/primary-sources.md) adds five NASA/NWS pages, source retention disclosure, bounded interpretation and a separate automated quality audit. Actual acceptance is recorded after the campaign completes.
+
 December 3 checkpoint: [December 3 native expansion](native-expansion-20261203.md) completed 31 browser jobs / 37 native generation calls, including nine ordinary-main jobs. All 15 main services are healthy, canonical 9B is active on A100 0, and A100 4 is idle. Required-safety recovery has isolated synthetic-fixture scope; main remains development safety. The original 193-requirement brief remains incomplete.
 
 # Implementation status

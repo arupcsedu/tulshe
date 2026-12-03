@@ -63,7 +63,42 @@ export function verifiedReportSections(report:ResearchReport):ResearchSection[]|
  }catch{return null;}
 }
 
+const canonicalRelationValue=(value:any,depth=0):any=>{
+ if(depth>6)throw new Error('Relation depth');
+ if(value===null||['string','number','boolean'].includes(typeof value))return value;
+ if(Array.isArray(value)&&value.length<=32)return value.map(part=>canonicalRelationValue(part,depth+1));
+ if(value&&typeof value==='object'&&Object.keys(value).length<=32)return Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonicalRelationValue(value[key],depth+1)]));
+ throw new Error('Relation shape');
+};
+const sourceReportedTension=(row:any,source:Source)=>{
+ if(row.method!=='explicit-source-facts-v2'||row.entity!=='hubble constant'||row.attribute!=='reported_expansion_rate'||row.unit!=='km/s/Mpc'||row.as_of!==null||row.evidence.some((fact:any)=>fact.source_id!==source.id))return false;
+ const bounds=row.evidence.map((fact:any)=>{
+  if(fact.entity!==row.entity||fact.attribute!==row.attribute||fact.unit!==row.unit||fact.as_of!==null||!/^\d{1,3}(?:\.\d{1,6})?$/.test(fact.lower)||!/^\d{1,3}(?:\.\d{1,6})?$/.test(fact.upper))return null;
+  const lo=Number(fact.lower),hi=Number(fact.upper);if(!(1<=lo&&lo<=hi&&hi<=200)||fact.value!==(lo===hi?fact.lower:fact.lower+'–'+fact.upper))return null;
+  const values=[...fact.quote.matchAll(/Hubble\s+Constant[^.!?]{0,180}?\b(?:about|around|of|is|=)\s*(\d{1,3}(?:\.\d{1,6})?)(?:\s*(?:[-–−]|to)\s*(\d{1,3}(?:\.\d{1,6})?))?\s*(?:kilometers|kilometres)\s+per\s+second\s+per\s+megaparsec/gi)];
+  return values.some(m=>Number(m[1])===lo&&Number(m[2]??m[1])===hi)?[lo,hi]:null;
+ });
+ if(bounds.some((value:any)=>value===null)||!(bounds[0][1]<bounds[1][0]||bounds[1][1]<bounds[0][0]))return false;
+ const positions=row.evidence.map((fact:any)=>source.passage.indexOf(fact.quote));
+ const start=Math.max(0,Math.min(...positions)-400),end=Math.min(source.passage.length,Math.max(...positions.map((position:number,index:number)=>position+row.evidence[index].quote.length))+400),context=source.passage.slice(start,end);
+ return /\bmeasurements?\b[^.!?]{0,300}\bdo(?:es)? not agree\b|\b(?:scientists|researchers|astronomers) call\b[^.!?]{0,140}\b(?:discrepancy|tension)\b/i.test(context)&&!/\b(?:no|without) (?:evidence of |sign of )?(?:tension|disagreement|discrepancy)\b|\b(?:tension|disagreement|discrepancy) (?:is |has been |was )?(?:resolved|explained away)\b/i.test(context);
+};
+export function capturedReportRelations(report:ResearchReport):any[]{
+ try{
+  if(new TextEncoder().encode(JSON.stringify(report)).length>1048576||!Array.isArray(report.evidence_relations)||report.evidence_relations.length>32||!Array.isArray(report.sources)||report.sources.length>128)return [];
+  const sources=new Map<string,Source>();
+  for(const source of report.sources){if(!boundedText(source.id,160)||!source.id||sources.has(source.id)||!boundedText(source.passage,1048576)||typeof source.digest!=='string'||!/^[a-f0-9]{64}$/.test(source.digest)||sha256UTF8(source.passage)!==source.digest)return [];sources.set(source.id,source);}
+  return report.evidence_relations.filter(row=>{
+   if(!row||row.kind!=='possible_conflict'||typeof row.method!=='string'||typeof row.id!=='string'||typeof row.status!=='string'||!['explicit-source-facts-v1','explicit-source-facts-v2'].includes(row.method)||!/^relation_[a-f0-9]{20}$/.test(row.id)||row.independent!==false||!['unresolved','source-reported-measurement-tension'].includes(row.status)||!Array.isArray(row.evidence)||row.evidence.length!==2)return false;
+   const {id,...body}=row;if(id!=='relation_'+sha256UTF8(JSON.stringify(canonicalRelationValue(body))).slice(0,20))return false;
+   if(!row.evidence.every((fact:any)=>{const source=sources.get(fact?.source_id);return source&&boundedText(fact.quote,700)&&fact.quote.length>0&&source.digest===fact.source_digest&&source.passage.includes(fact.quote);}))return false;
+   return row.status!=='source-reported-measurement-tension'||sourceReportedTension(row,sources.get(row.evidence[0].source_id)!);
+  });
+ }catch{return [];}
+}
+
 export default function ResearchReportView({report,partial,onSource,onExport}:{report:ResearchReport;partial:boolean;onSource:(source:Source)=>void;onExport:()=>void}){
+ const comparisons=capturedReportRelations(report);
  const sections=verifiedReportSections(report),hasLayout=report.layout_version!==undefined||report.sections!==undefined;
  const savedClaims=Array.isArray(report.claims)?report.claims:[],captured=capturedReportClaims(report);
  const interpretation=checkedInterpretation(report,sections!==null&&captured.length===savedClaims.length);
@@ -83,7 +118,13 @@ export default function ResearchReportView({report,partial,onSource,onExport}:{r
   {!hasLayout&&captured.length!==savedClaims.length&&<p role="alert">Some saved findings could not be matched to the captured evidence.</p>}
   {sections?sections.map(section=><section key={section.id} aria-label={section.title} className="research-section"><h4>{section.title}</h4>
    {section.claim_ids.map(id=>{const row=claims.get(id)!;return renderClaim(row.claim,row.index,section.id);})}
-   {section.kind==='discrepancies'&&<p className="fine-print">These flags identify possible source discrepancies. Human interpretation is needed.</p>}
+   {section.kind==='discrepancies'&&<><p className="fine-print">These flags identify possible source discrepancies. Human interpretation is needed.</p>
+    {section.relation_ids.map(id=>{const relation=comparisons.find(row=>row.id===id);if(!relation)return <p key={id} role="alert">This source comparison could not be matched to the captured evidence.</p>;return <section key={id} aria-label={relation.status==='source-reported-measurement-tension'?'Source-reported measurement tension':'Source comparison'}>
+     <h5>{relation.status==='source-reported-measurement-tension'?'Source-reported measurement tension':'Possible source disagreement'}</h5>
+     {relation.status==='source-reported-measurement-tension'&&<p className="fine-print">The source reports different measurement estimates. This does not determine which estimate is correct or establish independent corroboration.</p>}
+     {relation.evidence.map((fact:any,index:number)=>{const source=report.sources.find(row=>row.id===fact.source_id)!;return <div key={index}><blockquote>{fact.quote}</blockquote><button className="secondary-button" onClick={()=>onSource(source)}>Open source: {source.title}</button></div>;})}
+    </section>;})}
+   </>}
    {section.notes.map((note,index)=><p key={index}>{note}</p>)}
    {section.kind==='limitations'&&!section.notes.length&&<p>No additional open questions were recorded. This does not establish complete coverage.</p>}
   </section>):<>{!hasLayout&&report.summary&&<p>{report.summary}</p>}{captured.map((claim,index)=>renderClaim(claim,index))}

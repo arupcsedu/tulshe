@@ -20,7 +20,7 @@ HOST = 'en.wikipedia.org'
 ORIGIN = 'https://' + HOST
 MAX_RESPONSE_BYTES = 512 * 1024
 MAX_PASSAGE_CHARS = 24000
-USER_AGENT = 'TulsheResearch/0.1 (local read-only evidence client)'
+USER_AGENT = 'TulsheResearch/1.0 (+https://github.com/arupcsedu/tulshe)'
 SCOPE_NOTE = ('This report captures English Wikipedia summaries only. It does not cover the entire web, '
               'independently corroborate claims, or establish that a question is fully answered. '
               'Wikipedia contributors retain attribution under CC BY-SA; inspect linked revisions before reuse.')

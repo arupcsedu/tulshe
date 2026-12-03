@@ -67,7 +67,7 @@ schemas = {
  "ImageSettings": obj({"width":{"type":"integer","minimum":256,"maximum":1024,"multipleOf":32,"default":512},"height":{"type":"integer","minimum":256,"maximum":1024,"multipleOf":32,"default":512},"num_inference_steps":{"type":"integer","enum":[4,9]},"seed":{"type":"integer","minimum":0,"maximum":2147483647,"default":0}}),
  "ImageInput": obj({"prompt":{"type":"string","minLength":1,"maxLength":8000},"asset_ids":{"type":"array","items":S,"maxItems":0}},["prompt"]),
  "JobCreate": obj({"quote_id": S}, ["quote_id"]),
- "Source": obj({"id": S, "title": S, "url": S, "published_at": nullable(DT), "retrieved_at": DT, "passage": S, "digest": S, "canonical_url": S, "conflict": B, "modified_at": nullable(DT), "revision": S, "version_url": S, "license": S, "attribution": S}, ["id", "title", "url", "retrieved_at", "passage", "digest"]),
+ "Source": obj({"id": S, "title": S, "url": S, "published_at": nullable(DT), "retrieved_at": DT, "passage": S, "digest": S, "canonical_url": S, "conflict": B, "modified_at": nullable(DT), "revision": S, "version_url": S, "license": S, "attribution": S, "expires_at": DT, "retention_days": {"type":"integer","minimum":1,"maximum":30}, "capture_policy": S, "publication_metadata": ANY, "response_sha256": {"type":"string","pattern":"^[0-9a-f]{64}$"}, "extraction_method": S}, ["id", "title", "url", "retrieved_at", "passage", "digest"]),
  "Claim": obj({"id": S, "text": S, "source_ids": arr(S), "supported": B, "conflict": B}, ["id", "text", "source_ids", "supported"]),
  "ResearchSection": obj({"id":{"type":"string","pattern":"^section_(executive_summary|background|findings|methods|applications|timeline|risks|discrepancies|limitations)$"},
      "kind":enum(["executive_summary","background","findings","methods","applications","timeline","risks","discrepancies","limitations"]),
@@ -143,7 +143,7 @@ schemas["ResearchWebPins"] = obj({
     "profile_id": {"type":"string","minLength":1,"maxLength":64},
     "profile_sha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
     "verifier": enum(["exact-source-substring-sha256-v1"]),
-    "source_relation_policy": enum(["explicit-source-facts-v1"]),
+    "source_relation_policy": enum(["explicit-source-facts-v1","explicit-source-facts-v2"]),
 }, ["pipeline_release_id","pipeline_digest","profile_id","profile_sha256","verifier","source_relation_policy"], additionalProperties=False)
 schemas['ResearchDocumentSource']=obj({
     'id':{'type':'string','minLength':1,'maxLength':160},'checksum':{'type':'string','pattern':'^[a-f0-9]{64}$'},

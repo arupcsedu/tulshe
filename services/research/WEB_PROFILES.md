@@ -1,5 +1,7 @@
 # Approved web research
 
+Schema2 adds the distinct [reviewed primary-source collection](../../docs/research/primary-sources.md): literal approved pages, local discovery, no search origin or external query recipient. The schema1 SearXNG protocol and historical evidence below retain their own scope.
+
 `web.run_web_research` implements an explicit extractive research profile beyond
 the fixed Wikipedia origin. An operator supplies a reviewed SearXNG deployment
 and licensed source host/path policies. It remains **disabled by default**.

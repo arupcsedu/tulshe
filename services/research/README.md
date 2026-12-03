@@ -1,3 +1,9 @@
+The [reviewed primary-source collection](../../docs/research/primary-sources.md)
+adds strict schema2 local discovery over approved literal NASA/NWS pages, with no
+question transfer to a search service. Its optional single-stage interpretation,
+source-use/retention reader and automated source-bound quality audit have separate
+native/browser acceptance. Existing Wikipedia and reviewed SearXNG remain distinct.
+
 # Research execution profiles
 
 The separate [approved web profile](WEB_PROFILES.md) adds operator-reviewed
