@@ -1,8 +1,15 @@
 import {createElement} from 'react';
+import * as React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe,expect,it,vi} from 'vitest';
-import NativeTraining,{NativeTrainingRunEvidence,canResumeNativeTraining,completedNativeTrainingSteps,nativeTrainingAction,nativeTrainingPendingKey,restoreNativeTrainingPending,type NativeTrainingRun} from '../src/NativeTraining';
+import NativeTraining,{NativeTrainingRunEvidence,canResumeNativeTraining,completedNativeTrainingSteps,nativeTrainingAction,nativeTrainingPendingKey,restoreNativeTrainingPending,type NativeTrainingRun,type NativeTrainingOverview} from '../src/NativeTraining';
 import {clearAccountStorage,storeAccountValue} from '../src/localPrivacy';
+import * as api from '../src/api';
+
+vi.mock('react',async importOriginal=>{
+ const actual=await importOriginal<typeof import('react')>();
+ return {...actual,useState:vi.fn(actual.useState)};
+});
 
 const run=(change:Partial<NativeTrainingRun>={}):NativeTrainingRun=>({id:'nrun_fixture',profile_id:'qwen35-9b-lora',state:'completed',checkpoint_id:'checkpoint_fixture',metrics:{total_steps:2,loss:1.2},can_resume:true,...change});
 const pending={key:'original-action-key-123456',kind:'native_training.train',parameters:{profile_id:'qwen35-9b-lora',dataset_id:'ndat_fixture',steps:2,seed:42},workspaceID:'alpha',userID:'alice'};
@@ -42,6 +49,26 @@ describe('native training requests and recovery',()=>{
 });
 
 describe('saved checkpoint evidence',()=>{
+ it.each(['withdrawn','expired'])('keeps a recorded %s fixture selectable for explicit withdrawal while training is disabled',async state=>{
+  const dataset={id:'ndat_retired',profile_id:'qwen35-9b-lora' as const,state};
+  const prior=run({id:'nrun_retired',dataset_id:dataset.id,can_resume:false});
+  const overview:NativeTrainingOverview={profiles:[{id:'qwen35-9b-lora',label:'Qwen fixture',model_id:'Qwen/Qwen3.5-9B',available:false,reason:'Cold runtime is unavailable.',limits:{max_steps:4}}],datasets:[dataset],runs:[prior],releases:[],training_paused:true};
+  const original=(await vi.importActual<typeof import('react')>('react')).useState;let calls=0;
+  // Render the actual loaded panel in a fixed initial operator state. Effects
+  // and network requests do not run during this server render.
+  const initial:Record<number,unknown>={0:overview,2:dataset.id,3:prior.id,5:true};
+  vi.mocked(React.useState).mockImplementation(((value:unknown)=>{const index=calls++;return original(Object.hasOwn(initial,index)?initial[index]:value);}) as typeof React.useState);
+  const contextSpy=vi.spyOn(api,'requestContext').mockReturnValue({userID:'operator',workspaceID:'alpha'});
+  try{
+   const html=renderToStaticMarkup(createElement(NativeTraining,{workspaceID:'alpha',canOperate:true,onError(){}}));
+   const option=html.match(/<option[^>]*value="ndat_retired"[^>]*>/)?.[0];
+   expect(option).toBeDefined();expect(option).not.toContain('disabled');expect(option).toContain('selected');
+   const button=(label:string)=>html.match(new RegExp('<button[^>]*>'+label+'</button>'))?.[0];
+   expect(button('Withdraw selected fixture dataset')).toBeDefined();expect(button('Withdraw selected fixture dataset')).not.toContain('disabled');
+   for(const label of ['Create original fixture dataset','Train 2 steps','Train 4 steps','Resume checkpoint \\+2 steps','Resume checkpoint \\+3 steps'])expect(button(label)).toContain('disabled');
+   expect(nativeTrainingAction('native_training.withdraw',{dataset_id:dataset.id})).toEqual({kind:'native_training.withdraw',parameters:{dataset_id:'ndat_retired'}});
+  }finally{vi.mocked(React.useState).mockImplementation(original);contextSpy.mockRestore();}
+ });
  it('adds resume work to the actual prior cursor and refuses overflow, missing proof or an active run',()=>{
   expect(canResumeNativeTraining(run(),2)).toBe(true);expect(canResumeNativeTraining(run(),3)).toBe(false);
   expect(canResumeNativeTraining(run({total_steps:1}),3)).toBe(true);
