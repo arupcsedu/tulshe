@@ -58,7 +58,8 @@ def test_curated_discovery_no_question_egress_and_exact_retention(policy):
     for claim in report['claims']:
         source=next(s for s in report['sources']if s['id']==claim['source_ids'][0])
         assert claim['text'] in source['passage'] and len(claim['text'])<=800
-        assert 'Solar' in claim['text'] and 'frogs'not in claim['text']
+        # Adjacent literal context can remain; relevance is not entailment.
+        assert 'solar' in claim['text'].casefold()
     verify_report(report,allowed_hosts=profile.hosts)
 
 
@@ -117,9 +118,10 @@ def test_exact_excerpts_preserve_decimal_values_and_bounded_substrings():
     assert curated.excerpts(passage,'unmatchedxyzzy')==[]
 
 
-def test_source_fact_cap_does_not_preclude_eight_independent_requested_details():
+def test_source_fact_cap_preserves_requested_details_in_exact_context_windows():
  from services.research import curated
  passage=' '.join('Solar evidence detail '+str(i)+' is a distinct original bounded finding.' for i in range(12))
  claims=curated.excerpts(passage,'List the distinct solar evidence details.')
- assert len(claims)==curated.MAX_CLAIMS_PER_SOURCE==8
- assert len(set(claims))==8 and all(value in passage and len(value)<=800 for value in claims)
+ assert 1<=len(claims)<=curated.MAX_CLAIMS_PER_SOURCE==8
+ assert len(set(claims))==len(claims) and all(value in passage and len(value)<=640 for value in claims)
+ assert all(any('Solar evidence detail '+str(i)+' is' in value for value in claims)for i in range(12))

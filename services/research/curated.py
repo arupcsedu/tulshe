@@ -11,7 +11,7 @@ from .engine import ResearchError, canonical_url
 KIND = 'curated-primary-v1'
 MAX_ENTRIES = 64
 MAX_CLAIMS_PER_SOURCE = 8
-MAX_CLAIM_CHARS = 800
+MAX_CLAIM_CHARS = 640
 STOP = frozenset('a an and are as at be been by can could describe did do does explain for from had has have how i in into is it its may of on or our should show than that the their them there these they this those to up us was were what when where which who why will with would you your'.split())
 
 @dataclass(frozen=True)
@@ -70,36 +70,94 @@ def candidates(entries, question):
     return [row for _, _, row in sorted(ranked, key=lambda item: item[:2])]
 
 
-def excerpts(passage, question):
-    """Rank bounded exact source sentences; this is relevance, not entailment."""
-    query = words(question)
-    if not query:
-        return []
-    ranked = []
-    # Preserve source offsets. Claims are exact substrings, never normalized prose.
-    spans = []; start = 0
-    for boundary in re.finditer(r'(?<=[.!?])\s+', passage):
-        spans.append((start, boundary.start())); start = boundary.end()
-    spans.append((start, len(passage)))
-    for offset, end in spans:
-        text = passage[offset:end].strip()
-        if len(text) < 20:
+# Sentence boundaries keep decimal values, common abbreviations and initials in
+# context. Windows always preserve one contiguous slice of the captured source.
+def _sentence_spans(passage):
+    abbreviations = re.compile(r'(?:\b(?:e\.g|i\.e|etc|vs|dr|mr|mrs|ms|prof|st|fig|dept|approx)|\b[A-Z]|(?:\b[A-Z]\.)+[A-Z])\.$', re.I)
+    start = 0; spans = []
+    for match in re.finditer(r'[.!?][\"\u201d\u2019\)\]]*\s+', passage):
+        punctuation = passage[match.start()]
+        if punctuation == '.' and abbreviations.search(passage[max(start, match.start()-24):match.start()+1]):
             continue
-        common = query & words(text)
-        if not common:
-            continue
-        if len(text) > MAX_CLAIM_CHARS:
-            hit = next((m.start() for m in re.finditer(r'[^\W_]+', text, flags=re.UNICODE) if words(m.group(0)) & query), 0)
-            start = max(0, min(hit - 120, len(text) - MAX_CLAIM_CHARS))
-            text = text[start:start + MAX_CLAIM_CHARS].strip()
-        # Measurement-bearing relevant sentences rank ahead of generic mentions.
-        measurement = bool(re.search(r'\d(?:[\d.,–− -]*\d)?\s*(?:km|kilomet|mile|percent|%|°|metre|meter|year|billion|million)', text, re.I))
-        score = len(common) * 4 + min(3, len(re.findall(r'\d+', text))) + 2 * measurement
-        ranked.append((-score, offset, text))
-    selected = sorted(ranked, key=lambda item: item[:2])[:MAX_CLAIMS_PER_SOURCE]
-    # Read in original source order once relevance selection is done.
-    seen = set(); result = []
-    for _, _, text in sorted(selected, key=lambda item: item[1]):
-        if text not in seen:
-            seen.add(text); result.append(text)
+        end = match.end()
+        if passage[start:end].strip():
+            spans.append((start, end))
+        start = end
+    if passage[start:].strip():spans.append((start, len(passage)))
+    return spans
+
+
+def _retrieval_terms(value):
+    result = []
+    for token in re.findall(r'[^\W_]+', value.casefold(), flags=re.UNICODE):
+        if len(token)<2 or token in STOP:continue
+        if token.endswith('ies') and len(token)>4:token=token[:-3]+'y'
+        elif token.endswith('s') and len(token)>4:token=token[:-1]
+        for suffix in ('ation','ing','ed','al'):
+            if token.endswith(suffix) and len(token)-len(suffix)>=4:
+                token=token[:-len(suffix)];break
+        if token.endswith('e') and len(token)>4:token=token[:-1]
+        result.append(token)
     return result
+
+
+def excerpts(passage, question, *, source_title=''):
+    """Rank source-local exact context windows, not generated interpretations.
+
+    IDF de-emphasizes repeated page/topic words; neighboring sentences preserve
+    definitions, antecedents and causal details absent from an isolated sentence.
+    Relevance order lets the bounded native stage see the useful excerpts first.
+    """
+    import math
+    from collections import Counter
+    if not isinstance(passage,str)or not isinstance(question,str):return []
+    if len(passage)>24000:raise ResearchError('SOURCE_TOO_LARGE','Captured passage exceeds its admitted source bound')
+    framing=set(_retrieval_terms('according using use please provide source captured article page facts keep preserve explain describe compare distinguish state say approximately'))
+    query=set(_retrieval_terms(question))-framing
+    if not query:return []
+    spans=_sentence_spans(passage);documents=[set(_retrieval_terms(passage[a:b]))for a,b in spans]
+    query &= set().union(*documents) if documents else set()
+    if not query:return []
+    title=set(_retrieval_terms(source_title));specific=bool(query-title)
+    weights={term:(1+math.log((len(documents)+1)/(1+sum(term in doc for doc in documents))))*(.35 if specific and term in title else 1)for term in query}
+    definition=bool(re.search(r'\b(?:defin\w*|distinguish|difference|differ)\b',question,re.I))
+    causal=bool(re.search(r'\b(?:why|how|form\w*)\b',question,re.I))
+    nav=re.compile(r'\b(?:home|menu|search|subscribe|contact|privacy|disclaimer|glossary|careers|copyright|share|exploring|explore|blog|article|read|topics|contents)\b',re.I)
+    candidates={}
+    for i,(a,b)in enumerate(spans):
+        if not(query & documents[i]):continue
+        possible=[]
+        if b-a<=640:
+            for left in range(max(0,i-2),i+1):
+                for right in range(i,min(len(spans),i+4)):
+                    if spans[right][1]-spans[left][0]<=640:possible.append((spans[left][0],spans[right][1]))
+        else:
+            # A navigation-heavy or unpunctuated span must not hide a later
+            # relevant clause behind its first occurrence of a topic word.
+            for match in re.finditer(r'[^\W_]+',passage[a:b],flags=re.UNICODE):
+                if not(set(_retrieval_terms(match.group())) & query):continue
+                center=a+match.start();left=max(a,min(center-120,b-640));possible.append((left,min(b,left+640)))
+        for left,right in possible:
+            while left<right and passage[left].isspace():left+=1
+            while right>left and passage[right-1].isspace():right-=1
+            text=passage[left:right]
+            if len(text)<20 or len(text)>640 or len(nav.findall(text))>=4:continue
+            tokens=_retrieval_terms(text);counts=Counter(tokens);matched=query & counts.keys()
+            if not matched:continue
+            coverage=sum(weights[t]for t in matched)
+            density=coverage/math.sqrt(max(1,len(tokens)/35))
+            formal=len(re.findall(r'\b(?:defined as|refers to|means)\b',text,re.I))
+            cause=len(re.findall(r'\b(?:because|for this reason|due to|as a result|when|that is where|that is why)\b',text,re.I))
+            score=.6*coverage+.4*density+min(len(text),360)/360+(2*min(formal,2)if definition else 0)+(1.2*min(cause,2)if causal else 0)
+            candidates[(left,right)]=(score,matched,text)
+    selected=[];covered=set()
+    while candidates and len(selected)<MAX_CLAIMS_PER_SOURCE:
+        ranked=[]
+        for (left,right),(score,matched,text)in candidates.items():
+            overlap=max((max(0,min(right,r)-max(left,l))/min(right-left,r-l)for l,r,_,_ in selected),default=0)
+            if overlap>.7:continue
+            novelty=sum(weights[t]for t in matched-covered)
+            ranked.append((score+novelty,-overlap,-left,left,right,matched,text))
+        if not ranked:break
+        _,_,_,left,right,matched,text=max(ranked,key=lambda row:row[:3]);selected.append((left,right,matched,text));covered.update(matched);del candidates[(left,right)]
+    return [text for _,_,_,text in selected]

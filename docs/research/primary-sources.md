@@ -55,9 +55,11 @@ Robots denial/unavailability, prohibited archival/snippet metadata and unlisted
 curated redirects fail closed. Failed attempts stay consumed.
 
 HTML capture prefers editorial main/article content and excludes navigation,
-interactive/executable content and media. Up to eight query-relevant exact
-sentence/windows per page become claims; whole captured passages and response
-hashes remain distinct. No substring match is represented as independent semantic
+interactive/executable content and media. Up to eight source-local relevance-ranked exact context
+windows per page become claims, each at most640characters. Repeated title and
+navigation terms are downweighted; nearby definitions, antecedents and causal
+details remain together. Abbreviations and decimals retain their sentence context.
+Whole captured passages and response hashes remain distinct. No substring match is represented as independent semantic
 verification. The source drawer displays license, attribution, capture expiry and
 publication/retrieval separately, while JSON export retains the same evidence.
 Source-declared dates are labeled unqualified; missing/ambiguous dates stay unknown.

@@ -450,7 +450,7 @@ def run_web_research(prompt, mode="research_brief", limits=None, *, expected_pin
                 source = {"id": ident, "title": title, "published_at": None, "conflict": False,
                           **captured, "expires_at": expiry.isoformat(), "attribution": title + " — " + urlsplit(captured["url"]).hostname}
                 sources.append(source)
-                excerpts = curated.excerpts(source["passage"], query) if collection else [source["passage"]]
+                excerpts = curated.excerpts(source["passage"], query, source_title=source["title"]) if collection else [source["passage"]]
                 for excerpt in excerpts:
                     claims.append({"id": "claim_" + str(len(claims) + 1), "text": excerpt, "source_ids": [ident], "supported": True, "conflict": False})
                 if collection and not excerpts:
