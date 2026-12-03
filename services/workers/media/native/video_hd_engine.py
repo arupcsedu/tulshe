@@ -101,7 +101,7 @@ def _generate(prompt, path, gpu_uuid, cancelled, capability_id=CAPABILITY_720):
     from diffusers import Kandinsky6TI2VAPipeline
 
     p = profile(capability_id)
-    GPU_PROGRESS.clear(); GPU_PROGRESS.update(generation_chains_started=0, base_evaluations=0, sr_evaluations=0, **geometry(capability_id))
+    GPU_PROGRESS.clear(); GPU_PROGRESS.update(generation_chains_started=0, base_evaluations=0, **geometry(capability_id))
     started = time.monotonic(); telemetry = []; calls = {'base': 0}
     def guard(phase):
         if cancelled():

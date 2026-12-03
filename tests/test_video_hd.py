@@ -2,8 +2,9 @@
 import sys
 import tempfile
 import unittest
+from types import ModuleType, SimpleNamespace
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import httpx
 
 REPO = Path(__file__).resolve().parents[1]
@@ -57,6 +58,30 @@ class HDContractTests(unittest.TestCase):
         self.assertEqual(crop, (slice(4, 1084), slice(None), slice(None)))
         with self.assertRaises(MediaError):
             engine.crop_frame(Frame(), hd.CAPABILITY_720)
+
+    def test_real_generate_entry_reaches_cuda_guard_for_both_profiles(self):
+        class CudaBoundaryReached(Exception):
+            pass
+        class NoNumericalWork(ModuleType):
+            def __getattr__(self, name):
+                raise AssertionError('NumPy must not be used before the CUDA boundary: ' + name)
+        # This is a pre-numerical entry test. The host has no NumPy installed;
+        # the inert import placeholder fails on every attribute access.
+        numpy = NoNumericalWork('numpy')
+        for capability in (hd.CAPABILITY_720, hd.CAPABILITY_1080):
+            with self.subTest(capability=capability):
+                count = Mock(side_effect=CudaBoundaryReached)
+                torch = ModuleType('torch'); torch.cuda = SimpleNamespace(device_count=count)
+                diffusers = ModuleType('diffusers'); diffusers.Kandinsky6TI2VAPipeline = object
+                with patch.dict(sys.modules, {'numpy': numpy, 'torch': torch, 'diffusers': diffusers}):
+                    with self.assertRaises(CudaBoundaryReached):
+                        engine._generate('A mountain lake.', '/unused.mp4', 'GPU-' + '0' * 36,
+                                         lambda: False, capability)
+                count.assert_called_once_with()
+                self.assertEqual(engine.GPU_PROGRESS['sr_evaluations'], 0)
+                self.assertEqual(engine.GPU_PROGRESS['base_evaluations'], 0)
+                self.assertEqual(engine.GPU_PROGRESS['generation_chains_started'], 0)
+                self.assertEqual(engine.GPU_PROGRESS['raw_generated_geometry'], hd.geometry(capability)['raw_generated_geometry'])
 
     def test_health_performs_no_cuda_or_model_load(self):
         obj = engine.NativeVideoHDGenerator.__new__(engine.NativeVideoHDGenerator)
