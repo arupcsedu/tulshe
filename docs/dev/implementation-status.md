@@ -618,3 +618,15 @@ and separate main-web canaries remain execution gates. Synthetic required-mode
 scanner evidence is protocol/recovery evidence only; ordinary main remains in
 its explicit development safety mode. Source-bound evidence will be published
 when those gates complete.
+
+
+The broader rerun completed **336 passed / zero failures / zero skips**. Fresh
+9B raw controls completed11 native generations, but the full-vector CPU gate
+correctly prevented minting authority: CALL tool field ordering differed, and
+FINAL assistant argument strings were not converted to template mappings.
+The CPU tokenizer now matches the observed native OpenAI normalization only
+for its validated fixed calculator protocol. Tokenizer policyv2 withdraws old
+records. **141 calculator/protocol regression checks passed**. A diagnostic
+against all14 retained native vectors matched exactly; it is not fresh authority.
+The original failed CPU replay remains retained. New committed-source native
+qualification and main activation remain pending.

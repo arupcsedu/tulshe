@@ -96,7 +96,8 @@ def build_app(tokenizer,token,*,model_id,context_window=10000,max_message_charac
    rows,profile,request_hash=fixed_tools.validate_tokenizer_request(body.request,config,body.tool_profile,body.stage)
    if config.get('model_id')!=model_id or config.get('context_window',10000)!=context_window:raise fixed_tools.FixedToolError('TOOL_PROFILE_MISMATCH')
    if any(isinstance(row.get('content'),str) and len(row['content'])>max_message_characters for row in rows):raise fixed_tools.FixedToolError('INVALID_INPUT')
-   tokens=render(rows,body.request.get('tools'))
+   rows,tools=fixed_tools.native_template_inputs(body.stage,rows,body.request.get('tools'))
+   tokens=render(rows,tools)
    fixed_tools.assert_tool_profile(fixed_tool_configuration(),profile)
   except fixed_tools.FixedToolError as error:
    raise HTTPException(503 if error.code in {'TOOL_PROFILE_UNAVAILABLE','TOOL_PROFILE_MISMATCH'} else 422,'The fixed tool tokenizer profile rejected this request') from None

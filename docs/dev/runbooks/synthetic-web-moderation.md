@@ -65,3 +65,10 @@ These recovery mechanics are distinct from moderation quality. The synthetic
 scanner remains confined to disposable integration environments. Main-app
 native engineering canaries use its explicit development safety configuration;
 no synthetic fixture qualifies or enables production moderation.
+
+
+Calculator native qualification also requires complete CPU/native template token
+vectors for CALL and FINAL, including Unicode/history probes. Calculator
+`TOKENIZER_POLICY` version2 binds native tool declaration ordering and parsed
+assistant argument mappings. Older policy records lose authority and need fresh
+qualification; equal token counts alone do not prove identical templates.
