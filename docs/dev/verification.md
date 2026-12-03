@@ -1,4 +1,4 @@
-Nineteen accepted native web packets reconcile 62 jobs and 56 external generation POSTs, with 3035 credits charged, 360 released and zero held. The new commit 39b17b0 original fictional CC0 corpus interpretation passed native/web/checkpoint/finance/custody verification; it does not qualify approved live-web reasoning or semantic truth. The same 12 canonical native profiles/cells and two isolated 9B cache variants remain counted. Both new main research flags stay off. Separate FP8 and service-refresh artifacts add no web counts; the original 193 requirements remain incomplete. See [native browser verification](native-browser-suite-20261125.md).
+Latest completed wave: [December 3 native expansion](native-expansion-20261203.md) — 31 browser jobs / 37 native generation calls, including nine main-app canaries. Exact metering, recovery, SQL/ledger and final custody checks passed. Main remains development safety; broader production acceptance remains open. Older dated results retain their own denominators.
 
 # Verification and qualification
 

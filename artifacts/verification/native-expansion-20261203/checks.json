@@ -1,0 +1,56 @@
+{
+  "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+  "scope": "Distinct named suites; overlapping tests are not summed. No CI or native mobile run.",
+  "suites": [
+    {
+      "name": "owned PostgreSQL recovery",
+      "passed": 44,
+      "failures": 0,
+      "skips": 0,
+      "receipt_sha256": "1db50c71b29a6b401ba63f89752d5ff295ec42b43e77b37d8fa7ef22c9e5ef9c",
+      "source_head_at_execution": "6b583f7733b7c1d3048a4cec2cdce8badbbfd0cd",
+      "sealed_source_files": 9,
+      "sealed_files_match_final_product": true
+    },
+    {
+      "name": "broader owned PostgreSQL API after normalization",
+      "passed": 336,
+      "failures": 0,
+      "skips": 0,
+      "receipt_sha256": "92722085c9b5c0eba23e44b3c5d04f73ffc69ad7d32165b5ec39bef0a1d03370",
+      "source_head_at_execution": "c68cbff414d1fced604dc31295437a075f8cc9ff",
+      "sealed_source_files": 453,
+      "sealed_files_match_final_product": true
+    },
+    {
+      "name": "calculator/template/protocol",
+      "passed": 141,
+      "failures": 0,
+      "skips": 0,
+      "receipt_sha256": "b5cc510ae6af1366828733424540090ba0f4a1e2e8d5c48e3bd5691d896009fc"
+    },
+    {
+      "name": "text worker units",
+      "passed": 204,
+      "failures": 0,
+      "skips": 0,
+      "receipt_sha256": "74c6cdfa4205bac9c2a9dc991bfdaab727534053f919b051ae98c5706e571c17"
+    },
+    {
+      "name": "web units",
+      "passed": 627,
+      "failures": 0,
+      "receipt_sha256": "9f3e905c036db331161c381ab1445a921645870d845e2d328a668e9b7f2e4412"
+    }
+  ],
+  "contracts": {
+    "passed": true,
+    "schemas": 123,
+    "fixtures": 14,
+    "snapshots": 154,
+    "receipt_sha256": "5926a309e5024fcb6bf0bf3125f992a18f89e6bfdb32e692ae4d4787353602bb"
+  },
+  "typescript_no_emit": "passed",
+  "web_build": "passed",
+  "source_scope": "Recorded execution HEADs differ; every source file sealed by the two API runs was independently rehashed and matches final product add83dd. Native campaigns used clean committed add83dd."
+}

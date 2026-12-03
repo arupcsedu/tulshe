@@ -1,3 +1,5 @@
+December 3 update: the separate [native expansion wave](native-expansion-20261203.md) passed 31 additional browser jobs / 37 native calls, including nine ordinary-main canaries. The prior campaign totals below retain their historical scope.
+
 # Native browser verification
 
 The later [FP8 completion and BF16 64K browser report](fp8-public64k-native-20261126.md) closes those two bounded native verification gates. The nineteen-packet totals below retain this earlier wave's source and acceptance scope; its earlier FP8 diagnostic-only receipt retains its scope and is not promoted to native completion.

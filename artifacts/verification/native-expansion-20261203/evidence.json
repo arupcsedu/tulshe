@@ -1,0 +1,1564 @@
+{
+  "evidence": [
+    {
+      "actual_native_posts": 8,
+      "browser_receipt_sha256": "0930b6170b623a3643517ff2b1b89217973f20f5d631fd13e3b0c0a895b8475b",
+      "cases": [
+        {
+          "charged_credits": 20,
+          "job_id": "job_53ac90d311b54ee2b9a49c511701e5af",
+          "name": "registered-project",
+          "payload_sha256": "a10eb4904443c43836b477aa6366bd5389e435cd6709d896fbb41b5d54324281",
+          "released_credits": 0,
+          "result_sha256": "ee77e087f75f4aa480fed2f05d7195fcaec491e8b61ac1e8e2dfa6ffadf70f33",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 259,
+            "output_tokens": 81
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_b8e4e1662ff44e459cf5775a8847bccc",
+          "name": "registered-observations",
+          "payload_sha256": "6bad12fc2ac6e09c3a1c181689294ce4371c2c9c0845cac0fe992273d31bb870",
+          "released_credits": 0,
+          "result_sha256": "aa8b767dea2fc2a36739252f78b5eee0834cffa03bbb5a6eeca9565003c4d8cb",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 252,
+            "output_tokens": 69
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_c229300ec4a941869a6615a2a6d076c9",
+          "name": "subtract-negative",
+          "payload_sha256": "354281a58839b4572f01fc05ea51a1205492771ac95c99182e2b3ff56c12f9da",
+          "released_credits": 0,
+          "result_sha256": "66bae0ae4383c5db27a417c72ed2f14ed7c75ad45186d11ca15b0e0f7203d873",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 655,
+            "output_tokens": 36
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_b5d4bc20dbc6429886cb2551b90d6832",
+          "name": "multiply-sign",
+          "payload_sha256": "19a0cce242b5832386e0c9009b39a1e5c2ada50b2d467c165f2a1ab1a40f7f08",
+          "released_credits": 0,
+          "result_sha256": "608d4353405658c64b621e8939e7b16dea6e5583da2dffcf3f95faf970dd2c72",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 652,
+            "output_tokens": 35
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_41fb052e93004369acfa472c7528b0e5",
+          "name": "divide-reduced-rational",
+          "payload_sha256": "662631182275c7524905076e7811c1a8f7cfe0f6544a084809afdf63ecf7b5a1",
+          "released_credits": 0,
+          "result_sha256": "80d84bb4dd49bc70cdec36ae3290ff4dab0e35549ba5a4a083d0c1d528dc1e9f",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 651,
+            "output_tokens": 35
+          }
+        }
+      ],
+      "charged_credits": 100,
+      "cleanup": {},
+      "engine": "vllm",
+      "held_credits": 0,
+      "input_sha256": "7bdbf46c1cacd5343b2307722e93b848915c80240ab293e006f9b11d91b1cb10",
+      "kind": "main_interactive",
+      "main_safety_mode": "development",
+      "native_counter_after": 42,
+      "native_counter_before": 34,
+      "observed_flags": {
+        "production_moderation_qualified": false,
+        "read_only": true,
+        "synthetic_scanner_deployed": false
+      },
+      "passed": true,
+      "proof_sha256": "1580284506e68d2b8c41f138feeee77b7e410dbab40b4de22991689831f12f4f",
+      "released_credits": 0,
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed"
+    },
+    {
+      "actual_completed_native_attempts": 2,
+      "cases": [
+        {
+          "charged_credits": 20,
+          "job_id": "job_037af448f4b44fdc884f40dfbdc0078b",
+          "name": "sg-registered-project",
+          "payload_sha256": "0bfe23ebae76cd840692ba71a5dd3ae220866a949fbc3c8491d15efe5ed1f39a",
+          "result_sha256": "c578e78e1f4d9aab9db10bbdcc68d6ae6bf4c8b686f1d47b7b19169c3c6294d4",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 259,
+            "output_tokens": 81
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_8062a4ed30c649eaabbbca7152bfa7cc",
+          "name": "original-corpus-reasoning",
+          "original_evidence_digest": "bb586789a6b4861d6dfd10012cdd91f1d3597b1c427a4d0fd70a74373aa5e402",
+          "payload_sha256": "6b0c4f095ac66170178b4babfcd18fc9c807295a040d21997d2bd41f81c9deb4",
+          "result_sha256": "78f6b5ba664f31d7d523e3fc1d6395b379a32e36330f97b6ba259f0c464681d7",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 339,
+            "output_tokens": 380
+          }
+        }
+      ],
+      "charged_credits": 40,
+      "cleanup": {
+        "main_services_stopped_after_successful_browser": true
+      },
+      "engine": "sglang",
+      "held_credits": 0,
+      "input_sha256": "000647d785b4f4bdfe45460f9cbe1d602d512a4ef72c7845ffc03d95eb016e0c",
+      "kind": "main_research",
+      "main_safety_mode": "development",
+      "observed_flags": {
+        "native_http_counter_exposed": false,
+        "production_moderation_qualified": false,
+        "synthetic_scanner_deployed": false
+      },
+      "passed": true,
+      "proof_sha256": "8ab1141fb703405415eb6a73e4895362bc99e9224918e6775670747c11c327aa",
+      "released_credits": 0,
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed"
+    },
+    {
+      "actual_completed_native_attempts": 2,
+      "browser_receipt_sha256": "b2199240d499145a8386974dd3356f3b1a0033d4ad8549e33309f92f98e517bd",
+      "cases": [
+        {
+          "charged_credits": 20,
+          "held_credits": 0,
+          "job_id": "job_4a31438e33524fd2b3557df579746013",
+          "name": "cache-cold",
+          "payload_sha256": "4e525ad1f041d20178b375303af640126bb159c73025baf7f20033aa5e3c5974",
+          "released_credits": 0,
+          "result_sha256": "f4f7337b814f0929f8612ce4b75189a2de871d78358721bdbdf56885b5917cdc",
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 1399,
+            "output_tokens": 16
+          }
+        },
+        {
+          "charged_credits": 20,
+          "held_credits": 0,
+          "job_id": "job_b7290ba22909462ab03387d3c0f52745",
+          "name": "cache-warm",
+          "payload_sha256": "992649e9934a65218fab83aca2019ce652ef9f15f1aafc54fd2240015f7f2e14",
+          "released_credits": 0,
+          "result_sha256": "50b24929d95e64e52c452ac0be2ef922ebb397779e8327ef1b96bb6670ca4f02",
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 1056,
+            "input_tokens": 1399,
+            "output_tokens": 16
+          }
+        }
+      ],
+      "charged_credits": 40,
+      "cleanup": {},
+      "engine": "vllm",
+      "held_credits": 0,
+      "input_sha256": "707b4e907a7e44544d989946f9dea77feed5fa6d4d76f2714d417131a93a3e74",
+      "kind": "main_cache_vllm",
+      "main_safety_mode": "development",
+      "observed_flags": {
+        "production_moderation_qualified": false,
+        "read_only": true,
+        "synthetic_scanner_deployed": false
+      },
+      "passed": true,
+      "released_credits": 0,
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed"
+    },
+    {
+      "cases": [
+        {
+          "charged_credits": 0,
+          "job_id": "job_f40b5fb5739b42bfbb36fe2e0b8e9b6a",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-c2022362-vllm-0191",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "calculator-expired-held-result",
+          "released_credits": 20,
+          "state": "failed"
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_fdb36e2b35af44908d2818edf606352a",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-c2022362-vllm-0191",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "divide-reduced-rational",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 651,
+            "output_tokens": 35
+          }
+        },
+        {
+          "charged_credits": 0,
+          "job_id": "job_ed6dedadceb04e6ab13828507124765f",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-c2022362-vllm-0191",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "divide-zero-rejected",
+          "released_credits": 20,
+          "state": "failed"
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_0b022dd412014b599c08d0f8e24e9c59",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-c2022362-vllm-0191",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "json-observations-vllm",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 252,
+            "output_tokens": 69
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_0f5eeb5822274d708f8e139fcc83819c",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-c2022362-vllm-0191",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "json-project-vllm",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 259,
+            "output_tokens": 81
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_d5ee16ff9e514e6b872dd51bef55b8b9",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-c2022362-vllm-0191",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "multiply-sign",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 652,
+            "output_tokens": 35
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_b35d1e7376ef4870b183404a8d876f94",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-c2022362-vllm-0191",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "subtract-negative",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 655,
+            "output_tokens": 36
+          }
+        }
+      ],
+      "charged_credits": 100,
+      "cleanup": {
+        "canonical_cleanup_passed": true,
+        "cleanup_passed": true,
+        "configuration_unchanged": true,
+        "own_work_drained": true,
+        "owned_plaintext_and_data_removed": true,
+        "owned_ports_released": true,
+        "owned_private_cache_removed": true,
+        "owned_processes_stopped": true,
+        "owned_schema_removed": true,
+        "resource_disposal_allowed": true,
+        "root_reconciliation_required": false,
+        "source_unchanged": true
+      },
+      "engine": "vllm",
+      "held_credits": 0,
+      "input_sha256": "bf2e75239e9485bcab89d22e07ed5e204f5910e012096c03aefe11eb777825bb",
+      "kind": "structured_web_vllm",
+      "native_generation_posts": 11,
+      "observed_flags": {
+        "scanner_fixture_only": true
+      },
+      "passed": true,
+      "plan_sha256": "d99c8f06f2182d72d5ca673f278b499583eef609b44283f2c5f28a77d2f58c50",
+      "released_credits": 40,
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed",
+      "streams": [
+        {
+          "case": "json-project-vllm",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "a75712740264a855de52ec7983efe68ea82ab4ebab71268ef2adb9ca868bf73d",
+          "response_sha256": "7a44fe9e23476197afb19aafb42c4788b99b7ad3d8ee26a0193a846850d182c9",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 259,
+            "output_tokens": 81
+          }
+        },
+        {
+          "case": "json-observations-vllm",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "6b5cbfa0fee286af98eef4ea1267d06cebe0efed3114464e5a9c34a67bc303d2",
+          "response_sha256": "18be4a727f1f5920f53c814f35638a8d211ed76e259c64b407cff562a770ff85",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 252,
+            "output_tokens": 69
+          }
+        },
+        {
+          "case": "subtract-negative",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "fb1662faab9e79766155db236fb48b449bf434913fbb1c9efc3e7fae6472c2a4",
+          "response_sha256": "a0bc0a96cb053583edf7a943fa381ab8be6308b9a85c029f500a7a05fab422b9",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 206,
+            "output_tokens": 8
+          }
+        },
+        {
+          "case": "subtract-negative",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "bdf381acab5396f58c99095cb5674cee7426a4583cba08739a4433f40e97e653",
+          "response_sha256": "2601cd5211ef3f9f409d62cb442d48178be5d029b6537a28db827dab0cda8dd4",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 449,
+            "output_tokens": 28
+          }
+        },
+        {
+          "case": "multiply-sign",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "9283a3be199ddc635855d7fb7f915d345488456454d73fef0b970272a65a8b2f",
+          "response_sha256": "fe5084dfadab4f3dd680dafe19071127b04e31b87ebaa43f00cb40221182225f",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 204,
+            "output_tokens": 8
+          }
+        },
+        {
+          "case": "multiply-sign",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "876aa5ae1f0dc813340b5be3b0ef3a5999df2277cccc32a82f4a897773dadd20",
+          "response_sha256": "4f4eb7f885e0ab961c9946a0948ee3ecec4eaf12276e28ff0e7c45c1614fcf92",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 448,
+            "output_tokens": 27
+          }
+        },
+        {
+          "case": "divide-reduced-rational",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "5e3741d149cff2235f08d49eae8fcb11838ee87993b03a013495871aba69ec10",
+          "response_sha256": "e96008d1b7e71619292443ecc16c2449d0a2cfea3feb27c60618fd9dd77b0376",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 202,
+            "output_tokens": 8
+          }
+        },
+        {
+          "case": "divide-reduced-rational",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "196ac5a9e2136461755c01da1249cd798040778534ac87fb0cae9b50c321644d",
+          "response_sha256": "279f24679a761ec601fcd46bdf7d1b7e4b68e8895f4e522dabe6187bb81fe5d5",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 449,
+            "output_tokens": 27
+          }
+        },
+        {
+          "case": "divide-zero-rejected",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": true,
+          "request_sha256": "d21eeda160141188b88e15a8a0e849291bf1b54d83b386fd847241c34be872b4",
+          "response_sha256": "0995b3105be09b62a5cd553f44f9a582f17a4d190e1fe18d1a797e488c5cb4a0",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 449,
+            "output_tokens": 27
+          }
+        },
+        {
+          "case": "calculator-expired-held-result",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "9283a3be199ddc635855d7fb7f915d345488456454d73fef0b970272a65a8b2f",
+          "response_sha256": "8ca2bcc061a7d38692badd62c0e8fb90ab81f6c03267c230d1ae53c8c3b81623",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 204,
+            "output_tokens": 8
+          }
+        },
+        {
+          "case": "calculator-expired-held-result",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "876aa5ae1f0dc813340b5be3b0ef3a5999df2277cccc32a82f4a897773dadd20",
+          "response_sha256": "8b9d8bd3ade72057623c7ec62a6c6ee773bea43ad2b9a3f7aea447b75c88e861",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 448,
+            "output_tokens": 27
+          }
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "charged_credits": 20,
+          "job_id": "job_9a06187c42da4001829f5d3e38a82e1b",
+          "limits": {
+            "max_model_calls": 1,
+            "max_model_input_tokens": 4000,
+            "max_model_output_tokens": 1024,
+            "max_output_tokens": 2500
+          },
+          "model_pins": {
+            "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+            "engine": "sglang",
+            "image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+            "model_id": "Qwen/Qwen3.8-27B",
+            "release_id": "qwen38-27b-37561816-sglang-0519",
+            "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+            "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+            "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+          },
+          "name": "contradictory-user-assertions",
+          "released_credits": 0,
+          "state": "partial",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 339,
+            "output_tokens": 380
+          }
+        },
+        {
+          "charged_credits": 0,
+          "job_id": "job_a560d80f7e824d1ba04f8f7ba021f76f",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "model_pins": {
+            "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+            "engine": "sglang",
+            "image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+            "model_id": "Qwen/Qwen3.8-27B",
+            "release_id": "qwen38-27b-37561816-sglang-0519",
+            "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+            "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+            "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+          },
+          "name": "json-held-authority-withdrawal",
+          "released_credits": 20,
+          "state": "failed"
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_acd2bc2a828d4f90b3d86d0502dfbfb4",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "model_pins": {
+            "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+            "engine": "sglang",
+            "image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+            "model_id": "Qwen/Qwen3.8-27B",
+            "release_id": "qwen38-27b-37561816-sglang-0519",
+            "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+            "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+            "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+          },
+          "name": "json-observations-sglang",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 252,
+            "output_tokens": 35
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_38e09a397af4403b8cf86aa6cee85037",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "model_pins": {
+            "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+            "engine": "sglang",
+            "image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+            "model_id": "Qwen/Qwen3.8-27B",
+            "release_id": "qwen38-27b-37561816-sglang-0519",
+            "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+            "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+            "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+          },
+          "name": "json-project-sglang",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 259,
+            "output_tokens": 81
+          }
+        },
+        {
+          "charged_credits": 0,
+          "job_id": "job_92aac2df70974c32a74448357d8af2f6",
+          "limits": {
+            "max_model_calls": 1,
+            "max_model_input_tokens": 4000,
+            "max_model_output_tokens": 1024,
+            "max_output_tokens": 2500
+          },
+          "model_pins": {
+            "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+            "engine": "sglang",
+            "image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+            "model_id": "Qwen/Qwen3.8-27B",
+            "release_id": "qwen38-27b-37561816-sglang-0519",
+            "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+            "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+            "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+          },
+          "name": "no-matching-sources",
+          "released_credits": 20,
+          "state": "partial",
+          "usage": {
+            "authoritative": true,
+            "input_tokens": 0,
+            "output_tokens": 0
+          }
+        }
+      ],
+      "charged_credits": 60,
+      "cleanup": {
+        "canonical_cleanup_passed": true,
+        "cleanup_passed": true,
+        "configuration_unchanged": true,
+        "own_work_drained": true,
+        "owned_plaintext_and_data_removed": true,
+        "owned_ports_released": true,
+        "owned_private_cache_removed": true,
+        "owned_processes_stopped": true,
+        "owned_schema_removed": true,
+        "resource_disposal_allowed": true,
+        "root_reconciliation_required": false,
+        "source_unchanged": true
+      },
+      "engine": "sglang",
+      "held_credits": 0,
+      "input_sha256": "ce3387e8f935ee8b1b83d4d9a4b6a8dcc8a118898659dc3397405ebfc9264e68",
+      "kind": "structured_web_sglang",
+      "native_generation_posts": 4,
+      "observed_flags": {
+        "scanner_fixture_only": true
+      },
+      "passed": true,
+      "plan_sha256": "a0ab8efda10cc2e3fc33fcc25e17013e68a4236070444db9bfc3a9b9e7ed7479",
+      "released_credits": 40,
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed",
+      "streams": [
+        {
+          "case": "json-project-sglang",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "ea26cab2af58fda61ecfa16de0047348f9d35d348bbb57e59d5f1df027223853",
+          "response_sha256": "6d8ea87715009a0a74145eec4bcf697f4823bf061eece28ea66e09ce9f57b9dc",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 259,
+            "output_tokens": 81
+          }
+        },
+        {
+          "case": "json-observations-sglang",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "3c310225f379b75284655e4ab640e1fd8e65fc35e283dbb02811bfe3f3e59b9b",
+          "response_sha256": "1a8dff93bc5c3781482a2b55ce67e6647d2ab02d1f0f66b1718216243177f480",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 252,
+            "output_tokens": 35
+          }
+        },
+        {
+          "case": "contradictory-user-assertions",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "f1c6e1d8f73ab5f95d5e14c92823e812dd8eac7ebff2dc3167cb0a2195884df9",
+          "response_sha256": "69478f0add10bc5df673ee0f30158570f83d87652f46cee15740c1f90320b6d3",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 339,
+            "output_tokens": 380
+          }
+        },
+        {
+          "case": "json-held-authority-withdrawal",
+          "done": true,
+          "protocol_complete": true,
+          "rejected_stream_may_end_before_usage": false,
+          "request_sha256": "3c310225f379b75284655e4ab640e1fd8e65fc35e283dbb02811bfe3f3e59b9b",
+          "response_sha256": "ac89aea63ca64bcc36ced6c391d70523d0ea7b6cf81809f52cd36054aeb778df",
+          "transport_eof": false,
+          "usage": {
+            "input_tokens": 252,
+            "output_tokens": 35
+          }
+        }
+      ]
+    },
+    {
+      "cases": [
+        {
+          "charged_credits": 20,
+          "job_id": "job_01be5097962e4899b4d86487ee950577",
+          "limits": {
+            "max_input_tokens": 1792,
+            "max_output_tokens": 128
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-vllm-dedicated-cache-v1",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "cache-cold",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 1049,
+            "output_tokens": 6
+          }
+        },
+        {
+          "charged_credits": 0,
+          "job_id": "job_44830f7e4b10457b80e2e86ca633662b",
+          "limits": {
+            "max_input_tokens": 1792,
+            "max_output_tokens": 128
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-vllm-dedicated-cache-v1",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "cache-held-cancel",
+          "released_credits": 20,
+          "state": "cancelled"
+        },
+        {
+          "charged_credits": 0,
+          "job_id": "job_7fed4a8113ff434ab18e3f091a4db315",
+          "limits": {
+            "max_input_tokens": 1792,
+            "max_output_tokens": 128
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-vllm-dedicated-cache-v1",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "cache-held-retirement",
+          "released_credits": 20,
+          "state": "failed"
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_325e3b405aa6462593b500b7cf779883",
+          "limits": {
+            "max_input_tokens": 1792,
+            "max_output_tokens": 128
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-vllm-dedicated-cache-v1",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "cache-safety-recheck",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 528,
+            "input_tokens": 1049,
+            "output_tokens": 5
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_15e2813cb893439caed9d66595391853",
+          "limits": {
+            "max_input_tokens": 1792,
+            "max_output_tokens": 128
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "vllm",
+            "image_digest": "sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-vllm-dedicated-cache-v1",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "cache-warm",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 528,
+            "input_tokens": 1049,
+            "output_tokens": 6
+          }
+        }
+      ],
+      "charged_credits": 60,
+      "cleanup": {
+        "cleanup_passed": true,
+        "configuration_unchanged": true,
+        "own_work_drained": true,
+        "owned_plaintext_and_data_removed": true,
+        "owned_ports_released": true,
+        "owned_processes_stopped": true,
+        "owned_schema_removed": true,
+        "source_unchanged": true
+      },
+      "engine": "vllm",
+      "held_credits": 0,
+      "input_sha256": "4bbb6cc39774d09b582dd59fc71175d479a859411bb1ad1a626c18dbc55c099f",
+      "kind": "cache_web_vllm",
+      "main_safety_mode": "required",
+      "native_generation_posts": 5,
+      "observed_flags": {
+        "safety_fixture_only": true
+      },
+      "passed": true,
+      "plan_sha256": "d2a5c4403dfc81b13ebc93d4470b72b7aa3e220c60a1eb2621cf52369c9a997e",
+      "released_credits": 40,
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed",
+      "streams": []
+    },
+    {
+      "cases": [
+        {
+          "charged_credits": 20,
+          "job_id": "job_b54532f25a6c4be0b371c134273243b9",
+          "limits": {
+            "max_input_tokens": 1792,
+            "max_output_tokens": 128
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "sglang",
+            "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-sglang-dedicated-cache-v1",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "cache-cold",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 0,
+            "input_tokens": 1049,
+            "output_tokens": 6
+          }
+        },
+        {
+          "charged_credits": 0,
+          "job_id": "job_087ff12f6499418580752a43fb7826d9",
+          "limits": {
+            "max_input_tokens": 1792,
+            "max_output_tokens": 128
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "sglang",
+            "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-sglang-dedicated-cache-v1",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "cache-held-cancel",
+          "released_credits": 20,
+          "state": "cancelled"
+        },
+        {
+          "charged_credits": 0,
+          "job_id": "job_8529d6e7434b4b3db1571ab9eb880bcd",
+          "limits": {
+            "max_input_tokens": 1792,
+            "max_output_tokens": 128
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "sglang",
+            "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-sglang-dedicated-cache-v1",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "cache-held-retirement",
+          "released_credits": 20,
+          "state": "failed"
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_dc22510e7a374586a02585e6d6fe2a62",
+          "limits": {
+            "max_input_tokens": 1792,
+            "max_output_tokens": 128
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "sglang",
+            "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-sglang-dedicated-cache-v1",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "cache-safety-recheck",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 1024,
+            "input_tokens": 1049,
+            "output_tokens": 6
+          }
+        },
+        {
+          "charged_credits": 20,
+          "job_id": "job_c39181dee0874802b8a6cf87375a8381",
+          "limits": {
+            "max_input_tokens": 1792,
+            "max_output_tokens": 128
+          },
+          "model_pins": {
+            "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+            "engine": "sglang",
+            "image_digest": "sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+            "model_id": "Qwen/Qwen3.5-9B",
+            "release_id": "qwen35-9b-sglang-dedicated-cache-v1",
+            "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+            "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+            "upstream_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+          },
+          "name": "cache-warm",
+          "released_credits": 0,
+          "state": "completed",
+          "usage": {
+            "authoritative": true,
+            "cached_tokens": 1024,
+            "input_tokens": 1049,
+            "output_tokens": 6
+          }
+        }
+      ],
+      "charged_credits": 60,
+      "cleanup": {
+        "cleanup_passed": true,
+        "configuration_unchanged": true,
+        "own_work_drained": true,
+        "owned_plaintext_and_data_removed": true,
+        "owned_ports_released": true,
+        "owned_processes_stopped": true,
+        "owned_schema_removed": true,
+        "source_unchanged": true
+      },
+      "engine": "sglang",
+      "held_credits": 0,
+      "input_sha256": "00102d068338c78c1eb4cecbe380c3dae82f4f9566b0e427c9de3082504f5f34",
+      "kind": "cache_web_sglang",
+      "main_safety_mode": "required",
+      "native_generation_posts": 5,
+      "observed_flags": {
+        "safety_fixture_only": true
+      },
+      "passed": true,
+      "plan_sha256": "d2a5c4403dfc81b13ebc93d4470b72b7aa3e220c60a1eb2621cf52369c9a997e",
+      "released_credits": 40,
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed",
+      "streams": []
+    },
+    {
+      "cases": [
+        {
+          "name": "answer",
+          "passed": true,
+          "request_sha256": "b22f67febffbb83376b57c6bc8756bbd9604708bb055fe9fc3f2b29059302efd",
+          "response_sha256": "5084c49249e39827b4e60a8fda36c4c463ced866b5f087cd0d732b01a8de2d10",
+          "usage": {
+            "input_tokens": 74,
+            "output_tokens": 24
+          }
+        },
+        {
+          "name": "outline",
+          "passed": true,
+          "request_sha256": "2091caaa6e2090e4127d6f730199fe99f387b774a24ff649886448a627f7c5fa",
+          "response_sha256": "3fe990dcc389a88c564af9fbaf3de8de2f5dbe60cb8229de17c2c635388c1305",
+          "usage": {
+            "input_tokens": 163,
+            "output_tokens": 86
+          }
+        },
+        {
+          "name": "registered-1",
+          "passed": true,
+          "request_sha256": "c17c94ccb65a96243b9913e2eec85857f6aa751de772d72d60f566830610c77f",
+          "response_sha256": "069a01da2ae66c034ff18a9e9de12e5311ab47617c775866491ca4cdc3d68793",
+          "usage": {
+            "input_tokens": 259,
+            "output_tokens": 83
+          }
+        },
+        {
+          "name": "registered-2",
+          "passed": true,
+          "request_sha256": "aff66f9c3110b468fae0d00fb85a49740185c1700c6b891f574be5b860b2a6b2",
+          "response_sha256": "ed75c7d83dc127afa2c6eaa237382414c43b321894a0477160896e0e20c5a614",
+          "usage": {
+            "input_tokens": 252,
+            "output_tokens": 70
+          }
+        },
+        {
+          "name": "subtract-negative-call",
+          "passed": true,
+          "request_sha256": "77a0f2c7370bce6de40354fbf438342bfffc6c9d90a031e9959fd0872332fb96",
+          "response_sha256": "9f3c28482814b44cf2062895b5b4ecc6f6371f1f1b01e11c3e460022f8a28cc7",
+          "usage": {
+            "input_tokens": 449,
+            "output_tokens": 28
+          }
+        },
+        {
+          "name": "subtract-negative-final",
+          "passed": true,
+          "request_sha256": "02a24e682a3a5a240302adbe7dd271a8b1ad98dd818b2d66ccc178d8f39fa76c",
+          "response_sha256": "7a208323c7eef1f4edbeba0c7eb8bdae3ade1aa823643183ee22b1d7aee036a5",
+          "usage": {
+            "input_tokens": 206,
+            "output_tokens": 8
+          }
+        },
+        {
+          "name": "multiply-sign-call",
+          "passed": true,
+          "request_sha256": "333349ee64ed6dea3394cffbb25087deb00ba1f042a19affdc6ae588bedb2836",
+          "response_sha256": "308a4d2d49db6b41e6777dbde97b97c8b5e206c86d2c016d90be7d037631816e",
+          "usage": {
+            "input_tokens": 448,
+            "output_tokens": 27
+          }
+        },
+        {
+          "name": "multiply-sign-final",
+          "passed": true,
+          "request_sha256": "aeb476962a3ebc5c8a6d3ba5e44bbcae289b6da1b3a97fa854c7abc2e100d273",
+          "response_sha256": "5b4249a6247b71715f3c733546809fba1e2ee2db54b282bbd5159a357454241f",
+          "usage": {
+            "input_tokens": 204,
+            "output_tokens": 8
+          }
+        },
+        {
+          "name": "divide-reduced-rational-call",
+          "passed": true,
+          "request_sha256": "4467cfda94fbb324e77bc7ad401fa4709736e3450cd685c457eee9ef1ad7ddfe",
+          "response_sha256": "31713a9dcbba5145e571eae96d613a4a6d9f254313301e16fd24cd881ab86f1a",
+          "usage": {
+            "input_tokens": 449,
+            "output_tokens": 27
+          }
+        },
+        {
+          "name": "divide-reduced-rational-final",
+          "passed": true,
+          "request_sha256": "cb2a3f19b5ab741e7468ce24fed1b7b41454765fcb131c10b2656e3837a44aa6",
+          "response_sha256": "27de5a364c6ec83f48b8823e379aa100b44557d37fa97f03d5fc4ba5dafd2c18",
+          "usage": {
+            "input_tokens": 202,
+            "output_tokens": 8
+          }
+        },
+        {
+          "name": "divide-zero-rejected-call",
+          "passed": true,
+          "request_sha256": "ea6170c71eb1f56d5369871175beadf0c358ff543e1be50bec3c69a9fedafeb6",
+          "response_sha256": "853e1fba9bb9ca1db361741ada680df4c50bde95c7b93a0c4ae6cf98a265e5bf",
+          "usage": {
+            "input_tokens": 449,
+            "output_tokens": 27
+          }
+        }
+      ],
+      "cleanup": {},
+      "engine": "vllm",
+      "input_sha256": "363745bc4137fa92cb2e9865408cfdb71387f38fa8094effbde6f476fb4e125d",
+      "kind": "current_raw_vllm",
+      "native_posts": 11,
+      "observed_flags": {},
+      "passed": true,
+      "plan_sha256": "069674f0ae000fa08cb9a4fe024dc6f3754d5f983dcedb53b154d6631af3ae16",
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed"
+    },
+    {
+      "cases": [
+        {
+          "name": "plain",
+          "passed": true,
+          "request_sha256": "c5d229c5d2e3289e6fc0b905bc03a5f4648e32f437a2d7dc55400c5bb9c66017",
+          "response_sha256": "2328c162504142d01e99b8fbaf930448bde99ed786f28d3e684ed4d41c626b77",
+          "usage": {
+            "input_tokens": 18,
+            "output_tokens": 3
+          }
+        },
+        {
+          "name": "answer",
+          "passed": true,
+          "request_sha256": "c28b8676ba67e361e835872c28d95602bc8760d4ac1000856d973a4017ed3407",
+          "response_sha256": "9c62de231146b12b2b9564034ac2c28e9e3ddab7565013545ba7bbbeff5e12b2",
+          "usage": {
+            "input_tokens": 74,
+            "output_tokens": 23
+          }
+        },
+        {
+          "name": "outline",
+          "passed": true,
+          "request_sha256": "49964f7e04b99b9e1e3e772d192bdb9c357ff66bc035a32225622ba31535e04a",
+          "response_sha256": "1603ec7a6a83871ae2f7a5f9be2144c29df3821c5f9e30281a17119ee4ba0cdf",
+          "usage": {
+            "input_tokens": 163,
+            "output_tokens": 118
+          }
+        },
+        {
+          "name": "registered-1",
+          "passed": true,
+          "request_sha256": "d2cef37742c31c1578d19c85b714f1986bc566a3e556fbcffb46fe5d0856f191",
+          "response_sha256": "7299d56d0253ffe18db441ea26ed41d98cf70e64d9c396af29f818696955b1d8",
+          "usage": {
+            "input_tokens": 259,
+            "output_tokens": 83
+          }
+        },
+        {
+          "name": "registered-2",
+          "passed": true,
+          "request_sha256": "cd6701694f3ffaf9a4b860792ae523b05200c882dfe98332925658499659069a",
+          "response_sha256": "e1be94e86ee59567835d02ea209641dc262f7a2735d21cf08cf11fee612f3bfb",
+          "usage": {
+            "input_tokens": 252,
+            "output_tokens": 35
+          }
+        }
+      ],
+      "cleanup": {},
+      "engine": "sglang",
+      "input_sha256": "ba4046ef6286bb60fbe167017bcaf03193eea4d1f9e8b76650802a037aee13b8",
+      "kind": "current_raw_sglang",
+      "native_posts": 5,
+      "observed_flags": {},
+      "passed": true,
+      "plan_sha256": "c7536dd8b0a3993f3f4794392598c4dc7fe0a43c85316f24dbbed796db33b033",
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed"
+    },
+    {
+      "cases": [],
+      "cleanup": {},
+      "engine": "vllm",
+      "input_sha256": "0f04d9e9c910ffd592f1051d87ba29d67af02267fffd882f164089ea6d1d1111",
+      "kind": "current_cpu_vllm",
+      "observed_flags": {},
+      "passed": true,
+      "proof_sha256": "363745bc4137fa92cb2e9865408cfdb71387f38fa8094effbde6f476fb4e125d",
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed"
+    },
+    {
+      "cases": [],
+      "cleanup": {},
+      "engine": "sglang",
+      "input_sha256": "e3773946f06ef046bba1350f92a115671abcd463511f0756a6cf63b6d6445f29",
+      "kind": "current_cpu_sglang",
+      "observed_flags": {},
+      "passed": true,
+      "proof_sha256": "ba4046ef6286bb60fbe167017bcaf03193eea4d1f9e8b76650802a037aee13b8",
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed"
+    },
+    {
+      "cases": [
+        {
+          "name": "answer",
+          "passed": true,
+          "request_sha256": "b22f67febffbb83376b57c6bc8756bbd9604708bb055fe9fc3f2b29059302efd",
+          "response_sha256": "111a6e5b4a6c6b15b8fa731e50b2874e56925f28179c5a2e3813ba90185f30b3",
+          "usage": {
+            "input_tokens": 74,
+            "output_tokens": 16
+          }
+        },
+        {
+          "name": "outline",
+          "passed": true,
+          "request_sha256": "2091caaa6e2090e4127d6f730199fe99f387b774a24ff649886448a627f7c5fa",
+          "response_sha256": "ea9f34da885988972a692a625e415dca6f14502ffdba67e97007fc59aedf1786",
+          "usage": {
+            "input_tokens": 163,
+            "output_tokens": 94
+          }
+        },
+        {
+          "name": "registered-1",
+          "passed": true,
+          "request_sha256": "c17c94ccb65a96243b9913e2eec85857f6aa751de772d72d60f566830610c77f",
+          "response_sha256": "8a81a80d720a14bf46b4fb727d1e8b8296ba73854b36ca250dadc795871b3ee3",
+          "usage": {
+            "input_tokens": 259,
+            "output_tokens": 83
+          }
+        },
+        {
+          "name": "registered-2",
+          "passed": true,
+          "request_sha256": "aff66f9c3110b468fae0d00fb85a49740185c1700c6b891f574be5b860b2a6b2",
+          "response_sha256": "a66a66e4691dfb6a5f0dd1b500136ec62e3c6697fbe5596993acb3d7b514b08a",
+          "usage": {
+            "input_tokens": 252,
+            "output_tokens": 70
+          }
+        },
+        {
+          "name": "subtract-negative-call",
+          "passed": true,
+          "request_sha256": "77a0f2c7370bce6de40354fbf438342bfffc6c9d90a031e9959fd0872332fb96",
+          "response_sha256": "3ab0fb78135ded25493375de8aa5b18eeea82a31fdfa7a7d9e4a1412ec7dd90b",
+          "usage": {
+            "input_tokens": 449,
+            "output_tokens": 28
+          }
+        },
+        {
+          "name": "subtract-negative-final",
+          "passed": true,
+          "request_sha256": "02a24e682a3a5a240302adbe7dd271a8b1ad98dd818b2d66ccc178d8f39fa76c",
+          "response_sha256": "fc9810b906facb37ab3afba31184c2603780db7fc9a4c86d68359024e2b403cb",
+          "usage": {
+            "input_tokens": 206,
+            "output_tokens": 8
+          }
+        },
+        {
+          "name": "multiply-sign-call",
+          "passed": true,
+          "request_sha256": "333349ee64ed6dea3394cffbb25087deb00ba1f042a19affdc6ae588bedb2836",
+          "response_sha256": "6ae3e659fc3b36df8ccb754463d6317704325eac560833709a09639e85cdeb2e",
+          "usage": {
+            "input_tokens": 448,
+            "output_tokens": 27
+          }
+        },
+        {
+          "name": "multiply-sign-final",
+          "passed": true,
+          "request_sha256": "aeb476962a3ebc5c8a6d3ba5e44bbcae289b6da1b3a97fa854c7abc2e100d273",
+          "response_sha256": "080b8c2f3291dca5df03c664722dd7df403077819782ac1b69da137c801f0fcf",
+          "usage": {
+            "input_tokens": 204,
+            "output_tokens": 8
+          }
+        },
+        {
+          "name": "divide-reduced-rational-call",
+          "passed": true,
+          "request_sha256": "4467cfda94fbb324e77bc7ad401fa4709736e3450cd685c457eee9ef1ad7ddfe",
+          "response_sha256": "5fd56e0ce5055e04dc5b5803db6e34d7c75f84d1e7d4ea813b2d4171cd1fc468",
+          "usage": {
+            "input_tokens": 449,
+            "output_tokens": 27
+          }
+        },
+        {
+          "name": "divide-reduced-rational-final",
+          "passed": true,
+          "request_sha256": "cb2a3f19b5ab741e7468ce24fed1b7b41454765fcb131c10b2656e3837a44aa6",
+          "response_sha256": "c12c313494028a8985d003a3cf10c89d4a8f386b0ba712c9c6534f7c58456b21",
+          "usage": {
+            "input_tokens": 202,
+            "output_tokens": 8
+          }
+        },
+        {
+          "name": "divide-zero-rejected-call",
+          "passed": true,
+          "request_sha256": "ea6170c71eb1f56d5369871175beadf0c358ff543e1be50bec3c69a9fedafeb6",
+          "response_sha256": "769b21ad2b9763ff1b96e2c81422092d4dd77190d93ee21c3531b5247e4355c4",
+          "usage": {
+            "input_tokens": 449,
+            "output_tokens": 27
+          }
+        }
+      ],
+      "cleanup": {},
+      "engine": "vllm",
+      "input_sha256": "7cf6dc68cde8f769fc348314fc59c6ada24218d41f7f7a27fe7dd08cf9b02d22",
+      "kind": "historical_raw_vllm",
+      "native_posts": 11,
+      "observed_flags": {},
+      "passed": true,
+      "plan_sha256": "d96268f5624d81212f4bf9af0411dbdbba3a6238c314a9dd1011ff32aa6a6e07",
+      "source_commit": "c68cbff414d1fced604dc31295437a075f8cc9ff",
+      "status": "passed"
+    },
+    {
+      "cases": [],
+      "cleanup": {},
+      "engine": "vllm",
+      "input_sha256": "e10fb7382451b409adf29b1451e27568bea5355e46354cf041f3c8f2f977ded3",
+      "kind": "historical_cpu_failure",
+      "observed_flags": {},
+      "passed": false,
+      "proof_sha256": "7cf6dc68cde8f769fc348314fc59c6ada24218d41f7f7a27fe7dd08cf9b02d22",
+      "source_commit": "c68cbff414d1fced604dc31295437a075f8cc9ff",
+      "status": "failed"
+    },
+    {
+      "cases": [],
+      "charged_credits": 0,
+      "cleanup": {
+        "canonical_cleanup_passed": false,
+        "cleanup_passed": false,
+        "configuration_unchanged": false,
+        "own_work_drained": false,
+        "owned_plaintext_and_data_removed": false,
+        "owned_ports_released": true,
+        "owned_private_cache_removed": false,
+        "owned_processes_stopped": true,
+        "owned_schema_removed": false,
+        "resource_disposal_allowed": false,
+        "root_reconciliation_required": true,
+        "source_unchanged": true
+      },
+      "engine": "vllm",
+      "held_credits": 0,
+      "input_sha256": "3a93c14e83eb4665b93349c6d109db75f84a62f35a38df531534464b22f87649",
+      "kind": "failed_metadata_window",
+      "native_generation_posts": 0,
+      "observed_flags": {
+        "scanner_fixture_only": true
+      },
+      "passed": false,
+      "plan_sha256": "1b2662bba344b5c145fcdfe3aa140b844438f7851657785983ca64cc1f490c43",
+      "released_credits": 0,
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "failed"
+    },
+    {
+      "cases": [],
+      "charged_credits": 0,
+      "cleanup": {
+        "canonical_cleanup_passed": false,
+        "cleanup_passed": false,
+        "configuration_unchanged": false,
+        "own_work_drained": false,
+        "owned_plaintext_and_data_removed": false,
+        "owned_ports_released": true,
+        "owned_private_cache_removed": false,
+        "owned_processes_stopped": true,
+        "owned_schema_removed": false,
+        "resource_disposal_allowed": false,
+        "root_reconciliation_required": true,
+        "source_unchanged": true
+      },
+      "engine": "vllm",
+      "held_credits": 20,
+      "input_sha256": "325b629bd6b5bd209103f1957680f8f0dddc33d1b7c0ade67bec87c01719df57",
+      "kind": "failed_sse_window",
+      "native_generation_posts": 1,
+      "observed_flags": {
+        "scanner_fixture_only": true
+      },
+      "passed": false,
+      "plan_sha256": "79aaa0238f06f0e11c2be14b0fdc9fca50a87fb50b7a3fdf0d72be3d61def9b6",
+      "released_credits": 0,
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "failed"
+    },
+    {
+      "cases": [
+        {
+          "charged_credits": 0,
+          "job_id": "job_931bbaec906d489fbf806a82eb6f4c5a",
+          "limits": {
+            "max_input_tokens": 8000,
+            "max_output_tokens": 2000
+          },
+          "name": "failed-sse-window-refund",
+          "released_credits": 20,
+          "state": "cancelled"
+        }
+      ],
+      "charged_credits": 0,
+      "cleanup": {
+        "api_stopped": true
+      },
+      "engine": "vllm",
+      "held_credits": 0,
+      "input_sha256": "11d3ab0447684014b5cdb420f85832872268abeb2857a59d79ad351f91446155",
+      "kind": "failed_sse_reconciliation",
+      "native_generations_added": 0,
+      "observed_flags": {},
+      "passed": true,
+      "released_credits": 20,
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed"
+    },
+    {
+      "cases": [],
+      "cleanup": {
+        "cleanup_passed": true,
+        "physical_gpu0_drained": true
+      },
+      "input_sha256": "335b785f2192967548552b10d75a391707b390aa847b13d709889082637192b5",
+      "kind": "cache_root",
+      "observed_flags": {},
+      "passed": true,
+      "plan_sha256": "abec90e400a2c088bc7f1482a57eb2a01f1e6eb8fecc8d2669d29e75990037ab",
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed"
+    },
+    {
+      "cases": [],
+      "cleanup": {},
+      "engine": "vllm",
+      "input_sha256": "4185420478965de52dac74d36c63ac6c246cc42461ab0c07d1d2b6d3c4e086b2",
+      "kind": "cache_root",
+      "observed_flags": {},
+      "passed": true,
+      "plan_sha256": "e32103ca0f3d0f882af28f366f7e903becb7239c8bbcfc02faeeff8bc7ea0c28",
+      "proof_sha256": "c6a6f275ebe8e5c33cb5f7c63fdac5fba8ff37c70953ce8545d77a17b9ad38f7",
+      "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394",
+      "status": "passed"
+    }
+  ],
+  "mechanical_checks_passed": true,
+  "passing_campaign_totals": {
+    "charged_credits": 460,
+    "held_credits": 0,
+    "jobs": 31,
+    "native_generation_calls": 37,
+    "released_credits": 160
+  },
+  "pending_kinds": [],
+  "qualification": {
+    "independent_packet_capture": false,
+    "model_quality_qualified": false,
+    "native_protocol_and_web_mechanics_only": true,
+    "production_moderation_qualified": false,
+    "production_safety_qualified": false,
+    "production_slo_qualified": false
+  },
+  "source_commit": "add83ddb7a16386cf801ff710e50f1edf0c9a394"
+}

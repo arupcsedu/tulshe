@@ -1,8 +1,8 @@
-Nineteen accepted native web packets reconcile 62 jobs and 56 external generation POSTs, with 3035 credits charged, 360 released and zero held. The new commit 39b17b0 original fictional CC0 corpus interpretation passed native/web/checkpoint/finance/custody verification; it does not qualify approved live-web reasoning or semantic truth. The same 12 canonical native profiles/cells and two isolated 9B cache variants remain counted. Both new main research flags stay off. Separate FP8 and service-refresh artifacts add no web counts; the original 193 requirements remain incomplete. See [native browser verification](native-browser-suite-20261125.md).
+December 3 checkpoint: [December 3 native expansion](native-expansion-20261203.md) completed 31 browser jobs / 37 native generation calls, including nine ordinary-main jobs. All 15 main services are healthy, canonical 9B is active on A100 0, and A100 4 is idle. Required-safety recovery has isolated synthetic-fixture scope; main remains development safety. The original 193-requirement brief remains incomplete.
 
 # Implementation status
 
-## Latest native web acceptance
+## Historical native web acceptance — November 25
 
 [Real native browser verification](native-web-20261125.md) now passes on product
 `ecdb6e4`: eight text/JSON jobs on physical A1000 and four speech jobs on A1004,
@@ -20,7 +20,7 @@ service identities are retained, and all fifteen services are healthy. Temporary
 database/process/RAM resources are removed; main customer state is unchanged.
 Further profiles and quality/production acceptance remain in the queue below.
 
-## Current local deployment
+## Historical local deployment — November 25
 
 Real native verification now passes on physical **A100 0 and A100 4** at product
 source `253ea392`: eight text/JSON checks on 0 and two genuine speech generations
@@ -596,37 +596,33 @@ real-engine load tools now exist; actual reviewer/model/load campaigns remain
 open qualification work and all current profiles retain their stated limits.
 
 
-### 2026-12-02 — Native coverage expansion in progress
+### December 3 — Native expansion and main activation completed
 
-User scope: additional schema/tool/original-corpus reasoning and dedicated cache
-configurations, required-safety recovery, followed by separate main-web activation.
-Physical GPU allowance remains A100s **0 and 4**. GitHub CI repair and native mobile
-acceptance are outside this wave.
+Source `add83dd` fixes native calculator template normalization after `c68cbff`'s
+held-output safety/cache recovery changes. The [full report](native-expansion-20261203.md)
+and [sanitized evidence](../../artifacts/verification/native-expansion-20261203/README.md)
+record 12 isolated structured/research jobs, 10 isolated cache jobs and 9 main
+jobs: 31 total, 37 native calls, 460 charged / 160 released / 0 held. Main alone settles
+180 credits once, with 9 closed physical GPU 0 receipts and no added fiat events.
 
-Implemented current-policy publication guards, retained-output safety recheck,
-contextual web recovery, typed cache withdrawal/refund and held-text cancellation
-cleanup. Disposable PostgreSQL recovery checks: **44 passed**, zero skips.
-Frontend units: **627 passed**; text worker units: **204 passed**. Contract check
-and web build passed. The first broader API run retained **324 passes / 12
-failures**: existing synthetic SG scanner decisions did not match their fixture
-policy/scanner environment. Those fixtures are now explicit; the broader rerun
-is in progress. These CPU results do not qualify a native model.
+Fresh qualifications and persistent profiles were carried through actual main
+catalog/quote/result paths. Main cold/warm cache measured 1,399 input / 16 output tokens,
+with 0 / 1,056 cached tokens; its fresh signed cell was reset, retired and purged.
+All 15 services are healthy with canonical 9B/JSON/calculator active on A100 0.
+Research and cache are verified serial cold profiles, disabled after 9B restoration;
+A100 4 stays idle. All 75 container configurations/identities and original running
+CPU epochs were checked; two CPU tokenizer companions remain healthy. Temporary
+resources are removed, GPU fault fences clear, and the stash is preserved.
 
-Full local 9B and 27B model inventories passed hash verification. Fresh raw native
-controls, CPU/native tokenizer replay, isolated required-mode browser matrices,
-and separate main-web canaries remain execution gates. Synthetic required-mode
-scanner evidence is protocol/recovery evidence only; ordinary main remains in
-its explicit development safety mode. Source-bound evidence will be published
-when those gates complete.
+Separate checks passed 44 recovery API, 336 broader API, 141 calculator/protocol,
+204 text-worker and 627 web cases, TypeScript/build and 123 schema / 14 fixture / 154 snapshot
+contracts. These suites overlap. Earlier failures and the separate failed-window
+20-credit refund remain preserved and excluded from passing-campaign totals.
 
-
-The broader rerun completed **336 passed / zero failures / zero skips**. Fresh
-9B raw controls completed11 native generations, but the full-vector CPU gate
-correctly prevented minting authority: CALL tool field ordering differed, and
-FINAL assistant argument strings were not converted to template mappings.
-The CPU tokenizer now matches the observed native OpenAI normalization only
-for its validated fixed calculator protocol. Tokenizer policyv2 withdraws old
-records. **141 calculator/protocol regression checks passed**. A diagnostic
-against all14 retained native vectors matched exactly; it is not fresh authority.
-The original failed CPU replay remains retained. New committed-source native
-qualification and main activation remain pending.
+Required-safety uses an isolated synthetic HTTP fixture. Main retains development
+safety with no scanner fixture. Model/semantic quality, production moderation,
+SLOs, larger contexts, cache combinations, media and native mobile acceptance are
+not qualified by this wave. The original 193-row ledger is unchanged. GitHub CI
+repair and waits remain skipped. Next independent qualification work is a real
+moderation scanner, representative quality/load campaigns and any separately
+selected cache/model combinations; no tasks remain within this bounded wave.

@@ -1,5 +1,7 @@
 # Model and runtime compatibility
 
+December 3: [broader native compatibility and main activation](native-expansion-20261203.md) passed for additional registered schemas, fixed calculator tools, original-corpus interpretation and both dedicated 9B cache engines. Canonical 9B text/JSON/calculator is active on GPU 0; verified SGLang/research and caches are serial cold profiles and disabled after testing. GPU 4 is idle. This establishes protocol/web/recovery mechanics, with isolated synthetic required-safety fixtures and development safety in main. It adds no model-quality or production qualification.
+
 
 The [November20 recursive execution report](recursive-execution-20261120.md) records later same-image recovery, explicit fixed120-second music, private CPU serving, structured compatibility and FP8 diagnostics. All remain bounded engineering evidence. A separate supported video chain now passes768×432 base generation →2× super-resolution →1280×720 CPU downsampling with generated audio; its [full decode and restoration proof](../../artifacts/verification/video-sr/README.md) does not qualify native720 generation or production quality/latency. The first capped-memory failure is preserved beside the successful allocator-only run.
 
