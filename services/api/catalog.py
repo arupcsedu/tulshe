@@ -121,6 +121,11 @@ def capabilities(plan,workspace_id=None):
         cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
         cap.setdefault('partial_terms',routing.NATIVE_TEXT_PARTIAL_TERMS)
         result.append(cap)
+    from .native_private import capabilities as native_private_capabilities
+    for cap in native_private_capabilities(config.PLANS[plan]['retention_days'],workspace_id):
+        cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
+        cap.setdefault('partial_terms','Only a complete validated result is charged. Cancelled or withdrawn private inference releases the full hold.')
+        result.append(cap)
     from services.workers.image.registry import capabilities as image_capabilities
     for cap in image_capabilities(plan,config.PLANS[plan]["retention_days"]):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)

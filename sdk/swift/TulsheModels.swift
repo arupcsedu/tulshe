@@ -329,6 +329,7 @@ public struct Capability: Codable, Sendable {
     public let `output_presets`: [StructuredOutputPreset]?
     public let `text_profile_sha256`: String?
     public let `tool_presets`: [CalculatorToolPreset]?
+    public let `native_private_pins`: [String: JSONValue]?
 }
 extension Capability {
     private enum CodingKeys: String, CodingKey {
@@ -390,6 +391,7 @@ extension Capability {
         case `output_presets`
         case `text_profile_sha256`
         case `tool_presets`
+        case `native_private_pins`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -451,6 +453,7 @@ extension Capability {
         self.`output_presets` = try c.decodeIfPresent([StructuredOutputPreset].self, forKey: .`output_presets`)
         self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
         self.`tool_presets` = try c.decodeIfPresent([CalculatorToolPreset].self, forKey: .`tool_presets`)
+        self.`native_private_pins` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`native_private_pins`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -512,6 +515,7 @@ extension Capability {
         try c.encodeIfPresent(self.`output_presets`, forKey: .`output_presets`)
         try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
         try c.encodeIfPresent(self.`tool_presets`, forKey: .`tool_presets`)
+        try c.encodeIfPresent(self.`native_private_pins`, forKey: .`native_private_pins`)
     }
 }
 public struct DifficultyLevel: Codable, Sendable {
@@ -1048,6 +1052,7 @@ public struct Quote: Codable, Sendable {
     public let `text_profile_sha256`: String?
     public let `tool_profile`: CalculatorToolProfile?
     public let `tool_profile_sha256`: String?
+    public let `native_private_pins`: [String: JSONValue]?
 }
 extension Quote {
     private enum CodingKeys: String, CodingKey {
@@ -1100,6 +1105,7 @@ extension Quote {
         case `text_profile_sha256`
         case `tool_profile`
         case `tool_profile_sha256`
+        case `native_private_pins`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1152,6 +1158,7 @@ extension Quote {
         self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
         self.`tool_profile` = try c.decodeIfPresent(CalculatorToolProfile.self, forKey: .`tool_profile`)
         self.`tool_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`tool_profile_sha256`)
+        self.`native_private_pins` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`native_private_pins`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1204,6 +1211,7 @@ extension Quote {
         try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
         try c.encodeIfPresent(self.`tool_profile`, forKey: .`tool_profile`)
         try c.encodeIfPresent(self.`tool_profile_sha256`, forKey: .`tool_profile_sha256`)
+        try c.encodeIfPresent(self.`native_private_pins`, forKey: .`native_private_pins`)
     }
 }
 public struct TimelineFraming: Codable, Sendable {
@@ -5353,5 +5361,37 @@ extension SafetyAppealRequest {
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(self.`reason`, forKey: .`reason`)
+    }
+}
+public struct NativeTrainingOverview: Codable, Sendable {
+    public let `profiles`: [[String: JSONValue]]
+    public let `datasets`: [[String: JSONValue]]
+    public let `runs`: [[String: JSONValue]]
+    public let `releases`: [[String: JSONValue]]
+    public let `training_paused`: Bool
+}
+extension NativeTrainingOverview {
+    private enum CodingKeys: String, CodingKey {
+        case `profiles`
+        case `datasets`
+        case `runs`
+        case `releases`
+        case `training_paused`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`profiles` = try c.decode([[String: JSONValue]].self, forKey: .`profiles`)
+        self.`datasets` = try c.decode([[String: JSONValue]].self, forKey: .`datasets`)
+        self.`runs` = try c.decode([[String: JSONValue]].self, forKey: .`runs`)
+        self.`releases` = try c.decode([[String: JSONValue]].self, forKey: .`releases`)
+        self.`training_paused` = try c.decode(Bool.self, forKey: .`training_paused`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`profiles`, forKey: .`profiles`)
+        try c.encode(self.`datasets`, forKey: .`datasets`)
+        try c.encode(self.`runs`, forKey: .`runs`)
+        try c.encode(self.`releases`, forKey: .`releases`)
+        try c.encode(self.`training_paused`, forKey: .`training_paused`)
     }
 }

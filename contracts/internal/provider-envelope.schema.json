@@ -157,6 +157,14 @@
         "properties": {
           "kind": {
             "enum": [
+              "native_training.dataset_fixture",
+              "native_training.train",
+              "native_training.resume",
+              "native_training.evaluate",
+              "native_training.register",
+              "native_training.deploy",
+              "native_training.withdraw",
+              "native_training.pause",
               "training.verify",
               "training.music_verify",
               "training.register",
@@ -213,6 +221,14 @@
           },
           "kind": {
             "enum": [
+              "native_training.dataset_fixture",
+              "native_training.train",
+              "native_training.resume",
+              "native_training.evaluate",
+              "native_training.register",
+              "native_training.deploy",
+              "native_training.withdraw",
+              "native_training.pause",
               "training.verify",
               "training.music_verify",
               "training.register",
@@ -1620,6 +1636,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "native_private_pins": {
+            "additionalProperties": true,
+            "type": "object"
           },
           "output_mime_types": {
             "items": {
@@ -4451,6 +4471,50 @@
         ],
         "type": "object"
       },
+      "NativeTrainingOverview": {
+        "additionalProperties": true,
+        "properties": {
+          "datasets": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "profiles": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "releases": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "runs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "training_paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "profiles",
+          "datasets",
+          "runs",
+          "releases",
+          "training_paused"
+        ],
+        "type": "object"
+      },
       "OutlineJSONValue": {
         "additionalProperties": false,
         "properties": {
@@ -5483,6 +5547,10 @@
           },
           "model_id": {
             "type": "string"
+          },
+          "native_private_pins": {
+            "additionalProperties": true,
+            "type": "object"
           },
           "output_profile": {
             "$ref": "#/components/schemas/FixedJSONOutputProfile"

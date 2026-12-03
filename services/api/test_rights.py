@@ -19,7 +19,7 @@ def dependency(tmp_path,source,account=None):
 
 def test_asset_withdrawal_masks_history_before_outbox_retry_and_retires_signed_release(actor,monkeypatch,tmp_path):
     client,login,workspace=actor
-    monkeypatch.setattr(safety,'scan',lambda *args,**kwargs:safety.Decision('allow','allowed','synthetic-rights-v1','synthetic-scanner-v1',True))
+    monkeypatch.setattr(safety,'scan',lambda *args,**kwargs:safety.Decision('allow','allowed','synthetic-policy-v1','synthetic-scanner-v1',True))
     job=queued_fixture(client,login,workspace);worker.execute(job)
     clear=b'Original synthetic rights source.\n'
     reservation=client.post('/v1/assets/uploads',json={'project_id':job['project_id'],'filename':'rights.txt','mime_type':'text/plain','size_bytes':len(clear),'sha256':hashlib.sha256(clear).hexdigest()}).json();source=reservation['asset']['id']

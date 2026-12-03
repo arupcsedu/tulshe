@@ -68,6 +68,9 @@ OPTIONAL_CELLS={
  'zimage':Cell('tulshe-zimage-gpu0',0,18114,18114,32768),
  'video-native720':Cell('tulshe-video-native720-gpu4',4,18115,18115,34816,900),
  'video-native1080':Cell('tulshe-video-native1080-gpu4',4,18116,18116,53248,1200),
+ 'native-qwen-adapter':Cell('tulshe-native-qwen-adapter-gpu0',0,18130,18130,65536,120),
+ 'native-ace-adapter':Cell('tulshe-native-ace-adapter-gpu4',4,18131,18131,32768,120),
+ 'native-flux-adapter':Cell('tulshe-native-flux-adapter-gpu0',0,18132,18132,49152,120),
 }
 CELLS={**BASE_CELLS,**OPTIONAL_CELLS}
 
@@ -339,20 +342,25 @@ def status(docker):
             'generation_calls':0,'live_model_qualification':False}
 
 
-def idle(device):
+def idle(device,training_action_id=None,active_job_id=None):
     from services.api.db import transaction
     from services.workers.gpu_policy import physical_device
     with transaction() as conn:
         conn.execute('SELECT pg_advisory_xact_lock(7092123)')
-        rows=conn.execute("SELECT payload FROM jobs WHERE state NOT IN ('completed','partial','failed','cancelled')").fetchall()
-        require(not any(physical_device(row['payload'],DEFAULT_PROFILE)==device for row in rows),
+        rows=conn.execute("SELECT id,payload FROM jobs WHERE state NOT IN ('completed','partial','failed','cancelled')").fetchall()
+        require(not any(physical_device(row['payload'],DEFAULT_PROFILE)==device and
+                not(row['id']==active_job_id and row['payload'].get('route')=='native-private-adapter') for row in rows),
                 'Drain all admitted jobs for this physical GPU before switching cold profiles.')
         require(not conn.execute("SELECT 1 FROM admin_actions WHERE kind='training.music_verify' AND state IN ('queued','running') LIMIT 1").fetchone(),
                 'Drain GPU training before switching profiles.')
+        if conn.execute("SELECT to_regclass('native_training_actions') AS name").fetchone()['name']:
+            active=conn.execute("SELECT action_id,execution_state FROM native_training_actions WHERE device=%s AND execution_state IN ('preparing','running','uncertain')",(device,)).fetchall()
+            require(all(row['action_id']==training_action_id and row['execution_state']in{'preparing','running'} for row in active),
+                    'Drain or reconcile native training custody before switching profiles.')
 
 
 @contextmanager
-def admission_maintenance(device):
+def admission_maintenance(device,training_action_id=None,active_job_id=None):
     """Fence admission under the same DB lock used by atomic credit holds."""
     from services.api import capacity
     from services.api.db import transaction
@@ -366,7 +374,8 @@ def admission_maintenance(device):
         with os.fdopen(descriptor,'wb') as stream:
             stream.write(packed(marker));stream.flush();os.fsync(stream.fileno())
     try:
-        idle(device)
+        if training_action_id is None and active_job_id is None:idle(device)
+        else:idle(device,training_action_id=training_action_id,active_job_id=active_job_id)
         yield
     finally:
         require(not path.is_symlink() and path.read_bytes()==packed(marker),
@@ -409,7 +418,7 @@ def foreign_allocations(docker,device,owned):
 
 def private_token(row):
     environment=dict(value.split('=',1) for value in row['Config']['Env'] if '=' in value)
-    destination=next((environment[k] for k in ('TULSHE_CELL_TOKEN_FILE','TULSHE_IMAGE_TOKEN_FILE',
+    destination=next((environment[k] for k in ('TULSHE_NATIVE_TOKEN_FILE','TULSHE_CELL_TOKEN_FILE','TULSHE_IMAGE_TOKEN_FILE',
         'TULSHE_MEDIA_TOKEN_FILE','TULSHE_CONDITIONED_TOKEN_FILE','TULSHE_ENGINE_TOKEN_FILE') if environment.get(k)),None)
     matches=[m for m in row['Mounts'] if m['Destination']==destination]
     require(len(matches)==1 and not matches[0]['RW'],'An exact private mounted service key is required.')
@@ -530,7 +539,7 @@ def assert_fault_controls_clear(base):
         os.close(descriptor)
 
 
-def activate(docker,key):
+def activate(docker,key,training_action_id=None,active_job_id=None):
     status(docker)
     deployment=applied(docker)
     require(key in deployment['cells'],'The requested cold profile is not installed; install its reviewed stopped cell first.')
@@ -540,7 +549,9 @@ def activate(docker,key):
     require(not blocked,'Foreign GPU allocation blocks activation: '+', '.join(blocked))
     for base in (STATE/'devices'/str(cell.device),ROOT/'.data/media-gpu4',ROOT/'.data/gpu1-shared',ROOT/'.data/resident-hardening/devices'):
         assert_fault_controls_clear(base)
-    with admission_maintenance(cell.device):return activate_owned(docker,key,deployment)
+    maintenance=(admission_maintenance(cell.device)if training_action_id is None and active_job_id is None else
+                 admission_maintenance(cell.device,training_action_id=training_action_id,active_job_id=active_job_id))
+    with maintenance:return activate_owned(docker,key,deployment)
 
 
 def activate_owned(docker,key,deployment):

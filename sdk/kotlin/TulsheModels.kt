@@ -141,6 +141,7 @@ data class Capability(
     val `output_presets`: List<StructuredOutputPreset>? = null,
     val `text_profile_sha256`: String? = null,
     val `tool_presets`: List<CalculatorToolPreset>? = null,
+    val `native_private_pins`: Map<String, JsonElement>? = null,
 )
 @Serializable
 data class DifficultyLevel(
@@ -314,6 +315,7 @@ data class Quote(
     val `text_profile_sha256`: String? = null,
     val `tool_profile`: CalculatorToolProfile? = null,
     val `tool_profile_sha256`: String? = null,
+    val `native_private_pins`: Map<String, JsonElement>? = null,
 )
 @Serializable
 data class TimelineFraming(
@@ -1372,4 +1374,12 @@ data class SafetyRecheckRequest(
 @Serializable
 data class SafetyAppealRequest(
     val `reason`: String,
+)
+@Serializable
+data class NativeTrainingOverview(
+    val `profiles`: List<Map<String, JsonElement>>,
+    val `datasets`: List<Map<String, JsonElement>>,
+    val `runs`: List<Map<String, JsonElement>>,
+    val `releases`: List<Map<String, JsonElement>>,
+    val `training_paused`: Boolean,
 )

@@ -10,6 +10,7 @@ ROOT=Path(__file__).resolve().parents[2]
 IMAGE='sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01'
 MODEL=Path('/raid/arup/.cache/tulshe-models/Ace-Step1.5/19671f406d603126926c1b7e2adc169acbcade22')
 def main():
+ raise SystemExit('Legacy ACE training custody is retired; use infra.gpu.native_training and the scoped native_training actions.')
  require_device(4)
  parser=argparse.ArgumentParser();parser.add_argument('--name',default='tulshe-ace-training-proof-v2');parser.add_argument('--run-directory',type=Path,default=ROOT/'.data/ace-training-proof/run-v2');parser.add_argument('--wait',action='store_true');parser.add_argument('--action-id');args=parser.parse_args()
  if args.action_id and not re.fullmatch(r'admin_[a-f0-9]{32}',args.action_id):parser.error('A bounded staff action ID is required')

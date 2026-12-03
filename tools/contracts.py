@@ -280,7 +280,7 @@ for item in ["Quote","Job"]:
         {"if":{"required":["tool_profile_sha256"]},"then":{"required":["tool_profile"]}}])
 schemas["JobResult"]["properties"]["tool_result"]=ref("CalculatorToolResult")
 
-ADMIN_KINDS=["training.verify","training.music_verify","training.register","private.verify_fixture","registry.warm","registry.pause","registry.resume","registry.promote","registry.rollback","cache.invalidate","operations.backup_verify","operations.registry_backup_verify","operations.key_inventory","operations.gpu_snapshot","operations.execution_report"]
+ADMIN_KINDS=["native_training.dataset_fixture","native_training.train","native_training.resume","native_training.evaluate","native_training.register","native_training.deploy","native_training.withdraw","native_training.pause","training.verify","training.music_verify","training.register","private.verify_fixture","registry.warm","registry.pause","registry.resume","registry.promote","registry.rollback","cache.invalidate","operations.backup_verify","operations.registry_backup_verify","operations.key_inventory","operations.gpu_snapshot","operations.execution_report"]
 schemas["AdminActionCreate"]=obj({"kind":enum(ADMIN_KINDS),"parameters":ANY},["kind"],additionalProperties=False)
 schemas["AdminActionDTO"]=obj({"id":S,"kind":enum(ADMIN_KINDS),"parameters":ANY,"state":enum(["queued","running","completed","failed","cancelled"]),"cancellable":B,"cancel_requested":B,"result":nullable(ANY),"error_code":nullable(S),"created_at":DT,"updated_at":DT},["id","kind","parameters","state","cancellable","cancel_requested","result","error_code","created_at","updated_at"])
 schemas["AdminOverview"]=obj({"schema_version":S,"readiness":ANY,"metrics":ANY,"controls":arr(ANY),"safety_cases":arr(ANY),"workspaces":arr(ANY),"actions":arr(ref("AdminActionDTO")),"training":ANY,"cache":ANY,"provider_reconciliation_configured":B},["schema_version","readiness","metrics","controls","safety_cases","workspaces","actions","training","cache","provider_reconciliation_configured"])
@@ -409,6 +409,10 @@ paths["/v1/account/export/archive"]["get"]["responses"]["200"]["content"]={"appl
 operation("/v1/account", "delete", "deleteAccount", scoped=False, status=204)
 
 operation("/v1/admin/overview","get","adminOverview","AdminOverview",scoped=False)
+for _native_schema in ("Capability","Quote"):
+    schemas[_native_schema]["properties"]["native_private_pins"]=ANY
+schemas["NativeTrainingOverview"]=obj({"profiles":arr(ANY),"datasets":arr(ANY),"runs":arr(ANY),"releases":arr(ANY),"training_paused":B},["profiles","datasets","runs","releases","training_paused"])
+operation("/v1/admin/native-training","get","nativeTrainingOverview","NativeTrainingOverview")
 operation("/v1/admin/actions","post","adminActionCreate","AdminActionDTO","AdminActionCreate",scoped=False,status=202,params=[{"in":"header","name":"Idempotency-Key","required":True,"schema":{"type":"string","minLength":1,"maxLength":128}}])
 operation("/v1/admin/actions/{ident}","get","adminActionStatus","AdminActionDTO",scoped=False)
 operation("/v1/admin/actions/{ident}/cancel","post","adminActionCancel","AdminActionDTO",scoped=False)

@@ -35,6 +35,9 @@ def requirements(q):
     elif route=='native-sglang-text-64k-bf16':pool='gpu-research64k'
     elif route in {'wikipedia-qwen38-research','approved-web-qwen38-research','original-corpus-qwen38-reasoning','native-sglang-text'}:pool='gpu-research'
     elif route=='native-diffusers-image':pool='gpu-image'
+    elif route=='native-private-adapter':
+        pool=q.get('resource_pool_id')
+        if pool not in {'gpu-text','gpu-image','gpu-media'}:fail(503,'capacity_unavailable','This private model has no admitted GPU pool.')
     elif route=='native-conditioned-video':
         pool=q.get('resource_pool_id','gpu-media')
         if pool not in {'gpu-media','gpu-image'}:fail(503,'capacity_unavailable','This conditioned worker has no approved physical device pool.')
@@ -66,7 +69,7 @@ def requirements(q):
             if type(limits.get('max_execution_seconds'))is not int or limits['max_execution_seconds']!=expected:
                 fail(503,'capacity_unavailable','The accepted native HD execution budget changed.')
             gpu=expected*1000
-        else:gpu={'native-qwen3-tts':180000,'native-acestep-music':600000,'native-acestep-music-120':600000,'native-kandinsky-video-720':900000,'native-kandinsky6-video':300000,'native-conditioned-video':300000,'native-moss-effects':180000}[route]
+        else:gpu=600000 if route=='native-private-adapter' else {'native-qwen3-tts':180000,'native-acestep-music':600000,'native-acestep-music-120':600000,'native-kandinsky-video-720':900000,'native-kandinsky6-video':300000,'native-conditioned-video':300000,'native-moss-effects':180000}[route]
     if q.get('environment_profile')=='gpu-staging' and not pool.startswith('gpu-'):
         fail(503,'capacity_unavailable','This model has no deployed GPU capacity policy.')
     units=gpu if gpu else tokens if tokens else max(1,params.get('duration_seconds',1))*1000
@@ -110,11 +113,14 @@ def device_unavailable(device):
     except FileNotFoundError:return False
     except OSError:return True
 
+def training_busy(conn,device):
+    return device is not None and bool(conn.execute("SELECT 1 FROM native_training_actions WHERE device=%s AND execution_state IN ('preparing','running','uncertain') LIMIT 1",(device,)).fetchone())
+
 def check(conn,q):
     lock(conn)
     req=requirements(q)
     device=physical_device(q)
-    if device is not None and device_unavailable(device):
+    if device is not None and (device_unavailable(device) or training_busy(conn,device)):
         fail(503,'capacity_unavailable','This model is temporarily unavailable during maintenance or recovery. No credits were reserved.')
     policy=conn.execute('SELECT * FROM resource_pools WHERE id=%s',(req['pool_id'],)).fetchone()
     if not policy:fail(503,'capacity_unavailable','This model has no deployed capacity policy.')
@@ -157,7 +163,7 @@ def claimable(conn,job,outbox):
     lock(conn)
     req=requirements(job['payload'])
     device=physical_device(job['payload'])
-    if device is not None and device_unavailable(device):return False
+    if device is not None and (device_unavailable(device) or training_busy(conn,device)):return False
     # Persist old accepted jobs lazily; the accepted route is never changed.
     stored=conn.execute('SELECT * FROM job_capacity WHERE job_id=%s',(job['id'],)).fetchone()
     if stored:req=stored

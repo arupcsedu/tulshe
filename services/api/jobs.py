@@ -19,6 +19,7 @@ def text_profile_current(accepted):
     except TEXT_PROFILE_ERRORS:return False
 
 def text_events_allowed(row):
+    if row['payload'].get('route')=='native-private-adapter':return row['state']=='completed'
     from . import fixed_tools
     if fixed_tools.selected(row['payload']):return row['state']=='completed'
     if public_text_profile(row['payload']) is None:return True
@@ -80,7 +81,7 @@ def public_job(row,*,conn=None):
         result.update(result=None,output_text='')
     elif not text_events_allowed(row):
         result.update(result=None,output_text='')
-        if row['state'] not in config.TERMINAL:
+        if row['state'] not in config.TERMINAL and quote.get('route')!='native-private-adapter':
             result['error']={'code':'text_profile_withdrawn','message':'The accepted text profile is no longer eligible. Pending output is unavailable.'}
     from . import document_lifecycle
     if document_lifecycle.selected(quote) and (conn is None or not document_lifecycle.live(conn,quote)):
@@ -174,6 +175,11 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         fail(422,'output_preset_unavailable','The selected route does not support this fixed JSON preset.')
     if parent and cap['mode'] not in {'text','research_brief','deep_research'}:fail(422,'unsupported_parent','Only text and research jobs can carry input lineage.')
     assert_route(conn,cap)
+    if cap['route']=='native-private-adapter':
+        from .native_private import validate_quote as validate_native_private,ERRORS
+        try:validate_native_private(conn,workspace['id'],body,cap)
+        except ERRORS:fail(422,'native_private_unavailable','Choose a deployed private fixture and its declared plain-prompt preset.')
+        return (cap,resolution) if with_routing else cap
     from .provider_runtime import is_live,validate_quote as validate_provider_quote
     if is_live(cap):
         cap={**cap,**validate_provider_quote(conn,workspace,body,cap)}
@@ -343,6 +349,7 @@ def quote(conn,workspace,user,body):
     payload['partial_terms']=cap.get('partial_terms',routing.PARTIAL_TERMS)
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=_retention_days(workspace,cap)
+    if cap.get('native_private_pins')is not None:payload['native_private_pins']=deepcopy(cap['native_private_pins'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
     for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile','text_profile_sha256','tool_profile','tool_profile_sha256'):
         if cap.get(key) is not None:payload[key]=cap[key]
@@ -403,6 +410,10 @@ def admit(conn,workspace,user,quote_id,key):
     if image_edit.selected(q):image_edit.validate_accepted(conn,q)
     from .operations import assert_route
     assert_route(conn,q)
+    if q['route']=='native-private-adapter':
+        from .native_private import assert_current,ERRORS
+        try:assert_current(conn,q)
+        except ERRORS:fail(409,'native_private_withdrawn','The accepted private release or its source permission changed. No credits were reserved.')
     if q['route']=='trained-private-smollm-cpu':
         from ml.private_registry import configured
         if q.get('workspace_namespace')!=workspace['id']:fail(409,'release_withdrawn','The accepted private namespace changed. Request a fresh quote.')
@@ -508,7 +519,7 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
     from .operations import assert_writer
     assert_writer(conn)
     from . import fixed_tools
-    worker_refund_fenced=(fixed_tools.selected(job['payload']) or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
+    worker_refund_fenced=(fixed_tools.selected(job['payload']) or job['payload'].get('route')=='native-private-adapter' or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
     def check_worker_lease():
         from .worker import _owns,LeaseLost
         assert_writer(conn)
@@ -516,6 +527,11 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
             raise LeaseLost('A stale worker cannot commit settlement after a blocked credit lot')
     if worker_refund_fenced:check_worker_lease()
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
+    if job['payload'].get('route')=='native-private-adapter':
+        if state=='partial':state='cancelled'
+        if state in {'failed','cancelled'}:
+            charged=0;result=None
+            conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
     profile=public_text_profile(job['payload'])
     if profile is not None:
         if state in {'completed','partial'}:
@@ -556,6 +572,9 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
     billing.settle(conn,job,charged)
     if worker_refund_fenced:check_worker_lease()
     if publication_guard:publication_guard()
+    if state=='completed'and job['payload'].get('route')=='native-private-adapter':
+        from .native_private import validate_result
+        validate_result(conn,job['payload'],result)
     if state=='completed' and fixed_tools.selected(job['payload']):
         # A reserved credit-lot lock can wait after the earlier proof. The
         # publication savepoint rolls settlement and output back on withdrawal.

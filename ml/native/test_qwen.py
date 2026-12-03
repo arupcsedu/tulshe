@@ -1,0 +1,81 @@
+"""Host-only exact-profile and primitive adapter tests; no model/device imports."""
+from copy import deepcopy
+import hashlib,json,struct
+import pytest
+from . import qwen
+from .profiles import NativeError,dataset_digest
+
+def fixture():
+    value=qwen.make_fixture();value['dataset_digest']=dataset_digest(value);return value
+
+def adapter_bytes(change=None):
+    header={};payload=bytearray()
+    for target in qwen.TARGETS:
+        for kind in('A','B'):
+            shape=[2,4096]if kind=='A'else[8192 if target.endswith('q_proj')else 1024,2]
+            start=len(payload);payload.extend(bytes(shape[0]*shape[1]*4))
+            header[target+'.lora_'+kind]={'dtype':'F32','shape':shape,'data_offsets':[start,len(payload)]}
+    if change:change(header,payload)
+    raw=json.dumps(header,separators=(',',':')).encode();return struct.pack('<Q',len(raw))+raw+payload
+
+def test_original_factory_has_disjoint_licensed_content_and_no_implicit_authority():
+    value=qwen.make_fixture();assert value['license']=='CC0-1.0'and value['purpose']=='training'and value['production_data']is False
+    with pytest.raises(NativeError):qwen.validate_dataset(value)
+    value=fixture();assert qwen.validate_dataset(value)is value
+    assert not set(row['id']for row in value['train'])&set(row['id']for row in value['evaluation'])
+
+@pytest.mark.parametrize('update',[{'rights_approved':False},{'synthetic':False},{'purpose':'inference'},{'license':'unknown'},
+    {'production_data':True},{'workspace_namespace':'../outside'},{'consent_required':True}])
+def test_dataset_rights_and_namespace_denials_before_runtime_import(update):
+    value=fixture();value.update(update);value['dataset_digest']=dataset_digest(value)
+    with pytest.raises(NativeError):qwen.validate_dataset(value)
+
+def test_changed_records_duplicate_splits_and_unbounded_text_are_rejected():
+    for mutate in(lambda d:d['train'][0].update(text='Changed unsigned input'),
+                  lambda d:d['evaluation'][0].update(text=d['train'][0]['text']),
+                  lambda d:d['train'][0].update(text='x'*2049),
+                  lambda d:d['train'][0].update(text='private\x00content')):
+        value=fixture();mutate(value)
+        if value['train'][0]['text']!='Changed unsigned input':value['dataset_digest']=dataset_digest(value)
+        with pytest.raises(NativeError):qwen.validate_dataset(value)
+
+@pytest.mark.parametrize('steps,rank,seed,maximum',[(True,2,42,300),(5,2,42,300),(4,4,42,300),(4,2,43,300),
+    (4,2,42,float('inf')),(4,2,42,601),(4,2,42,True)])
+def test_training_limits_are_closed(steps,rank,seed,maximum):
+    with pytest.raises(NativeError):qwen._budget(steps,rank,seed,maximum)
+
+def test_exact_checkpoint_geometry_excludes_mtp_and_has_rank_two_parameter_count(tmp_path):
+    path=tmp_path/'adapter_model.safetensors';raw=adapter_bytes();path.write_bytes(raw)
+    result=qwen.scan_adapter(path)
+    assert len(qwen.TARGETS)==16 and result['tensor_count']==32 and result['parameters']==278528
+    assert result['sha256']==hashlib.sha256(raw).hexdigest()
+    assert all('.mtp.'not in target and target.startswith('model.language_model.layers.')for target in result['targets'])
+
+@pytest.mark.parametrize('mutation',['shape','dtype','missing','extra-mtp','nan','overlap','trailing'])
+def test_adapter_parser_rejects_corrupt_shapes_nonfinite_or_unbound_payload(tmp_path,mutation):
+    def change(header,payload):
+        key=next(iter(header))
+        if mutation=='shape':header[key]['shape']=[4,2048]
+        elif mutation=='dtype':header[key]['dtype']='BF16'
+        elif mutation=='missing':header.pop(key)
+        elif mutation=='extra-mtp':header['mtp.layers.0.self_attn.q_proj.lora_A']=deepcopy(header[key])
+        elif mutation=='nan':payload[:4]=struct.pack('<f',float('nan'))
+        elif mutation=='overlap':header[list(header)[1]]['data_offsets'][0]=0
+        elif mutation=='trailing':payload.extend(b'unbound')
+    path=tmp_path/'bad.safetensors';path.write_bytes(adapter_bytes(change))
+    with pytest.raises(NativeError):qwen.scan_adapter(path)
+
+def test_adapter_export_manifest_binds_tensor_bytes_and_exact_model(tmp_path):
+    from .checkpoint import DIGEST_FIELDS
+    folder=tmp_path/'adapter';folder.mkdir();file=folder/'adapter_model.safetensors';file.write_bytes(adapter_bytes());scan=qwen.scan_adapter(file)
+    config={**{key:'a'*64 for key in DIGEST_FIELDS},**qwen.SPEC,'runtime_image_digest':'sha256:'+'b'*64,'rank':2,'alpha':4,'dropout':0,'targets':list(qwen.TARGETS)}
+    value={'schema_version':'1.0.0','format':'named-lora-parameters-v1','config':config,'adapter_file':file.name,'adapter_sha256':scan['sha256'],'tensors':scan['tensors'],
+        'checkpoint_digest':'c'*64,'quality_qualified':False,'production_eligible':False}
+    path=folder/'adapter.json';path.write_text(json.dumps(value));assert qwen.read_adapter(folder)[1]==file
+    value['config']['base_checkpoint_digest']='0'*64;path.write_text(json.dumps(value))
+    with pytest.raises(NativeError):qwen.read_adapter(folder)
+
+def test_infer_refuses_changed_artifact_before_loading_torch(tmp_path,monkeypatch):
+    monkeypatch.setenv('TULSHE_NATIVE_RUNTIME_IMAGE_DIGEST','sha256:'+'a'*64)
+    monkeypatch.setattr(qwen,'_bundle',lambda *args,**kwargs:pytest.fail('Invalid artifact reached model loading'))
+    with pytest.raises(NativeError):qwen.infer(tmp_path,tmp_path/'missing','Bounded prompt',{'max_output_tokens':12})

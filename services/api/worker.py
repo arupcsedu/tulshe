@@ -55,7 +55,7 @@ def failure_details(error):
 def _terminal_options(job):
     from .fixed_tools import selected
     payload=job.get('payload',{})
-    return {'expected_worker_lease':job.get('_lease_token')} if selected(payload) or payload.get('mode') in {'research_brief','deep_research'} else {}
+    return {'expected_worker_lease':job.get('_lease_token')} if selected(payload) or payload.get('route')=='native-private-adapter' or payload.get('mode') in {'research_brief','deep_research'} else {}
 
 
 def _text_intent(job, *, structured=False):
@@ -213,6 +213,8 @@ def _execute(job,lost):
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
     trained_text=q['mode']=='text' and q['route']=='trained-smollm-cpu' and q['environment_profile']=='cpu-pretrained-staging'
     private_text=q['mode']=='text' and q['route']=='trained-private-smollm-cpu' and q['environment_profile']=='cpu-private-pretrained-staging'
+    native_private=q['route']=='native-private-adapter'and q['environment_profile']=='gpu-staging'
+    if native_private and q['mode']=='text':job['_hold_text']=True
     sglang_text=jobs.public_text_profile(q)
     native_text=(q['mode']=='text' and (q['route'],q['environment_profile']) in {('native-vllm-text','gpu-staging'),('native-sglang-text','gpu-staging'),('native-sglang-text-64k-bf16','gpu-staging-64k-bf16'),('native-dedicated-text','gpu-dedicated-cache')}) or trained_text or private_text
     native_speech=q['mode']=='speech' and q['route']=='native-qwen3-tts' and q['environment_profile']=='gpu-staging'
@@ -228,7 +230,7 @@ def _execute(job,lost):
     web_research='research' in q['mode'] and q['route']=='approved-web-readonly' and q['environment_profile']=='approved-web-read-only'
     document_research='research' in q['mode'] and q['route']=='workspace-documents-readonly'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_private or native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
         if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
         if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
@@ -237,7 +239,7 @@ def _execute(job,lost):
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
         if document_research and q['environment_profile']!='workspace-documents-local':raise ValueError('The local workspace document profile changed')
-        if q['environment_profile']!='cpu-dev' and not (native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_private or native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
         if structured:
             fixed_json.assert_current(q)
             fixed_json.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
@@ -266,6 +268,14 @@ def _execute(job,lost):
             if outcome is None:return
             path,mime,metadata,provider_result=outcome;result.update(provider_result)
             _publish(job,result,path,mime,metadata)
+            return
+        if native_private:
+            from .native_private import generate
+            private_result,path,mime,metadata=generate(job,interrupted)
+            result.update(private_result)
+            if path is not None:_publish(job,result,path,mime,metadata)
+            else:
+                with transaction()as conn:_finish(conn,job,result)
             return
         if native_text:
             from services.workers.text_client import generate_text
@@ -469,7 +479,7 @@ def _execute(job,lost):
 def _publish(job,result,path,mime,metadata):
     """Commit verified bytes and result together, after cancellation arbitration."""
     q=job['payload'];ident=job['id'];workspace=job['workspace_id'];asset_id=uid('asset')
-    from . import image_edit
+    from . import image_edit,native_private
     manifest={**metadata,**result['provenance'],'schema_version':'1.0.0','asset_id':asset_id,'workspace_id':workspace,'project_id':q['project_id'],'job_id':ident,'capability_id':q['capability_id'],'created_at':now().isoformat(),'expires_at':(now()+timedelta(days=q['retention_days'])).isoformat()}
     object_key=f'{workspace}/{asset_id}';target=None;published=False
     try:
@@ -479,6 +489,10 @@ def _publish(job,result,path,mime,metadata):
             current=jobs.internal_job(conn,workspace,ident,True)
             if not _owns(conn,job):raise LeaseLost('Artifact scan lease was superseded')
             if current['state'] in config.TERMINAL:return
+            if native_private.selected(q):
+                native_private.assert_current(conn,q)
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),native_private.source_expiry(q)).isoformat()
+                native_private.validate_result(conn,q,{'assets':[manifest]})
             if image_edit.selected(q):
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),image_edit.source_expiry(q)).isoformat()
                 image_edit.validate_publication(conn,q,manifest)
@@ -504,6 +518,11 @@ def _publish(job,result,path,mime,metadata):
                 jobs.terminal(conn,workspace,ident,'cancelled');return
             from .operations import assert_route
             assert_route(conn,q,accepted=True)
+            if native_private.selected(q):
+                native_private.assert_current(conn,q)
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),native_private.source_expiry(q)).isoformat()
+                native_private.validate_result(conn,q,{'assets':[manifest]})
+                stored_metadata['manifest']=manifest
             if image_edit.selected(q):
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),image_edit.source_expiry(q)).isoformat()
                 image_edit.validate_publication(conn,q,manifest)
@@ -581,9 +600,20 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     if current["state"] in config.TERMINAL:return
     if current['cancel_requested']:
         jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled',**_terminal_options(job));return
-    from . import image_edit
+    from . import image_edit,native_private
     from fastapi import HTTPException
     reference_edit=image_edit.selected(current['payload'])
+    private_model=native_private.selected(current['payload']);private_result_digest=None
+    def private_guard():
+        nonlocal private_result_digest
+        if not _owns(conn,job):raise LeaseLost('A stale private model worker cannot publish or settle')
+        fingerprint=native_private.result_digest(result)
+        if private_result_digest is not None and private_result_digest!=fingerprint:raise native_private.NativeError('NATIVE_PRIVATE_RESULT_CHANGED')
+        native_private.validate_result(conn,current['payload'],result);private_result_digest=fingerprint
+    if private_model:
+        try:private_guard()
+        except native_private.ERRORS:
+            native_private.invalidate(conn,job,result);return
     def reference_guard():
         if not _owns(conn,job):raise LeaseLost('A stale reference-edit worker cannot publish or settle')
         image_edit.validate_result_publication(conn,current['payload'],result)
@@ -655,6 +685,10 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     from . import safety
     if _automatic:job['_automatic_validated_result']=deepcopy(result)
     decision=safety_decision or safety.check_output(conn,job,text=result.get('text') if 'text' in result else json.dumps(result.get('report',{}),sort_keys=True,ensure_ascii=False))
+    if private_model:
+        try:private_guard()
+        except native_private.ERRORS:
+            native_private.invalidate(conn,job,result);return
     if reference_edit:
         try:reference_guard()
         except HTTPException:
@@ -719,6 +753,11 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
                 _complete_text_result(conn,job,current,result,publication_guard=reference_guard)
         except HTTPException:
             _invalid_image_edit(conn,job,result)
+        return
+    if private_model:
+        try:
+            with conn.transaction():_complete_text_result(conn,job,current,result,publication_guard=private_guard)
+        except native_private.ERRORS:native_private.invalidate(conn,job,result)
         return
     _complete_text_result(conn,job,current,result)
 
@@ -839,6 +878,13 @@ def resolve_quarantined(conn,case,decision):
             if path.stat().st_size!=asset['size_bytes']:raise ValueError('Quarantined artifact size changed')
         conn.execute("UPDATE assets SET status='ready' WHERE id=%s",(asset['id'],))
     if job:
+        if job['payload'].get('route')=='native-private-adapter':
+            from . import native_private
+            try:native_private.assert_current(conn,job['payload'])
+            except native_private.ERRORS:
+                held=conn.execute('SELECT result_ciphertext FROM quarantined_results WHERE job_id=%s',(job['id'],)).fetchone()
+                result=crypto.open_json(held['result_ciphertext'],context='quarantined-job:'+job['workspace_id']+':'+job['id'])if held else{}
+                native_private.invalidate(conn,job,result);return
         if job['payload'].get('route')=='trained-private-smollm-cpu':
             from .private_adapter import publishable
             if not publishable(conn,job):

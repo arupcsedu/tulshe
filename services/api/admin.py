@@ -21,7 +21,7 @@ router=APIRouter(prefix='/v1/admin',dependencies=[Depends(authorize)])
 
 class ActionCreate(BaseModel):
     model_config=ConfigDict(extra='forbid')
-    kind:Literal['training.verify','training.music_verify','training.register','private.verify_fixture','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate','operations.backup_verify','operations.registry_backup_verify','operations.key_inventory','operations.gpu_snapshot','operations.execution_report']
+    kind:Literal['native_training.dataset_fixture','native_training.train','native_training.resume','native_training.evaluate','native_training.register','native_training.deploy','native_training.withdraw','native_training.pause','training.verify','training.music_verify','training.register','private.verify_fixture','registry.warm','registry.pause','registry.resume','registry.promote','registry.rollback','cache.invalidate','operations.backup_verify','operations.registry_backup_verify','operations.key_inventory','operations.gpu_snapshot','operations.execution_report']
     parameters:dict=Field(default_factory=dict)
 
 def public_action(row):
@@ -81,7 +81,7 @@ def overview(request:Request):
         cases=conn.execute("SELECT id,workspace_id,job_id,asset_id,phase,status,created_at,updated_at,expires_at FROM safety_cases ORDER BY created_at DESC LIMIT100".replace('LIMIT100','LIMIT 100')).fetchall()
         controls=conn.execute('SELECT scope,resource_id,paused,unsafe,reason_code,expires_at,updated_at FROM operations_controls ORDER BY scope,resource_id').fetchall()
         workspaces=conn.execute('SELECT id,name,plan FROM workspaces ORDER BY id LIMIT 200').fetchall()
-        actions=conn.execute('SELECT '+action_columns()+' FROM admin_actions ORDER BY created_at DESC LIMIT 100').fetchall()
+        actions=conn.execute('SELECT '+action_columns()+" FROM admin_actions WHERE kind NOT LIKE 'native_training.%%' OR id IN (SELECT n.action_id FROM native_training_actions n JOIN memberships m ON m.workspace_id=n.workspace_id WHERE n.workspace_id=%s AND m.user_id=%s AND m.role IN ('owner','admin','editor')) ORDER BY created_at DESC LIMIT 100",(request.headers.get('x-workspace-id'),user['user_id'])).fetchall()
         metrics=operations.database_metrics(conn)
         gpu=gpu_deployment_overview(conn)
         audit(conn,None,user['user_id'],'admin.overview_read')
@@ -150,6 +150,10 @@ def writer_promote(body:operations.WriterPromotion,request:Request):
 
 def validate_action(body):
     p=body.parameters;kind=body.kind
+    if kind=='training.music_verify':fail(503,'legacy_training_retired','Use the native ACE training controls, which share canonical A100 custody and support full-state resume.')
+    if kind.startswith('native_training.'):
+        from .native_training_contract import validate
+        return validate(kind,p)
     allowed={'training.verify':set(),'training.music_verify':set(),'training.register':{'source_action_id'},'private.verify_fixture':{'workspace_id','source_release_id'},'registry.warm':{'release_id','port'},'registry.pause':set(),'registry.resume':set(),'registry.promote':{'release_id','percentage'},'registry.rollback':set(),'cache.invalidate':{'workspace_id','release_id','reason'},'operations.backup_verify':set(),'operations.registry_backup_verify':set(),'operations.key_inventory':set(),'operations.gpu_snapshot':set(),'operations.execution_report':{'lookback_hours','workspace_id','pool_id'}}
     if set(p)-allowed[kind]:fail(422,'invalid_action','This action contains unsupported parameters.')
     if kind=='training.register' and (not isinstance(p.get('source_action_id'),str) or not re.fullmatch(r'admin_[a-f0-9]{32}',p['source_action_id'])):fail(422,'invalid_action','Choose a completed training action.')
@@ -230,11 +234,15 @@ def action_create(body:ActionCreate,request:Request):
     if config.PROFILE!='cpu-dev':fail(503,'local_actions_disabled','Local training and release actions are disabled in this deployment.')
     p=validate_action(body);key=request.headers.get('idempotency-key','')
     if not 1<=len(key)<=128:fail(422,'idempotency_key_required','Keep one action key until its result is confirmed.')
-    fingerprint=digest(body.model_dump())
+    fingerprint=digest({**body.model_dump(),**({'workspace_id':request.headers.get('x-workspace-id')} if body.kind.startswith('native_training.') else {})})
     with transaction() as conn:
         user=operations.staff_operator(conn,request)
         conn.execute('SELECT id FROM users WHERE id=%s FOR UPDATE',(user['user_id'],))
         user=operations.staff_operator(conn,request)
+        native_scope=None
+        if body.kind.startswith('native_training.'):
+            from .native_training import scope
+            native_scope=scope(conn,request)
         old=conn.execute('SELECT '+action_columns()+' FROM admin_actions WHERE operator_id=%s AND idempotency_key=%s',(user['user_id'],key)).fetchone()
         if old:
             if old['request_hash']!=fingerprint:fail(409,'idempotency_conflict','This action key belongs to different inputs.')
@@ -247,6 +255,7 @@ def action_create(body:ActionCreate,request:Request):
             check_budget(conn)
         ident=uid('admin')
         row=conn.execute("INSERT INTO admin_actions(id,operator_id,session_hash,idempotency_key,request_hash,kind,parameters,state) VALUES(%s,%s,%s,%s,%s,%s,%s,'queued') RETURNING *",(ident,user['user_id'],user['token_hash'],key,fingerprint,body.kind,jsonb(p))).fetchone()
+        if native_scope:conn.execute('INSERT INTO native_training_actions(action_id,workspace_id,owner_id) VALUES(%s,%s,%s)',(ident,*native_scope))
         audit(conn,None,user['user_id'],'admin.action_queued',ident,{'kind':body.kind})
         return public_action(row)
 
@@ -256,6 +265,10 @@ def action_status(ident:str,request:Request):
         operations.staff_operator(conn,request)
         row=conn.execute('SELECT '+action_columns()+' FROM admin_actions WHERE id=%s',(ident,)).fetchone()
         if not row:fail(404,'not_found','Action is unavailable.')
+        if row['kind'].startswith('native_training.'):
+            from .native_training import scope,context
+            workspace,_=scope(conn,request)
+            if context(conn,row)['workspace_id']!=workspace:fail(404,'not_found','Action is unavailable in this workspace.')
         return public_action(row)
 
 @router.get('/actions/{ident}/execution-report')
@@ -274,6 +287,10 @@ def cancel(ident:str,request:Request):
         user=operations.staff_operator(conn,request)
         row=conn.execute('SELECT '+action_columns()+' FROM admin_actions WHERE id=%s FOR UPDATE',(ident,)).fetchone()
         if not row:fail(404,'not_found','Action is unavailable.')
+        if row['kind'].startswith('native_training.'):
+            from .native_training import scope,context
+            workspace,_=scope(conn,request)
+            if context(conn,row)['workspace_id']!=workspace:fail(404,'not_found','Action is unavailable in this workspace.')
         if row['state'] not in {'queued','running'}:return public_action(row)
         if not row['cancellable']:fail(409,'action_committing','This action has reached its commit point.')
         state='cancelled' if row['state']=='queued' else row['state']
@@ -294,7 +311,7 @@ def claim():
         if not authorized:
             conn.execute("UPDATE admin_actions SET state='cancelled',error_code='authorization_changed',updated_at=now() WHERE id=%s",(row['id'],));return None
         token=secrets.token_hex(20)
-        conn.execute("UPDATE admin_actions SET state='running',cancellable=%s,lease_token=%s,lease_until=now()+interval '120 seconds',updated_at=now() WHERE id=%s",(row['kind'] in {'training.verify','training.music_verify','operations.gpu_snapshot','operations.execution_report'},token,row['id']))
+        conn.execute("UPDATE admin_actions SET state='running',cancellable=%s,lease_token=%s,lease_until=now()+interval '120 seconds',updated_at=now() WHERE id=%s",(row['kind'].startswith('native_training.') or row['kind'] in {'training.verify','training.music_verify','operations.gpu_snapshot','operations.execution_report'},token,row['id']))
         return {**row,'lease_token':token}
 
 def run_once():
@@ -315,7 +332,7 @@ def run_once():
     try:
         p=row['parameters'];kind=row['kind']
         registry=None
-        if kind not in {'operations.gpu_snapshot','operations.execution_report'}:
+        if not kind.startswith('native_training.') and kind not in {'operations.gpu_snapshot','operations.execution_report'}:
             from ml.pretrained_registry import configured
             registry=configured()
         validate_action(ActionCreate(kind=kind,parameters=p))
@@ -325,7 +342,10 @@ def run_once():
             releases={value for value in [state.get('current'),state.get('previous'),state.get('canary'),p.get('release_id'),*state.get('warm',{})] if value}
             with transaction() as conn:
                 for release in releases:enqueue(conn,release_id=release,event_key=row['id']+':'+release,reason='registry_change')
-        if kind=='operations.gpu_snapshot':
+        if kind.startswith('native_training.'):
+            from .native_training import perform
+            result=perform(row,lost)
+        elif kind=='operations.gpu_snapshot':
             with transaction() as conn:gpu_snapshot_authority(conn,row,lost)
             from services.workers.gpu_snapshot import collect_snapshot,sanitize_snapshot
             result=sanitize_snapshot(collect_snapshot(data_root=config.DATA_ROOT))
@@ -366,7 +386,7 @@ def run_once():
             detail=getattr(exc,'detail',None)
             code=detail.get('code') if isinstance(detail,dict) else None
             error=code if code in ERRORS else 'execution_report_failed'
-        if row['kind']=='private.verify_fixture':
+        if row['kind']=='private.verify_fixture' or row['kind'].startswith('native_training.'):
             detail=getattr(exc,'detail',None);code=getattr(exc,'code',None) or (detail.get('code') if isinstance(detail,dict) else None)
             if isinstance(code,str) and re.fullmatch(r'[A-Za-z0-9_]{1,80}',code):error=code
     finally:
@@ -388,6 +408,11 @@ def run_once():
                 detail=getattr(exc,'detail',None)
                 code=detail.get('code') if isinstance(detail,dict) else None
                 error=code if code in ERRORS else 'execution_report_failed'
+        if row['kind'].startswith('native_training.') and result is not None:
+            try:
+                from .native_training import authority
+                authority(conn,row,lost,hold=True)
+            except Exception:error='native_action_authorization_changed'
         if row['kind']=='private.verify_fixture' and result:
             try:private_action_authority(conn,row,lost,hold=True)
             except Exception:
@@ -402,6 +427,7 @@ def run_once():
 
 def verify_music(ident):
     """Fixed public CC0 two-step exercise, never a user dataset or promotion."""
+    fail(503,'legacy_training_retired','Use the native ACE training controls with canonical GPU custody.')
     run=config.DATA_ROOT/'admin-music'/ident;run.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
     name='tulshe-music-'+ident
     command=[str(config.ROOT/'.venv/bin/python'),str(config.ROOT/'infra/gpu/train-acestep.py'),'--name',name,'--run-directory',str(run),'--action-id',ident,'--wait']
@@ -442,3 +468,8 @@ if __name__=='__main__':
         worked=run_once()
         if args.once:break
         if not worked:time.sleep(.5)
+
+@router.get('/native-training')
+def native_training_status(request:Request):
+    from .native_training import snapshot
+    return snapshot(request)

@@ -40,11 +40,17 @@ def get_asset(conn,workspace,ident):
     return row
 
 def assert_safe(conn,row):
+    from .native_private import assert_asset_current
+    assert_asset_current(conn,row)
     manifest=row['metadata'].get('manifest') or {}
     if manifest.get('job_id'):
         job=conn.execute('SELECT payload FROM jobs WHERE id=%s AND workspace_id=%s',(manifest['job_id'],row['workspace_id'])).fetchone()
         cap=job['payload'] if job else manifest
     else:cap=manifest
+    if isinstance(manifest.get('native_private_pins'),dict):
+        # Copy authorization governs this asset row. Model/source eligibility
+        # remains attached to the original training workspace after a copy.
+        cap={**manifest,'route':'native-private-adapter','workspace_id':manifest['native_private_pins']['workspace_namespace']}
     from .operations import assert_route
     assert_route(conn,cap,accepted=True)
     from .document_lifecycle import assert_asset_live

@@ -12,6 +12,8 @@ def cleanup():
     retire_withdrawn_sources()
     from .private_adapter import reconcile as retire_private_candidates
     retire_private_candidates()
+    from .native_training import reconcile as retire_native_training_sources
+    retire_native_training_sources()
     from .notifications import service as notification_service
     with transaction() as conn:notification_service().store.expire(conn,now())
     from .data_export import cleanup_stale

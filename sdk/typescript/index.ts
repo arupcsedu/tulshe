@@ -113,6 +113,7 @@ export interface Capability {
   output_presets?: Array<StructuredOutputPreset>;
   text_profile_sha256?: string;
   tool_presets?: Array<CalculatorToolPreset>;
+  native_private_pins?: Record<string, unknown>;
 }
 export interface DifficultyLevel {
   id: "simple" | "standard" | "advanced";
@@ -272,6 +273,7 @@ export interface Quote {
   text_profile_sha256?: string;
   tool_profile?: CalculatorToolProfile;
   tool_profile_sha256?: string;
+  native_private_pins?: Record<string, unknown>;
 }
 export interface TimelineFraming {
   x: number;
@@ -972,12 +974,12 @@ export interface CalculatorToolResult {
   result: ExactRational;
 }
 export interface AdminActionCreate {
-  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot" | "operations.execution_report";
+  kind: "native_training.dataset_fixture" | "native_training.train" | "native_training.resume" | "native_training.evaluate" | "native_training.register" | "native_training.deploy" | "native_training.withdraw" | "native_training.pause" | "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot" | "operations.execution_report";
   parameters?: Record<string, unknown>;
 }
 export interface AdminActionDTO {
   id: string;
-  kind: "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot" | "operations.execution_report";
+  kind: "native_training.dataset_fixture" | "native_training.train" | "native_training.resume" | "native_training.evaluate" | "native_training.register" | "native_training.deploy" | "native_training.withdraw" | "native_training.pause" | "training.verify" | "training.music_verify" | "training.register" | "private.verify_fixture" | "registry.warm" | "registry.pause" | "registry.resume" | "registry.promote" | "registry.rollback" | "cache.invalidate" | "operations.backup_verify" | "operations.registry_backup_verify" | "operations.key_inventory" | "operations.gpu_snapshot" | "operations.execution_report";
   parameters: Record<string, unknown>;
   state: "queued" | "running" | "completed" | "failed" | "cancelled";
   cancellable: boolean;
@@ -1205,6 +1207,13 @@ export interface SafetyRecheckRequest {
 }
 export interface SafetyAppealRequest {
   reason: string;
+}
+export interface NativeTrainingOverview {
+  profiles: Array<Record<string, unknown>>;
+  datasets: Array<Record<string, unknown>>;
+  runs: Array<Record<string, unknown>>;
+  releases: Array<Record<string, unknown>>;
+  training_paused: boolean;
 }
 
 export class TulsheApiError extends Error {

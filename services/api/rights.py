@@ -19,6 +19,9 @@ def enqueue_account(conn,user):
     conn.execute("INSERT INTO rights_withdrawals(id,event_key,kind,subject_id) VALUES(%s,%s,'account',%s) ON CONFLICT(event_key) DO NOTHING",(uid('rights'),'account:'+user,user))
 
 def withdrawn(conn,cap):
+    if cap.get('route')=='native-private-adapter':
+        from .native_private import withdrawn as native_withdrawn
+        return native_withdrawn(conn,cap)
     if cap.get('route') not in {'trained-smollm-cpu','trained-private-smollm-cpu'}:return False
     lineage=store();release=cap['release_id']
     if cap.get('route')=='trained-private-smollm-cpu':

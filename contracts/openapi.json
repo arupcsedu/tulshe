@@ -117,6 +117,14 @@
         "properties": {
           "kind": {
             "enum": [
+              "native_training.dataset_fixture",
+              "native_training.train",
+              "native_training.resume",
+              "native_training.evaluate",
+              "native_training.register",
+              "native_training.deploy",
+              "native_training.withdraw",
+              "native_training.pause",
               "training.verify",
               "training.music_verify",
               "training.register",
@@ -173,6 +181,14 @@
           },
           "kind": {
             "enum": [
+              "native_training.dataset_fixture",
+              "native_training.train",
+              "native_training.resume",
+              "native_training.evaluate",
+              "native_training.register",
+              "native_training.deploy",
+              "native_training.withdraw",
+              "native_training.pause",
               "training.verify",
               "training.music_verify",
               "training.register",
@@ -1580,6 +1596,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "native_private_pins": {
+            "additionalProperties": true,
+            "type": "object"
           },
           "output_mime_types": {
             "items": {
@@ -4411,6 +4431,50 @@
         ],
         "type": "object"
       },
+      "NativeTrainingOverview": {
+        "additionalProperties": true,
+        "properties": {
+          "datasets": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "profiles": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "releases": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "runs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "training_paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "profiles",
+          "datasets",
+          "runs",
+          "releases",
+          "training_paused"
+        ],
+        "type": "object"
+      },
       "OutlineJSONValue": {
         "additionalProperties": false,
         "properties": {
@@ -5443,6 +5507,10 @@
           },
           "model_id": {
             "type": "string"
+          },
+          "native_private_pins": {
+            "additionalProperties": true,
+            "type": "object"
           },
           "output_profile": {
             "$ref": "#/components/schemas/FixedJSONOutputProfile"
@@ -8594,6 +8662,137 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminPurchaseList"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Insufficient eligible credits"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict or stale quote"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Expired resource or event cursor"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bounded transfer or object count exceeded"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Incompatible input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Quota or overload; honor Retry-After"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unqualified dependency"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "BearerSession": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/native-training": {
+      "get": {
+        "description": "",
+        "operationId": "nativeTrainingOverview",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkspaceId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeTrainingOverview"
                 }
               }
             },

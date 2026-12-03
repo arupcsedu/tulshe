@@ -55,6 +55,11 @@ def physical_device(payload, profile=None):
         device = 0 if profile_name(profile) == DEFAULT_PROFILE else 2
     elif route == 'native-diffusers-image':
         device = 0 if profile_name(profile) == DEFAULT_PROFILE else 1
+    elif route == 'native-private-adapter':
+        pool=payload.get('resource_pool_id')
+        if pool not in {'gpu-text','gpu-image','gpu-media'}:
+            raise GPUProfileError('The private native profile requires an exact admitted device pool.')
+        device=4 if pool=='gpu-media' else 0
     elif route in MEDIA_ROUTES:
         device = 4
     elif route == 'native-conditioned-video':
