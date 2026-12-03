@@ -13,6 +13,7 @@ from pathlib import Path
 import random
 import re
 import struct
+import tempfile
 import time
 
 MODEL = 'ACE-Step/Ace-Step1.5'
@@ -458,31 +459,41 @@ def infer(base_path, adapter_path, prompt, parameters, output_path, *, cancelled
     def guard():
         if cancelled() or time.monotonic() - started >= max_wall_seconds: raise InterruptedError('Native private music stopped')
     guard(); seed_runtime(42); output = Path(output_path); output.parent.mkdir(parents=True, exist_ok=True)
-    bundle = _bundle(base_path, output.parent / 'ace-load', guard=guard); manifest = apply_adapter(bundle, adapter_path, SPEC)
-    from acestep.inference import GenerationParams, GenerationConfig, generate_music
-    from services.workers.media.native.music import validate_music
-    from services.asset_processing.client import probe
-    handler = bundle['handler']; handler.model.eval(); handler.model.requires_grad_(False)
-    handler.model.decoder.set_adapter('default'); handler.model.decoder.enable_adapter_layers()
-    handler.lora_loaded = True; handler.use_lora = True; handler.lora_scale = 1.0
-    handler._active_loras = {'default': 1.0}; handler._lora_active_adapter = 'default'
-    hook = handler.model.decoder.register_forward_pre_hook(lambda *_: guard())
-    try:
-        with adapter_witness(handler.model, guard) as witness:
-            result = generate_music(handler, None, GenerationParams(caption=prompt, lyrics='[Instrumental]', instrumental=True,
-            duration=10, bpm=120, vocal_language='en', inference_steps=8, guidance_scale=1., seed=42,
-            thinking=False, use_cot_metas=False, use_cot_caption=False, use_cot_language=False),
-            GenerationConfig(batch_size=1, seeds=[42], use_random_seed=False, audio_format='wav'), save_dir=str(output.parent / 'ace-raw'))
-    finally:
-        hook.remove()
-    guard(); require(witness['count'] > 0, 'ADAPTER_NOT_APPLIED'); require(result.success and len(result.audios) == 1, 'NATIVE_GENERATION_FAILED')
-    source = Path(result.audios[0]['path'])
-    require(source.is_file() and not source.is_symlink() and source.resolve().is_relative_to((output.parent / 'ace-raw').resolve()) and
-        source.stat().st_size <= 44 + 48000 * 4 * 10, 'OUTPUT_SCOPE')
-    metadata = validate_music(source.read_bytes(), duration_seconds=10)
-    output.write_bytes(source.read_bytes()); output.chmod(0o600)
-    decoded = probe(output, cancelled=cancelled, timeout=45, max_duration_seconds=10.1, max_tracks=1)
-    require(decoded.get('_sandbox', {}).get('full_decode') is True, 'DECODE_INCOMPLETE'); guard()
-    return {**metadata, **SPEC, 'adapter_sha256': manifest['adapter_sha256'], 'dataset_digest': manifest['config']['dataset_digest'],
-        'engine': 'native-private-ace-lora', 'adapter_forward_calls': witness['count'], 'num_inference_steps': 8, 'seed': 42, 'decode_sandbox': decoded['_sandbox'],
-        'synthetic': False, 'quality_qualified': False, 'production_eligible': False, 'wall_seconds': time.monotonic() - started}
+    require(not output.exists() and not output.is_symlink(), 'OUTPUT_SCOPE')
+    # The worker exports a closed output.wav bundle. Model overlays and upstream
+    # generation sidecars belong to sibling scratch, never to that export tree.
+    with tempfile.TemporaryDirectory(prefix='ace-infer-', dir=output.parent.parent) as temporary:
+        scratch = Path(temporary); scratch.chmod(0o700); raw = scratch / 'raw'
+        bundle = _bundle(base_path, scratch / 'load', guard=guard); manifest = apply_adapter(bundle, adapter_path, SPEC)
+        from acestep.inference import GenerationParams, GenerationConfig, generate_music
+        from services.workers.media.native.music import validate_music
+        from services.asset_processing.client import probe
+        handler = bundle['handler']; handler.model.eval(); handler.model.requires_grad_(False)
+        handler.model.decoder.set_adapter('default'); handler.model.decoder.enable_adapter_layers()
+        handler.lora_loaded = True; handler.use_lora = True; handler.lora_scale = 1.0
+        handler._active_loras = {'default': 1.0}; handler._lora_active_adapter = 'default'
+        hook = handler.model.decoder.register_forward_pre_hook(lambda *_: guard())
+        try:
+            with adapter_witness(handler.model, guard) as witness:
+                result = generate_music(handler, None, GenerationParams(caption=prompt, lyrics='[Instrumental]', instrumental=True,
+                duration=10, bpm=120, vocal_language='en', inference_steps=8, guidance_scale=1., seed=42,
+                thinking=False, use_cot_metas=False, use_cot_caption=False, use_cot_language=False),
+                GenerationConfig(batch_size=1, seeds=[42], use_random_seed=False, audio_format='wav'), save_dir=str(raw))
+        finally:
+            hook.remove()
+        guard(); require(witness['count'] > 0, 'ADAPTER_NOT_APPLIED'); require(result.success and len(result.audios) == 1, 'NATIVE_GENERATION_FAILED')
+        source = Path(result.audios[0]['path'])
+        require(source.is_file() and not source.is_symlink() and source.resolve().is_relative_to(raw.resolve()) and
+            source.stat().st_nlink == 1 and source.stat().st_size <= 44 + 48000 * 4 * 10, 'OUTPUT_SCOPE')
+        data = source.read_bytes(); metadata = validate_music(data, duration_seconds=10)
+        decoded = probe(source, cancelled=cancelled, timeout=45, max_duration_seconds=10.1, max_tracks=1)
+        require(decoded.get('_sandbox', {}).get('full_decode') is True and sha(source) == metadata['sha256'], 'DECODE_INCOMPLETE'); guard()
+        descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        try:
+            with os.fdopen(descriptor, 'wb') as stream: stream.write(data); stream.flush(); os.fsync(stream.fileno())
+        except BaseException:
+            output.unlink(missing_ok=True)
+            raise
+        return {**metadata, **SPEC, 'adapter_sha256': manifest['adapter_sha256'], 'dataset_digest': manifest['config']['dataset_digest'],
+            'engine': 'native-private-ace-lora', 'adapter_forward_calls': witness['count'], 'num_inference_steps': 8, 'seed': 42, 'decode_sandbox': decoded['_sandbox'],
+            'synthetic': False, 'quality_qualified': False, 'production_eligible': False, 'wall_seconds': time.monotonic() - started}

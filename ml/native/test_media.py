@@ -286,3 +286,94 @@ def test_primitive_adapter_binding_rejects_corruption_before_tensor_library(tmp_
     ace.write_json(folder / 'adapter.json', manifest)
     with pytest.raises(ace.NativeTrainingError) as caught: ace.read_adapter(folder, ace.SPEC)
     assert caught.value.code == 'ADAPTER_OFFSETS'
+
+
+@pytest.fixture
+def ace_inference_world(tmp_path, monkeypatch):
+    """Mock model/generation only; real PCM validation and strict worker packing."""
+    import wave
+    from . import worker, protocol
+    from services.workers.media.native import music
+    from services.asset_processing import client as decode
+    state = SimpleNamespace(failure=None, paths=[], probes=[], removed=[], cancelled=False)
+    class Hookable:
+        def __init__(self, name): self.name = name; self.callbacks = []
+        def register_forward_pre_hook(self, callback):
+            self.callbacks.append(callback)
+            def remove(): self.callbacks.remove(callback); state.removed.append(self.name)
+            return SimpleNamespace(remove=remove)
+        def fire(self):
+            for callback in list(self.callbacks): callback(self, ())
+        def set_adapter(self, name): assert name == 'default'
+        def enable_adapter_layers(self): pass
+    class InferenceModel:
+        def __init__(self): self.decoder = Hookable('decoder'); self.lora = Hookable('lora')
+        def eval(self): return self
+        def requires_grad_(self, value): assert value is False; return self
+        def named_modules(self): return [('decoder.layer.q_proj.lora_B.default', self.lora)]
+    model = InferenceModel(); handler = SimpleNamespace(model=model)
+    manifest = {'adapter_sha256': 'a' * 64, 'config': {'dataset_digest': 'b' * 64}}
+    monkeypatch.setenv('TULSHE_DECODE_MODE', 'broker')
+    monkeypatch.setattr(ace, 'seed_runtime', lambda _: None)
+    monkeypatch.setattr(ace, 'read_adapter', lambda *_: (manifest, tmp_path / 'unused-adapter'))
+    monkeypatch.setattr(ace, 'apply_adapter', lambda *_: manifest)
+    def loader(_base, path, **kwargs):
+        path = Path(path); (path / 'overlay').mkdir(parents=True); (path / 'overlay' / 'model.py').write_text('# synthetic overlay')
+        state.paths.append(path); return {'handler': handler}
+    monkeypatch.setattr(ace, '_bundle', loader)
+    def generate(_handler, _unused, params, config, *, save_dir):
+        directory = Path(save_dir); directory.mkdir(parents=True); state.paths.append(directory)
+        (directory / 'generation-sidecar.json').write_text('{"explicit_synthetic_test":true}')
+        model.decoder.fire(); model.lora.fire()
+        if state.failure == 'generation': raise RuntimeError('Synthetic generation failure after sidecars')
+        output = directory / 'generated.wav'
+        if state.failure == 'invalid-wav': output.write_bytes(b'explicit-invalid-wav-fixture')
+        else:
+            with wave.open(str(output), 'wb') as stream:
+                stream.setnchannels(2); stream.setsampwidth(2); stream.setframerate(48000)
+                stream.writeframes(struct.pack('<hh', 1000, -1000) * (48000 * 10))
+        if state.failure == 'cancelled': state.cancelled = True
+        assert params.duration == 10 and params.inference_steps == 8 and config.audio_format == 'wav'
+        return SimpleNamespace(success=True, audios=[{'path': str(output)}])
+    monkeypatch.setitem(sys.modules, 'acestep.inference', SimpleNamespace(
+        GenerationParams=lambda **kwargs: SimpleNamespace(**kwargs), GenerationConfig=lambda **kwargs: SimpleNamespace(**kwargs), generate_music=generate))
+    def probe(path, **kwargs):
+        state.probes.append(Path(path))
+        actual = music.validate_music(Path(path).read_bytes(), duration_seconds=10)
+        assert actual['duration_ms'] == 10000 and kwargs['max_tracks'] == 1
+        if state.failure == 'broker': raise decode.SandboxError('synthetic_broker_failure')
+        return {'_sandbox': {'full_decode': True, 'test_fake_broker': True}}
+    monkeypatch.setattr(decode, 'probe', probe)
+    import base64
+    payload = {'adapter_bundle': {'adapter.json': base64.b64encode(b'{}').decode(),
+        'adapter_model.safetensors': base64.b64encode(b'explicit-mocked-adapter-not-native-weights').decode()},
+        'prompt': 'An original synthetic fixture tone.', 'parameters': {'duration_seconds': 10, 'num_inference_steps': 8, 'seed': 42}}
+    work = tmp_path / 'owned-worker'; work.mkdir(mode=0o700)
+    def dispatch(): return worker._dispatch(ace, '/unused-pinned-base', work, 'infer', payload, lambda: state.cancelled)
+    return SimpleNamespace(state=state, work=work, dispatch=dispatch, model=model, protocol=protocol)
+
+
+def test_ace_inference_exports_only_validated_wav_and_cleans_all_temporary_sidecars(ace_inference_world):
+    w = ace_inference_world; packet = w.dispatch(); output = w.work / 'exports' / 'output.wav'
+    assert set(packet['bundle']) == {'output.wav'}
+    assert {path.name for path in output.parent.iterdir()} == {'output.wav'}
+    assert packet['result']['sha256'] == hashlib.sha256(output.read_bytes()).hexdigest()
+    assert packet['result']['size_bytes'] == output.stat().st_size
+    assert packet['result']['adapter_forward_calls'] == 1 and packet['result']['decode_sandbox']['full_decode'] is True
+    assert packet['result']['duration_ms'] == 10000 and packet['result']['sample_rate'] == 48000 and packet['result']['channels'] == 2
+    assert w.protocol.pack_directory(output.parent, allowed={'output.wav'}) == packet['bundle']
+    assert output.stat().st_mode & 0o777 == 0o600
+    assert len(w.state.paths) == 2 and all(not path.exists() for path in w.state.paths)
+    assert all(path.parent.parent == w.work and not path.is_relative_to(output.parent) for path in w.state.paths)
+    assert all(not path.exists() for path in w.state.probes) and not list(w.work.glob('ace-infer-*'))
+    assert sorted(w.state.removed) == ['decoder', 'lora'] and not w.model.decoder.callbacks and not w.model.lora.callbacks
+
+
+@pytest.mark.parametrize('failure', ['generation', 'broker', 'invalid-wav', 'cancelled'])
+def test_ace_inference_failure_cleans_overlay_and_generation_sidecars_without_exporting(ace_inference_world, failure):
+    w = ace_inference_world; w.state.failure = failure
+    with pytest.raises((RuntimeError, ValueError, InterruptedError)): w.dispatch()
+    assert list((w.work / 'exports').iterdir()) == []
+    assert w.state.paths and all(not path.exists() for path in w.state.paths)
+    assert not list(w.work.glob('ace-infer-*'))
+    assert sorted(w.state.removed) == ['decoder', 'lora'] and not w.model.decoder.callbacks and not w.model.lora.callbacks
