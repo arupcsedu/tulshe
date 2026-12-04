@@ -85,7 +85,9 @@ def publication_metadata(candidates):
 
 def public_addresses(host):
  values=[]
- for row in socket.getaddrinfo(host,443,type=socket.SOCK_STREAM):
+ try:rows=socket.getaddrinfo(host,443,type=socket.SOCK_STREAM)
+ except OSError:raise ResearchError('SOURCE_UNAVAILABLE','The approved source address could not be resolved securely') from None
+ for row in rows:
   value=row[4][0]
   if not ipaddress.ip_address(value).is_global:raise ResearchError('URL_POLICY','The source resolved to a nonpublic address')
   if value not in values:values.append(value)
@@ -93,10 +95,22 @@ def public_addresses(host):
  return sorted(values,key=lambda value:ipaddress.ip_address(value).version)
 
 def pinned_get(url,*,deadline,cancelled,maximum,resolver=public_addresses,accept='text/html,text/plain;q=0.9'):
- part=urlsplit(url);addresses=resolver(part.hostname)
+ def check_resolution():
+  if cancelled():raise ResearchError('CANCELLED','Fetch cancelled')
+  if time.monotonic()>=deadline:raise ResearchError('DEADLINE','Fetch deadline expired')
+ check_resolution()
+ part=urlsplit(url)
+ try:addresses=resolver(part.hostname)
+ except ResearchError as exc:
+  # Preserve policy refusals. A DNS outage which also consumed the remaining
+  # time or was cancelled reports that terminal condition without another read.
+  if exc.code=='SOURCE_UNAVAILABLE':check_resolution()
+  raise
+ except OSError:
+  check_resolution()
+  raise ResearchError('SOURCE_UNAVAILABLE','The approved source address could not be resolved securely') from None
+ check_resolution()
  if not isinstance(addresses,list) or not addresses or any(not ipaddress.ip_address(value).is_global for value in addresses):raise ResearchError('URL_POLICY','Only explicitly checked public peers are allowed')
- if cancelled():raise ResearchError('CANCELLED','Fetch cancelled')
- if time.monotonic()>=deadline:raise ResearchError('DEADLINE','Fetch deadline expired')
  connection=http.client.HTTPSConnection(part.hostname,443,timeout=min(5,max(.1,deadline-time.monotonic())),context=ssl.create_default_context());raw=None
  try:
   raw=socket.create_connection((addresses[0],443),timeout=min(3,max(.1,deadline-time.monotonic())))

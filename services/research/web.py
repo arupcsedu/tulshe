@@ -215,7 +215,7 @@ def load_profile(*, expected_sha256=None):
 
 
 def component_pins(profile):
-    files = ["web.py", "curated.py", "fetch.py", "engine.py", "relations.py", "report.py"]
+    files = ["web.py", "curated.py", "source_focus.py", "fetch.py", "engine.py", "relations.py", "report.py"]
     manifest = [{"file": name, "sha256": hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()} for name in files]
     return {"pipeline_release_id": RELEASE, "pipeline_digest": hashlib.sha256(_packed(manifest).encode()).hexdigest(),
             "profile_id": profile.id, "profile_sha256": profile.sha256,

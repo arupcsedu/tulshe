@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import re
 from urllib.parse import urlsplit
 from .engine import ResearchError, canonical_url
+from .source_focus import focus_ids
 
 KIND = 'curated-primary-v1'
 MAX_ENTRIES = 64
@@ -42,6 +43,20 @@ _QUANTITY = re.compile(_NUMBER + r'\s*(?:(?:million|billion|thousand)\s+)?'
 _PRECISION = re.compile(r'(?:\b(?:uncertaint\w*|errors?|precision)\b|±|\+/-)', re.I)
 _METHOD = re.compile(r'\b(?:measur\w*|methods?|calibrat\w*|estimat\w*|calculat\w*|observ\w*)\b', re.I)
 MAX_NUMERIC_BUNDLES = 2
+MAX_DISTANCE_BUNDLES = 2
+_DISTANCE_REQUEST = re.compile(r'\b(?:distances?|how far|how distant|distance ranges?|sample ranges?)\b', re.I)
+_CADENCE_REQUEST = re.compile(r'\b(?:cadence|intervals?|how often|sampling frequenc\w*|sampling rates?|repeated positions?)\b', re.I)
+_DIRECTION_REQUEST = re.compile(r'\b(?:direction\w*|shorter|longer|faster|slower|higher|lower|earlier|later)\b', re.I)
+_DISTANCE_QUANTITY = re.compile(_NUMBER + r'\s*(?:(?:million|billion|thousand)\s+)?'
+    r'(?:light[- ]years?|parsecs?|kiloparsecs?|megaparsecs?|astronomical units?|AU|'
+    r'kilomet(?:er|re)s?|met(?:er|re)s?|centimet(?:er|re)s?|millimet(?:er|re)s?|'
+    r'miles?|feet|inches|km|cm|mm|m)(?![\w])', re.I)
+_TIME_UNIT = r'(?:microseconds?|milliseconds?|seconds?|minutes?|hours?|days?|weeks?|months?|years?)'
+_CADENCE = re.compile(r'\b(?:(?:every|each)\s+(?:[^\W_]+\s+){0,2}' + _TIME_UNIT +
+    r'|(?:times?|samples?|readings?|scans?|positions?|observations?)\s+(?:a|an|per)\s+' + _TIME_UNIT + r')\b', re.I)
+_COMPARATIVE = re.compile(r'\b(?:shorter|longer|faster|slower|higher|lower|earlier|later)\b', re.I)
+_FACET_FRAMING = ('sample distance range cadence interval sampling frequency rate direction '
+                  'shorter longer faster slower higher lower earlier later')
 
 @dataclass(frozen=True)
 class Entry:
@@ -91,10 +106,13 @@ def parse_entries(rows, source_for):
 def candidates(entries, question):
     """Return only literal entries with a lexical topic match, in stable order."""
     query = words(question) - words(QUERY_FRAMING)
+    focused = focus_ids(query_terms(question), [
+        {'id': entry.url, 'terms': frozenset(query_terms(entry.title))} for entry in entries])
     ranked = []
     for position, entry in enumerate(entries):
+        if focused and entry.url not in focused:continue
         score = 2 * len(query & words(entry.title)) + len(query & words(' '.join(entry.topics)))
-        if score:
+        if score or entry.url in focused:
             ranked.append((-score, position, {'url': entry.url, 'title': entry.title}))
     return [row for _, _, row in sorted(ranked, key=lambda item: item[:2])]
 
@@ -176,6 +194,41 @@ def numeric_bundle_priority(question, text):
     return 1+context if keys else 0
 
 
+def _requested_facets(question):
+    return frozenset(name for name, pattern in (
+        ('distance', _DISTANCE_REQUEST), ('cadence', _CADENCE_REQUEST),
+        ('direction', _DIRECTION_REQUEST)) if pattern.search(question))
+
+
+def _distance_spans(text):
+    # A speed is not a sample distance merely because its numerator uses a
+    # length unit. No conversion or quantitative interpretation is performed.
+    return [match for match in _DISTANCE_QUANTITY.finditer(text)
+            if not re.match(r'\s*(?:/|per\b)\s*(?:' + _TIME_UNIT + r'|s|h)\b', text[match.end():], re.I)]
+
+
+def _source_facets(text, requested, domain_terms, *, sample_distance=False):
+    """Source-local ranking hints only; no inferred value or relation is added."""
+    if not requested or not domain_terms.intersection(_retrieval_terms(text)):
+        return frozenset()
+    found = set()
+    if 'distance' in requested:
+        distances=_distance_spans(text)
+        if distances and (not sample_distance or len(distances)>=2 or re.search(
+                r'\b(?:lies?|located|resid\w*|situat\w*|placed|positioned|distance of|distance from)\b', text, re.I)):
+            found.add('distance')
+    if 'cadence' in requested and _CADENCE.search(text):found.add('cadence')
+    if 'direction' in requested and len(set(word.casefold() for word in _COMPARATIVE.findall(text)))>=2:
+        found.add('direction')
+    return frozenset(found)
+
+
+def _facet_detail(text, facets):
+    return ((min(2,len(_distance_spans(text))) if 'distance' in facets else 0)
+            +(min(3,len({m.group().casefold()for m in _CADENCE.finditer(text)}))if 'cadence' in facets else 0)
+            +(len({word.casefold()for word in _COMPARATIVE.findall(text)})if 'direction' in facets else 0))
+
+
 def excerpts(passage, question, *, source_title=''):
     """Rank source-local exact context windows, not generated interpretations.
 
@@ -189,6 +242,9 @@ def excerpts(passage, question, *, source_title=''):
     if len(passage)>24000:raise ResearchError('SOURCE_TOO_LARGE','Captured passage exceeds its admitted source bound')
     query=set(query_terms(question))
     numeric_requested=bool(_NUMERIC_QUESTION.search(question))
+    requested=_requested_facets(question)
+    sample_distance=bool(re.search(r'\bsamples?\b',question,re.I))
+    facet_terms=query-set(_retrieval_terms(_NUMERIC_FRAMING+' '+_FACET_FRAMING))
     if not query:return []
     spans=_sentence_spans(passage);documents=[set(_retrieval_terms(passage[a:b]))for a,b in spans]
     query &= set().union(*documents) if documents else set()
@@ -234,11 +290,17 @@ def excerpts(passage, question, *, source_title=''):
             cause=len(re.findall(r'\b(?:because|for this reason|due to|as a result|when|that is where|that is why)\b',text,re.I))
             score=.6*coverage+.4*density+min(len(text),360)/360+(2*min(formal,2)if definition else 0)+(1.2*min(cause,2)if causal else 0)
             numeric,context=_numeric_bundle(text,numeric_terms,left) if numeric_terms else (frozenset(),0)
-            candidates[(left,right)]=(score,matched,text,numeric,context)
-    selected=[];covered=set();numeric_covered=set();numeric_slots=0
+            facets=_source_facets(text,requested,facet_terms,sample_distance=sample_distance)
+            distances=frozenset((left+m.start(),left+m.end())for m in _distance_spans(text))if 'distance' in facets else frozenset()
+            # Requested sample locations have their own bounded coverage
+            # preference; do not let them consume both primary-measurement
+            # slots and evict a separately requested rate/precision result.
+            if distances:numeric=numeric-distances
+            candidates[(left,right)]=(score,matched,text,numeric,context,facets,distances)
+    selected=[];covered=set();numeric_covered=set();numeric_slots=0;facets_covered=set();distance_covered=set();distance_slots=0
     while candidates and len(selected)<MAX_CLAIMS_PER_SOURCE:
         ranked=[]
-        for (left,right),(score,matched,text,numeric,context)in candidates.items():
+        for (left,right),(score,matched,text,numeric,context,facets,distances)in candidates.items():
             overlap=max((max(0,min(right,r)-max(left,l))/min(right-left,r-l)for l,r,_,_ in selected),default=0)
             # Do not discard useful adjacent context merely to fill remaining
             # slots with lower-ranked boilerplate. Residual overlap is an
@@ -249,10 +311,16 @@ def excerpts(passage, question, *, source_title=''):
             # relevant measurement bundles. Remaining relevance/context and
             # the existing overlap guard still determine every other slot.
             priority=int(numeric_slots<MAX_NUMERIC_BUNDLES and bool(numeric-numeric_covered))
-            ranked.append((priority,context if priority else 0,score+novelty,-overlap,-left,
-                           left,right,matched,text,numeric))
+            # Keep up to two distinct reported distance groups: earlier and
+            # later samples are separate source facts, not interchangeable.
+            fresh=facets-facets_covered
+            distance_priority=int(distance_slots<MAX_DISTANCE_BUNDLES and bool(distances-distance_covered))
+            if distance_priority:fresh=fresh|{'distance'}
+            ranked.append((len(fresh),_facet_detail(text,fresh),priority,context if priority else 0,score+novelty,-overlap,-left,
+                           left,right,matched,text,numeric,facets,distances,distance_priority))
         if not ranked:break
-        priority,_,_,_,_,left,right,matched,text,numeric=max(ranked,key=lambda row:row[:5])
+        _,_,priority,_,_,_,_,left,right,matched,text,numeric,facets,distances,distance_priority=max(ranked,key=lambda row:row[:7])
         selected.append((left,right,matched,text));covered.update(matched)
-        numeric_covered.update(numeric);numeric_slots+=priority;del candidates[(left,right)]
+        numeric_covered.update(numeric);numeric_slots+=priority;facets_covered.update(facets)
+        distance_covered.update(distances);distance_slots+=distance_priority;del candidates[(left,right)]
     return [text for _,_,_,text in selected]
