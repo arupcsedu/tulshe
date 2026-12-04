@@ -1,0 +1,161 @@
+# Main-web performance and measurement report
+
+`performance_report.py` is an offline report builder for root-collected browser, canonical job, execution-lease and hardware receipts. It performs no HTTP, SQL, GPU/model calls, process launch or billing mutation. The root runner remains responsible for authorized workload execution, source/runtime pinning, hardware identity, private evidence custody and final system restoration.
+
+```sh
+.venv/bin/python -m infra.performance_report --input PRIVATE_INPUT.json --output PRIVATE_REPORT.json
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q infra/test_performance_report.py -p no:cacheprovider
+```
+
+Input and optional raw kernel traces must be owner-private regular files, not symlinks. CLI input is bounded to32MiB. Output files default to0600. Review the scalar report before publishing it. Invalid evidence produces a static error code, without echoing source values or filesystem paths.
+
+## Scope and existing components
+
+The existing direct-engine text harness measures private engine HTTP streams, not normal browser quote/admission/dispatch/publication. This reporter accepts the actual main-web case receipts instead. It complements `infra/gpu/text_load.py`, `infra/gpu/attribution.py` and the immutable Staff execution reports; it changes none of their producers.
+
+The output distinguishes:
+
+- Client-observed arrival/submission/first-output/completion latency, exact planned/offered/admitted/outcome counts, observed outstanding requests and mechanical goodput.
+- Recorded logical execution leases, unioned per physical GPU0/4. A lease includes dispatcher/control-plane time and does not establish CUDA execution or release.
+- GPU device power samples and optional NVML cumulative energy. These measure device electricity in an observation window, including idle or other work in that window; they are not per-request, full-node or PUE measurements.
+- Optional verified raw Kineto process spans. They remain process-local measurements. Job labels do not attribute individual kernels of a batched engine to individual requests.
+- Declared-rate and electricity-rate models, separately sourced invoice metadata and missing economic evidence. Actual fiat and landed cost remain unknown in this component.
+
+Point P50/P95 uses nearest-rank observations. The P95 interval uses an exact binomial/order-statistic method under an IID uncensored-request assumption; small, censored or over-bound samples retain an unknown bound. Wilson intervals retain each actual reliability denominator. These statistics do not establish representativeness, useful response/media quality, production SLOs or economic qualification.
+
+## Frozen input v1
+
+All top-level keys are required; optional evidence uses empty arrays or `null`:
+
+```json
+{
+  "schema_version": "1.0.0",
+  "campaign_id": "main-web-approved-synthetic-cohort",
+  "source_head": "<40 lowercase hex characters>",
+  "clock_id": "<canonical UUID identifying the timing domain>",
+  "started_monotonic": 100.0,
+  "finished_monotonic": 200.0,
+  "cases": [],
+  "execution_leases": [],
+  "hardware": [],
+  "kernel_traces": [],
+  "economic_evidence": null
+}
+```
+
+There must be1–512 cases and a positive campaign window of at most24hours. Unknown fields are rejected, including accidental browser cookies, prompts, outputs, URLs or workspace data. Use public synthetic case/cohort labels. Preserve the private raw source receipt and its hash separately.
+
+### Browser cases
+
+Each case requires these exact fields; only `first_output_kind` is optional:
+
+| Fields | Contract |
+| --- | --- |
+| `case_id`, `cohort` | Unique case identifier and approved cohort label; bounded identifier strings |
+| `mode` | `text`, `image`, `song`, `speech`, `effects`, `video`, `research`, `export` |
+| `offered_at`, `submitted_at`, `first_output_at`, `finished_at` | Same-domain monotonic seconds or `null`; known values must be ordered inside the campaign window |
+| `first_output_kind` | Optional `text_delta`, `visible_text`, `asset_ready`, `unknown`, `none`; absent means unknown |
+| `admission` | `accepted`, `rejected`, `unknown`, `not_offered` |
+| `outcome` | `completed`, `partial`, `failed`, `cancelled`, `timeout`, `unknown`, `rejected`, `not_started` |
+| `quote_posts`, `job_posts` | Actual observed POST counts, each0–16; no implicit retry is performed |
+| `job_id` | Acknowledged canonical job ID or `null`; accepted jobs must be unique |
+| `pins_sha256` | Producer-compatible accepted quote pin digest or `null` |
+| `model_id`, `release_id`, `runtime_image_digest`, `checkpoint_digest` | Accepted public model/release pins or `null`; all required for an accepted job |
+| `canonical` | `null`, or exactly `{state,charge_state,max_credits,charged_credits,released_credits}` from the saved job snapshot |
+| `usage` | `null`, or exactly `{authoritative,input_tokens,output_tokens,total_tokens}`; totals must agree |
+| `mechanical_valid` | Boolean from the browser's declared mechanical predicate or `null`; never a human/semantic quality claim |
+| `targets` | Exactly `{ttft_seconds,end_to_end_seconds}`, each positive seconds or `null` |
+
+Use `offered_at` for the planned user submission becoming eligible, and `submitted_at` for its actual observed job POST. `first_output_at` is a client-visible event, not a model-internal timestamp. Text TTFT statistics include only explicitly identified text deltas/visible text. An untyped first output remains in generic first-output measurements. Asset readiness must not be reported as a text token. An observed deadline is not evidence that the remote job stopped: retain its canonical active state, reserved credits and timeout/unknown outcome.
+
+`not_offered` cases have null timings, zero POSTs and `not_started` outcome; they remain in the planned denominator. An unknown admission is not silently rejected or retried. Completed/partial outcomes require canonical evidence; terminal canonical credit totals must reconcile. Missing first output or completion timing remains censored. Mechanical goodput additionally requires the declared end target, applicable text target and a positive mechanical predicate.
+
+`quote_pins_sha256(quote)` projects precisely the existing producer's accepted pin fields, excluding prompt/input data. It mirrors `services/api/execution_accounting.py` and is guarded by a source-contract test. Public report records contain job hashes, not raw job IDs. Customer credit units remain separate from GPU time and fiat.
+
+### Clock domains
+
+Browser cases must share one clock origin. For a root runner joining Python `time.monotonic()` hardware samples, verify the Node/Python monotonic origin first; Linux `process.hrtime.bigint()/1e9` can be used when that match is established. `performance.now()` is process-relative; the host boot UUID alone does not make its origin identical to a host sampler. Do not infer an offset from unrelated timestamps. Hardware with another clock ID remains an unmatched observation, never a campaign-aligned measurement. The report does not compare UTC lease timestamps against client monotonic timestamps.
+
+### Execution leases
+
+Collect all pages of one immutable Staff report or use its authenticated full export. A partial page is not a complete snapshot. The helper
+
+```python
+execution_rows(full_export, job_ids=accepted_cohort_job_ids)
+```
+
+requires `row_count == len(items)` before projecting/filtering and omits workspace/rate/token fields. Each normalized row is exactly:
+
+```text
+id, job_id, claim_ordinal, physical_device, placement_status,
+pins_sha256, interval_start, interval_end, closed, clock_anomaly, close_reason
+```
+
+`interval_start`/`interval_end` are timezone-aware ISO timestamps from the immutable server snapshot. `closed` is `closed_at is not None`. Placement is `known` with device0/4, `cpu` with no device, or `unknown` with no device. Duplicate receipt/claim IDs, foreign jobs and accepted-pin mismatches fail. Claim ordinals must cover every recorded attempt from1 for complete history. Missing history, gaps, open leases, unknown placement and clock anomalies are reported and withhold the allocation-price estimate. Valid logical intervals remain separately visible. GPU intervals are unioned per physical device; summed request lease seconds are explicitly nonadditive when they overlap. Closure does not confirm CUDA drain.
+
+### Hardware and optional NVML cumulative energy
+
+Each hardware row is exactly:
+
+```json
+{
+  "physical_device": 0,
+  "gpu_uuid": "GPU-<canonical UUID>",
+  "clock_id": "<host timing-domain UUID>",
+  "started_monotonic": 100.0,
+  "finished_monotonic": 200.0,
+  "source_sha256": "<hash of private root observation>",
+  "max_sample_gap_seconds": 2,
+  "power_samples": [
+    {"at_monotonic": 100.0, "power_watts": 150.0},
+    {"at_monotonic": 200.0, "power_watts": 160.0}
+  ],
+  "cumulative_energy": {
+    "source": "nvmlDeviceGetTotalEnergyConsumption",
+    "gpu_uuid": "GPU-<same canonical UUID>",
+    "clock_id": "<same timing-domain UUID>",
+    "started_monotonic": 100.0,
+    "finished_monotonic": 200.0,
+    "start_millijoules": 100000,
+    "end_millijoules": 200000
+  }
+}
+```
+
+The numbers above illustrate field types only; with this100-second sample gap and2-second policy the power estimate is intentionally incomplete. Record actual frequent samples. Convert NVML `power_mw` to watts by dividing by1000. `total_energy_mj` values remain integer millijoules; their monotonic difference divided by1000 is joules. `cumulative_energy` may be `null` if unsupported. At most one hardware row per physical device0/4 is accepted. GPU UUIDs are hashed in public output.
+
+Power timestamps must increase strictly within the observation window. Trapezoidal integration clips valid neighboring pairs to the campaign window, rejects nonfinite/negative readings and skips missing readings or gaps above the declared bound. Partial covered joules and coverage seconds remain visible, but a full-window value is withheld when coverage is incomplete. This remains a sampled estimate even with complete declared coverage.
+
+NVML cumulative counters bind the same GPU UUID and clock as their hardware row. A decreasing counter is a reset/wrap with unknown energy, not a negative or zero measurement. The counter's own-window energy is separate from campaign energy. Exact campaign counter energy requires start/end timestamps to match the campaign envelope within one microsecond and the same clock domain. Choose a genuine root observation envelope around the entire browser campaign if that is the intended quantity; never fabricate matching timestamps. Neither counter nor sampled power establishes individual request energy or full-node/PUE cost.
+
+`hardware_rows(observation, physical_device_map, source_sha256=..., max_sample_gap_seconds=...)` projects existing `infra.gpu.attribution.Observation` receipts into power-only hardware rows, preserving the original host clock and discarding process/tree/VRAM logs. It does not invent cumulative counters.
+
+### Optional raw kernel traces
+
+A `kernel_traces` item is exactly `{receipt,trace_file,physical_devices,job_ids}`. `receipt` is the successful measurement shape produced by the existing `infra.gpu.attribution.KernelProfile`, including its declared exclusive-process flag, raw trace hash, actual CUDA UUID list, host clock, window, process PID and numeric measurements. `physical_devices` maps its GPU UUID to physical0 or4; current ingestion supports a single logical CUDA0 per trace. `job_ids` must belong to the admitted cohort.
+
+The raw trace is required, owner-private and bounded to64MiB. The reporter recomputes its hash and kernel union using the original attempt annotation and physical mapping, and compares measurements against the receipt. Numeric-only kernel assertions, changed hashes, changed measurements, duplicate traces and undeclared exclusivity fail. Memory-copy events are excluded by the existing parser.
+
+This is integrity validation, not cryptographic origin authentication: the existing producer checks actual CUDA UUIDs and synchronization in-process, but its JSON is not signed. Root must independently verify producer custody/exclusivity and saved source. A parent-process profiler cannot capture a separate vLLM/SGLang engine's kernels. A process span in a continuously batching engine cannot be split by simply listing job IDs. Public reports retain process-local kernel measurements and explicitly null request/campaign-native kernel attribution; overlapping process traces are not added into a fabricated campaign total.
+
+### Rates, bills and economics
+
+`economic_evidence` is `null` or exactly:
+
+```text
+{
+  declared_rate: null | {kind, currency, hourly_usd, source_sha256},
+  electricity_rate: null | {kind, currency, usd_per_kwh, source_sha256},
+  hardware_invoice: null | {kind, currency, total_usd, period_start, period_end,
+                            source_sha256, review_receipt_sha256},
+  allocation_evidence_sha256: null | SHA256
+}
+```
+
+Rates are nonnegative bounded decimal strings in USD. `declared_rate.kind` is `planning_tariff` or `declared_allocation_rate`; its result is a declared logical-allocation estimate only. `electricity_rate.kind` is `utility_rate`; GPU sampled electricity multiplied by this rate remains a GPU-only electricity model, with complete device/window coverage required. It is not a billed electricity or landed-cost measurement.
+
+`hardware_invoice.kind` must be `hardware_invoice`, with a distinct source hash, review-receipt hash and valid UTC invoice period. A planning-rate object cannot be relabeled by copying its fields or source hash into invoice evidence. The reporter exposes the recorded invoice total and provenance only; it does not allocate a shared invoice to jobs or prove payment/authenticity. An allocation-evidence hash is evidence bookkeeping, not an allocation calculation. Actual economics still needs independently verified bills/rates, hardware/utilization allocation, node and infrastructure/PUE evidence and the complete failed/cancelled/idle-work denominator. `actual_fiat_usd`, `landed_cost_usd_per_success` and economic qualification remain null/false. Existing planning tariffs never become actual costs.
+
+## Saved evidence and interpretation
+
+Keep the private raw receipts, callback logs, immutable Staff export, raw power/counter samples, optional raw trace and cost source documents under root's reviewed custody. Public output contains hashes and selected numeric fields, not prompts, outputs, cookies, auth material, signed URLs, raw process IDs, hardware UUIDs or host paths. Its input digest binds the supplied saved cohort, not an independent observation of the live app. Different model/release cohorts must not be presented as a paired engine comparison. Root separately records sample representativeness, source/runtime/hardware provenance, moderation/quality/accessibility outcomes and final service/ledger/drain restoration.

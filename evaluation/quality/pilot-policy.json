@@ -1,0 +1,14 @@
+{
+  "schema_version": "quality-review-v1",
+  "approved": false,
+  "minimum_reviewers_per_case": 2,
+  "minimum_cases_by_kind": {
+    "visual": 1,
+    "listening": 1,
+    "lyrics": 1,
+    "dialogue": 1,
+    "accessibility": 1,
+    "research": 1
+  },
+  "required_locales": ["en-US", "bn-BD"]
+}
