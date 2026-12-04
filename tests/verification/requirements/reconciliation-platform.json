@@ -2719,7 +2719,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "next_action": "Retain the accepted fixture provenance, purpose, split-isolation and current owner/source-rights regressions. Require separate approved rights and purpose before admitting any real customer corpus.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -2730,9 +2730,11 @@
         "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
-        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "Final three-engine withdrawal tests and actual main qualification keep original public training provenance separate from namespace/owner deployment rights. Main Staff derives current owner user_alice and retains user_operator as audit actor, then leaves the valid one-day deployment available after one 20-credit job. Main source/account rights are not withdrawn; disposable withdrawal/orphan proofs remain separately scoped."
+      "rationale": "Final three-engine withdrawal tests and actual main qualification keep original public training provenance separate from namespace/owner deployment rights. Main Staff derives current owner user_alice and retains user_operator as audit actor, then leaves the valid one-day deployment available after one 20-credit job. Main source/account rights are not withdrawn; disposable withdrawal/orphan proofs remain separately scoped. The December 3 native campaign separately admits only original purpose-approved CC0 text, procedural PCM and unpaired caption/image fixtures in the current workspace namespace. Ordinary prompts, customer uploads and third-party outputs remain excluded. Signed short-lived worker authority, source retention and current owner/source checks protect training and private serving; the explicit native source-withdrawal proof adds no permission for a real corpus or a generic import."
     },
     {
       "id": "I6.registry",
@@ -2740,7 +2742,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "next_action": "Retain the exact signed and encrypted fixture registry, immutable named-state checkpoints, independent evaluation, completed SQL action chain and namespace/runtime pin regressions; requalify any changed base, adapter, executor or source policy.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -2751,9 +2753,11 @@
         "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
-        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "The signed registry and exact completed PostgreSQL approval gate serving and orphan protection. Final concurrent three-engine cleanup preserves live leases, source/account peers and replaced networks. The real main Staff/Alice journey confirms durable receipt/release/checkpoint linkage and retains its valid signed warm deployment; generic imports remain quarantined."
+      "rationale": "The signed registry and exact completed PostgreSQL approval gate serving and orphan protection. Final concurrent three-engine cleanup preserves live leases, source/account peers and replaced networks. The real main Staff/Alice journey confirms durable receipt/release/checkpoint linkage and retains its valid signed warm deployment; generic imports remain quarantined. The December 3 native text/audio/image registry adds encrypted dataset/checkpoint/adapter custody and immutable primitive JSON+safetensors checkpoints. Each accepted profile proves uninterrupted four-update state equals completed two-update plus two-update resume, including named adapter/AdamW tensors, scheduler, Python/NumPy/CPU/CUDA/owned-generator RNG and sampler cursor. Independent held-out loss, completed scoped SQL staff actions and an actual private deployment canary gate serving. No generic adapter authority or production promotion follows."
     },
     {
       "id": "I6.pretrained",
@@ -2763,8 +2767,8 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Actual licensed SmolLM2-135M LoRA,optimizer/RNG/cursor resume and independently recomputed held-out evaluation pass. Representative response/task/locale quality,safety,cost and target deployment remain unqualified.",
-      "next_action": "Run representative paired task/locale/safety/cost evaluation before promotion beyond the engineering proof.",
+      "remaining_detail": "Actual licensed SmolLM2-135M historical LoRA/resume/evaluation remains accepted. The December 3 native Qwen3.5-9B rank-two CC0 fixture additionally proves exact full-state four-update versus two-plus-two resume, independently recomputed held-out loss, private canary and normal-composer authoritative usage on physical A100 0. Representative response/task/locale quality, safety, generalization, latency, cost and production deployment remain unqualified.",
+      "next_action": "Retain the closed Qwen fixture mechanics and exact base/runtime/executor pins; run representative paired task/locale/safety/latency/cost evaluation before approving broader training data or promotion.",
       "evidence": [
         "artifacts/verification/q20/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -2786,9 +2790,11 @@
         "artifacts/verification/cpu-http-bounds/source-freeze.json",
         "artifacts/verification/cpu-http-bounds/transport.json",
         "artifacts/verification/registry-custody-closure/owner-tests.json",
-        "artifacts/verification/github-ci/hosted-466cef3.json"
+        "artifacts/verification/github-ci/hosted-466cef3.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "Original independently evaluated CC0 SmolLM2-135M training remains the source. The earlier final three-engine proof and dated main private deployment preserved that training digest separately from a one-day namespace/owner grant, explicitly private_training_performed:false. Representative model/locale/safety quality remains unqualified. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification."
+      "rationale": "Original independently evaluated CC0 SmolLM2-135M training remains the source. The earlier final three-engine proof and dated main private deployment preserved that training digest separately from a one-day namespace/owner grant, explicitly private_training_performed:false. Representative model/locale/safety quality remains unqualified. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification. The December 3 main-web native Qwen path is separately scoped from the historical CPU SmolLM2 fixture. Its rank-two adapter trains four bounded updates and exactly resumes a completed two-update checkpoint to four with equal adapter/checkpoint/tensor digests and full optimizer/RNG/cursor proof. A fresh held-out evaluation and actual private canary precede explicit normal-composer inference with authoritative tokens, one settlement and scoped purge. Four fixture updates do not establish useful text quality or authorize customer-corpus training."
     },
     {
       "id": "I6.media-training",
@@ -2800,16 +2806,18 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Exactly two CC0 ACE rank2 steps and hashed adapter exist; private serving/promotion remains disabled and selected upstream full-state resume is unsupported. Other modality paths need compatible licensed trainer/base/runtime; selected Kandinsky pair is unsupported,LTX is permission-gated.",
-      "next_action": "Implement only an approved supported trainer/base/runtime with functional resume/serving where promised,then independently evaluate quality/safety/generalization.",
+      "remaining_detail": "The closed ACE-Step 1.5 Turbo audio and FLUX.2 Klein 4B unpaired caption/image rank-two CC0 profiles now have real native four-update training, exact full-state two-plus-two resume, independently recomputed held-out loss, private canaries and ordinary-composer inference. The selected Kandinsky trainer/base combination remains unsupported and LTX training remains blocked by unavailable gated access/weights and unapproved runtime prerequisites; functional approved video training is not claimed. Arbitrary imported adapters, customer-corpus training, reference-editing/inpainting training, representative quality/safety/generalization/latency/cost and production promotion remain outside these mechanics proofs.",
+      "next_action": "Retain the verified closed ACE/FLUX trainer/base/runtime profiles. Keep selected Kandinsky and LTX training unavailable until a supported licensed compatible video profile and access/runtime prerequisites are approved, then independently qualify it. Evaluate representative audio/image quality, safety, generalization, latency and cost before expanding the admitted fixtures or promoting a release.",
       "evidence": [
         "artifacts/verification/final-campaign/run.json",
         "services/workers/media/native/evidence/training/gpu-smoke.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/training-web.json",
-        "artifacts/verification/web-backend/music-training-real.json"
+        "artifacts/verification/web-backend/music-training-real.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "Control source/two music mechanics steps do not complete functional approved media training/serving. Unsupported pairings stay unavailable rather than using substitutes or synthetic training."
+      "rationale": "Control source/two music mechanics steps do not complete functional approved media training/serving. Unsupported pairings stay unavailable rather than using substitutes or synthetic training. The December 3 campaign replaces the earlier two-step ACE-only mechanics limit for the supported audio and image profiles. On physical A100 4 for ACE and 0 for FLUX, each uses its exact staged base, freezes all base/conditioning parameters and performs real native rank-two optimization with genuine preprocessing and held-out loss. Complete four-update state matches two updates followed by explicit two-update resume, including optimizer/scheduler/RNG/cursor; independently evaluated adapters then generate actual broker-decoded audio/PNG through private canaries and the normal web composer. The old basic-loop launcher is retired. FLUX training is unpaired caption/image only. Broad music/video scope stays partial because the selected video trainer combinations remain unsupported or permission-gated, and no model-quality or production acceptance is inferred."
     },
     {
       "id": "I6.api-release",
@@ -2820,8 +2828,8 @@
         "fleet_capacity",
         "qualification"
       ],
-      "remaining_detail": "Signed public CPU recovery and namespace-private fixture serving pass exact pins,completed Staff approval,current owner/source rights and one settlement. Final main Alice canary leaves the one-day engineering deployment usable. Representative paired quality/cost/shadow traffic and multi-node rollout remain unqualified.",
-      "next_action": "Run approved representative paired evaluation/shadow/canary and multi-node rollback preserving accepted pins.",
+      "remaining_detail": "Historical signed public CPU recovery and private fixture serving retain their original dated scope. The December 3 closed native Qwen/ACE/FLUX releases bind exact base/checkpoint/adapter/runtime/executor and source-action-chain pins through completed scoped SQL staff approval, current owner/source rights, actual deployment canaries and ordinary-composer jobs. The explicit native source-withdrawal proof preserves completed charge history and denies dependent access. Representative paired quality/safety/latency/cost/shadow traffic and multi-node production rollout/rollback remain unqualified.",
+      "next_action": "Retain the exact native release/action-chain, namespace, cold-custody and withdrawal regressions. Run approved representative paired evaluation/shadow/canary and multi-node rollback without changing accepted in-flight pins.",
       "evidence": [
         "artifacts/verification/q20/run.json",
         "ml/evidence/cold-recovery.json",
@@ -2834,9 +2842,11 @@
         "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
-        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "Final Chromium/Firefox/WebKit serving records 259 concurrent hook passes and 93 pre-warm live-lease protections; each real six-token job charges 20 once before disposable withdrawal/offline purge. The separate actual main Staff/Alice canary reuses one durable qualification,creates one six-token job,settles 20,purges native payload and retains the valid deployment. A read-only follow-up confirms retention after the isolated withdrawal campaign."
+      "rationale": "Final Chromium/Firefox/WebKit serving records 259 concurrent hook passes and 93 pre-warm live-lease protections; each real six-token job charges 20 once before disposable withdrawal/offline purge. The separate actual main Staff/Alice canary reuses one durable qualification,creates one six-token job,settles 20,purges native payload and retains the valid deployment. A read-only follow-up confirms retention after the isolated withdrawal campaign. The December 3 main-app native releases add complete training/evaluation/registration/deployment action linkage and explicit private composer selection for all three supported profiles. Each actual inference binds the evaluated adapter and source namespace, settles once, and purges private worker request payloads. Signed source revocation and expiry deny future dependent work and publication while preserving historical settlements. Physical cold profiles share the canonical A100 0/4 locks and restore the prior cells only after confirmed drain. Fixture mechanics remain separate from sticky-cohort production rollout, fleet failover and quality approval."
     },
     {
       "id": "I6.private-adapters",
@@ -2847,8 +2857,8 @@
         "policy_decision",
         "qualification"
       ],
-      "remaining_detail": "Encrypted/rank/base/supply-chain quarantine is preserved. The default-off original-CC0 SmolLM2-135M fixture has actual three-engine and main Staff/Alice namespace-private CPU serving, foreign denial, exact pins,one settlement and purge. The earlier main deployment observation was dated; this wave uses a fresh isolated registry and grants no renewed main deployment authority. Interrupted pre-warm/post-ML-pre-DB cleanup preserves exact live leases/completed approvals,scoped offline purge and a 20-live-owned-cell bound. No private-corpus training occurs; generic imports remain serve_enabled:false and arbitrary/private-trained adapters remain unqualified.",
-      "next_action": "Retain the exact fixture rights/receipt/isolation regressions. For another approved adapter, supply independent compatible evaluation, exact component/runtime and namespace deployment rights, then implement and qualify that reviewed profile before enabling generic import serving.",
+      "remaining_detail": "Historical SmolLM2 CPU import/quarantine and namespace-serving evidence remains dated and unchanged. The December 3 closed native Qwen3.5-9B, ACE-Step 1.5 Turbo and FLUX.2 Klein 4B fixture-trained adapters add actual full-state training/resume, independent evaluation, scoped private canaries and main-web serving with exact component/runtime/executor pins. Encrypted purpose-approved fixtures, rank-two F32 adapter allowlists, immutable base mounts, completed SQL approval and current source/owner rights gate access. Generic imports remain quarantined and unavailable; arbitrary/private-customer-trained adapters, alternate component combinations and production quality remain unqualified.",
+      "next_action": "Retain the three exact fixture-trained private profiles and historical import-quarantine regressions. Before another adapter or real corpus is admitted, approve its rights/purpose, serializer/rank/base/dependency/runtime compatibility, independent evaluation and namespace deployment policy; qualify that reviewed profile separately.",
       "evidence": [
         "artifacts/verification/final-campaign/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -2873,9 +2883,11 @@
         "artifacts/verification/cpu-http-bounds/source-freeze.json",
         "artifacts/verification/cpu-http-bounds/transport.json",
         "artifacts/verification/registry-custody-closure/owner-tests.json",
-        "artifacts/verification/github-ci/hosted-466cef3.json"
+        "artifacts/verification/github-ci/hosted-466cef3.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "The compatible serving slice includes concurrent final-UI browser cleanup,independent77-case crash/ownership/approval/purge review and a real main canary. Immutable nonroot cells retain own keys/state and frozen CODE; exact signed deployment grants bind namespace/current owner separately from training provenance. The dated main canary recorded one 20-credit job and its then-valid one-day model, with unchanged source/account rights. This does not establish generic imports or private-corpus training. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification."
+      "rationale": "The compatible serving slice includes concurrent final-UI browser cleanup,independent77-case crash/ownership/approval/purge review and a real main canary. Immutable nonroot cells retain own keys/state and frozen CODE; exact signed deployment grants bind namespace/current owner separately from training provenance. The dated main canary recorded one 20-credit job and its then-valid one-day model, with unchanged source/account rights. This does not establish generic imports or private-corpus training. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification. The December 3 new native registry is separate from the historical CPU private registry and does not renew legacy deployment permission. It accepts only the reviewed original-fixture training artifacts emitted by the three bounded native executors. Full-state equivalence, independently recomputed loss and actual private canary evidence precede namespace-private composer serving, followed by one settlement and worker/local sealed-payload erasure. Source withdrawal has an explicit main-web native proof. No arbitrary import, private customer data, paired-reference/inpainting training or useful output-quality approval is credited."
     },
     {
       "id": "I6.withdrawal",
@@ -2886,8 +2898,8 @@
         "external_service",
         "platform_deployment"
       ],
-      "remaining_detail": "Durable source\u2192sample\u2192dataset\u2192release withdrawal and immediate pending-or-done serving denial pass locally. Real-corpus rights,legal holds and distributed backup/deletion obligations remain external/policy work.",
-      "next_action": "Apply approved corpus/legal-hold and distributed backup/provider deletion obligations,then record evidence.",
+      "remaining_detail": "Historical durable source-to-sample-to-dataset-to-release withdrawal and pending-or-done serving denial remain accepted. The December 3 native fixture registry additionally has explicit main-web source withdrawal, signed scoped DENY authority, dependent release/output access denial and encrypted-bundle/request-payload erasure, with completed charge history retained. CPU/API tests cover expiry, interrupted erasure reconciliation, authorized copies and held-result denial/refund. Real-corpus rights/legal holds, distributed backups and supplier deletion obligations remain external policy/deployment work.",
+      "next_action": "Retain the exact native withdrawal/expiry, interrupted-erasure retry, dependent-output and once-only held-credit regressions. Apply approved real-corpus/legal-hold and distributed backup/provider deletion obligations before claiming those broader rights guarantees.",
       "evidence": [
         "artifacts/verification/final-campaign/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -2896,9 +2908,11 @@
         "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
         "artifacts/verification/private-adapter/orphan-independent.json",
         "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
-        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json"
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "Final disposable three-engine withdrawal rejects admission before a hold and acknowledges scoped offline purge after exact container/network removal. Main canary intentionally leaves its valid deployment and source/account rights unchanged. Independent tests retain lost-lease/approval,disabled warm preservation,crash retry and foreign-row/path denial coverage. Legal,backup and supplier deletion obligations remain separate."
+      "rationale": "Final disposable three-engine withdrawal rejects admission before a hold and acknowledges scoped offline purge after exact container/network removal. Main canary intentionally leaves its valid deployment and source/account rights unchanged. Independent tests retain lost-lease/approval,disabled warm preservation,crash retry and foreign-row/path denial coverage. Legal,backup and supplier deletion obligations remain separate. The December 3 explicit native source-withdrawal browser proof retires an earlier Qwen fixture source and is distinct from the earlier disposable CPU campaign and the newly requalified current datasets. It records access visible before withdrawal and denied afterward, unchanged charge/wallet history and no released result events; the initial cold-transport failure and explicit successful retry remain separately preserved. The current three native fixture releases are not represented as withdrawn. Source retirement is durable before payload erasure, cleanup retries interrupted erasure and signed DENY delivery, and native authority cannot outlive source retention. Current source/owner/action guards deny quote, admission, dispatch, publication and dependent asset access. Local request keys/corpora and worker ciphertext are erased after scoped purge or authority expiry; completed financial history is preserved. Other boundary/crash/copy/held-result cases are CPU/API regression evidence, not unexecuted live native claims. Legal, backup and supplier deletion duties remain separate."
     },
     {
       "id": "XIMAGE.catalog",

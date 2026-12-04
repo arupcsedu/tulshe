@@ -1,55 +1,38 @@
 # Rights-gated training and executable releases
 
-Two separate lanes are implemented. `pipeline.py` retains the small synthetic
-bigram exercise. `pretrained.py` performs actual LoRA/SFT on the immutable public
-Apache-2.0 `HuggingFaceTB/SmolLM2-135M` revision
-`93efa2f097d58c2a74874c7e644dbc9b0cee75a2`. The composite base digest is
-`41ba402c79f59abd6ae1b20f376fdc654bb6974d4eee3f435e83990aef258f81`.
-The pretrained lane uses the real tokenizer, frozen causal transformer, rank-4
-query/value adapters, FP32 AdamW and safetensors checkpoints. It records optimizer
-and RNG state, data cursor, dataset/base/config digests and separate evaluation.
+Three separate development lanes are implemented. `pipeline.py` retains the small synthetic bigram control. `pretrained.py` exercises an immutable SmolLM2 CPU LoRA. `native/` supplies three exact original-CC0 fixture profiles: Qwen3.5-9B text LoRA, ACE-Step 1.5 Turbo audio LoRA and FLUX.2 Klein 4B unpaired caption/image LoRA. Their exact current limits and historical boundaries are described in [modality training support](../docs/ml-modality-training.md), [native training/private models](../docs/dev/training-private-models-20261203.md) and [machine-readable profiles](modality-profiles.json).
 
-Only the repository's public synthetic, CC0 manifest is permitted. Ordinary user
-prompts, private namespaces, third-party outputs, missing rights/consent, revoked
-data and overlapping encoded train/evaluation sequences fail before training.
-The cell has no network, GPU or application data mount. Four CPUs, 8 GiB RAM,
-bounded tmpfs and a 180-second outer deadline constrain the reproducible exercise;
-the trainer independently bounds steps, rank, sequence length and elapsed time.
+## Native fixture lane
+
+The native profiles complete real training, uninterrupted four-step versus resumed 2+2-step full-state resume, independent held-out evaluation, signed/encrypted workspace-private registration/deployment and an ordinary composer job for each profile. The [sanitized evidence](../artifacts/verification/training-private-20261203/summary.json) records per-profile qualification HEADs, exact bases/current runtime images/executor closures, adapter/checkpoint/tensor equality, evaluation and browser output checks. A later unrelated control-plane change does not replace a model's qualification source; current executable pins must still match exactly.
+
+Each profile freezes its exact base, uses rank 2 and seed 42, and permits at most4 cumulative optimizer updates within a 600-second admitted execution cap. Initial runs request2 or4 updates; explicit resume adds2 or3 without exceeding4. Primitive JSON/safetensors checkpoints bind named adapters, AdamW, scheduler, all recorded RNG domains and sampler state. Invalid or mismatched resume requests fail before parameter/state mutation. Qwen training is bounded to128 sequence tokens and batch 1. Private inference presets are12/32 output tokens for text,10-second stereo 48 kHz audio with8 generation steps, or256×256 PNG with 4 generation steps; generation steps are distinct from optimizer updates.
+
+Only server-generated, purpose-approved original CC0 fixtures are admitted. Current staff/session/step-up, writable workspace membership, unique current owner, source rights/retention and completed SQL actions gate training and serving. Ordinary prompts, uploaded customer media and provider output are excluded from training. Arbitrary private corpora, generic imports, reference-edit/inpainting training and selected video training are not enabled by these profiles.
+
+Use the Staff Native training controls to create the fixture, run full four-step and two steps separately, resume by two steps, evaluate independently, register and deploy. Then explicitly select the private model in the normal composer. Private releases never become Auto. Full-state equivalence and independent evaluation are mandatory before private registration; actual native deployment inference and current executable pins are mandatory before serving. Source withdrawal/expiry revokes dependent access; a fresh demonstration requires a new approved fixture rather than restoring a withdrawn grant.
+
+Executors use CPU parents and bounded model children under canonical physical A100 0/4 locks and persistent fences. Workers receive a public authorization key and scoped service token, no registry signing/encryption key, database or unrelated application mounts. Missing stopped cells can be planned/built/staged with `python3 -m infra.gpu.native_training`; activation remains behind application admission/custody. Ambiguous requests are never automatically replayed, and cleanup preserves hash-only replay tombstones. The former ACE two-step launcher is retired.
+
+Native result bundles contain only declared outputs. ACE model overlays and generation sidecars stay in owned sibling scratch, which is removed on success or failure; only the WAV that passed actual PCM validation, isolated decode and checksum binding enters the export tree. Worker packing still rejects extra files.
+
+Flux numerical libraries are bounded to one thread in both its immutable image and container environment, preserving PID cap256. A prior PID-limit import failure retained its fault fence until separately evidenced operator recovery of the exact owned processes/device; the failed action was not changed into a success, a child CUDA receipt was not fabricated, and the request was not replayed. The replacement image requires fresh explicit qualification.
+
+## SmolLM CPU lane
+
+The immutable public Apache-2.0 base is `HuggingFaceTB/SmolLM2-135M@93efa2f097d58c2a74874c7e644dbc9b0cee75a2`, composite digest `41ba402c79f59abd6ae1b20f376fdc654bb6974d4eee3f435e83990aef258f81`. This separate lane uses the real tokenizer, frozen causal transformer, rank4 query/value adapters, FP32 AdamW and safetensors checkpoints, recording optimizer/RNG/cursor state, dependency digests and independent evaluation.
+
+Only its public synthetic CC0 manifest is permitted. Ordinary prompts, private namespaces, third-party output, missing rights/consent, revoked data and overlapping encoded train/evaluation sequences fail before training. Its CPU cell has no network, GPU or application-data mount. Four CPUs,8GiB RAM, bounded tmpfs and a180-second outer deadline constrain this exercise; native GPU profiles have their separate limits above.
 
 ```sh
 .venv/bin/python -m ml.experiment --run-id NEW_UNIQUE_LOWERCASE_ID
 .venv/bin/python -m unittest ml.test_pipeline
 ```
 
-The first command requires Docker's pinned image and the previously staged exact
-snapshot at `/raid/arup/.cache/tulshe-models/SmolLM2-135M`; `--base` overrides the
-local directory, never the immutable digest. It downloads nothing. Reusing an
-experiment ID is rejected. Results and local logs go under the new experiment
-directory in `.data/pretrained-smoke/`. The actual final-source exercise is in
-`evidence/pretrained-verification.json`: seven checks, identical uninterrupted
-8-step and resumed 4+4-step adapter hashes, loss 7.7010 to 7.5022 on four held-out
-synthetic sequences. This establishes mechanics, not useful response quality.
+The first command requires its pinned local Docker image and exact staged SmolLM snapshot; `--base` selects the local directory without changing the immutable digest. It downloads nothing and rejects a reused experiment ID. Results go into a new `.data/pretrained-smoke/` experiment directory. [Historical pretrained verification](evidence/pretrained-verification.json) records seven checks, identical uninterrupted8-step and resumed4+4 adapter hashes, and held-out loss7.7010→7.5022 on four synthetic sequences. These are CPU mechanics, not useful response-quality qualification.
 
-`Registry.register(experiment)` independently reloads the frozen base and adapter
-in a separate offline evaluation container. It rejects forged metrics and
-regression before signing an immutable Ed25519 manifest. The manifest binds the
-base, adapter, tokenizer/template, dataset, evaluation, image and serving source
-digests. Serving code is copied into each release's immutable code snapshot.
-`python -m ml.launch_pretrained --help` describes private CPU serving cells.
-They receive a public verification key and scoped cell token, no registry signing
-key or application storage. A bounded loopback proxy reaches an isolated internal
-Docker network. Model loading and execution verify the exact signed identities.
+The SmolLM `Registry.register(experiment)` independently reloads the frozen base and adapter in an offline evaluation cell, rejects forged metrics/regression and signs an immutable Ed25519 manifest. Base, adapter, tokenizer/template, dataset, evaluation, image and serving source are bound. Each executable release retains its source snapshot. `python -m ml.launch_pretrained --help` describes its private CPU serving cells, which receive a public verification key and scoped token without registry signing keys or application storage.
 
-Warm health is required before sticky 1/5/25/50/100-percent canaries. Pause blocks
-new discovery/admission; safe accepted jobs retain executable pins. Rollback is
-idempotent and changes new routing. Dataset retirement blocks new and pinned
-generation. API route `text-trained-smollm` is explicit-only and enabled by
-`TULSHE_TRAINED_ENABLED=1`; it never becomes Auto. PostgreSQL inference intents
-prevent ambiguous dispatch from generating twice. Cell deletion removes cached
-private payloads while preserving a hash-only tombstone. `evidence/app-release-smoke.json`
-records a real accepted old quote surviving promotion and rollback.
+The CPU registry's warm health and sticky1/5/25/50/100-percent canary exercise is separate from native cold-cell restoration. Pause blocks new discovery/admission, safe accepted CPU jobs retain executable pins, and rollback changes new routing. Dataset retirement blocks both new and pinned generation. `text-trained-smollm` remains explicit-only behind `TULSHE_TRAINED_ENABLED=1`, with durable inference intents and hash-only erasure tombstones. [Historical API release evidence](evidence/app-release-smoke.json) records an accepted old CPU quote surviving promotion and rollback; this is not evidence of native production rollout.
 
-The file registry is a single-operator staging tool. Quality, production eligibility,
-Qwen tuning, media training, managed signing, multi-operator deployment and GPU
-training economics remain separate gates. `modality-profiles.json` records each
-supported or disabled pairing; no different model is silently substituted.
+The CPU and native registries remain single-operator development tools. Useful response/music/image quality, representative safety/listening/locale/latency/cost, broader corpus/import approval, managed signing, production rollout and multi-operator deployment remain separate gates. Foundation pretraining and distributed training require separate budgets and experiments. [Modality metadata](modality-profiles.json) keeps the retired ACE proof, disabled Kandinsky pairing and gated LTX trainer distinct from the accepted closed native fixtures.

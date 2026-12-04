@@ -236,6 +236,7 @@ def report_fixture(audit, inputs):
     baseline = json.loads((ROOT / audit.BASELINE).read_text())
     paths = {
         audit.BASELINE,
+        audit.SOURCE_ANNOTATION,
         baseline["source"],
         *baseline["preserved_inputs"],
         "tests/verification/requirements/current_matrix.py",
@@ -344,6 +345,63 @@ def test_changed_pinned_brief_cannot_generate_a_report(audit, report_fixture):
     (root / baseline["source"]).write_text("Changed product commitments.\n")
     with pytest.raises(ValueError):
         audit.build_report(root)
+
+
+def test_exact_operational_annotation_verifies_original_requirement_bytes_offline(audit, report_fixture):
+    root, report = report_fixture
+    identity = report['source_identity']
+    assert identity['operational_annotation_applied'] is True
+    assert identity['inserted_byte_count'] == 423 and identity['byte_offset'] == 34
+    assert identity['pinned_historical_source_sha256'] == report['source_sha256']
+    assert identity['current_raw_source_sha256'] == hashlib.sha256((root / report['source']).read_bytes()).hexdigest()
+    assert identity['manifest_sha256'] == hashlib.sha256((root / audit.SOURCE_ANNOTATION).read_bytes()).hexdigest()
+    assert not (root / '.git').exists()
+    assert len(report['requirements']) == len({row['id'] for row in report['requirements']}) == 193
+
+
+def test_original_exact_brief_still_verifies_without_annotation(audit, report_fixture):
+    root, report = report_fixture
+    annotation = json.loads((root / audit.SOURCE_ANNOTATION).read_text())
+    path = root / report['source']; raw = path.read_bytes(); offset = annotation['byte_offset']; size = annotation['inserted_byte_count']
+    path.write_bytes(raw[:offset] + raw[offset + size:])
+    original = audit.build_report(root)
+    assert original['source_identity']['operational_annotation_applied'] is False
+    assert original['source_identity']['current_raw_source_sha256'] == original['source_sha256']
+    assert [row['id'] for row in original['requirements']] == [row['id'] for row in report['requirements']]
+
+
+@pytest.mark.parametrize('change', ['altered', 'incomplete', 'moved', 'arbitrary_edit'])
+def test_unrecognized_annotation_or_normative_brief_edits_fail_closed(audit, report_fixture, change):
+    root, report = report_fixture
+    annotation = json.loads((root / audit.SOURCE_ANNOTATION).read_text())
+    path = root / report['source']; raw = path.read_bytes(); offset = annotation['byte_offset']; size = annotation['inserted_byte_count']
+    if change == 'altered': changed = raw[:offset] + b'X' + raw[offset + 1:]
+    elif change == 'incomplete': changed = raw[:offset] + raw[offset + size - 1:]
+    elif change == 'moved': changed = raw[:offset] + raw[offset + size:] + raw[offset:offset + size]
+    else: changed = raw + b'Changed normative requirement.\n'
+    path.write_bytes(changed)
+    with pytest.raises(ValueError, match='Pinned historical/source input changed'):
+        audit.build_report(root)
+
+
+@pytest.mark.parametrize('change', ['missing_manifest', 'missing_annotation', 'offset', 'current_hash'])
+def test_annotation_manifest_cannot_be_missing_or_rebound(audit, report_fixture, change):
+    root, _ = report_fixture; path = root / audit.SOURCE_ANNOTATION
+    if change == 'missing_manifest': path.unlink()
+    else:
+        value = json.loads(path.read_text())
+        if change == 'missing_annotation': value.pop('inserted_utf8')
+        elif change == 'offset': value['byte_offset'] += 1
+        else: value['current_sha256'] = '0' * 64
+        path.write_text(json.dumps(value))
+    with pytest.raises(ValueError): audit.build_report(root)
+
+
+def test_report_cannot_hide_current_brief_or_annotation_identity(audit, report_fixture):
+    root, report = report_fixture
+    report['source_identity']['current_raw_source_sha256'] = report['source_sha256']
+    with pytest.raises(ValueError, match='Versioned source identity'):
+        audit.validate_report(root, report)
 
 
 @pytest.mark.parametrize("destination", ["missing", "preserved", "symlink_alias"])

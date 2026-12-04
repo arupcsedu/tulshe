@@ -1,0 +1,1503 @@
+{
+  "accepted_archived_training_reports": 0,
+  "campaign_stable_during_read": true,
+  "complete": true,
+  "cross_workspace_browser": {
+    "blocked_mutations": 0,
+    "campaign_membership_count": 0,
+    "campaign_sha256": "f7cd9dbe8e373c556d98e3e8bf13292dd4896bed126f48c0c439a70f23b996b8",
+    "checks": [
+      {
+        "denied": true,
+        "kind": "staff-action",
+        "profile_id": "qwen35-9b-lora",
+        "status": 403,
+        "subject_sha256": "e510c31628a33d5c840e93c8a560e75664657a55871a901c15370eca7177986e",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "job",
+        "profile_id": "qwen35-9b-lora",
+        "status": 404,
+        "subject_sha256": "5108378411e93b8b395cf49b38b2812dd2a6c211f5010fd7e8fe7fa1aa3a1e95",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "job",
+        "profile_id": "qwen35-9b-lora",
+        "status": 404,
+        "subject_sha256": "5108378411e93b8b395cf49b38b2812dd2a6c211f5010fd7e8fe7fa1aa3a1e95",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "job-events",
+        "profile_id": "qwen35-9b-lora",
+        "status": 404,
+        "subject_sha256": "5108378411e93b8b395cf49b38b2812dd2a6c211f5010fd7e8fe7fa1aa3a1e95",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "job-events",
+        "profile_id": "qwen35-9b-lora",
+        "status": 404,
+        "subject_sha256": "5108378411e93b8b395cf49b38b2812dd2a6c211f5010fd7e8fe7fa1aa3a1e95",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "staff-action",
+        "profile_id": "ace15-turbo-lora",
+        "status": 403,
+        "subject_sha256": "0121d2accffc1d885d98d99dcfbad663362da78b41d7b79060db5bd694cf8616",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "job",
+        "profile_id": "ace15-turbo-lora",
+        "status": 404,
+        "subject_sha256": "8faf0292dda7d6578ad82bfc4721d334348801757e8b54c6c0ed72997e1ed094",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "job",
+        "profile_id": "ace15-turbo-lora",
+        "status": 404,
+        "subject_sha256": "8faf0292dda7d6578ad82bfc4721d334348801757e8b54c6c0ed72997e1ed094",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "job-events",
+        "profile_id": "ace15-turbo-lora",
+        "status": 404,
+        "subject_sha256": "8faf0292dda7d6578ad82bfc4721d334348801757e8b54c6c0ed72997e1ed094",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "job-events",
+        "profile_id": "ace15-turbo-lora",
+        "status": 404,
+        "subject_sha256": "8faf0292dda7d6578ad82bfc4721d334348801757e8b54c6c0ed72997e1ed094",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "asset",
+        "profile_id": "ace15-turbo-lora",
+        "status": 404,
+        "subject_sha256": "07ecfed44d256bd9baccd4fb32a05df8a844c1cc9c5dede1918ca853276de079",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "asset",
+        "profile_id": "ace15-turbo-lora",
+        "status": 404,
+        "subject_sha256": "07ecfed44d256bd9baccd4fb32a05df8a844c1cc9c5dede1918ca853276de079",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "asset/download",
+        "profile_id": "ace15-turbo-lora",
+        "status": 404,
+        "subject_sha256": "07ecfed44d256bd9baccd4fb32a05df8a844c1cc9c5dede1918ca853276de079",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "asset/download",
+        "profile_id": "ace15-turbo-lora",
+        "status": 404,
+        "subject_sha256": "07ecfed44d256bd9baccd4fb32a05df8a844c1cc9c5dede1918ca853276de079",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "asset/manifest",
+        "profile_id": "ace15-turbo-lora",
+        "status": 404,
+        "subject_sha256": "07ecfed44d256bd9baccd4fb32a05df8a844c1cc9c5dede1918ca853276de079",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "asset/manifest",
+        "profile_id": "ace15-turbo-lora",
+        "status": 404,
+        "subject_sha256": "07ecfed44d256bd9baccd4fb32a05df8a844c1cc9c5dede1918ca853276de079",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "staff-action",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 403,
+        "subject_sha256": "94ba6f60318174f5166030b4f76ce801aeeed0bd45dc66f9580d59cbfe1c28d0",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "job",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 404,
+        "subject_sha256": "820a1caa0d4908723ea3378e680eb1633714c949a3a17cbab5eafb17e512c749",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "job",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 404,
+        "subject_sha256": "820a1caa0d4908723ea3378e680eb1633714c949a3a17cbab5eafb17e512c749",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "job-events",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 404,
+        "subject_sha256": "820a1caa0d4908723ea3378e680eb1633714c949a3a17cbab5eafb17e512c749",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "job-events",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 404,
+        "subject_sha256": "820a1caa0d4908723ea3378e680eb1633714c949a3a17cbab5eafb17e512c749",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "asset",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 404,
+        "subject_sha256": "cd5c5406ddc9582bdd041a83b709974fa943a50347df8a20f38afa69f8d084eb",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "asset",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 404,
+        "subject_sha256": "cd5c5406ddc9582bdd041a83b709974fa943a50347df8a20f38afa69f8d084eb",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "asset/download",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 404,
+        "subject_sha256": "cd5c5406ddc9582bdd041a83b709974fa943a50347df8a20f38afa69f8d084eb",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "asset/download",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 404,
+        "subject_sha256": "cd5c5406ddc9582bdd041a83b709974fa943a50347df8a20f38afa69f8d084eb",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "asset/manifest",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 404,
+        "subject_sha256": "cd5c5406ddc9582bdd041a83b709974fa943a50347df8a20f38afa69f8d084eb",
+        "workspace_header": "bob-owned"
+      },
+      {
+        "denied": true,
+        "kind": "asset/manifest",
+        "profile_id": "flux2-klein4b-lora",
+        "status": 404,
+        "subject_sha256": "cd5c5406ddc9582bdd041a83b709974fa943a50347df8a20f38afa69f8d084eb",
+        "workspace_header": "campaign-without-membership"
+      },
+      {
+        "denied": true,
+        "kind": "native-training-status",
+        "profile_id": "all",
+        "status": 403,
+        "subject_sha256": "c4ea65d0ac8d0fc1653da336b6c57dd2274085e61f44fd664a08d7121c986644",
+        "workspace_header": "bob-owned"
+      }
+    ],
+    "composer_private_option_count": 0,
+    "denied_count": 28,
+    "login_posts": 1,
+    "passed": true,
+    "private_capability_count": 0,
+    "profile_count": 3,
+    "source_head": "aec7bd5a951533512343a705a0de8c34ce420941",
+    "target_count": 15,
+    "unexpected_origins": 0
+  },
+  "expected_control_plane_head": "aec7bd5a951533512343a705a0de8c34ce420941",
+  "generated_at": "2026-12-04T00:44:47.394126+00:00",
+  "global_control_plane_head": "aec7bd5a951533512343a705a0de8c34ce420941",
+  "historical_failed_staff_actions": {
+    "actions": [
+      {
+        "action_id": "admin_24a2cbabc35c40d4b56d360b7f29fb1b",
+        "error_code": "RuntimeError",
+        "phase": "full",
+        "profile_id": "flux2-klein4b-lora",
+        "report_sha256": "d2a7e95c25843c17b3c919a270bd18166b1b484e7441a4a0deab2f096c0391ce",
+        "source_head": "e9a3ea84d13030df883852aa17e3fdeb983c5988"
+      },
+      {
+        "action_id": "admin_440df98b9ab244ada53f0e756e28064c",
+        "error_code": "NATIVE_OPERATION_FAILED",
+        "phase": "full",
+        "profile_id": "qwen35-9b-lora",
+        "report_sha256": "f4788ef2ae53ae1e9ab55867802c0abba851a801a621e8cf5709a2eb164c255d",
+        "source_head": "fd211d03928c8f8d2d20cdc986cea6303850368c"
+      },
+      {
+        "action_id": "admin_5afe321e9fd345bfab46a3c44a569d9d",
+        "error_code": "RemoteProtocolError",
+        "phase": "withdraw",
+        "profile_id": "qwen35-9b-lora",
+        "report_sha256": "61caf1d255cf05da43308fafe78a09474d95295435669dcfef96e7517d794e5c",
+        "source_head": "deeb2df3e517fc5b40a842a4a93cbdb8902878ff"
+      },
+      {
+        "action_id": "admin_9f0ee8b9115b4a65be29e8314b2a5c7f",
+        "error_code": "NATIVE_OPERATION_FAILED",
+        "phase": "deploy",
+        "profile_id": "qwen35-9b-lora",
+        "report_sha256": "0e1d7b9867344672bf5fbd5275acaceb7cb45c0a9940b86d2717a768b1e46951",
+        "source_head": "7f6a0bec59376a6776c8fbc7d6b389b23b321607"
+      },
+      {
+        "action_id": "admin_a416e287186647ed8293083a22092e79",
+        "error_code": "NATIVE_OPERATION_FAILED",
+        "phase": "deploy",
+        "profile_id": "ace15-turbo-lora",
+        "report_sha256": "fc85b38f117b643fccc06b58f2e319186f450223515f553455c84a170dac1994",
+        "source_head": "deeb2df3e517fc5b40a842a4a93cbdb8902878ff"
+      },
+      {
+        "action_id": "admin_a9868e1141b84d479eeb08f07eafefc7",
+        "error_code": "NATIVE_OPERATION_FAILED",
+        "phase": "full",
+        "profile_id": "ace15-turbo-lora",
+        "report_sha256": "6e409e2a12ac3c001cf57710726bc4fc92e88eab7c18cefd303058b3c4bd559e",
+        "source_head": "d36ef2f5f89cb94b65471c0a61c64356ec97f51d"
+      },
+      {
+        "action_id": "admin_ccd8421d21c64c9089e10c61528c84ff",
+        "error_code": "BUNDLE_FILE",
+        "phase": "deploy",
+        "profile_id": "ace15-turbo-lora",
+        "report_sha256": "3a666ff355aaca621dfc31936793a01ff8cd4ef2fa8e897850f2c4660fbdeb93",
+        "source_head": "14d4b085825e7140ab29073c084078cffca1d34a"
+      }
+    ],
+    "count": 7,
+    "fixes": [
+      "Arbitrary numeric UID username and writable caches",
+      "Qwen tokenization returns explicit bounded 2D tensor",
+      "ACE cached tensor root is scoped to its owned split",
+      "Closed media runtime includes broker recipe module",
+      "Cold policy HTTP failure cannot undo committed withdrawal; retired dataset remains selectable for retry",
+      "Native media overlays and generation sidecars stay outside the closed export directory",
+      "Flux numerical thread limits are embedded in its immutable image; unconfirmed custody remains uncertain and cleanup cannot mask the original error"
+    ],
+    "scope": "Preserved failed field actions are excluded from final current qualification. The withdrawal network failure occurred after authoritative retirement and was explicitly retried."
+  },
+  "operator_fault_recovery": {
+    "baseline81_configurations_preserved": true,
+    "canonical_text_restored": true,
+    "child_cuda_sync_receipt_verified": false,
+    "driver_idle_observations": 2,
+    "failed_request_payload_purged": true,
+    "gpu_reset_performed": false,
+    "operator_public_key_sha256": "77f0e893dd24bc7f5e28b15099e000d820f02d09e44b2209e1563bc6cf6bd23d",
+    "original_training_action_remains_failed": true,
+    "passed": true,
+    "phase": "complete",
+    "physical_gpu": 0,
+    "receipt_class": "explicit_operator_stopped_cgroup_driver_recovery",
+    "receipt_sha256": "16dfdeb8ff5d9fc71d0fe088cfa318fd0643fe7222d5e24740bfd6716e82867e",
+    "runtime_execution_closed": true,
+    "signature_verified": true,
+    "stopped_process_and_cgroup_verified": true,
+    "training_replayed": false
+  },
+  "profiles": {
+    "ace15-turbo-lora": {
+      "complete": true,
+      "deployment_checks": {
+        "actual_inference": true,
+        "adapter": true,
+        "executor": true,
+        "private_unqualified": true,
+        "registered_run": true,
+        "release_id": true,
+        "runtime_image": true
+      },
+      "independent_evaluation": {
+        "after_loss": 1.549070954322815,
+        "before_loss": 1.5497530698776245,
+        "campaign_evaluation_action": true,
+        "checks": {
+          "adapter_bound": true,
+          "dataset_bound": true,
+          "finite_losses": true,
+          "independent": true,
+          "regression_gate": true
+        },
+        "passed": true,
+        "quality_qualified": false
+      },
+      "license": "MIT",
+      "missing_or_unverified_phases": [],
+      "model_id": "ACE-Step/Ace-Step1.5",
+      "normal_composer_inference": {
+        "admissions": {
+          "attempt_receipts": 1,
+          "exactly_one_quote_and_job": true,
+          "job_posts": 1,
+          "quote_posts": 1
+        },
+        "checks": {
+          "adapter_binding": true,
+          "adapter_forward_witness": true,
+          "browser_passed": true,
+          "campaign_report_location": true,
+          "canonical_copy_matches": true,
+          "checkpoint_binding": true,
+          "completed": true,
+          "credit_settlement": true,
+          "deployed_release_binding": true,
+          "download_http": true,
+          "download_local_scope": true,
+          "download_sha": true,
+          "download_size": true,
+          "exact_one_admission": true,
+          "executor_binding": true,
+          "frozen_pin_copy": true,
+          "full_decode": true,
+          "job_campaign_binding": true,
+          "media_adapter_binding": true,
+          "media_policy": true,
+          "model_binding": true,
+          "namespace_binding": true,
+          "native_provenance": true,
+          "one_asset": true,
+          "preview": true,
+          "profile_binding": true,
+          "revision_binding": true,
+          "runtime_binding": true,
+          "safe_browser": true,
+          "settled": true,
+          "source_action_chain": true,
+          "source_head": true,
+          "wallet_no_holds": true
+        },
+        "job_id": "job_2855c6c883d64d7d9dfeec9c35d26207",
+        "output_evidence": {
+          "adapter_forward_calls": 1200,
+          "channels": 2,
+          "download_sha256": "ed21e3b1f7faf9b605a2663d29d6ba48ec939876184570f353800102e75fed47",
+          "download_size_bytes": 1920044,
+          "duration_ms": 10000,
+          "full_decode": true,
+          "mime_type": "audio/wav",
+          "preview_passed": true,
+          "sample_rate": 48000
+        },
+        "passed": true,
+        "production_eligible": false,
+        "quality_qualified": false,
+        "state": "completed"
+      },
+      "optional_privacy_proofs": {
+        "withdraw": {
+          "checks": {
+            "source_revoked": false
+          },
+          "passed": false,
+          "proof_action_id": null,
+          "required_for_completion": false,
+          "result_id": null,
+          "state": "missing"
+        }
+      },
+      "phases": {
+        "deploy": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_4400e3102c0344fda88cf0020877b5ab",
+          "result_id": "native-release-0e0bbdc51c9358e1c18d7e45",
+          "source_head": "e9a3ea84d13030df883852aa17e3fdeb983c5988",
+          "state": "completed"
+        },
+        "evaluate": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_64f1ac5854a441a2b6cde9870091ad06",
+          "result_id": "native-run-f4cb7d5b4155990d6653333a",
+          "source_head": "e9a3ea84d13030df883852aa17e3fdeb983c5988",
+          "state": "completed"
+        },
+        "fixture": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": true,
+          "passed": true,
+          "proof_action_id": "admin_e9ad4d67d1924be1918ac834976f6913",
+          "result_id": "native-dataset-951a3e686b62b332c64979dc",
+          "source_head": "d36ef2f5f89cb94b65471c0a61c64356ec97f51d",
+          "state": "completed"
+        },
+        "full": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "campaign_run_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "completed_optimizer_steps": true,
+            "dataset_binding": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "runtime_image": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_f35a8931d9f841e28d2caaed0d1b63a4",
+          "result_id": "native-run-b91d8150367d2fed21501d40",
+          "source_head": "e9a3ea84d13030df883852aa17e3fdeb983c5988",
+          "state": "completed"
+        },
+        "partial": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "campaign_run_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "completed_optimizer_steps": true,
+            "dataset_binding": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "runtime_image": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_13834afca2b74ab2b39533551bc87eda",
+          "result_id": "native-run-3a8f331bfd15ebef5a0654ea",
+          "source_head": "e9a3ea84d13030df883852aa17e3fdeb983c5988",
+          "state": "completed"
+        },
+        "register": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_36867f9fd3ff4c68a8a2e6b296f656b6",
+          "result_id": "native-release-0e0bbdc51c9358e1c18d7e45",
+          "source_head": "e9a3ea84d13030df883852aa17e3fdeb983c5988",
+          "state": "completed"
+        },
+        "resume": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "campaign_run_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "completed_optimizer_steps": true,
+            "dataset_binding": true,
+            "parameters_frozen": true,
+            "partial_checkpoint_chain": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "runtime_image": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_8847c66a03064f0486c76fe972ff6918",
+          "result_id": "native-run-f4cb7d5b4155990d6653333a",
+          "source_head": "e9a3ea84d13030df883852aa17e3fdeb983c5988",
+          "state": "completed"
+        }
+      },
+      "physical_gpu": 4,
+      "pins": {
+        "checks": {
+          "control_plane_head_current": true,
+          "controller_id": true,
+          "controller_image": true,
+          "controller_layout": true,
+          "executor_matches_current_source": true,
+          "profile_binding": true,
+          "qualification_source_head_present": true,
+          "runtime_image": true,
+          "stage_checksum": true
+        },
+        "executor_digest": "ff62c5c431c995260e6169b63629f15bc2aff8da8b07680c0ed637751e47ab36",
+        "runtime_image_digest": "sha256:bf3cc5465895e681e8e8f8fb96d0cfc1ad5bf4b1c1810bf50524b84dce80bc61"
+      },
+      "production_eligible": false,
+      "profile_qualification_source_head": "e9a3ea84d13030df883852aa17e3fdeb983c5988",
+      "quality_qualified": false,
+      "resume_equivalence": {
+        "all_three_equal": true,
+        "campaign_proof_ids": true,
+        "passed": true,
+        "proof_digest": "63c6799f211436c4181fb94b4aefe28626eb24241b929bb8cdccd33a6651fbc2",
+        "qualification_passed": true,
+        "qualification_sha_binding": true,
+        "reference_run_id": "native-run-b91d8150367d2fed21501d40",
+        "reported_equal_sha256": {
+          "adapter_sha256": true,
+          "checkpoint_digest": true,
+          "tensor_sha256": true
+        },
+        "run_id": "native-run-f4cb7d5b4155990d6653333a"
+      },
+      "revision": "19671f406d603126926c1b7e2adc169acbcade22",
+      "status": "verified",
+      "training": {
+        "full": {
+          "adapter_sha256": "fc9cab65e1e7d4d989f5126ad1317c0ef04b67d4ad6b9a9b4ea8bc41fbc737c0",
+          "checkpoint_digest": "7490f1592ebd7e6813d5d811024cb54821f65629f7f3cadd1f4e768fef4bfd44",
+          "peak_allocated_bytes": 7825463808,
+          "runtime_image_digest": "sha256:bf3cc5465895e681e8e8f8fb96d0cfc1ad5bf4b1c1810bf50524b84dce80bc61",
+          "steps": 4,
+          "tensor_sha256": "485c8df9c5472351d8b185eaffc3471a36dc09016182c9315afe9d5caf6d6b51",
+          "total_steps": 4,
+          "trainable_parameters": 1376256,
+          "wall_seconds": 53.81745594087988
+        },
+        "partial": {
+          "adapter_sha256": "d4379a4704031a6792d16f822f6f9d300d2cd6552021dd616aa2b985930da191",
+          "checkpoint_digest": "dc8472558a6504df4ffb0d524390399cc7ce4a576a59fb12d869ed240e92ca96",
+          "peak_allocated_bytes": 7825463808,
+          "runtime_image_digest": "sha256:bf3cc5465895e681e8e8f8fb96d0cfc1ad5bf4b1c1810bf50524b84dce80bc61",
+          "steps": 2,
+          "tensor_sha256": "d02cd61be0501b69d4a3168354abb6192324abde7774f87693ac441af27ba214",
+          "total_steps": 2,
+          "trainable_parameters": 1376256,
+          "wall_seconds": 51.322692984715104
+        },
+        "resume": {
+          "adapter_sha256": "fc9cab65e1e7d4d989f5126ad1317c0ef04b67d4ad6b9a9b4ea8bc41fbc737c0",
+          "checkpoint_digest": "7490f1592ebd7e6813d5d811024cb54821f65629f7f3cadd1f4e768fef4bfd44",
+          "peak_allocated_bytes": 7825463808,
+          "runtime_image_digest": "sha256:bf3cc5465895e681e8e8f8fb96d0cfc1ad5bf4b1c1810bf50524b84dce80bc61",
+          "steps": 2,
+          "tensor_sha256": "485c8df9c5472351d8b185eaffc3471a36dc09016182c9315afe9d5caf6d6b51",
+          "total_steps": 4,
+          "trainable_parameters": 1376256,
+          "wall_seconds": 50.19570667762309
+        }
+      }
+    },
+    "flux2-klein4b-lora": {
+      "complete": true,
+      "deployment_checks": {
+        "actual_inference": true,
+        "adapter": true,
+        "executor": true,
+        "private_unqualified": true,
+        "registered_run": true,
+        "release_id": true,
+        "runtime_image": true
+      },
+      "independent_evaluation": {
+        "after_loss": 0.06333064287900925,
+        "before_loss": 0.06490422785282135,
+        "campaign_evaluation_action": true,
+        "checks": {
+          "adapter_bound": true,
+          "dataset_bound": true,
+          "finite_losses": true,
+          "independent": true,
+          "regression_gate": true
+        },
+        "passed": true,
+        "quality_qualified": false
+      },
+      "license": "Apache-2.0",
+      "missing_or_unverified_phases": [],
+      "model_id": "black-forest-labs/FLUX.2-klein-4B",
+      "normal_composer_inference": {
+        "admissions": {
+          "attempt_receipts": 1,
+          "exactly_one_quote_and_job": true,
+          "job_posts": 1,
+          "quote_posts": 1
+        },
+        "checks": {
+          "adapter_binding": true,
+          "adapter_forward_witness": true,
+          "browser_passed": true,
+          "campaign_report_location": true,
+          "canonical_copy_matches": true,
+          "checkpoint_binding": true,
+          "completed": true,
+          "credit_settlement": true,
+          "deployed_release_binding": true,
+          "download_http": true,
+          "download_local_scope": true,
+          "download_sha": true,
+          "download_size": true,
+          "exact_one_admission": true,
+          "executor_binding": true,
+          "frozen_pin_copy": true,
+          "full_decode": true,
+          "job_campaign_binding": true,
+          "media_adapter_binding": true,
+          "media_policy": true,
+          "model_binding": true,
+          "namespace_binding": true,
+          "native_provenance": true,
+          "one_asset": true,
+          "preview": true,
+          "profile_binding": true,
+          "revision_binding": true,
+          "runtime_binding": true,
+          "safe_browser": true,
+          "settled": true,
+          "source_action_chain": true,
+          "source_head": true,
+          "wallet_no_holds": true
+        },
+        "job_id": "job_6735123cf6aa46809a5b5f275a18f53a",
+        "output_evidence": {
+          "adapter_forward_calls": 80,
+          "download_sha256": "567dc78c3133e44f14ac43a510cf5f74952cae5d421163399e63b3ede3d74321",
+          "download_size_bytes": 62491,
+          "full_decode": true,
+          "height": 256,
+          "mime_type": "image/png",
+          "preview_passed": true,
+          "width": 256
+        },
+        "passed": true,
+        "production_eligible": false,
+        "quality_qualified": false,
+        "state": "completed"
+      },
+      "optional_privacy_proofs": {
+        "withdraw": {
+          "checks": {
+            "source_revoked": false
+          },
+          "passed": false,
+          "proof_action_id": null,
+          "required_for_completion": false,
+          "result_id": null,
+          "state": "missing"
+        }
+      },
+      "phases": {
+        "deploy": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_6cedd743501e400d9ab9529ad697fffc",
+          "result_id": "native-release-8b7b5a8d3810a205e6134d62",
+          "source_head": "aec7bd5a951533512343a705a0de8c34ce420941",
+          "state": "completed"
+        },
+        "evaluate": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_108642a2b5904c43bceb738027d36b2e",
+          "result_id": "native-run-4829bf22444ac435bc40800b",
+          "source_head": "aec7bd5a951533512343a705a0de8c34ce420941",
+          "state": "completed"
+        },
+        "fixture": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": true,
+          "passed": true,
+          "proof_action_id": "admin_652fa377da5f4cc1a68fa921a1f32543",
+          "result_id": "native-dataset-579d02728a6660687f59268d",
+          "source_head": "e9a3ea84d13030df883852aa17e3fdeb983c5988",
+          "state": "completed"
+        },
+        "full": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "campaign_run_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "completed_optimizer_steps": true,
+            "dataset_binding": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "runtime_image": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_b54a57bdca314cf5ab78f225cdc9c482",
+          "result_id": "native-run-6b8ee4d16b716324f158be7b",
+          "source_head": "aec7bd5a951533512343a705a0de8c34ce420941",
+          "state": "completed"
+        },
+        "partial": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "campaign_run_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "completed_optimizer_steps": true,
+            "dataset_binding": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "runtime_image": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_cfdeba9dae9b49e0beec76539fd48464",
+          "result_id": "native-run-39125ce8c968be96545e8353",
+          "source_head": "aec7bd5a951533512343a705a0de8c34ce420941",
+          "state": "completed"
+        },
+        "register": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_34fdd0546ddf4558bb8eab050c886014",
+          "result_id": "native-release-8b7b5a8d3810a205e6134d62",
+          "source_head": "aec7bd5a951533512343a705a0de8c34ce420941",
+          "state": "completed"
+        },
+        "resume": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "campaign_run_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "completed_optimizer_steps": true,
+            "dataset_binding": true,
+            "parameters_frozen": true,
+            "partial_checkpoint_chain": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "runtime_image": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_92f427fcab084cb6958837e69ffa5ea7",
+          "result_id": "native-run-4829bf22444ac435bc40800b",
+          "source_head": "aec7bd5a951533512343a705a0de8c34ce420941",
+          "state": "completed"
+        }
+      },
+      "physical_gpu": 0,
+      "pins": {
+        "checks": {
+          "control_plane_head_current": true,
+          "controller_id": true,
+          "controller_image": true,
+          "controller_layout": true,
+          "executor_matches_current_source": true,
+          "profile_binding": true,
+          "qualification_source_head_present": true,
+          "runtime_image": true,
+          "stage_checksum": true
+        },
+        "executor_digest": "c0f1eea86edbccdcb95055d08e729b42b22239e28fcbfa1177389b1297c4dcb1",
+        "runtime_image_digest": "sha256:5f86afd692d435807b5888c2a164ab875eee2168caea21c7b43c4e5624285644"
+      },
+      "production_eligible": false,
+      "profile_qualification_source_head": "aec7bd5a951533512343a705a0de8c34ce420941",
+      "quality_qualified": false,
+      "resume_equivalence": {
+        "all_three_equal": true,
+        "campaign_proof_ids": true,
+        "passed": true,
+        "proof_digest": "b6a77ffb3328a2034a8861763f78fd88ed38628eddf0f2458699edcc3aa7e9e6",
+        "qualification_passed": true,
+        "qualification_sha_binding": true,
+        "reference_run_id": "native-run-6b8ee4d16b716324f158be7b",
+        "reported_equal_sha256": {
+          "adapter_sha256": true,
+          "checkpoint_digest": true,
+          "tensor_sha256": true
+        },
+        "run_id": "native-run-4829bf22444ac435bc40800b"
+      },
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "status": "verified",
+      "training": {
+        "full": {
+          "adapter_sha256": "5800177a1bd724cd6c2bb04e75624e933d5e5333987a044e9ea8b5d0509f5e0a",
+          "checkpoint_digest": "b8d944784a52f7e2c6ebb2c2b45a8822d197c64bde74c9c8ad67c8c4a6d3ebc5",
+          "peak_allocated_bytes": 16169269248,
+          "runtime_image_digest": "sha256:5f86afd692d435807b5888c2a164ab875eee2168caea21c7b43c4e5624285644",
+          "steps": 4,
+          "tensor_sha256": "3426546ed2d92b11b39e89389acddee80ff372dce251efa1e948708f61ae5b17",
+          "total_steps": 4,
+          "trainable_parameters": 245760,
+          "wall_seconds": 33.789311015978456
+        },
+        "partial": {
+          "adapter_sha256": "266b90fb30535122421448c08c2be32980ca096169d54e13a66a49f5347a05c2",
+          "checkpoint_digest": "3b56e80a00fd83ce75ce689dfa7511480749a82fa7d9b586b0ec5007f0a9e082",
+          "peak_allocated_bytes": 16169269248,
+          "runtime_image_digest": "sha256:5f86afd692d435807b5888c2a164ab875eee2168caea21c7b43c4e5624285644",
+          "steps": 2,
+          "tensor_sha256": "fc12a2128472a9bcf3acd6d89d648bb8540334e346fc6e0b7cbf61a71eb3eae4",
+          "total_steps": 2,
+          "trainable_parameters": 245760,
+          "wall_seconds": 33.25025283638388
+        },
+        "resume": {
+          "adapter_sha256": "5800177a1bd724cd6c2bb04e75624e933d5e5333987a044e9ea8b5d0509f5e0a",
+          "checkpoint_digest": "b8d944784a52f7e2c6ebb2c2b45a8822d197c64bde74c9c8ad67c8c4a6d3ebc5",
+          "peak_allocated_bytes": 16169269248,
+          "runtime_image_digest": "sha256:5f86afd692d435807b5888c2a164ab875eee2168caea21c7b43c4e5624285644",
+          "steps": 2,
+          "tensor_sha256": "3426546ed2d92b11b39e89389acddee80ff372dce251efa1e948708f61ae5b17",
+          "total_steps": 4,
+          "trainable_parameters": 245760,
+          "wall_seconds": 33.21804189030081
+        }
+      }
+    },
+    "qwen35-9b-lora": {
+      "complete": true,
+      "deployment_checks": {
+        "actual_inference": true,
+        "adapter": true,
+        "executor": true,
+        "private_unqualified": true,
+        "registered_run": true,
+        "release_id": true,
+        "runtime_image": true
+      },
+      "independent_evaluation": {
+        "after_loss": 5.690691709518433,
+        "before_loss": 5.693008899688721,
+        "campaign_evaluation_action": true,
+        "checks": {
+          "adapter_bound": true,
+          "dataset_bound": true,
+          "finite_losses": true,
+          "independent": true,
+          "regression_gate": true
+        },
+        "passed": true,
+        "quality_qualified": false
+      },
+      "license": "Apache-2.0",
+      "missing_or_unverified_phases": [],
+      "model_id": "Qwen/Qwen3.5-9B",
+      "normal_composer_inference": {
+        "admissions": {
+          "attempt_receipts": 1,
+          "exactly_one_quote_and_job": true,
+          "job_posts": 1,
+          "quote_posts": 1
+        },
+        "checks": {
+          "adapter_binding": true,
+          "authoritative_usage": true,
+          "browser_passed": true,
+          "campaign_report_location": true,
+          "canonical_copy_matches": true,
+          "checkpoint_binding": true,
+          "completed": true,
+          "credit_settlement": true,
+          "deployed_release_binding": true,
+          "exact_one_admission": true,
+          "executor_binding": true,
+          "frozen_pin_copy": true,
+          "job_campaign_binding": true,
+          "model_binding": true,
+          "namespace_binding": true,
+          "native_provenance": true,
+          "profile_binding": true,
+          "revision_binding": true,
+          "runtime_binding": true,
+          "safe_browser": true,
+          "settled": true,
+          "source_action_chain": true,
+          "source_head": true,
+          "text_visible": true,
+          "usage_total": true,
+          "wallet_no_holds": true
+        },
+        "job_id": "job_b71f8df0a2af4db4a898fdc2c9d87003",
+        "output_evidence": {
+          "adapter_forward_counter": "not_exposed_for_text",
+          "authoritative": true,
+          "text_visible": true,
+          "usage": {
+            "input_tokens": 22,
+            "output_tokens": 12,
+            "total_tokens": 34
+          }
+        },
+        "passed": true,
+        "production_eligible": false,
+        "quality_qualified": false,
+        "state": "completed"
+      },
+      "optional_privacy_proofs": {
+        "withdraw": {
+          "checks": {
+            "source_revoked": false
+          },
+          "passed": false,
+          "proof_action_id": null,
+          "required_for_completion": false,
+          "result_id": null,
+          "state": "missing"
+        }
+      },
+      "phases": {
+        "deploy": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_35add8831f264742ac2c5ac25110d185",
+          "result_id": "native-release-997e78b56c38eda9ffc4f17d",
+          "source_head": "14d4b085825e7140ab29073c084078cffca1d34a",
+          "state": "completed"
+        },
+        "evaluate": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_3d7b46f6297b4e21ac7b8eca5d6a4ca6",
+          "result_id": "native-run-cd79aa8876e9ec1e215bd4bd",
+          "source_head": "14d4b085825e7140ab29073c084078cffca1d34a",
+          "state": "completed"
+        },
+        "fixture": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_d8dea4434f4b4678a959784261d99f9f",
+          "result_id": "native-dataset-aed4e78a7c0163770d3a5f00",
+          "source_head": "14d4b085825e7140ab29073c084078cffca1d34a",
+          "state": "completed"
+        },
+        "full": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "campaign_run_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "completed_optimizer_steps": true,
+            "dataset_binding": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "runtime_image": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_1ffcef15e621415f830a802f79408843",
+          "result_id": "native-run-d50a053d8644bce2fa694275",
+          "source_head": "14d4b085825e7140ab29073c084078cffca1d34a",
+          "state": "completed"
+        },
+        "partial": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "campaign_run_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "completed_optimizer_steps": true,
+            "dataset_binding": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "runtime_image": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_568df000287e47a28c887e5713335396",
+          "result_id": "native-run-a63b91655b84abee7bdf4fbd",
+          "source_head": "14d4b085825e7140ab29073c084078cffca1d34a",
+          "state": "completed"
+        },
+        "register": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "parameters_frozen": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_a9380631d34e4d8b94e2704a1bd133e4",
+          "result_id": "native-release-997e78b56c38eda9ffc4f17d",
+          "source_head": "14d4b085825e7140ab29073c084078cffca1d34a",
+          "state": "completed"
+        },
+        "resume": {
+          "checks": {
+            "admission_once_or_reconciled": true,
+            "browser_passed": true,
+            "campaign_action_id": true,
+            "campaign_report_location": true,
+            "campaign_result_id": true,
+            "campaign_run_id": true,
+            "canonical_copy_matches": true,
+            "completed_action": true,
+            "completed_optimizer_steps": true,
+            "dataset_binding": true,
+            "parameters_frozen": true,
+            "partial_checkpoint_chain": true,
+            "phase_scope": true,
+            "private_namespace": true,
+            "profile_id": true,
+            "runtime_image": true,
+            "safe_browser": true,
+            "source_head": true
+          },
+          "historical_data_fixture_head": false,
+          "passed": true,
+          "proof_action_id": "admin_594d8ab2a1a54e97925e2ff3c859949e",
+          "result_id": "native-run-cd79aa8876e9ec1e215bd4bd",
+          "source_head": "14d4b085825e7140ab29073c084078cffca1d34a",
+          "state": "completed"
+        }
+      },
+      "physical_gpu": 0,
+      "pins": {
+        "checks": {
+          "control_plane_head_current": true,
+          "controller_id": true,
+          "controller_image": true,
+          "controller_layout": true,
+          "executor_matches_current_source": true,
+          "profile_binding": true,
+          "qualification_source_head_present": true,
+          "runtime_image": true,
+          "stage_checksum": true
+        },
+        "executor_digest": "27a1d6bf0681225b9d0e259dfe707ca83fef52dfe3511a5e0779d6dc52dbdf5f",
+        "runtime_image_digest": "sha256:72ed28f3de16579fd6ae9f292e38b154914c3240cee0c9c5769f949c086983bb"
+      },
+      "production_eligible": false,
+      "profile_qualification_source_head": "14d4b085825e7140ab29073c084078cffca1d34a",
+      "quality_qualified": false,
+      "resume_equivalence": {
+        "all_three_equal": true,
+        "campaign_proof_ids": true,
+        "passed": true,
+        "proof_digest": "6e7c397966c29bbdeebea5eebaa42e1b150135534c4d85df0e0a0f2fb95228c8",
+        "qualification_passed": true,
+        "qualification_sha_binding": true,
+        "reference_run_id": "native-run-d50a053d8644bce2fa694275",
+        "reported_equal_sha256": {
+          "adapter_sha256": true,
+          "checkpoint_digest": true,
+          "tensor_sha256": true
+        },
+        "run_id": "native-run-cd79aa8876e9ec1e215bd4bd"
+      },
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "status": "verified",
+      "training": {
+        "full": {
+          "adapter_sha256": "28ce5900422f926e007ad637ef559f6c4323871459efd412c2d486f43f41a4ed",
+          "checkpoint_digest": "e4be5235243b0c1b05c2cf0f3693dc6f57dff0a337228f25972bce2886b946c0",
+          "peak_allocated_bytes": 18962223616,
+          "runtime_image_digest": "sha256:72ed28f3de16579fd6ae9f292e38b154914c3240cee0c9c5769f949c086983bb",
+          "steps": 4,
+          "tensor_sha256": "bb497615d80890a50e12df685eb8ae43fae6501bb1a04d81644c097ccc3dfd29",
+          "total_steps": 4,
+          "trainable_parameters": 278528,
+          "wall_seconds": 46.29067345522344
+        },
+        "partial": {
+          "adapter_sha256": "869942fd68c2611a8c32ae81653d7446cf1eabf3f535cd6abd971675cd58dfa3",
+          "checkpoint_digest": "6658c886c5952bcda72b04fd4987e73852382c23b5df8385c6712618d4b1c079",
+          "peak_allocated_bytes": 18950456320,
+          "runtime_image_digest": "sha256:72ed28f3de16579fd6ae9f292e38b154914c3240cee0c9c5769f949c086983bb",
+          "steps": 2,
+          "tensor_sha256": "eedec8a5127e062831848980f9f736da6d1a6a21936e6331ecaf20a88a796184",
+          "total_steps": 2,
+          "trainable_parameters": 278528,
+          "wall_seconds": 39.824591640383005
+        },
+        "resume": {
+          "adapter_sha256": "28ce5900422f926e007ad637ef559f6c4323871459efd412c2d486f43f41a4ed",
+          "checkpoint_digest": "e4be5235243b0c1b05c2cf0f3693dc6f57dff0a337228f25972bce2886b946c0",
+          "peak_allocated_bytes": 18950456320,
+          "runtime_image_digest": "sha256:72ed28f3de16579fd6ae9f292e38b154914c3240cee0c9c5769f949c086983bb",
+          "steps": 2,
+          "tensor_sha256": "bb497615d80890a50e12df685eb8ae43fae6501bb1a04d81644c097ccc3dfd29",
+          "total_steps": 4,
+          "trainable_parameters": 278528,
+          "wall_seconds": 39.76878012903035
+        }
+      }
+    }
+  },
+  "required_inference_phases": [
+    "infer"
+  ],
+  "required_phases_per_profile": 8,
+  "required_staff_phases": [
+    "fixture",
+    "full",
+    "partial",
+    "resume",
+    "evaluate",
+    "register",
+    "deploy"
+  ],
+  "retired_source_withdrawal": {
+    "charged_credits_preserved": 20,
+    "checks": {
+      "browser_action_completed": true,
+      "charge_history_unchanged": true,
+      "dependent_checkpoints_purged": true,
+      "dependent_releases_retired": true,
+      "hidden_after": true,
+      "no_saved_result_events": true,
+      "source_authoritatively_revoked": true,
+      "source_payload_purged": true,
+      "visible_before": true,
+      "wallet_unchanged": true
+    },
+    "events_status": 503,
+    "explicit_retry_after_post_authority_network_failure": true,
+    "passed": true,
+    "profile_id": "qwen35-9b-lora",
+    "proof_action_id": "admin_610279910c0241f2901103d0e9bf533d",
+    "report_sha256": "7ea31f5420b4911f0292df7b66293c6e01844794131ca6e26662d30bfb4dcfa8",
+    "retired_dataset_sha256": "f6529f2432b08807ceb502a24f43824388e4be33064cf35c341311332038a3fd",
+    "retired_releases": 2,
+    "retired_runs": 7,
+    "scope": "Earlier qualified native Qwen fixture and its dependent releases; a fresh source supplies the final available model. Already-delivered local bytes cannot be retracted."
+  },
+  "schema_version": "1.0.0",
+  "scope": "Current main-web native adapter mechanics, exact reported checkpoint equality, independent held-out loss and normal-composer inference receipts. Useful output quality and production use are unqualified.",
+  "scope_limits": [
+    "Original purpose-approved CC0 fixtures only; no customer/private corpus or provider-output training",
+    "Rank2 adapters, seed42, at most4 total optimizer updates per trajectory; no foundation/distributed training",
+    "Current fixture sources and hosted outputs retain their signed expiry (default24h); the earlier Qwen source was retired separately",
+    "Independent held-out loss and adapter application are mechanics checks, not representative semantic, listening or image quality",
+    "Main app uses development safety and the ordinary durable worker; isolated injected required-safety tests do not qualify native safety or main Temporal activation",
+    "FLUX unpaired caption/image training does not enable reference-edit training",
+    "Selected Kandinsky trainer pairing remains unsupported; permissioned LTX training remains access/runtime blocked",
+    "No generic imported-adapter serving, managed production signing, multi-operator or fleet qualification",
+    "GPU wall time and peak allocation do not establish kernel-active GPU seconds or fiat economics",
+    "Foreign database preservation is supported by aggregate closure; baseline contains no per-row historical digests"
+  ],
+  "system_audit": {
+    "baseline_container_configurations_preserved": 81,
+    "canonical_profiles": 19,
+    "charged_credits": 80,
+    "completed_own_browser_jobs": 4,
+    "final_ready": true,
+    "foreign_aggregate_totals_unchanged": true,
+    "held_credits": 0,
+    "main_services_healthy": 15,
+    "native_payload_erasure_verified": true,
+    "old_private_DENY_signatures_verified": 1,
+    "passed": true,
+    "production_eligible": false,
+    "quality_qualified": false,
+    "released_credits": 0,
+    "source_commit": "aec7bd5a951533512343a705a0de8c34ce420941",
+    "total_containers": 84
+  },
+  "verification": {
+    "bounded_flux_cpu_import": {
+      "cpu_only": true,
+      "cuda_initialized": false,
+      "passed": true,
+      "pid_limit_hits": 0,
+      "pids_limit": 256,
+      "scope": "Probed corrected numerical thread settings on the pre-rebuild immutable image before native qualification of the new image.",
+      "threads": 1
+    },
+    "contracts": {
+      "canonical_fixtures": 14,
+      "exact_price_vectors": 4,
+      "passed": true,
+      "schemas": 124,
+      "shared_snapshots": 154
+    },
+    "current_image_closed_worker_imports": 3,
+    "current_image_cpu_dependency_checks": [
+      {
+        "cpu_only": true,
+        "harness_sha256": "88078b5b85ba51899f10fb90ccaa18dfd348873cb1540900f7fcb60a7e667628",
+        "image": "sha256:72ed28f3de16579fd6ae9f292e38b154914c3240cee0c9c5769f949c086983bb",
+        "passed": true,
+        "profile_id": "qwen35-9b-lora",
+        "test_count": 7,
+        "test_only_extra_module": null,
+        "test_sources": {
+          "ml/native/test_checkpoint.py": "4d49bee5d7d11066ac04dd482baf1ac53555b263d5756599341e4e6836aee708",
+          "ml/native/test_qwen.py": "0b0dfe1d2095123902ac07f4966de5268145a3e29a9ccd6f9fbf4ad4bb9cf70f"
+        }
+      },
+      {
+        "cpu_only": true,
+        "harness_sha256": "88078b5b85ba51899f10fb90ccaa18dfd348873cb1540900f7fcb60a7e667628",
+        "image": "sha256:bf3cc5465895e681e8e8f8fb96d0cfc1ad5bf4b1c1810bf50524b84dce80bc61",
+        "passed": true,
+        "profile_id": "ace15-turbo-lora",
+        "test_count": 1,
+        "test_only_extra_module": "ml/native/flux.py",
+        "test_sources": {
+          "ml/native/flux.py": "0a0ecbee19cd09ce5c3f73257887f9c2f90b6e31447f878bf0cee5019033e940",
+          "ml/native/test_media.py": "8505237ea8f6c90062fae12129492688e48dffe8a1b0086ba80e5628c708ee8b"
+        }
+      }
+    ],
+    "current_media_image_broker_imports": 2,
+    "focused_backend_runtime_tests": 506,
+    "host_ml_dependency_skips": 8,
+    "main_database_synthetic_scanner_used": false,
+    "main_native_temporal_activation_claimed": false,
+    "main_safety_mode": "development",
+    "native_required_safety_qualified": false,
+    "original_brief_preserved_with_versioned_operational_annotation": true,
+    "owned_postgres_cleanup_verified": true,
+    "owned_postgres_integration_tests": 63,
+    "requirements_matrix_regeneration": "passed",
+    "requirements_matrix_tests": 64,
+    "web_production_build": "passed",
+    "web_tests": 646
+  }
+}

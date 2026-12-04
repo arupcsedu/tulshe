@@ -18,6 +18,8 @@ OUT = "artifacts/verification/requirements"
 HISTORICAL = f"{OUT}/remaining-requirements.json"
 BASELINE = f"{DIRECTORY}/current-baseline.json"
 REVIEWS = [f"{DIRECTORY}/reconciliation-platform.json", f"{DIRECTORY}/reconciliation-acceptance.json"]
+SOURCE_ANNOTATION = f"{DIRECTORY}/source-annotation-20261203.json"
+SOURCE_ANNOTATION_SHA256 = "aa853b5b80a4399b3be234eab555536ab1423966730684577d865fcc726ffeca"
 IMPLEMENTATION_STATES = {"implemented", "partial", "superseded"}
 VERIFICATION_STATES = {"local_pass", "bounded_pass", "not_run", "blocked"}
 REMAINING_KINDS = {
@@ -48,6 +50,39 @@ def evidence_file(root: Path, name: str) -> Path:
     if not path.resolve().is_relative_to(root.resolve()) or not path.is_file():
         raise ValueError(f"Evidence is missing, outside the repository or not a file: {name}")
     return path
+
+
+def source_identity(root: Path, baseline: dict) -> dict:
+    """Verify original source bytes or the one separately reviewed annotation.
+
+    No Git history or duplicate full brief is needed. Any unrecognized source
+    or annotation-manifest change remains a hard failure.
+    """
+    manifest_path = evidence_file(root, SOURCE_ANNOTATION)
+    if digest(manifest_path) != SOURCE_ANNOTATION_SHA256:
+        raise ValueError("Versioned source annotation manifest changed")
+    annotation = read_json(root, SOURCE_ANNOTATION)
+    if (annotation["schema_version"] != "1.0.0" or annotation["source"] != baseline["source"]
+            or annotation["original_sha256"] != baseline["source_sha256"]):
+        raise ValueError("Versioned source annotation does not bind the pinned source")
+    raw = evidence_file(root, baseline["source"]).read_bytes()
+    current_sha = hashlib.sha256(raw).hexdigest()
+    applied = current_sha != baseline["source_sha256"]
+    inserted = annotation["inserted_utf8"].encode("utf-8")
+    offset = annotation["byte_offset"]
+    if type(offset) is not int or offset < 0 or len(inserted) != annotation["inserted_byte_count"]:
+        raise ValueError("Versioned source annotation geometry changed")
+    if applied:
+        if (current_sha != annotation["current_sha256"] or raw[offset:offset + len(inserted)] != inserted
+                or hashlib.sha256(raw[:offset] + raw[offset + len(inserted):]).hexdigest() != baseline["source_sha256"]):
+            raise ValueError(f"Pinned historical/source input changed: {baseline['source']}")
+    return {
+        "manifest": SOURCE_ANNOTATION, "manifest_sha256": SOURCE_ANNOTATION_SHA256,
+        "pinned_historical_source_sha256": baseline["source_sha256"], "current_raw_source_sha256": current_sha,
+        "operational_annotation_applied": applied, "annotation_commit": annotation["annotation_commit"],
+        "byte_offset": offset, "inserted_byte_count": len(inserted),
+        "original_requirement_bytes_verified": True, "scope": annotation["scope"],
+    }
 
 
 def validate_reviews(historical: dict, reviews: list[dict], root: Path) -> None:
@@ -131,7 +166,7 @@ def scope_of(original: dict, review: dict) -> str:
 
 
 def input_names(baseline: dict) -> list[str]:
-    return sorted({BASELINE, HISTORICAL, baseline["source"], *baseline["preserved_inputs"], *REVIEWS, f"{DIRECTORY}/current_matrix.py"})
+    return sorted({BASELINE, HISTORICAL, SOURCE_ANNOTATION, baseline["source"], *baseline["preserved_inputs"], *REVIEWS, f"{DIRECTORY}/current_matrix.py"})
 
 
 def queue_for(rows: list[dict], runtime: dict | None = None) -> list[dict]:
@@ -199,9 +234,10 @@ def queue_for(rows: list[dict], runtime: dict | None = None) -> list[dict]:
 
 def build_report(root: Path = ROOT) -> dict:
     baseline = read_json(root, BASELINE)
-    for name, expected in {**baseline["preserved_inputs"], baseline["source"]: baseline["source_sha256"]}.items():
+    for name, expected in baseline["preserved_inputs"].items():
         if digest(evidence_file(root, name)) != expected:
             raise ValueError(f"Pinned historical/source input changed: {name}")
+    verified_source = source_identity(root, baseline)
     historical = read_json(root, HISTORICAL)
     reviews = [row for name in REVIEWS for row in read_json(root, name)["rows"]]
     if any(set(row) != REVIEW_FIELDS for row in reviews):
@@ -228,6 +264,7 @@ def build_report(root: Path = ROOT) -> dict:
     report = {
         "schema_version": "2.0.0", "as_of": baseline["as_of"], "audited_commit": baseline["audited_commit"],
         "source": baseline["source"], "source_sha256": baseline["source_sha256"],
+        "source_identity": verified_source,
         "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
         "method": "Offline source/evidence reconciliation, not a fresh test run, model execution or production qualification. Row classifications are explicit reviews; counts and file digests are derived.",
         "state_definitions": {
@@ -282,9 +319,11 @@ def validate_report(root: Path, report: dict) -> None:
         raise ValueError("Evidence inventory does not match requirement references")
     if len(report["inputs"]) != len(input_names(baseline)) or {i["path"] for i in report["inputs"]} != set(input_names(baseline)):
         raise ValueError("Input inventory does not match the pinned audit inputs")
-    for name, expected in {**baseline["preserved_inputs"], baseline["source"]: baseline["source_sha256"]}.items():
+    for name, expected in baseline["preserved_inputs"].items():
         if digest(evidence_file(root, name)) != expected:
             raise ValueError(f"Pinned historical/source input changed: {name}")
+    if report.get("source_identity") != source_identity(root, baseline):
+        raise ValueError("Versioned source identity or annotation evidence changed")
     for item in [*report["inputs"], *inventory]:
         path = evidence_file(root, item["path"])
         if digest(path) != item["sha256"] or ("size_bytes" in item and path.stat().st_size != item["size_bytes"]):
@@ -303,6 +342,7 @@ def render_markdown(report: dict) -> str:
         f"As of {report['as_of']}; product source `{report['audited_commit']}`. This is an offline review of preserved test evidence, not a new execution campaign.", "",
         "The full 193-row brief remains visible. iOS/Android-dependent acceptance is excluded from active backend/web work, not marked passed. Source implementation, bounded verification, runtime availability and production qualification are separate dimensions.", "",
         "The original audit remains unchanged at [remaining-requirements.json](remaining-requirements.json). Its 147 implemented / 45 partial / one superseded classification is historical; use the dimensions below for the reconciled state.", "",
+        "The original 193-requirement source bytes remain pinned. The separately versioned December 3 operational checkpoint annotation records existing A100 0/4 authority and development-safety scope; it grants no requirement or production pass. The JSON records both the current raw brief hash and the verified historical source hash, plus the exact annotation manifest hash and byte-removal proof.", "",
         "## Derived counts", "", "| Dimension | Count |", "| --- | ---: |",
         f"| Requirements | {summary['requirements']} |",
     ]

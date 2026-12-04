@@ -1,5 +1,13 @@
 # Namespace-private CPU adapter deployment fixture
 
+## Current native fixture lane and historical CPU scope
+
+The separate [December3 native training/private-model path](training-private-models-20261203.md) trains server-generated, purpose-approved original CC0 fixtures within the current server-derived workspace/owner namespace. Its closed Qwen3.5-9B, ACE-Step1.5 Turbo and unpaired FLUX.2 Klein4B profiles have bounded native four-update versus two-plus-two full-state resume, independent evaluation, signed registration, native deployment canary and ordinary composer verification on A100s0/4. The [source-bound summary](../../artifacts/verification/training-private-20261203/summary.json) records exact profile outcomes and separates native evidence from CPU/owned-database fixtures.
+
+That new development lane does not admit customer corpora, normal workspace prompts/uploads, provider outputs, arbitrary imported adapters or reference-edit/video training. Useful response, musical and visual quality, independent human safety/listening and production eligibility remain unqualified. Native source withdrawal and foreign-workspace browser denial are verified separately from the historical CPU deployment proof below. Retired native sources retain sticky signed DENY; a fresh qualified fixture never reactivates them.
+
+This page's SmolLM2-135M model was trained on an original public CC0 fixture and then granted namespace-private CPU deployment rights. Its `private_training_performed:false` provenance remains correct, and its dated one-day main deployment grant is not renewed by the native campaign. The existing CPU fixture flags, cells, receipts and historical cleanup statements below refer to that CPU implementation; they are not the new GPU native-training controls. Generic imports and ordinary private customer-data training remain disabled in both current fixture paths.
+
 The local engineering path can privately deploy the existing independently evaluated
 SmolLM2-135M LoRA to one workspace and exercise it through the ordinary text job
 flow. The adapter was trained on the original public CC0 fixture. Its original

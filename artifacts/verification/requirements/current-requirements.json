@@ -4,6 +4,18 @@
   "audited_commit": "d84675b1f2dbe1d37dcb3f07c9ab713676610757",
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
+  "source_identity": {
+    "manifest": "tests/verification/requirements/source-annotation-20261203.json",
+    "manifest_sha256": "aa853b5b80a4399b3be234eab555536ab1423966730684577d865fcc726ffeca",
+    "pinned_historical_source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
+    "current_raw_source_sha256": "6dd4e31193f3da7f89e276b25afda6c307b7c2cab39a3abcb90f1474ea3129d6",
+    "operational_annotation_applied": true,
+    "annotation_commit": "e01f180fab797e26aa2327847f543e17c6a309ec",
+    "byte_offset": 34,
+    "inserted_byte_count": 423,
+    "original_requirement_bytes_verified": true,
+    "scope": "Exact versioned operational checkpoint annotation only. Removing these 423 UTF-8 bytes at offset 34 must recover the original pinned 193-requirement brief. The annotation records the existing user-authorized physical A100 0/4 allowance and development-safety scope; it does not add a normative requirement, satisfy a requirement or grant production qualification."
+  },
   "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
   "method": "Offline source/evidence reconciliation, not a fresh test run, model execution or production qualification. Row classifications are explicit reviews; counts and file digests are derived.",
   "state_definitions": {
@@ -220,7 +232,7 @@
     },
     {
       "path": "docs/tulshe-dev.md",
-      "sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9"
+      "sha256": "6dd4e31193f3da7f89e276b25afda6c307b7c2cab39a3abcb90f1474ea3129d6"
     },
     {
       "path": "tests/verification/requirements/accepted.json",
@@ -232,7 +244,7 @@
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
-      "sha256": "fbd31ab4818229f43bef1841c7e449c8e8c88f1cbcec8e05ac13a48aaef147a8"
+      "sha256": "27910f37a842a8ecd59caf3dd8b2b12c2086f3a78829a54d749023b208ef05be"
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
@@ -240,7 +252,11 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "3eb0d82920d625a3ef36dd1ed07d3b77ffe16b3b4e2d0972f569ee7fdbcbc1a0"
+      "sha256": "50ac13ae3de1cd9ebb7c3b22504fdbdb67217190198420c68e2c9cbedbc16a6a"
+    },
+    {
+      "path": "tests/verification/requirements/source-annotation-20261203.json",
+      "sha256": "aa853b5b80a4399b3be234eab555536ab1423966730684577d865fcc726ffeca"
     }
   ],
   "evidence_inventory": [
@@ -271,13 +287,13 @@
     },
     {
       "path": "apps/web/src/App.tsx",
-      "sha256": "a46dbf28db588d7889d38bbf6190546ce32f8fe2366c600165f4ea60980f2b0d",
-      "size_bytes": 70552
+      "sha256": "8eaf76a50c6e7b2a2fcf0ce95d87ae5202ad57c201f97d858761e356d79f3540",
+      "size_bytes": 72790
     },
     {
       "path": "apps/web/src/StructuredOutput.tsx",
-      "sha256": "8c99925c2d9166ccfcae748245e47c6952be4463722bb0a079e345c1267be1f1",
-      "size_bytes": 3325
+      "sha256": "e54a3865c903187555deaeb0a1591812c28d25998d4ca4df81f8683c77ae6a61",
+      "size_bytes": 3694
     },
     {
       "path": "apps/web/src/admin/GPUDeployment.tsx",
@@ -286,8 +302,8 @@
     },
     {
       "path": "apps/web/src/composer.ts",
-      "sha256": "6ead9ebc16ea342e2f5aa8577d74df590e40e0933332968cabc6b7ce8275087b",
-      "size_bytes": 9021
+      "sha256": "e1786fff4b26c04245009562234849438854227d5586f0c9c1649a4e3fd259dc",
+      "size_bytes": 11544
     },
     {
       "path": "apps/web/src/project/assets.ts",
@@ -1495,6 +1511,11 @@
       "size_bytes": 28280
     },
     {
+      "path": "artifacts/verification/training-private-20261203/summary.json",
+      "sha256": "dffba3ace0f87140b8b5a6b4b62f0dee09e8a1c56518c309f235f092c87efa68",
+      "size_bytes": 57804
+    },
+    {
       "path": "artifacts/verification/two-a100-cache/controller-regression.json",
       "sha256": "9194c7f6a9af84c3b34a937e9888b2f03b95523913c3e7bd912b6022674b2ea3",
       "size_bytes": 1114
@@ -1696,23 +1717,23 @@
     },
     {
       "path": "contracts/fixtures/contract-vectors.json",
-      "sha256": "5b9d66ea23dd0d4c82581b9b7f6a9419411e1e7468a171785f7f62d89ff57e0b",
-      "size_bytes": 626300
+      "sha256": "b4c38014de3fca87aa831f8ce833ea6a63f81ff08b31191e287a68472f2f07d2",
+      "size_bytes": 829954
     },
     {
       "path": "contracts/internal/model-release.schema.json",
-      "sha256": "0fd74281b81642688a6311fb4291c47d588ac13a3e4bc27845301d183c83148e",
-      "size_bytes": 156900
+      "sha256": "6eec0b349afa2b5a6d0a75e290ac76d382231cf9952e45cbf6448231266ad3bd",
+      "size_bytes": 180026
     },
     {
       "path": "contracts/internal/worker-envelope.schema.json",
-      "sha256": "8d8033332f1385c7221b5812f27cb9badb302f05cf1b9a0e5f82bb7cf05116e5",
-      "size_bytes": 157409
+      "sha256": "068490208792312471fd02a096412018f2d51cbecf6a764e555d4aa1aaea2cba",
+      "size_bytes": 180535
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "426769293e490b0c66357778a884a20f383eca5bb66072262a1ae704d087c0a7",
-      "size_bytes": 367688
+      "sha256": "366ae0645c808d39eb57cd9b9a4325591e572fc1b073b9d30a185eeef960f1a8",
+      "size_bytes": 406606
     },
     {
       "path": "docs/dev/calculator-ci-repair-20261124.md",
@@ -1766,8 +1787,8 @@
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "5fb479ed8848468caf7627b5c282a15cdd6327328a5dc3ab6dcd9897b73d41cc",
-      "size_bytes": 25069
+      "sha256": "7020d375d8f68ec38daa5704fd15f7e4f61f24b028335210566cb55b94cfc841",
+      "size_bytes": 35435
     },
     {
       "path": "docs/dev/fixed-json-20261124.md",
@@ -1791,8 +1812,8 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "6e3f6978f858a48ae6f527fe706dff8cd94ffea0c2ad332be97cbd6b807ddf65",
-      "size_bytes": 24843
+      "sha256": "70bdedcf06646340be210b13d0f0836bfd41f77f19e4e0a21415508e42fcaac4",
+      "size_bytes": 52988
     },
     {
       "path": "docs/dev/mcp-sessions-20261124.md",
@@ -1801,13 +1822,13 @@
     },
     {
       "path": "docs/dev/model-compatibility.md",
-      "sha256": "fcc231df5382af975b1cc0635757cd0e0081f9cf81716994811bce0be8af6e37",
-      "size_bytes": 21206
+      "sha256": "b42d3c494c6eb3130c602572caaba439cfe48af28fcd7cf017df4b589de0e3c5",
+      "size_bytes": 22357
     },
     {
       "path": "docs/dev/private-adapter.md",
-      "sha256": "9c2b7d4e6c21212391cd86cdf3d436f9d1f830bf0ab9df54f061477541c0b641",
-      "size_bytes": 13426
+      "sha256": "53064c1ad850350b8e1d590421bb203f3bd24feef1784d075e612be2537417b8",
+      "size_bytes": 15265
     },
     {
       "path": "docs/dev/public-sglang-20261124.md",
@@ -1855,14 +1876,19 @@
       "size_bytes": 3912
     },
     {
+      "path": "docs/dev/training-private-models-20261203.md",
+      "sha256": "0b0098c78c8afbdbd54a419e8833a4e44f4edaf1992860582b66709f886a45cc",
+      "size_bytes": 8467
+    },
+    {
       "path": "docs/dev/two-a100-github-20261123.md",
       "sha256": "992a81ada3ed4c754f6277b197fe056e0415025e6e26a22984e66eb3f6d55e2f",
       "size_bytes": 8344
     },
     {
       "path": "docs/dev/two-a100.md",
-      "sha256": "e90e5fe2168e059285e161fa2e5c615aec472f7a39d7ef4ab27fe5edf07d4725",
-      "size_bytes": 4492
+      "sha256": "0418dc9dbf3dbd6f9476d74e3d3a342c6b08e124650de952b5d299e198cd41c5",
+      "size_bytes": 5392
     },
     {
       "path": "docs/dev/upscaled720.md",
@@ -1971,18 +1997,18 @@
     },
     {
       "path": "infra/gpu/test_two_a100.py",
-      "sha256": "d9d8894287becad342740b048c89f4d9444bf5b10bb3cec494bdd1c870f64708",
-      "size_bytes": 20801
+      "sha256": "645863cf161dd22940a2dd46eedeabf26bf5184e8f97f5ca8ddce265d64f07c8",
+      "size_bytes": 32016
     },
     {
       "path": "infra/gpu/two-a100.json",
-      "sha256": "fcade6366b9af0774427233493e5f9bfed3dad5daa2cd061d77c0dc0e5c9c39b",
-      "size_bytes": 481
+      "sha256": "99290f315436b08c010e2a696955475d237d91e3364f146192470ad08a409efa",
+      "size_bytes": 543
     },
     {
       "path": "infra/gpu/two_a100.py",
-      "sha256": "95e7d0ee00a0d169420652b2925ba7d9cd73cdd00a0a5ab22298dda1a2634e5b",
-      "size_bytes": 31271
+      "sha256": "13ce8e2fcb6b9a50eb15ef7ab776e1191a5bcbb9d82d756ce646b52cf8305906",
+      "size_bytes": 34299
     },
     {
       "path": "ml/evidence/cold-recovery.json",
@@ -1991,8 +2017,8 @@
     },
     {
       "path": "sdk/typescript/index.ts",
-      "sha256": "0dbec561b406ff5f58a3cea3c745c9b4aa1959d521827172df12052a9ee0e6ef",
-      "size_bytes": 34521
+      "sha256": "d52f4ca1517c1596e7c1c3b2754b3083e26d535805e709035aea7a7a97fb5c9f",
+      "size_bytes": 37576
     },
     {
       "path": "services/api/asset_cursor.py",
@@ -2001,28 +2027,28 @@
     },
     {
       "path": "services/api/capacity.py",
-      "sha256": "c7014911816f27252b59b7db82a27570ef0d3e064b53f514e8c289e88908d266",
-      "size_bytes": 14613
+      "sha256": "dad7d1104f4f0723caf4bd06fc5a2a74ee8796c6d35e701d02395b85a4299324",
+      "size_bytes": 16173
     },
     {
       "path": "services/api/catalog.py",
-      "sha256": "b28a039e28cbb02b848692ec5cf2c06294b8af20f63f8036ce12c195cf2203c0",
-      "size_bytes": 8403
+      "sha256": "292768e71b36187741968f6d192a0cdb06b520f27783dcf13b47d28054edc546",
+      "size_bytes": 12364
     },
     {
       "path": "services/api/fixed_json.py",
-      "sha256": "a7f51fd1a96d9d2e01cea307f28422de33fccb91450600aacfe7dfe40e416ad0",
-      "size_bytes": 9481
+      "sha256": "0effa24251cbe5e26ed35df3ef8054fd4aad3d54f88d920e7dfea3c9f7be99aa",
+      "size_bytes": 9635
     },
     {
       "path": "services/api/jobs.py",
-      "sha256": "fbac4c89f393052279416dbabc87c42f3bbfe03d054a072711ef5ace98c22fc5",
-      "size_bytes": 39264
+      "sha256": "d68a5ed718ca2edd87b6d6b2507760e5ce9eacd9f278ebba4b7fdbc1e02f3a27",
+      "size_bytes": 47782
     },
     {
       "path": "services/api/main.py",
-      "sha256": "e5ea82e066a1cc46c266881beff3be443c047817f2d859eca4f081e55c4797da",
-      "size_bytes": 42161
+      "sha256": "8c0fec2b461bd617d5319a8459a07bcba9cd41188b403799cf77f8f0c31574b4",
+      "size_bytes": 42634
     },
     {
       "path": "services/api/migrations/034_project_asset_pagination.sql",
@@ -2041,8 +2067,8 @@
     },
     {
       "path": "services/api/test_fixed_json_api.py",
-      "sha256": "c1be6f22e711a5c38e224e638e08825c2fa430735e8a8dfbfb483551ee222060",
-      "size_bytes": 28759
+      "sha256": "953dad13aeb825208052c01a902a78f88841708b70492d71bbdd34d47ed42604",
+      "size_bytes": 29070
     },
     {
       "path": "services/api/test_sglang_capacity.py",
@@ -2051,8 +2077,8 @@
     },
     {
       "path": "services/api/test_sglang_text_api.py",
-      "sha256": "91d6293b3e52681f54461774bad88c9ee7d2fd3473b24a6c3b72da64bf25b196",
-      "size_bytes": 23151
+      "sha256": "d1210f3aaf7a0924f75a60213e24f1a8631aa27f3a2bcf73c671545444b5b6d6",
+      "size_bytes": 23303
     },
     {
       "path": "services/api/test_two_gpu_capacity.py",
@@ -2066,13 +2092,13 @@
     },
     {
       "path": "services/api/worker.py",
-      "sha256": "25ae3270c00d9a2536e7ab6c060253c19e67306a733cd6a7a533d57fea2ae1c1",
-      "size_bytes": 47880
+      "sha256": "6b848765d4063d03838c003df1be0296f74908dc24538a3f33a5de2665ce9518",
+      "size_bytes": 66609
     },
     {
       "path": "services/research/WEB_PROFILES.md",
-      "sha256": "f83dfa5d6413d535625c17bbfa61e3cce1a59cd288fcf8ff7da3407578a396b0",
-      "size_bytes": 7429
+      "sha256": "13faa50251f733a4d396b0d9594d8a51064c79255a69b0e3af57b6e3246719d7",
+      "size_bytes": 8002
     },
     {
       "path": "services/research/evidence/approved-web-offline.json",
@@ -2081,18 +2107,18 @@
     },
     {
       "path": "services/research/web.py",
-      "sha256": "faefc842c3121ec77dbf6708c2d138ff3b3f036ffeee65e25e35f0cbf109f333",
-      "size_bytes": 28088
+      "sha256": "e4373fdfa6a5a7a9798a50617f3dee578e71f27f6944ad5e474d01c73d2efb3c",
+      "size_bytes": 32895
     },
     {
       "path": "services/workers/fixed_json.py",
-      "sha256": "e595a18abe7651f0c9337969fdb1803afee8f5706afa1a220636eeb8fe009c07",
-      "size_bytes": 14298
+      "sha256": "33de8d10647beda4c9a60c7ca6730afd8deca9fdf2bfa93511c2b132bc204a1c",
+      "size_bytes": 15756
     },
     {
       "path": "services/workers/gpu_policy.py",
-      "sha256": "9a9fffbbd383be6abab8ef57149ab418dec9c915e7ef40410020db24a4681440",
-      "size_bytes": 2935
+      "sha256": "5178270869909e5dc79e5c5b0480e7ed7526dd8368b61955f8274a7f8c94e8b2",
+      "size_bytes": 3424
     },
     {
       "path": "services/workers/gpu_snapshot.py",
@@ -2126,8 +2152,8 @@
     },
     {
       "path": "services/workers/sglang_text.py",
-      "sha256": "5797b8d71a3c92cd7e86dded47b38b478a1b86c9113fbc1acb8e2a15be3eed9e",
-      "size_bytes": 10059
+      "sha256": "9d226f2be79117bc4a25b90e889117d02a1f4a15baf7ceeb7246a474ec2ce108",
+      "size_bytes": 10434
     },
     {
       "path": "services/workers/test_fixed_json.py",
@@ -2136,8 +2162,8 @@
     },
     {
       "path": "services/workers/test_sglang_text.py",
-      "sha256": "10cf9395d57e272718066088f48becda7ffa918f8e4fe97b74e9218606488796",
-      "size_bytes": 16471
+      "sha256": "f58aa418d7e0fc9d2846d567faf926a1b98105c05be1d3da1155a44ff70e623e",
+      "size_bytes": 20555
     },
     {
       "path": "services/workers/text-evidence/bridge-smoke.json",
@@ -2161,23 +2187,23 @@
     },
     {
       "path": "services/workers/text_client.py",
-      "sha256": "67477e12198272efad4e0d64ebaa0389e9118585a1cd14029c359e7734b3393f",
-      "size_bytes": 28386
+      "sha256": "71a2905804a3a2edd3c578d08d67b8cc85ce21c304ba993b2f3a6cfe9dda86b6",
+      "size_bytes": 29333
     },
     {
       "path": "services/workers/text_preflight.py",
-      "sha256": "9f025cca37ee57e5222e16a1257e3473ba341bfa23b881174c011eb88a3d2ef7",
-      "size_bytes": 4249
+      "sha256": "90e0c50e492c7ffeeba7a6720a3df4c8affbd975019bdb7cc4afdb455b92d348",
+      "size_bytes": 4250
     },
     {
       "path": "services/workers/text_registry.py",
-      "sha256": "a7bae9c6125cd3ebbb6d8fdd59f0908e9d718f23b157af9af699f2e5f4799d7d",
-      "size_bytes": 8197
+      "sha256": "1aacffbf47962a5a6c7cf99e7735a8a259995cc2932afaeea215c5bbf523ed94",
+      "size_bytes": 8861
     },
     {
       "path": "services/workers/text_tokenizer.py",
-      "sha256": "edb4f0a71a50cfe974f92f989042de379885d07d06348cc7c29da88afb56c505",
-      "size_bytes": 8358
+      "sha256": "5eed9d3bbef5fb0d83557f1745cc6ca38e2dd8a8818216af76ef88730709275e",
+      "size_bytes": 8430
     },
     {
       "path": "tests/verification/ci/test_contract_collection.py",
@@ -2216,8 +2242,8 @@
     },
     {
       "path": "tools/contracts.py",
-      "sha256": "8680a32f95ff332b52ef0a40085a38499f6cdc81e25943438490d726dfaa3b89",
-      "size_bytes": 84902
+      "sha256": "9e57e1c6b44bb428d021ec9f904f928dd21865d536a99898526cac4f6bdf6e4e",
+      "size_bytes": 101962
     }
   ],
   "summary": {
@@ -6108,7 +6134,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "next_action": "Retain the accepted fixture provenance, purpose, split-isolation and current owner/source-rights regressions. Require separate approved rights and purpose before admitting any real customer corpus.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -6119,9 +6145,11 @@
         "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
-        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "Final three-engine withdrawal tests and actual main qualification keep original public training provenance separate from namespace/owner deployment rights. Main Staff derives current owner user_alice and retains user_operator as audit actor, then leaves the valid one-day deployment available after one 20-credit job. Main source/account rights are not withdrawn; disposable withdrawal/orphan proofs remain separately scoped.",
+      "rationale": "Final three-engine withdrawal tests and actual main qualification keep original public training provenance separate from namespace/owner deployment rights. Main Staff derives current owner user_alice and retains user_operator as audit actor, then leaves the valid one-day deployment available after one 20-credit job. Main source/account rights are not withdrawn; disposable withdrawal/orphan proofs remain separately scoped. The December 3 native campaign separately admits only original purpose-approved CC0 text, procedural PCM and unpaired caption/image fixtures in the current workspace namespace. Ordinary prompts, customer uploads and third-party outputs remain excluded. Signed short-lived worker authority, source retention and current owner/source checks protect training and private serving; the explicit native source-withdrawal proof adds no permission for a real corpus or a generic import.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6139,7 +6167,7 @@
       "verification_state": "local_pass",
       "remaining_kinds": [],
       "remaining_detail": "No remaining source/local acceptance item identified for this bounded requirement; production eligibility is not inferred.",
-      "next_action": "Retain the accepted bounded local regression and exact source/profile pins; no fresh qualification is inferred.",
+      "next_action": "Retain the exact signed and encrypted fixture registry, immutable named-state checkpoints, independent evaluation, completed SQL action chain and namespace/runtime pin regressions; requalify any changed base, adapter, executor or source policy.",
       "evidence": [
         "artifacts/verification/q0/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -6150,9 +6178,11 @@
         "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
-        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "The signed registry and exact completed PostgreSQL approval gate serving and orphan protection. Final concurrent three-engine cleanup preserves live leases, source/account peers and replaced networks. The real main Staff/Alice journey confirms durable receipt/release/checkpoint linkage and retains its valid signed warm deployment; generic imports remain quarantined.",
+      "rationale": "The signed registry and exact completed PostgreSQL approval gate serving and orphan protection. Final concurrent three-engine cleanup preserves live leases, source/account peers and replaced networks. The real main Staff/Alice journey confirms durable receipt/release/checkpoint linkage and retains its valid signed warm deployment; generic imports remain quarantined. The December 3 native text/audio/image registry adds encrypted dataset/checkpoint/adapter custody and immutable primitive JSON+safetensors checkpoints. Each accepted profile proves uninterrupted four-update state equals completed two-update plus two-update resume, including named adapter/AdamW tensors, scheduler, Python/NumPy/CPU/CUDA/owned-generator RNG and sampler cursor. Independent held-out loss, completed scoped SQL staff actions and an actual private deployment canary gate serving. No generic adapter authority or production promotion follows.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6174,8 +6204,8 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Actual licensed SmolLM2-135M LoRA,optimizer/RNG/cursor resume and independently recomputed held-out evaluation pass. Representative response/task/locale quality,safety,cost and target deployment remain unqualified.",
-      "next_action": "Run representative paired task/locale/safety/cost evaluation before promotion beyond the engineering proof.",
+      "remaining_detail": "Actual licensed SmolLM2-135M historical LoRA/resume/evaluation remains accepted. The December 3 native Qwen3.5-9B rank-two CC0 fixture additionally proves exact full-state four-update versus two-plus-two resume, independently recomputed held-out loss, private canary and normal-composer authoritative usage on physical A100 0. Representative response/task/locale quality, safety, generalization, latency, cost and production deployment remain unqualified.",
+      "next_action": "Retain the closed Qwen fixture mechanics and exact base/runtime/executor pins; run representative paired task/locale/safety/latency/cost evaluation before approving broader training data or promotion.",
       "evidence": [
         "artifacts/verification/q20/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -6197,9 +6227,11 @@
         "artifacts/verification/cpu-http-bounds/source-freeze.json",
         "artifacts/verification/cpu-http-bounds/transport.json",
         "artifacts/verification/registry-custody-closure/owner-tests.json",
-        "artifacts/verification/github-ci/hosted-466cef3.json"
+        "artifacts/verification/github-ci/hosted-466cef3.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "Original independently evaluated CC0 SmolLM2-135M training remains the source. The earlier final three-engine proof and dated main private deployment preserved that training digest separately from a one-day namespace/owner grant, explicitly private_training_performed:false. Representative model/locale/safety quality remains unqualified. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification.",
+      "rationale": "Original independently evaluated CC0 SmolLM2-135M training remains the source. The earlier final three-engine proof and dated main private deployment preserved that training digest separately from a one-day namespace/owner grant, explicitly private_training_performed:false. Representative model/locale/safety quality remains unqualified. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification. The December 3 main-web native Qwen path is separately scoped from the historical CPU SmolLM2 fixture. Its rank-two adapter trains four bounded updates and exactly resumes a completed two-update checkpoint to four with equal adapter/checkpoint/tensor digests and full optimizer/RNG/cursor proof. A fresh held-out evaluation and actual private canary precede explicit normal-composer inference with authoritative tokens, one settlement and scoped purge. Four fixture updates do not establish useful text quality or authorize customer-corpus training.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6223,16 +6255,18 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Exactly two CC0 ACE rank2 steps and hashed adapter exist; private serving/promotion remains disabled and selected upstream full-state resume is unsupported. Other modality paths need compatible licensed trainer/base/runtime; selected Kandinsky pair is unsupported,LTX is permission-gated.",
-      "next_action": "Implement only an approved supported trainer/base/runtime with functional resume/serving where promised,then independently evaluate quality/safety/generalization.",
+      "remaining_detail": "The closed ACE-Step 1.5 Turbo audio and FLUX.2 Klein 4B unpaired caption/image rank-two CC0 profiles now have real native four-update training, exact full-state two-plus-two resume, independently recomputed held-out loss, private canaries and ordinary-composer inference. The selected Kandinsky trainer/base combination remains unsupported and LTX training remains blocked by unavailable gated access/weights and unapproved runtime prerequisites; functional approved video training is not claimed. Arbitrary imported adapters, customer-corpus training, reference-editing/inpainting training, representative quality/safety/generalization/latency/cost and production promotion remain outside these mechanics proofs.",
+      "next_action": "Retain the verified closed ACE/FLUX trainer/base/runtime profiles. Keep selected Kandinsky and LTX training unavailable until a supported licensed compatible video profile and access/runtime prerequisites are approved, then independently qualify it. Evaluate representative audio/image quality, safety, generalization, latency and cost before expanding the admitted fixtures or promoting a release.",
       "evidence": [
         "artifacts/verification/final-campaign/run.json",
         "services/workers/media/native/evidence/training/gpu-smoke.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/training-web.json",
-        "artifacts/verification/web-backend/music-training-real.json"
+        "artifacts/verification/web-backend/music-training-real.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "Control source/two music mechanics steps do not complete functional approved media training/serving. Unsupported pairings stay unavailable rather than using substitutes or synthetic training.",
+      "rationale": "Control source/two music mechanics steps do not complete functional approved media training/serving. Unsupported pairings stay unavailable rather than using substitutes or synthetic training. The December 3 campaign replaces the earlier two-step ACE-only mechanics limit for the supported audio and image profiles. On physical A100 4 for ACE and 0 for FLUX, each uses its exact staged base, freezes all base/conditioning parameters and performs real native rank-two optimization with genuine preprocessing and held-out loss. Complete four-update state matches two updates followed by explicit two-update resume, including optimizer/scheduler/RNG/cursor; independently evaluated adapters then generate actual broker-decoded audio/PNG through private canaries and the normal web composer. The old basic-loop launcher is retired. FLUX training is unpaired caption/image only. Broad music/video scope stays partial because the selected video trainer combinations remain unsupported or permission-gated, and no model-quality or production acceptance is inferred.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6256,8 +6290,8 @@
         "fleet_capacity",
         "qualification"
       ],
-      "remaining_detail": "Signed public CPU recovery and namespace-private fixture serving pass exact pins,completed Staff approval,current owner/source rights and one settlement. Final main Alice canary leaves the one-day engineering deployment usable. Representative paired quality/cost/shadow traffic and multi-node rollout remain unqualified.",
-      "next_action": "Run approved representative paired evaluation/shadow/canary and multi-node rollback preserving accepted pins.",
+      "remaining_detail": "Historical signed public CPU recovery and private fixture serving retain their original dated scope. The December 3 closed native Qwen/ACE/FLUX releases bind exact base/checkpoint/adapter/runtime/executor and source-action-chain pins through completed scoped SQL staff approval, current owner/source rights, actual deployment canaries and ordinary-composer jobs. The explicit native source-withdrawal proof preserves completed charge history and denies dependent access. Representative paired quality/safety/latency/cost/shadow traffic and multi-node production rollout/rollback remain unqualified.",
+      "next_action": "Retain the exact native release/action-chain, namespace, cold-custody and withdrawal regressions. Run approved representative paired evaluation/shadow/canary and multi-node rollback without changing accepted in-flight pins.",
       "evidence": [
         "artifacts/verification/q20/run.json",
         "ml/evidence/cold-recovery.json",
@@ -6270,9 +6304,11 @@
         "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
         "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
         "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/result.json",
-        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json"
+        "artifacts/verification/private-adapter/main-canary/20261120T140713Z-6bdfa0/followup-20261120T141038Z.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "Final Chromium/Firefox/WebKit serving records 259 concurrent hook passes and 93 pre-warm live-lease protections; each real six-token job charges 20 once before disposable withdrawal/offline purge. The separate actual main Staff/Alice canary reuses one durable qualification,creates one six-token job,settles 20,purges native payload and retains the valid deployment. A read-only follow-up confirms retention after the isolated withdrawal campaign.",
+      "rationale": "Final Chromium/Firefox/WebKit serving records 259 concurrent hook passes and 93 pre-warm live-lease protections; each real six-token job charges 20 once before disposable withdrawal/offline purge. The separate actual main Staff/Alice canary reuses one durable qualification,creates one six-token job,settles 20,purges native payload and retains the valid deployment. A read-only follow-up confirms retention after the isolated withdrawal campaign. The December 3 main-app native releases add complete training/evaluation/registration/deployment action linkage and explicit private composer selection for all three supported profiles. Each actual inference binds the evaluated adapter and source namespace, settles once, and purges private worker request payloads. Signed source revocation and expiry deny future dependent work and publication while preserving historical settlements. Physical cold profiles share the canonical A100 0/4 locks and restore the prior cells only after confirmed drain. Fixture mechanics remain separate from sticky-cohort production rollout, fleet failover and quality approval.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6293,8 +6329,8 @@
         "policy_decision",
         "qualification"
       ],
-      "remaining_detail": "Encrypted/rank/base/supply-chain quarantine is preserved. The default-off original-CC0 SmolLM2-135M fixture has actual three-engine and main Staff/Alice namespace-private CPU serving, foreign denial, exact pins,one settlement and purge. The earlier main deployment observation was dated; this wave uses a fresh isolated registry and grants no renewed main deployment authority. Interrupted pre-warm/post-ML-pre-DB cleanup preserves exact live leases/completed approvals,scoped offline purge and a 20-live-owned-cell bound. No private-corpus training occurs; generic imports remain serve_enabled:false and arbitrary/private-trained adapters remain unqualified.",
-      "next_action": "Retain the exact fixture rights/receipt/isolation regressions. For another approved adapter, supply independent compatible evaluation, exact component/runtime and namespace deployment rights, then implement and qualify that reviewed profile before enabling generic import serving.",
+      "remaining_detail": "Historical SmolLM2 CPU import/quarantine and namespace-serving evidence remains dated and unchanged. The December 3 closed native Qwen3.5-9B, ACE-Step 1.5 Turbo and FLUX.2 Klein 4B fixture-trained adapters add actual full-state training/resume, independent evaluation, scoped private canaries and main-web serving with exact component/runtime/executor pins. Encrypted purpose-approved fixtures, rank-two F32 adapter allowlists, immutable base mounts, completed SQL approval and current source/owner rights gate access. Generic imports remain quarantined and unavailable; arbitrary/private-customer-trained adapters, alternate component combinations and production quality remain unqualified.",
+      "next_action": "Retain the three exact fixture-trained private profiles and historical import-quarantine regressions. Before another adapter or real corpus is admitted, approve its rights/purpose, serializer/rank/base/dependency/runtime compatibility, independent evaluation and namespace deployment policy; qualify that reviewed profile separately.",
       "evidence": [
         "artifacts/verification/final-campaign/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -6319,9 +6355,11 @@
         "artifacts/verification/cpu-http-bounds/source-freeze.json",
         "artifacts/verification/cpu-http-bounds/transport.json",
         "artifacts/verification/registry-custody-closure/owner-tests.json",
-        "artifacts/verification/github-ci/hosted-466cef3.json"
+        "artifacts/verification/github-ci/hosted-466cef3.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "The compatible serving slice includes concurrent final-UI browser cleanup,independent77-case crash/ownership/approval/purge review and a real main canary. Immutable nonroot cells retain own keys/state and frozen CODE; exact signed deployment grants bind namespace/current owner separately from training provenance. The dated main canary recorded one 20-credit job and its then-valid one-day model, with unchanged source/account rights. This does not establish generic imports or private-corpus training. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification.",
+      "rationale": "The compatible serving slice includes concurrent final-UI browser cleanup,independent77-case crash/ownership/approval/purge review and a real main canary. Immutable nonroot cells retain own keys/state and frozen CODE; exact signed deployment grants bind namespace/current owner separately from training provenance. The dated main canary recorded one 20-credit job and its then-valid one-day model, with unchanged source/account rights. This does not establish generic imports or private-corpus training. November24 hardens new CPU HTTP source closures and host proxy bounds with 98 owner/82 independent cases and a real CC0 CPU/browser journey: 13 milestones, two generations/18 output tokens, one20-credit settlement and purge. Legacy releases are preserved. Raw policy-guard failure and 19 file-only reconciliation checks remain visible; no private-corpus training, generic adapter authority or public promotion follows. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification. The December 3 new native registry is separate from the historical CPU private registry and does not renew legacy deployment permission. It accepts only the reviewed original-fixture training artifacts emitted by the three bounded native executors. Full-state equivalence, independently recomputed loss and actual private canary evidence precede namespace-private composer serving, followed by one settlement and worker/local sealed-payload erasure. Source withdrawal has an explicit main-web native proof. No arbitrary import, private customer data, paired-reference/inpainting training or useful output-quality approval is credited.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -6345,8 +6383,8 @@
         "external_service",
         "platform_deployment"
       ],
-      "remaining_detail": "Durable source\u2192sample\u2192dataset\u2192release withdrawal and immediate pending-or-done serving denial pass locally. Real-corpus rights,legal holds and distributed backup/deletion obligations remain external/policy work.",
-      "next_action": "Apply approved corpus/legal-hold and distributed backup/provider deletion obligations,then record evidence.",
+      "remaining_detail": "Historical durable source-to-sample-to-dataset-to-release withdrawal and pending-or-done serving denial remain accepted. The December 3 native fixture registry additionally has explicit main-web source withdrawal, signed scoped DENY authority, dependent release/output access denial and encrypted-bundle/request-payload erasure, with completed charge history retained. CPU/API tests cover expiry, interrupted erasure reconciliation, authorized copies and held-result denial/refund. Real-corpus rights/legal holds, distributed backups and supplier deletion obligations remain external policy/deployment work.",
+      "next_action": "Retain the exact native withdrawal/expiry, interrupted-erasure retry, dependent-output and once-only held-credit regressions. Apply approved real-corpus/legal-hold and distributed backup/provider deletion obligations before claiming those broader rights guarantees.",
       "evidence": [
         "artifacts/verification/final-campaign/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -6355,9 +6393,11 @@
         "artifacts/verification/private-adapter/orphan-cleanup/20261120T132205Z-4e2457/result.json",
         "artifacts/verification/private-adapter/orphan-independent.json",
         "artifacts/verification/private-adapter/browser-20261120T133203Z-3c6a6b.json",
-        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json"
+        "artifacts/verification/private-adapter/browser-20261120T140803Z-5765d2.json",
+        "artifacts/verification/training-private-20261203/summary.json",
+        "docs/dev/training-private-models-20261203.md"
       ],
-      "rationale": "Final disposable three-engine withdrawal rejects admission before a hold and acknowledges scoped offline purge after exact container/network removal. Main canary intentionally leaves its valid deployment and source/account rights unchanged. Independent tests retain lost-lease/approval,disabled warm preservation,crash retry and foreign-row/path denial coverage. Legal,backup and supplier deletion obligations remain separate.",
+      "rationale": "Final disposable three-engine withdrawal rejects admission before a hold and acknowledges scoped offline purge after exact container/network removal. Main canary intentionally leaves its valid deployment and source/account rights unchanged. Independent tests retain lost-lease/approval,disabled warm preservation,crash retry and foreign-row/path denial coverage. Legal,backup and supplier deletion obligations remain separate. The December 3 explicit native source-withdrawal browser proof retires an earlier Qwen fixture source and is distinct from the earlier disposable CPU campaign and the newly requalified current datasets. It records access visible before withdrawal and denied afterward, unchanged charge/wallet history and no released result events; the initial cold-transport failure and explicit successful retry remain separately preserved. The current three native fixture releases are not represented as withdrawn. Source retirement is durable before payload erasure, cleanup retries interrupted erasure and signed DENY delivery, and native authority cannot outlive source retention. Current source/owner/action guards deny quote, admission, dispatch, publication and dependent asset access. Local request keys/corpora and worker ciphertext are erased after scoped purge or authority expiry; completed financial history is preserved. Other boundary/crash/copy/held-result cases are CPU/API regression evidence, not unexecuted live native claims. Legal, backup and supplier deletion duties remain separate.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },

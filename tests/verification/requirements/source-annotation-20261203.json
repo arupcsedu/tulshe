@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "source": "docs/tulshe-dev.md",
+  "original_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
+  "current_sha256": "6dd4e31193f3da7f89e276b25afda6c307b7c2cab39a3abcb90f1474ea3129d6",
+  "byte_offset": 34,
+  "inserted_byte_count": 423,
+  "inserted_utf8": "Current checkpoint (December 3, 2026): [native expansion and main activation](dev/native-expansion-20261203.md) completed this bounded wave. The original 193-requirement brief remains incomplete. The current authorized GPU allowance is physical A100s **0 and 4 only**; historical four-GPU text below does not override it. Required-safety tests have isolated synthetic-fixture scope; ordinary main uses development safety.\n\n",
+  "annotation_commit": "e01f180fab797e26aa2327847f543e17c6a309ec",
+  "scope": "Exact versioned operational checkpoint annotation only. Removing these 423 UTF-8 bytes at offset 34 must recover the original pinned 193-requirement brief. The annotation records the existing user-authorized physical A100 0/4 allowance and development-safety scope; it does not add a normative requirement, satisfy a requirement or grant production qualification."
+}
