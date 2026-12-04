@@ -248,11 +248,11 @@
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
-      "sha256": "4ffd56a72f2406747b39e608f25b4d832d8de7702be612cd9e14edf0cae45f2b"
+      "sha256": "c1834c983ea09cf07802978cacab0cf5f21bfb7ff86e64742b2c74422c688cbd"
     },
     {
       "path": "tests/verification/requirements/reconciliation-platform.json",
-      "sha256": "50ac13ae3de1cd9ebb7c3b22504fdbdb67217190198420c68e2c9cbedbc16a6a"
+      "sha256": "dbd3561e8ec0e2a4e2eff73906806a83324d01ee40d39862bbe17daa6af584f2"
     },
     {
       "path": "tests/verification/requirements/source-annotation-20261203.json",
@@ -319,6 +319,11 @@
       "path": "artifacts/verification/account-export-envelope/decoder-absence-reconciliation.json",
       "sha256": "619260b4134b24b17c53c6651a081836db59c69e7987ba55b05e7ae745d3eb81",
       "size_bytes": 24705
+    },
+    {
+      "path": "artifacts/verification/advanced-media-20261203/summary.json",
+      "sha256": "9104c7bc6128c71c2495454f0fa7faed08f2e774e527a5bad6c90f48e638c03a",
+      "size_bytes": 23220
     },
     {
       "path": "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
@@ -1176,6 +1181,66 @@
       "size_bytes": 3666
     },
     {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/accessibility.json",
+      "sha256": "0eb7ab4a9203f546e767aeb3049f10ee85c9b9767e3461b6226e4f09e4d499e2",
+      "size_bytes": 581
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/deployment/local-postgres-luks.json",
+      "sha256": "91ef21ca830e386e9f0d77ab4b03f01424d08c12da3844b6772997b8420efedc",
+      "size_bytes": 1550
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/kernel/posthoc-speech.json",
+      "sha256": "ac260452d73bdec62a399a1c49103e2a709f07da228f5d6eef5ac31b4a75afa3",
+      "size_bytes": 990
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/phases/burst.json",
+      "sha256": "6a7951013fa1e92149a11fc0997a01a254f3188ab3b852bae2e35dcbbdfd1493",
+      "size_bytes": 22803
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/phases/cpu-live-research.json",
+      "sha256": "0db3e9db7abb6e14e9ab74e4a781d05db47ee673d69903e2ad5477db6605bf4c",
+      "size_bytes": 10949
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/phases/image-video.json",
+      "sha256": "f3c9490d0978087ae34904798e45f61a0f84b687bc9a59867d6d1e2c32e6dea8",
+      "size_bytes": 15749
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/phases/native-web-music-v3.json",
+      "sha256": "7dfe52e4f1430a349dbb0d2ce8ed9c98add998c24bd9805517f319c8b988fffd",
+      "size_bytes": 16459
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/phases/text-speech-funded.json",
+      "sha256": "4a325422b4ada92a05c946e6347ca70395f1d510dbf6a441efcd14450a39b47b",
+      "size_bytes": 18783
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+      "sha256": "1c241384fedb14f9d4e4176a28225d87a29c115c53565e6cdf0763b4d16ff764",
+      "size_bytes": 1977
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/recovery/native-registry.json",
+      "sha256": "435fcbdeaa344ba578d90e5d61f4c2320c20d6447b8bbfa3f83db268cd70848a",
+      "size_bytes": 647
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/recovery/postgres.json",
+      "sha256": "76008b262e964ba093b59217c2d3f8bfe3381094cce4c9360a2d82f1a873bf18",
+      "size_bytes": 640
+    },
+    {
+      "path": "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+      "sha256": "ba061694a85810101a9240f982bf9239db3e20a6ad8e48d903a3497e53c716ba",
+      "size_bytes": 4679
+    },
+    {
       "path": "artifacts/verification/private-adapter/browser-20261120T124447Z-0fef53.json",
       "sha256": "71085bc06097acede06d67e81e513eb4f0026bbaa536edf6797e08b04f959acf",
       "size_bytes": 19219
@@ -1812,8 +1877,8 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "70bdedcf06646340be210b13d0f0836bfd41f77f19e4e0a21415508e42fcaac4",
-      "size_bytes": 52988
+      "sha256": "3da88abe131f94457b131cb36639cd8100a96409c633da9cebd957e82729fe7c",
+      "size_bytes": 54609
     },
     {
       "path": "docs/dev/mcp-sessions-20261124.md",
@@ -1822,8 +1887,13 @@
     },
     {
       "path": "docs/dev/model-compatibility.md",
-      "sha256": "b42d3c494c6eb3130c602572caaba439cfe48af28fcd7cf017df4b589de0e3c5",
-      "size_bytes": 22357
+      "sha256": "81dd0786bee764b0ee8235b8c97340d0b1121a61a512b309181c71a4b835c739",
+      "size_bytes": 23369
+    },
+    {
+      "path": "docs/dev/performance-quality-deployment-20261203.md",
+      "sha256": "b349737c302b6e85fd0b907163fb406c2596b514fa2edf6d2a6f4c733525d4b5",
+      "size_bytes": 15253
     },
     {
       "path": "docs/dev/private-adapter.md",
@@ -1906,6 +1976,16 @@
       "size_bytes": 3633
     },
     {
+      "path": "infra/ENCRYPTED_POSTGRES_DRILL.md",
+      "sha256": "7082ced9b643e760f620753b0098732a5221c7326d7967234f9e8f2ff4a747b4",
+      "size_bytes": 9017
+    },
+    {
+      "path": "infra/NATIVE_REGISTRY_RECOVERY.md",
+      "sha256": "3a9f601b3f5f10d5f7f9ec77a3c3e7914e485e6cfb8942e989433a3e58f261cb",
+      "size_bytes": 4309
+    },
+    {
       "path": "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
       "sha256": "a17b9d8f431ef6cfeae9c1b1b80b78ab2afea867fea286cec948bb363ef2a37f",
       "size_bytes": 9846
@@ -1981,6 +2061,11 @@
       "size_bytes": 4164
     },
     {
+      "path": "infra/gpu/kernel_extract.py",
+      "sha256": "a2a4e0ac48f7a6ff541d44d4a1c520be37e72fb55401979cda72b68b60c31673",
+      "size_bytes": 14704
+    },
+    {
       "path": "infra/gpu/launch_policy.py",
       "sha256": "6ec25a6207d1f5600807f49c8346d71e17f215d3c4f6b2209d43a4079b9af914",
       "size_bytes": 8164
@@ -2011,14 +2096,34 @@
       "size_bytes": 34299
     },
     {
+      "path": "infra/native_registry_backup.py",
+      "sha256": "fda313cc47c37eb7fc525cace13e537dfbdb4b17334bfd35e5aa76db02773ed0",
+      "size_bytes": 26582
+    },
+    {
+      "path": "infra/performance_report.py",
+      "sha256": "66cf1a6f8d11e6fdf10a7ec60819d1cb62f39951891349196a66b971a53b8944",
+      "size_bytes": 36850
+    },
+    {
       "path": "ml/evidence/cold-recovery.json",
       "sha256": "5b8733597667b677f14f54dba0d27b91a1315b1b3e8cecebcfd1e0836d24c29b",
       "size_bytes": 593
     },
     {
+      "path": "ml/quality_review.py",
+      "sha256": "7a2b55c42f211d46c5f8b8cf97601647a7d8d871197d1070db580becfb5b25e6",
+      "size_bytes": 23474
+    },
+    {
       "path": "sdk/typescript/index.ts",
       "sha256": "d52f4ca1517c1596e7c1c3b2754b3083e26d535805e709035aea7a7a97fb5c9f",
       "size_bytes": 37576
+    },
+    {
+      "path": "services/api/KMS_KEYRING.md",
+      "sha256": "35bfb17ab048bafe5cb12ab058103fb10d79fffce8a29fecbedecc42b89e054f",
+      "size_bytes": 6678
     },
     {
       "path": "services/api/asset_cursor.py",
@@ -2036,6 +2141,11 @@
       "size_bytes": 12364
     },
     {
+      "path": "services/api/database_security.py",
+      "sha256": "0a82f1986a684aef5a4a1a8b98faea04ef34752287deb2c8ba3e24fb01f438d3",
+      "size_bytes": 4526
+    },
+    {
       "path": "services/api/fixed_json.py",
       "sha256": "0effa24251cbe5e26ed35df3ef8054fd4aad3d54f88d920e7dfea3c9f7be99aa",
       "size_bytes": 9635
@@ -2044,6 +2154,11 @@
       "path": "services/api/jobs.py",
       "sha256": "d68a5ed718ca2edd87b6d6b2507760e5ce9eacd9f278ebba4b7fdbc1e02f3a27",
       "size_bytes": 47782
+    },
+    {
+      "path": "services/api/kms_keyring.py",
+      "sha256": "5bfb1e660d09b7c4d3ce5b75a4d336bb476437df0bb7c23abc4dd74f54b8d01f",
+      "size_bytes": 14033
     },
     {
       "path": "services/api/main.py",
@@ -2057,8 +2172,8 @@
     },
     {
       "path": "services/api/operations.py",
-      "sha256": "2cab506c65db4e8bffb1922bf149b2743ac77b2811814a2c83ce9cd4a27dcdbe",
-      "size_bytes": 16981
+      "sha256": "acd9aacd6bc125cf272d69d7ae832362d23265ba33d2acf091b99c5fcdf623a8",
+      "size_bytes": 17399
     },
     {
       "path": "services/api/test_capacity.py",
@@ -2099,6 +2214,16 @@
       "path": "services/research/WEB_PROFILES.md",
       "sha256": "13faa50251f733a4d396b0d9594d8a51064c79255a69b0e3af57b6e3246719d7",
       "size_bytes": 8002
+    },
+    {
+      "path": "services/research/audit.py",
+      "sha256": "0b6a95aedeb212426d89c1b3f1936f710edd8b4d309b0808104dd4caf4f9411d",
+      "size_bytes": 26947
+    },
+    {
+      "path": "services/research/curated.py",
+      "sha256": "cdcdaae95adaa80a837f97a7312bb80f851ddf2e42eb7e16589c69dc1f30dda8",
+      "size_bytes": 10007
     },
     {
       "path": "services/research/evidence/approved-web-offline.json",
@@ -2226,6 +2351,16 @@
       "size_bytes": 0
     },
     {
+      "path": "tests/verification/general_web/test_curated_context.py",
+      "sha256": "cad954f14d784ec8c41ff14ca97dbe85aa478a4d73d3857305f87630bc953d40",
+      "size_bytes": 8214
+    },
+    {
+      "path": "tests/verification/general_web/test_curated_primary.py",
+      "sha256": "2811da89371562e4e6428c9c61d2cee56c244033c65d0326535aad20eced3483",
+      "size_bytes": 12989
+    },
+    {
       "path": "tests/verification/two_a100/current_state.py",
       "sha256": "cd064c16398e32af90ed7208969087d67dd34639033a8b6caaea349f4f2cdbc0",
       "size_bytes": 12878
@@ -2244,6 +2379,11 @@
       "path": "tools/contracts.py",
       "sha256": "9e57e1c6b44bb428d021ec9f904f928dd21865d536a99898526cac4f6bdf6e4e",
       "size_bytes": 101962
+    },
+    {
+      "path": "tools/performance_web.mjs",
+      "sha256": "a90c5a860d8d96538041c08bed04d5ecd0b1f1cdd4df6c833151965e4b1a42e8",
+      "size_bytes": 31802
     }
   ],
   "summary": {
@@ -2254,10 +2394,10 @@
       "superseded": 1
     },
     "verification": {
-      "blocked": 14,
-      "bounded_pass": 121,
+      "blocked": 9,
+      "bounded_pass": 127,
       "local_pass": 56,
-      "not_run": 2
+      "not_run": 1
     },
     "scope": {
       "backend_web_or_shared": 142,
@@ -4358,17 +4498,24 @@
         "platform_deployment",
         "qualification"
       ],
-      "remaining_detail": "Redacted OTel/private metrics/encrypted spool, actual bounded CUDA event collection and process observation are implemented. Synthetic CUDA traces are separate from16 actual text process observations, whose remote per-request kernel time and hardware fiat remain unknown. Applied collectors/mTLS and representative measurement acceptance remain incomplete.",
-      "next_action": "Integrate request-correlated server-side/native-process kernel hooks in an approved bounded workload; preserve failed/cancelled denominators and bind approved actual cost rates before cost qualification.",
+      "remaining_detail": "Native-web timing, authoritative usage, logical execution leases and hardware observations now have closed offline reporting and complete planned/offered/admitted/censored denominators. The separate speech process has a posthoc 0.448697575 GPU-second kernel union; the original profiler finalizer remains failed. Remote/batched per-request kernel attribution, applied collectors/mTLS and representative telemetry acceptance remain open.",
+      "next_action": "Retain original failures and clock/source/device boundaries; add independently correlated server-side per-request traces and applied collector/egress evidence before kernel, SLO or cost claims.",
       "evidence": [
         "artifacts/verification/q19/run.json",
         "infra/evidence/p5/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/gpu-attribution/summary.json",
         "artifacts/verification/gpu-attribution/text-load-summary.json",
-        "artifacts/verification/gpu-attribution/observer-cancellation-followup.json"
+        "artifacts/verification/gpu-attribution/observer-cancellation-followup.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/kernel/posthoc-speech.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/burst.json",
+        "infra/performance_report.py",
+        "infra/gpu/kernel_extract.py",
+        "tools/performance_web.mjs"
       ],
-      "rationale": "Two tiny CUDA attempts retain18 kernel events, one success and one deliberate post-kernel failure; the actual16-request text campaign has16 observations and zero observer errors. The57-test cancellation follow-up preserves earlier capture-source hashes and prevents observer leaks without another model call.",
+      "rationale": "Two tiny CUDA attempts retain18 kernel events, one success and one deliberate post-kernel failure; the actual16-request text campaign has16 observations and zero observer errors. The57-test cancellation follow-up preserves earlier capture-source hashes and prevents observer leaks without another model call. December 3-4:38 planned/31 offered/27 accepted native cases retain25 client completions/2 unknown client outcomes and separate canonical 27 completions. A bounded derivative scanned 607619 source events and preserved 76145 CUDA kernels; its hashes and0.448697575 GPU-second interval union describe an isolated speech process, not a browser request. Two extraction failures and original profiler TRACE_SIZE_LIMIT remain failures. Older diagnostic 200 ms polls and a1 CPU staging database confound the burst; device energy/logical reservations are not fiat or request kernel time.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4450,8 +4597,8 @@
         "policy_decision",
         "qualification"
       ],
-      "remaining_detail": "Local private auth,isolated images,scoped credential mounts and rotation pass. Workload identity,Vault/CSI renewal,Istio/mTLS and approved egress templates still need applied staging exercise.",
-      "next_action": "Apply and independently exercise approved workload identity,secret renewal and egress on the compatible target platform.",
+      "remaining_detail": "Opt-in AWS KMS wrapped keys and RDS proofs now use an explicit pre-resolution workload-only credential chain, fixed IMDSv2/ECS/EKS endpoints, no proxy forwarding, verified STS/KMS TLS and bounded attempts. These pass fake-provider/actual-SDK construction checks; authentic IAM/key policies, managed renewal, Vault/CSI, mTLS and egress remain undeployed/unqualified.",
+      "next_action": "Supply approved workload roles, customer KMS/RDS resources and applied secret/egress policies; independently test actual issuance, expiry, revocation, rotation and recovery without substituting fixture credentials.",
       "evidence": [
         "artifacts/verification/q19/run.json",
         "infra/evidence/p5/run.json",
@@ -4461,9 +4608,13 @@
         "docs/dev/recursive-cpu-20261124.md",
         "artifacts/verification/staging-renderer/independent.json",
         "artifacts/verification/staging-renderer/owner.json",
-        "artifacts/verification/staging-renderer/plaintext-contract.json"
+        "artifacts/verification/staging-renderer/plaintext-contract.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "services/api/kms_keyring.py",
+        "services/api/KMS_KEYRING.md"
       ],
-      "rationale": "Private workloads,non-root read-only images,tmpfs,default-deny policies,VaultCSI and strictmTLS templates are present; local service-token rejection and object-key rotation pass. November24 pure renderer checks validate names/ports, mount memory at /dev/shm for private child creation and give1GiB scratch for the declared656MiB single-export bound. All98 renderer cases pass; no applied cluster/Vault, totalRSS or concurrent capacity proof is inferred.",
+      "rationale": "Private workloads,non-root read-only images,tmpfs,default-deny policies,VaultCSI and strictmTLS templates are present; local service-token rejection and object-key rotation pass. November24 pure renderer checks validate names/ports, mount memory at /dev/shm for private child creation and give1GiB scratch for the declared656MiB single-export bound. All98 renderer cases pass; no applied cluster/Vault, totalRSS or concurrent capacity proof is inferred. December 3-4 source rejects static/process/SSO/generic-assume-role providers before load and unsafe metadata/service endpoints before token forwarding. Local/default key custody is unchanged. Injected provider and offline SDK construction tests are implementation proofs, not an authentic AWS workload identity or managed-secret deployment.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4488,8 +4639,8 @@
         "policy_decision",
         "qualification"
       ],
-      "remaining_detail": "Application objects,held results,appeals,trace spool and backups use authenticated versioned envelopes with local recovery/rotation. Approved database/collector storage KMS,key custody and key-loss evidence remain incomplete.",
-      "next_action": "Complete encrypted database/collector storage and KMS deployment,then record key-loss/restore evidence.",
+      "remaining_detail": "A nonce-owned local PostgreSQL17.6 drill now proves LUKS2/ext4 PGDATA/WAL, TLS1.3 verify-full, wrong-key rejection and clean cold close/reopen with preserved SQL/cluster identity. Application envelopes remain separate. Session-bound RDS/customer-KMS verification and wrapped-key source are tested offline; authentic AWS, collector storage and managed key-loss/renewal remain unqualified.",
+      "next_action": "Retain local cold-reopen evidence; execute the implemented managed database/KMS/session proofs on approved actual resources, including loss/revocation/restore and collector-storage controls.",
       "evidence": [
         "artifacts/verification/q19/run.json",
         "artifacts/verification/q19/backup-restore.json",
@@ -4498,9 +4649,15 @@
         "docs/dev/recursive-cpu-20261124.md",
         "artifacts/verification/staging-renderer/independent.json",
         "artifacts/verification/staging-renderer/owner.json",
-        "artifacts/verification/staging-renderer/plaintext-contract.json"
+        "artifacts/verification/staging-renderer/plaintext-contract.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/deployment/local-postgres-luks.json",
+        "infra/ENCRYPTED_POSTGRES_DRILL.md",
+        "services/api/database_security.py",
+        "services/api/kms_keyring.py"
       ],
-      "rationale": "Later staff web actions prove bounded encrypted recovery/key inventory; application envelopes do not establish encrypted database/collector deployment. November24 pure renderer checks validate names/ports, mount memory at /dev/shm for private child creation and give1GiB scratch for the declared656MiB single-export bound. All98 renderer cases pass; no applied cluster/Vault, totalRSS or concurrent capacity proof is inferred.",
+      "rationale": "Later staff web actions prove bounded encrypted recovery/key inventory; application envelopes do not establish encrypted database/collector deployment. November24 pure renderer checks validate names/ports, mount memory at /dev/shm for private child creation and give1GiB scratch for the declared656MiB single-export bound. All98 renderer cases pass; no applied cluster/Vault, totalRSS or concurrent capacity proof is inferred. December 3-4 local encrypted-filesystem/TLS/cold-reopen passes use no NVIDIA allocation and clean only exact owned resources. Earlier configuration/kernel-keyring failures stay failed/blocked. The main development database is not thereby claimed encrypted, and a local LUKS success is not RDS, crash/failover or regional recovery. Managed verifier source cannot qualify absent actual accounts and resources.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4522,8 +4679,8 @@
         "platform_deployment",
         "qualification"
       ],
-      "remaining_detail": "Local encrypted restore,key inventory and writer-epoch drills pass. Physical old-primary fencing,WAL/regional recovery and production RPO/RTO need their own environment.",
-      "next_action": "Rehearse approved physical-primary fencing,WAL and regional recovery with production-shaped data.",
+      "remaining_detail": "Local recovery now additionally includes an encrypted29-job owned staging PostgreSQL snapshot restore and native-registry custody restoring30 prior ALLOW subjects as DENY with paused admission, retired releases and serving disabled. Source state is preserved. Physical old-primary fencing, WAL/region loss, managed key loss and production RPO/RTO remain open.",
+      "next_action": "Keep restored authority denied until fresh independent rights/source/action reconciliation; rehearse approved physical-primary/WAL/regional and managed-key recovery with production-shaped data.",
       "evidence": [
         "artifacts/verification/q19/run.json",
         "artifacts/verification/q19/backup-restore.json",
@@ -4532,9 +4689,15 @@
         "artifacts/verification/web-backend/journeys.json",
         "docs/dev/recursive-cpu-20261124.md",
         "artifacts/verification/registry-custody-closure/owner-tests.json",
-        "artifacts/verification/github-ci/hosted-466cef3.json"
+        "artifacts/verification/github-ci/hosted-466cef3.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/recovery/postgres.json",
+        "artifacts/verification/performance-quality-deployment-20261203/recovery/native-registry.json",
+        "infra/native_registry_backup.py",
+        "infra/NATIVE_REGISTRY_RECOVERY.md"
       ],
-      "rationale": "Independent actual encrypted localPG restore checks all41 public table counts,wallet/journal balance and pins; stale/new writer epochs are tested through real financial mutations. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification.",
+      "rationale": "Independent actual encrypted localPG restore checks all41 public table counts,wallet/journal balance and pins; stale/new writer epochs are tested through real financial mutations. The d84675b custody continuation supports exact legacy four-file/current five-file signed-code archives and normalizes known reader integrity errors without hiding unexpected errors. Twelve actual owned-fixture encrypted custody cases and98 overlapping CPU source/transport cases pass. This is no applied regional or production recovery qualification. December 3-4: all 29-job snapshot table counts match, with zero unbalanced journals/wallet drift/missing pins. The separate 308419155-byte 23-entry native archive roundtrip takes 35.57 s, preserves its source and starts no recovered runtime. Thirty prior allowed subjects become DENY; stale rights cannot revive. Local clean cold-reopen is recorded separately from disaster/fleet recovery.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4594,8 +4757,8 @@
         "external_service",
         "qualification"
       ],
-      "remaining_detail": "Local40-job CPU recovery,16 direct private text requests and200 fixed warm sequential music outputs do not establish20k/200k traffic or80-/152-GPU fleet fit. Resource-backed concentration, contracted overflow, node/site loss and measured landed costs remain unexecuted.",
-      "next_action": "Allocate the approved failure/load fleet and overflow; run resource-backed scenarios with denominators,costs and capacity exceptions.",
+      "remaining_detail": "The additional seven-phase native web campaign on A100s 0 and 4 has38 planned/31 offered/27 accepted jobs,25 browser completions/2 unknown browser outcomes and canonical 27 completions. This bounded two-GPU/one-host evidence does not establish 20k/200k traffic or 80-/152-GPU fit. Representative saturation, contracted overflow, node/site loss and actual landed costs remain unexecuted.",
+      "next_action": "Provision the approved measured failure/load fleet and contracted overflow; run representative peak, node/site-loss and cost scenarios with failed/unknown denominators preserved.",
       "evidence": [
         "infra/evidence/p5/fleet-replay.json",
         "infra/evidence/p5/queue-drain.json",
@@ -4603,9 +4766,13 @@
         "artifacts/verification/text-load-bounded/summary.json",
         "artifacts/verification/gpu-attribution/text-load-summary.json",
         "artifacts/verification/media-envelopes/campaign-independent.json",
-        "artifacts/verification/media-envelopes/campaign-qualification.json"
+        "artifacts/verification/media-envelopes/campaign-qualification.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/burst.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/native-web-music-v3.json"
       ],
-      "rationale": "The new text concurrency1/2 and200/200 warm music cohorts are finite bounded measurements. Their small/correlated or deterministic populations and unknown kernel/cost attribution cannot qualify fleet capacity, production yield or release tails.",
+      "rationale": "The new text concurrency1/2 and200/200 warm music cohorts are finite bounded measurements. Their small/correlated or deterministic populations and unknown kernel/cost attribution cannot qualify fleet capacity, production yield or release tails. December 3-4 final ownership comparison preserves 84container fingerprints,19 profiles and15 main services while removing exact owned stages without force. Six burst text completions took 70.47-166.02 s under diagnostic control-plane overhead and1 CPU staging DB constraints. This is a bounded observation, not a production P95, engine-superiority, fleet-capacity or availability pass.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -4899,8 +5066,8 @@
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "Actual4k/512 and8k/2k mechanics now include16 direct vLLM requests at client concurrency1/2:14 completed and2 cancellation partials with unknown final usage. The completed cohort meters40,768 input/6,181 output tokens. SGLang evidence is separately scoped; tiny/censored cohorts and different checkpoints do not prove matched superiority, release P95 or quality.",
-      "next_action": "Run matched exact-checkpoint/hardware/precision workloads with representative cold/warm/context cases, censored-tail intervals, request/kernel correlation and approved actual cost rates.",
+      "remaining_detail": "Actual browser-native 9B text now extends earlier direct-runtime evidence, including six accepted burst text completions at 70.47-166.02 s and a separate deployed-main25 input / 66 output tokens canary with one 20 credit settlement. Observed text TTFT exceeds 2.5 s in the bounded campaign; diagnostic 200 ms polling/1 CPU DB overhead, small/censored populations and distinct checkpoints prevent representative SLO, cost or engine-winner claims.",
+      "next_action": "Run predeclared representative cold/warm/context/output cohorts with low-overhead measurement, complete failure/censoring and exact matched checkpoint/hardware settings; correlate kernel work and authentic rates before comparative or SLO claims.",
       "evidence": [
         "artifacts/verification/final-campaign/offline-tools-run.json",
         "infra/gpu/evidence/vllm-qwen35-9b/result.json",
@@ -4910,9 +5077,16 @@
         "docs/dev/text-cache-local-proof.md",
         "artifacts/verification/gpu-attribution/text-load-summary.json",
         "artifacts/verification/gpu-attribution/summary.json",
-        "artifacts/verification/structured-runtime/summary.json"
+        "artifacts/verification/structured-runtime/summary.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/text-speech-funded.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/burst.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/native-web-music-v3.json",
+        "infra/performance_report.py",
+        "tools/performance_web.mjs"
       ],
-      "rationale": "The observed vLLM campaign extends the older concurrency1/32-token smoke without changing public admission. All16 process windows retain null remote kernel seconds; cancellation ceilings and observer overhead remain explicit, so no release-cost or paired-engine claim follows.",
+      "rationale": "The observed vLLM campaign extends the older concurrency1/32-token smoke without changing public admission. All16 process windows retain null remote kernel seconds; cancellation ceilings and observer overhead remain explicit, so no release-cost or paired-engine claim follows. December 3-4 browser timing and authoritative usage are recorded by cohort rather than pooling models. The separate main canary increments main jobs894 to 895 and leaves its owned wallet at zero after20 credits; it is not part of the27-job staging performance denominator. Canonical completion cannot replace missing client-visible timing.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5368,8 +5542,8 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Actual standard60s instrumental/lyrical outputs, a predeclared200/200 technically valid warm sequential60s cohort and two fixed 120s engineering outputs now pass full decode/playback/hash and one-attempt settlement. The120s route is explicit,100 engineering credits and qualified:false. Human lyric ordering/intelligibility, Bengali, representative yield/P95, kernel time, landed cost and production acceptance remain unqualified.",
-      "next_action": "Retain exact60s/120s profile pins and finite-cohort denominators; collect independent human/locale labels and representative cold/warm/failure workloads before release-quality, yield or cost claims.",
+      "remaining_detail": "Existing 60 s / 120 s bounded engineering evidence is supplemented by ordinary-web10 s instrumental and20 s original lyric-conditioned outputs and CPU-confined full decode among eight media artifacts. Packaging/settlement/source hashes pass; no human listening, lyric-order/timing, Bengali, WER, representative yield/P95, kernel-per-request or actual-cost qualification follows.",
+      "next_action": "Retain exact profile pins, original lyric provenance and all failed/unknown denominators; obtain competent independent human/listening/locale/timed-section labels and representative cold/warm/failure cohorts.",
       "evidence": [
         "artifacts/verification/q22/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -5381,9 +5555,13 @@
         "artifacts/verification/media-envelopes/campaign-qualification.json",
         "artifacts/verification/media-envelopes/campaign-final-cleanup.json",
         "artifacts/verification/media-envelopes/music120/actual-web.json",
-        "artifacts/verification/media-envelopes/music120/editor-reuse.json"
+        "artifacts/verification/media-envelopes/music120/editor-reuse.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/native-web-music-v3.json",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json"
       ],
-      "rationale": "Independent audit confirms100 instrumental+100 original-CC0 lyric cases with200 unique hashes, observed warm-cohort clientP95 4.4477s and all200 purges done. The Wilson98.1155% lower bound is conditional on an unestablished IID/binomial model. Two actual120.000s files use unchanged8 denoiser steps in a separate immutable image; neither duration nor samples establish human quality. A separate CPU editor proof reuses the23MB120s master for one exact5s clip with zero additional model calls; it is not model conditioning.",
+      "rationale": "Independent audit confirms100 instrumental+100 original-CC0 lyric cases with200 unique hashes, observed warm-cohort clientP95 4.4477s and all200 purges done. The Wilson98.1155% lower bound is conditional on an unestablished IID/binomial model. Two actual120.000s files use unchanged8 denoiser steps in a separate immutable image; neither duration nor samples establish human quality. A separate CPU editor proof reuses the23MB120s master for one exact5s clip with zero additional model calls; it is not model conditioning. December 3-4 portable composer v3 completes text plus10 s instrumental and 20 s lyric-conditioned songs. The original four-line 24-word lyric fixture is evaluation material, not a listening/ordering pass; zero human/timing judgments were supplied. Independent CPU full decode is technical validation and does not judge musical fidelity or intelligibility.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5685,8 +5863,8 @@
         "policy_decision",
         "qualification"
       ],
-      "remaining_detail": "A default-off operator-reviewed SearXNG general-web adapter is implemented beyond the preserved Wikipedia profile, with a512-character question bound, frozen profile/pipeline hashes and declared query-recipient/terms/retention policy. All three desktop browsers pass injected search/page cases; no approved actual SearXNG deployment or live general-web qualification is supplied.",
-      "next_action": "Supply and approve an actual no-paid-upstream SearXNG endpoint and upstream/source terms, then run bounded live multi-host positive/negative, expiry and reliability cases without changing accepted policy pins.",
+      "remaining_detail": "Approved NASA/NWS literal-source discovery now executes locally with actual bounded public captures, no query transfer and no paid search. This is a curated collection, not a general-web search service. The implemented SearXNG path still requires an approved actual endpoint/upstream terms and broader reliability qualification.",
+      "next_action": "Preserve exact curated source/policy pins; approve and qualify an actual no-paid-upstream general-search deployment separately with query-recipient, rights, expiry and representative reliability evidence.",
       "evidence": [
         "artifacts/verification/q17/run.json",
         "artifacts/verification/q17/public-wikipedia.json",
@@ -5694,9 +5872,14 @@
         "artifacts/verification/web-backend/native-isolated-real.json",
         "services/research/evidence/approved-web-offline.json",
         "artifacts/verification/general-web/browser.json",
-        "services/research/WEB_PROFILES.md"
+        "services/research/WEB_PROFILES.md",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/cpu-live-research.json",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "services/research/curated.py"
       ],
-      "rationale": "Nine actual browser/API cases verify Brief/Deep captured evidence, canonical charges and policy-withdrawal rejection using synthetic transports. They establish real web integration of the new code, not actual live search or independent-source corroboration.",
+      "rationale": "Nine actual browser/API cases verify Brief/Deep captured evidence, canonical charges and policy-withdrawal rejection using synthetic transports. They establish real web integration of the new code, not actual live search or independent-source corroboration. December 3-4 old and fresh actual public-source reports remain partial curated_results_exhausted, with no LLM inference. The discovery correction prevents generic instruction Give from matching NASA-title Gives; it does not expand literal URLs, hosts, access rights or search budgets.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5718,8 +5901,8 @@
         "external_service",
         "qualification"
       ],
-      "remaining_detail": "General-web host/path/license policies, public-DNS-pinned TLS, redirect and robots/retention guards, bounded inert page capture, deduplication and provenance are implemented and exercised with adversarial synthetic transports. Actual broader-source approval and live capture/reliability remain unqualified; arbitrary URLs and search snippets are not evidence.",
-      "next_action": "Approve exact source hosts/path boundaries/licenses and capture retention; exercise real multi-host DNS/redirect/robots/content/withdrawal cases through the frozen profile before activation.",
+      "remaining_detail": "The reviewed NASA/NWS collection now has actual live bounded captures preserving exact passages, response metadata, attribution/licenses and original 7 day expiry. Fresh canaries retain31 exact quotations with one NWS source and zero NASA sources for the NWS question. Independent raw-transport/robots receipt verification, broader source reliability and release-quality acceptance remain incomplete.",
+      "next_action": "Retain original capture expiry and failures; obtain independently verifiable source/transport receipts and representative DNS/redirect/robots/content/withdrawal evidence on approved source scopes before broader activation.",
       "evidence": [
         "artifacts/verification/q21/run.json",
         "artifacts/verification/q17/run.json",
@@ -5727,9 +5910,14 @@
         "artifacts/verification/web-backend/native-isolated-real.json",
         "services/research/evidence/approved-web-offline.json",
         "artifacts/verification/general-web/browser.json",
-        "services/research/WEB_PROFILES.md"
+        "services/research/WEB_PROFILES.md",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/cpu-live-research.json",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "services/research/curated.py"
       ],
-      "rationale": "The former missing general-web capture code is closed. Current browser reports preserve exact captured passages/hashes and source licenses while server publication rechecks expiry, accepted pins, attempt/output budgets and held-report release. Synthetic pages are not relabeled live-source proof.",
+      "rationale": "The former missing general-web capture code is closed. Current browser reports preserve exact captured passages/hashes and source licenses while server publication rechecks expiry, accepted pins, attempt/output budgets and held-report release. Synthetic pages are not relabeled live-source proof. December 3-4 canonical reports supply runtime-reported fetch metadata and mechanically verified passage digests, not an independently authenticated HTTP archive. Old40 quote observations retain their relevance defects; fresh NASA 24 / NWS 7 quotations are a same-question regression, not an unseen benchmark. Both fresh reports remain partial with no LLM calls.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5750,14 +5938,20 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Actual lexical/Qwen-embedding/reranker and scoped versioned index pass. Representative relevance/recall,resource/load and index migration qualification remain separate.",
-      "next_action": "Run approved representative relevance/recall,index migration and resource campaigns.",
+      "remaining_detail": "Source-tested query-instruction filtering now fixes the observed Give/Gives collision; fresh normal-web NWS capture selects one NWS page and zero unrelated NASA pages. Whole-span navigation screening and exact word-bound windows reduce noise. Residual boilerplate/overlap, representative relevance/recall, resource load and index migration remain unqualified.",
+      "next_action": "Retain the concrete relevance regression and exact-span coverage tests; evaluate unseen questions/source mixtures with independent relevance/recall labels before ranking or semantic-quality acceptance.",
       "evidence": [
         "artifacts/verification/q21/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
-        "artifacts/verification/web-backend/native-isolated-real.json"
+        "artifacts/verification/web-backend/native-isolated-real.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "services/research/curated.py",
+        "tests/verification/general_web/test_curated_primary.py",
+        "tests/verification/general_web/test_curated_context.py"
       ],
-      "rationale": "Actual lexical+Qwenembedding+reranker pipeline and request-local tenant/version scoped index are integrated; independent alias/version/deletion and response-pin negatives pass.",
+      "rationale": "Actual lexical+Qwenembedding+reranker pipeline and request-local tenant/version scoped index are integrated; independent alias/version/deletion and response-pin negatives pass. December 3-4 independent AI review found8 of 16 old NWS claims were off-topic NASA quotations despite40/40 overall exact quote support. Seven source regressions preserve domain discovery, literal scope and required facts. The70 percent overlap ceiling remains to avoid replacing useful context with stale filler; fresh corrected31 quote mechanics do not establish general ranking quality.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5780,16 +5974,20 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Existing27B/Wikipedia planning and quoted comparisons remain bounded. The new broader-host route constructs an explicitly partial extractive report from captured page passages with exact hashes/source relations and bounded JSON output, without LLM synthesis. General-web full-report reasoning, semantic entailment/contradiction and independent corroboration remain unimplemented or unqualified.",
-      "next_action": "After actual source approval, implement an approved full-report reasoning profile and independently evaluate material coverage, semantic support and contradictory independent sources under fixed budgets.",
+      "remaining_detail": "Actual approved-primary NASA/NWS browser reports now demonstrate the CPU extractive path and source-selection repair, with honest partial outcomes and no LLM synthesis. Quote custody does not establish semantic entailment, independent corroboration, logical contradiction handling or complete synthesized reports.",
+      "next_action": "Qualify the separately approved model-synthesis profile with source-bound material facts, dated methods/uncertainties and independent support/comparison/coverage review under frozen budgets.",
       "evidence": [
         "artifacts/verification/final-campaign/focused-run.json",
         "artifacts/verification/final-live-v2/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
-        "artifacts/verification/general-web/browser.json"
+        "artifacts/verification/general-web/browser.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/cpu-live-research.json"
       ],
-      "rationale": "The broader-source extractive report/UI/export is implemented and tested across three browsers. Exact source quotations and deduplicated multi-host relations do not establish a full synthesized report, independent corroboration or human semantic support.",
+      "rationale": "The broader-source extractive report/UI/export is implemented and tested across three browsers. Exact source quotations and deduplicated multi-host relations do not establish a full synthesized report, independent corroboration or human semantic support. December 3-4 old reports expose repetition, buried uncertainty, boilerplate and off-topic padding. The NASA relation describes local-versus-CMB measurement tension, not a logical contradiction, and its compared facts come from one source with independent:false. Fresh source filtering closes one concrete defect while full-report quality remains unqualified.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -5841,16 +6039,21 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Hash-bound corpus/reviewer machinery and actual provenance exist. Independent release labels/representative corpus have not established95% support,90% material coverage,zero fabricated URLs or20-page P95/full-report targets.",
-      "next_action": "Collect independent labels; report support/coverage/URL checks,full-partial denominators,timings,cost and samples.",
+      "remaining_detail": "Offline quality packets now support explicit agent-only text/research notes and exact source/report hashes. Old actual-source review mechanically binds40/40 quotations but finds8 off-topic NWS/NASA claims; fresh source-fixed canaries bind31 quotations and remain partial, with no LLM. Zero human or independent transport observations establish95 percent semantic support,90 percent coverage, contradiction or full-report P95 targets.",
+      "next_action": "Collect independent human/source-transport and unseen question-level gold evidence; separate exact-quotation precision from relevance, material coverage, comparison accuracy, full/partial rates and representative latency/cost.",
       "evidence": [
         "artifacts/verification/final-campaign/focused-run.json",
         "artifacts/verification/final-live-v2/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
-        "artifacts/verification/general-web/browser.json"
+        "artifacts/verification/general-web/browser.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "ml/quality_review.py",
+        "services/research/audit.py"
       ],
-      "rationale": "Current approved-web fixtures add exact passage SHA/source-policy/retention audit and an explicit120,000-byte output envelope. Nine synthetic-source browser cases do not supply independent95% support/90% material-coverage labels, live URL reliability or full-report P95 qualification.",
+      "rationale": "Current approved-web fixtures add exact passage SHA/source-policy/retention audit and an explicit120,000-byte output envelope. Nine synthetic-source browser cases do not supply independent95% support/90% material-coverage labels, live URL reliability or full-report P95 qualification. December 3-4 three signed AI text observations and zero humans stay agent evidence. Research notes preserve exact offsets/retention and distinguish measurement tension from logical contradiction. The new same-cohort canary cannot become a release-quality or independently corroborated-source pass by relabeling its annotations.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7533,13 +7736,16 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Desktop keyboard/focus,390px reflow,200% text,reduced motion and axe pass. Human screen-reader/full-flow assistive acceptance and actual mobile Safari remain unverified.",
-      "next_action": "Run human assistive acceptance across Create,jobs,research,editor and account with device/browser observations.",
+      "remaining_detail": "The December 3-4 composer/loaded-Staff run passes18 automated checks across3 widths/2 in-app text sizes and12 axe scans, including keyboard/focus/reduced-motion paths. This does not establish browser-native zoom, human screen-reader/full-flow acceptance, mobile Safari or WCAG conformance.",
+      "next_action": "Obtain actual independent assistive-technology participants and browser/OS versions across composer, jobs, research, editor and account; keep automation separate from human/device acceptance.",
       "evidence": [
         "artifacts/verification/web-backend/summary.json",
-        "artifacts/verification/web-backend/journeys.json"
+        "artifacts/verification/web-backend/journeys.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/accessibility.json"
       ],
-      "rationale": "Automated scans and desktop layout checks cannot establish screen-reader usability across all flows.",
+      "rationale": "Automated scans and desktop layout checks cannot establish screen-reader usability across all flows. The bounded actual browser run records zero automated failures and zero human screen-reader observations. In-app text sizing is not silently upgraded to native browser zoom or VoiceOver/TalkBack qualification.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7558,17 +7764,21 @@
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "Actual desktop seek/captions,URL renewal,SHA/receipt download,exports and pinned native/conditioned playback pass. Real mobile Safari and browser/OS sharing/format acceptance remain separate.",
-      "next_action": "Retain desktop editor/output checks and qualify representative browser/OS formats and sharing on real mobile Safari.",
+      "remaining_detail": "Desktop output/download paths now additionally have eight source-stable artifacts fully decoded in CPU-confined validators with zero NVIDIA allocation. Existing seek/caption/URL-renewal evidence remains scoped; real mobile Safari, OS sharing, semantic fidelity and listening/lip-sync acceptance remain separate.",
+      "next_action": "Retain exact download/hash/decode and desktop controls; qualify representative target-browser/OS formats, sharing and actual human media judgments independently.",
       "evidence": [
         "artifacts/verification/web-backend/summary.json",
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
         "artifacts/verification/web-backend/native-audio-budget-real.json",
-        "artifacts/verification/web-backend/native-wan-real.json"
+        "artifacts/verification/web-backend/native-wan-real.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/image-video.json"
       ],
-      "rationale": "Later actual editor/output journeys close the local playback/export gap without qualifying every target OS media surface.",
+      "rationale": "Later actual editor/output journeys close the local playback/export gap without qualifying every target OS media surface. December 3-4 image/video/audio validation checks complete decode and declared technical properties only. It does not supply human listening, aesthetic quality or audiovisual event synchronization.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7675,12 +7885,12 @@
       "depends_on": [],
       "historical_implementation_state": "partial",
       "implementation_state": "partial",
-      "verification_state": "not_run",
+      "verification_state": "bounded_pass",
       "remaining_kinds": [
         "qualification"
       ],
-      "remaining_detail": "No representative campaign establishes99.9% availability, quote/submitP95<350ms,4k/512TTFT\u22642.5s,\u226599% completion or\u226599.5% structured validity. New16-attempt native context/output and shallow structured compatibility packets are bounded engineering evidence. The fixed answer-json-v1 integration on both public text routes passes synthetic CPU/API/Chromium boundaries, but has no new genuine native parser/tokenizer/model campaign and does not satisfy the statistical release targets.",
-      "next_action": "Run frozen representative workloads, full structured/tool/locale cases and matched quality/usage/cost campaigns; retain the recorded FP8 dispatch failures until new compatibility evidence exists.",
+      "remaining_detail": "Bounded native browser cohorts, authoritative usage and one deployed-main public 9B canary now execute, but no representative campaign establishes99.9 percent availability, quote/submit P95<350 ms,4k/512 TTFT<=2.5 s,99 percent completion or99.5 percent structured validity. Observed TTFT exceeds 2.5 s; six burst text deliveries take 70.47-166.02 s under diagnostic/DB constraints. Full SLO, locale, matched-engine and release-quality acceptance remains unmet.",
+      "next_action": "Run predeclared representative low-overhead cold/warm/context/structured/tool/locale cohorts with censored intervals, exact model pins, independent quality labels and actual cost attribution; retain every failure/unknown denominator.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
@@ -7711,9 +7921,13 @@
         "artifacts/verification/public-sglang/api-corrected.json",
         "artifacts/verification/public-sglang/browser-20261124T131406Z-b8332b.json",
         "docs/dev/public-sglang-20261124.md",
-        "artifacts/verification/public-sglang/tokenizer-cpu.json"
+        "artifacts/verification/public-sglang/tokenizer-cpu.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/burst.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/native-web-music-v3.json"
       ],
-      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity. Default-off fixed-preset source and its deterministic evidence close a bounded application integration gap; they cannot replace matched real-engine schema/tool/locale, latency, yield or quality measurements. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The new explicit SGLang source and separate plain/JSON attestations enforce 8k/2k without enabling actual native profiles. These finite synthetic/application checks cannot satisfy representative availability, TTFT, completion, statistical structured validity or locale quality targets. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile.",
+      "rationale": "Actual text load completed14 outputs plus2 cancellation partials across short,4000/512 and8000/2000 envelopes. Ten positive shallow schemas across two engines pass. Neither tiny packet establishes production latency/yield or99.5% parser validity. Default-off fixed-preset source and its deterministic evidence close a bounded application integration gap; they cannot replace matched real-engine schema/tool/locale, latency, yield or quality measurements. Full-request preflight now enforces the accepted public input/output caps even when the qualified private runtime has larger ceilings, with boundary/default/invalid-output and quote/admission/attempt regressions. The first355 hosted JSON push failed before test execution due to a test module-name collision; its honest failed receipt is retained. The package marker and collection repair were subsequently validated by the actual hosted c1b99af check; that prior success does not cover the later public SGLang source head. The new explicit SGLang source and separate plain/JSON attestations enforce 8k/2k without enabling actual native profiles. These finite synthetic/application checks cannot satisfy representative availability, TTFT, completion, statistical structured validity or locale quality targets. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile. December 3-4 finite mechanics are bounded_pass, not a release pass.38 planned/31 offered/27 accepted native staging cases include25 browser completions/2 unknown browser outcomes while canonical 27 jobs complete; the separate main25 input / 66 output canary charges20 credits once. Representative production targets remain false.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7730,23 +7944,27 @@
       "depends_on": [],
       "historical_implementation_state": "partial",
       "implementation_state": "partial",
-      "verification_state": "blocked",
+      "verification_state": "bounded_pass",
       "remaining_kinds": [
         "engineering",
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Guarded general-web source/policy/budget/publication paths now pass injected transports and real API/PostgreSQL/browser custody. Reviewed actual search/source service, independent\u226595% support/\u226590% coverage and20-pageP95<7min remain unqualified.",
-      "next_action": "Configure the reviewed actual no-paid search/source profile and execute independent report-support, coverage, freshness and representative timing campaigns.",
+      "remaining_detail": "Actual approved NASA/NWS captures and a fresh corrected normal-web source canary now execute, with31 exact quotations and NWS 1 source / 0 NASA. Both reports remain partial curated_results_exhausted/no LLM. Independent semantic95 percent support,90 percent coverage, contradiction, broader-source and20-page P95 targets remain unqualified.",
+      "next_action": "Evaluate approved model synthesis and representative unseen reports with independent source/transport and human fact/support/coverage/comparison labels; preserve old defects and partial/failed reports.",
       "evidence": [
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
         "artifacts/verification/final-live-v2/public-model-research.json",
         "docs/dev/model-compatibility.md",
         "artifacts/verification/general-web/browser.json",
-        "services/research/web.py"
+        "services/research/web.py",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/cpu-live-research.json"
       ],
-      "rationale": "Nine three-browser Brief/Deep/withdrawal cases use explicitly injected synthetic search/pages. They verify mechanics and source custody without approving a live service or full-report semantic support.",
+      "rationale": "Nine three-browser Brief/Deep/withdrawal cases use explicitly injected synthetic search/pages. They verify mechanics and source custody without approving a live service or full-report semantic support. December 3-4 old40/40 literal quotation checks still contain8 off-topic NWS/NASA claims and clarity/coverage defects. The source selection fix and fresh31 quote regression close concrete mechanics only; exact quotations are not semantic support, independent corroboration or full-report quality.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7763,14 +7981,14 @@
       "depends_on": [],
       "historical_implementation_state": "partial",
       "implementation_state": "partial",
-      "verification_state": "blocked",
+      "verification_state": "bounded_pass",
       "remaining_kinds": [
         "engineering",
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Full60-second native instrumental/original-lyric outputs and two fixed120-second web outputs pass packaging, playback, settlement and purge. Production\u226598% validity,\u226590% lyric order, localeWER and representative60s-songP95<100s remain unqualified; Bengali listening evidence is absent.",
-      "next_action": "Execute independent listening/lyric-order/Bengali/WER evaluation and representative frozen cold/warm duration, failure, latency and cost cohorts.",
+      "remaining_detail": "Native 60 s / 120 s historical engineering evidence is supplemented by ordinary-web10 s instrumental/20 s lyric-conditioned songs and eight CPU full-decoded media files. Production98 percent validity,90 percent lyric order, locale WER, Bengali listening and representative60 s song P95<100 s remain unqualified; human observations are zero.",
+      "next_action": "Obtain competent independent listening, dated lyric-section/timing and locale/WER labels, then execute representative duration/cold/warm/failure/cost cohorts with exact pins.",
       "evidence": [
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
@@ -7778,9 +7996,13 @@
         "artifacts/verification/media-envelopes/summary.json",
         "artifacts/verification/media-envelopes/campaign-independent.json",
         "artifacts/verification/media-envelopes/music120/actual-web.json",
-        "artifacts/verification/media-envelopes/music120/editor-reuse.json"
+        "artifacts/verification/media-envelopes/music120/editor-reuse.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/native-web-music-v3.json"
       ],
-      "rationale": "The finite200/200 warm60s campaign and two120s outputs are real generations. The former reuses a frozen original CC0 lyric fixture and does not establish IID or production representativeness; its conditional interval and warm timing cannot qualify production yield or listening quality.",
+      "rationale": "The finite200/200 warm60s campaign and two120s outputs are real generations. The former reuses a frozen original CC0 lyric fixture and does not establish IID or production representativeness; its conditional interval and warm timing cannot qualify production yield or listening quality. December 3-4 signed agent observations are not human judgments. The original four-line 24-word song fixture and complete technical decode do not establish what was sung, intelligibility, lyric ordering or semantic fidelity.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7797,14 +8019,14 @@
       "depends_on": [],
       "historical_implementation_state": "partial",
       "implementation_state": "partial",
-      "verification_state": "blocked",
+      "verification_state": "bounded_pass",
       "remaining_kinds": [
         "engineering",
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Actual main web upscaled720 engineering video passes fixed5s/121frames, generated audio, decode/playback,225-credit settlement and purge. Native720 generation, fast5s720pP95<5min, representative\u226598% yield,1080p quality and annotated human dialogue lip-sync tails remain unqualified.",
-      "next_action": "Retain the explicit upscaled profile; qualify representative latency/yield and human visual/dialogue timing with independent reviewers, and implement a separately supported1080p preset before enabling it.",
+      "remaining_detail": "Actual native 1280x720 engineering output now supplements the prior upscaled profile; this campaign observes 377.75 s delivery for one native 720 video, exceeding the 5 minute target as a point observation. Separate native-HD engineering evidence includes1088-to-1080 cropping, not upscaling. Representative P95/yield,1080 fidelity and human dialogue lip-sync remain unqualified.",
+      "next_action": "Keep native, cropped 1080 and upscaled profiles distinct; run representative latency/yield and independently annotated visual/dialogue timing campaigns before release-quality claims.",
       "evidence": [
         "artifacts/verification/web-backend/native-isolated-real.json",
         "artifacts/verification/web-backend/native-audio-budget-real.json",
@@ -7813,9 +8035,14 @@
         "artifacts/verification/video-sr/allocator-20261120/result.json",
         "artifacts/verification/video720/independent-lifecycle.json",
         "artifacts/verification/video720/actual-web/20261120T143427Z-2f77fb/result.json",
-        "docs/dev/upscaled720.md"
+        "docs/dev/upscaled720.md",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/image-video.json",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "artifacts/verification/advanced-media-20261203/summary.json"
       ],
-      "rationale": "One new public-adapter output passes36 canonical checks with10 base+12 SR evaluations, full confined decode, normal playback, exact pins and unchanged11-cell custody. Its265.826-second chain is a single engineering measurement, not P95, production yield, native720 or human lip-sync qualification. Earlier SD/Wan and the first capped-memory SR failure remain separate.",
+      "rationale": "One new public-adapter output passes36 canonical checks with10 base+12 SR evaluations, full confined decode, normal playback, exact pins and unchanged11-cell custody. Its265.826-second chain is a single engineering measurement, not P95, production yield, native720 or human lip-sync qualification. Earlier SD/Wan and the first capped-memory SR failure remain separate. December 3-4 full CPU decode and native web geometry/pins are bounded mechanical evidence. A single 377.75 s case is not a P95 or production yield result, and non-dialogue footage does not establish lip sync. Prior native-HD qualification remains engineering-only and is linked separately.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7832,19 +8059,21 @@
       "depends_on": [],
       "historical_implementation_state": "partial",
       "implementation_state": "partial",
-      "verification_state": "blocked",
+      "verification_state": "bounded_pass",
       "remaining_kinds": [
         "external_service",
         "qualification"
       ],
-      "remaining_detail": "Canonical provider/ledger/recovery tests use mocked supplier HTTP. Authentic events/invoices and sustained campaigns do not establishP95\u226460sstatus or\u226599.9%settlement\u22645min.",
-      "next_action": "Supply reviewed payment/provider settings and run authentic bounded lifecycle,reconciliation and sustained settlement/failure campaigns.",
+      "remaining_detail": "Eight signed fixture HTTP cases plus52 owned PostgreSQL regressions pass canonical local mechanics. Authentic Stripe/store/provider identities, callbacks, invoices, finance-owner policy and sustained settlement/status targets remain unqualified; actual fiat delta is zero.",
+      "next_action": "Supply approved authentic channel/provider sandboxes and finance policy, then execute bounded real lifecycle/revocation/refund/reconciliation and representative settlement/failure campaigns.",
       "evidence": [
         "artifacts/verification/q16/run.json",
         "artifacts/verification/web-backend/provider-protocol-web.json",
-        "artifacts/verification/backend-web-provider/independent-canonical.json"
+        "artifacts/verification/backend-web-provider/independent-canonical.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md"
       ],
-      "rationale": "Local canonical tests do not establish actual supplier financial or storefront results.",
+      "rationale": "Local canonical tests do not establish actual supplier financial or storefront results. December 3-4 the signed HTTP packets are explicitly synthetic issuer/store/webhook fixtures rather than authentic supplier purchases or statements. Native 20 credit main settlement and balanced ledgers do not establish fiat commerce or99.9 percent production settlement.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -7866,13 +8095,16 @@
         "qualification",
         "fleet_capacity"
       ],
-      "remaining_detail": "Signed blinded-pair/independence/sample-floor/safety/cost tooling passes offline. Actual200pairs per modality,300critical cases per class,independent reviews and measured cost/fleet fit remain absent.",
-      "next_action": "Collect actual pinned candidate/incumbent artifacts,approved reviewer observations and measured costs,then execute the existing gate.",
+      "remaining_detail": "Signed blinded-pair/gate tooling and new unpaired agent/media/research custody run locally. Actual200matched pairs per modality,300critical cases per safety class, independent human/locale observations, authentic costs and measured fleet fit remain absent.",
+      "next_action": "Collect approved matched candidate/incumbent artifacts, independent human/safety observations and actual cost/fleet evidence, then execute the existing promotion gate without substituting AI or technical decoding.",
       "evidence": [
         "artifacts/verification/final-campaign/offline-tools-run.json",
-        "docs/ml-promotion-audit.md"
+        "docs/ml-promotion-audit.md",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json"
       ],
-      "rationale": "Synthetic fixtures cannot provide human attestations; the tool retains production_eligible:false.",
+      "rationale": "Synthetic fixtures cannot provide human attestations; the tool retains production_eligible:false. December 3-4 three signed AI text notes, zero humans, eight technical media decodes and partial extractive research leave human_coverage_complete/quality/production qualification false. The finite pilots supply no paired release acceptance.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -8012,8 +8244,8 @@
       "implementation_state": "implemented",
       "verification_state": "local_pass",
       "remaining_kinds": [],
-      "remaining_detail": "Independent artifacts,exact source/command/scope records and integration history are preserved. Current container availability is separate from historical outcomes.",
-      "next_action": "Continue exclusive ownership,accepted evidence and explicit dependency/scope boundaries.",
+      "remaining_detail": "Current bounded evidence preserves all planned/preparation/unknown outcomes, source/model pins, failed collectors, old defective research and exact cleanup authority. Final main 84 containers/19 profiles/15 services and894 to 895jobs are separately scoped from native staging denominators.",
+      "next_action": "Preserve immutable failed/historical receipts and publish only sanitized scalar/hash projections; retain current source/runtime boundaries and explicit external/human/fleet limitations.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/summary.json",
@@ -8051,9 +8283,11 @@
         "artifacts/verification/public-sglang/deployment.json",
         "artifacts/verification/public-sglang/integration.json",
         "docs/dev/public-sglang-20261124.md",
-        "artifacts/verification/public-sglang/tokenizer-cpu.json"
+        "artifacts/verification/public-sglang/tokenizer-cpu.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md"
       ],
-      "rationale": "Exact source/command/scope evidence remains preserved. Corrected fixed-JSON source has an actual hosted c1b99af success, with the earlier 355 collection failure retained. Public SGLang has separate owner, independent API/browser, portable and local CI-stage packets, plus zero-work deployment/integration custody. First verifier and codec fixture expectation failures remain distinct from corrected runs. None is relabelled as real native model, provider, mobile or production qualification. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile.",
+      "rationale": "Exact source/command/scope evidence remains preserved. Corrected fixed-JSON source has an actual hosted c1b99af success, with the earlier 355 collection failure retained. Public SGLang has separate owner, independent API/browser, portable and local CI-stage packets, plus zero-work deployment/integration custody. First verifier and codec fixture expectation failures remain distinct from corrected runs. None is relabelled as real native model, provider, mobile or production qualification. Three actual offline CPU tokenizer/template rendering cases match exact cached SG pins; weights were not mounted, CUDA remained uninitialized and owned no-network/runc containers were removed. This component proof does not qualify a native endpoint, engine/parser/model, quality or latency profile. December 3-4 records 516 focused CPU,52 owned PostgreSQL,8 signed-fixture HTTP and646 web/build checks without summing overlapping batches. The main b4cc native canary meters25 input / 66 output tokens, charges20 credits once and leaves zero held. Source docs explicitly keep all-user-requests-complete/quality/SLO/economic/cloud/fleet/production flags false.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -8293,15 +8527,21 @@
         "fleet_capacity",
         "qualification"
       ],
-      "remaining_detail": "Local rollback,encrypted backup/key inventory and writer/restore drills run. Production identities,on-call,RPO/RTO and multi-host/site-loss acceptance remain absent.",
-      "next_action": "Apply existing runbooks on approved managed staging and independently exercise production-shaped restore/failover targets.",
+      "remaining_detail": "Local encrypted application/native-registry restore, LUKS/TLS cold reopen and exact owner cleanup now execute. Hardened IAM/KMS/RDS verification source is tested without authentic AWS. Production identities/on-call, physical primary loss, regional RPO/RTO and multi-host capacity remain absent.",
+      "next_action": "Retain the tested local custody boundaries; supply approved managed identities/resources and execute physical/regional failure and key-loss/renewal drills with independent evidence.",
       "evidence": [
         "artifacts/verification/web-backend/journeys.json",
         "infra/evidence/final/backup-restore.json",
         "infra/evidence/final/key-inventory.json",
-        "docs/dev/runbooks/registry-custody.md"
+        "docs/dev/runbooks/registry-custody.md",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/recovery/native-registry.json",
+        "artifacts/verification/performance-quality-deployment-20261203/recovery/postgres.json",
+        "infra/NATIVE_REGISTRY_RECOVERY.md",
+        "infra/ENCRYPTED_POSTGRES_DRILL.md"
       ],
-      "rationale": "Bounded disposable staff recovery proves mechanics,not regional or fleet disaster recovery.",
+      "rationale": "Bounded disposable staff recovery proves mechanics,not regional or fleet disaster recovery. December 3-4 restored native admission stays paused, releases retired and30 old subjects DENY. Source/expired-rights reconciliation precedes serving; no recovery receipt fabricates a CUDA-sync, human or external deployment approval.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -8962,8 +9202,8 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Native60s instrumental/original-lyric songs, fixed120s song web journeys,1000-character stock speech and effects pass declared decode/playback/custody. Human intelligibility, lyric-section ordering, Bengali/locale and representative yield/cost remain open.",
-      "next_action": "Retain the exact supported envelopes and run independent listening/locale/lyric-order and representative cold/warm reliability campaigns.",
+      "remaining_detail": "Existing native envelopes now additionally include ordinary-composer10 s instrumental/20 s original lyric-conditioned songs and eight CPU-only full-decode validations. Technical delivery/source hashes pass; human intelligibility, lyric ordering, Bengali/locale, image/video fidelity and representative yield/cost remain open.",
+      "next_action": "Retain exact profiles/original fixtures and obtain independent listening, timed-section, locale and representative cold/warm reliability/cost evidence.",
       "evidence": [
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
@@ -8971,9 +9211,13 @@
         "artifacts/verification/media-envelopes/summary.json",
         "artifacts/verification/media-envelopes/campaign-independent.json",
         "artifacts/verification/media-envelopes/music120/actual-web.json",
-        "artifacts/verification/media-envelopes/music120/editor-reuse.json"
+        "artifacts/verification/media-envelopes/music120/editor-reuse.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/native-web-music-v3.json"
       ],
-      "rationale": "Full duration and editor reuse are now actual web evidence. The finite warm200-song cohort and two120s cases have explicit denominators and fixture reuse, and cannot stand in for independent human or production qualification.",
+      "rationale": "Full duration and editor reuse are now actual web evidence. The finite warm200-song cohort and two120s cases have explicit denominators and fixture reuse, and cannot stand in for independent human or production qualification. December 3-4 media decoders allocate no NVIDIA devices and confirm complete technical files; zero listening/timing/human observations mean no semantic-quality upgrade.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -9038,16 +9282,20 @@
         "human_review",
         "qualification"
       ],
-      "remaining_detail": "Frozen conflict/adversarial cases, bounded Wikipedia/model reports and injected guarded general-web journeys retain provenance. Actual reviewed general-web coverage, semantic corroboration and independent support/coverage audits remain absent.",
-      "next_action": "Configure the reviewed broader-source service and execute independent human claim/evidence/freshness campaigns with frozen budgets.",
+      "remaining_detail": "Actual approved NASA/NWS reports now complement frozen/injected historical cases. A source-tested Give/Gives relevance repair yields fresh NWS 1 source / 0 NASA and31 exact quotations across two partial, with no LLM reports. Independent semantic support, material coverage, freshness/contradiction and broader-web quality remain unqualified.",
+      "next_action": "Retain old defective and new corrected reports as separate same-question regression evidence; collect independent human/source-transport and unseen report labels before full-report acceptance.",
       "evidence": [
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
         "artifacts/verification/web-backend/native-real.json",
         "artifacts/verification/web-backend/native-isolated-real.json",
         "artifacts/verification/final-live-v2/public-model-research.json",
-        "artifacts/verification/general-web/browser.json"
+        "artifacts/verification/general-web/browser.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/quality.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/cpu-live-research.json"
       ],
-      "rationale": "The guarded source capture, exact excerpts, durable budgets and withdrawal behavior are implemented and pass three-browser synthetic transport evidence. No actual service approval or independent full-report semantic audit is inferred.",
+      "rationale": "The guarded source capture, exact excerpts, durable budgets and withdrawal behavior are implemented and pass three-browser synthetic transport evidence. No actual service approval or independent full-report semantic audit is inferred. December 3-4 mechanical support is not relevance: old NWS output had8 off-topic NASA claims despite40/40 literal bindings. NASA method tension is explicitly not a logical contradiction or independent corroboration. Source expiry is preserved; no fresh authority is manufactured by the evaluator.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -9255,16 +9503,21 @@
       "implementation_state": "implemented",
       "verification_state": "local_pass",
       "remaining_kinds": [],
-      "remaining_detail": "Actual PostgreSQL/Temporal/S3 recovery,leases,queue/cancel cleanup,URL renewal and durable staff actions are covered locally.",
-      "next_action": "Retain recovery/cleanup and browser URL/action recovery tests.",
+      "remaining_detail": "Local recovery/custody now additionally includes29-job encrypted PostgreSQL snapshot restore, real local LUKS/TLS clean cold reopen and native registry 30 ALLOW-to-DENY restore. No original source/runtime authority is revived; broader physical/regional acceptance is separate.",
+      "next_action": "Retain exact owned recovery/cleanup and authority-denial regressions; reconcile fresh source/action rights before any restored payload access or serving.",
       "evidence": [
         "infra/evidence/backend-web/q0-final-scope-20261115T194531Z/run.json",
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "artifacts/verification/web-backend/journeys.json",
         "artifacts/verification/backend-web-longjobs/review.json",
-        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json"
+        "artifacts/verification/backend-web-longjobs/cancellation-cutoff.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/recovery/postgres.json",
+        "artifacts/verification/performance-quality-deployment-20261203/recovery/native-registry.json",
+        "artifacts/verification/performance-quality-deployment-20261203/deployment/local-postgres-luks.json"
       ],
-      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification.",
+      "rationale": "The saved bounded local scenario is supported by independent/integrated evidence. It is not relabelled as native app,paid-provider,human quality or production qualification. December 3-4 final comparison retains 84 containers,19 profiles and15 services; all exact owned stages are removed without force and financial invariants remain zero. These are local recovery/ownership checks, not a multi-host disaster or managed-cloud proof.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -9290,14 +9543,18 @@
         "external_service",
         "qualification"
       ],
-      "remaining_detail": "No80-/152-GPU production-shaped host/site failure environment,contracted overflow or approved exposure/load campaign exists.",
-      "next_action": "Provision suitable measured staging/fleet and contracted overflow,then run peak,node-loss and site recovery.",
+      "remaining_detail": "The new two-A100 one-host workload/ownership and local encrypted recovery drills do not supply an 80-/152-GPU production-shaped host/site failure environment, contracted overflow or approved representative exposure/load campaign.",
+      "next_action": "Provision the approved measured multi-host/fleet failure environment and contracted overflow, then exercise peak/node/site loss, physical fencing and regional recovery.",
       "evidence": [
         "infra/evidence/backend-web/final-ci/20261115T194429Z-49fc1896538a/run.json",
         "docs/dev/resource-admission.md",
-        "docs/dev/model-compatibility.md"
+        "docs/dev/model-compatibility.md",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/deployment/local-postgres-luks.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/burst.json"
       ],
-      "rationale": "Replays and four-A100 point proofs cannot establish measured fleet/SLO acceptance.",
+      "rationale": "Replays and four-A100 point proofs cannot establish measured fleet/SLO acceptance. December 3-4 bounded source tests,27 completed canonical native stage jobs and local cold reopen cannot qualify fleet or regional SLOs. Earlier historical scopes remain separate; current campaign uses only physical GPUs 0 and 4.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     },
@@ -9473,15 +9730,15 @@
       ],
       "historical_implementation_state": "partial",
       "implementation_state": "partial",
-      "verification_state": "blocked",
+      "verification_state": "bounded_pass",
       "remaining_kinds": [
         "engineering",
         "fleet_capacity",
         "external_service",
         "qualification"
       ],
-      "remaining_detail": "Durable per-claim control-plane intervals, physical-device unions, frozen Staff reports and optional declared-rate allocation estimates are implemented and CPU/API/web verified. Missing history remains unknown. Actual per-request kernel time, CUDA release, representative success yield, authentic fiat rates and fleet/vendor delivered economics remain unmeasured.",
-      "next_action": "Wire independently validated per-attempt engine kernel receipts where supported; execute representative successful/failed/cancelled workloads on free allowed A1000/4, with authentic rates and fleet/vendor measurements. Keep allocation estimates separate from kernel time and actual fiat.",
+      "remaining_detail": "The reusable web workload/reporting path now joins closed attempt/usage/lease/hardware evidence for38 planned/31 offered/27 admitted native cases, preserving two unknown browser outcomes. One separate speech process has posthoc 0.448697575 GPU-second kernel union while original profiler remains failed. Actual per-request batched kernel time, node/PUE energy, fiat rates/invoices, representative yield/TCO and fleet/vendor economics remain unknown.",
+      "next_action": "Use representative predeclared low-overhead cohorts, independently correlated request/engine work and authentic invoice/node-energy/rate provenance; keep credits, logical allocation, sampled device energy and posthoc isolated kernels separate.",
       "evidence": [
         "artifacts/verification/text-load-bounded/summary.json",
         "docs/dev/resource-admission.md",
@@ -9490,9 +9747,15 @@
         "artifacts/verification/execution-leases/browser-20261124T143140Z-fb6fc5.json",
         "artifacts/verification/execution-leases/reports-owned.json",
         "artifacts/verification/execution-leases/ci-stage.json",
-        "artifacts/verification/execution-leases/main-api.json"
+        "artifacts/verification/execution-leases/main-api.json",
+        "artifacts/verification/performance-quality-deployment-20261203/summary.json",
+        "docs/dev/performance-quality-deployment-20261203.md",
+        "artifacts/verification/performance-quality-deployment-20261203/kernel/posthoc-speech.json",
+        "artifacts/verification/performance-quality-deployment-20261203/phases/burst.json",
+        "infra/performance_report.py",
+        "tools/performance_web.mjs"
       ],
-      "rationale": "Planning/replay and engineering credits are not measured landed production unit cost. November24 lease/report evidence verifies control-plane allocation estimates only; native_kernel_seconds and actual_fiat_usd remain null. It cannot close actual-GPU or production economics acceptance.",
+      "rationale": "Planning/replay and engineering credits are not measured landed production unit cost. November24 lease/report evidence verifies control-plane allocation estimates only; native_kernel_seconds and actual_fiat_usd remain null. It cannot close actual-GPU or production economics acceptance. December 3-4 measured burst TTFT/delivery misses the target in this instrumented setup, and 200 ms diagnostics/1 CPU staging DB prevent causal engine or production conclusions. Canonical completion is not a substitute for censored client timing. No credits, planning tariff or reservation interval becomes fiat; original profiler and both earlier extraction failures remain failed.",
       "evidence_review": "later_evidence_reconciled",
       "launch_qualified": false
     }

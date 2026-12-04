@@ -1,0 +1,626 @@
+{
+  "campaign_id": "burst",
+  "campaign_seconds": 174.3532197950408,
+  "cohorts": {
+    "burst-speech-qwen3-06b": {
+      "admission_unknown": 0,
+      "admitted": 2,
+      "authoritative_token_usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "requests": 0,
+        "total_tokens": 0
+      },
+      "client_first_text_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": null,
+        "p95": null,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact_binomial_order_statistic",
+          "reason": "no_observations",
+          "upper": null
+        },
+        "samples": 0
+      },
+      "completion_of_admitted": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.34238022750665303,
+        "successes": 2,
+        "total": 2,
+        "upper": 1
+      },
+      "completion_of_offered": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.34238022750665303,
+        "successes": 2,
+        "total": 2,
+        "upper": 1
+      },
+      "cpu_jobs_with_incomplete_model_pins": 0,
+      "end_to_end_observed_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 24.86288963072002,
+        "p95": 35.574573846533895,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 24.86288963072002,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 2
+      },
+      "first_text_scope": "Client-visible text delta/DOM observation, not a token timestamp inside the model; unknown first-output kinds are excluded.",
+      "held_or_active_jobs": 0,
+      "job_posts": 2,
+      "mechanical_goodput_of_offered": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.34238022750665303,
+        "successes": 2,
+        "total": 2,
+        "upper": 1
+      },
+      "offered": 2,
+      "outcomes": {
+        "cancelled": 0,
+        "completed": 2,
+        "failed": 0,
+        "not_started": 0,
+        "partial": 0,
+        "rejected": 0,
+        "timeout": 0,
+        "unknown": 0
+      },
+      "planned": 2,
+      "quote_posts": 2,
+      "successful_delivery_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 24.86288963072002,
+        "p95": 35.574573846533895,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 24.86288963072002,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 2
+      }
+    },
+    "burst-text-qwen35-9b": {
+      "admission_unknown": 0,
+      "admitted": 6,
+      "authoritative_token_usage": {
+        "input_tokens": 4325,
+        "output_tokens": 2740,
+        "requests": 6,
+        "total_tokens": 7065
+      },
+      "client_first_text_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 85.05508485715836,
+        "p95": 151.81130891758949,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 110.86863407399505,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 6
+      },
+      "completion_of_admitted": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.6096657120978346,
+        "successes": 6,
+        "total": 6,
+        "upper": 1
+      },
+      "completion_of_offered": {
+        "confidence": 0.95,
+        "estimate": 0.75,
+        "lower": 0.40927543031016883,
+        "successes": 6,
+        "total": 8,
+        "upper": 0.9285207872478909
+      },
+      "cpu_jobs_with_incomplete_model_pins": 0,
+      "end_to_end_observed_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 83.94951219018549,
+        "p95": 166.0160350613296,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 131.47790655493736,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 8
+      },
+      "first_text_scope": "Client-visible text delta/DOM observation, not a token timestamp inside the model; unknown first-output kinds are excluded.",
+      "held_or_active_jobs": 0,
+      "job_posts": 8,
+      "mechanical_goodput_of_offered": {
+        "confidence": 0.95,
+        "estimate": 0.0,
+        "lower": 0,
+        "successes": 0,
+        "total": 8,
+        "upper": 0.32440756488388023
+      },
+      "offered": 8,
+      "outcomes": {
+        "cancelled": 0,
+        "completed": 6,
+        "failed": 0,
+        "not_started": 0,
+        "partial": 0,
+        "rejected": 2,
+        "timeout": 0,
+        "unknown": 0
+      },
+      "planned": 8,
+      "quote_posts": 8,
+      "successful_delivery_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 109.75938831549138,
+        "p95": 166.0160350613296,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 131.47790655493736,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 6
+      }
+    }
+  },
+  "collection_scope": "direct read-only owned staging SQL joined to browser observations; not authenticated Staff export",
+  "denominators": {
+    "admission_unknown": 0,
+    "admitted": 8,
+    "authoritative_token_usage": {
+      "input_tokens": 4325,
+      "output_tokens": 2740,
+      "requests": 6,
+      "total_tokens": 7065
+    },
+    "client_first_text_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": 85.05508485715836,
+      "p95": 151.81130891758949,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": 110.86863407399505,
+        "method": "exact_binomial_order_statistic",
+        "reason": "sample_too_small_for_finite_two_sided_bound",
+        "upper": null
+      },
+      "samples": 6
+    },
+    "completion_of_admitted": {
+      "confidence": 0.95,
+      "estimate": 1.0,
+      "lower": 0.6755924351161198,
+      "successes": 8,
+      "total": 8,
+      "upper": 1
+    },
+    "completion_of_offered": {
+      "confidence": 0.95,
+      "estimate": 0.8,
+      "lower": 0.49016247153664183,
+      "successes": 8,
+      "total": 10,
+      "upper": 0.9433178485456247
+    },
+    "cpu_jobs_with_incomplete_model_pins": 0,
+    "end_to_end_observed_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": 70.46508641261607,
+      "p95": 166.0160350613296,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": 131.47790655493736,
+        "method": "exact_binomial_order_statistic",
+        "reason": "sample_too_small_for_finite_two_sided_bound",
+        "upper": null
+      },
+      "samples": 10
+    },
+    "first_text_scope": "Client-visible text delta/DOM observation, not a token timestamp inside the model; unknown first-output kinds are excluded.",
+    "held_or_active_jobs": 0,
+    "job_posts": 10,
+    "mechanical_goodput_of_offered": {
+      "confidence": 0.95,
+      "estimate": 0.2,
+      "lower": 0.05668215145437519,
+      "successes": 2,
+      "total": 10,
+      "upper": 0.5098375284633583
+    },
+    "offered": 10,
+    "outcomes": {
+      "cancelled": 0,
+      "completed": 8,
+      "failed": 0,
+      "not_started": 0,
+      "partial": 0,
+      "rejected": 2,
+      "timeout": 0,
+      "unknown": 0
+    },
+    "planned": 10,
+    "quote_posts": 10,
+    "successful_delivery_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": 83.94951219018549,
+      "p95": 166.0160350613296,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": 131.47790655493736,
+        "method": "exact_binomial_order_statistic",
+        "reason": "sample_too_small_for_finite_two_sided_bound",
+        "upper": null
+      },
+      "samples": 8
+    }
+  },
+  "economic_qualified": false,
+  "economics": {
+    "actual_fiat_usd": null,
+    "allocation_evidence_provided": false,
+    "declared_allocation_estimate_usd": null,
+    "economic_qualified": false,
+    "hardware_invoice_provided": false,
+    "landed_cost_usd_per_success": null,
+    "recorded_hardware_invoice_total_usd": null,
+    "sampled_gpu_electricity_estimate_usd": null,
+    "scope": "Declared rates produce models only. GPU-only electricity is not node/PUE or actual billed cost. Actual economics additionally require reviewed invoices, allocation/utilization and full infrastructure evidence."
+  },
+  "hardware": [
+    {
+      "clock_matches_campaign": true,
+      "covered_campaign_seconds": 174.3532197950408,
+      "node_energy_joules": null,
+      "nvml_cumulative_energy": {
+        "exact_campaign_window_joules": null,
+        "observation_joules": 144387.104,
+        "status": "different_clock_or_partial_window"
+      },
+      "physical_device": 0,
+      "power_sample_count": 347,
+      "sampled_power_coverage_complete": true,
+      "sampled_power_covered_joules": 20928.702970316164,
+      "sampled_power_full_window_joules": 20928.702970316164,
+      "source_sha256": "a1006e0d9c0513a671ad1154fa1b74219be86c7c4b5b8272ce39cafa5a634fef"
+    },
+    {
+      "clock_matches_campaign": true,
+      "covered_campaign_seconds": 174.3532197950408,
+      "node_energy_joules": null,
+      "nvml_cumulative_energy": {
+        "exact_campaign_window_joules": null,
+        "observation_joules": 194614.043,
+        "status": "different_clock_or_partial_window"
+      },
+      "physical_device": 4,
+      "power_sample_count": 347,
+      "sampled_power_coverage_complete": true,
+      "sampled_power_covered_joules": 12598.072154118823,
+      "sampled_power_full_window_joules": 12598.072154118823,
+      "source_sha256": "a1006e0d9c0513a671ad1154fa1b74219be86c7c4b5b8272ce39cafa5a634fef"
+    }
+  ],
+  "kernel_measurements": [],
+  "logical_execution": {
+    "anomalous_leases": 0,
+    "coverage_complete": true,
+    "cpu_leases": 0,
+    "jobs_missing_history": 0,
+    "jobs_with_claim_gaps": 0,
+    "lease_count": 8,
+    "logical_gpu_allocation_seconds": 167.20354700000001,
+    "native_kernel_seconds": null,
+    "open_leases": 0,
+    "overlap_deduplicated": false,
+    "per_physical_device_seconds": {
+      "0": 145.480207,
+      "4": 21.72334
+    },
+    "scope": "Union of recorded logical dispatcher lease intervals per physical device. Logical closure does not confirm CUDA release; request lease seconds overlap and cannot be added as hardware use.",
+    "summed_request_lease_seconds_nonadditive": 167.20354700000001,
+    "unknown_placement_leases": 0
+  },
+  "maximum_observed_inflight": 10,
+  "model_pin_coverage": {
+    "accepted_with_complete_model_pins": 8,
+    "cpu_with_incomplete_model_pins": 0,
+    "scope": "Unavailable model/release/runtime/checkpoint pins remain null only with matching complete closed CPU-only lease evidence. This does not invent an engine, model execution, GPU time or actual cost."
+  },
+  "native_kernel_seconds": null,
+  "production_slo_qualified": false,
+  "quality_qualified": false,
+  "records": [
+    {
+      "admission": "rejected",
+      "case_sha256": "d7850226a44472ce816ae1d2097ac95ac28ff709905c468680ca8de9e391bda0",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "cohort": "burst-text-qwen35-9b",
+      "end_to_end_seconds": 20.16705860197544,
+      "first_output_kind": "none",
+      "first_output_seconds": null,
+      "mechanical_valid": null,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "model_pins_status": "not_admitted_or_unknown",
+      "outcome": "rejected",
+      "pins_sha256": "f93fedd93055d2438c364272f4a2255bf3554047a19ea4f717f1349ce210e2b4",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "submit_to_end_seconds": 10.902925816364586
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "max_credits": 20,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "39cef7bd4d8ef393f05d74f65230d2518ea22f6d67f19f62d950567304e12c9a",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "cohort": "burst-text-qwen35-9b",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 166.0160350613296,
+      "first_output_kind": "visible_text",
+      "first_output_seconds": 151.81130891758949,
+      "mechanical_valid": true,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "f93fedd93055d2438c364272f4a2255bf3554047a19ea4f717f1349ce210e2b4",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "submit_to_end_seconds": 159.51958916708827
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "max_credits": 20,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "47f12c16ee3306fcfa4af6d6d3d1fd38c5d5943871d72c7c4a9593865b222538",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "cohort": "burst-text-qwen35-9b",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 109.75938831549138,
+      "first_output_kind": "visible_text",
+      "first_output_seconds": 85.05508485715836,
+      "mechanical_valid": true,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "f93fedd93055d2438c364272f4a2255bf3554047a19ea4f717f1349ce210e2b4",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "submit_to_end_seconds": 106.90774940606207
+    },
+    {
+      "admission": "rejected",
+      "case_sha256": "d4f6b769b1ff5226326cbbcd944090e01ed08efc37a4ef8854b74d165b020070",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "cohort": "burst-text-qwen35-9b",
+      "end_to_end_seconds": 19.04618461895734,
+      "first_output_kind": "none",
+      "first_output_seconds": null,
+      "mechanical_valid": null,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "model_pins_status": "not_admitted_or_unknown",
+      "outcome": "rejected",
+      "pins_sha256": "f93fedd93055d2438c364272f4a2255bf3554047a19ea4f717f1349ce210e2b4",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "submit_to_end_seconds": 11.325751872733235
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "max_credits": 20,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "836e23108dccd0e52f6b00c969e95a1650c1b9e3e3086cde9972ba17ca7fcb2c",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "cohort": "burst-text-qwen35-9b",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 70.46508641261607,
+      "first_output_kind": "visible_text",
+      "first_output_seconds": 21.213484527543187,
+      "mechanical_valid": true,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "f93fedd93055d2438c364272f4a2255bf3554047a19ea4f717f1349ce210e2b4",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "submit_to_end_seconds": 68.93913365341723
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "max_credits": 20,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "d5d27dc9195a5accfc83b06123848dcb64988f679c7d42e97bb4e0c80839425d",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "cohort": "burst-text-qwen35-9b",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 150.25060414336622,
+      "first_output_kind": "visible_text",
+      "first_output_seconds": 132.4930026466027,
+      "mechanical_valid": true,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "f93fedd93055d2438c364272f4a2255bf3554047a19ea4f717f1349ce210e2b4",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "submit_to_end_seconds": 145.25667756423354
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "max_credits": 20,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "225e46078b1752e320ee5fcf301c724a8dd73db8a9b5776e306fec1313e7180b",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "cohort": "burst-text-qwen35-9b",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 131.47790655493736,
+      "first_output_kind": "visible_text",
+      "first_output_seconds": 110.86863407399505,
+      "mechanical_valid": true,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "f93fedd93055d2438c364272f4a2255bf3554047a19ea4f717f1349ce210e2b4",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "submit_to_end_seconds": 124.98727177921683
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "max_credits": 20,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "1c176f95a19a48994fe148dd8cb75087aab80e031dfd9a812eb87b62bceb5ab0",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "cohort": "burst-text-qwen35-9b",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 83.94951219018549,
+      "first_output_kind": "visible_text",
+      "first_output_seconds": 71.7582137575373,
+      "mechanical_valid": true,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "f93fedd93055d2438c364272f4a2255bf3554047a19ea4f717f1349ce210e2b4",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "submit_to_end_seconds": 78.94336816016585
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 60,
+        "max_credits": 60,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "352011b00326c53b32ef9d127da081c0b177e87ca337f3b3c76efd80d88d8ed2",
+      "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+      "cohort": "burst-speech-qwen3-06b",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 35.574573846533895,
+      "first_output_kind": "unknown",
+      "first_output_seconds": null,
+      "mechanical_valid": true,
+      "mode": "speech",
+      "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "54b77cddda02eb16bd6e9c7de7c7c49ff1b951939e778b16c9f80b1b5c5fd121",
+      "release_id": "qwen3tts-06b-85e237c1-011-v1",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "submit_to_end_seconds": 32.766040947288275
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 60,
+        "max_credits": 60,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "ec767c8c69e0b087913e5206532e75cefc73b1d1063806e178644665003422e5",
+      "checkpoint_digest": "2b2c862b0b0e4ce5b20441461eb35ed308ed4fbcc98fd85aa5cb98f24a348889",
+      "cohort": "burst-speech-qwen3-06b",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 24.86288963072002,
+      "first_output_kind": "unknown",
+      "first_output_seconds": null,
+      "mechanical_valid": true,
+      "mode": "speech",
+      "model_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "54b77cddda02eb16bd6e9c7de7c7c49ff1b951939e778b16c9f80b1b5c5fd121",
+      "release_id": "qwen3tts-06b-85e237c1-011-v1",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "submit_to_end_seconds": 23.368597951717675
+    }
+  ],
+  "request_kernel_attribution": "not_established_for_remote_or_batched_engines",
+  "schema_version": "1.0.0",
+  "source_head": "6de0a59e0b9e46d1fb8e0933736c5eba25473916",
+  "source_receipt_sha256": {
+    "canonical_observations": "decd3176bd7eaaba2f013a1fc99ecaa57e4a04a3e813e12203e451bc6fdd78f1",
+    "collection": "995b2bb9fd551528f9d92132c3b957251b31ad810c620e5ec19c1e29b1ac127f",
+    "normalized_input": "7e7348738e3865c438e9d84cd4f004e4ed16266236ff52c7f65449dbfe4187d8",
+    "saved_report": "c04175b0b07843074de1d25e005f029ca61dc793681dc590873c5ded78db83a6"
+  }
+}

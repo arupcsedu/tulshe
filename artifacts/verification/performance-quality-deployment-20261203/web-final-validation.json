@@ -1,0 +1,28 @@
+{
+  "implementation_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+  "logs": {
+    "web-final-build.log": {
+      "bytes": 372,
+      "sha256": "f4dcd4182369dc0416c7b7f20bb373d83878e65a5b675f8700381c38aefaa0b4"
+    },
+    "web-final-tests.log": {
+      "bytes": 193,
+      "sha256": "a74f73eadf6913c33a378cf4a9bb678b7c3639e54d0d1f94932d6cbe6afc7510"
+    },
+    "web-final-typecheck.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "receipt_sha256": "6647aa78658f5dd18845fcbf89e67a169da2f1c3be4d90c11bffc77efa4c2a42",
+  "root_observed_exit_codes": {
+    "production_build": 0,
+    "typescript": 0,
+    "web_unit": 0
+  },
+  "schema_version": "1.0.0",
+  "scope": "root-observed local validation; no hosted CI or independent execution attestation",
+  "status": "PASS",
+  "web_test_files_passed": 30,
+  "web_tests_passed": 646
+}

@@ -1,0 +1,22 @@
+{
+  "api_private_ca_jwks_verification": true,
+  "browser_ignore_https_errors": true,
+  "browser_tls_certificate_verification": false,
+  "browser_trust_qualified": false,
+  "checks": {
+    "app_logout_rejects_session": true,
+    "authenticated_identity": true,
+    "bound_issuer_subject": true,
+    "expected_issuer": true,
+    "pkce_s256": true,
+    "reload_same_identity": true,
+    "state_nonce_present": true
+  },
+  "external_provider_qualified": false,
+  "mfa_qualified": false,
+  "production_qualified": false,
+  "receipt_sha256": "32079bb20eab3190aa533763c90ad573834111c40151161b4457fbab1e27a399",
+  "scope": "real local Keycloak TLS/API and seven OIDC workflow checks; browser certificate errors were ignored; no external vendor, browser-trust or MFA qualification",
+  "source_head": "fa5b85a089c1e6aa53dfb39dbf07d45ec030be0a",
+  "status": "PASS"
+}

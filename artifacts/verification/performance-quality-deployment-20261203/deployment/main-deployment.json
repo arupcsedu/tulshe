@@ -1,0 +1,11 @@
+{
+  "moderation_mode": "development",
+  "production_qualified": false,
+  "receipt_sha256": "fd29c700db96228294ccbb5c5b3f71213e7675bc2eb4dae4addd16dd99264e17",
+  "restart_seconds": 6.6246319795027375,
+  "runtime_environment_unchanged": true,
+  "services_checked": 15,
+  "source_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+  "status": "PASS",
+  "work_and_finance_unchanged_during_restart": true
+}

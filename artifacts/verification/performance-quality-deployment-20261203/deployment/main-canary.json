@@ -1,0 +1,34 @@
+{
+  "authoritative_usage": {
+    "authoritative": true,
+    "input_tokens": 25,
+    "output_tokens": 66,
+    "total_derivation": "checked_input_plus_output",
+    "total_tokens": 91
+  },
+  "canonical_state": "completed",
+  "charged_credits": 20,
+  "closed_execution_leases": 1,
+  "delivery_seconds": 5.481955466791987,
+  "economic_qualified": false,
+  "first_visible_seconds": 3.0712777553126216,
+  "human_quality_qualified": false,
+  "job_posts": 1,
+  "live_deployed_source_verified_by_browser_runner": false,
+  "model_id": "Qwen/Qwen3.5-9B",
+  "physical_device": 0,
+  "production_qualified": false,
+  "quote_posts": 1,
+  "receipt_sha256": "ae1984954409481631366a5c7aaf368ab86ce229c6a90d2afc5199778870c9fa",
+  "release_id": "qwen35-9b-c2022362-vllm-0191",
+  "released_credits": 0,
+  "runtime_pins": {
+    "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+    "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+    "template_digest": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "tokenizer_digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+  },
+  "source_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+  "source_separately_verified_by_root_deployment_and_final_audit": true,
+  "status": "PASS"
+}

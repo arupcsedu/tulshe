@@ -1,0 +1,480 @@
+{
+  "campaign_id": "native-web-music-v3",
+  "campaign_seconds": 34.40323251392692,
+  "cohorts": {
+    "native-web-music-v3-song-acestep15": {
+      "admission_unknown": 0,
+      "admitted": 2,
+      "authoritative_token_usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "requests": 0,
+        "total_tokens": 0
+      },
+      "client_first_text_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": null,
+        "p95": null,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact_binomial_order_statistic",
+          "reason": "no_observations",
+          "upper": null
+        },
+        "samples": 0
+      },
+      "completion_of_admitted": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.34238022750665303,
+        "successes": 2,
+        "total": 2,
+        "upper": 1
+      },
+      "completion_of_offered": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.34238022750665303,
+        "successes": 2,
+        "total": 2,
+        "upper": 1
+      },
+      "cpu_jobs_with_incomplete_model_pins": 0,
+      "end_to_end_observed_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 6.672594195231795,
+        "p95": 8.436120031401515,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 6.672594195231795,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 2
+      },
+      "first_text_scope": "Client-visible text delta/DOM observation, not a token timestamp inside the model; unknown first-output kinds are excluded.",
+      "held_or_active_jobs": 0,
+      "job_posts": 2,
+      "mechanical_goodput_of_offered": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.34238022750665303,
+        "successes": 2,
+        "total": 2,
+        "upper": 1
+      },
+      "offered": 2,
+      "outcomes": {
+        "cancelled": 0,
+        "completed": 2,
+        "failed": 0,
+        "not_started": 0,
+        "partial": 0,
+        "rejected": 0,
+        "timeout": 0,
+        "unknown": 0
+      },
+      "planned": 2,
+      "quote_posts": 2,
+      "successful_delivery_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 6.672594195231795,
+        "p95": 8.436120031401515,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 6.672594195231795,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 2
+      }
+    },
+    "native-web-music-v3-text-qwen35-9b": {
+      "admission_unknown": 0,
+      "admitted": 2,
+      "authoritative_token_usage": {
+        "input_tokens": 72,
+        "output_tokens": 448,
+        "requests": 2,
+        "total_tokens": 520
+      },
+      "client_first_text_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 4.146437244489789,
+        "p95": 5.696855717338622,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 4.146437244489789,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 2
+      },
+      "completion_of_admitted": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.34238022750665303,
+        "successes": 2,
+        "total": 2,
+        "upper": 1
+      },
+      "completion_of_offered": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.34238022750665303,
+        "successes": 2,
+        "total": 2,
+        "upper": 1
+      },
+      "cpu_jobs_with_incomplete_model_pins": 0,
+      "end_to_end_observed_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 11.175987773574889,
+        "p95": 14.539594795554876,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 11.175987773574889,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 2
+      },
+      "first_text_scope": "Client-visible text delta/DOM observation, not a token timestamp inside the model; unknown first-output kinds are excluded.",
+      "held_or_active_jobs": 0,
+      "job_posts": 2,
+      "mechanical_goodput_of_offered": {
+        "confidence": 0.95,
+        "estimate": 0.0,
+        "lower": 0,
+        "successes": 0,
+        "total": 2,
+        "upper": 0.6576197724933469
+      },
+      "offered": 2,
+      "outcomes": {
+        "cancelled": 0,
+        "completed": 2,
+        "failed": 0,
+        "not_started": 0,
+        "partial": 0,
+        "rejected": 0,
+        "timeout": 0,
+        "unknown": 0
+      },
+      "planned": 2,
+      "quote_posts": 2,
+      "successful_delivery_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 11.175987773574889,
+        "p95": 14.539594795554876,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 11.175987773574889,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 2
+      }
+    }
+  },
+  "collection_scope": "direct read-only owned staging SQL joined to browser observations; not authenticated Staff export",
+  "denominators": {
+    "admission_unknown": 0,
+    "admitted": 4,
+    "authoritative_token_usage": {
+      "input_tokens": 72,
+      "output_tokens": 448,
+      "requests": 2,
+      "total_tokens": 520
+    },
+    "client_first_text_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": 4.146437244489789,
+      "p95": 5.696855717338622,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": 4.146437244489789,
+        "method": "exact_binomial_order_statistic",
+        "reason": "sample_too_small_for_finite_two_sided_bound",
+        "upper": null
+      },
+      "samples": 2
+    },
+    "completion_of_admitted": {
+      "confidence": 0.95,
+      "estimate": 1.0,
+      "lower": 0.5101091635454027,
+      "successes": 4,
+      "total": 4,
+      "upper": 1
+    },
+    "completion_of_offered": {
+      "confidence": 0.95,
+      "estimate": 1.0,
+      "lower": 0.5101091635454027,
+      "successes": 4,
+      "total": 4,
+      "upper": 1
+    },
+    "cpu_jobs_with_incomplete_model_pins": 0,
+    "end_to_end_observed_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": 8.436120031401515,
+      "p95": 14.539594795554876,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": 11.175987773574889,
+        "method": "exact_binomial_order_statistic",
+        "reason": "sample_too_small_for_finite_two_sided_bound",
+        "upper": null
+      },
+      "samples": 4
+    },
+    "first_text_scope": "Client-visible text delta/DOM observation, not a token timestamp inside the model; unknown first-output kinds are excluded.",
+    "held_or_active_jobs": 0,
+    "job_posts": 4,
+    "mechanical_goodput_of_offered": {
+      "confidence": 0.95,
+      "estimate": 0.5,
+      "lower": 0.15003898915214947,
+      "successes": 2,
+      "total": 4,
+      "upper": 0.8499610108478506
+    },
+    "offered": 4,
+    "outcomes": {
+      "cancelled": 0,
+      "completed": 4,
+      "failed": 0,
+      "not_started": 0,
+      "partial": 0,
+      "rejected": 0,
+      "timeout": 0,
+      "unknown": 0
+    },
+    "planned": 4,
+    "quote_posts": 4,
+    "successful_delivery_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": 8.436120031401515,
+      "p95": 14.539594795554876,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": 11.175987773574889,
+        "method": "exact_binomial_order_statistic",
+        "reason": "sample_too_small_for_finite_two_sided_bound",
+        "upper": null
+      },
+      "samples": 4
+    }
+  },
+  "economic_qualified": false,
+  "economics": {
+    "actual_fiat_usd": null,
+    "allocation_evidence_provided": false,
+    "declared_allocation_estimate_usd": null,
+    "economic_qualified": false,
+    "hardware_invoice_provided": false,
+    "landed_cost_usd_per_success": null,
+    "recorded_hardware_invoice_total_usd": null,
+    "sampled_gpu_electricity_estimate_usd": null,
+    "scope": "Declared rates produce models only. GPU-only electricity is not node/PUE or actual billed cost. Actual economics additionally require reviewed invoices, allocation/utilization and full infrastructure evidence."
+  },
+  "hardware": [
+    {
+      "clock_matches_campaign": true,
+      "covered_campaign_seconds": 34.40323251392692,
+      "node_energy_joules": null,
+      "nvml_cumulative_energy": {
+        "exact_campaign_window_joules": null,
+        "observation_joules": 285785.52,
+        "status": "different_clock_or_partial_window"
+      },
+      "physical_device": 0,
+      "power_sample_count": 70,
+      "sampled_power_coverage_complete": true,
+      "sampled_power_covered_joules": 3840.2862928675813,
+      "sampled_power_full_window_joules": 3840.2862928675813,
+      "source_sha256": "888c9c92054c95ea0fd2737f82bc27ad4593d074511fe63b71e905b3f08e253e"
+    },
+    {
+      "clock_matches_campaign": true,
+      "covered_campaign_seconds": 34.40323251392692,
+      "node_energy_joules": null,
+      "nvml_cumulative_energy": {
+        "exact_campaign_window_joules": null,
+        "observation_joules": 340435.823,
+        "status": "different_clock_or_partial_window"
+      },
+      "physical_device": 4,
+      "power_sample_count": 70,
+      "sampled_power_coverage_complete": true,
+      "sampled_power_covered_joules": 2594.046489679543,
+      "sampled_power_full_window_joules": 2594.046489679543,
+      "source_sha256": "888c9c92054c95ea0fd2737f82bc27ad4593d074511fe63b71e905b3f08e253e"
+    }
+  ],
+  "kernel_measurements": [],
+  "logical_execution": {
+    "anomalous_leases": 0,
+    "coverage_complete": true,
+    "cpu_leases": 0,
+    "jobs_missing_history": 0,
+    "jobs_with_claim_gaps": 0,
+    "lease_count": 4,
+    "logical_gpu_allocation_seconds": 19.391989000000002,
+    "native_kernel_seconds": null,
+    "open_leases": 0,
+    "overlap_deduplicated": false,
+    "per_physical_device_seconds": {
+      "0": 15.287456,
+      "4": 4.104533
+    },
+    "scope": "Union of recorded logical dispatcher lease intervals per physical device. Logical closure does not confirm CUDA release; request lease seconds overlap and cannot be added as hardware use.",
+    "summed_request_lease_seconds_nonadditive": 19.391989000000002,
+    "unknown_placement_leases": 0
+  },
+  "maximum_observed_inflight": 2,
+  "model_pin_coverage": {
+    "accepted_with_complete_model_pins": 4,
+    "cpu_with_incomplete_model_pins": 0,
+    "scope": "Unavailable model/release/runtime/checkpoint pins remain null only with matching complete closed CPU-only lease evidence. This does not invent an engine, model execution, GPU time or actual cost."
+  },
+  "native_kernel_seconds": null,
+  "production_slo_qualified": false,
+  "quality_qualified": false,
+  "records": [
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "max_credits": 20,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "2305e44b414bace6828e4041761848fec5d44f1c8e4ae1b0d5bec1f70f2f4dad",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "cohort": "native-web-music-v3-text-qwen35-9b",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 11.175987773574889,
+      "first_output_kind": "visible_text",
+      "first_output_seconds": 4.146437244489789,
+      "mechanical_valid": true,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "f93fedd93055d2438c364272f4a2255bf3554047a19ea4f717f1349ce210e2b4",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "submit_to_end_seconds": 9.20360266789794
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 50,
+        "max_credits": 50,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "839bbe801f04a78de44d6c96099cc2b100cf7f1f713891d0443a6911305d9247",
+      "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+      "cohort": "native-web-music-v3-song-acestep15",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 6.672594195231795,
+      "first_output_kind": "asset_ready",
+      "first_output_seconds": 6.672587302513421,
+      "mechanical_valid": true,
+      "mode": "song",
+      "model_id": "ACE-Step/Ace-Step1.5",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "af2043a76f0c786501438c0672ed3db80fbe55de4dcc98c882d0ae9210f97687",
+      "release_id": "acestep15-turbo-19671f40-native-v1",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "submit_to_end_seconds": 4.727356515824795
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 20,
+        "max_credits": 20,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "1be82312828808d26a0a7407bf8b703344fc67577e0fcf76fe9065a2692b761f",
+      "checkpoint_digest": "36b89a9886d94351c29c1c82a0c2c393b1b8837c848a3f63d9a4c10635ab05d5",
+      "cohort": "native-web-music-v3-text-qwen35-9b",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 14.539594795554876,
+      "first_output_kind": "visible_text",
+      "first_output_seconds": 5.696855717338622,
+      "mechanical_valid": true,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "f93fedd93055d2438c364272f4a2255bf3554047a19ea4f717f1349ce210e2b4",
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "submit_to_end_seconds": 11.833121925592422
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 50,
+        "max_credits": 50,
+        "released_credits": 0,
+        "state": "completed"
+      },
+      "case_sha256": "c26e1186f39485b4be60f4f8a5f5c7212602c7571ab347edca4ed2859959dc26",
+      "checkpoint_digest": "70e07c353fbbfe2bc5b62743c8cee48a11c530d55765e52d746dbf9dba17c106",
+      "cohort": "native-web-music-v3-song-acestep15",
+      "current_canonical_state": "completed",
+      "end_to_end_seconds": 8.436120031401515,
+      "first_output_kind": "asset_ready",
+      "first_output_seconds": 8.43611412961036,
+      "mechanical_valid": true,
+      "mode": "song",
+      "model_id": "ACE-Step/Ace-Step1.5",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "af2043a76f0c786501438c0672ed3db80fbe55de4dcc98c882d0ae9210f97687",
+      "release_id": "acestep15-turbo-19671f40-native-v1",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "submit_to_end_seconds": 5.756716902367771
+    }
+  ],
+  "request_kernel_attribution": "not_established_for_remote_or_batched_engines",
+  "schema_version": "1.0.0",
+  "source_head": "2f5f98bc294ce035dc896b02629a2797c1c10a43",
+  "source_receipt_sha256": {
+    "canonical_observations": "557ba6392e13d954eb119f487645348add8ed0941cf5e4261f5893b2101dd806",
+    "collection": "7d3579bb8f110d40b145b52b009227b85d3d8ed0d0328ef282b031693445afcd",
+    "normalized_input": "de9be97ac9aa2a9660433f39ed3cf3d0634e9d3d217ed7149b9f57d872eeb441",
+    "saved_report": "4e5c9b810208c308b8f18958c8177ca97b5f503c223468caf5f90a0e6a03c351"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "all_table_counts_match": true,
+  "dump_bytes": 352524,
+  "jobs_missing_pins": 0,
+  "plaintext_persisted_on_disk": false,
+  "receipt_sha256": "cf046861c749abb7e942346003b2f93aee0f9502803a7428a78ef2a7a5cd5d2e",
+  "regional_rpo_rto_qualified": false,
+  "restore_wall_seconds": 1.2159197023138404,
+  "restored_jobs": 29,
+  "scope": "encrypted owned staging application snapshot restore; not encrypted main-database deployment or regional recovery",
+  "source_jobs": 29,
+  "source_modified": false,
+  "source_sha": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+  "status": "PASS",
+  "unbalanced_journals": 0,
+  "wallet_projection_drift": 0
+}

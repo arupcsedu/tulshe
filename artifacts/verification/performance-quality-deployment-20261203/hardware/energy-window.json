@@ -1,0 +1,41 @@
+{
+  "actual_fiat_usd": null,
+  "devices": [
+    {
+      "all_readings_successful": true,
+      "clock_and_device_identity_stable": true,
+      "counter_decreases": 0,
+      "counter_energy_joules": 489623.996,
+      "counter_energy_kwh": 0.13600666555555554,
+      "max_sample_gap_seconds": 0.8083632895722985,
+      "observation_seconds": 7003.745558961295,
+      "peak_observed_power_watts": 280.519,
+      "physical_device": 0,
+      "sample_count": 13823
+    },
+    {
+      "all_readings_successful": true,
+      "clock_and_device_identity_stable": true,
+      "counter_decreases": 0,
+      "counter_energy_joules": 552106.798,
+      "counter_energy_kwh": 0.15336299944444443,
+      "max_sample_gap_seconds": 0.8079620460048318,
+      "observation_seconds": 7003.744801958092,
+      "peak_observed_power_watts": 316.826,
+      "physical_device": 4,
+      "sample_count": 13823
+    }
+  ],
+  "economic_qualified": false,
+  "node_energy_joules": null,
+  "per_request_allocation": null,
+  "pue": null,
+  "raw_bytes": 7648406,
+  "raw_sha256": "cdef1fdda5051e4ad74da152040de2ebab9ad037aef3cb5e81916ba5d442c70c",
+  "receipt_sha256": "9615aabbe1eae70aa874bf96a4da9078df345e83c1c7e3080fa837e05ba42c85",
+  "rows": 27646,
+  "schema_version": "1.0.0",
+  "scope": "whole GPU-device observation includes idle, transitions and other work; no per-request allocation, node/PUE or actual billed cost",
+  "status": "PASS",
+  "window_scope": "complete saved device-observation window, including idle and other device work; not individual request or production workload energy"
+}

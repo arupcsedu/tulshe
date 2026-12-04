@@ -1,0 +1,133 @@
+{
+  "actual_fiat_usd": null,
+  "additional_fresh_cpu_research_afterfix": {
+    "accepted": 2,
+    "canonical_partial": 2,
+    "charged_credits_per_report": 80,
+    "charged_credits_total": 160,
+    "llm_inference": false,
+    "logical_gpu_allocation_seconds": 0,
+    "offered": 2,
+    "planned": 2,
+    "quality_qualified": false,
+    "source_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456"
+  },
+  "additional_main_canary": {
+    "accepted": 1,
+    "authoritative_input_tokens": 25,
+    "authoritative_output_tokens": 66,
+    "authoritative_total_tokens": 91,
+    "canonical_completed": 1,
+    "charged_credits": 20,
+    "delivery_seconds": 5.481955466791987,
+    "first_visible_seconds": 3.0712777553126216,
+    "source_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456"
+  },
+  "all_user_requests_complete": false,
+  "baseline": {
+    "containers": 84,
+    "final_comparison": "passed_with_exact_separate_one_canary_delta",
+    "final_main_jobs": 895,
+    "main_jobs": 894,
+    "receipt_sha256": "ca3bf0f8828ed86def6f3f0e5142dcc1b61b7fad0de220d6f01896a85089acd9",
+    "registered_profiles": 19,
+    "services": 15,
+    "source_head": "fa5b85a089c1e6aa53dfb39dbf07d45ec030be0a"
+  },
+  "campaign": "performance-quality-deployment-20261203",
+  "cloud_deployment_qualified": false,
+  "control_plane_source_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+  "cpu_research": {
+    "accepted": 2,
+    "actual_fiat_usd": null,
+    "canonical_partial": 2,
+    "charged_credits_per_report": 80,
+    "charged_credits_total": 160,
+    "llm_inference": false,
+    "logical_gpu_allocation_seconds": 0,
+    "offered": 2,
+    "planned": 2
+  },
+  "documentation_evidence_commit_and_push": "separate_root_publication_step",
+  "economic_qualified": false,
+  "failure_history": {
+    "browser_preparation_failures_in_planned_denominator": true,
+    "earlier_posthoc_extraction_failures": 2,
+    "failed_private_payloads_published": false,
+    "original_collector_failures_retained": true,
+    "original_profiler_pass": false,
+    "unknown_browser_outcomes_rewritten_as_pass": false,
+    "unsupported_seed_preparation_retained": true
+  },
+  "fleet_qualified": false,
+  "local_closeout_passed": true,
+  "main_application_source_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+  "native_web": {
+    "admission_unknown": 2,
+    "admitted": 27,
+    "canonical_completed": 27,
+    "client_completed": 25,
+    "client_partial": 0,
+    "client_unknown": 2,
+    "not_offered": 7,
+    "offered": 31,
+    "planned": 38,
+    "rejected": 2,
+    "unique_accepted_jobs": 27
+  },
+  "pending_root_closeout": [],
+  "period": "2026-12-03 through 2026-12-04",
+  "phase_source_heads": {
+    "burst": "6de0a59e0b9e46d1fb8e0933736c5eba25473916",
+    "cpu-live-research": "2f5f98bc294ce035dc896b02629a2797c1c10a43",
+    "image-video": "6de0a59e0b9e46d1fb8e0933736c5eba25473916",
+    "native-web-music": "cb73db9fe5fcc67fdc05cd52eed14a3ad9f3a3ed",
+    "native-web-music-v2": "3d24d931fe21eeb2d58fcb780c750a3dd8edf75f",
+    "native-web-music-v3": "2f5f98bc294ce035dc896b02629a2797c1c10a43",
+    "text-speech": "fa5b85a089c1e6aa53dfb39dbf07d45ec030be0a",
+    "text-speech-funded": "6de0a59e0b9e46d1fb8e0933736c5eba25473916"
+  },
+  "production_eligible": false,
+  "production_slo_qualified": false,
+  "quality_qualified": false,
+  "schema_version": "1.0.0",
+  "status": "local_engineering_closeout_passed_no_production_qualification",
+  "unqualified": [
+    "representative_production_slos",
+    "human_semantic_media_and_accessibility_quality",
+    "actual_fiat_tco_node_energy_pue",
+    "per_request_batched_kernel_attribution",
+    "authentic_supplier_payment_oidc_and_moderation",
+    "actual_rds_iam_and_managed_kms",
+    "contracted_overflow_and_multi_host_fleet_recovery"
+  ],
+  "validation": {
+    "authentic_vendor_payment_qualified": false,
+    "focused_cpu": {
+      "passed": 516,
+      "receipt_sha256": "96f1d953c567d9bb14207e7186b893d3a12529f51da65998e0358b9164144ebe",
+      "skipped": 0,
+      "status": "recorded_pass"
+    },
+    "owned_postgres": {
+      "passed": 52,
+      "receipt_sha256": "0b3949bf0bbbda78c43732884c7a13843db53c4678777d115895c1f242daa5fc",
+      "skipped": 8,
+      "status": "recorded_pass"
+    },
+    "signed_payment_fixture_http": {
+      "passed": 8,
+      "receipt_sha256": "5cff95d61a9ac81f8465c719917e8cc69bf2db1485e1515c020b8869cac47e81",
+      "skipped": 0,
+      "status": "recorded_pass"
+    },
+    "web_unit_build_repeat": {
+      "build_exit_code": 0,
+      "scope": "root-observed local execution; no independent hosted test-origin attestation",
+      "status": "PASS",
+      "typescript_exit_code": 0,
+      "web_test_files": 30,
+      "web_tests": 646
+    }
+  }
+}

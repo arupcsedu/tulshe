@@ -1,0 +1,33 @@
+{
+  "control_plane_source_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+  "files_sha256": {
+    "accessibility.json": "0eb7ab4a9203f546e767aeb3049f10ee85c9b9767e3461b6226e4f09e4d499e2",
+    "deployment/final-main-audit.json": "1ed88e13aca18faed5c03798b9df48c764f06e4c46bff315af05b354ae55f923",
+    "deployment/local-oidc.json": "626ac6ddaa56d46442a8ab7ac1ec8c442f0d7c48dec72ab3e2b41da1edb461f3",
+    "deployment/local-postgres-luks.json": "91ef21ca830e386e9f0d77ab4b03f01424d08c12da3844b6772997b8420efedc",
+    "deployment/main-canary.json": "d06077db737085466708542e12b14665811b2c40df327b49fe0e73036641e3e5",
+    "deployment/main-deployment.json": "82dae3c82ae835e9721cc26c808e272de46cd0c7c67c02c6ed85e41281047a61",
+    "deployment/main-readiness.json": "8295493301fb9d89cb82d5a40e3124a648d189f0f52bd041da890bbec7a4908a",
+    "deployment/staging-cleanup.json": "ad4b3abe7515eda7b5d59160a048a1860d126b7eba44cd7acf2d1aa1ba6761ba",
+    "hardware/energy-window.json": "32f3616b67ea66e722a8a8fc7c88482a241c94a987518f9c18a2e1bf260deb29",
+    "kernel/posthoc-speech.json": "ac260452d73bdec62a399a1c49103e2a709f07da228f5d6eef5ac31b4a75afa3",
+    "phases/burst.json": "6a7951013fa1e92149a11fc0997a01a254f3188ab3b852bae2e35dcbbdfd1493",
+    "phases/cpu-live-research.json": "0db3e9db7abb6e14e9ab74e4a781d05db47ee673d69903e2ad5477db6605bf4c",
+    "phases/image-video.json": "f3c9490d0978087ae34904798e45f61a0f84b687bc9a59867d6d1e2c32e6dea8",
+    "phases/native-web-music-v2.json": "5007ac61e50baefaaa4e43ea6e6e855234c844a24500fd95d31e8e81ce05e2d5",
+    "phases/native-web-music-v3.json": "7dfe52e4f1430a349dbb0d2ce8ed9c98add998c24bd9805517f319c8b988fffd",
+    "phases/native-web-music.json": "19da66d36b228ea85bd97bed98f32d2ad563c6d435cc173fc6e8ef3a551934e0",
+    "phases/research-afterfix.json": "99074cc560f098a37289cb63561664657aba9c65435fe0a9bb2d630014d90685",
+    "phases/text-speech-funded.json": "4a325422b4ada92a05c946e6347ca70395f1d510dbf6a441efcd14450a39b47b",
+    "phases/text-speech.json": "4079e71491d08563fc9d4cab67f9a792b36fc05e7ada5d6ebde7fcf4283218bc",
+    "quality.json": "1c241384fedb14f9d4e4176a28225d87a29c115c53565e6cdf0763b4d16ff764",
+    "recovery/native-registry.json": "435fcbdeaa344ba578d90e5d61f4c2320c20d6447b8bbfa3f83db268cd70848a",
+    "recovery/postgres.json": "76008b262e964ba093b59217c2d3f8bfe3381094cce4c9360a2d82f1a873bf18",
+    "research/afterfix.json": "fde0ed4eaba852a9e95a391a027388d036be7f2dbd25e44257c14d3dff72078a",
+    "source-closeout.json": "5d699d0f03c21a96aad5b66b65a6e56d69ac5fda6586d6155ae7b25705162930",
+    "summary.json": "ba061694a85810101a9240f982bf9239db3e20a6ad8e48d903a3497e53c716ba",
+    "web-final-validation.json": "9be12587cb2723752bda8db080729fa64100bffa5f64b06d52ff54861d673036"
+  },
+  "public_projection": "whitelisted scalar metrics, hashes and public model pins; no raw private payloads",
+  "schema_version": "1.0.0"
+}

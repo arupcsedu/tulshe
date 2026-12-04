@@ -1,0 +1,24 @@
+{
+  "cryptographic_origin_authenticated": false,
+  "derived_sha256": "8ba45ee1e0877193b12e107d68535ae573293ae6e5e4077d7faee46f313313da",
+  "derived_size_bytes": 6175434,
+  "full_source_scanned": true,
+  "kernel_duration_sum_seconds": 0.448697575,
+  "kernel_events": 76145,
+  "kernel_gpu_seconds": 0.448697575,
+  "original_extraction_failures_preserved": 2,
+  "original_profiler_pass": false,
+  "production_qualified": false,
+  "raw_sha256": "8933cc85d94e5a1b0d89f8e429d670ea5d387c32c6e9a33d2722cac338cdeb2c",
+  "raw_size_bytes": 168714549,
+  "receipt_sha256": "d2f283db5872ef739870631f0fd1a4d54b181efd092697a530bc780e9b027236",
+  "schema_version": "1.0.0",
+  "scope": "posthoc selected-event measurement of separate direct native speech process; original profiler failed; no browser request attribution",
+  "selected_category_counts": {
+    "kernel": 76145,
+    "user_annotation": 1
+  },
+  "selected_event_count": 76146,
+  "source_event_count": 607619,
+  "web_request_attribution": false
+}

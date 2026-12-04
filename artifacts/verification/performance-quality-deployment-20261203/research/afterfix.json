@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "all_exact_citation_bindings": true,
+      "charged_credits": 80,
+      "claim_count": 24,
+      "completion_reason": "curated_results_exhausted",
+      "independent_corroboration": false,
+      "live_capture": true,
+      "llm_synthesis": false,
+      "source_count": 3,
+      "source_family": "NASA",
+      "state": "partial"
+    },
+    {
+      "all_exact_citation_bindings": true,
+      "charged_credits": 80,
+      "claim_count": 7,
+      "completion_reason": "curated_results_exhausted",
+      "independent_corroboration": false,
+      "live_capture": true,
+      "llm_synthesis": false,
+      "source_count": 1,
+      "source_family": "NWS",
+      "state": "partial"
+    }
+  ],
+  "human_observations": 0,
+  "independent_transport_proof": false,
+  "original_defective_reports_retained": true,
+  "production_qualified": false,
+  "quality_qualified": false,
+  "receipt_sha256": "d64821699404d284cf31b3073e5c1664ba8b00e47237bee4de5075841ab760d0",
+  "scope": "separate fresh CPU extractive canaries; source-family filtering corrected, deliverables remain partial; no LLM, GPU or independent world-truth qualification",
+  "source_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+  "source_sha256": "de39d37a544eacf8f77d33f87576c5eb4e494bc34e26eda6a3bebd3016eb2dfe",
+  "status": "MECHANICALLY_VERIFIED_PARTIAL",
+  "world_truth_qualified": false
+}

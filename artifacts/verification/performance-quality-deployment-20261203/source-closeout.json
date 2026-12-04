@@ -1,0 +1,200 @@
+{
+  "baseline_head": "fa5b85a089c1e6aa53dfb39dbf07d45ec030be0a",
+  "files": [
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "apps/web/src/styles.css",
+      "sha256": "f387d2bef0ad0021a44da290df3923c55b7a7dd14d5963f070cae74d364c2cc9"
+    },
+    {
+      "included_in_main_canary_source_receipt": true,
+      "matches_implementation_commit": true,
+      "repository_file": "apps/web/vite.config.ts",
+      "sha256": "ec8216357493b4a342e40185b09254bd981ffeb66ba1380fc861833cacda863f"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "evaluation/quality/pilot-policy.json",
+      "sha256": "5e3651880c2b1b0f898d31dcfca883a238897bf928d11f91d5ada21972d7aeca"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "evaluation/quality/reviewers.template.json",
+      "sha256": "13bf44c3e21b1d0e8624bc175d9c621a261fd70d7d4d6952f8f32580dab69d78"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "infra/encrypted_postgres_drill.py",
+      "sha256": "7ecbc8c400a800af4d8c4fb12ad5b9811a929fea929340657b83263c696fb299"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "infra/gpu/kernel_extract.py",
+      "sha256": "a2a4e0ac48f7a6ff541d44d4a1c520be37e72fb55401979cda72b68b60c31673"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "infra/gpu/test_kernel_extract.py",
+      "sha256": "c9d7bb925516449a53029f4c46b4cd2ce436a5f60ffde449ca9b5ce866525a23"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "infra/gpu/web_workload_pilot.json",
+      "sha256": "8ceba050cdaabdbbbdb9289fd35bd35852839b60b0626ff09171a1c42597723a"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "infra/native_registry_backup.py",
+      "sha256": "fda313cc47c37eb7fc525cace13e537dfbdb4b17334bfd35e5aa76db02773ed0"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "infra/performance_report.py",
+      "sha256": "66cf1a6f8d11e6fdf10a7ec60819d1cb62f39951891349196a66b971a53b8944"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "infra/test_encrypted_postgres_drill.py",
+      "sha256": "58cb8d14f6aad43d94b89359b0fab0ede2066650396acfaf0dbad74a72c04e50"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "infra/test_native_registry_backup.py",
+      "sha256": "fb9adc2b3982a5a08c2a143c9039bf3a0370c46a8189bb8e769d7ad0463d9de3"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "infra/test_performance_report.py",
+      "sha256": "258b18ccf84dc8a63d0be1b75ba3ad0ef23627b49faa5103b74384e67497ca16"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "ml/quality_review.py",
+      "sha256": "7a2b55c42f211d46c5f8b8cf97601647a7d8d871197d1070db580becfb5b25e6"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "ml/test_quality_review.py",
+      "sha256": "3770cf72f53b14de7dff230d7ed1edcc0a06063ea51ed35055b4ee7a061a45cd"
+    },
+    {
+      "included_in_main_canary_source_receipt": true,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/crypto.py",
+      "sha256": "64bcfbd7c256702b558dfb17ab3b872ba23c1db9a0af8c323551965f98070e73"
+    },
+    {
+      "included_in_main_canary_source_receipt": true,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/database_security.py",
+      "sha256": "0a82f1986a684aef5a4a1a8b98faea04ef34752287deb2c8ba3e24fb01f438d3"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/database_storage.py",
+      "sha256": "32720b557e2b23243c575ca3207960d84b8c19500ff31ce6c296e2645df673c5"
+    },
+    {
+      "included_in_main_canary_source_receipt": true,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/jobs.py",
+      "sha256": "d68a5ed718ca2edd87b6d6b2507760e5ce9eacd9f278ebba4b7fdbc1e02f3a27"
+    },
+    {
+      "included_in_main_canary_source_receipt": true,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/kms_keyring.py",
+      "sha256": "5bfb1e660d09b7c4d3ce5b75a4d336bb476437df0bb7c23abc4dd74f54b8d01f"
+    },
+    {
+      "included_in_main_canary_source_receipt": true,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/main.py",
+      "sha256": "8c0fec2b461bd617d5319a8459a07bcba9cd41188b403799cf77f8f0c31574b4"
+    },
+    {
+      "included_in_main_canary_source_receipt": true,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/operations.py",
+      "sha256": "acd9aacd6bc125cf272d69d7ae832362d23265ba33d2acf091b99c5fcdf623a8"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/test_database_security.py",
+      "sha256": "28687fdc2e39be2946035840f11eb42cd0e0ab45edb082719ce2c541d7b19c37"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/test_database_storage.py",
+      "sha256": "d79136a3e3184c904a38ae69d75c1c3bd543333a90271a2babb3c461f405941d"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/test_kms_keyring.py",
+      "sha256": "104f1e88dfabf609218e43960ce1afd22309a9ca17987cbe4710d47ff5622f85"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "services/api/test_provider_reconciliation.py",
+      "sha256": "7dabd25cbf027908390894e6953862633a4cda7058d86d425597934496b3ace5"
+    },
+    {
+      "included_in_main_canary_source_receipt": true,
+      "matches_implementation_commit": true,
+      "repository_file": "services/research/curated.py",
+      "sha256": "cdcdaae95adaa80a837f97a7312bb80f851ddf2e42eb7e16589c69dc1f30dda8"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "tests/verification/backend_web_branch/test_provider_canonical.py",
+      "sha256": "c0b0c2110ad731a644aa2b87c49b659f6e72040c12919aabf44bee47736365db"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "tests/verification/general_web/test_curated_context.py",
+      "sha256": "cad954f14d784ec8c41ff14ca97dbe85aa478a4d73d3857305f87630bc953d40"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "tests/verification/general_web/test_curated_primary.py",
+      "sha256": "2811da89371562e4e6428c9c61d2cee56c244033c65d0326535aad20eced3483"
+    },
+    {
+      "included_in_main_canary_source_receipt": false,
+      "matches_implementation_commit": true,
+      "repository_file": "tools/performance_web.mjs",
+      "sha256": "a90c5a860d8d96538041c08bed04d5ecd0b1f1cdd4df6c833151965e4b1a42e8"
+    }
+  ],
+  "implementation_files_match": true,
+  "implementation_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+  "main_canary_source_files_match": true,
+  "receipt_sha256": "feddef53ad22ef109fa7e4719e49a01152b19569b9ee2d35365cd116639b0454",
+  "schema_version": "1.0.0",
+  "scope": "read-only byte comparison of campaign implementation and main-canary source files against the deployed Git commit; final documentation/evidence commit is separate",
+  "source_annotation_manifest_sha256": "aa853b5b80a4399b3be234eab555536ab1423966730684577d865fcc726ffeca",
+  "status": "PASS",
+  "test_origin_authenticated": false
+}

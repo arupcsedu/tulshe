@@ -1,0 +1,28 @@
+{
+  "production_qualified": false,
+  "receipt_sha256": "c0df04273b0551c53d94aefc4f3806789c0d7f7bd7fd44dac8ccd7535fa92828",
+  "scope": "current local development readiness; main PostgreSQL TLS/managed storage are not qualified",
+  "services": {
+    "api": {
+      "database_storage_encryption_verified": false,
+      "database_tls_verified": false,
+      "http_status": 200,
+      "moderation_mode": "development",
+      "production_qualified": false,
+      "ready": true,
+      "storage_backend": "unconfigured"
+    },
+    "api-s3": {
+      "database_storage_encryption_verified": false,
+      "database_tls_verified": false,
+      "http_status": 200,
+      "moderation_mode": "development",
+      "production_qualified": false,
+      "ready": true,
+      "storage_backend": "unconfigured"
+    },
+    "web": {
+      "http_status": 200
+    }
+  }
+}

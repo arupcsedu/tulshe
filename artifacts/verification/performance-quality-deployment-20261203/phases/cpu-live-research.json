@@ -1,0 +1,330 @@
+{
+  "campaign_id": "live-research-quality",
+  "campaign_seconds": 31.41617198009044,
+  "cohorts": {
+    "live-research-quality-research-primary-brief": {
+      "admission_unknown": 0,
+      "admitted": 2,
+      "authoritative_token_usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "requests": 0,
+        "total_tokens": 0
+      },
+      "client_first_text_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": null,
+        "p95": null,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact_binomial_order_statistic",
+          "reason": "no_observations",
+          "upper": null
+        },
+        "samples": 0
+      },
+      "completion_of_admitted": {
+        "confidence": 0.95,
+        "estimate": 0.0,
+        "lower": 0,
+        "successes": 0,
+        "total": 2,
+        "upper": 0.6576197724933469
+      },
+      "completion_of_offered": {
+        "confidence": 0.95,
+        "estimate": 0.0,
+        "lower": 0,
+        "successes": 0,
+        "total": 2,
+        "upper": 0.6576197724933469
+      },
+      "cpu_jobs_with_incomplete_model_pins": 2,
+      "end_to_end_observed_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 8.08068243227899,
+        "p95": 11.1419517416507,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": 8.08068243227899,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 2
+      },
+      "first_text_scope": "Client-visible text delta/DOM observation, not a token timestamp inside the model; unknown first-output kinds are excluded.",
+      "held_or_active_jobs": 0,
+      "job_posts": 2,
+      "mechanical_goodput_of_offered": {
+        "confidence": 0.95,
+        "estimate": 0.0,
+        "lower": 0,
+        "successes": 0,
+        "total": 2,
+        "upper": 0.6576197724933469
+      },
+      "offered": 2,
+      "outcomes": {
+        "cancelled": 0,
+        "completed": 0,
+        "failed": 0,
+        "not_started": 0,
+        "partial": 2,
+        "rejected": 0,
+        "timeout": 0,
+        "unknown": 0
+      },
+      "planned": 2,
+      "quote_posts": 2,
+      "successful_delivery_seconds": {
+        "censored": 2,
+        "method": "nearest_rank",
+        "p50": null,
+        "p95": null,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact_binomial_order_statistic",
+          "reason": "no_observations",
+          "upper": null
+        },
+        "samples": 0
+      }
+    }
+  },
+  "collection_scope": "direct read-only owned staging SQL joined to browser observations; not authenticated Staff export",
+  "denominators": {
+    "admission_unknown": 0,
+    "admitted": 2,
+    "authoritative_token_usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "requests": 0,
+      "total_tokens": 0
+    },
+    "client_first_text_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": null,
+      "p95": null,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": null,
+        "method": "exact_binomial_order_statistic",
+        "reason": "no_observations",
+        "upper": null
+      },
+      "samples": 0
+    },
+    "completion_of_admitted": {
+      "confidence": 0.95,
+      "estimate": 0.0,
+      "lower": 0,
+      "successes": 0,
+      "total": 2,
+      "upper": 0.6576197724933469
+    },
+    "completion_of_offered": {
+      "confidence": 0.95,
+      "estimate": 0.0,
+      "lower": 0,
+      "successes": 0,
+      "total": 2,
+      "upper": 0.6576197724933469
+    },
+    "cpu_jobs_with_incomplete_model_pins": 2,
+    "end_to_end_observed_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": 8.08068243227899,
+      "p95": 11.1419517416507,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": 8.08068243227899,
+        "method": "exact_binomial_order_statistic",
+        "reason": "sample_too_small_for_finite_two_sided_bound",
+        "upper": null
+      },
+      "samples": 2
+    },
+    "first_text_scope": "Client-visible text delta/DOM observation, not a token timestamp inside the model; unknown first-output kinds are excluded.",
+    "held_or_active_jobs": 0,
+    "job_posts": 2,
+    "mechanical_goodput_of_offered": {
+      "confidence": 0.95,
+      "estimate": 0.0,
+      "lower": 0,
+      "successes": 0,
+      "total": 2,
+      "upper": 0.6576197724933469
+    },
+    "offered": 2,
+    "outcomes": {
+      "cancelled": 0,
+      "completed": 0,
+      "failed": 0,
+      "not_started": 0,
+      "partial": 2,
+      "rejected": 0,
+      "timeout": 0,
+      "unknown": 0
+    },
+    "planned": 2,
+    "quote_posts": 2,
+    "successful_delivery_seconds": {
+      "censored": 2,
+      "method": "nearest_rank",
+      "p50": null,
+      "p95": null,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": null,
+        "method": "exact_binomial_order_statistic",
+        "reason": "no_observations",
+        "upper": null
+      },
+      "samples": 0
+    }
+  },
+  "economic_qualified": false,
+  "economics": {
+    "actual_fiat_usd": null,
+    "allocation_evidence_provided": false,
+    "declared_allocation_estimate_usd": null,
+    "economic_qualified": false,
+    "hardware_invoice_provided": false,
+    "landed_cost_usd_per_success": null,
+    "recorded_hardware_invoice_total_usd": null,
+    "sampled_gpu_electricity_estimate_usd": null,
+    "scope": "Declared rates produce models only. GPU-only electricity is not node/PUE or actual billed cost. Actual economics additionally require reviewed invoices, allocation/utilization and full infrastructure evidence."
+  },
+  "hardware": [
+    {
+      "clock_matches_campaign": true,
+      "covered_campaign_seconds": 31.41617198009044,
+      "node_energy_joules": null,
+      "nvml_cumulative_energy": {
+        "exact_campaign_window_joules": null,
+        "observation_joules": 302005.427,
+        "status": "different_clock_or_partial_window"
+      },
+      "physical_device": 0,
+      "power_sample_count": 64,
+      "sampled_power_coverage_complete": true,
+      "sampled_power_covered_joules": 2616.443178503774,
+      "sampled_power_full_window_joules": 2616.443178503774,
+      "source_sha256": "233fffa6c8e5c645abcb910f3b12a07a55c94d8fda0a60a1627681c12659123a"
+    },
+    {
+      "clock_matches_campaign": true,
+      "covered_campaign_seconds": 31.41617198009044,
+      "node_energy_joules": null,
+      "nvml_cumulative_energy": {
+        "exact_campaign_window_joules": null,
+        "observation_joules": 357618.907,
+        "status": "different_clock_or_partial_window"
+      },
+      "physical_device": 4,
+      "power_sample_count": 64,
+      "sampled_power_coverage_complete": true,
+      "sampled_power_covered_joules": 2253.135649011523,
+      "sampled_power_full_window_joules": 2253.135649011523,
+      "source_sha256": "233fffa6c8e5c645abcb910f3b12a07a55c94d8fda0a60a1627681c12659123a"
+    }
+  ],
+  "kernel_measurements": [],
+  "logical_execution": {
+    "anomalous_leases": 0,
+    "coverage_complete": true,
+    "cpu_leases": 2,
+    "jobs_missing_history": 0,
+    "jobs_with_claim_gaps": 0,
+    "lease_count": 2,
+    "logical_gpu_allocation_seconds": 0.0,
+    "native_kernel_seconds": null,
+    "open_leases": 0,
+    "overlap_deduplicated": false,
+    "per_physical_device_seconds": {},
+    "scope": "Union of recorded logical dispatcher lease intervals per physical device. Logical closure does not confirm CUDA release; request lease seconds overlap and cannot be added as hardware use.",
+    "summed_request_lease_seconds_nonadditive": 0.0,
+    "unknown_placement_leases": 0
+  },
+  "maximum_observed_inflight": 1,
+  "model_pin_coverage": {
+    "accepted_with_complete_model_pins": 0,
+    "cpu_with_incomplete_model_pins": 2,
+    "scope": "Unavailable model/release/runtime/checkpoint pins remain null only with matching complete closed CPU-only lease evidence. This does not invent an engine, model execution, GPU time or actual cost."
+  },
+  "native_kernel_seconds": null,
+  "production_slo_qualified": false,
+  "quality_qualified": false,
+  "records": [
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 80,
+        "max_credits": 80,
+        "released_credits": 0,
+        "state": "partial"
+      },
+      "case_sha256": "2d1fc17ac14a98568564706ab81ca3756cba280b0b238fdd8ed64c3be45d492f",
+      "checkpoint_digest": null,
+      "cohort": "live-research-quality-research-primary-brief",
+      "current_canonical_state": "partial",
+      "end_to_end_seconds": 11.1419517416507,
+      "first_output_kind": "none",
+      "first_output_seconds": null,
+      "mechanical_valid": false,
+      "mode": "research",
+      "model_id": "approved-primary-extractive",
+      "model_pins_status": "cpu_without_complete_model_pins",
+      "outcome": "partial",
+      "pins_sha256": "e3dfe2c2de8d39ad8b28ab6c995494a68ce303721efca3b97f2eb4b0093a93a0",
+      "release_id": "approved-web-curated-primary-science-20261203-0905441bad22",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": null,
+      "submit_to_end_seconds": 8.651573738083243
+    },
+    {
+      "admission": "accepted",
+      "canonical_credit_settlement": {
+        "charge_state": "settled",
+        "charged_credits": 80,
+        "max_credits": 80,
+        "released_credits": 0,
+        "state": "partial"
+      },
+      "case_sha256": "36ebf2fde5644910d24ca13c74a9c871a78c4ee4cf9c2d0763788c6404bec72f",
+      "checkpoint_digest": null,
+      "cohort": "live-research-quality-research-primary-brief",
+      "current_canonical_state": "partial",
+      "end_to_end_seconds": 8.08068243227899,
+      "first_output_kind": "none",
+      "first_output_seconds": null,
+      "mechanical_valid": false,
+      "mode": "research",
+      "model_id": "approved-primary-extractive",
+      "model_pins_status": "cpu_without_complete_model_pins",
+      "outcome": "partial",
+      "pins_sha256": "e3dfe2c2de8d39ad8b28ab6c995494a68ce303721efca3b97f2eb4b0093a93a0",
+      "release_id": "approved-web-curated-primary-science-20261203-0905441bad22",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": null,
+      "submit_to_end_seconds": 5.5710889510810375
+    }
+  ],
+  "request_kernel_attribution": "not_established_for_remote_or_batched_engines",
+  "schema_version": "1.0.0",
+  "source_head": "2f5f98bc294ce035dc896b02629a2797c1c10a43",
+  "source_receipt_sha256": {
+    "canonical_observations": "57ddae13b326192d3c73a1824b3b17933860e23355e0862da5bc91610ecffa47",
+    "collection": "dd839df1d9003dff0aa277b1e5d0a0e2a55687819e068df7a9ae6ae3de97d121",
+    "normalized_input": "e1a0cd0cb3e7310297d06967cad42485b843f7028496c5150e1f147616a74235",
+    "saved_report": "4305358649517290206a421ce276321067ab872ea33614d86a7c3e296c25cb34"
+  }
+}

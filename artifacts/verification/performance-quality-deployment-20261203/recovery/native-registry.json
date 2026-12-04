@@ -1,0 +1,17 @@
+{
+  "admission_paused": true,
+  "ciphertext_sha256": "3b51e09317651e6ad8e6716d1a2c8b65a3b0d1e73edb5bc891d8c87a6d491d3f",
+  "entries": 23,
+  "managed_kms_qualified": false,
+  "production_eligible": false,
+  "receipt_sha256": "ba19f5b2d007aa517d57b4a79b717fa93156c83e1e1e82cf1f140991b5422dae",
+  "requires_fresh_authority": true,
+  "restored_allowed_subjects_denied": 30,
+  "restored_runtime_started": false,
+  "serving_enabled": false,
+  "source_bytes": 308419155,
+  "source_inventory_sha256": "07adfd8bd4aa904490d02ca044b306d361a22d3c3c9c26f5b994349674c692d1",
+  "source_unchanged": true,
+  "status": "PASS",
+  "wall_seconds": 35.57394982688129
+}

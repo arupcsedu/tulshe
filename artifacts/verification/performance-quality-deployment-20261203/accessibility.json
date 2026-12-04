@@ -1,0 +1,16 @@
+{
+  "automated_checks": 18,
+  "automated_failure_count": 0,
+  "axe_scan_count": 12,
+  "browser_native_zoom_qualified": false,
+  "configuration_count": 6,
+  "human_screen_reader_tested": false,
+  "in_app_text_size_count": 2,
+  "production_eligible": false,
+  "quality_qualified": false,
+  "receipt_sha256": "2bfac2aeaa23b6a9a4e791554fdb686064c8478bb9501c26eea2185af65ff8df",
+  "scope": "automated composer/Staff keyboard, focus, layout, reduced-motion and axe observations only",
+  "source_head": "8af6475a8aacfbfdfaed7a4835990976cca7fdc8",
+  "status": "PASS",
+  "width_count": 3
+}

@@ -1,0 +1,20 @@
+{
+  "forced": false,
+  "fresh_stack": {
+    "container_removed": true,
+    "network_removed": true,
+    "processes_stopped": true,
+    "receipt_sha256": "c9322602c3d670ad2ca706c06ba21054218d4f8dad8689b13a06c335dbc25bab",
+    "source_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+    "volume_removed": true
+  },
+  "main_database_touched": false,
+  "old_stack": {
+    "container_removed": true,
+    "network_removed": true,
+    "processes_stopped": 8,
+    "receipt_sha256": "756b2f271398825bab930313c9dc828dd48580bf52640812c99bddde61e3dd0a",
+    "volume_removed": true
+  },
+  "status": "PASS"
+}

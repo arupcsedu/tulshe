@@ -1,0 +1,37 @@
+{
+  "all_config_fingerprints_unchanged": true,
+  "all_work_and_finance_error_counts_zero": true,
+  "allowed_physical_gpus": [
+    0,
+    4
+  ],
+  "baseline_containers_preserved": 84,
+  "baseline_main_jobs": 894,
+  "canonical_profiles": 19,
+  "current_containers": 84,
+  "fault_and_maintenance_markers_clear": true,
+  "final_main_jobs": 895,
+  "foreign_containers_unchanged": true,
+  "live_staging_processes": 0,
+  "main_services_healthy": 15,
+  "original_stash_preserved": true,
+  "owned_staging_stacks_removed": 2,
+  "permitted_canary_work_delta": {
+    "execution_receipts": 1,
+    "fiat_events": 0,
+    "jobs": 1,
+    "journals": 2,
+    "postings": 4,
+    "quotes": 1,
+    "schema_migrations": 0
+  },
+  "production_qualified": false,
+  "receipt_sha256": "ec5bc5287402e064b08ce0f9f448e32c13528b40646b7f10bbfb4975ba48e3c6",
+  "running_profiles": [
+    "text",
+    "video-native720"
+  ],
+  "runtime_environment_unchanged": true,
+  "source_head": "b4cc3d87cd6e43713d9f7d269a666e19f9c32456",
+  "status": "PASS"
+}
