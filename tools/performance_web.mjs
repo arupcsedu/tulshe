@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import {execFileSync} from 'node:child_process';
 import {createHash, randomBytes} from 'node:crypto';
+import {createSnapshotGate, createDispatchJournal, observeExchange, syncParent} from './performance_timing.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_JSON = 4 * 1024**2, MAX_ASSET = 128 * 1024**2, POLL_MS = 1500;
@@ -59,10 +60,11 @@ function writeNew(filename,value){
   const fd=fs.openSync(filename,fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_NOFOLLOW,0o600);
   try {fs.writeFileSync(fd,typeof value==='string'?value:JSON.stringify(value,null,2)+'\n');fs.fsyncSync(fd);}
   finally {fs.closeSync(fd);}
+  syncParent(filename);
 }
 function atomic(filename,value){
   const temporary=filename+'.'+randomBytes(8).toString('hex');writeNew(temporary,value);
-  try {fs.renameSync(temporary,filename);}finally {if(fs.existsSync(temporary))fs.unlinkSync(temporary);}
+  try {fs.renameSync(temporary,filename);syncParent(filename);}finally {if(fs.existsSync(temporary))fs.unlinkSync(temporary);}
 }
 function origin(value){
   const url=new URL(value);
@@ -169,13 +171,19 @@ async function main(){
     finished_monotonic:null,cases:plan.waves.flat().map(d=>emptyCase(d,plan.campaign_id)),execution_leases:[],hardware:[],kernel_traces:[],economic_evidence:null};
   const raw={schema_version:'1.0.0',plan,plan_sha256:digest(plan),source_context:{local_head:head,expected_head:opt['expected-head'],
     tracked_source_clean:true,harness_sha256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),
-    live_site_source_head_independently_verified:false},clock:{method:'Node process.hrtime.bigint /1e9 on Linux',
+    live_site_source_head_independently_verified:false,
+    timing_helper_sha256:createHash('sha256').update(fs.readFileSync(path.join(ROOT,'tools/performance_timing.mjs'))).digest('hex')},clock:{method:'Node process.hrtime.bigint /1e9 on Linux',
     clock_id:boot,shared_python_origin_bracket:bracket,scope:'Driver callback receipt times; browser performance.now is never mixed into host intervals.'},
     options:{web:opt.web,api:opt.api,asset_origin:opt.asset,parallel:opt.parallel},cases:plan.waves.flat().map(d=>({id:d.id,definition:d,phase:'not_prepared',errors:[]})),
     errors:[],unexpected_origins:[],blocked_mutations:[],credit_maximum_committed:0,quality_qualified:false,production_slo_qualified:false,economic_qualified:false};
   const rowByID=new Map(report.cases.map(x=>[x.case_id,x])), rawByID=new Map(raw.cases.map(x=>[x.id,x]));
   const allowed=new Set([opt.web,opt.api]);let browser,halt=false;
-  const save=()=>{atomic(path.join(opt.output,'input.json'),report);atomic(path.join(opt.output,'raw.json'),raw);};
+  const snapshots=createSnapshotGate(()=>{atomic(path.join(opt.output,'input.json'),report);atomic(path.join(opt.output,'raw.json'),raw);});
+  const save=()=>snapshots.request();
+  const journal=createDispatchJournal(path.join(opt.output,'dispatch-journal.ndjson'));
+  raw.persistence={full_snapshots:'Deferred while any case in a measured batch is active; flushed after every batch.',
+    custody:'Per-case durable intent precedes the batch. Compact journal fsync precedes each POST; no automatic replay. A crash may leave snapshots stale; intents/journal determine unknown dispatches.',
+    timing:'Raw HTTP timestamps are host callback observations, not server timing or TTFB. Journal costs are separate; concurrent driver overhead is not subtracted from UI E2E.'};
   const allowedURL=(value,contentOnly=false,assetID=null)=>{
     const u=new URL(value);
     need((allowed.has(u.origin)||contentOnly&&opt.asset&&u.origin===opt.asset)&&!u.username&&!u.password,'UNKNOWN_ORIGIN');
@@ -186,7 +194,9 @@ async function main(){
   async function setup(d){
     const item=rowByID.get(d.id), r=rawByID.get(d.id), account=ACCOUNTS[d.user];
     const context=await browser.newContext({acceptDownloads:false,serviceWorkers:'block'});let page;
-    const state={context,account,quote:null,cap:null,projectPosts:0,authPosts:0,intent:false,inflight:new Set(),admissionObserved:false};
+    const state={context,account,quote:null,cap:null,projectPosts:0,authPosts:0,intent:false,intentPrepared:false,inflight:new Set(),admissionObserved:false};
+    r.timing={schema_version:'1.0.0',clock:'host-process-hrtime',
+      scope:'Route fetch return, text receipt, classification and browser fulfillment callbacks; no server clock or TTFB assertion.',quote:{},job:{}};
     const block=async(route,reason)=>{raw.blocked_mutations.push({id:d.id,method:route.request().method(),pathname:new URL(route.request().url()).pathname,code:reason});save();await route.abort('blockedbyclient');};
     await context.route('**/*',async route=>{
       const request=route.request(), url=new URL(request.url()), method=request.method();
@@ -213,7 +223,9 @@ async function main(){
             Object.entries(d.parameters).every(([key,value])=>packed(body.parameters?.[key])===packed(value))&&
             (d.lyrics===undefined||body.input?.lyrics===d.lyrics)&&(d.style===undefined||body.input?.style===d.style),'EXPLICIT_NATIVE_QUOTE_ONLY');
           item.quote_posts++;save();
-          const response=await route.fetch({maxRedirects:0,maxRetries:0,timeout:45000}), text=await response.text();
+          const timing=r.timing.quote, requestSHA=digest(body);
+          timing.before_send_journal=journal.append({case_id:d.id,phase:'quote',event:'before_send',request_sha256:requestSHA});
+          const {response,text}=await observeExchange(timing,()=>route.fetch({maxRedirects:0,maxRetries:0,timeout:45000}),now);
           need(Buffer.byteLength(text)<=MAX_JSON,'QUOTE_SIZE');const value=JSON.parse(text);r.quote_status=response.status();r.quote=value;
           if(response.ok()){
             need(value.capability_id===d.capability&&value.model_id===state.cap.model_id&&value.route===NATIVE[d.capability][2]&&
@@ -225,19 +237,28 @@ async function main(){
             for(const key of ['model_id','release_id','runtime_image_digest','checkpoint_digest'])item[key]=value[key];
             item.pins_sha256=digest(Object.fromEntries(PIN_FIELDS.filter(k=>Object.hasOwn(value,k)).map(k=>[k,value[k]])));
           }else{item.admission='rejected';item.outcome='rejected';}
-          save();return route.fulfill({response});
+          timing.classified_at=now();timing.classification=response.ok()?'accepted':'rejected';
+          timing.response_journal=journal.append({case_id:d.id,phase:'quote',event:'classified_response',request_sha256:requestSHA,
+            classification:timing.classification,identity_sha256:typeof value.id==='string'?digest(value.id):null});
+          save();await route.fulfill({response});timing.browser_fulfilled_at=now();return;
         }
         if(url.pathname==='/v1/jobs'){
           need(item.job_posts===0&&item.quote_posts===1&&state.quote&&body.quote_id===state.quote.id,'ONE_PINNED_JOB_ONLY');
-          item.job_posts++;item.submitted_at=now();save();
-          const response=await route.fetch({maxRedirects:0,maxRetries:0,timeout:45000}), text=await response.text();
+          item.job_posts++;save();
+          const timing=r.timing.job, requestSHA=digest(body);
+          timing.before_send_journal=journal.append({case_id:d.id,phase:'job',event:'before_send',request_sha256:requestSHA});
+          item.submitted_at=now();
+          const {response,text}=await observeExchange(timing,()=>route.fetch({maxRedirects:0,maxRetries:0,timeout:45000}),now);
           need(Buffer.byteLength(text)<=MAX_JSON,'ADMISSION_SIZE');const value=JSON.parse(text);r.admission_status=response.status();r.admission=value;
           state.admissionObserved=true;
           if(response.ok()){
             need(ident(value.id)&&value.workspace_id===account.workspace,'JOB_SCOPE');item.job_id=value.id;item.admission='accepted';
           }else if(definite(response.status(),value)){item.admission='rejected';item.outcome='rejected';}
           else{item.admission='unknown';item.outcome='unknown';halt=true;}
-          save();return route.fulfill({response});
+          timing.classified_at=now();timing.classification=item.admission;
+          timing.response_journal=journal.append({case_id:d.id,phase:'job',event:'classified_response',request_sha256:requestSHA,
+            classification:item.admission,identity_sha256:typeof value.id==='string'?digest(value.id):null});
+          save();await route.fulfill({response});timing.browser_fulfilled_at=now();return;
         }
         return block(route,'UNPLANNED_POST');
       }catch(error){markError(r,error,'request_guard');if(item.job_posts||item.quote_posts){
@@ -327,12 +348,16 @@ async function main(){
     }catch(error){fs.closeSync(fd);fs.unlinkSync(filename);throw error;}
     fs.closeSync(fd);return {filename:name,asset_id:id,sha256:asset.sha256,size_bytes:count,mime_type:mime};
   }
+  function prepareIntent(d,state){
+    writeNew(path.join(opt.output,d.id+'.intent.json'),{schema_version:'1.0.0',case_id:d.id,plan_sha256:raw.plan_sha256,
+      source_head:head,clock_id:boot,claimed_at:now(),capability_id:d.capability,workspace_id:state.account.workspace,
+      quote_posts_maximum:1,job_posts_maximum:1,automatic_replay_allowed:false});
+    state.intentPrepared=true;
+  }
   async function run(d,state){
     const item=rowByID.get(d.id), r=rawByID.get(d.id);
     try{
-      writeNew(path.join(opt.output,d.id+'.intent.json'),{schema_version:'1.0.0',case_id:d.id,plan_sha256:raw.plan_sha256,
-        source_head:head,clock_id:boot,claimed_at:now(),capability_id:d.capability,workspace_id:state.account.workspace,
-        quote_posts_maximum:1,job_posts_maximum:1,automatic_replay_allowed:false});
+      need(state.intentPrepared,'DURABLE_INTENT_REQUIRED');
       state.intent=true;item.offered_at=now();item.admission='unknown';r.phase='offered';save();
       const admissionPromise=state.page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/jobs'&&response.request().method()==='POST',{timeout:60000}).catch(()=>null);
       const quotePromise=state.page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/quotes'&&response.request().method()==='POST',{timeout:60000}).catch(()=>null);
@@ -384,17 +409,14 @@ async function main(){
           item.mode==='research'?!!latest.result?.report:r.downloads.length>0);
       // End-to-end includes canonical terminal visibility AND verified downloads.
       item.finished_at=now();r.phase='finished';save();
-      try{await state.page.screenshot({path:path.join(opt.output,d.id+'.png'),fullPage:true,timeout:15000});}
-      catch(error){markError(r,error,'screenshot');}
+      // Screenshots are captured only after every case in this batch closes its interval.
     }catch(error){markError(r,error,'execution');
       if(item.offered_at!==null&&item.outcome!=='rejected'){
         item.outcome='unknown';if(item.admission!=='accepted')item.admission='unknown';halt=true;}
     }finally{
       if(item.offered_at!==null&&item.finished_at===null)item.finished_at=now();
       if(item.first_output_at!==null&&item.finished_at!==null)need(item.first_output_at<=item.finished_at,'FIRST_OUTPUT_CLOCK');
-      save();await state.context.close();
-      console.log(JSON.stringify({case_id:d.id,admission:item.admission,outcome:item.outcome,
-        elapsed_seconds:item.offered_at===null||item.finished_at===null?null:item.finished_at-item.offered_at,job_id:item.job_id}));
+      save();
     }
   }
   try{
@@ -404,7 +426,23 @@ async function main(){
       for(let offset=0;offset<wave.length&&!halt;offset+=opt.parallel){
         const batch=wave.slice(offset,offset+opt.parallel), prepared=await Promise.all(batch.map(async d=>({d,state:await setup(d)})));
         if(raw.unexpected_origins.length||raw.blocked_mutations.length){halt=true;for(const {state}of prepared)if(state)await state.context.close();break;}
-        await Promise.all(prepared.filter(x=>x.state).map(({d,state})=>run(d,state)));
+        const ready=prepared.filter(x=>x.state);
+        // All full intent fsyncs precede all measured intervals, including concurrent cases.
+        for(const {d,state}of ready)prepareIntent(d,state);
+        save();snapshots.begin();
+        try{
+          const outcomes=await Promise.allSettled(ready.map(({d,state})=>run(d,state)));
+          for(const outcome of outcomes)if(outcome.status==='rejected'){
+            raw.errors.push({stage:'batch_execution',code:code(outcome.reason)});halt=true;}
+        }finally{snapshots.end();}
+        for(const {d,state}of ready){
+          const item=rowByID.get(d.id), r=rawByID.get(d.id);
+          try{await state.page.screenshot({path:path.join(opt.output,d.id+'.png'),fullPage:true,timeout:15000});}
+          catch(error){markError(r,error,'screenshot');}
+          finally{await state.context.close();}
+          console.log(JSON.stringify({case_id:d.id,admission:item.admission,outcome:item.outcome,
+            elapsed_seconds:item.offered_at===null||item.finished_at===null?null:item.finished_at-item.offered_at,job_id:item.job_id}));
+        }
         if(raw.unexpected_origins.length||raw.blocked_mutations.length)halt=true;
       }
       if(halt)break;
@@ -415,7 +453,7 @@ async function main(){
     try{raw.source_context.local_head_unchanged_at_finish=execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim()===head;
       if(!raw.source_context.local_head_unchanged_at_finish)raw.errors.push({stage:'source_finalization',code:'SOURCE_HEAD_CHANGED'});}
     catch{raw.source_context.local_head_unchanged_at_finish=false;raw.errors.push({stage:'source_finalization',code:'SOURCE_IDENTITY_UNAVAILABLE'});}
-    report.finished_monotonic=now();save();
+    raw.dispatch_journal=journal.close();report.finished_monotonic=now();save();
   }
   console.log(JSON.stringify({campaign_id:plan.campaign_id,planned_cases:report.cases.length,
     offered_cases:report.cases.filter(x=>x.offered_at!==null).length,error_count:raw.errors.length,

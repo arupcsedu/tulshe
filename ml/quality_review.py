@@ -15,6 +15,10 @@ VERSION='quality-review-v1';KINDS={'visual','listening','lyrics','dialogue','acc
 MIMES={'image/png','image/jpeg','audio/wav','video/mp4','text/plain','application/json'}
 ATS={'NVDA','JAWS','VoiceOver','TalkBack','Orca','Narrator'}
 TASKS={'primary-task','prompt-adherence','structure','artifact-defects','intelligibility','pronunciation','naturalness','section-order','event-sync','keyboard-composer','focus-return','status-announcements','error-recovery','media-controls','text-reflow','citation-support','material-coverage','comparison-quality','clarity','relevance','factual-support','coherence'}
+MUSIC_RUBRICS={'instrumental-music-v1','vocal-music-v1'}
+MUSIC_SCORES={'prompt-adherence','musical-coherence','audio-quality'}
+SPEECH_SCORES={'intelligibility','pronunciation','naturalness'}
+TASKS |= MUSIC_SCORES|{'vocal-presence'}
 MAX_BYTES=128*1024**2
 Error=promotion.AuditError
 packed=promotion.packed
@@ -46,6 +50,9 @@ def registry(value):
  normalized={}
  for who,principal in value['principals'].items():
   need(type(principal)is dict,'Invalid principal')
+  if 'listening_rubrics'in principal:
+   rubrics=principal['listening_rubrics']
+   need(type(rubrics)is list and rubrics and all(type(v)is str and v in MUSIC_RUBRICS for v in rubrics)and len(set(rubrics))==len(rubrics)and type(principal.get('modalities'))is list and 'listening'in principal['modalities'],'Explicit approved music reviewer scope required')
   if principal.get('kind')=='agent-evaluator':
    need(type(principal.get('modalities'))is list and principal['modalities']and set(principal['modalities'])<={'text','research'},'Agents cannot attest human AT/listening observations')
    normalized[who]={**principal,'kind':'independent-evaluator'}
@@ -57,6 +64,14 @@ def policy(value):
  need(type(value['minimum_cases_by_kind'])is dict and value['minimum_cases_by_kind']and set(value['minimum_cases_by_kind'])<=KINDS and all(type(n)is int and 1<=n<=2000 for n in value['minimum_cases_by_kind'].values()),'Invalid kind coverage')
  need(type(value['required_locales'])is list and len(set(value['required_locales']))==len(value['required_locales'])and all(v in{'en-US','bn-BD','und'}for v in value['required_locales']),'Invalid locale coverage')
 
+def music_rubric(item):
+ if 'listening_rubric'not in item:return None # Historical speech packets stay unchanged.
+ value=item['listening_rubric']
+ need(item.get('kind')=='listening'and type(value)is str and value in MUSIC_RUBRICS,'Invalid frozen listening rubric')
+ return value
+
+def music_scores(rubric):return MUSIC_SCORES|(SPEECH_SCORES if rubric=='vocal-music-v1'else set())
+
 def freeze(manifest,review_policy,reviewers,*,root,destination):
  """Copy approved exact bytes once; never silently replace or re-label a packet."""
  policy(review_policy);registry(reviewers)
@@ -67,8 +82,12 @@ def freeze(manifest,review_policy,reviewers,*,root,destination):
  source=Path(root);need(source.is_dir()and not source.is_symlink(),'Approved source root required');source=source.resolve()
  public=[];mapping={};seen=set();sources=[];size=0
  for item in rows:
-  exact(item,{'id','kind','locale','fixture_sha256','receipt_sha256','duration_ms','tasks','unit_ids','artifacts'})
+  exact(item,{'id','kind','locale','fixture_sha256','receipt_sha256','duration_ms','tasks','unit_ids','artifacts'}|({'listening_rubric'}if type(item)is dict and 'listening_rubric'in item else set()))
   need(ident(item['id'])and item['id']not in seen and item['kind']in KINDS and item['locale']in{'en-US','bn-BD','und'}and hashes(item['fixture_sha256'])and hashes(item['receipt_sha256'])and integer(item['duration_ms'])and ids(item['tasks'])and set(item['tasks'])<=TASKS,'Invalid case identity/rights receipt/tasks');seen.add(item['id'])
+  rubric=music_rubric(item)
+  if rubric:
+   need(item['duration_ms']>0 and not item['unit_ids']and set(item['tasks'])==music_scores(rubric)|{'vocal-presence'},'Music rubric needs its exact planned score/presence tasks and duration; timed lyrics need a separate case')
+   need(item['locale']=='und'if rubric=='instrumental-music-v1'else item['locale']in{'en-US','bn-BD'},'Instrumental music has no lyric locale; vocal music requires one')
   need(type(item['unit_ids'])is list and len(set(item['unit_ids']))==len(item['unit_ids'])and all(ident(v)for v in item['unit_ids'])and len(item['unit_ids'])<=100,'Invalid timed/research unit IDs')
   if item['kind']in{'lyrics','dialogue','research'}:need(item['unit_ids']and item['duration_ms']>0,'Explicit timed units and duration required')
   need(type(item['artifacts'])is list and 1<=len(item['artifacts'])<=4,'One to four exact reference/output artifacts required')
@@ -77,6 +96,9 @@ def freeze(manifest,review_policy,reviewers,*,root,destination):
    exact(ref,{'path','sha256','mime_type','role'});need(ref['mime_type']in MIMES and ref['role']in{'reference','output'},'Invalid artifact type')
    promotion.artifact({'path':ref['path'],'sha256':ref['sha256']},source);path=source/ref['path'];length=path.stat().st_size;size+=length;need(size<=512*1024**2,'Packet exceeds512MiB')
    handle=secrets.token_hex(16);sources.append((path,handle,ref['sha256']));artifacts.append({'handle':handle,'sha256':ref['sha256'],'size_bytes':length,'mime_type':ref['mime_type'],'role':ref['role']})
+  if rubric:
+   need(sum(r['role']=='output'and r['mime_type']=='audio/wav'for r in artifacts)==1,'Music review needs one exact original audio output')
+   need(any(r['role']=='reference'and r['mime_type']=='text/plain'and r['sha256']==item['fixture_sha256']for r in artifacts),'Music review needs the retained approved prompt/lyric fixture')
   if item['kind']=='research':
    need(any(r['role']=='output'and r['mime_type']in{'application/json','text/plain'}for r in artifacts),'Research needs retained exact report bytes')
    need(any(r['role']=='reference'and r['mime_type']=='application/json'and r['sha256']==item['receipt_sha256']for r in artifacts),'Research needs retained exact capture receipt')
@@ -85,6 +107,7 @@ def freeze(manifest,review_policy,reviewers,*,root,destination):
    need(any(r['role']=='reference'and r['mime_type']=='text/plain'and r['sha256']==item['fixture_sha256']for r in artifacts),'Text needs retained exact approved prompt fixture')
   units=[secrets.token_hex(16)for _ in item['unit_ids']]
   entry={'case_id':case_id,'kind':item['kind'],'locale':item['locale'],'fixture_sha256':item['fixture_sha256'],'duration_ms':item['duration_ms'],'tasks':item['tasks'],'unit_ids':units,'artifacts':artifacts}
+  if rubric:entry['listening_rubric']=rubric
   public.append(entry);mapping[case_id]={'case':item,'unit_mapping':dict(zip(units,item['unit_ids'])),'artifact_handles':[r['handle']for r in artifacts]}
  private={'manifest':manifest,'mapping':mapping,'salt':secrets.token_hex(32),'packet_id':secrets.token_hex(16),'policy_sha256':digest(review_policy),'registry_sha256':digest(reviewers)}
  packet={'schema_version':VERSION,'packet_id':private['packet_id'],'profile':manifest['profile'],'started_at':manifest['started_at'],'policy_sha256':private['policy_sha256'],'registry_sha256':private['registry_sha256'],'private_commitment':digest(private),'cases':public}
@@ -105,7 +128,8 @@ def checked_packet(folder):
  need(set(private['mapping'])=={row['case_id']for row in value['cases']},'Case mapping changed')
  for item in value['cases']:
   original=private['mapping'][item['case_id']]['case']
-  exact(item,{'case_id','kind','locale','fixture_sha256','duration_ms','tasks','unit_ids','artifacts'})
+  exact(item,{'case_id','kind','locale','fixture_sha256','duration_ms','tasks','unit_ids','artifacts'}|({'listening_rubric'}if 'listening_rubric'in original else set()))
+  need(item.get('listening_rubric')==original.get('listening_rubric'),'Frozen listening rubric changed')
   need(all(item[k]==original[k]for k in('kind','locale','fixture_sha256','duration_ms','tasks')),'Case content changed')
   units=private['mapping'][item['case_id']]['unit_mapping'];need(set(units)==set(item['unit_ids'])and[units[k]for k in item['unit_ids']]==original['unit_ids'],'Timed unit mapping changed')
   need(sorted((r['sha256'],r['mime_type'],r['role'])for r in item['artifacts'])==sorted((r['sha256'],r['mime_type'],r['role'])for r in original['artifacts']),'Artifact mapping changed')
@@ -135,7 +159,22 @@ def details(value,item,principal,tasks,*,receipt_sha256,text_output=None):
   for task,row in value['task_observations'].items():
    exact(row,{'focus_order','announcement'});need(row['focus_order']in{'correct','incorrect','not-applicable'}and row['announcement']in{'heard','missing','misleading','not-applicable'},'Invalid AT task evidence')
    if tasks[task]:need(row['focus_order']!='incorrect'and row['announcement']not in{'missing','misleading'},'Passing AT task contradicts its observation')
+ elif kind=='listening'and music_rubric(item):
+  rubric=music_rubric(item);vocal=rubric=='vocal-music-v1'
+  expected={'listened_complete','vocal_presence','scores'}|({'native_speaker','text_reviewed'}if vocal else set())
+  exact(value,expected)
+  need(rubric in principal.get('listening_rubrics',[]),'Reviewer lacks approved music rubric scope')
+  need(value['listened_complete']is True,'Complete actual listening observation required')
+  need(type(value['vocal_presence'])is str and value['vocal_presence']in{'none','vocals','uncertain'},'Explicit heard vocal presence required')
+  if tasks['vocal-presence']:need(value['vocal_presence']==('vocals'if vocal else'none'),'Passing vocal-presence task contradicts the observation')
+  scores=value['scores'];exact(scores,music_scores(rubric))
+  need(all(type(v)is int and 1<=v<=5 for v in scores.values()),'One-to-five actual music scores required')
+  if vocal:
+   need(type(value['native_speaker'])is bool and type(value['text_reviewed'])is bool,'Explicit language competence required')
+   need(item['locale']in principal.get('native_locales',[])and value['native_speaker']and value['text_reviewed'],'Approved native-locale competence and reviewed text required')
+  result.update(listening_rubric=rubric,listening_scores=scores,listened_complete=True,vocal_presence=value['vocal_presence'])
  elif kind in{'listening','lyrics','dialogue'}:
+
   expected={'native_speaker','text_reviewed'}|({'sections'}if kind=='lyrics'else{'events'}if kind=='dialogue'else{'scores'})
   exact(value,expected);need(type(value['native_speaker'])is bool and type(value['text_reviewed'])is bool,'Explicit language competence required')
   need(item['locale']in principal.get('native_locales',[])and value['native_speaker']and value['text_reviewed'],'Approved native-locale competence and reviewed text required')
