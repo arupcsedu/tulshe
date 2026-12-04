@@ -22,6 +22,10 @@ def atomic(path,raw):
  finally:os.close(fd)
 
 def enabled():return os.getenv('TULSHE_NATIVE_TRAINING_ENABLED')=='1'
+def unconfirmed_failure(code):
+ """Failure state alone cannot establish child/device custody or CUDA drain."""
+ return not isinstance(code,str)or code.startswith(('CHILD_','GPU_','PHYSICAL_GPU_','ONE_VISIBLE_GPU_'))or code in{
+  'WORKER_RESTART_OR_OPERATION_FAILED','NATIVE_REQUEST_UNKNOWN','NATIVE_OPERATION_UNCERTAIN','NATIVE_OPERATION_PURGED','NATIVE_OPERATION_TIMEOUT'}
 def stage(profile_id,*,current=True):
  p=profile(profile_id);path=ROOT/'.data/native-training/profiles'/profile_id/'stage.json'
  require(path.is_file()and not path.is_symlink()and not path.stat().st_mode&0o077,'NATIVE_EXECUTOR_UNAVAILABLE')
@@ -114,7 +118,8 @@ class Client:
   for field,expected in {'workspace_id':workspace,'profile_id':self.profile['id'],'operation':operation,'runtime_image_digest':self.stage['runtime_image_digest'],'executor_digest':self.stage['executor_digest']}.items():require(metadata.get(field)==expected,'RESULT_PINS')
   cipher=state.get('encrypted_result_base64')
   if state['state']=='failed':
-   code=state.get('error_code')or metadata.get('error_code');error=NativeError(code if isinstance(code,str)and re.fullmatch('[A-Z0-9_]{1,80}',code)else'NATIVE_OPERATION_FAILED');error.native_terminal=True;raise error
+   code=state.get('error_code')or metadata.get('error_code');valid=isinstance(code,str)and re.fullmatch('[A-Z0-9_]{1,80}',code)
+   error=NativeError(code if valid else'NATIVE_OPERATION_FAILED');error.native_terminal=bool(valid)and not unconfirmed_failure(code);raise error
   if not(state['state']=='completed'or state['state']=='cancelled'and operation=='train'and cipher):
    error=NativeError('NATIVE_OPERATION_'+str(state['state']).upper());error.native_terminal=state['state']=='cancelled';raise error
   require(isinstance(cipher,str)and len(cipher)<=self.profile['max_bundle_bytes']*2,'RESULT_CIPHER')

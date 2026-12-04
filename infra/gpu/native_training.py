@@ -191,6 +191,8 @@ class Installer:
             TULSHE_NATIVE_RUNTIME_IMAGE_DIGEST=image,TULSHE_NATIVE_GPU_UUID=self.gpu_uuid,TULSHE_NATIVE_GPU_LOCK=f"/shared/gpu{p['device']}.lock",TULSHE_NATIVE_TOKEN_FILE='/run/native.token',
             HOME='/scratch/home',USER='tulshe-training',LOGNAME='tulshe-training',HF_HOME='/scratch/hf',TMPDIR='/scratch',XDG_CACHE_HOME='/scratch/cache',
             TORCHINDUCTOR_CACHE_DIR='/scratch/torchinductor',NUMBA_CACHE_DIR='/scratch/numba')
+        if p['module']=='flux':
+            env.update(OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',NUMEXPR_NUM_THREADS='1')
         selected={'/runtime':(str(runtime),False),'/shared':(str(ctl.STATE/'devices'/str(p['device'])),False),'/models':(str(self.base),True),
             '/run/native.token':(str(token),True),'/run/native-public.pem':(str(PUBLIC_KEY),True)}
         if p['mode']!='text':

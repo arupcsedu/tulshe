@@ -101,6 +101,24 @@ def test_cancelled_without_checkpoint_is_confirmed_terminal_without_returning_pa
         client.operation('workspace-a','request-a','train',world.payload,world.registry)
     assert error.value.code=='NATIVE_OPERATION_CANCELLED'and error.value.native_terminal is True
 
+@pytest.mark.parametrize('code',['CHILD_CUDA_DRAIN_UNCONFIRMED','CHILD_FORCED','CHILD_IDENTITY_CHANGED','GPU_CUSTODY_CHANGED','GPU_SYNCHRONIZATION_FAILED','GPU_DEVICE_FENCED','WORKER_RESTART_OR_OPERATION_FAILED',None,'invalid code'])
+def test_failed_attempt_without_custody_confirmation_never_authorizes_restore_or_reposts(world,code):
+    world.behavior['terminal']='failed'
+    world.behavior['mutation']=lambda state:state.update(error_code=code,encrypted_result_base64=None)
+    for _ in range(2):
+        with world.make()as client,pytest.raises(c.NativeError)as error:
+            client.operation('workspace-a','request-a','train',world.payload,world.registry)
+        assert error.value.native_terminal is False
+        assert error.value.code==(code if isinstance(code,str)and code!='invalid code'else'NATIVE_OPERATION_FAILED')
+    assert[request.method for request in world.requests]==['POST','GET']
+
+def test_known_failed_operation_retains_confirmed_terminal_signal(world):
+    world.behavior['terminal']='failed'
+    world.behavior['mutation']=lambda state:state.update(error_code='NATIVE_OPERATION_FAILED',encrypted_result_base64=None)
+    with world.make()as client,pytest.raises(c.NativeError)as error:
+        client.operation('workspace-a','request-a','train',world.payload,world.registry)
+    assert error.value.code=='NATIVE_OPERATION_FAILED'and error.value.native_terminal is True
+
 @pytest.mark.parametrize('state',['completed','failed','cancelled','purged','processing','queued'])
 def test_cold_cell_purge_erases_only_terminal_scoped_ciphertexts_without_starting_gpu(world,state):
     import sqlite3

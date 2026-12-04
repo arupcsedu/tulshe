@@ -7,7 +7,7 @@ from . import config,identity,operations,capacity
 from .db import transaction,jsonb
 from .errors import fail
 from ml.native.profiles import NativeError,require,profile,PROFILES,digest
-from ml.native.client import Client,enabled,stage
+from ml.native.client import Client,enabled,stage,unconfirmed_failure
 
 def scope(conn,request):
  from .admin import private_workspace_owner
@@ -106,7 +106,7 @@ def native_operation(row,lost,registry,workspace,profile_id,operation,payload,*,
    if release_id:dataset_id=registry.release(workspace,release_id)['dataset_id']
    else:dataset_id=payload['dataset']['dataset']['dataset_id']
    dataset_authority(conn,registry,workspace,dataset_id)
- check();previous=begin_gpu(row,lost,p);confirmed=False
+ check();previous=begin_gpu(row,lost,p);confirmed=False;primary_error=None
  try:
   with Client(profile_id)as client:
    value=client.operation(workspace,row['id'],operation,payload,registry,authority=check,release_id=release_id)
@@ -118,17 +118,28 @@ def native_operation(row,lost,registry,workspace,profile_id,operation,payload,*,
     try:client.purge(workspace,row['id'])
     except (ValueError,OSError,httpx.HTTPError):pass
    return stored
- except NativeError as error:
-  if getattr(error,'native_terminal',False):confirmed=True
+ except BaseException as error:
+  primary_error=error
+  if isinstance(error,NativeError):
+   if unconfirmed_failure(error.code):confirmed=False
+   elif getattr(error,'native_terminal',False):confirmed=True
   raise
  finally:
-  if confirmed and previous and previous!=p['cell']:
-   from infra.gpu import two_a100 as gpu
-   with gpu.exclusive():
-    docker=gpu.Docker()
-    try:gpu.activate(docker,previous,training_action_id=row['id'])
-    finally:docker.client.close()
-  with transaction()as conn:conn.execute("UPDATE native_training_actions SET execution_state=%s,updated_at=now() WHERE action_id=%s",('done'if confirmed else'uncertain',row['id']))
+  cleanup_error=None
+  try:
+   if confirmed and previous and previous!=p['cell']:
+    from infra.gpu import two_a100 as gpu
+    with gpu.exclusive():
+     docker=gpu.Docker()
+     try:gpu.activate(docker,previous,training_action_id=row['id'])
+     finally:docker.client.close()
+  except BaseException as error:confirmed=False;cleanup_error=error
+  # Recording uncertain custody must not be skipped by a failed restoration.
+  try:
+   with transaction()as conn:conn.execute("UPDATE native_training_actions SET execution_state=%s,updated_at=now() WHERE action_id=%s",('done'if confirmed else'uncertain',row['id']))
+  except BaseException as error:
+   if cleanup_error is None:cleanup_error=error
+  if primary_error is None and cleanup_error is not None:raise cleanup_error
 
 @contextmanager
 def job_cell(job):
@@ -148,13 +159,21 @@ def job_cell(job):
    require(len(running)<=1,'NATIVE_CONTROLLER_DRIFT');previous=running[0]if running else None
    gpu.activate(docker,p['cell'],active_job_id=job['id'])
   finally:docker.client.close()
- try:check();yield
+ confirmed=False;primary_error=None
+ try:check();yield;confirmed=True
+ except BaseException as error:
+  primary_error=error
+  confirmed=isinstance(error,NativeError)and getattr(error,'native_terminal',False)and not unconfirmed_failure(error.code)
+  raise
  finally:
-  if previous and previous!=p['cell']:
-   with gpu.exclusive():
-    docker=gpu.Docker()
-    try:gpu.activate(docker,previous,active_job_id=job['id'])
-    finally:docker.client.close()
+  if confirmed and previous and previous!=p['cell']:
+   try:
+    with gpu.exclusive():
+     docker=gpu.Docker()
+     try:gpu.activate(docker,previous,active_job_id=job['id'])
+     finally:docker.client.close()
+   except BaseException:
+    if primary_error is None:raise
 
 def perform(row,lost):
  from ml.native.registry import configured

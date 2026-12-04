@@ -196,3 +196,28 @@ def test_nonroot_user_without_passwd_entry_resolves_identity_from_staged_environ
     monkeypatch.setenv('LOGNAME',env['LOGNAME']);monkeypatch.setenv('USER',env['USER'])
     assert getpass.getuser()=='tulshe-training'
     assert env['TORCHINDUCTOR_CACHE_DIR'].startswith('/scratch/')and env['NUMBA_CACHE_DIR'].startswith('/scratch/')
+
+
+@pytest.mark.parametrize('ident,pids',[
+    ('qwen35-9b-lora',2048),('ace15-turbo-lora',128),('flux2-klein4b-lora',256)])
+def test_flux_numeric_threads_bounded_without_changing_pid_or_nonflux_configuration(world,ident,pids):
+    installer=world.native_installer(ident);template_key=installer.p['template']
+    template=world.docker.rows[world.records[template_key]['id']]
+    template['HostConfig']['PidsLimit']=pids
+    world.records[template_key]['fingerprint']=ctl.fingerprint(template)
+    applied=json.loads((ctl.STATE/'applied.json').read_text());applied['cells'][template_key]=world.records[template_key]
+    ctl.private(ctl.STATE/'applied.json',applied)
+    numerical={'OPENBLAS_NUM_THREADS':'64','OMP_NUM_THREADS':'32','MKL_NUM_THREADS':'16','NUMEXPR_NUM_THREADS':'8'}
+    original=installer.builder
+    def build(files,journal):
+        image=original(files,journal);world.docker.images['/images/'+image+'/json']['Config']['Env'] +=[name+'='+value for name,value in numerical.items()]
+        return image
+    installer.builder=build;before=deepcopy(world.docker.rows)
+    installer.stage();body=world.docker.operations[0][2];env=dict(item.split('=',1)for item in body['Env'])
+    assert {name:env[name]for name in numerical}==({name:'1'for name in numerical}if ident=='flux2-klein4b-lora'else numerical)
+    assert body['HostConfig']['PidsLimit']==pids and world.docker.rows[template['Id']]==before[template['Id']]
+    assert body['HostConfig']['DeviceRequests']==[{'Driver':'nvidia','Count':0,'DeviceIDs':[str(installer.p['device'])],'Capabilities':[['gpu']],'Options':{}}]
+    assert env['TULSHE_NATIVE_GPU_LOCK']==f"/shared/gpu{installer.p['device']}.lock"
+    assert env['TULSHE_NATIVE_RUNTIME_IMAGE_DIGEST']=='sha256:'+digest(ident)
+    assert env['CUBLAS_WORKSPACE_CONFIG']==':4096:8'and body['Cmd'][2:4]==['ml.native.worker','--profile-id']
+    assert all(world.docker.rows[key]==value for key,value in before.items())
