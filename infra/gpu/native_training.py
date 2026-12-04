@@ -21,6 +21,7 @@ OWNER_LABEL='com.tulshe.native-training-installer'
 PEFT_NAME='peft-0.18.1-py3-none-any.whl'
 PEFT_SHA='0bf06847a3551e3019fc58c440cffc9a6b73e6e2962c95b52e224f77bbdb50f1'
 DEFAULT_PEFT=ROOT/'.data/training-private-20261203/wheels'/PEFT_NAME
+FLUX_RUNTIME_ENV={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1','NUMEXPR_NUM_THREADS':'1'}
 UUID=re.compile(r'GPU-[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}')
 IMAGE=re.compile(r'sha256:[a-f0-9]{64}')
 
@@ -112,13 +113,18 @@ class Installer:
             'port':self.p['port'],'base_path':str(self.base),'base_image':self.p['base_image'],'executor_digest':profiles.source_digest(self.ident),
             'installed':installed,'model_starts':0,'generation_calls':0,'api_flags_changed':False}
 
+    def build_recipe(self,files):
+        recipe={'base':self.p['base_image'],'files':files,'wheels':{}}
+        if self.p['module']=='flux':recipe.update(wheels={PEFT_NAME:PEFT_SHA},runtime_env=dict(FLUX_RUNTIME_ENV))
+        return recipe
+
     def build_image(self,files,journal):
         base=self.p['base_image'];require(self.docker.call('GET','/images/'+base+'/json').get('Id')==base,'The pinned offline local base image is required.')
         extra={}
         if self.p['module']=='flux':
             wheel=self.peft_wheel;require(wheel.name==PEFT_NAME and wheel.is_file()and not wheel.is_symlink()and file_sha(wheel)==PEFT_SHA,
                 'The reviewed local PEFT0.18.1 wheel with its exact checksum is required.');extra[PEFT_NAME]=PEFT_SHA
-        fingerprint=sha(ctl.packed({'base':base,'files':files,'wheels':extra}));context=private_dir(self.directory/('build-'+fingerprint[:20]))
+        recipe=self.build_recipe(files);fingerprint=sha(ctl.packed(recipe));context=private_dir(self.directory/('build-'+fingerprint[:20]))
         for name,expected in files.items():
             target=context/name;target.parent.mkdir(parents=True,exist_ok=True)
             require(not target.is_symlink()and all(not p.is_symlink()for p in target.parents if p!=context.parent),'Build context paths cannot be symlinks.')
@@ -133,6 +139,7 @@ class Installer:
             require(file_sha(context/PEFT_NAME)==PEFT_SHA,'The pinned PEFT wheel changed while copying.')
             instructions+=['COPY '+PEFT_NAME+' /tmp/'+PEFT_NAME,
                 'RUN python3 -m pip install --no-index --no-deps /tmp/'+PEFT_NAME+' && rm /tmp/'+PEFT_NAME]
+        if 'runtime_env'in recipe:instructions+=['ENV '+' '.join(key+'='+value for key,value in recipe['runtime_env'].items())]
         (context/'Dockerfile').write_text('\n'.join(instructions)+'\n');(context/'Dockerfile').chmod(0o600)
         require({str(p.relative_to(context))for p in context.rglob('*')if p.is_file()}==set(files)|set(extra)|{'Dockerfile'},'Build context contains unbound files.')
         tag='tulshe/native-training:'+fingerprint[:20]
@@ -142,6 +149,9 @@ class Installer:
         image=self.docker.call('GET','/images/'+tag+'/json')
         require(IMAGE.fullmatch(str(image.get('Id')))and(image.get('Config',{}).get('Labels')or{}).get(OWNER_LABEL)==fingerprint and
             source_files(self.ident)==files,'The immutable image or executor sources changed during build.')
+        if 'runtime_env'in recipe:
+            actual=dict(row.split('=',1)for row in image.get('Config',{}).get('Env',[])if'='in row)
+            require(all(actual.get(key)==value for key,value in recipe['runtime_env'].items()),'The immutable Flux image numerical thread policy changed.')
         return image['Id']
 
     def _journal(self):
@@ -155,8 +165,12 @@ class Installer:
     def _build(self,journal):
         files=source_files(self.ident);saved=journal.get('build')
         require(not saved or saved['source_sha256']==files,'An existing staging source intent changed; upgrades require separate review.')
+        runtime_recipe={}
+        if self.p['module']=='flux':
+            runtime_recipe={'runtime_env':dict(FLUX_RUNTIME_ENV),'recipe_sha256':sha(ctl.packed(self.build_recipe(files)))}
+            require(not saved or all(saved.get(key)==value for key,value in runtime_recipe.items()),'The saved Flux build recipe changed; archive the old owned build explicitly before rebuilding.')
         if not saved or not saved.get('image'):
-            journal['build']={'source_sha256':files};ctl.private(self.journal_path,journal)
+            journal['build']={'source_sha256':files,**runtime_recipe};ctl.private(self.journal_path,journal)
             image=self.builder(files,journal);require(IMAGE.fullmatch(str(image)),'A pinned immutable runtime image is required.')
             journal['build']['image']=image;ctl.private(self.journal_path,journal)
         require(IMAGE.fullmatch(str(journal['build']['image'])),'The saved runtime image identity changed.')
@@ -192,7 +206,7 @@ class Installer:
             HOME='/scratch/home',USER='tulshe-training',LOGNAME='tulshe-training',HF_HOME='/scratch/hf',TMPDIR='/scratch',XDG_CACHE_HOME='/scratch/cache',
             TORCHINDUCTOR_CACHE_DIR='/scratch/torchinductor',NUMBA_CACHE_DIR='/scratch/numba')
         if p['module']=='flux':
-            env.update(OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',NUMEXPR_NUM_THREADS='1')
+            env.update(FLUX_RUNTIME_ENV)
         selected={'/runtime':(str(runtime),False),'/shared':(str(ctl.STATE/'devices'/str(p['device'])),False),'/models':(str(self.base),True),
             '/run/native.token':(str(token),True),'/run/native-public.pem':(str(PUBLIC_KEY),True)}
         if p['mode']!='text':

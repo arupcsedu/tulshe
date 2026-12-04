@@ -221,3 +221,71 @@ def test_flux_numeric_threads_bounded_without_changing_pid_or_nonflux_configurat
     assert env['TULSHE_NATIVE_RUNTIME_IMAGE_DIGEST']=='sha256:'+digest(ident)
     assert env['CUBLAS_WORKSPACE_CONFIG']==':4096:8'and body['Cmd'][2:4]==['ml.native.worker','--profile-id']
     assert all(world.docker.rows[key]==value for key,value in before.items())
+
+
+@pytest.mark.parametrize('ident',['qwen35-9b-lora','ace15-turbo-lora'])
+def test_nonflux_build_recipe_and_saved_journal_remain_byte_compatible(world,ident):
+    installer=world.native_installer(ident);files=native.source_files(ident)
+    expected={'base':installer.p['base_image'],'files':files,'wheels':{}}
+    assert installer.build_recipe(files)==expected
+    journal={'schema_version':'1.0.0','profile_id':ident,'owner':'a'*32,'phase':'prepared',
+        'build':{'source_sha256':files,'image':'sha256:'+digest('preserved-nonflux-image')}}
+    ctl.private(installer.journal_path,journal);before=installer.journal_path.read_bytes()
+    assert installer.build()['runtime_image_digest']==journal['build']['image']
+    assert installer.journal_path.read_bytes()==before and world.native_builds==[]
+    assert'OPENBLAS_NUM_THREADS'not in ctl.packed(expected).decode()
+
+
+@pytest.mark.parametrize('mutation',['legacy','missing_env','changed_env','missing_recipe','changed_recipe'])
+def test_flux_rejects_saved_build_without_exact_current_runtime_recipe(world,mutation):
+    installer=world.native_installer('flux2-klein4b-lora');files=native.source_files(installer.ident)
+    record={'source_sha256':files,'image':'sha256:'+digest('prior-flux-image'),'runtime_env':dict(native.FLUX_RUNTIME_ENV),
+        'recipe_sha256':hashlib.sha256(ctl.packed(installer.build_recipe(files))).hexdigest()}
+    if mutation=='legacy':record.pop('runtime_env');record.pop('recipe_sha256')
+    elif mutation=='missing_env':record.pop('runtime_env')
+    elif mutation=='changed_env':record['runtime_env']['OPENBLAS_NUM_THREADS']='64'
+    elif mutation=='missing_recipe':record.pop('recipe_sha256')
+    else:record['recipe_sha256']='0'*64
+    ctl.private(installer.journal_path,{'schema_version':'1.0.0','profile_id':installer.ident,'owner':'b'*32,'phase':'prepared','build':record})
+    before=installer.journal_path.read_bytes()
+    with pytest.raises(RuntimeError,match='saved Flux build recipe changed'):installer.build()
+    assert installer.journal_path.read_bytes()==before and world.native_builds==world.docker.operations==[]
+
+
+@pytest.mark.parametrize('image_policy',['correct','missing','changed'])
+def test_flux_image_binds_exact_numerical_policy_in_dockerfile_fingerprint_and_journal(world,monkeypatch,image_policy):
+    installer=world.native_installer('flux2-klein4b-lora');installer.builder=installer.build_image
+    names=['ml/native/flux.py','services/workers/gpu_device.py']
+    for name in names:
+        file=world.root/name;file.parent.mkdir(parents=True,exist_ok=True);file.write_text('# synthetic closed Flux build source\n')
+    monkeypatch.setattr(native,'source_files',lambda _: {name:native.file_sha(world.root/name)for name in names})
+    wheel=world.root/native.PEFT_NAME;wheel.write_bytes(b'explicit-synthetic-wheel-for-mocked-build-only')
+    monkeypatch.setattr(native,'PEFT_SHA',native.file_sha(wheel));installer.peft_wheel=wheel
+    files=native.source_files(installer.ident);recipe=installer.build_recipe(files)
+    assert recipe['runtime_env']=={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1','NUMEXPR_NUM_THREADS':'1'}
+    fingerprint=hashlib.sha256(ctl.packed(recipe)).hexdigest()
+    assert fingerprint!=hashlib.sha256(ctl.packed({key:value for key,value in recipe.items()if key!='runtime_env'})).hexdigest()
+    image='sha256:'+digest('flux-env-image');tag='tulshe/native-training:'+fingerprint[:20]
+    world.docker.images['/images/'+installer.p['base_image']+'/json']={'Id':installer.p['base_image']}
+    effective=dict(native.FLUX_RUNTIME_ENV)
+    if image_policy=='missing':effective.pop('NUMEXPR_NUM_THREADS')
+    elif image_policy=='changed':effective['OPENBLAS_NUM_THREADS']='64'
+    world.docker.images['/images/'+tag+'/json']={'Id':image,'Config':{'Labels':{native.OWNER_LABEL:fingerprint},
+        'Env':[key+'='+value for key,value in effective.items()]}}
+    calls=[]
+    def build(command,**kwargs):
+        calls.append(command);assert command[:6]==['docker','build','--network','none','--pull=false','--label']
+        context=Path(command[-1]);text=(context/'Dockerfile').read_text()
+        assert set(files_under(context))==set(names)|{native.PEFT_NAME,'Dockerfile'}
+        assert 'ENV '+' '.join(key+'='+value for key,value in native.FLUX_RUNTIME_ENV.items())+'\n'in text
+        assert '--no-index --no-deps'in text
+        journal=json.loads(installer.journal_path.read_text())['build']
+        assert journal['runtime_env']==native.FLUX_RUNTIME_ENV and journal['recipe_sha256']==fingerprint
+        return SimpleNamespace(stdout='synthetic no-network image build',stderr='')
+    monkeypatch.setattr(native.subprocess,'run',build)
+    if image_policy=='correct':
+        assert installer.build()['runtime_image_digest']==image
+        record=json.loads(installer.journal_path.read_text())['build'];assert record['runtime_env']==native.FLUX_RUNTIME_ENV
+    else:
+        with pytest.raises(RuntimeError,match='immutable Flux image numerical thread policy changed'):installer.build()
+    assert len(calls)==1 and world.docker.operations==[]
