@@ -24,11 +24,16 @@ Never put prompts, tenant names, emails or private content in this context:
 AWS can record it in CloudTrail.
 
 The SDK resolves credentials without explicit access keys. Only IAM instance
-roles, container roles, web-identity roles and assumed roles are accepted;
-static environment/shared-file/custom-process credential results are rejected.
-Deployment owners must separately approve the assumed role's trust/source
-policy. Configured SDK endpoint overrides and proxies are ignored; the normal
-AWS HTTPS endpoint uses certificate verification, two total request attempts,
+roles, container roles and web-identity roles are accepted. Generic assumed-role
+results are rejected because their source might be static credentials; static
+environment/shared-file/custom-process results are also rejected. Deployment
+owners must separately approve workload-identity trust policies. Any
+`AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_*` environment setting is rejected before
+credential resolution. Core-session endpoint overrides are disabled and default
+client timeout/retry/proxy/region and TLS-verification settings are installed
+before credential resolution, so internal web-identity STS clients inherit them.
+Shared-file service endpoints and configured proxies are ignored. Normal AWS
+STS/KMS HTTPS endpoints use certificate verification, two total request attempts,
 two-second connect and three-second read timeouts. There are at most32 retained
 keys per bounded metadata file. Each read describes the KMS key and decrypts
 the retained data keys; callers should budget for that bounded provider work.
@@ -70,3 +75,8 @@ Primary AWS references: [GenerateDataKey](https://docs.aws.amazon.com/kms/latest
 [DescribeKey](https://docs.aws.amazon.com/boto3/latest/reference/services/kms/client/describe_key.html),
 [credential providers](https://docs.aws.amazon.com/boto3/latest/guide/credentials.html)
 and [retry configuration](https://docs.aws.amazon.com/boto3/latest/guide/retries.html).
+The [AWS endpoint rules](https://docs.aws.amazon.com/sdkref/latest/guide/feature-ss-endpoints.html)
+and official [botocore session source](https://github.com/boto/botocore/blob/develop/botocore/session.py)
+describe session configuration and default-client merging. Offline tests also
+construct an unsigned STS client with the installed SDK and inspect inherited
+settings without sending a request or resolving credentials.

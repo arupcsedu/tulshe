@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "campaign_id": "native-web-original-pilot-v1",
+  "max_total_credits": 500,
+  "provenance": {
+    "license": "CC0-1.0",
+    "original_operator_authored": true,
+    "evaluation_only": true,
+    "private_customer_data": false,
+    "performer_references": false,
+    "scope": "Original prompts and fictional observations for a bounded engineering pilot; no human quality acceptance."
+  },
+  "waves": [
+    [
+      {
+        "id": "original-text-ledger",
+        "user": "alice",
+        "capability": "text-qwen35-9b",
+        "group": "text",
+        "prompt": "Explain how an idempotency key prevents duplicate charges when a worker restarts. Give three concise checks.",
+        "parameters": {"max_output_tokens": 256},
+        "timeout_seconds": 300,
+        "end_to_end_seconds": 120
+      },
+      {
+        "id": "original-instrumental",
+        "user": "bob",
+        "capability": "song-acestep15",
+        "group": "music",
+        "prompt": "A quiet instrumental study with soft piano, warm sustained strings and a gentle steady rhythm. No singing or spoken words.",
+        "lyrics": "",
+        "style": "instrumental, calm, acoustic",
+        "parameters": {"duration_seconds": 10, "inference_steps": 8, "seed": 42, "bpm": 100, "language": "en"},
+        "timeout_seconds": 1200,
+        "end_to_end_seconds": 1800
+      }
+    ],
+    [
+      {
+        "id": "original-text-median",
+        "user": "alice",
+        "capability": "text-qwen35-9b",
+        "group": "text",
+        "prompt": "Write a small Python function that returns the median of a nonempty numeric list. Explain how it handles an even list length.",
+        "parameters": {"max_output_tokens": 256},
+        "timeout_seconds": 300,
+        "end_to_end_seconds": 120
+      },
+      {
+        "id": "original-text-observations",
+        "user": "bob",
+        "capability": "text-qwen35-9b",
+        "group": "text",
+        "prompt": "An original fictional sensor logged readings 8, 12, 7 and 9. State their sum and mean, then explain why four readings do not establish long-term reliability.",
+        "parameters": {"max_output_tokens": 256},
+        "timeout_seconds": 300,
+        "end_to_end_seconds": 120
+      }
+    ]
+  ]
+}

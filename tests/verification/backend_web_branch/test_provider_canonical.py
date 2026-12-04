@@ -28,12 +28,21 @@ REMOTE='12345678-1234-4234-8234-123456789abc'
 def canonical_world(actor,provider_profile,monkeypatch,tmp_path):
     client,login,workspace=actor;raw,profile_file,_=provider_profile;calls=[];downloads=[]
     monkeypatch.setenv('TULSHE_PROVIDER_ENABLED','1')
-    monkeypatch.setattr(safety,'scan',lambda *a,**k:safety.Decision('allow','allowed','canonical-policy','canonical-scanner',True))
+    # Synthetic fixture authority is explicit and scoped to this test. Keep the
+    # product's required-mode policy/release freshness guard fully active.
+    policy='synthetic-canonical-policy-v1';scanner='synthetic-canonical-scanner-v1';scans=[]
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION',policy)
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE',scanner)
+    def scan(*args,phase,workspace_id,**kwargs):
+        assert workspace_id==workspace
+        decision=safety.Decision('allow','allowed',policy,scanner,True)
+        scans.append((phase,decision));return decision
+    monkeypatch.setattr(safety,'scan',scan)
     with transaction() as conn:
         conn.execute("UPDATE workspaces SET provider_allowlist='[\"runway\",\"vertex-lyria\"]'::jsonb WHERE id=%s",(workspace,))
         grant(conn,workspace,'paid',1000,'independent-provider:'+uid('grant'))
     project=client.post('/v1/projects',json={'name':'Canonical mocked supplier proof'}).json()
-    state={'unknown':False,'corrupt':False,'provider':'runway','wav':b''}
+    state={'unknown':False,'corrupt':False,'provider':'runway','wav':b'','scanner_calls':scans}
     mp4=tmp_path/'synthetic-provider.mp4'
     subprocess.run([codec_binary('ffmpeg'),'-nostdin','-v','error','-f','lavfi','-i','color=c=blue:s=1280x720:r=24:d=2','-c:v','libx264','-threads','2','-preset','ultrafast','-pix_fmt','yuv420p','-y',str(mp4)],check=True,timeout=20)
     def response(request):
@@ -72,6 +81,8 @@ def test_paid_canonical_output_is_validated_and_published_once_with_supplier_fia
     client,workspace,submit,state,calls,downloads=canonical_world;job,q=submit(provider)
     worker.execute(worker.claim(job_id=job['id']))
     result=client.get('/v1/jobs/'+job['id']).json();assert result['state']=='completed',result.get('error')
+    assert any(phase=='output' for phase,_ in state['scanner_calls'])
+    for _,decision in state['scanner_calls']:safety.assert_automatic_output_current(decision)
     assert result['charged_credits']==q['max_credits'] and result['charge_state']=='settled'
     manifest=result['result']['assets'][0];assert manifest['synthetic']is True
     assert manifest['provider_id']==provider and manifest['provider_profile_digest']==q['provider_profile_digest']

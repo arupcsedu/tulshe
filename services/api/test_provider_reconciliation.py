@@ -5,8 +5,20 @@ from .provider_reconciliation import join_operations
 
 def test_supplier_amounts_join_immutable_credits_without_conversion_or_writes(actor,monkeypatch):
     client,login,workspace=actor
-    monkeypatch.setattr(safety,'scan',lambda *args,**kwargs:safety.Decision('allow','allowed','synthetic-reconcile-v1','synthetic-scanner-v1',True))
+    # This test qualifies only its injected scanner authority, never moderation
+    # quality. Required publication must still match the exact current pins.
+    policy='synthetic-reconcile-v1';scanner='synthetic-reconcile-scanner-v1';scans=[]
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION',policy)
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE',scanner)
+    def scan(*args,phase,workspace_id,**kwargs):
+        assert workspace_id==workspace
+        decision=safety.Decision('allow','allowed',policy,scanner,True)
+        scans.append((phase,decision));return decision
+    monkeypatch.setattr(safety,'scan',scan)
     job=queued_fixture(client,login,workspace);worker.execute(job)
+    assert client.get('/v1/jobs/'+job['id']).json()['state']=='completed'
+    assert any(phase=='output' for phase,_ in scans)
+    for _,decision in scans:safety.assert_automatic_output_current(decision)
     operation={'workspace_id':workspace,'job_id':job['id'],'request_id':'synthetic-provider-request','reservation_id':job['id'],'model_id':job['payload']['model_id'],'status':'completed','accepted_units':5,'accepted_unit':'seconds','actual_units':5,'actual_unit':'seconds','fiat_amount_minor':50,'currency':'USD','max_spend_minor':65,'invoice_allocation_reconciling':False,'acceptance_reconciling':False}
     with transaction() as conn:
         before=conn.execute('SELECT id,operation_id,metadata FROM journals WHERE job_id=%s ORDER BY id',(job['id'],)).fetchall()

@@ -161,11 +161,27 @@ def test_crypto_default_local_and_explicit_kms_are_compatible(world, monkeypatch
 @pytest.mark.parametrize('method', ['iam-role', 'container-role', 'assume-role-with-web-identity', 'assume-role', 'env', 'shared-credentials-file', 'custom-process', None])
 def test_sdk_identity_and_bounded_verified_endpoint_configuration(monkeypatch, method):
     calls = []
+    class Core:
+        def __init__(self): self.settings = {}; self.config = None
+        def set_config_variable(self, name, value): self.settings[name] = value
+        def set_default_client_config(self, config): self.config = config
+        def get_default_client_config(self): return self.config
     class Session:
-        def get_credentials(self): return SimpleNamespace(method=method) if method else None
+        def __init__(self, *, botocore_session):
+            self.core = botocore_session
+            assert self.core.settings == {'region': REGION, 'ignore_configured_endpoint_urls': True, 'ca_bundle': True,
+                'sts_regional_endpoints': 'regional', 'metadata_service_timeout': 1, 'metadata_service_num_attempts': 1}
+            assert self.core.config['retries']['total_max_attempts'] == 2
+        def get_credentials(self):
+            assert self.core.settings['ignore_configured_endpoint_urls'] is self.core.settings['ca_bundle'] is True
+            assert self.core.config['connect_timeout'] == 2 and self.core.config['read_timeout'] == 3
+            return SimpleNamespace(method=method) if method else None
         def client(self, service, **kwargs): calls.append((service, kwargs)); return 'injected-sdk-client'
     monkeypatch.setitem(sys.modules, 'boto3', SimpleNamespace(session=SimpleNamespace(Session=Session)))
     monkeypatch.setitem(sys.modules, 'botocore.config', SimpleNamespace(Config=lambda **kwargs: kwargs))
+    monkeypatch.setitem(sys.modules, 'botocore.session', SimpleNamespace(Session=Core))
+    for name in tuple(os.environ):
+        if name == 'AWS_ENDPOINT_URL' or name.startswith('AWS_ENDPOINT_URL_'): monkeypatch.delenv(name)
     if method not in kms.METHODS:
         with pytest.raises(crypto.EncryptionError): kms.client_for(REGION)
         assert not calls
@@ -173,9 +189,40 @@ def test_sdk_identity_and_bounded_verified_endpoint_configuration(monkeypatch, m
         assert kms.client_for(REGION) == 'injected-sdk-client'
         service, kwargs = calls[0]; assert service == 'kms' and kwargs['region_name'] == REGION
         assert kwargs['verify'] is kwargs['use_ssl'] is True
-        assert kwargs['config'] == {'connect_timeout': 2, 'read_timeout': 3,
+        assert kwargs['config'] == {'region_name': REGION, 'connect_timeout': 2, 'read_timeout': 3,
             'retries': {'mode': 'standard', 'total_max_attempts': 2}, 'ignore_configured_endpoint_urls': True, 'proxies': {}}
         assert not {'aws_access_key_id', 'aws_secret_access_key', 'aws_session_token', 'endpoint_url'} & set(kwargs)
+
+
+@pytest.mark.parametrize('name', ['AWS_ENDPOINT_URL', 'AWS_ENDPOINT_URL_STS', 'AWS_ENDPOINT_URL_KMS', 'AWS_ENDPOINT_URL_OTHER'])
+def test_endpoint_environment_rejected_before_any_credential_resolution(monkeypatch, name):
+    monkeypatch.setenv(name, 'https://not-an-aws-credential-endpoint.invalid')
+    monkeypatch.setattr(kms, 'core_session', lambda _: pytest.fail('credential session must not be constructed'))
+    with pytest.raises(crypto.EncryptionError, match=kms.MESSAGE): kms.client_for(REGION)
+
+
+def test_installed_sdk_internal_unsigned_sts_inherits_core_safety_without_credentials_or_request(tmp_path, monkeypatch):
+    from botocore import UNSIGNED
+    from botocore.config import Config
+    monkeypatch.setenv('AWS_CONFIG_FILE', str(tmp_path / 'absent-config'))
+    monkeypatch.setenv('AWS_SHARED_CREDENTIALS_FILE', str(tmp_path / 'absent-credentials'))
+    monkeypatch.setenv('AWS_EC2_METADATA_DISABLED', 'true')
+    # Deliberately hostile process settings must be overridden on the core
+    # session before the same UNSIGNED configuration used by web identity.
+    monkeypatch.setenv('AWS_ENDPOINT_URL_STS', 'http://outside.invalid')
+    monkeypatch.setenv('AWS_CA_BUNDLE', str(tmp_path / 'untrusted.pem'))
+    core = kms.core_session(REGION)
+    monkeypatch.setattr(core, 'get_credentials', lambda: pytest.fail('unsigned STS construction must not resolve credentials'))
+    client = core.create_client('sts', config=Config(signature_version=UNSIGNED))
+    try:
+        assert client.meta.endpoint_url == 'https://sts.us-east-1.amazonaws.com'
+        config = client.meta.config
+        assert config.connect_timeout == 2 and config.read_timeout == 3
+        assert config.retries['total_max_attempts'] == 2 and config.proxies == {}
+        assert core.get_config_variable('ignore_configured_endpoint_urls') is True
+        assert core.get_default_client_config().ignore_configured_endpoint_urls is True
+        assert client._endpoint.http_session._verify is True
+    finally: client.close()
 
 
 @pytest.mark.parametrize('changes', [{'region': 'us-west-2'}, {'key_arn': 'alias/unpinned'},

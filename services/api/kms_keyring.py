@@ -20,7 +20,7 @@ MAX_CIPHERTEXT = 6144
 ID = re.compile(r'[A-Za-z0-9_-]{1,64}')
 REGION = re.compile(r'[a-z]{2}(?:-[a-z]+)+-[1-9][0-9]?')
 ARN = re.compile(r'arn:(aws|aws-us-gov|aws-cn):kms:([a-z0-9-]+):([0-9]{12}):key/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})')
-METHODS = {'iam-role', 'container-role', 'assume-role-with-web-identity', 'assume-role'}
+METHODS = {'iam-role', 'container-role', 'assume-role-with-web-identity'}
 MESSAGE = 'Managed encryption keyring is unavailable or invalid'
 
 
@@ -36,18 +36,30 @@ def pins(region, key_arn, environment):
         (match[1] == 'aws-us-gov') == region.startswith('us-gov-'))
 
 
+def core_session(region):
+    """Defaults apply to internal web-identity STS clients as well as KMS."""
+    from botocore.config import Config
+    from botocore.session import Session
+    session = Session()
+    for name, value in {'region': region, 'ignore_configured_endpoint_urls': True, 'ca_bundle': True,
+        'sts_regional_endpoints': 'regional', 'metadata_service_timeout': 1, 'metadata_service_num_attempts': 1}.items():
+        session.set_config_variable(name, value)
+    session.set_default_client_config(Config(region_name=region, connect_timeout=2, read_timeout=3,
+        retries={'mode': 'standard', 'total_max_attempts': 2}, ignore_configured_endpoint_urls=True, proxies={}))
+    return session
+
+
 def client_for(region):
-    """The SDK resolves workload credentials; explicit/static keys are rejected."""
+    """Configure safety before the SDK resolves workload credentials."""
     try:
+        require(not any(name == 'AWS_ENDPOINT_URL' or name.startswith('AWS_ENDPOINT_URL_') for name in os.environ))
         import boto3
-        from botocore.config import Config
-        session = boto3.session.Session()
+        core = core_session(region)
+        session = boto3.session.Session(botocore_session=core)
         credentials = session.get_credentials()
         require(credentials is not None and credentials.method in METHODS)
         return session.client('kms', region_name=region, use_ssl=True, verify=True,
-            config=Config(connect_timeout=2, read_timeout=3,
-                retries={'mode': 'standard', 'total_max_attempts': 2},
-                ignore_configured_endpoint_urls=True, proxies={}))
+            config=core.get_default_client_config())
     except Exception: raise EncryptionError(MESSAGE) from None
 
 
