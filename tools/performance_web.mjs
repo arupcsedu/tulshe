@@ -78,6 +78,7 @@ function options(){
   need(process.env.TULSHE_NATIVE_WEB_LOAD==='1','EXPLICIT_NATIVE_WEB_LOAD_REQUIRED');
   need(/^[a-f0-9]{40}$/.test(values['expected-head']),'EXPECTED_HEAD_REQUIRED');
   values.web=origin(values.web);values.api=origin(values['api-origin']??values.web);
+  need(new URL(values.api).hostname===new URL(values.web).hostname,'LOOPBACK_COOKIE_HOST_MISMATCH');
   values.parallel=Number(values.parallel??4);need(integer(values.parallel)&&values.parallel>=1&&values.parallel<=10,'PARALLEL_BOUND');
   values.output=path.resolve(values.output);
   const parent=path.dirname(values.output), stat=fs.statSync(parent);

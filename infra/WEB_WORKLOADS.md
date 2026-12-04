@@ -32,7 +32,6 @@ TULSHE_NATIVE_WEB_LOAD=1 node tools/performance_web.mjs \
   --plan infra/gpu/web_workload_pilot.json \
   --output /PRIVATE/NEW-CAMPAIGN-DIRECTORY \
   --web http://localhost:5194 \
-  --api-origin http://127.0.0.1:8054 \
   --expected-head FULL_40_CHARACTER_SOURCE_HEAD \
   --parallel 4 \
   --clock-proof /PRIVATE/clock-proof.json
@@ -46,7 +45,12 @@ source is loaded in a site/process. Bind the independently staged site/runtime
 receipts when publishing evidence. The runner makes this distinction explicit.
 
 `--web` is required; `--api-origin` defaults to the same origin for a proxied
-site. Only explicit loopback HTTP(S) origins are allowed. Ports5173,8000 and8001
+site, which is the recommended configuration. If direct API GETs are needed,
+use the **same hostname**, for example `--api-origin http://localhost:8054`
+with `--web http://localhost:5194`. Cookies are scoped by hostname:
+`localhost` and `127.0.0.1` do not share authentication even though both resolve
+locally. A hostname mismatch is rejected before browser startup with
+`LOOPBACK_COOKIE_HOST_MISMATCH`. Only explicit loopback HTTP(S) origins are allowed. Ports5173,8000 and8001
 are refused even if supplied, protecting the normal main instance. All browser
 origins and WebSockets are guarded. Direct harness API operations are scoped
 GETs with redirects disabled. Signed asset URLs must remain on an explicitly
