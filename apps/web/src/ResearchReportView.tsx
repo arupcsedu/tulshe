@@ -2,7 +2,8 @@ import type {Claim,ResearchReport,ResearchSection,Source} from '../../../sdk/typ
 import {Icon} from './icons';
 import {sha256UTF8} from './registeredJSON';
 import {validWorkspaceSource} from './workspaceDocuments';
-import {checkedInterpretation,originalFictionalOrigin} from './researchInterpretation';
+import {capturedReportClaims,checkedInterpretation,originalFictionalOrigin,SOURCE_SELECTION_VERSION} from './researchInterpretation';
+export {capturedReportClaims} from './researchInterpretation';
 
 export const RESEARCH_LAYOUT='verified-evidence-sections-v1';
 export const SECTION_TITLES={executive_summary:'Executive findings',background:'Background',findings:'Findings',methods:'Methods',applications:'Applications',timeline:'Timeline',risks:'Risks and tradeoffs',discrepancies:'Possible source discrepancies',limitations:'Limitations and open questions'} as const;
@@ -10,17 +11,6 @@ const THEMES=new Set(['background','findings','methods','applications','timeline
 const same=(left:unknown,right:unknown)=>JSON.stringify(left)===JSON.stringify(right);
 const boundedText=(value:unknown,limit:number):value is string=>typeof value==='string'&&Array.from(value).length<=limit&&Array.from(value).every(point=>{const code=point.codePointAt(0)!;return code<0xd800||code>0xdfff;});
 const refs=(value:unknown,limit:number):value is string[]=>Array.isArray(value)&&value.length<=limit&&value.every(part=>boundedText(part,160)&&part.length>0)&&new Set(value).size===value.length;
-
-export function capturedReportClaims(report:ResearchReport):Claim[]{
- try{
-  if(!Array.isArray(report.sources)||report.sources.length>128||!Array.isArray(report.claims)||report.claims.length>200||new TextEncoder().encode(JSON.stringify(report)).length>1048576)return [];
-  const counts=new Map<string,number>(),sourceCounts=new Map<string,number>(),sources=new Map<string,Source>();
-  for(const claim of report.claims)counts.set(claim.id,(counts.get(claim.id)??0)+1);
-  for(const source of report.sources)sourceCounts.set(source.id,(sourceCounts.get(source.id)??0)+1);
-  for(const source of report.sources)if(sourceCounts.get(source.id)===1&&boundedText(source.id,160)&&source.id&&boundedText(source.passage,1048576)&&typeof source.digest==='string'&&/^[a-f0-9]{64}$/.test(source.digest)&&sha256UTF8(source.passage)===source.digest&&(source.source_kind!=='workspace_text'||validWorkspaceSource(source)))sources.set(source.id,source);
-  return report.claims.filter(claim=>counts.get(claim.id)===1&&boundedText(claim.id,160)&&claim.id&&claim.supported===true&&boundedText(claim.text,1048576)&&claim.text.length>0&&refs(claim.source_ids,128)&&claim.source_ids.length>0&&claim.source_ids.every(id=>sources.has(id))&&claim.source_ids.some(id=>sources.get(id)!.passage.includes(claim.text)));
- }catch{return [];}
-}
 
 /** Validate saved organization against the same immutable evidence it displays. */
 export function verifiedReportSections(report:ResearchReport):ResearchSection[]|null{
@@ -102,14 +92,15 @@ export default function ResearchReportView({report,partial,onSource,onExport}:{r
  const sections=verifiedReportSections(report),hasLayout=report.layout_version!==undefined||report.sections!==undefined;
  const savedClaims=Array.isArray(report.claims)?report.claims:[],captured=capturedReportClaims(report);
  const interpretation=checkedInterpretation(report,sections!==null&&captured.length===savedClaims.length);
+ const sourceQuoted=interpretation!==null&&(report as ResearchReport&{reasoning?:{version?:unknown}}).reasoning?.version===SOURCE_SELECTION_VERSION;
  const claims=new Map(savedClaims.map((claim,index)=>[claim.id,{claim,index}]));
  const renderClaim=(claim:Claim,index:number,prefix='claim')=><div className="claim" key={claim.id} id={`${prefix}-${claim.id}`}><span className="claim-number">{String(index+1).padStart(2,'0')}</span><div><p>{claim.text}</p>{claim.conflict&&<span className="inline-error">Possible source disagreement</span>}<div className="claim-sources">{(claim.source_ids??[]).map(id=>{const source=report.sources.find(row=>row.id===id);return source?<button key={id} onClick={()=>onSource(source)}><Icon name="research" size={12}/>{source.title}</button>:<span key={id}>Evidence unavailable</span>;})}</div></div></div>;
  return <article className="research-report" aria-label="Research report"><div className="eyebrow">{partial?'PARTIAL REPORT':'SOURCE-BACKED REPORT'}</div><h3>{report.title??'Research findings'}</h3>
   <p className="fine-print">Coverage: {report.coverage}. Findings link to captured source passages; grouping does not establish independent corroboration.</p>
   {originalFictionalOrigin(report)&&<p className="fine-print">Original fictional records · CC0 · no live web search.</p>}
-  {interpretation&&<section aria-label="Model interpretation" className="research-section"><h4>Model interpretation</h4>
-   <p className="fine-print">This interpretation cites captured quotations. Semantic support and independent corroboration have not been independently assessed.</p>
-   {interpretation.sections.map(section=><div key={section.kind}><h5>{{overview:'Overview',comparison:'Comparison',limitations:'Interpretation limitations'}[section.kind]}</h5>
+  {interpretation&&<section aria-label={sourceQuoted?'Source-quoted answer':'Model interpretation'} className="research-section"><h4>{sourceQuoted?'Source-quoted answer':'Model interpretation'}</h4>
+   <p className="fine-print">{sourceQuoted?'The model selected these exact captured quotations. Relevance, context and independent corroboration have not been independently assessed.':'This interpretation cites captured quotations. Semantic support and independent corroboration have not been independently assessed.'}</p>
+   {interpretation.sections.map(section=><div key={section.kind}><h5>{{overview:'Overview',comparison:'Comparison',limitations:sourceQuoted?'Quoted limitations':'Interpretation limitations'}[section.kind]}</h5>
     {section.paragraphs.map((paragraph,index)=><div key={index}><p>{paragraph.text}</p><div className="claim-sources">{paragraph.claim_ids.map(id=>{const row=claims.get(id)!;const source=report.sources.find(s=>s.id===row.claim.source_ids[0])!;return <button key={id} onClick={()=>onSource(source)}>Evidence {row.index+1}</button>;})}</div></div>)}
    </div>)}
   </section>}

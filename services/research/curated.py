@@ -17,6 +17,31 @@ STOP = frozenset('a an and are as at be been by can could describe did do does e
 # In particular, question "Give ..." must not match a title containing "Gives".
 QUERY_FRAMING = ('according using use please provide source captured article page facts keep preserve '
                  'explain describe compare distinguish state say approximately give concise explanation citation approved')
+# A requested quantitative facet need not occur literally in the source: a
+# source can express "numerical precision" with a measured value and +/- error.
+# Keep this intent before intersecting query terms with source vocabulary.
+_NUMERIC_QUESTION = re.compile(
+    r'\b(?:numeric(?:al)?|quantitative|values?|rates?|measurements?|precision|'
+    r'uncertaint(?:y|ies)|errors?|percent(?:age)?s?)\b', re.I)
+_NUMERIC_FRAMING = ('numeric numerical quantitative value rate measurement precision '
+                    'uncertainty error percent percentage method historical current knowledge')
+_NUMBER = r'(?<![\w.])[+-]?\d+(?:[.,]\d+)?(?:[eE][+-]?\d+)?'
+# Conventional physical/statistical units, not arbitrary words after a number.
+# A calendar year, page number or figure number alone is not a measurement.
+_UNIT = (r'(?:kilomet(?:er|re)s?|met(?:er|re)s?|centimet(?:er|re)s?|millimet(?:er|re)s?|'
+         r'parsecs?|kiloparsecs?|megaparsecs?|light[- ]years?|seconds?|milliseconds?|'
+         r'microseconds?|nanoseconds?|minutes?|hours?|days?|hertz|kilohertz|megahertz|'
+         r'gigahertz|kelvins?|degrees?(?:\s+(?:celsius|fahrenheit))?|'
+         r'kilograms?|grams?|milligrams?|lit(?:er|re)s?|millilit(?:er|re)s?|'
+         r'volts?|millivolts?|watts?|kilowatts?|joules?|pascals?|bars?|'
+         r'ohms?|amperes?|teslas?|gauss|units?|percent(?:age)?|%|'
+         r'GHz|MHz|kHz|Hz|km|cm|mm|nm|Mpc|kpc|pc|mV|kW|kPa|Pa|'
+         r'mL|kg|mg|ms|ns|[µμ]s|[µμ]m|°[CFK]|[msgLKVWJA])')
+_QUANTITY = re.compile(_NUMBER + r'\s*(?:(?:million|billion|thousand)\s+)?'
+                       + _UNIT + r'(?![\w])', re.I)
+_PRECISION = re.compile(r'(?:\b(?:uncertaint\w*|errors?|precision)\b|±|\+/-)', re.I)
+_METHOD = re.compile(r'\b(?:measur\w*|methods?|calibrat\w*|estimat\w*|calculat\w*|observ\w*)\b', re.I)
+MAX_NUMERIC_BUNDLES = 2
 
 @dataclass(frozen=True)
 class Entry:
@@ -105,6 +130,52 @@ def _retrieval_terms(value):
     return result
 
 
+def query_terms(question):
+    """Shared local subject terms; instruction words are not evidence facets."""
+    return frozenset(_retrieval_terms(question))-frozenset(_retrieval_terms(QUERY_FRAMING))
+
+
+def _numeric_bundle(text, domain_terms, offset):
+    """Ranking hints only: a local quantity with relevant subject context.
+
+    Values and any nearby precision/method/date remain in the original exact
+    window. No conversion, inferred uncertainty or semantic support is added.
+    Percentage error alone cannot displace a missing primary measurement.
+    """
+    if not domain_terms.intersection(_retrieval_terms(text)):
+        return frozenset(), 0
+    quantities = []
+    for match in _QUANTITY.finditer(text):
+        if re.search(r'(?:%|percent(?:age)?)$', match.group(), re.I):
+            before = text[max(0, match.start()-48):match.start()]
+            after = text[match.end():match.end()+24]
+            if (re.search(r'\b(?:uncertaint\w*|errors?|precision)\s*(?:(?:of|is|was|about|at)\s*)?$', before, re.I)
+                    or re.match(r'\s*(?:uncertaint\w*|errors?|precision)\b', after, re.I)):
+                continue
+        quantities.append(match)
+    if not quantities:
+        return frozenset(), 0
+    precision = any(_PRECISION.search(text[max(0, m.start()-80):min(len(text), m.end()+100)])
+                    for m in quantities)
+    method = bool(_METHOD.search(text))
+    dated = bool(re.search(r'(?<!\d)(?:18|19|20)\d{2}(?!\d)', text))
+    return (frozenset((offset+m.start(), offset+m.end()) for m in quantities),
+            4*int(precision) + 2*int(method) + int(dated))
+
+
+def numeric_bundle_priority(question, text):
+    """A bounded 0..8 ranking hint, never a factual/semantic qualification.
+
+    Callers selecting a smaller native evidence envelope can preserve the same
+    quantitative facet instead of discarding it during their second ranking.
+    """
+    if not isinstance(question,str) or not isinstance(text,str) or not _NUMERIC_QUESTION.search(question):
+        return 0
+    domain=query_terms(question)-frozenset(_retrieval_terms(_NUMERIC_FRAMING))
+    keys,context=_numeric_bundle(text,domain,0)
+    return 1+context if keys else 0
+
+
 def excerpts(passage, question, *, source_title=''):
     """Rank source-local exact context windows, not generated interpretations.
 
@@ -116,12 +187,13 @@ def excerpts(passage, question, *, source_title=''):
     from collections import Counter
     if not isinstance(passage,str)or not isinstance(question,str):return []
     if len(passage)>24000:raise ResearchError('SOURCE_TOO_LARGE','Captured passage exceeds its admitted source bound')
-    framing=set(_retrieval_terms(QUERY_FRAMING))
-    query=set(_retrieval_terms(question))-framing
+    query=set(query_terms(question))
+    numeric_requested=bool(_NUMERIC_QUESTION.search(question))
     if not query:return []
     spans=_sentence_spans(passage);documents=[set(_retrieval_terms(passage[a:b]))for a,b in spans]
     query &= set().union(*documents) if documents else set()
     if not query:return []
+    numeric_terms=query-set(_retrieval_terms(_NUMERIC_FRAMING)) if numeric_requested else set()
     title=set(_retrieval_terms(source_title));specific=bool(query-title)
     weights={term:(1+math.log((len(documents)+1)/(1+sum(term in doc for doc in documents))))*(.35 if specific and term in title else 1)for term in query}
     definition=bool(re.search(r'\b(?:defin\w*|distinguish|difference|differ)\b',question,re.I))
@@ -161,18 +233,26 @@ def excerpts(passage, question, *, source_title=''):
             formal=len(re.findall(r'\b(?:defined as|refers to|means)\b',text,re.I))
             cause=len(re.findall(r'\b(?:because|for this reason|due to|as a result|when|that is where|that is why)\b',text,re.I))
             score=.6*coverage+.4*density+min(len(text),360)/360+(2*min(formal,2)if definition else 0)+(1.2*min(cause,2)if causal else 0)
-            candidates[(left,right)]=(score,matched,text)
-    selected=[];covered=set()
+            numeric,context=_numeric_bundle(text,numeric_terms,left) if numeric_terms else (frozenset(),0)
+            candidates[(left,right)]=(score,matched,text,numeric,context)
+    selected=[];covered=set();numeric_covered=set();numeric_slots=0
     while candidates and len(selected)<MAX_CLAIMS_PER_SOURCE:
         ranked=[]
-        for (left,right),(score,matched,text)in candidates.items():
+        for (left,right),(score,matched,text,numeric,context)in candidates.items():
             overlap=max((max(0,min(right,r)-max(left,l))/min(right-left,r-l)for l,r,_,_ in selected),default=0)
             # Do not discard useful adjacent context merely to fill remaining
             # slots with lower-ranked boilerplate. Residual overlap is an
             # explicit quality limitation, not independent corroboration.
             if overlap>.7:continue
             novelty=sum(weights[t]for t in matched-covered)
-            ranked.append((score+novelty,-overlap,-left,left,right,matched,text))
+            # Reserve at most two of the existing eight slots for distinct
+            # relevant measurement bundles. Remaining relevance/context and
+            # the existing overlap guard still determine every other slot.
+            priority=int(numeric_slots<MAX_NUMERIC_BUNDLES and bool(numeric-numeric_covered))
+            ranked.append((priority,context if priority else 0,score+novelty,-overlap,-left,
+                           left,right,matched,text,numeric))
         if not ranked:break
-        _,_,_,left,right,matched,text=max(ranked,key=lambda row:row[:3]);selected.append((left,right,matched,text));covered.update(matched);del candidates[(left,right)]
+        priority,_,_,_,_,left,right,matched,text,numeric=max(ranked,key=lambda row:row[:5])
+        selected.append((left,right,matched,text));covered.update(matched)
+        numeric_covered.update(numeric);numeric_slots+=priority;del candidates[(left,right)]
     return [text for _,_,_,text in selected]

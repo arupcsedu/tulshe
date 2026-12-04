@@ -45,6 +45,8 @@ def component_pins(cfg):
  from services.workers.sglang_text import MODEL_PIN
  return {'pipeline_release_id':RELEASE,'pipeline_digest':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
   'shared_core_sha256':hashlib.sha256(Path(core.__file__).read_bytes()).hexdigest(),
+  'shared_dependencies_sha256':{name:hashlib.sha256(Path(core.__file__).with_name(name).read_bytes()).hexdigest()
+   for name in ('curated.py','source_selection.py')},
   'source_origin':deepcopy(ORIGIN),'language_model':dict(MODEL_PIN),'text_profile_sha256':cfg['text_profile_sha256'],
   'stage_limits':dict(core.STAGE_LIMITS),'max_model_calls':1,'reasoning_schema_sha256':core.digest(core.SCHEMA),
   'semantic_policy':'citation-bound-unreviewed-v1'}

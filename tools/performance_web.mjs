@@ -31,6 +31,8 @@ const NATIVE = {
   'research-original-reasoning':['research','research','original-corpus-qwen38-reasoning'],
   'research-web-reasoned-brief':['research','research','approved-web-qwen38-research'],
   'research-web-reasoned-deep':['research','research','approved-web-qwen38-research'],
+  'research-primary-reasoned-brief':['research','research','approved-web-qwen38-research'],
+  'research-primary-reasoned-deep':['research','research','approved-web-qwen38-research'],
 };
 const ACCOUNTS = {alice:{id:'user_alice',workspace:'workspace_alpha',button:/^Alice /},
   bob:{id:'user_bob',workspace:'workspace_beta',button:/^Bob /}};

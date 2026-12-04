@@ -22,13 +22,14 @@ def _validate_publication(quote,result,*,conn,job_id):
 
 def validate_model_binding(quote,result,*,conn,job_id,empty_summary='No usable verified excerpts were captured from the approved web profile.',fallback_synthesis='extractive-live'):
     report=result['report'];pins=quote['research_model_pins'];qualification=report['qualification']
-    reasoning=report.get('reasoning',{})
+    reasoning=report.get('reasoning',{});schema=protocol.schema_for(pins)
+    selected_quotes=protocol.uses_source_selection(pins)
     protocol.need(isinstance(reasoning,dict)and reasoning.get('component_pins')==pins
-        and reasoning.get('schema_sha256')==protocol.digest(protocol.SCHEMA)
+        and reasoning.get('schema_sha256')==protocol.digest(schema)
         and reasoning.get('semantic_verification')=='not_independently_assessed'
-        and reasoning.get('citation_check')=='existing_verified_claim_ids_only'
+        and reasoning.get('citation_check')==protocol.citation_check_for(pins)
         and report['coverage']==('partial'if report['claims']else'none'),'REPORT_POLICY')
-    _,allowed,corpus=protocol.stage_input(quote['input']['prompt'],report)
+    _,allowed,corpus=protocol.stage_input(quote['input']['prompt'],report,pins=pins)
     identity=protocol.request_hash(quote['input']['prompt'],report,pins)
     protocol.need(reasoning.get('request_sha256')==identity and reasoning.get('captured_evidence_sha256')==corpus
         and reasoning.get('evidence_claim_ids')==sorted(allowed),'REPORT_POLICY')
@@ -38,8 +39,11 @@ def validate_model_binding(quote,result,*,conn,job_id,empty_summary='No usable v
     stages=report.get('model_stages');protocol.need(isinstance(stages,list)and len(stages)<=1,'REPORT_POLICY')
     status=reasoning.get('status')
     base={'version','status','schema_sha256','component_pins','request_sha256','captured_evidence_sha256','evidence_claim_ids','semantic_verification','citation_check'}
+    if selected_quotes:
+        base.add('source_quotation_bindings')
+        protocol.need(reasoning.get('source_quotation_bindings')==protocol.quotation_bindings(quote['input']['prompt'],report),'REPORT_POLICY')
     expected=base|({'value','model_result_sha256'}if status=='completed'else {'error_code'}if status in{'rejected','incomplete'}else set())
-    protocol.need(set(reasoning)==expected and reasoning.get('version')==protocol.SCHEMA['version']
+    protocol.need(set(reasoning)==expected and reasoning.get('version')==schema['version']
         and report.get('reasoning_budget')=={'max_model_calls':1,**protocol.STAGE_LIMITS},'REPORT_POLICY')
     if status!='completed':
         protocol.need(report['summary']==('\n\n'.join(c['text']for c in report['claims'])or empty_summary)
@@ -52,7 +56,7 @@ def validate_model_binding(quote,result,*,conn,job_id,empty_summary='No usable v
     protocol.need(row['stage_id']==protocol.STAGE and row['workspace_id']==quote['workspace_id']
         and row['request_hash']==identity and row['pins']==pins,'REPORT_POLICY')
     if status=='completed':
-        protocol.need(row['state']=='completed'and report['plan']['synthesis']=='citation-bound-model-interpretation','REPORT_POLICY')
+        protocol.need(row['state']=='completed'and report['plan']['synthesis']==protocol.synthesis_for(pins),'REPORT_POLICY')
         from . import crypto
         context='research-stage:'+quote['workspace_id']+':'+job_id+':'+protocol.STAGE
         parsed=crypto.open_json(row['result_ciphertext'],context=context)
