@@ -48,6 +48,8 @@ def test_stripe_public_verify_and_charge_refund_webhook_read_bound_canonical_tru
         return httpx.Response(200,json=deepcopy(payload))
     upstream=httpx.Client(transport=httpx.MockTransport(vendor));service=StripeSandbox('sk_test_independent','whsec_independent',PRICES,http=upstream)
     monkeypatch.setattr(commerce,'adapter',lambda channel:service)
+    monkeypatch.setattr(commerce,'_qualified_skus',lambda:PRICES)
+    monkeypatch.setattr(commerce,'_qualified_policy_hash',lambda:'a'*64)
     body={'channel':'stripe','transaction_id':payload['id'],'product_id':'pack_1000','receipt':'opaque-client-reference'}
     try:
         with TestClient(app) as client:
@@ -82,6 +84,8 @@ def test_free_workspace_cannot_start_a_new_real_credit_pack_checkout(wallet_fact
     calls=[]
     def adapter(channel):calls.append(channel);return FakeStripe()
     monkeypatch.setattr(commerce,'adapter',adapter)
+    monkeypatch.setattr(commerce,'_qualified_skus',lambda:PRICES)
+    monkeypatch.setattr(commerce,'_qualified_policy_hash',lambda:'a'*64)
     with TestClient(app) as client:
         response=client.post('/v1/billing/checkout',headers=headers(owner),json={'product_id':'pack_1000','channel':'stripe'})
     assert response.status_code==403,response.text
@@ -97,7 +101,9 @@ def test_stripe_checkout_idempotency_preserves_product_user_and_pending_response
             calls.append((product,owner_token,return_url,key))
             return {'id':'cs_test_'+uuid4().hex,'url':'https://checkout.stripe.com/c/pay/synthetic'}
     monkeypatch.setattr(commerce,'adapter',lambda channel:FakeStripe())
-    key='q16-checkout-'+uuid4().hex;scoped={**headers(owner),'Idempotency-Key':key}
+    monkeypatch.setattr(commerce,'_qualified_skus',lambda:PRICES)
+    monkeypatch.setattr(commerce,'_qualified_policy_hash',lambda:'a'*64)
+    key='checkout-v2:q16-'+uuid4().hex;scoped={**headers(owner),'Idempotency-Key':key}
     body={'product_id':'pack_1000','channel':'stripe'}
     with TestClient(app) as client:
         missing=client.post('/v1/billing/checkout',headers=headers(owner),json=body)

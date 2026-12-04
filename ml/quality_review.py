@@ -18,6 +18,8 @@ TASKS={'primary-task','prompt-adherence','structure','artifact-defects','intelli
 MUSIC_RUBRICS={'instrumental-music-v1','vocal-music-v1'}
 MUSIC_SCORES={'prompt-adherence','musical-coherence','audio-quality'}
 SPEECH_SCORES={'intelligibility','pronunciation','naturalness'}
+SPOKEN_LOCALES={'en-US','bn','bn-BD','bn-IN'}
+LOCALES=SPOKEN_LOCALES|{'und'}
 TASKS |= MUSIC_SCORES|{'vocal-presence'}
 MAX_BYTES=128*1024**2
 Error=promotion.AuditError
@@ -62,7 +64,7 @@ def policy(value):
  exact(value,{'schema_version','approved','minimum_reviewers_per_case','minimum_cases_by_kind','required_locales'})
  need(value['schema_version']==VERSION and type(value['approved'])is bool and type(value['minimum_reviewers_per_case'])is int and 1<=value['minimum_reviewers_per_case']<=10,'Invalid review policy')
  need(type(value['minimum_cases_by_kind'])is dict and value['minimum_cases_by_kind']and set(value['minimum_cases_by_kind'])<=KINDS and all(type(n)is int and 1<=n<=2000 for n in value['minimum_cases_by_kind'].values()),'Invalid kind coverage')
- need(type(value['required_locales'])is list and len(set(value['required_locales']))==len(value['required_locales'])and all(v in{'en-US','bn-BD','und'}for v in value['required_locales']),'Invalid locale coverage')
+ need(type(value['required_locales'])is list and len(set(value['required_locales']))==len(value['required_locales'])and all(v in LOCALES for v in value['required_locales']),'Invalid locale coverage')
 
 def music_rubric(item):
  if 'listening_rubric'not in item:return None # Historical speech packets stay unchanged.
@@ -83,11 +85,11 @@ def freeze(manifest,review_policy,reviewers,*,root,destination):
  public=[];mapping={};seen=set();sources=[];size=0
  for item in rows:
   exact(item,{'id','kind','locale','fixture_sha256','receipt_sha256','duration_ms','tasks','unit_ids','artifacts'}|({'listening_rubric'}if type(item)is dict and 'listening_rubric'in item else set()))
-  need(ident(item['id'])and item['id']not in seen and item['kind']in KINDS and item['locale']in{'en-US','bn-BD','und'}and hashes(item['fixture_sha256'])and hashes(item['receipt_sha256'])and integer(item['duration_ms'])and ids(item['tasks'])and set(item['tasks'])<=TASKS,'Invalid case identity/rights receipt/tasks');seen.add(item['id'])
+  need(ident(item['id'])and item['id']not in seen and item['kind']in KINDS and item['locale']in LOCALES and hashes(item['fixture_sha256'])and hashes(item['receipt_sha256'])and integer(item['duration_ms'])and ids(item['tasks'])and set(item['tasks'])<=TASKS,'Invalid case identity/rights receipt/tasks');seen.add(item['id'])
   rubric=music_rubric(item)
   if rubric:
    need(item['duration_ms']>0 and not item['unit_ids']and set(item['tasks'])==music_scores(rubric)|{'vocal-presence'},'Music rubric needs its exact planned score/presence tasks and duration; timed lyrics need a separate case')
-   need(item['locale']=='und'if rubric=='instrumental-music-v1'else item['locale']in{'en-US','bn-BD'},'Instrumental music has no lyric locale; vocal music requires one')
+   need(item['locale']=='und'if rubric=='instrumental-music-v1'else item['locale']in SPOKEN_LOCALES,'Instrumental music has no lyric locale; vocal music requires one')
   need(type(item['unit_ids'])is list and len(set(item['unit_ids']))==len(item['unit_ids'])and all(ident(v)for v in item['unit_ids'])and len(item['unit_ids'])<=100,'Invalid timed/research unit IDs')
   if item['kind']in{'lyrics','dialogue','research'}:need(item['unit_ids']and item['duration_ms']>0,'Explicit timed units and duration required')
   need(type(item['artifacts'])is list and 1<=len(item['artifacts'])<=4,'One to four exact reference/output artifacts required')

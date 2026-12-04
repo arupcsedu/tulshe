@@ -18,6 +18,7 @@ const NATIVE = {
   'text-qwen38-27b':['text','text','native-sglang-text'],
   'text-qwen38-27b-64k-bf16':['text','text','native-sglang-text-64k-bf16'],
   'speech-qwen3-06b':['music','speech','native-qwen3-tts'],
+  'speech-maya-bn':['music','speech','native-maya-tts'],
   'song-acestep15':['music','song','native-acestep-music'],
   'song-acestep15-120':['music','song','native-acestep-music-120'],
   'effects-moss':['music','effects','native-moss-effects'],

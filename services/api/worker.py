@@ -55,7 +55,7 @@ def failure_details(error):
 def _terminal_options(job):
     from .fixed_tools import selected
     payload=job.get('payload',{})
-    return {'expected_worker_lease':job.get('_lease_token')} if selected(payload) or payload.get('route')=='native-private-adapter' or payload.get('mode') in {'research_brief','deep_research'} else {}
+    return {'expected_worker_lease':job.get('_lease_token')} if selected(payload) or payload.get('route') in {'native-private-adapter','native-maya-tts'} or payload.get('mode') in {'research_brief','deep_research'} else {}
 
 
 def _text_intent(job, *, structured=False):
@@ -191,7 +191,7 @@ def execute(job):
     try:return _execute(job,lost)
     except LeaseLost:
         from .fixed_tools import selected
-        if not selected(job['payload']) and job['payload'].get('mode') not in {'research_brief','deep_research'}:raise
+        if not selected(job['payload']) and job['payload'].get('mode') not in {'research_brief','deep_research'} and job['payload'].get('route')!='native-maya-tts':raise
         # A worker refund can lose its lease while waiting for a credit lot.
         # The transaction has rolled back; a current owner decides the outcome.
         return
@@ -217,6 +217,7 @@ def _execute(job,lost):
     if native_private and q['mode']=='text':job['_hold_text']=True
     sglang_text=jobs.public_text_profile(q)
     native_text=(q['mode']=='text' and (q['route'],q['environment_profile']) in {('native-vllm-text','gpu-staging'),('native-sglang-text','gpu-staging'),('native-sglang-text-64k-bf16','gpu-staging-64k-bf16'),('native-dedicated-text','gpu-dedicated-cache')}) or trained_text or private_text
+    native_maya=q['mode']=='speech' and q['route']=='native-maya-tts' and q['environment_profile']=='gpu-staging'
     native_speech=q['mode']=='speech' and q['route']=='native-qwen3-tts' and q['environment_profile']=='gpu-staging'
     native_media=q['environment_profile']=='gpu-staging' and (q['mode'],q['route']) in {('song','native-acestep-music'),('video','native-kandinsky6-video'),('effects','native-moss-effects')}
     native_video720=q['environment_profile']=='gpu-staging' and q['route']=='native-kandinsky-video-720' and q['mode']=='video'
@@ -230,7 +231,7 @@ def _execute(job,lost):
     web_research='research' in q['mode'] and q['route']=='approved-web-readonly' and q['environment_profile']=='approved-web-read-only'
     document_research='research' in q['mode'] and q['route']=='workspace-documents-readonly'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_private or native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_private or native_maya or native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
         if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
         if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
@@ -239,7 +240,7 @@ def _execute(job,lost):
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
         if document_research and q['environment_profile']!='workspace-documents-local':raise ValueError('The local workspace document profile changed')
-        if q['environment_profile']!='cpu-dev' and not (native_private or native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_private or native_maya or native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
         if structured:
             fixed_json.assert_current(q)
             fixed_json.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
@@ -319,6 +320,13 @@ def _execute(job,lost):
             else:metadata=generate_image(q['input']['prompt'],q['parameters'],path,**kwargs)
             result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision') if key in metadata})
             _publish(job,result,path,'image/png',metadata)
+            return
+        elif native_maya:
+            from .maya import generate as generate_maya
+            path=attempt_folder(job)/'speech.wav'
+            metadata=generate_maya(job,path,cancelled=interrupted)
+            result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','upstream_revision','adapter_digest','tokenizer_digest','template_digest','engineering_only','human_reviewed','quality_qualified') if key in metadata})
+            _publish(job,result,path,'audio/wav',metadata)
             return
         elif native_speech:
             from services.workers.media.native.client import generate_speech
@@ -489,6 +497,9 @@ def _publish(job,result,path,mime,metadata):
             current=jobs.internal_job(conn,workspace,ident,True)
             if not _owns(conn,job):raise LeaseLost('Artifact scan lease was superseded')
             if current['state'] in config.TERMINAL:return
+            if q['route']=='native-maya-tts':
+                from .maya import validate_publication as validate_maya
+                validate_maya(q,{'assets':[manifest]})
             if native_private.selected(q):
                 native_private.assert_current(conn,q)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),native_private.source_expiry(q)).isoformat()
@@ -518,6 +529,9 @@ def _publish(job,result,path,mime,metadata):
                 jobs.terminal(conn,workspace,ident,'cancelled');return
             from .operations import assert_route
             assert_route(conn,q,accepted=True)
+            if q['route']=='native-maya-tts':
+                from .maya import validate_publication as validate_maya
+                validate_maya(q,{'assets':[manifest]})
             if native_private.selected(q):
                 native_private.assert_current(conn,q)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),native_private.source_expiry(q)).isoformat()
@@ -603,6 +617,15 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     from . import image_edit,native_private
     from fastapi import HTTPException
     reference_edit=image_edit.selected(current['payload'])
+    from services.workers.media.native.validation import MediaError
+    maya_model=current['payload'].get('route')=='native-maya-tts'
+    def maya_guard():
+        from .maya import validate_publication as validate_maya
+        if not _owns(conn,job):raise LeaseLost('Bengali speech publication lease was superseded')
+        validate_maya(current['payload'],result)
+    if maya_model:
+        try:maya_guard()
+        except MediaError:_invalid_maya(conn,job,result);return
     private_model=native_private.selected(current['payload']);private_result_digest=None
     def private_guard():
         nonlocal private_result_digest
@@ -710,6 +733,9 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
         try:research_guard()
         except ResearchError as exc:
             _invalid_research(conn,job,current,exc);return
+    if maya_model:
+        try:maya_guard()
+        except MediaError:_invalid_maya(conn,job,result);return
     if decision.status=='block':
         jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()},**_terminal_options(job));return
     if decision.status!='allow':_hold_result(conn,job,result,decision,safety_asset_id);return
@@ -754,12 +780,26 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
         except HTTPException:
             _invalid_image_edit(conn,job,result)
         return
+    if maya_model:
+        try:
+            with conn.transaction():_complete_text_result(conn,job,current,result,publication_guard=maya_guard)
+        except MediaError:_invalid_maya(conn,job,result)
+        return
     if private_model:
         try:
             with conn.transaction():_complete_text_result(conn,job,current,result,publication_guard=private_guard)
         except native_private.ERRORS:native_private.invalidate(conn,job,result)
         return
     _complete_text_result(conn,job,current,result)
+
+def _invalid_maya(conn,job,result):
+    if not _owns(conn,job):raise LeaseLost('A stale Bengali speech worker cannot refund')
+    for manifest in result.get('assets',[]):
+        if isinstance(manifest,dict) and manifest.get('asset_id'):
+            row=conn.execute("SELECT id FROM assets WHERE id=%s AND workspace_id=%s AND metadata->'manifest'->>'job_id'=%s",(manifest['asset_id'],job['workspace_id'],job['id'])).fetchone()
+            if row:assets.tombstone(conn,job['workspace_id'],row['id'])
+    conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
+    jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'maya_profile_unavailable','message':'The accepted Bengali stock-voice profile became unavailable. Your hold was released.'},**_terminal_options(job))
 
 def _invalid_image_edit(conn,job,result):
     """Withdraw the original held artifact and refund once, without inference."""

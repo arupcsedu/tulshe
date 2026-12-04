@@ -610,11 +610,11 @@ def asset_delete(ident:str,request:Request):
 
 @app.post("/v1/billing/checkout")
 def checkout(body:CheckoutCreate,request:Request):
+    if body.channel=='stripe':
+        from .commerce import checkout_durable
+        return checkout_durable(request,body.product_id,request.headers.get('idempotency-key'))
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request,billing=True)
-        if body.channel=='stripe':
-            from .commerce import checkout as stripe_checkout
-            return stripe_checkout(conn,workspace,user,body.product_id,request.headers.get('idempotency-key'))
         return purchases.checkout(conn,workspace,user,body.product_id)
 
 @app.post("/v1/purchases/verify")

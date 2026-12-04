@@ -11,7 +11,7 @@ DEFAULT_PROFILE = 'two-a100'
 LEGACY_PROFILE = 'legacy-four-a100'
 PROFILES = {DEFAULT_PROFILE: (0, 4), LEGACY_PROFILE: (0, 1, 2, 4)}
 TEXT_ROUTES = frozenset({'native-vllm-text', 'native-dedicated-text'})
-MEDIA_ROUTES = frozenset({'native-qwen3-tts', 'native-acestep-music',
+MEDIA_ROUTES = frozenset({'native-maya-tts','native-qwen3-tts', 'native-acestep-music',
                           'native-acestep-music-120', 'native-kandinsky6-video',
                           'native-kandinsky-video-720', 'native-kandinsky-video-hd', 'native-moss-effects'})
 

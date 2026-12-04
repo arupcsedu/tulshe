@@ -89,10 +89,14 @@ class StripeSandbox:
             return event
         except (ValueError,StopIteration,TypeError):raise PaymentError('Invalid Stripe webhook signature or environment') from None
     @channel_errors
-    def canonical(self,session_id):
+    def canonical(self,session_id,*,intent_id=None,intent_nonce=None,expected_mode=None):
         if not session_id.startswith('cs_test_'):raise PaymentError('A Stripe test checkout session is required')
         data=self.request('GET','/checkout/sessions/'+quote(session_id,safe=''),params=[('expand[]','line_items.data.price'),('expand[]','subscription.latest_invoice'),('expand[]','payment_intent.latest_charge')])
+        if data.get('id')!=session_id:raise PaymentError('Stripe canonical session identity mismatch')
         if data.get('livemode') is not False:raise PaymentError('Stripe environment mismatch')
+        if (intent_id is None)!=(intent_nonce is None):raise PaymentError('Incomplete checkout intent binding')
+        if intent_id is not None and (data.get('metadata',{}).get('tulshe_checkout_intent')!=intent_id or data.get('metadata',{}).get('tulshe_checkout_nonce')!=intent_nonce):raise PaymentError('Canonical checkout intent binding mismatch')
+        if expected_mode is not None and (expected_mode not in {'payment','subscription'} or data.get('mode')!=expected_mode or expected_mode=='payment' and data.get('subscription') is not None or expected_mode=='subscription' and not isinstance(data.get('subscription'),dict)):raise PaymentError('Canonical checkout mode mismatch')
         product=data.get('metadata',{}).get('tulshe_product');owner=data.get('metadata',{}).get('tulshe_owner')
         if product not in self.prices or owner!=data.get('client_reference_id'):raise PaymentError('Unbound Stripe checkout')
         lines=data.get('line_items',{}).get('data',[])

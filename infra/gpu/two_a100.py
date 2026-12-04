@@ -64,6 +64,7 @@ BASE_CELLS={
 # Optional profiles are installed explicitly. Their absence does not invalidate
 # the preserved twelve-cell deployment or create/start any model automatically.
 OPTIONAL_CELLS={
+ 'speech-bengali':Cell('tulshe-speech-maya-bn-gpu4',4,18117,18117,32768,120),
  'image-reference':Cell('tulshe-image-reference-gpu0',0,18101,18101,32768),
  'zimage':Cell('tulshe-zimage-gpu0',0,18114,18114,32768),
  'video-native720':Cell('tulshe-video-native720-gpu4',4,18115,18115,34816,900),

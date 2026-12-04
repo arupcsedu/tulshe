@@ -3,7 +3,7 @@ from copy import deepcopy
 from .db import now, uid, jsonb, digest, audit
 from .errors import fail
 from . import config, billing, routing
-from .catalog import capabilities
+from .catalog import capabilities, PUBLIC_TEXT_IDS
 from services.workers import sglang_text
 from services.workers.text_adapter import TextAdapterError
 
@@ -162,7 +162,10 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         assert_route(conn,cap)
         return (cap,resolution) if with_routing else cap
     from .operations import filter_capabilities,assert_route
-    cap,resolution=routing.resolve(filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))["capabilities"],body)
+    ident=body.get('capability_id')
+    exact_text=isinstance(ident,str) and ident in PUBLIC_TEXT_IDS and body.get('selection') in {None,'explicit'}
+    feed=capabilities(workspace['plan'],workspace_id=workspace['id'],**({'capability_id':ident} if exact_text else {}))
+    cap,resolution=routing.resolve(filter_capabilities(conn,feed)["capabilities"],body)
     try:prompt_transport(body,resolved=cap)
     except PromptEnvelopeError as error:fail(422,'input_limit_exceeded',str(error))
     assert_text_quote(cap,accepted_text_profile_sha256)
@@ -214,6 +217,10 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     from . import image_edit
     if image_edit.selected(cap):
         image_edit.validate_quote(conn,workspace['id'],body,cap)
+        return (cap,resolution) if with_routing else cap
+    if cap['route']=='native-maya-tts':
+        from .maya import validate_inputs
+        validate_inputs(inputs,body.get('parameters',{}))
         return (cap,resolution) if with_routing else cap
     if cap['route']=='native-kandinsky-video-hd':
         from .video_hd import validate_inputs
@@ -450,6 +457,9 @@ def admit(conn,workspace,user,quote_id,key):
     if q.get('research_model_pins') and q['research_model_pins']!=cap.get('research_model_pins'):fail(409,'release_withdrawn','The accepted research pipeline changed. Request a fresh quote before starting it.')
     if q['route'] in {'native-kandinsky-video-720','native-kandinsky-video-hd'} and q.get('limits')!=cap.get('limits'):
         fail(409,'release_withdrawn','The accepted video component pins or execution limits changed. Request a fresh quote.')
+    if q['route']=='native-maya-tts':
+        from .maya import validate_admission
+        validate_admission(q,cap)
     if q['route']=='native-kandinsky-video-hd':
         from .video_hd import validate_admission
         validate_admission(q,cap)
@@ -519,7 +529,7 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
     from .operations import assert_writer
     assert_writer(conn)
     from . import fixed_tools
-    worker_refund_fenced=(fixed_tools.selected(job['payload']) or job['payload'].get('route')=='native-private-adapter' or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
+    worker_refund_fenced=(fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
     def check_worker_lease():
         from .worker import _owns,LeaseLost
         assert_writer(conn)

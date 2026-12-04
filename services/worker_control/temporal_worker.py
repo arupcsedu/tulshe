@@ -186,6 +186,12 @@ async def finalize_calculator_job(job_id:str,reason_code:str='calculator_activit
 
 def execution_options(payload):
     route=payload.get('route','')
+    if route=='native-maya-tts':
+        from services.workers.media.native.maya import CAPABILITY, EXECUTION_SECONDS
+        limits=payload.get('limits')
+        if payload.get('capability_id')!=CAPABILITY or payload.get('mode')!='speech' or payload.get('environment_profile')!='gpu-staging' or not isinstance(limits,dict) or type(limits.get('max_execution_seconds'))is not int or limits['max_execution_seconds']!=EXECUTION_SECONDS:
+            raise ValueError('Invalid accepted Bengali stock-voice execution budget')
+        return EXECUTION_SECONDS,True
     if route=='native-kandinsky-video-720':return 900,True
     if route=='native-kandinsky-video-hd':
         from services.workers.media.native.video_hd import profile

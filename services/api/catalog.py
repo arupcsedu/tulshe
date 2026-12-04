@@ -23,7 +23,34 @@ def workspace_document_capabilities(plan,retention_days):
             'source_scope':'Selected workspace UTF-8 text files only','price_scope':'Existing provisional local research engineering credits; no paid search or model calls.'})
     return result
 
-def capabilities(plan,workspace_id=None):
+PUBLIC_TEXT_IDS=frozenset({'text-qwen35-9b','text-qwen38-27b','text-qwen38-27b-64k-bf16'})
+
+def _public_text(ident,retention_days):
+    # The full feed and explicit-request path share the exact same constructors.
+    if ident=='text-qwen35-9b':
+        from services.workers.text_registry import capability
+    elif ident=='text-qwen38-27b':
+        from services.workers.sglang_text import capability
+    else:
+        from services.workers.sglang64k_text import capability
+    cap=capability(retention_days)
+    partial=routing.NATIVE_TEXT_PARTIAL_TERMS
+    if ident=='text-qwen38-27b-64k-bf16':partial+=' The separate long-context execution is bounded to ten minutes; queue time is separate.'
+    cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=partial)
+    return cap
+
+def _finish(result):
+    from .fixed_json import decorate
+    result=[decorate(cap) for cap in result]
+    from .fixed_tools import decorate as decorate_tools
+    result=[decorate_tools(cap) for cap in result]
+    return {"schema_version":"1.0.0","price_version":config.PRICE_VERSION,"environment_profile":"cpu-dev","capabilities":result,"routing":routing.preview(result),"uploads":upload_policy()}
+
+def capabilities(plan,workspace_id=None,*,capability_id=None):
+    # Internal quote/admission optimization for exact public text selections.
+    # Auto/full listing and dynamic tenant/private capabilities retain full scope.
+    if isinstance(capability_id,str) and capability_id in PUBLIC_TEXT_IDS:
+        return _finish([_public_text(capability_id,config.PLANS[plan]['retention_days'])])
     specs=[
       ("text-standard","text","Qwen interactive · fixture",20,"fixture-vllm","fixture-text-v1",{"max_input_tokens":8000,"max_output_tokens":2000}),
       ("research-brief","research_brief","Research Brief · frozen corpus",80,"fixture-sglang",FROZEN_RELEASE,{"max_searches":12,"max_pages":10,"max_output_tokens":2500}),
@@ -50,18 +77,8 @@ def capabilities(plan,workspace_id=None):
                 controls["aspect_ratio"]={"type":"string","enum":["16:9","9:16","1:1"],"default":"16:9","title":"Aspect ratio"}
                 if "resolution" in limits:controls["resolution"]={"type":"string","enum":[limits["resolution"]],"default":limits["resolution"],"title":"Resolution"}
         result.append({"id":ident,"label":label,"name":label,"mode":mode,"model_id":ident,"route":route,"release_id":release,"price_credits":price,"readiness":"dev_ready","qualified":False,"available":allowed,"unavailable_reason":None if allowed else "A paid plan is required.","environment_profile":"cpu-dev","languages":["en"],"inputs":["text"],"outputs":["text" if mode=="text" else "report" if "research" in mode else "audio" if mode in {"song","speech","effects"} else "video"],"limits":limits,"parameters":controls,"external":external,"paid_only":external or mode in {"video","deep_research"},"retention_days":config.PLANS[plan]["retention_days"],"provider":"fixture-provider" if external else None,"cancel_terms":routing.CANCEL_TERMS,"partial_terms":routing.PARTIAL_TERMS,"provider_details": {"id":"fixture-provider","name":"Local provider simulator","policy_version":"fixture-consent-v1","region":"us","retention":"No external transfer; local deterministic test only"} if external else {}})
-    from services.workers.text_registry import capability as text_capability
-    native_text=text_capability(config.PLANS[plan]["retention_days"])
-    native_text.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)
-    result.append(native_text)
-    from services.workers.sglang_text import capability as sglang_capability
-    native_sglang=sglang_capability(config.PLANS[plan]['retention_days'])
-    native_sglang.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)
-    result.append(native_sglang)
-    from services.workers.sglang64k_text import capability as long_text_capability
-    long_text=long_text_capability(config.PLANS[plan]['retention_days'])
-    long_text.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS+' The separate long-context execution is bounded to ten minutes; queue time is separate.')
-    result.append(long_text)
+    for ident in ('text-qwen35-9b','text-qwen38-27b','text-qwen38-27b-64k-bf16'):
+        result.append(_public_text(ident,config.PLANS[plan]['retention_days']))
     from services.workers.text_registry import dedicated_capabilities
     for cap in dedicated_capabilities(config.PLANS[plan]['retention_days'],workspace_id):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.NATIVE_TEXT_PARTIAL_TERMS)
@@ -85,6 +102,11 @@ def capabilities(plan,workspace_id=None):
         result.append(cap)
     from services.research.registry import model_capabilities as research_model_capabilities
     for cap in research_model_capabilities(plan,config.PLANS[plan]['retention_days']):
+        cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
+        cap.setdefault('partial_terms',routing.PARTIAL_TERMS)
+        result.append(cap)
+    from .maya import capabilities as maya_capabilities
+    for cap in maya_capabilities(plan,config.PLANS[plan]['retention_days']):
         cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
         cap.setdefault('partial_terms',routing.PARTIAL_TERMS)
         result.append(cap)
@@ -133,8 +155,4 @@ def capabilities(plan,workspace_id=None):
     from .provider_runtime import capabilities as provider_capabilities
     result.extend(provider_capabilities(plan,config.PLANS[plan]['retention_days']))
     result.extend(workspace_document_capabilities(plan,config.PLANS[plan]['retention_days']))
-    from .fixed_json import decorate
-    result=[decorate(cap) for cap in result]
-    from .fixed_tools import decorate as decorate_tools
-    result=[decorate_tools(cap) for cap in result]
-    return {"schema_version":"1.0.0","price_version":config.PRICE_VERSION,"environment_profile":"cpu-dev","capabilities":result,"routing":routing.preview(result),"uploads":upload_policy()}
+    return _finish(result)

@@ -1,0 +1,435 @@
+{
+  "schema_version": "maya-assets-v1",
+  "approved": true,
+  "model": {
+    "id": "maya-research/maya2-native",
+    "revision": "87a83efdd6551e038246b6b37836a6264713eec3",
+    "license": "Apache-2.0",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size_bytes": 10140,
+        "sha256": "bb28c48e3e078166e91cfc2b6db7ffebb8a0973b9e23b3df060561292d8d69ec"
+      },
+      {
+        "path": "README.md",
+        "size_bytes": 40138,
+        "sha256": "0b5dfb3c3267b54f3dd745b1a725f9931535c060d9cba69c1574a9db72f7d2fe"
+      },
+      {
+        "path": "backbone/config.json",
+        "size_bytes": 1418,
+        "sha256": "104821897c76516d4a98b9849481fc50d474615fe9d14bd0a99626fb5e694633"
+      },
+      {
+        "path": "backbone/generation_config.json",
+        "size_bytes": 165,
+        "sha256": "6174fe0d3a484e4f840d038b58d65c6b5808f55c5615ffe24721ec10f0e2e215"
+      },
+      {
+        "path": "backbone/tokenizer.json",
+        "size_bytes": 16103051,
+        "sha256": "26c51f9b772f9084ed6bdeabc44b7c15397c12966bfa3e1c09b025e82f4fdbaf"
+      },
+      {
+        "path": "backbone/tokenizer_config.json",
+        "size_bytes": 159,
+        "sha256": "b531fa1efcc8785538d9f20d40a4510b58632a35df594af1a7c96c5fe2606a3a"
+      },
+      {
+        "path": "config.json",
+        "size_bytes": 331,
+        "sha256": "3d87f7e5f7685c583cd443ea0437048927481fe5d12fb87b6b228673bd71547b"
+      },
+      {
+        "path": "maya3_config.json",
+        "size_bytes": 1333,
+        "sha256": "aef4ccad45b0caa6c7cb369736075ce136185e1876e15a1d77ac289eb7365601"
+      },
+      {
+        "path": "model-00001-of-00002.safetensors",
+        "size_bytes": 5000017272,
+        "sha256": "a6f3488abb925ec758a3e6908ffa105f4b2db93662e1471be6819111196c7f8c"
+      },
+      {
+        "path": "model-00002-of-00002.safetensors",
+        "size_bytes": 4862496,
+        "sha256": "5e3bfab00767a3035a93f527c6021e7ab01988d63ddf137ccbf1edb13e4d75d2"
+      },
+      {
+        "path": "model.safetensors.index.json",
+        "size_bytes": 56957,
+        "sha256": "cf4d4ba9d5a19552bb88592d268992b7d31ddbc922c96324954292b993acb85a"
+      },
+      {
+        "path": "voices/voices.json",
+        "size_bytes": 6013,
+        "sha256": "cf6a751c7a80076f872f16636860ff2756e8cad42face77256c78b3ade5316ac"
+      }
+    ],
+    "digest": "55e8a5416b606b9eef99db8073fb8bcd923bcae7ede2523dc6b2956ca3979ba4"
+  },
+  "mimi": {
+    "id": "kyutai/mimi",
+    "revision": "89091b3e466eb6a9d11e537bf26b144f194978f7",
+    "license": "CC-BY-4.0",
+    "files": [
+      {
+        "path": "README.md",
+        "size_bytes": 4357,
+        "sha256": "dd1070a95a83e4f07ccdf29f6ab2c387191c1cfa1deadcdc28dda9e83ad6e38b"
+      },
+      {
+        "path": "config.json",
+        "size_bytes": 1117,
+        "sha256": "aca6f44b04f7bc2e7466b71597d2d51e463ed1cf3cd7025d8848595580546c36"
+      },
+      {
+        "path": "model.safetensors",
+        "size_bytes": 384649828,
+        "sha256": "bac7e85083dcded655d24eaadde7e6eea34c0da1b35fa2d284e641bd2b942a5e"
+      },
+      {
+        "path": "preprocessor_config.json",
+        "size_bytes": 234,
+        "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb"
+      }
+    ],
+    "digest": "75adba8a9c3a6ef9730c21521dbeae13fae8e7295a35ada6c85c027851f0eef7"
+  },
+  "code": {
+    "id": "MayaResearch/maya2-native",
+    "revision": "c6b376868e268551d065c4206193e96257bef4a1",
+    "license": "Apache-2.0",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size_bytes": 10140,
+        "sha256": "bb28c48e3e078166e91cfc2b6db7ffebb8a0973b9e23b3df060561292d8d69ec"
+      },
+      {
+        "path": "README.md",
+        "size_bytes": 12397,
+        "sha256": "478334a843ccf703aaec4721f06a2d5ed08187be98f5ee46a1d013e04e72c683"
+      },
+      {
+        "path": "configs/s3_fresh_v1.yaml",
+        "size_bytes": 567,
+        "sha256": "23d1ac7b7c31ca9949f7df8b510f9dc1c284b0a6b8f67df7ac43ec65824b82cf"
+      },
+      {
+        "path": "configs/text_frames_prior.json",
+        "size_bytes": 2063,
+        "sha256": "880bc4765967e19e25f0bbe8667c09c29a3e36a7cd0206660db062f93a97f764"
+      },
+      {
+        "path": "maya3/__init__.py",
+        "size_bytes": 521,
+        "sha256": "40b7b6818d727ea57682360ade51273953048be99d132e506fd31540f3b14495"
+      },
+      {
+        "path": "maya3/api.py",
+        "size_bytes": 12844,
+        "sha256": "fa58d9b4c895e714ef31f54787925362c4521f45e1d9583a1e068b8ce5d67e6d"
+      },
+      {
+        "path": "maya3/assets/duration_prior.json",
+        "size_bytes": 2628,
+        "sha256": "d1de194dbf6813a6845b4725ea850188bb7eaa249cb6c19af87793a52b923d87"
+      },
+      {
+        "path": "maya3/bench/__init__.py",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "maya3/bench/bench_engine.py",
+        "size_bytes": 7090,
+        "sha256": "29d58740904eb20f9293bb5c1210e284a06fe6b363bb0acdd6a954e12fd8b371"
+      },
+      {
+        "path": "maya3/bench/common.py",
+        "size_bytes": 1904,
+        "sha256": "bbea7c884d874b83e2849637c2efd2e91db3e2f7cb4383a03135fe880246221b"
+      },
+      {
+        "path": "maya3/bench/load_ws.py",
+        "size_bytes": 12783,
+        "sha256": "22e3fe71662ceaf24705bdaf51dd9bc278e9510d1a0ac8f42347810e4df79172"
+      },
+      {
+        "path": "maya3/client.py",
+        "size_bytes": 11216,
+        "sha256": "1a94b36087a955dc6cbca9b580802b8f4fc083e18019f3fd05ea14829767d3a1"
+      },
+      {
+        "path": "maya3/engine.py",
+        "size_bytes": 35125,
+        "sha256": "4c8b3fa5117aec7e97c2503a6a3c71f7d5a58195c26915183f5264bfcccda097"
+      },
+      {
+        "path": "maya3/guards.py",
+        "size_bytes": 7131,
+        "sha256": "6a22bc4cac3d83b5c49796815331b5698d6b8442bf82490c8b33cc85398c4990"
+      },
+      {
+        "path": "maya3/hub.py",
+        "size_bytes": 8585,
+        "sha256": "94c2a4948e12ddd2428323314d8d7fb62a1ad8306907217ef3cc1684b9bbeefb"
+      },
+      {
+        "path": "maya3/prompt.py",
+        "size_bytes": 10097,
+        "sha256": "022e6e1c65d6a0476a1ebf7b3844be9e14da83285a88e44951d7dde417f40f13"
+      },
+      {
+        "path": "maya3/server.py",
+        "size_bytes": 59829,
+        "sha256": "e841b818120bab86ef1aa618961ea01cf4d7ed14db6e44dee2ce7d922d25c423"
+      },
+      {
+        "path": "maya3/tests/__init__.py",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "maya3/tests/data_backstop_cuts.json",
+        "size_bytes": 17779,
+        "sha256": "524a5739dcc1a6542d4233f47e294480e50140ab003e0d94e401b4deb73374d9"
+      },
+      {
+        "path": "maya3/tests/fakes.py",
+        "size_bytes": 8945,
+        "sha256": "d768a30dcd0f81ff8ad4a517c05ce96a1adc4a1648e47c93c6ce306e77655faf"
+      },
+      {
+        "path": "maya3/tests/test_backbone_from_config.py",
+        "size_bytes": 1524,
+        "sha256": "951bc2b228124411015da29916248de3dba4cc2bb85173019b87e670b7d61c81"
+      },
+      {
+        "path": "maya3/tests/test_backbone_fused.py",
+        "size_bytes": 3005,
+        "sha256": "d143b9d18d6e0a8813607b957c1ccfb60067b35eef21eb11ab620b401f2849ab"
+      },
+      {
+        "path": "maya3/tests/test_depth_fused.py",
+        "size_bytes": 2831,
+        "sha256": "4adba9a2789ee423a633ea3d826c59af063b0d797b7204e47d3a54050d097e11"
+      },
+      {
+        "path": "maya3/tests/test_guards.py",
+        "size_bytes": 5168,
+        "sha256": "8be13f00e98eb4b3898e93c776f02e3a431b54dddbe6f96b4dd88364699b6823"
+      },
+      {
+        "path": "maya3/tests/test_rope_kernel.py",
+        "size_bytes": 1936,
+        "sha256": "d2f305768fb9dc49e1e4594055d39573d5fa9552fd7317aa99d429ced276ecab"
+      },
+      {
+        "path": "maya3/tests/test_sampling.py",
+        "size_bytes": 1772,
+        "sha256": "a9000822166a9912cc105adaa04104af6002dc501c7cd578bdb82fdb59d1882d"
+      },
+      {
+        "path": "maya3/tests/test_server.py",
+        "size_bytes": 44181,
+        "sha256": "60f83fd4e38dbae6d548217afbedbdcdd8c0f3f94f410ad62c066d6be6a5abd0"
+      },
+      {
+        "path": "maya3/tests/test_text.py",
+        "size_bytes": 22853,
+        "sha256": "d40da2e64b75e7309a63e927dc8ecbde182ff853b71b8171ca50429c2c53df19"
+      },
+      {
+        "path": "maya3/text/__init__.py",
+        "size_bytes": 3361,
+        "sha256": "e87b5e1c4295abfd21029ddc3b9cc7c01c6e8098f017e782b9785be64b9f9aa0"
+      },
+      {
+        "path": "maya3/text/lexicon.py",
+        "size_bytes": 10101,
+        "sha256": "d4a1d3f101adf53a298dcc29feb7f485957eb3ea2187d67a132389173761d9ec"
+      },
+      {
+        "path": "maya3/text/rules.py",
+        "size_bytes": 16420,
+        "sha256": "98e0f7c0ed8ac45b7c6b28e72d00c333603c304b0b52b6acd98973a3e2ed30f1"
+      },
+      {
+        "path": "maya3/text/tn/__init__.py",
+        "size_bytes": 370,
+        "sha256": "f7c65b51cafcd166ccd7f758095ac62eb5f1431004bd6cb5505e2b882b2535aa"
+      },
+      {
+        "path": "maya3/text/tn/assamese_numbers.py",
+        "size_bytes": 2632,
+        "sha256": "0f590e4132c5ee539d4fffdf098c58ae1b72ba28c9b939f78ffb78374c043d48"
+      },
+      {
+        "path": "maya3/text/tn/identifier_rules.py",
+        "size_bytes": 3329,
+        "sha256": "c3021145c5020b85d8597f4e47415e0341c1baafa0fbc0a80318a8b27f523682"
+      },
+      {
+        "path": "maya3/text/tn/indic_languages.py",
+        "size_bytes": 124298,
+        "sha256": "af9195e44e739bf72b2522a253d69edd0d6fc5ff1dbb7f1b5040f548cabcd800"
+      },
+      {
+        "path": "maya3/text/tn/normalize.py",
+        "size_bytes": 113517,
+        "sha256": "b232015a7c02b8ab9b28f5e21571a0cd6c4ad7ee35ab9381bd5ee56a59169b8b"
+      },
+      {
+        "path": "maya3/text/tn/script_guard.py",
+        "size_bytes": 1987,
+        "sha256": "5b7405de2997932ff8785da20fbd3c89e5316ce3854638194dec3f4988e019fb"
+      },
+      {
+        "path": "maya3/text/tn/text_pipeline.py",
+        "size_bytes": 6152,
+        "sha256": "259b2ac510406bdef6a5f9bc14ebc2d3c28173729bdb6dff71e25ea31b44680a"
+      },
+      {
+        "path": "maya3/text/tn/tts_chunker.py",
+        "size_bytes": 8210,
+        "sha256": "6ad313fa5bff97512d07db5164664802c9c9f887dd835e8ad5bc8d814657ff58"
+      },
+      {
+        "path": "maya3/tools/__init__.py",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "maya3/tools/convert_to_safetensors.py",
+        "size_bytes": 13621,
+        "sha256": "6d097ec8b5129135e599b2bdf330f3fd69b83dbc238f35e536190af05f41c6e9"
+      },
+      {
+        "path": "maya3/tools/make_release_voices.py",
+        "size_bytes": 2365,
+        "sha256": "33c769389143605a9b93e5b00bd0422a056ddcc5d95c0d97dfc0c9c9d4c2c8e1"
+      },
+      {
+        "path": "maya3/tools/to_bf16.py",
+        "size_bytes": 934,
+        "sha256": "e3d9e2cbfec6364ef478f2d7df9f8ec525f88f5cdf835f46444fff822070d50c"
+      },
+      {
+        "path": "maya3/tools/verify_bf16.py",
+        "size_bytes": 973,
+        "sha256": "ff50415cd0fdeb468e6cab39eba1173cab1e33bb59e489f77e3aa9babc8839c5"
+      },
+      {
+        "path": "maya3/tools/verify_conversion.py",
+        "size_bytes": 5083,
+        "sha256": "114111d1f157e924ca4da74127a2793b3b87409a7136d3f11413ddf9b64e8f39"
+      },
+      {
+        "path": "pyproject.toml",
+        "size_bytes": 1909,
+        "sha256": "b4da681676069c7f57937f829ff30add5b745d4b45c332b6fb7f13672fe22cd3"
+      },
+      {
+        "path": "scripts/s2_serve_controls.py",
+        "size_bytes": 34491,
+        "sha256": "81ac9ff5c0c59a2d5d319c1918d91935ae6325ff7108dddfc9b73a2819ea57c9"
+      },
+      {
+        "path": "serve/cache.py",
+        "size_bytes": 2614,
+        "sha256": "df9a05c191f1d3307da23ff8f6dd237bed4ce49d56d47052c50523004b696336"
+      },
+      {
+        "path": "serve/fast_backbone.py",
+        "size_bytes": 19732,
+        "sha256": "baf61cb1e2831f7b45b6f4f698bf918f4b4c20085385ea580aca488877982655"
+      },
+      {
+        "path": "serve/fast_codec.py",
+        "size_bytes": 15057,
+        "sha256": "e93e47a22a8d2ab934a3f15d0b87789243e3a06f3c79f376ebe2d065d1fdec0b"
+      },
+      {
+        "path": "serve/fast_depth.py",
+        "size_bytes": 13669,
+        "sha256": "d5202684acb12f9b9352a1da91ab9c3e7cd938ca81010ac727c7f74e4d5a87d6"
+      },
+      {
+        "path": "serve/fast_depth_kernels.py",
+        "size_bytes": 4359,
+        "sha256": "ea02bd04465f0734de188ff18b67dfad827706348ebc85dfaa5fd4733306b1e7"
+      },
+      {
+        "path": "tts/__init__.py",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "tts/data/__init__.py",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "tts/data/packing_v2.py",
+        "size_bytes": 17136,
+        "sha256": "8d2306925edc1ebf994617d2f67028e926ab8e66523cd3273f9886e14fbf6b9c"
+      },
+      {
+        "path": "tts/model/__init__.py",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "tts/model/anchors.py",
+        "size_bytes": 6372,
+        "sha256": "65868424ef150c9da3732e44d6c782804f7b432ae7970accb912aefff3a4adfe"
+      },
+      {
+        "path": "tts/model/audio_io.py",
+        "size_bytes": 1756,
+        "sha256": "c59d6e8f6cab3925b0159ed18ae30f089cea351b738efa759ac62baeb5045565"
+      },
+      {
+        "path": "tts/model/backbone.py",
+        "size_bytes": 4532,
+        "sha256": "91f671a786dd7d9ae21ef2edcd1386acfe38870a88f4805b3b77f6ee3d946934"
+      },
+      {
+        "path": "tts/model/chunked_ce.py",
+        "size_bytes": 4814,
+        "sha256": "bf43b675ded3acca9c1848b695ce67f2b20e536bd046c3a264258ba815d18be1"
+      },
+      {
+        "path": "tts/model/corrupt.py",
+        "size_bytes": 22441,
+        "sha256": "45c397e362f709abb60191edb3aab78b3e08ef63b2e1113320eb2d807255e5dd"
+      },
+      {
+        "path": "tts/model/depth_v2.py",
+        "size_bytes": 33162,
+        "sha256": "27a778bab15758e41a54b76952adfcf38e93c0f640906fb6472def3436a0bbb2"
+      },
+      {
+        "path": "tts/model/load_s3.py",
+        "size_bytes": 25080,
+        "sha256": "22b00f198b3359cb32f5d70568141517524095a7ebbf4d7b18a4b508d96557c4"
+      },
+      {
+        "path": "tts/model/tts_model_v2.py",
+        "size_bytes": 18541,
+        "sha256": "9d3ca1b4ff4b021c7ba753bb16ce281b224bd0e69d0fc26b59e70945e175476f"
+      },
+      {
+        "path": "tts/tokens.py",
+        "size_bytes": 4083,
+        "sha256": "0141992c9dde5f8bb3ffd23e79954142ce654b1404283320fcc6715f6710fa38"
+      }
+    ],
+    "digest": "5e3a111c1314986b37f1ce3c8b23de19555de9da3a8cfeab385b2e6eb9f96124"
+  },
+  "tokenizer_digest": "c963e4376157cf3ed91ad9e72943dcf5fee2a7a7e2792c76ec93af03f020cea8",
+  "template_digest": "42b83d97be04bf805de48c4a4bbd0085fdf54e65c2348e140dc07fd625d34595"
+}

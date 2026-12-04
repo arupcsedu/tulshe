@@ -1,0 +1,9 @@
+FROM pytorch/pytorch@sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385 AS packages
+# Root alone builds this explicit dependency layer and records its actual wheel
+# manifest. No Maya/ECAPA/model download occurs here. Runtime has no pip step.
+RUN python -m pip install --no-cache-dir --only-binary=:all: \
+    transformers==5.6.2 triton==3.4.0 tokenizers==0.22.2 \
+    huggingface-hub==1.7.1 safetensors==0.8.0 numpy==2.3.5 scipy==1.16.3 \
+    soundfile==0.13.1 PyYAML==6.0.3 fastapi==0.115.12 uvicorn==0.34.0 httpx==0.28.1 \
+    && python -m pip check
+RUN ["python", "-c", "import hashlib,importlib.metadata as m,json,pathlib\nassert m.version('torch').split('+')[0]=='2.8.0'\nassert m.version('triton')=='3.4.0'\nassert m.version('transformers')=='5.6.2'\nrows=[]\nfor item in m.distributions():\n    record=item.read_text('RECORD')\n    rows.append({'name':item.metadata['Name'],'version':item.version,\n                 'installed_record_sha256':hashlib.sha256(record.encode()).hexdigest() if record is not None else None})\npathlib.Path('/opt/maya-wheel-manifest.json').write_text(json.dumps(sorted(rows,key=lambda r:(r['name'],r['version'])),sort_keys=True,separators=(',',':'))+'\\n')"]
