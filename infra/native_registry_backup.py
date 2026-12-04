@@ -262,7 +262,12 @@ def backup(root, destination, *, keyring, backup_id=None, now=None):
             'total_bytes': total, 'source_inventory_sha256': profiles.digest(source['files']),
             'registry_public_key_sha256': checksum(root / 'public-key.pem'), 'earliest_source_expiry': source['earliest_expiry']}
         header = profiles.packed(envelope(manifest, source['key'])); require(len(header) <= MAX_INDEX, 'archive_limit')
-        require(os.statvfs(work).f_bavail * os.statvfs(work).f_frsize >= total + len(header) + 65536, 'scratch_capacity')
+        plain_bytes = total + len(header) + len(MAGIC) + 4
+        # Plain archive and its sealed copy coexist until exclusive publication.
+        # Include chunk tags/lengths, the encryption header and bounded slack.
+        scratch_bytes = 2 * plain_bytes + (plain_bytes // 65536 + 2) * 20 + 4096 + 65536
+        capacity = os.statvfs(work)
+        require(capacity.f_bavail * capacity.f_frsize >= scratch_bytes, 'scratch_capacity')
         plain = work / 'native-custody.bin'
         with plain.open('xb') as output:
             output.write(MAGIC + struct.pack('>I', len(header)) + header)
@@ -356,7 +361,10 @@ def restore(source, target, *, keyring, backup_id, expected_registry_key_sha256,
         try:
             for path in sorted(unpacked.rglob('*')):
                 if path.is_file(): write_new(pending / path.relative_to(unpacked), path.read_bytes())
-            write_new(pending / 'registry.lock', b''); validate(pending, when); fsync_dir(pending)
+            write_new(pending / 'registry.lock', b''); validate(pending, when)
+            for folder in sorted((path for path in pending.rglob('*') if path.is_dir()), key=lambda path: len(path.parts), reverse=True):
+                fsync_dir(folder)
+            fsync_dir(pending)
             empty_target(target); os.rename(pending, target); fsync_dir(target.parent)
         finally:
             if pending.exists(): shutil.rmtree(pending)

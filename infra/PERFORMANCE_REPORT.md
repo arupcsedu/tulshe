@@ -43,7 +43,7 @@ All top-level keys are required; optional evidence uses empty arrays or `null`:
 }
 ```
 
-There must be1–512 cases and a positive campaign window of at most24hours. Unknown fields are rejected, including accidental browser cookies, prompts, outputs, URLs or workspace data. Use public synthetic case/cohort labels. Preserve the private raw source receipt and its hash separately.
+There must be1–512 cases and a positive campaign window of at most24hours. Unknown fields are rejected, including accidental browser cookies, prompts, outputs, URLs or workspace data. Model identifiers also reject URI schemes and double-slash URL forms. Use public synthetic case/cohort labels. Preserve the private raw source receipt and its hash separately.
 
 ### Browser cases
 
@@ -158,4 +158,4 @@ Rates are nonnegative bounded decimal strings in USD. `declared_rate.kind` is `p
 
 ## Saved evidence and interpretation
 
-Keep the private raw receipts, callback logs, immutable Staff export, raw power/counter samples, optional raw trace and cost source documents under root's reviewed custody. Public output contains hashes and selected numeric fields, not prompts, outputs, cookies, auth material, signed URLs, raw process IDs, hardware UUIDs or host paths. Its input digest binds the supplied saved cohort, not an independent observation of the live app. Different model/release cohorts must not be presented as a paired engine comparison. Root separately records sample representativeness, source/runtime/hardware provenance, moderation/quality/accessibility outcomes and final service/ledger/drain restoration.
+Keep the private raw receipts, callback logs, immutable Staff export, raw power/counter samples, optional raw trace and cost source documents under root's reviewed custody. Public output contains hashes and selected numeric fields, not prompts, outputs, cookies, auth material, signed URLs, raw process IDs, hardware UUIDs or host paths. Its input digest binds the supplied saved cohort, not an independent observation of the live app. Use a separate cohort for each profile and phase, such as a cold and warm run; assess their individual latency and target denominators in `cohorts`. Mixed top-level timing is descriptive and establishes no profile SLO. Different model/release cohorts must not be presented as a paired engine comparison. Root separately records sample representativeness, source/runtime/hardware provenance, moderation/quality/accessibility outcomes and final service/ledger/drain restoration.

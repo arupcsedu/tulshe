@@ -55,7 +55,8 @@ copies according to approved retention and legal-hold policy: refusing payload
 publication does not physically erase independently retained archive copies.
 
 A snapshot cannot reveal withdrawals recorded after it was created. Before any
-restored root is connected to an API/worker or admission is resumed, reconcile
+restored root is connected to an API/worker, admission is resumed, or retained
+payloads are read, reconcile
 the latest independent rights/tombstone records and the PostgreSQL source/action
 chain. Verify current owner, dataset rights/retention, exact base/checkpoint and
 runtime/executor compatibility, then obtain fresh scoped approval and actual

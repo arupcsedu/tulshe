@@ -22,7 +22,7 @@ Create a private manifest with schema `quality-review-v1`, profile
 aware `started_at`, an operator ID, generator IDs and bounded `cases`.
 Each case has exactly:
 
-- `id`, `kind` (`visual`, `listening`, `lyrics`, `dialogue`, `accessibility`,
+- `id`, `kind` (`visual`, `text`, `listening`, `lyrics`, `dialogue`, `accessibility`,
   `research`), locale (`en-US`, `bn-BD`, `und`), `fixture_sha256` and
   `receipt_sha256`. The owner must check source rights, allowed use, retention
   and that the actual model declares the requested locale. A receipt hash binds
@@ -92,9 +92,21 @@ every planned `tasks` ID, and task-specific `details`:
 - **Research:** an authorized current capture receipt and every planned unit's
   support, coverage and comparison label, including `unassessed`. This packet is
   custody/attestation, not a replacement for separate claim/fact/citation
-  denominators in `services.research.audit`.
+  denominators in `services.research.audit`. Freeze requires exact report bytes
+  as an output artifact and the capture-receipt JSON as a reference artifact whose
+  SHA equals the frozen case's `receipt_sha256`. Signed observations must name
+  that same receipt; another syntactically valid hash cannot substitute for it.
 - **Visual:** scores for each predeclared task rubric. Automated geometry,
   checksum/full decode or pixel similarity cannot supply aesthetic judgments.
+- **Unpaired text:** one exact UTF-8 original model-output file and the approved
+  prompt reference file whose hash equals `fixture_sha256`. Signed1–5 relevance,
+  factual-support and coherence scores retain unsupported/contradicted/unassessed
+  claim annotations bound to exact Unicode-codepoint spans and their hashes.
+  No body or prompt is embedded in public exports. A separately registered
+  `agent-evaluator` may supply clearly labeled text/research annotations; that
+  kind cannot attest actual AT/listening and never fills human coverage. This
+  unpaired inventory/rubric does not create a matched baseline or weaken any
+  paired promotion gate.
 
 Prepare the observation JSON after the actual task, then sign using the
 reviewer's own independently held Ed25519 PEM key:

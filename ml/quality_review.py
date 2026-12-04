@@ -11,10 +11,10 @@ from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from . import promotion_audit as promotion
 
-VERSION='quality-review-v1';KINDS={'visual','listening','lyrics','dialogue','accessibility','research'}
+VERSION='quality-review-v1';KINDS={'visual','listening','lyrics','dialogue','accessibility','research','text'}
 MIMES={'image/png','image/jpeg','audio/wav','video/mp4','text/plain','application/json'}
 ATS={'NVDA','JAWS','VoiceOver','TalkBack','Orca','Narrator'}
-TASKS={'primary-task','prompt-adherence','structure','artifact-defects','intelligibility','pronunciation','naturalness','section-order','event-sync','keyboard-composer','focus-return','status-announcements','error-recovery','media-controls','text-reflow','citation-support','material-coverage','comparison-quality','clarity'}
+TASKS={'primary-task','prompt-adherence','structure','artifact-defects','intelligibility','pronunciation','naturalness','section-order','event-sync','keyboard-composer','focus-return','status-announcements','error-recovery','media-controls','text-reflow','citation-support','material-coverage','comparison-quality','clarity','relevance','factual-support','coherence'}
 MAX_BYTES=128*1024**2
 Error=promotion.AuditError
 packed=promotion.packed
@@ -43,7 +43,14 @@ def read(path):
 def registry(value):
  exact(value,{'schema_version','approved','principals'});need(value['schema_version']==VERSION and type(value['approved'])is bool and type(value['principals'])is dict,'Invalid reviewer registry')
  if not value['principals']:return {}
- keys=promotion.registry_keys(value['principals']);need(len(set(keys.values()))==len(keys),'Reviewer key aliases are forbidden');return keys
+ normalized={}
+ for who,principal in value['principals'].items():
+  need(type(principal)is dict,'Invalid principal')
+  if principal.get('kind')=='agent-evaluator':
+   need(type(principal.get('modalities'))is list and principal['modalities']and set(principal['modalities'])<={'text','research'},'Agents cannot attest human AT/listening observations')
+   normalized[who]={**principal,'kind':'independent-evaluator'}
+  else:normalized[who]=principal
+ keys=promotion.registry_keys(normalized);need(len(set(keys.values()))==len(keys),'Reviewer key aliases are forbidden');return keys
 def policy(value):
  exact(value,{'schema_version','approved','minimum_reviewers_per_case','minimum_cases_by_kind','required_locales'})
  need(value['schema_version']==VERSION and type(value['approved'])is bool and type(value['minimum_reviewers_per_case'])is int and 1<=value['minimum_reviewers_per_case']<=10,'Invalid review policy')
@@ -70,6 +77,12 @@ def freeze(manifest,review_policy,reviewers,*,root,destination):
    exact(ref,{'path','sha256','mime_type','role'});need(ref['mime_type']in MIMES and ref['role']in{'reference','output'},'Invalid artifact type')
    promotion.artifact({'path':ref['path'],'sha256':ref['sha256']},source);path=source/ref['path'];length=path.stat().st_size;size+=length;need(size<=512*1024**2,'Packet exceeds512MiB')
    handle=secrets.token_hex(16);sources.append((path,handle,ref['sha256']));artifacts.append({'handle':handle,'sha256':ref['sha256'],'size_bytes':length,'mime_type':ref['mime_type'],'role':ref['role']})
+  if item['kind']=='research':
+   need(any(r['role']=='output'and r['mime_type']in{'application/json','text/plain'}for r in artifacts),'Research needs retained exact report bytes')
+   need(any(r['role']=='reference'and r['mime_type']=='application/json'and r['sha256']==item['receipt_sha256']for r in artifacts),'Research needs retained exact capture receipt')
+  if item['kind']=='text':
+   need(sum(r['role']=='output'and r['mime_type']=='text/plain'for r in artifacts)==1,'Text needs one retained exact original output')
+   need(any(r['role']=='reference'and r['mime_type']=='text/plain'and r['sha256']==item['fixture_sha256']for r in artifacts),'Text needs retained exact approved prompt fixture')
   units=[secrets.token_hex(16)for _ in item['unit_ids']]
   entry={'case_id':case_id,'kind':item['kind'],'locale':item['locale'],'fixture_sha256':item['fixture_sha256'],'duration_ms':item['duration_ms'],'tasks':item['tasks'],'unit_ids':units,'artifacts':artifacts}
   public.append(entry);mapping[case_id]={'case':item,'unit_mapping':dict(zip(units,item['unit_ids'])),'artifact_handles':[r['handle']for r in artifacts]}
@@ -108,11 +121,12 @@ def export_review(folder,destination):
  for item in packet['cases']:
   for ref in item['artifacts']:
    copied=target/'artifacts'/ref['handle'];shutil.copyfile(Path(folder)/'artifacts'/ref['handle'],copied);copied.chmod(0o600)
+   need(copied.stat().st_size==ref['size_bytes']and hashlib.sha256(copied.read_bytes()).hexdigest()==ref['sha256'],'Reviewer copy changed during export')
  # No source names, model IDs, prompt text, operator mapping or keys are exported.
  instructions={'schema_version':VERSION,'packet_sha256':digest(packet),'instructions':'Review the approved opaque files privately. Record actual tasks and timed evidence. Sign the closed observation JSON with your independently registered key. Never submit agent/axe/DOM output as a human observation. Keys and media do not belong in public evidence.','observation_fields':['schema_version','packet_sha256','case_id','case_sha256','completed_at','tasks','details']}
  private_json(target/'instructions.json',instructions);return packet
 
-def details(value,item,principal,tasks):
+def details(value,item,principal,tasks,*,receipt_sha256,text_output=None):
  kind=item['kind'];units=item['unit_ids'];result={}
  if kind=='accessibility':
   exact(value,{'environment','task_observations'});env=value['environment'];exact(env,{'assistive_technology','at_version','browser','browser_version','os','os_version'})
@@ -139,8 +153,18 @@ def details(value,item,principal,tasks):
    by_id={r['unit_id']:r for r in rows}
    if kind=='lyrics':result['lyric_order']={'ordered_adjacent_pairs':sum(by_id[a]['matched']and by_id[b]['matched']and by_id[a]['start_ms']<=by_id[b]['start_ms']for a,b in zip(units,units[1:])),'planned_adjacent_pairs':max(0,len(units)-1),'matched_sections':sum(r['matched']for r in rows),'planned_sections':len(units)}
    else:result['dialogue_offsets']={r['unit_id']:abs(r['audio_ms']-r['visual_ms'])for r in rows if r['measurable']}
+ elif kind=='text':
+  exact(value,{'scores','unsupported_claims'});exact(value['scores'],{'relevance','factual_support','coherence'})
+  need(all(type(v)is int and 1<=v<=5 for v in value['scores'].values()),'Explicit one-to-five text rubric required')
+  need(type(text_output)is str,'Frozen original text required');rows=value['unsupported_claims'];need(type(rows)is list and len(rows)<=128,'Bounded signed claim annotations required');seen=set()
+  for row in rows:
+   exact(row,{'start_char','end_char','claim_sha256','assessment'});a,b=row['start_char'],row['end_char']
+   need(type(a)is int and type(b)is int and 0<=a<b<=len(text_output)and(a,b)not in seen,'Unique exact original text span required');seen.add((a,b))
+   need(hashes(row['claim_sha256'])and row['claim_sha256']==hashlib.sha256(text_output[a:b].encode()).hexdigest()and row['assessment']in{'unsupported','contradicted','unassessed'},'Claim annotation differs from immutable original output')
+  result.update(text_scores=value['scores'],unsupported_claim_annotations=rows)
  elif kind=='research':
   exact(value,{'source_capture_receipt_sha256','assessments'});need(hashes(value['source_capture_receipt_sha256']),'Current authorized capture receipt required')
+  need(value['source_capture_receipt_sha256']==receipt_sha256,'Capture receipt differs from frozen research case')
   rows=value['assessments'];need(type(rows)is list and len(rows)==len(units)and {r.get('unit_id')for r in rows}==set(units),'All planned research units need explicit assessment')
   for row in rows:
    exact(row,{'unit_id','support','coverage','comparison'});need(row['support']in{'supported','unsupported','unassessed'}and row['coverage']in{'covered','missing','unassessed'}and row['comparison']in{'possible_conflict','source_agreement','not_comparable','unassessed'},'Invalid human research labels')
@@ -161,8 +185,13 @@ def audit(folder,observations,reviewers,review_policy,*,now=None):
   need(timestamp(packet['started_at'])<=timestamp(value['completed_at'])<=now,'Observation is replayed/future dated')
   need((who,item['case_id'])not in seen and item['kind']in principal.get('modalities',[]),'Unassigned scope or repeated reviewer observation');seen.add((who,item['case_id']))
   need(type(value['tasks'])is dict and set(value['tasks'])==set(item['tasks'])and all(type(v)is bool for v in value['tasks'].values()),'Every planned task needs explicit actual outcome')
-  measured=details(value['details'],item,principal,value['tasks']);human=principal['kind']=='independent-human';by_case[item['case_id']].append(human)
-  results.append({'case_id':item['case_id'],'reviewer_id':who,'human_registry_attestation':human,'tasks_passed':sum(value['tasks'].values()),'tasks_planned':len(item['tasks']),**measured})
+  original_text=None
+  if item['kind']=='text':
+   ref=next(r for r in item['artifacts']if r['role']=='output'and r['mime_type']=='text/plain');need(ref['size_bytes']<=1024*1024,'Text review exceeds1MiB')
+   try:original_text=(Path(folder)/'artifacts'/ref['handle']).read_text(encoding='utf8')
+   except UnicodeError:raise Error('Original text must be exact UTF-8')from None
+  measured=details(value['details'],item,principal,value['tasks'],receipt_sha256=private['mapping'][item['case_id']]['case']['receipt_sha256'],text_output=original_text);human=principal['kind']=='independent-human';by_case[item['case_id']].append(human)
+  results.append({'case_id':item['case_id'],'reviewer_id':who,'reviewer_kind':principal['kind'],'human_registry_attestation':human,'tasks_passed':sum(value['tasks'].values()),'tasks_planned':len(item['tasks']),**measured})
  coverage={kind:{'planned_cases':sum(c['kind']==kind for c in cases.values()),'human_reviewed_cases':sum(c['kind']==kind and sum(by_case[c['case_id']])>=review_policy['minimum_reviewers_per_case']for c in cases.values())}for kind in sorted(KINDS)}
  blockers=[]
  if packet['profile']=='synthetic-fixture':blockers.append('synthetic_fixture')

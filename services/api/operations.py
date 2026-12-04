@@ -196,12 +196,13 @@ def metrics(request:Request):
     return PlainTextResponse(telemetry().prometheus()+prometheus_database(current)+gpu_metrics(),media_type='text/plain; version=0.0.4')
 
 def readiness():
-    from . import crypto
-    checks={};problems=[]
+    from . import crypto,database_security
+    checks={'database_security':database_security.unavailable()};problems=[]
     try:
         with transaction() as conn:
             conn.execute('SELECT 1')
             checks['database']='ready';checks['ledger_drift']=database_metrics(conn)['wallet_projection_drift']
+            checks['database_security']=database_security.observe(conn,config.DATABASE_URL)
             if os.getenv('TULSHE_WRITER_FENCE_REQUIRED')=='1':
                 try:assert_writer(conn);checks['writer_fence']='active'
                 except Exception:checks['writer_fence']='fenced';problems.append('financial_writer_fenced')
@@ -223,8 +224,12 @@ def readiness():
     if not checks['media_processing'].get('ready'):problems.append('media_processor_unavailable')
     if config.PROFILE!='cpu-dev':
         if checks['moderation_mode']!='required' or not os.getenv('TULSHE_SAFETY_URL'):problems.append('moderation_required')
-        if os.getenv('TULSHE_DATABASE_ENCRYPTION_AT_REST')!='verified':problems.append('database_storage_encryption_unverified')
-        if 'sslmode=verify-full' not in config.DATABASE_URL and 'sslmode=verify_full' not in config.DATABASE_URL:problems.append('database_tls_required')
+        # A deployment flag is not storage proof. This remains closed until a
+        # reviewed external platform-attestation verifier is implemented.
+        if not checks['database_security']['storage_encryption_verified']:problems.append('database_storage_encryption_unverified')
+        if not checks['database_security']['tls_verified']:problems.append('database_tls_required')
+        encryption=checks['object_encryption']
+        if not isinstance(encryption,dict) or encryption.get('backend')!='aws-kms':problems.append('managed_keyring_required')
     return {'ready':not problems,'checks':checks,'problems':problems,'production_qualified':False}
 
 @router.get('/internal/operations/readiness')

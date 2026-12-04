@@ -21,8 +21,17 @@ def world(tmp_path):
   elif kind in{'listening','lyrics','dialogue'}:
    name+='.wav';mime='audio/wav'
    with wave.open(str(root/name),'wb')as stream:stream.setnchannels(1);stream.setsampwidth(2);stream.setframerate(8000);stream.writeframes(b'\0\1'*800)
+  elif kind=='text':name+='.txt';mime='text/plain';(root/name).write_text('Original synthetic model answer for an unpaired text pilot.')
   else:name+='.json';mime='application/json';(root/name).write_text('{"synthetic":"original reference fixture"}')
   cases.append({'id':'original-'+kind,'kind':kind,'locale':'bn-BD'if kind=='lyrics'else'en-US','fixture_sha256':q.digest({'fixture':kind}),'receipt_sha256':'e'*64,'duration_ms':10000,'tasks':['primary-task'],'unit_ids':['first','second']if kind in{'lyrics','dialogue','research'}else[],'artifacts':[{'path':name,'sha256':q.promotion.sha((root/name).read_bytes()),'mime_type':mime,'role':'output'}]})
+  if kind=='research':
+   receipt=root/'PRIVATE-capture-receipt.json';receipt.write_text('{"capture_kind":"synthetic-fixture","human_source_truth":false}')
+   sha=q.promotion.sha(receipt.read_bytes());cases[-1]['receipt_sha256']=sha
+   cases[-1]['artifacts'].append({'path':receipt.name,'sha256':sha,'mime_type':'application/json','role':'reference'})
+  if kind=='text':
+   fixture=root/'PRIVATE-prompt-fixture.txt';fixture.write_text('Original approved synthetic prompt fixture.')
+   sha=q.promotion.sha(fixture.read_bytes());cases[-1]['fixture_sha256']=sha
+   cases[-1]['artifacts'].append({'path':fixture.name,'sha256':sha,'mime_type':'text/plain','role':'reference'})
  manifest={'schema_version':q.VERSION,'profile':'synthetic-fixture','campaign_id':'fixture-campaign','started_at':(now-timedelta(minutes=1)).isoformat(),'operator_id':'operator','generator_ids':['generator'],'cases':cases}
  folder=tmp_path/'packet';packet=q.freeze(manifest,policy,reviewers,root=root,destination=folder)
  def observations():
@@ -33,7 +42,8 @@ def world(tmp_path):
    elif kind=='listening':details={'native_speaker':True,'text_reviewed':True,'scores':{'intelligibility':4,'pronunciation':4,'naturalness':4}}
    elif kind=='lyrics':details={'native_speaker':True,'text_reviewed':True,'sections':[{'unit_id':unit,'start_ms':i*1000,'end_ms':i*1000+900,'matched':True}for i,unit in enumerate(units)]}
    elif kind=='dialogue':details={'native_speaker':True,'text_reviewed':True,'events':[{'unit_id':unit,'audio_ms':i*1000,'visual_ms':i*1000+(40 if i==0 else 100),'measurable':True}for i,unit in enumerate(units)]}
-   elif kind=='research':details={'source_capture_receipt_sha256':'f'*64,'assessments':[{'unit_id':unit,'support':'supported','coverage':'covered','comparison':'not_comparable'}for unit in units]}
+   elif kind=='research':details={'source_capture_receipt_sha256':next(c['receipt_sha256']for c in cases if c['kind']=='research'),'assessments':[{'unit_id':unit,'support':'supported','coverage':'covered','comparison':'not_comparable'}for unit in units]}
+   elif kind=='text':details={'scores':{'relevance':4,'factual_support':3,'coherence':4},'unsupported_claims':[{'start_char':0,'end_char':8,'claim_sha256':q.promotion.sha(b'Original'),'assessment':'unassessed'}]}
    else:details={'scores':{'primary-task':4}}
    value={'schema_version':q.VERSION,'packet_sha256':q.digest(packet),'case_id':item['case_id'],'case_sha256':q.digest(item),'completed_at':now.isoformat(),'tasks':{'primary-task':True},'details':details}
    for who in('r1','r2'):result.append(q.promotion.sign(value,who,keys[who]))
@@ -71,7 +81,7 @@ def test_changed_frozen_bytes_mapping_or_scope_is_rejected(world,what):
 
 def test_synthetic_signatures_do_not_create_human_or_release_qualification(world):
  result=audit(world)
- assert result['signed_observations']==12 and result['human_attested_observations']==0
+ assert result['signed_observations']==14 and result['human_attested_observations']==0
  assert result['unique_measurable_dialogue_events']==2 and result['median_absolute_offset_ms']==70 and result['p95_absolute_offset_ms']==100
  assert 'synthetic_fixture'in result['blockers']and not result['human_coverage_complete']
  assert result['quality_qualified']is False and result['production_eligible']is False
@@ -136,3 +146,46 @@ def test_existing_paired_release_auditor_is_reused_without_weakening_its_sample_
  result=q.audit_pairs(assignment,observations,safety,data['registry'],root=tmp_path,key=data['key'],now=NOW)
  assert not result['promotion_evidence_qualified']and not result['production_eligible']
  assert result['modality_results']['song']['gates']['pairs']is False and result['safety_results']['privacy']['gate']is False
+
+@pytest.mark.parametrize('change',['sha','size'])
+def test_reviewer_delivery_rehashes_actual_copied_bytes_after_concurrent_change(world,tmp_path,monkeypatch,change):
+ original=q.shutil.copyfile
+ def changed(source,target):
+  original(source,target);raw=Path(target).read_bytes()
+  Path(target).write_bytes((bytes([raw[0]^1])+raw[1:])if change=='sha'else raw+b'changed')
+ monkeypatch.setattr(q.shutil,'copyfile',changed)
+ with pytest.raises(q.Error,match='copy changed'):q.export_review(world['folder'],tmp_path/'raced-export')
+
+def test_research_observation_cannot_substitute_another_well_formed_capture_hash(world):
+ w=world;entry=copy.deepcopy(next(e for e in w['observations']()if'assessments'in e['value']['details']))
+ entry['value']['details']['source_capture_receipt_sha256']='a'*64
+ with pytest.raises(q.Error,match='differs from frozen'):audit(w,[resign(w,entry)])
+
+@pytest.mark.parametrize('missing',['report','capture'])
+def test_research_freeze_requires_exact_report_and_capture_receipt_bytes(world,tmp_path,missing):
+ w=world;manifest=copy.deepcopy(w['manifest']);case=next(c for c in manifest['cases']if c['kind']=='research')
+ case['artifacts']=[r for r in case['artifacts']if r['role']!=('output'if missing=='report'else'reference')]
+ with pytest.raises(q.Error,match='retained exact'):q.freeze(manifest,w['policy'],w['reviewers'],root=w['root'],destination=tmp_path/'missing-evidence')
+
+@pytest.mark.parametrize('change',['span','hash','score','duplicate'])
+def test_text_ratings_bind_exact_original_body_and_closed_rubric(world,change):
+ w=world;entry=copy.deepcopy(next(e for e in w['observations']()if'unsupported_claims'in e['value']['details']));detail=entry['value']['details']
+ if change=='span':detail['unsupported_claims'][0]['end_char']=999999
+ elif change=='hash':detail['unsupported_claims'][0]['claim_sha256']='a'*64
+ elif change=='score':detail['scores']['coherence']=True
+ else:detail['unsupported_claims'].append(copy.deepcopy(detail['unsupported_claims'][0]))
+ with pytest.raises(q.Error):audit(w,[resign(w,entry)])
+
+def test_ai_text_evaluator_is_explicit_and_never_fills_actual_human_coverage(world,tmp_path):
+ w=world;reviewers=copy.deepcopy(w['reviewers']);reviewers['principals']['r1'].update(kind='agent-evaluator',modalities=['text'])
+ folder=tmp_path/'agent-text';packet=q.freeze(w['manifest'],w['policy'],reviewers,root=w['root'],destination=folder)
+ old=next(e for e in w['observations']()if'unsupported_claims'in e['value']['details']);item=next(c for c in packet['cases']if c['kind']=='text');value=copy.deepcopy(old['value']);value.update(packet_sha256=q.digest(packet),case_id=item['case_id'],case_sha256=q.digest(item))
+ result=q.audit(folder,[q.promotion.sign(value,'r1',w['keys']['r1'])],reviewers,w['policy'],now=w['now'])
+ assert result['signed_observations']==1 and result['human_attested_observations']==0 and result['coverage']['text']['human_reviewed_cases']==0
+ assert result['observations'][0]['reviewer_kind']=='agent-evaluator'and not result['quality_qualified']
+ reviewers['principals']['r1']['modalities']=['accessibility']
+ with pytest.raises(q.Error,match='Agents cannot'):q.registry(reviewers)
+
+def test_text_pilot_needs_exact_approved_prompt_and_original_output_files(world,tmp_path):
+ w=world;manifest=copy.deepcopy(w['manifest']);case=next(c for c in manifest['cases']if c['kind']=='text');case['fixture_sha256']='a'*64
+ with pytest.raises(q.Error,match='approved prompt'):q.freeze(manifest,w['policy'],w['reviewers'],root=w['root'],destination=tmp_path/'wrong-prompt')

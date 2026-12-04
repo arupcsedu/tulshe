@@ -165,3 +165,38 @@ def test_nonempty_restore_and_existing_archive_are_never_overwritten(world):
     world['target'].mkdir(mode=0o700); marker = world['target'] / 'foreign'; marker.write_text('preserve')
     with pytest.raises(ValueError): restore(world, saved)
     assert marker.read_text() == 'preserve'
+
+
+def test_backup_requires_room_for_plain_and_sealed_archives(world, monkeypatch):
+    from types import SimpleNamespace
+    source = custody.validate(world['registry'].root, world['clock'])
+    total = sum(row['bytes'] for row in source['selected'].values())
+    ident = '1' * 32
+    manifest = {'schema_version': '1.0.0', 'backup_id': ident, 'created_at': world['clock'].isoformat(),
+        'files': [{'path': name, **row} for name, row in sorted(source['selected'].items())], 'total_bytes': total,
+        'source_inventory_sha256': profiles.digest(source['files']),
+        'registry_public_key_sha256': custody.checksum(world['registry'].root / 'public-key.pem'),
+        'earliest_source_expiry': source['earliest_expiry']}
+    header_bytes = len(profiles.packed(custody.envelope(manifest, source['key'])))
+    # Enough for the old single-copy estimate, insufficient for both copies.
+    monkeypatch.setattr(custody.os, 'statvfs', lambda _: SimpleNamespace(f_bavail=total + header_bytes + 65536 + 1, f_frsize=1))
+    before = snapshot(world)
+    with pytest.raises(custody.RecoveryError, match='scratch_capacity'):
+        custody.backup(world['registry'].root, world['archive'], keyring=world['ring'], backup_id=ident, now=world['clock'])
+    assert not world['archive'].exists() and snapshot(world) == before
+
+
+def test_restore_syncs_populated_directories_before_atomic_publication(world, monkeypatch):
+    saved = backup(world); synced = []; original_sync = custody.fsync_dir; original_rename = custody.os.rename
+    def sync(path):
+        synced.append(Path(path)); original_sync(path)
+    def rename(source, target, *args, **kwargs):
+        source = Path(source)
+        if source.name.startswith('.native-recovery-'):
+            for path in source.rglob('*'):
+                if path.is_dir(): assert path in synced
+            assert source in synced and synced[-1] == source
+        return original_rename(source, target, *args, **kwargs)
+    monkeypatch.setattr(custody, 'fsync_dir', sync); monkeypatch.setattr(custody.os, 'rename', rename)
+    restore(world, saved)
+    assert {'namespaces', 'encrypted'} <= {path.name for path in synced}

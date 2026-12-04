@@ -1,0 +1,72 @@
+# AWS KMS wrapped application keys
+
+The optional `services.api.kms_keyring` backend keeps only KMS ciphertext data
+keys in its mounted JSON file. Existing chunked AES-GCM object/record formats
+and context binding remain compatible. Plaintext data keys are returned by KMS
+into process memory for encryption; this Python implementation cannot promise
+memory zeroization. It never writes plaintext key material to the keyring.
+
+The default backend remains `local`. A deployment may explicitly select:
+
+```text
+TULSHE_CRYPTO_BACKEND=aws-kms
+TULSHE_CRYPTO_KEYRING_FILE=/private/mounted/wrapped-keyring.json
+TULSHE_KMS_REGION=APPROVED_REGION
+TULSHE_KMS_KEY_ARN=FULL_CUSTOMER_MANAGED_KEY_ARN
+TULSHE_KMS_ENVIRONMENT=APPROVED_NONSECRET_ENVIRONMENT
+```
+
+The ARN must identify an immutable key, rather than an alias, with the exact
+configured region/account. `DescribeKey` must report an enabled customer-managed
+`SYMMETRIC_DEFAULT` key with `ENCRYPT_DECRYPT` usage. Each wrapped key uses the
+exact nonsecret encryption context `{app:tulshe,environment:...,key_id:...}`.
+Never put prompts, tenant names, emails or private content in this context:
+AWS can record it in CloudTrail.
+
+The SDK resolves credentials without explicit access keys. Only IAM instance
+roles, container roles, web-identity roles and assumed roles are accepted;
+static environment/shared-file/custom-process credential results are rejected.
+Deployment owners must separately approve the assumed role's trust/source
+policy. Configured SDK endpoint overrides and proxies are ignored; the normal
+AWS HTTPS endpoint uses certificate verification, two total request attempts,
+two-second connect and three-second read timeouts. There are at most32 retained
+keys per bounded metadata file. Each read describes the KMS key and decrypts
+the retained data keys; callers should budget for that bounded provider work.
+Access failures, disabled/wrong keys, malformed ciphertext and configuration
+errors fail closed without falling back to a local keyring.
+
+Provisioning and rotation are explicit external operations. They use
+`GenerateDataKey`, cost/account policy must be approved, and this project has
+not executed them against an AWS account. The output parent must already be
+private0700 and each output must be a new filename. Metadata is exclusive-create
+0600, owned, regular, bounded and cannot be a link. Rotation authenticates and
+retains old wrapped keys in the new file; it never edits the previous file.
+
+```sh
+.venv/bin/python -m services.api.kms_keyring provision \
+  --output /PRIVATE/wrapped-v1.json --region APPROVED_REGION \
+  --key-arn FULL_CUSTOMER_MANAGED_KEY_ARN --environment APPROVED_ENVIRONMENT
+
+.venv/bin/python -m services.api.kms_keyring rotate \
+  --previous /PRIVATE/wrapped-v1.json --output /PRIVATE/wrapped-v2.json \
+  --region APPROVED_REGION --key-arn FULL_CUSTOMER_MANAGED_KEY_ARN \
+  --environment APPROVED_ENVIRONMENT
+```
+
+No retirement, local-key import, automatic migration or deployment switch is
+provided here. Do not replace an existing local keyring with a fresh KMS file:
+old envelopes require their original data keys. Preserve approved old-key
+custody and use a separately reviewed re-encryption/migration procedure.
+This backend concerns application keys, not PostgreSQL/PVC/collector encryption,
+native registry keys, regional failover or model authority.
+
+Tests inject a fake SDK and exercise actual local envelope encryption plus
+identity/context/policy failures. They establish implementation behavior only;
+they do not prove an actual role, key policy, CloudTrail coverage, key revocation,
+external access, managed KMS qualification or production eligibility.
+
+Primary AWS references: [GenerateDataKey](https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html),
+[Decrypt](https://docs.aws.amazon.com/boto3/latest/reference/services/kms/client/decrypt.html),
+[DescribeKey](https://docs.aws.amazon.com/boto3/latest/reference/services/kms/client/describe_key.html),
+[credential providers](https://docs.aws.amazon.com/boto3/latest/guide/credentials.html)
+and [retry configuration](https://docs.aws.amazon.com/boto3/latest/guide/retries.html).

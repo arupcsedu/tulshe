@@ -78,6 +78,11 @@ class Keyring:
             return self.status()
 
 def configured():
+    backend=os.getenv('TULSHE_CRYPTO_BACKEND','local')
+    if backend=='aws-kms':
+        from .kms_keyring import configured as kms_configured
+        return kms_configured()
+    if backend!='local':raise EncryptionError('Unsupported encryption keyring backend')
     path=os.getenv('TULSHE_CRYPTO_KEYRING_FILE')
     if not path:raise EncryptionError('A mounted object encryption keyring is required')
     return Keyring(path)
