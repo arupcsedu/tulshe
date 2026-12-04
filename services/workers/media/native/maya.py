@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import shutil
 
 from .validation import MediaError, validate_wav
 
@@ -12,8 +13,9 @@ ROOT = Path(__file__).resolve().parents[4]
 MODEL = 'maya-research/maya2-native'
 REVISION = '87a83efdd6551e038246b6b37836a6264713eec3'
 CODE_REVISION = 'c6b376868e268551d065c4206193e96257bef4a1'
-PACKAGE_IMAGE = 'sha256:7c2b2648b8b94a91bcf52e43c7751b642576a6d19d3eb6c209590791f4fd043b'
+PACKAGE_IMAGE = 'sha256:38a8323e0ff493271cbbbe831a4a61e229a46ac261c42ae8c60f1a6d602b9898'
 WHEEL_SHA256 = 'e0d28ea7fd89898d863151dde4f5db83401531eb8d8d96451d54107182d6ea19'
+SYSTEM_MANIFEST_SHA256 = '00245bcedaba0d5304a85d69bb966f1692ecfd0eaa21961367ec8cb3cc457009'
 MIMI = 'kyutai/mimi'
 MIMI_REVISION = '89091b3e466eb6a9d11e537bf26b144f194978f7'
 CAPABILITY = 'speech-maya-bn'
@@ -34,7 +36,7 @@ MIMI_TENSOR = ('bac7e85083dcded655d24eaadde7e6eea34c0da1b35fa2d284e641bd2b942a5e
 SOURCE_FILES = [
     'services/workers/media/native/' + name for name in
     ('maya.py', 'maya_engine.py', 'maya_server.py', 'maya_client.py', 'maya_custody.py',
-     'validation.py', 'video720_server.py', 'maya_assets.json', 'Dockerfile.maya', 'Dockerfile.maya-packages')]
+     'validation.py', 'video720_server.py', 'maya_assets.json', 'Dockerfile.maya', 'Dockerfile.maya-packages', 'Dockerfile.maya-toolchain')]
 SOURCE_FILES += ['services/workers/gpu_device.py', 'services/workers/isolated_entrypoint.py',
                  'services/asset_processing/client.py', 'services/asset_processing/recipes.py',
                  'services/__init__.py', 'services/workers/__init__.py',
@@ -85,6 +87,48 @@ def strict_json(raw):
         return result
     return json.loads(raw, object_pairs_hook=pairs,
                       parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite JSON')))
+
+
+def runtime_toolchain(manifest_path='/opt/maya-system-packages.json'):
+    """CPU-only immutable prerequisite check; never compile or import CUDA."""
+    try:
+        descriptor = os.open(manifest_path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, 'rb') as stream:
+            info = os.fstat(stream.fileno())
+            need(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= 1024**2, 'RUNTIME_TOOLCHAIN_UNAVAILABLE')
+            raw = stream.read(1024**2 + 1)
+        need(len(raw) == info.st_size and hashlib.sha256(raw).hexdigest() == SYSTEM_MANIFEST_SHA256,
+             'RUNTIME_TOOLCHAIN_UNAVAILABLE')
+        rows = strict_json(raw)
+        need(type(rows) is list and 2 <= len(rows) <= 4096 and all(type(row) is str for row in rows)
+             and rows == sorted(rows), 'RUNTIME_TOOLCHAIN_UNAVAILABLE')
+        packages = {}
+        for row in rows:
+            fields = row.split('\t')
+            need(len(fields) == 3, 'RUNTIME_TOOLCHAIN_UNAVAILABLE')
+            name, version, architecture = fields
+            need(re.fullmatch(r'[a-z0-9][a-z0-9+.:_-]{0,159}', name) and name not in packages
+                 and 0 < len(version) <= 160 and all(33 <= ord(c) <= 126 for c in version)
+                 and architecture in {'amd64', 'all'}, 'RUNTIME_TOOLCHAIN_UNAVAILABLE')
+            packages[name] = version
+        need({'gcc', 'libc6-dev'} <= set(packages), 'RUNTIME_TOOLCHAIN_UNAVAILABLE')
+        gcc = shutil.which('gcc')
+        need(type(gcc) is str and Path(gcc).is_absolute(), 'RUNTIME_TOOLCHAIN_UNAVAILABLE')
+        compiler = Path(gcc).resolve(strict=True)
+        configured = os.getenv('CC')
+        need(configured is None or configured in {gcc, str(compiler)}, 'RUNTIME_TOOLCHAIN_UNAVAILABLE')
+        descriptor = os.open(compiler, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, 'rb') as stream:
+            info = os.fstat(stream.fileno())
+            need(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= 16 * 1024**2
+                 and info.st_mode & 0o111 and not info.st_mode & 0o022 and os.access(compiler, os.X_OK),
+                 'RUNTIME_TOOLCHAIN_UNAVAILABLE')
+            compiler_sha = hashlib.file_digest(stream, 'sha256').hexdigest()
+        return {'system_manifest_sha256': SYSTEM_MANIFEST_SHA256, 'system_package_count': len(packages),
+                'compiler_path': str(compiler), 'compiler_sha256': compiler_sha}
+    except (OSError, ValueError, TypeError, KeyError, UnicodeError):
+        raise MediaError('RUNTIME_TOOLCHAIN_UNAVAILABLE',
+                         'The exact offline compiler dependency layer is unavailable.') from None
 
 
 def settings(prompt, parameters=None):

@@ -344,6 +344,7 @@ def test_partial_engine_constructor_never_claims_confirmed_drain(tmp_path, monke
     monkeypatch.setattr(maya_engine, 'ASSETS', str(approval))
     monkeypatch.setattr(maya_engine, 'ROOTS', {k: str(v) for k, v in roots.items()})
     monkeypatch.setattr(maya_engine, 'ENGINE_DRAINED', True)
+    monkeypatch.setattr(maya, 'runtime_toolchain', lambda: {'compiler_path': '/synthetic/gcc', 'system_manifest_sha256': maya.SYSTEM_MANIFEST_SHA256})
     monkeypatch.setattr(maya, 'WHEEL_SHA256', wheel_sha)
     monkeypatch.setattr(maya, 'verify_assets', lambda *_: maya.asset_pins(assets))
     real_path = Path
@@ -351,6 +352,7 @@ def test_partial_engine_constructor_never_claims_confirmed_drain(tmp_path, monke
     for name in ('HF_HUB_OFFLINE', 'TRANSFORMERS_OFFLINE'):
         monkeypatch.setenv(name, '1')
     monkeypatch.setenv('MAYA3_BACKBONE_FROM_CONFIG', '1')
+    monkeypatch.delenv('CC', raising=False)
     monkeypatch.setattr(sys, 'path', list(sys.path))
     uuid = 'GPU-12345678-1234-1234-1234-123456789abc'
     cuda = SimpleNamespace(device_count=lambda: 1, get_device_capability=lambda _: (8, 0),

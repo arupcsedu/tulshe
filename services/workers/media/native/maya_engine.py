@@ -23,6 +23,8 @@ ENGINE_DRAINED = True
 
 def _generate(body, path, gpu_uuid, cancelled):
     global ENGINE_DRAINED
+    toolchain = maya.runtime_toolchain()
+    os.environ['CC'] = toolchain['compiler_path']
     assets = maya.strict_json(maya.read_private(ASSETS, 2 * 1024**2))
     pins = maya.verify_assets(assets, ROOTS)
     maya.need(all(body[k] == v for k, v in pins.items()), 'CHILD_RELEASE_CHANGED')
@@ -129,6 +131,8 @@ def _generate(body, path, gpu_uuid, cancelled):
                 'generation_chains': 1, 'completion_seconds': time.monotonic() - started,
                 'torch_peak_allocated_bytes': torch.cuda.max_memory_allocated(),
                 'torch_peak_reserved_bytes': torch.cuda.max_memory_reserved(),
+                'toolchain_manifest_sha256': toolchain['system_manifest_sha256'],
+                'compiler_sha256': toolchain['compiler_sha256'],
                 'native_finish_reason': str(end.get('reason', 'unknown'))[:80],
                 'text_completion_qualified': False, 'license': 'Apache-2.0 Maya/code; CC-BY-4.0 Mimi attribution retained'}
     finally:
@@ -148,6 +152,7 @@ class NativeMayaGenerator:
         maya.need(type(runtime_digest) is str and runtime_digest.startswith('sha256:')
                   and maya.sha(runtime_digest[7:]), 'RUNTIME_PIN')
         self.runtime_digest = runtime_digest
+        self.toolchain = maya.runtime_toolchain()
         self.assets = maya.strict_json(maya.read_private(ASSETS, 2 * 1024**2))
         self.pins = maya.verify_assets(self.assets, ROOTS)
         self.wheel_sha = hashlib.sha256(Path('/opt/maya-wheel-manifest.json').read_bytes()).hexdigest()
@@ -161,7 +166,8 @@ class NativeMayaGenerator:
         return {'ready': not blocked, 'device_fenced': blocked, 'capability_id': maya.CAPABILITY,
                 'model_id': maya.MODEL, 'release_id': maya.RELEASE, 'upstream_revision': maya.REVISION,
                 **self.pins, 'adapter_digest': maya.source_digest(), 'runtime_image_digest': self.runtime_digest,
-                'wheel_manifest_sha256': self.wheel_sha,
+                'wheel_manifest_sha256': self.wheel_sha, 'toolchain_ready': True,
+                'toolchain_manifest_sha256': self.toolchain['system_manifest_sha256'],
                 'resource_pool_id': 'gpu-media', 'max_execution_seconds': maya.EXECUTION_SECONDS,
                 'languages': ['bn'], 'voices': list(maya.VOICES), 'reference_audio': False,
                 'engineering_only': True, 'human_reviewed': False,

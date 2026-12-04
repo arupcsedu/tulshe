@@ -34,14 +34,15 @@ symlinks, pickle checkpoints, ECAPA assets and reference-voice assets are refuse
 | Maya model | `maya-research/maya2-native` @ `87a83efdd6551e038246b6b37836a6264713eec3` | Apache-2.0 |
 | Maya source | `MayaResearch/maya2-native` @ `c6b376868e268551d065c4206193e96257bef4a1` | Apache-2.0 |
 | Mimi | `kyutai/mimi` @ `89091b3e466eb6a9d11e537bf26b144f194978f7` | CC-BY-4.0, attribution retained |
-| Reviewed packages image | `sha256:7c2b2648b8b94a91bcf52e43c7751b642576a6d19d3eb6c209590791f4fd043b` | Upstream package licenses retained |
+| Reviewed packages image | `sha256:38a8323e0ff493271cbbbe831a4a61e229a46ac261c42ae8c60f1a6d602b9898` | Upstream package licenses retained |
+| System package manifest | `00245bcedaba0d5304a85d69bb966f1692ecfd0eaa21961367ec8cb3cc457009` | Frozen 142-package APT metadata |
 | Installed wheel manifest | `e0d28ea7fd89898d863151dde4f5db83401531eb8d8d96451d54107182d6ea19` | Frozen metadata |
 
 The packages image was built separately from official PyTorch Linux/amd64 base
 `sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385`.
 Its actual frozen manifest contains Torch 2.8.0+cu128, Transformers 5.6.2 and
-Triton 3.4.0; SpeechBrain is absent. `Dockerfile.maya-packages` documents the
-dependency-layer recipe. A newly rebuilt dependency layer requires a new reviewed
+Triton 3.4.0; SpeechBrain is absent. The compiler derivative adds gcc 11.4.0 and libc6-dev through the official base distribution repositories. The initial Python-only layer lacked a C compiler: two original web attempts failed and were refunded. The installed Triton CPU extension-build path reproduced that failure, and a separate compiler-layer CPU build/load probe succeeded without Torch or models. This does not qualify native speech. `Dockerfile.maya-packages` documents the
+initial Python dependency-layer recipe; `Dockerfile.maya-toolchain` retains the actual compiler derivative recipe from that exact original layer. A newly rebuilt dependency layer requires a new reviewed
 actual manifest/image pin; the installer never downloads or rebuilds it.
 
 ## Build and stage explicitly
@@ -85,6 +86,8 @@ network and physical `/shared/gpu4.lock` fence remain authoritative. The source
 closure includes the decoder client's `recipes.py` dependency.
 
 ## Required actual verification
+
+CPU initialization checks the exact system-package manifest and a resolved executable regular gcc before reading model assets. No compiler or subprocess runs during ordinary health. The child repeats this preflight before importing Torch and pins CC to that resolved compiler. Triton copies host extensions from temporary build files into the declared bound TRITON_CACHE_DIR before dlopen, so the runtime /tmp noexec restriction is retained.
 
 The CPU parent does not import Torch, initialize CUDA, load a model or expose the
 upstream HTTP or voice-registration interfaces. Each accepted original job has

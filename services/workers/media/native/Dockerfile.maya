@@ -1,16 +1,19 @@
 # Supplied only after root builds/verifies the exact packages image.
-FROM sha256:7c2b2648b8b94a91bcf52e43c7751b642576a6d19d3eb6c209590791f4fd043b
+FROM sha256:38a8323e0ff493271cbbbe831a4a61e229a46ac261c42ae8c60f1a6d602b9898
 ARG TULSHE_MAYA_SOURCE_DIGEST
 ARG TULSHE_MAYA_WHEEL_SHA256=e0d28ea7fd89898d863151dde4f5db83401531eb8d8d96451d54107182d6ea19
+ARG TULSHE_MAYA_SYSTEM_SHA256=00245bcedaba0d5304a85d69bb966f1692ecfd0eaa21961367ec8cb3cc457009
 COPY services /opt/tulshe/services
 # The host context is owner-private; copied public code must be readable by the
 # existing non-root cell owner. No credentials or model assets enter this tree.
 RUN ["python", "-c", "from pathlib import Path; root=Path('/opt/tulshe'); root.chmod(0o755); code=root/'services'; code.chmod(0o755); [(p.chmod(0o755 if p.is_dir() else 0o644)) for p in code.rglob('*')]"]
 RUN test "${TULSHE_MAYA_WHEEL_SHA256}" = e0d28ea7fd89898d863151dde4f5db83401531eb8d8d96451d54107182d6ea19 && test ${#TULSHE_MAYA_SOURCE_DIGEST} = 64 && test ${#TULSHE_MAYA_WHEEL_SHA256} = 64 \
-    && python -c "import hashlib,pathlib; assert hashlib.sha256(pathlib.Path('/opt/maya-wheel-manifest.json').read_bytes()).hexdigest()=='${TULSHE_MAYA_WHEEL_SHA256}'"
-LABEL com.tulshe.maya.packages_image=sha256:7c2b2648b8b94a91bcf52e43c7751b642576a6d19d3eb6c209590791f4fd043b
+    && test "${TULSHE_MAYA_SYSTEM_SHA256}" = 00245bcedaba0d5304a85d69bb966f1692ecfd0eaa21961367ec8cb3cc457009 \
+    && python -c "import hashlib,pathlib; assert hashlib.sha256(pathlib.Path('/opt/maya-wheel-manifest.json').read_bytes()).hexdigest()=='${TULSHE_MAYA_WHEEL_SHA256}'; assert hashlib.sha256(pathlib.Path('/opt/maya-system-packages.json').read_bytes()).hexdigest()=='${TULSHE_MAYA_SYSTEM_SHA256}'"
+LABEL com.tulshe.maya.packages_image=sha256:38a8323e0ff493271cbbbe831a4a61e229a46ac261c42ae8c60f1a6d602b9898
 LABEL com.tulshe.maya.source_digest=${TULSHE_MAYA_SOURCE_DIGEST}
 LABEL com.tulshe.maya.wheel_manifest_sha256=${TULSHE_MAYA_WHEEL_SHA256}
+LABEL com.tulshe.maya.system_packages_sha256=${TULSHE_MAYA_SYSTEM_SHA256}
 ENV PYTHONPATH=/opt/tulshe HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
     HF_HUB_DISABLE_TELEMETRY=1 MAYA3_BACKBONE_FROM_CONFIG=1 \
     TOKENIZERS_PARALLELISM=false PYTHONDONTWRITEBYTECODE=1 \

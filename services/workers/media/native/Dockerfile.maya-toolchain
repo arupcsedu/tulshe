@@ -1,0 +1,4 @@
+FROM sha256:7c2b2648b8b94a91bcf52e43c7751b642576a6d19d3eb6c209590791f4fd043b
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev && rm -rf /var/lib/apt/lists/*
+RUN ["python", "-c", "import json,subprocess,pathlib;rows=subprocess.check_output(['dpkg-query','-W','-f=${Package}\\t${Version}\\t${Architecture}\\n'],text=True).splitlines();assert len(rows)>100 and all(len(r.split('\\t'))==3 for r in rows);pathlib.Path('/opt/maya-system-packages.json').write_text(json.dumps(sorted(rows),separators=(',',':'))+'\\n')"]
