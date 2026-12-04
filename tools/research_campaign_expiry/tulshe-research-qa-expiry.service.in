@@ -1,0 +1,17 @@
+[Unit]
+Description=Expire the frozen owned research QA campaign
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONNOUSERSITE=1
+ExecStart="@PYTHON@" -I -B "@HELPER_OUTSIDE_A@" sweep --manifest "@MANIFEST_OUTSIDE_A@" --manifest-sha256 @MANIFEST_SHA256@ --helper-sha256 @HELPER_SHA256@ --control "@CONTROL_OUTSIDE_A@" --execute --receipt-directory "@RECEIPTS_OUTSIDE_A@"
+TimeoutStartSec=45min
+StandardOutput=journal
+StandardError=journal
+
+# No mount/network namespace features are assumed: user-manager sandbox support
+# must never silently prevent the only retention run. The helper has no network,
+# subprocess, service, DB, Docker or GPU implementation.

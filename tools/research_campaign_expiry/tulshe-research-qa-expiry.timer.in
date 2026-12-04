@@ -1,0 +1,15 @@
+[Unit]
+Description=Run frozen research QA expiry before the captured-source deadline
+
+[Timer]
+# Parsed reference-capture earliest expiry: 2026-12-11T13:44:52.812719+00:00.
+# Frozen helper due_at must equal 2026-12-11T12:44:52+00:00 before installation.
+# If the source receipt or frozen deadline differs, regenerate this calendar.
+OnCalendar=2026-12-11 12:44:52 UTC
+AccuracySec=1s
+RandomizedDelaySec=0
+Persistent=true
+Unit=tulshe-research-qa-expiry.service
+
+[Install]
+WantedBy=timers.target

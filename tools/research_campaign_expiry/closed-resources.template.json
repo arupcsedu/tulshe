@@ -1,0 +1,12 @@
+{
+  "schema_version": "owned-campaign-expiry-v1",
+  "campaign_root_sha256": "",
+  "closed_at": "",
+  "known_owned_resources_closed": false,
+  "all_agents_finished": false,
+  "exclusive_writer_handoff": false,
+  "main_runtime_points_into_campaign": true,
+  "models_and_runtime_configs_outside_campaign": false,
+  "sanitized_evidence_and_code_preserved": false,
+  "known_processes": []
+}
