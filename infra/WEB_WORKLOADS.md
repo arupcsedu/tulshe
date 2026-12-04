@@ -53,9 +53,20 @@ locally. A hostname mismatch is rejected before browser startup with
 `LOOPBACK_COOKIE_HOST_MISMATCH`. Only explicit loopback HTTP(S) origins are allowed. Ports5173,8000 and8001
 are refused even if supplied, protecting the normal main instance. All browser
 origins and WebSockets are guarded. Direct harness API operations are scoped
-GETs with redirects disabled. Signed asset URLs must remain on an explicitly
-allowed origin and match the exact scoped asset's download-content path. No
-third-party storage/provider origin is silently accepted.
+GETs with redirects disabled.
+
+Some isolated Vite proxies return a signed asset-content URL using the backend's
+other loopback hostname. Explicitly declare this narrow compatibility case with
+`--api-origin http://localhost:8054 --asset-origin http://127.0.0.1:8054` when
+the web origin is `http://localhost:5194`. The alias must use the same protocol
+and port as the explicitly declared API, and a different allowed loopback
+hostname. It permits **only GET** on `/v1/assets/{id}/download-content` with one
+each of bounded `expires`,64-hex `token` and64-hex `sid` parameters. General API
+reads, authentication/mutations, other paths and WebSockets remain blocked on
+that alias. A harness download also matches the exact already-scoped asset ID,
+does not forward session cookies, and never records the signed query. Without
+the explicit flag, the alternate origin remains blocked. No third-party
+storage/provider origin is silently accepted.
 
 Plans have `schema_version`, `campaign_id`, `max_total_credits` and `waves`.
 There are at most40 distinct cases,10 waves and10 cases per wave. `--parallel`

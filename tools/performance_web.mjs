@@ -73,12 +73,17 @@ function options(){
   const values={};
   for(let i=2;i<process.argv.length;i+=2){need(/^--[a-z-]+$/.test(process.argv[i])&&process.argv[i+1]!==undefined,'CLI_ARGUMENT');
     const name=process.argv[i].slice(2);need(!Object.hasOwn(values,name),'CLI_DUPLICATE');values[name]=process.argv[i+1];}
-  need(Object.keys(values).every(key=>['plan','output','web','api-origin','expected-head','parallel','clock-proof'].includes(key)),'CLI_ARGUMENT');
+  need(Object.keys(values).every(key=>['plan','output','web','api-origin','asset-origin','expected-head','parallel','clock-proof'].includes(key)),'CLI_ARGUMENT');
   for(const key of ['plan','output','web','expected-head'])need(values[key],'CLI_REQUIRED');
   need(process.env.TULSHE_NATIVE_WEB_LOAD==='1','EXPLICIT_NATIVE_WEB_LOAD_REQUIRED');
   need(/^[a-f0-9]{40}$/.test(values['expected-head']),'EXPECTED_HEAD_REQUIRED');
   values.web=origin(values.web);values.api=origin(values['api-origin']??values.web);
   need(new URL(values.api).hostname===new URL(values.web).hostname,'LOOPBACK_COOKIE_HOST_MISMATCH');
+  values.asset=null;
+  if(values['asset-origin']){
+    values.asset=origin(values['asset-origin']);const asset=new URL(values.asset), api=new URL(values.api);
+    need(values['api-origin']&&asset.hostname!==api.hostname&&asset.port===api.port&&asset.protocol===api.protocol,'SCOPED_ASSET_ALIAS_REQUIRED');
+  }
   values.parallel=Number(values.parallel??4);need(integer(values.parallel)&&values.parallel>=1&&values.parallel<=10,'PARALLEL_BOUND');
   values.output=path.resolve(values.output);
   const parent=path.dirname(values.output), stat=fs.statSync(parent);
@@ -136,6 +141,15 @@ function definite(status,value){
   return status===403&&['release_retired','route_suspended','private_namespace_denied'].includes(error.code)||
     status===503&&['route_unavailable','capacity_unavailable','tokenizer_unavailable','release_retired','route_suspended'].includes(error.code);
 }
+function signedAssetURL(url, expectedID=null){
+  const match=url.pathname.match(/^\/v1\/assets\/([A-Za-z0-9_-]{1,160})\/download-content$/);
+  const names=[...url.searchParams.keys()], expires=url.searchParams.get('expires'), instant=Date.now()/1000;
+  need(match&&(!expectedID||match[1]===expectedID)&&!url.username&&!url.password&&!url.hash&&url.search.length<=512&&
+    names.length===3&&new Set(names).size===3&&names.every(key=>['expires','sid','token'].includes(key))&&
+    /^[1-9][0-9]{9}$/.test(expires??'')&&Number(expires)>=instant-30&&Number(expires)<=instant+600&&
+    sha(url.searchParams.get('sid'))&&sha(url.searchParams.get('token')),'SIGNED_ASSET_SCOPE');
+  return url;
+}
 async function main(){
   process.umask(0o077);const opt=options(), plan=planFrom(opt.plan);
   const head=execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
@@ -155,12 +169,16 @@ async function main(){
     tracked_source_clean:true,harness_sha256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),
     live_site_source_head_independently_verified:false},clock:{method:'Node process.hrtime.bigint /1e9 on Linux',
     clock_id:boot,shared_python_origin_bracket:bracket,scope:'Driver callback receipt times; browser performance.now is never mixed into host intervals.'},
-    options:{web:opt.web,api:opt.api,parallel:opt.parallel},cases:plan.waves.flat().map(d=>({id:d.id,definition:d,phase:'not_prepared',errors:[]})),
+    options:{web:opt.web,api:opt.api,asset_origin:opt.asset,parallel:opt.parallel},cases:plan.waves.flat().map(d=>({id:d.id,definition:d,phase:'not_prepared',errors:[]})),
     errors:[],unexpected_origins:[],blocked_mutations:[],credit_maximum_committed:0,quality_qualified:false,production_slo_qualified:false,economic_qualified:false};
   const rowByID=new Map(report.cases.map(x=>[x.case_id,x])), rawByID=new Map(raw.cases.map(x=>[x.id,x]));
   const allowed=new Set([opt.web,opt.api]);let browser,halt=false;
   const save=()=>{atomic(path.join(opt.output,'input.json'),report);atomic(path.join(opt.output,'raw.json'),raw);};
-  const allowedURL=value=>{const u=new URL(value);need(allowed.has(u.origin)&&!u.username&&!u.password,'UNKNOWN_ORIGIN');return u;};
+  const allowedURL=(value,contentOnly=false,assetID=null)=>{
+    const u=new URL(value);
+    need((allowed.has(u.origin)||contentOnly&&opt.asset&&u.origin===opt.asset)&&!u.username&&!u.password,'UNKNOWN_ORIGIN');
+    return contentOnly?signedAssetURL(u,assetID):u;
+  };
   const markError=(r,error,stage)=>{const value={stage,code:code(error)};r.errors.push(value);raw.errors.push({id:r.id,...value});save();};
   save();
   async function setup(d){
@@ -171,6 +189,10 @@ async function main(){
     await context.route('**/*',async route=>{
       const request=route.request(), url=new URL(request.url()), method=request.method();
       if(['data:','blob:'].includes(url.protocol))return route.continue();
+      if(opt.asset&&url.origin===opt.asset){
+        try{need(method==='GET','ASSET_ALIAS_GET_ONLY');signedAssetURL(url);return route.continue();}
+        catch(error){raw.unexpected_origins.push({id:d.id,origin:url.origin,code:code(error)});save();return route.abort('blockedbyclient');}
+      }
       if(!allowed.has(url.origin)){raw.unexpected_origins.push({id:d.id,origin:url.origin});save();return route.abort('blockedbyclient');}
       if(['GET','HEAD','OPTIONS'].includes(method))return route.continue();
       if(method!=='POST')return block(route,'UNPLANNED_MUTATION');
@@ -285,12 +307,12 @@ async function main(){
       (!asset.mime_type||asset.mime_type===mime)&&(!asset.size_bytes||asset.size_bytes===size),'ASSET_LIMITS');
     const link=await state.get('/v1/assets/'+encodeURIComponent(id)+'/download');
     need(link.asset_id===id&&typeof link.url==='string','ASSET_DOWNLOAD_LINK');
-    const url=allowedURL(link.url);
+    const url=allowedURL(link.url,true,id);
     need(url.pathname==='/v1/assets/'+encodeURIComponent(id)+'/download-content','ASSET_CONTENT_SCOPE');
-    // HttpOnly session cookies stay in memory and are sent only to validated local origins.
-    const cookies=await state.context.cookies(url.href), cookie=cookies.map(x=>x.name+'='+x.value).join('; ');
+    // This exact endpoint authorizes the scoped signed URL itself. Do not move
+    // session cookies across a backend alias or persist the signed query.
     const response=await fetch(url,{method:'GET',redirect:'error',signal:AbortSignal.timeout(120000),
-      headers:{'Cookie':cookie,'X-Workspace-ID':state.account.workspace}});
+      headers:{'Accept':mime}});
     need(response.status===200&&response.headers.get('content-type')?.split(';')[0].trim()===mime,'ASSET_CONTENT_TYPE');
     const declared=response.headers.get('content-length');
     if(declared!==null)need(/^\d+$/.test(declared)&&Number(declared)===size,'ASSET_CONTENT_LENGTH');
