@@ -1,0 +1,337 @@
+{
+  "authentic_vendor_qualified": false,
+  "bengali": {
+    "adapter_digest": "b8e2f57d6f56ee7a28c4095455f76f47bba275ef4486757d25a2d2e5bd5989f8",
+    "browser_playback_cases_passed": 2,
+    "child_pid_scope": "Exact source-bound CPU-parent reap/CUDA receipts; child PID/start epoch are container-local, not independently interpreted as host PIDs.",
+    "completed_new_web_jobs": 2,
+    "earlier_failed_refunded_jobs_preserved": 2,
+    "engineering_credits": 120,
+    "extra_generation_posts_for_playback": 0,
+    "human_reviewed": false,
+    "main_enabled": false,
+    "packages_image_digest": "sha256:38a8323e0ff493271cbbbe831a4a61e229a46ac261c42ae8c60f1a6d602b9898",
+    "quality_qualified": false,
+    "runtime_image_digest": "sha256:f3979f0ca5ce16c7671c0c9304aaef844d76bbffaabd86ae5c50835f84c4136c",
+    "scoped_denials": 8,
+    "sm80_scope": "Separate guarded physical-4 probe plus the exact completed native source gate; no independent per-job driver measurement.",
+    "source": "2d6709f7f28627ca2fa3c5a4d4d5636650677242",
+    "system_manifest_sha256": "00245bcedaba0d5304a85d69bb966f1692ecfd0eaa21961367ec8cb3cc457009",
+    "text_completion_qualified": false,
+    "voices": [
+      {
+        "audio_sha256": "ddf09b5a2e96333425cb90691bb329994d0601c965ae717e4800498835a21ad8",
+        "channels": 1,
+        "child_reaped": true,
+        "cuda_synchronized": true,
+        "duration_ms": 6800,
+        "encrypted_storage_roundtrip": true,
+        "full_broker_decode_witnesses": 2,
+        "generation_chains": 1,
+        "language": "bn",
+        "native_payload_purged": true,
+        "sample_rate": 24000,
+        "torch_peak_allocated_bytes": 8979377152,
+        "torch_peak_reserved_bytes": 9315549184,
+        "voice": "Ahana"
+      },
+      {
+        "audio_sha256": "94afbcc7bcac1869321f1fd591a3a0cbc552ff338f7eecf54c82670e5f0f31f9",
+        "channels": 1,
+        "child_reaped": true,
+        "cuda_synchronized": true,
+        "duration_ms": 5840,
+        "encrypted_storage_roundtrip": true,
+        "full_broker_decode_witnesses": 2,
+        "generation_chains": 1,
+        "language": "bn",
+        "native_payload_purged": true,
+        "sample_rate": 24000,
+        "torch_peak_allocated_bytes": 8979377152,
+        "torch_peak_reserved_bytes": 9315549184,
+        "voice": "Anirban"
+      }
+    ],
+    "wheel_manifest_sha256": "e0d28ea7fd89898d863151dde4f5db83401531eb8d8d96451d54107182d6ea19"
+  },
+  "evidence_sha256": {
+    ".data/bengali-maya-20261204/playback-controls-v2/report.json": "798421e0dffcbe18e7caacc594b097d04f30bfa9ec33eaefd6596f08ec0e8416",
+    ".data/closeout-20261204/main-deployment.json": "0522c2b586b7ca9fe5ceba8cfa834170537ee7d1c86b64995daab7b515b08f33",
+    ".data/maya-canary-20261204/canonical-maya.json": "46c920c8097f8699d6a8faba2ac864c6750d9990ed3053ff202bbd1044adfed2",
+    ".data/maya-canary-20261204/closed-custody.json": "30689a625d407dcb4a8ba590279afb3c14541989b0ab7f743a7e52284d9c611d",
+    ".data/native-canaries-20261204/bootstrap-layout-source-equivalence.json": "0601297f0541de31eeec666797d5ef2656b56186f53501de7f4afbf5023ed400",
+    ".data/native-canaries-20261204/text-targeted-statistics.json": "124ff58231b4ea15597783d30e958c61a1fd2f0f34fa2a245278464e1c98dbe2",
+    ".data/native-canaries-20261204/verified-text/canonical-text.json": "7d400e930c85f30dd0c8dd4c1d55aa455ab37584df816cb1c72286f15373517c",
+    ".data/performance-20261204/canonical-workload.json": "1e8fafa28211bd0ce3cb744a12fb5c0594e61fe909910856c9b06ca3f2100144",
+    ".data/performance-20261204/energy/manifest.json": "c9acf0cf3a788a66ffc2a389661435cef882574720af483ef1c3e01671224e9f",
+    ".data/performance-20261204/text-baseline-statistics.json": "7e95ee607c100e199078632b2b94697d316a44eae08005d710a75fadae1ce0e5",
+    ".data/research-grounding-20261204/canonical-native-v2.json": "60e3f00c164a58a6f2350402b545b59578ddcbabe82e9b0f7102646d9811c58e",
+    ".data/research-grounding-20261204/evaluation-native-v2.json": "bbed4e70015b1747e730f026d17a1151b96513c6c032e89b664c8574b1f6aa36"
+  },
+  "external_inputs": {
+    "additional_required_evidence": [
+      "Approved broader training/evaluation corpora and scopes",
+      "Finance-owner allocation policy, authentic bills/invoices and node/PUE data",
+      "Permission-cleared speaking/timed alignment fixtures and human screen-reader sessions",
+      "Separate infrastructure/contracted capacity for large-fleet acceptance"
+    ],
+    "authentic_sandbox_and_cloud_resources": "User will provision; no credentials/profiles supplied.",
+    "independent_reviewers": "User will arrange; zero human observations supplied.",
+    "ltx": "User reports access unavailable; remains blocked."
+  },
+  "fleet_qualified": false,
+  "live_research": {
+    "benchmark_scope": "Agent-authored, presealed same-set eight-question government-source corpus; not unseen/human gold.",
+    "delivered_gold_material_facts": 31,
+    "gold_material_facts": 31,
+    "human_quality_qualified": false,
+    "input_tokens": 14344,
+    "literal_quote_checks_passed": 104,
+    "literal_quote_checks_total": 104,
+    "native_calls_completed": 8,
+    "output_tokens": 764,
+    "planned_questions": 8,
+    "qualification_source": "7d45e6b0190b0594a4bb7b25374d4bc9004d4317",
+    "safe_extractive_fallbacks": 1,
+    "selected_answer_material_facts": 24,
+    "source_quoted_answers_completed": 7,
+    "usable_partial_reports": 8
+  },
+  "main": {
+    "active_profiles": [
+      "text",
+      "video-native720"
+    ],
+    "allowed_physical_devices": [
+      0,
+      4
+    ],
+    "bengali_generation_enabled": false,
+    "canonical_cells": 20,
+    "current_containers": 85,
+    "deployed_source": "03860b3cda9fd64f59bc3db349c0c4f0ea5bff4a",
+    "financial_and_job_totals_preserved": true,
+    "healthy_services": 15,
+    "owned_staging_resources_closed": true,
+    "safety_mode": "development",
+    "schema_migrations": 37,
+    "unrelated_inventory_delta": {
+      "absent_preexisting_foreign_containers": 1,
+      "actor_attribution": "not inferred from Docker events",
+      "scoped_operator_removal_target": "retired owned Maya runtime only"
+    }
+  },
+  "mechanics_tests": {
+    "compiler_integrated_focused_tests": 286,
+    "denominators": "Overlapping suites are not added as unique test totals. Payment/moderation fixtures are not authentic integrations.",
+    "energy_sampler_tests": 20,
+    "expiry_temp_filesystem_cases": 33,
+    "integrated_offline_before_compiler_change": 360,
+    "invoice_temp_sqlite_cases": 25,
+    "maya_owned_pg_fixture_cases": 6,
+    "payment_owned_pg_http_fixture_cases": 32,
+    "quality_review_tests_across_separate_batches": 107,
+    "timing_durability_js_tests": 13,
+    "web_types_and_production_build": "passed",
+    "web_unit_tests": 721
+  },
+  "performance_baseline": {
+    "audio_jobs": 9,
+    "completed_native_web_jobs": 35,
+    "decoded_audio_seconds": 720,
+    "fixed_text_cases": 21,
+    "fixed_text_input_tokens": 86016,
+    "fixed_text_output_tokens": 10461,
+    "kernel_overlap_proved": false,
+    "mixed_physical_lease_overlap_seconds": [
+      3.518435,
+      3.574652
+    ],
+    "source": "1d3e5bbd4655b6a89898aabc6a335513b738ee9d",
+    "text_jobs": 26,
+    "whole_energy_scope": "2066.207s observed window including idle/cold switches; not allocated request/node/PUE cost.",
+    "whole_observed_gpu_energy_kwh": 0.093539446667
+  },
+  "production_qualified": false,
+  "report_date": "2026-12-04",
+  "retention": {
+    "actual_schedule_receipt": "retention.json (published separately after freeze and timer verification)",
+    "buffered_cleanup_due_at": "2026-12-11T12:44:52Z",
+    "captured_source_expires_at": "2026-12-11T13:44:52.812719Z",
+    "changed_inventory_or_runtime_guard_requires_new_review": true,
+    "helper_sha256": "c3e6a6a166eb117c7ad7e91a4323a3aeb7005b8465dd8a2ac637f98523b0bb67"
+  },
+  "schema_version": "1.0.0",
+  "scope": "Backend and web engineering; physical A100s 0 and 4 only. No native mobile or hosted CI work.",
+  "targeted_text_regression": {
+    "actual_cost": null,
+    "authoritative_input_tokens": 86016,
+    "authoritative_output_tokens": 10362,
+    "baseline_source": "1d3e5bbd4655b6a89898aabc6a335513b738ee9d",
+    "causal_effect_established": false,
+    "metrics": {
+      "end_to_end_seconds": {
+        "baseline": {
+          "maximum": 92.00526784081012,
+          "method": "nearest_rank",
+          "minimum": 18.680519795045257,
+          "p50": 42.539427403360605,
+          "p95": 90.49711355101317,
+          "samples": 21
+        },
+        "current": {
+          "maximum": 83.68827728088945,
+          "method": "nearest_rank",
+          "minimum": 15.560278357937932,
+          "p50": 37.304186129942536,
+          "p95": 81.20088770892471,
+          "samples": 21
+        },
+        "p50_new_minus_baseline": -5.235241273418069,
+        "p95_new_minus_baseline": -9.296225842088461,
+        "paired_differences": {
+          "maximum": 36.31701225601137,
+          "method": "nearest_rank_signed_new_minus_baseline",
+          "minimum": -42.694745178334415,
+          "p50": -3.38035542704165,
+          "samples": 21
+        }
+      },
+      "job_ack_ms": {
+        "baseline": {
+          "maximum": 4224.446978420019,
+          "method": "nearest_rank",
+          "minimum": 1275.4145106300712,
+          "p50": 3822.532542049885,
+          "p95": 4211.267597973347,
+          "samples": 21
+        },
+        "current": {
+          "maximum": 446.5583395212889,
+          "method": "nearest_rank",
+          "minimum": 100.94868950545788,
+          "p50": 185.90567726641893,
+          "p95": 413.79762068390846,
+          "samples": 21
+        },
+        "p50_new_minus_baseline": -3636.626864783466,
+        "p95_new_minus_baseline": -3797.4699772894382,
+        "paired_differences": {
+          "maximum": -1174.4658211246133,
+          "method": "nearest_rank_signed_new_minus_baseline",
+          "minimum": -4050.114843994379,
+          "p50": -3571.1957840248942,
+          "samples": 21
+        }
+      },
+      "native_ttft_seconds": {
+        "baseline": {
+          "maximum": 0.4815521910786629,
+          "method": "nearest_rank",
+          "minimum": 0.36847725603729486,
+          "p50": 0.43104251101613045,
+          "p95": 0.46483412105590105,
+          "samples": 21
+        },
+        "current": {
+          "maximum": 0.48512887582182884,
+          "method": "nearest_rank",
+          "minimum": 0.36974783055484295,
+          "p50": 0.4331149719655514,
+          "p95": 0.46705327928066254,
+          "samples": 21
+        },
+        "p50_new_minus_baseline": 0.002072460949420929,
+        "p95_new_minus_baseline": 0.002219158224761486,
+        "paired_differences": {
+          "maximum": 0.06477245129644871,
+          "method": "nearest_rank_signed_new_minus_baseline",
+          "minimum": -0.03933029808104038,
+          "p50": 0.007215611636638641,
+          "samples": 21
+        }
+      },
+      "quote_response_ms": {
+        "baseline": {
+          "maximum": 5016.889308579266,
+          "method": "nearest_rank",
+          "minimum": 1919.7426000609994,
+          "p50": 2581.3110871240497,
+          "p95": 5016.530886292458,
+          "samples": 21
+        },
+        "current": {
+          "maximum": 255.8692554011941,
+          "method": "nearest_rank",
+          "minimum": 102.8198515996337,
+          "p50": 137.68646027892828,
+          "p95": 250.09919423609972,
+          "samples": 21
+        },
+        "p50_new_minus_baseline": -2443.6246268451214,
+        "p95_new_minus_baseline": -4766.431692056358,
+        "paired_differences": {
+          "maximum": -1794.16343010962,
+          "method": "nearest_rank_signed_new_minus_baseline",
+          "minimum": -4867.946001701057,
+          "p50": -2410.43867636472,
+          "samples": 21
+        }
+      },
+      "ui_ttft_seconds": {
+        "baseline": {
+          "maximum": 71.62704553920776,
+          "method": "nearest_rank",
+          "minimum": 2.0249477634206414,
+          "p50": 22.001871551387012,
+          "p95": 71.55878756009042,
+          "samples": 21
+        },
+        "current": {
+          "maximum": 68.1140647213906,
+          "method": "nearest_rank",
+          "minimum": 0.8502645855769515,
+          "p50": 20.89849513489753,
+          "p95": 66.35709111206234,
+          "samples": 21
+        },
+        "p50_new_minus_baseline": -1.103376416489482,
+        "p95_new_minus_baseline": -5.201696448028088,
+        "paired_differences": {
+          "maximum": 58.88639724534005,
+          "method": "nearest_rank_signed_new_minus_baseline",
+          "minimum": -53.71663904841989,
+          "p50": -1.3686245996505022,
+          "samples": 21
+        }
+      }
+    },
+    "physical_running_requests_per_gpu": 1,
+    "production_slo_qualified": false,
+    "same_native_pins": true,
+    "same_plan_cases": 21,
+    "source": "b687e8feaaad85fde989e73a7e5feccefc4ac657",
+    "waves": [
+      1,
+      2,
+      4,
+      1,
+      2,
+      4,
+      1,
+      2,
+      4
+    ]
+  },
+  "task_status": {
+    "1": "previous bounded FP8/64K verification completed",
+    "2": "previous bounded native/schema/tool/cache/main activation completed; qualified moderation remains task8",
+    "3": "partial: real sources/native source quotation verified; independent semantic quality pending",
+    "4": "partial: supported native media verified; LTX unavailable and unsupported options blocked",
+    "5": "partial: supported three native training/private profiles verified; broader approved corpora/model qualification pending",
+    "6": "partial: representative local workloads measured; actual costs/request kernel allocation/fleet pending",
+    "7": "partial: review tools/artifacts and native Bengali verified; human assessment pending",
+    "8": "partial: local recovery/payment/finance mechanics verified; authentic vendor/cloud/moderation resources pending"
+  },
+  "timezone": "America/New_York"
+}
