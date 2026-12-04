@@ -25,8 +25,11 @@ AWS can record it in CloudTrail.
 
 The SDK resolves credentials without explicit access keys. Only IAM instance
 roles, container roles and web-identity roles are accepted. Generic assumed-role
-results are rejected because their source might be static credentials; static
-environment/shared-file/custom-process results are also rejected. Deployment
+results are rejected because their source might be static credentials. An
+explicit three-provider resolver is installed **before any provider loads**;
+static environment/shared-file, process, SSO and generic assumed-role providers
+are absent, so a rejected credential process cannot execute first. A final
+resolved-method check remains as defense in depth. Deployment
 owners must separately approve workload-identity trust policies. Any
 `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_*` environment setting is rejected before
 credential resolution. Core-session endpoint overrides are disabled and default
@@ -39,6 +42,23 @@ keys per bounded metadata file. Each read describes the KMS key and decrypts
 the retained data keys; callers should budget for that bounded provider work.
 Access failures, disabled/wrong keys, malformed ciphertext and configuration
 errors fail closed without falling back to a local keyring.
+
+Instance metadata is pinned to IPv4 `http://169.254.169.254/`, requires IMDSv2
+(no IMDSv1 fallback), and uses a two-second timeout with one attempt. Custom
+`AWS_EC2_METADATA_SERVICE_ENDPOINT` settings are rejected; shared SDK endpoint,
+mode and version overrides cannot change those fixed fetcher settings. The
+metadata fetcher HTTP sessions use verified TLS where applicable and empty
+proxy maps, even when ambient HTTP/HTTPS/ALL_PROXY variables are set. The global
+process environment is left intact for unrelated clients.
+
+Container credentials admit only `/v2/credentials/{bounded-id}` relative URIs,
+the matching ECS `http://169.254.170.2/v2/credentials/{bounded-id}` full URI,
+or EKS `http://169.254.170.23/v1/credentials`. Simultaneous relative/full URIs,
+other paths/hosts/schemes/query parameters and arbitrary HTTPS endpoints fail
+before token loading. Container HTTP has a two-second timeout and one attempt,
+with no proxy forwarding. Standard projected token-file symlinks remain
+supported by the SDK; token values/references are never written to evidence.
+The normal link-local metadata protocols are HTTP, not managed TLS proof.
 
 Provisioning and rotation are explicit external operations. They use
 `GenerateDataKey`, cost/account policy must be approved, and this project has
@@ -80,3 +100,6 @@ and official [botocore session source](https://github.com/boto/botocore/blob/dev
 describe session configuration and default-client merging. Offline tests also
 construct an unsigned STS client with the installed SDK and inspect inherited
 settings without sending a request or resolving credentials.
+AWS documents the standard [ECS credential path](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/security-iam-roles.html),
+[EKS Pod Identity endpoint](https://docs.aws.amazon.com/eks/latest/userguide/pod-id-how-it-works.html)
+and [IMDS controls](https://docs.aws.amazon.com/sdkref/latest/guide/feature-imds-credentials.html).

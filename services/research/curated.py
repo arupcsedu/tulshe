@@ -13,6 +13,10 @@ MAX_ENTRIES = 64
 MAX_CLAIMS_PER_SOURCE = 8
 MAX_CLAIM_CHARS = 640
 STOP = frozenset('a an and are as at be been by can could describe did do does explain for from had has have how i in into is it its may of on or our should show than that the their them there these they this those to up us was were what when where which who why will with would you your'.split())
+# Instructions describe the requested answer, not the subject to retrieve.
+# In particular, question "Give ..." must not match a title containing "Gives".
+QUERY_FRAMING = ('according using use please provide source captured article page facts keep preserve '
+                 'explain describe compare distinguish state say approximately give concise explanation citation approved')
 
 @dataclass(frozen=True)
 class Entry:
@@ -61,7 +65,7 @@ def parse_entries(rows, source_for):
 
 def candidates(entries, question):
     """Return only literal entries with a lexical topic match, in stable order."""
-    query = words(question)
+    query = words(question) - words(QUERY_FRAMING)
     ranked = []
     for position, entry in enumerate(entries):
         score = 2 * len(query & words(entry.title)) + len(query & words(' '.join(entry.topics)))
@@ -112,7 +116,7 @@ def excerpts(passage, question, *, source_title=''):
     from collections import Counter
     if not isinstance(passage,str)or not isinstance(question,str):return []
     if len(passage)>24000:raise ResearchError('SOURCE_TOO_LARGE','Captured passage exceeds its admitted source bound')
-    framing=set(_retrieval_terms('according using use please provide source captured article page facts keep preserve explain describe compare distinguish state say approximately'))
+    framing=set(_retrieval_terms(QUERY_FRAMING))
     query=set(_retrieval_terms(question))-framing
     if not query:return []
     spans=_sentence_spans(passage);documents=[set(_retrieval_terms(passage[a:b]))for a,b in spans]
@@ -125,6 +129,9 @@ def excerpts(passage, question, *, source_title=''):
     nav=re.compile(r'\b(?:home|menu|search|subscribe|contact|privacy|disclaimer|glossary|careers|copyright|share|exploring|explore|blog|article|read|topics|contents)\b',re.I)
     candidates={}
     for i,(a,b)in enumerate(spans):
+        # Classify the original whole span before slicing. A long navigation
+        # preamble otherwise yields short windows that hide its other markers.
+        if len(nav.findall(passage[a:b]))>=4:continue
         if not(query & documents[i]):continue
         possible=[]
         if b-a<=640:
@@ -136,7 +143,12 @@ def excerpts(passage, question, *, source_title=''):
             # relevant clause behind its first occurrence of a topic word.
             for match in re.finditer(r'[^\W_]+',passage[a:b],flags=re.UNICODE):
                 if not(set(_retrieval_terms(match.group())) & query):continue
-                center=a+match.start();left=max(a,min(center-120,b-640));possible.append((left,min(b,left+640)))
+                center=a+match.start();left=max(a,min(center-120,b-640));right=min(b,left+640)
+                if left>a:
+                    while left<right and not passage[left-1].isspace():left+=1
+                if right<b:
+                    while right>left and not passage[right].isspace():right-=1
+                possible.append((left,right))
         for left,right in possible:
             while left<right and passage[left].isspace():left+=1
             while right>left and passage[right-1].isspace():right-=1
@@ -155,6 +167,9 @@ def excerpts(passage, question, *, source_title=''):
         ranked=[]
         for (left,right),(score,matched,text)in candidates.items():
             overlap=max((max(0,min(right,r)-max(left,l))/min(right-left,r-l)for l,r,_,_ in selected),default=0)
+            # Do not discard useful adjacent context merely to fill remaining
+            # slots with lower-ranked boilerplate. Residual overlap is an
+            # explicit quality limitation, not independent corroboration.
             if overlap>.7:continue
             novelty=sum(weights[t]for t in matched-covered)
             ranked.append((score+novelty,-overlap,-left,left,right,matched,text))

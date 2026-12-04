@@ -125,6 +125,24 @@ def test_bengali_competence_and_timed_section_evidence_are_explicit(world):
  entry['value']['details']['native_speaker']=True;entry['value']['details']['sections'][0]['end_ms']=10001
  with pytest.raises(q.Error,match='lyric'):audit(w,[resign(w,entry)])
 
+def test_omitted_lyric_line_keeps_denominator_without_invented_timestamps(world):
+ w=world;entry=copy.deepcopy(next(e for e in w['observations']()if'sections'in e['value']['details']))
+ entry['value']['tasks']['primary-task']=False
+ entry['value']['details']['sections'][0].update(start_ms=None,end_ms=None,matched=False)
+ result=audit(w,[resign(w,entry)])
+ assert result['observations'][0]['lyric_order']=={'ordered_adjacent_pairs':0,'planned_adjacent_pairs':1,'matched_sections':1,'planned_sections':2}
+ assert result['failed_attested_tasks']==1 and result['human_attested_observations']==0
+ assert result['quality_qualified']is False and result['production_eligible']is False
+ # A heard but incorrect segment may retain its genuine observed timing.
+ entry['value']['details']['sections'][0].update(start_ms=100,end_ms=200)
+ assert audit(w,[resign(w,entry)])['observations'][0]['lyric_order']['matched_sections']==1
+
+@pytest.mark.parametrize('matched,start,end',[(False,None,900),(False,0,None),(True,None,None),(True,None,900),(False,900,800),(False,0,10001),(False,True,900)])
+def test_lyric_null_or_invalid_timing_cannot_claim_a_match_or_partial_observation(world,matched,start,end):
+ w=world;entry=copy.deepcopy(next(e for e in w['observations']()if'sections'in e['value']['details']))
+ entry['value']['details']['sections'][0].update(start_ms=start,end_ms=end,matched=matched)
+ with pytest.raises(q.Error,match='lyric'):audit(w,[resign(w,entry)])
+
 def test_unmeasurable_dialogue_is_retained_without_invented_offsets(world):
  w=world;entry=copy.deepcopy(next(e for e in w['observations']()if'events'in e['value']['details']))
  for event in entry['value']['details']['events']:event.update(audio_ms=None,visual_ms=None,measurable=False)

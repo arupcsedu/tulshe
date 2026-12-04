@@ -224,8 +224,8 @@ def readiness():
     if not checks['media_processing'].get('ready'):problems.append('media_processor_unavailable')
     if config.PROFILE!='cpu-dev':
         if checks['moderation_mode']!='required' or not os.getenv('TULSHE_SAFETY_URL'):problems.append('moderation_required')
-        # A deployment flag is not storage proof. This remains closed until a
-        # reviewed external platform-attestation verifier is implemented.
+        # Storage requires provider metadata bound to this verified TLS session.
+        # An environment flag alone is insufficient.
         if not checks['database_security']['storage_encryption_verified']:problems.append('database_storage_encryption_unverified')
         if not checks['database_security']['tls_verified']:problems.append('database_tls_required')
         encryption=checks['object_encryption']

@@ -97,3 +97,40 @@ def test_absent_question_terms_leave_no_claim_and_discovery_unchanged():
     entries = (curated.Entry('Radiation observations', 'https://example.invalid/approved', ('radiation',)),)
     assert curated.candidates(entries, 'unmatchedxyzzy https://elsewhere.invalid/') == []
     assert curated.candidates(entries, 'Radiation')[0]['url'] == 'https://example.invalid/approved'
+
+
+def test_long_navigation_preamble_cannot_hide_markers_across_short_windows():
+    navigation=('Home Forecast '+('weather navigation item '*12)+'Search '+('climate navigation item '*12)+
+                'Contact '+('weather navigation item '*12)+'Privacy '+('climate navigation item '*12)+
+                'Glossary '+('weather navigation item '*12)+'Careers. ')
+    body=('Weather is defined as conditions at a place and time. '
+          'Climate is defined as the frequency of conditions over seasons. '
+          'Weather forecasts describe particular events. Climate forecasts express probabilities over longer periods.')
+    passage=navigation+body
+    rows=curated.excerpts(passage,'Give a concise explanation of the difference between weather and climate with citations.',source_title='Climate versus Weather')
+    assert_literal_windows(passage,rows)
+    assert all('navigation item' not in row for row in rows)
+    assert any('Weather is defined as' in row for row in rows)
+    assert any('Climate is defined as' in row for row in rows)
+
+
+def test_long_windows_end_on_source_word_boundaries_without_invented_text():
+    passage=('unrelatedmaterial '*60+'specializedcalibration '+ 'specificobservations '*70)
+    rows=curated.excerpts(passage,'specializedcalibration')
+    assert_literal_windows(passage,rows)
+    for row in rows:
+        start=passage.index(row);end=start+len(row)
+        assert start==0 or passage[start-1].isspace()
+        assert end==len(passage) or passage[end].isspace()
+
+
+def test_context_retains_both_method_values_uncertainties_and_all_twelve_facts():
+    passage=('Method Alpha measures a local rate of67.4units with2.3percent uncertainty. '
+             'It calibrates nearby markers using parallax before extending the distance ladder. '
+             'Method Beta uses gravitational-lens time delays and finds73.2units with2.4percent uncertainty. '
+             'The estimates use different methods and assumptions; their difference alone is not a logical contradiction. '+
+             ' '.join('Evidence detail '+str(i)+' is a distinct original bounded finding.'for i in range(12)))
+    rows=curated.excerpts(passage,'Compare the local and gravitational-lens methods, rates, uncertainties and distinct evidence details.')
+    assert_literal_windows(passage,rows)
+    assert all(any(token in row for row in rows)for token in ['67.4','2.3percent','73.2','2.4percent'])
+    assert all(any('Evidence detail '+str(i)+' is' in row for row in rows)for i in range(12))

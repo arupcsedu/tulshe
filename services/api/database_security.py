@@ -2,9 +2,9 @@
 
 Production TLS needs a parsed explicit verify-full policy, a mounted CA file,
 matching active libpq parameters, and pg_stat_ssl proof for this backend only.
-An environment string is never database storage-encryption evidence. Until a
-reviewed external platform-attestation verifier exists, that production gate
-remains closed. Development/local recovery observations do not qualify it.
+An environment string is never database storage-encryption evidence. The opt-in
+AWS RDS verifier binds actual RDS/KMS metadata to this verified TLS endpoint.
+Development/local recovery observations do not qualify managed storage.
 
 References: https://www.postgresql.org/docs/current/libpq-ssl.html
 https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-SSL-VIEW
@@ -18,6 +18,7 @@ import stat
 
 from cryptography import x509
 from psycopg.conninfo import conninfo_to_dict
+from . import database_storage
 
 MAX_CA_BYTES = 1024 * 1024
 TLS_VERSIONS = {'TLSv1.2', 'TLSv1.3'}
@@ -27,8 +28,7 @@ QUERY = 'SELECT ssl,version,cipher,bits FROM pg_stat_ssl WHERE pid=pg_backend_pi
 def unavailable():
     return {'client_policy_verified': False, 'ca_file_valid': False, 'connection_parameters_match': False,
         'tls_observed': False, 'ssl': None, 'version': None, 'cipher': None, 'bits': None,
-        'tls_verified': False, 'storage_encryption_verified': False,
-        'storage_encryption_scope': 'external_platform_attestation_not_implemented', 'production_qualified': False}
+        'tls_verified': False, **database_storage.unavailable()}
 
 
 def ca_file(value):
@@ -70,7 +70,7 @@ def observe(conn, dsn):
         # readiness already owns a transaction. A nested transaction is a
         # savepoint, so a denied/unavailable stats view cannot abort dev health.
         with conn.transaction(): row = conn.execute(QUERY).fetchone()
-        if type(row) is not dict or set(row) != {'ssl', 'version', 'cipher', 'bits'} or type(row['ssl']) is not bool: return result
+        if type(row) is not dict or set(row) != {'ssl', 'version', 'cipher', 'bits'} or type(row['ssl']) is not bool: raise ValueError('Invalid current-session TLS observation')
         result['tls_observed'] = True; result['ssl'] = row['ssl']
         result['version'] = row['version'] if row['version'] in TLS_VERSIONS else 'unsupported' if row['version'] is not None else None
         result['cipher'] = row['cipher'] if type(row['cipher']) is str and re.fullmatch(r'[A-Za-z0-9_:-]{1,128}', row['cipher']) else None
@@ -78,4 +78,5 @@ def observe(conn, dsn):
         result['tls_verified'] = result['connection_parameters_match'] and row['ssl'] and row['version'] in TLS_VERSIONS and \
             result['cipher'] is not None and result['bits'] is not None and result['bits'] >= 128
     except Exception: pass
+    result.update(database_storage.observe(conn, dsn, result))
     return result

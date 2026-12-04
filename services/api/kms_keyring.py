@@ -22,6 +22,8 @@ REGION = re.compile(r'[a-z]{2}(?:-[a-z]+)+-[1-9][0-9]?')
 ARN = re.compile(r'arn:(aws|aws-us-gov|aws-cn):kms:([a-z0-9-]+):([0-9]{12}):key/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})')
 METHODS = {'iam-role', 'container-role', 'assume-role-with-web-identity'}
 MESSAGE = 'Managed encryption keyring is unavailable or invalid'
+IMDS = 'http://169.254.169.254/'
+ECS_PATH = re.compile(r'/v2/credentials/[A-Za-z0-9_-]{1,128}')
 
 
 def require(value):
@@ -36,16 +38,70 @@ def pins(region, key_arn, environment):
         (match[1] == 'aws-us-gov') == region.startswith('us-gov-'))
 
 
+def container_url(value):
+    return type(value) is str and (value == 'http://169.254.170.23/v1/credentials' or
+        value.startswith('http://169.254.170.2') and ECS_PATH.fullmatch(value[len('http://169.254.170.2'):]) is not None)
+
+
+def credential_environment():
+    """Validate endpoints before any provider can read a token or execute load."""
+    require(not any(name == 'AWS_ENDPOINT_URL' or name.startswith('AWS_ENDPOINT_URL_') for name in os.environ))
+    require('AWS_EC2_METADATA_SERVICE_ENDPOINT' not in os.environ)
+    relative = os.environ.get('AWS_CONTAINER_CREDENTIALS_RELATIVE_URI')
+    full = os.environ.get('AWS_CONTAINER_CREDENTIALS_FULL_URI')
+    require(not (relative is not None and full is not None))
+    if relative is not None: require(ECS_PATH.fullmatch(relative) is not None)
+    if full is not None: require(container_url(full))
+    # A snapshot limits container inputs. Do not change the process environment
+    # shared by unrelated application/cloud clients.
+    return {name: os.environ[name] for name in ('AWS_CONTAINER_CREDENTIALS_RELATIVE_URI',
+        'AWS_CONTAINER_CREDENTIALS_FULL_URI', 'AWS_CONTAINER_AUTHORIZATION_TOKEN',
+        'AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_EC2_METADATA_DISABLED') if name in os.environ}
+
+
+def workload_resolver(session, environment):
+    """Build the three permitted SDK providers, never load the default chain."""
+    from botocore.credentials import (CredentialResolver, ContainerProvider,
+        InstanceMetadataProvider, AssumeRoleWithWebIdentityProvider)
+    from botocore.utils import InstanceMetadataFetcher, ContainerMetadataFetcher
+    from botocore.httpsession import URLLib3Session
+
+    class ContainerFetcher(ContainerMetadataFetcher):
+        RETRY_ATTEMPTS = 1
+        SLEEP_TIME = 0
+        def _validate_allowed_url(self, full_url): require(container_url(full_url))
+
+    instance = InstanceMetadataFetcher(timeout=2, num_attempts=1, base_url=IMDS, env=environment,
+        config={'ec2_metadata_service_endpoint': IMDS, 'ec2_metadata_service_endpoint_mode': 'ipv4',
+            'ec2_metadata_v1_disabled': True})
+    # The installed SDK's IMDS constructor resolves ambient proxies. Replace
+    # that unused session before a provider can load; assert its known shape.
+    require(type(instance._session) is URLLib3Session and instance.get_base_url() == IMDS and
+        instance._imds_v1_disabled is True and instance._num_attempts == 1 and instance._timeout == 2)
+    instance._session.close()
+    instance._session = URLLib3Session(verify=True, proxies={}, timeout=2)
+    container = ContainerFetcher(session=URLLib3Session(verify=True, proxies={}, timeout=2))
+    web = AssumeRoleWithWebIdentityProvider(load_config=lambda: session.full_config,
+        client_creator=session.create_client, profile_name=session.get_config_variable('profile') or 'default', cache={})
+    providers = [web, ContainerProvider(environ=environment, fetcher=container), InstanceMetadataProvider(instance)]
+    require({provider.METHOD for provider in providers} == METHODS)
+    session.register_component('credential_provider', CredentialResolver(providers))
+
+
 def core_session(region):
     """Defaults apply to internal web-identity STS clients as well as KMS."""
+    environment = credential_environment()
     from botocore.config import Config
     from botocore.session import Session
     session = Session()
     for name, value in {'region': region, 'ignore_configured_endpoint_urls': True, 'ca_bundle': True,
-        'sts_regional_endpoints': 'regional', 'metadata_service_timeout': 1, 'metadata_service_num_attempts': 1}.items():
+        'sts_regional_endpoints': 'regional', 'metadata_service_timeout': 2, 'metadata_service_num_attempts': 1,
+        'ec2_metadata_service_endpoint': IMDS, 'ec2_metadata_service_endpoint_mode': 'ipv4',
+        'ec2_metadata_v1_disabled': True}.items():
         session.set_config_variable(name, value)
     session.set_default_client_config(Config(region_name=region, connect_timeout=2, read_timeout=3,
         retries={'mode': 'standard', 'total_max_attempts': 2}, ignore_configured_endpoint_urls=True, proxies={}))
+    workload_resolver(session, environment)
     return session
 
 

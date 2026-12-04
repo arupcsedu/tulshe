@@ -133,6 +133,64 @@ def test_missing_or_open_lease_coverage_never_establishes_complete_cost(gap):
     assert report['economics']['declared_allocation_estimate_usd']is None
 
 
+def cpu_research_case():
+    value=campaign();row=value['cases'][0]
+    row.update(mode='research',outcome='partial',first_output_at=None,first_output_kind='unknown',usage=None,mechanical_valid=False,
+        model_id=None,release_id='extractive-research-v1',runtime_image_digest=None,checkpoint_digest=None)
+    row['targets']={'ttft_seconds':None,'end_to_end_seconds':120}
+    row['canonical']={'state':'partial','charge_state':'settled','max_credits':80,'charged_credits':80,'released_credits':0}
+    value['execution_leases'][0].update(placement_status='cpu',physical_device=None,close_reason='partial')
+    return value
+
+
+def test_cpu_partial_research_uses_actual_quote_and_cpu_receipts_without_fabricated_model_or_gpu_cost():
+    value=cpu_research_case();report=p.summarize(value);row=report['records'][0]
+    assert report['denominators']['outcomes']['partial']==1 and report['denominators']['outcomes']['completed']==0
+    assert report['denominators']['cpu_jobs_with_incomplete_model_pins']==1
+    assert report['model_pin_coverage']['cpu_with_incomplete_model_pins']==1
+    assert report['model_pin_coverage']['accepted_with_complete_model_pins']==0
+    assert row['model_pins_status']=='cpu_without_complete_model_pins'
+    assert row['model_id']is row['runtime_image_digest']is row['checkpoint_digest']is None
+    assert row['release_id']=='extractive-research-v1'
+    assert report['logical_execution']['cpu_leases']==1 and report['logical_execution']['coverage_complete']
+    assert report['logical_execution']['logical_gpu_allocation_seconds']==0 and report['logical_execution']['per_physical_device_seconds']=={}
+    assert report['native_kernel_seconds']is row['request_kernel_seconds']is report['economics']['actual_fiat_usd']is None
+    assert value['cases'][0]['canonical']['charged_credits']==80
+    assert not report['quality_qualified']and not report['production_slo_qualified']and not report['economic_qualified']
+
+
+@pytest.mark.parametrize('pin',p.MODEL_PINS)
+def test_native_job_missing_any_model_pin_is_rejected_despite_valid_gpu_lease(pin):
+    value=campaign();value['cases'][0][pin]=None
+    with pytest.raises(p.ReportError,match='ACCEPTED_JOB_PINS'):p.summarize(value)
+
+
+@pytest.mark.parametrize('change',['missing','unknown','mixed-gpu','open','anomaly','ordinal-gap','wrong-pin','cpu-device','no-quote-sha','no-job-id','self-asserted-cpu'])
+def test_missing_model_pins_require_complete_matching_cpu_evidence_without_case_self_assertion(change):
+    value=cpu_research_case();rows=value['execution_leases']
+    if change=='missing':value['execution_leases']=[]
+    elif change=='unknown':rows[0]['placement_status']='unknown'
+    elif change=='mixed-gpu':rows.append(lease(ordinal=2,device=4))
+    elif change=='open':rows[0].update(closed=False,close_reason=None)
+    elif change=='anomaly':rows[0]['clock_anomaly']=True
+    elif change=='ordinal-gap':rows[0]['claim_ordinal']=2
+    elif change=='wrong-pin':rows[0]['pins_sha256']='f'*64
+    elif change=='cpu-device':rows[0]['physical_device']=0
+    elif change=='no-quote-sha':value['cases'][0]['pins_sha256']=None
+    elif change=='no-job-id':value['cases'][0]['job_id']=None
+    else:value['cases'][0]['placement_status']='cpu'
+    with pytest.raises(p.ReportError):p.summarize(value)
+
+
+def test_multiple_complete_closed_cpu_claims_preserve_missing_pins_but_do_not_hide_gpu_attempts():
+    value=cpu_research_case();second=deepcopy(value['execution_leases'][0]);second.update(id='lease-one-2',claim_ordinal=2)
+    value['execution_leases'].append(second)
+    report=p.summarize(value)
+    assert report['logical_execution']['cpu_leases']==2 and report['model_pin_coverage']['cpu_with_incomplete_model_pins']==1
+    value['execution_leases'][0].update(placement_status='known',physical_device=0)
+    with pytest.raises(p.ReportError,match='ACCEPTED_JOB_PINS'):p.summarize(value)
+
+
 def test_lease_interval_union_preserves_microseconds_without_epoch_float_subtraction():
     value=campaign();value['execution_leases']=[lease(begin=.000001,end=1.000002)]
     assert p.summarize(value)['logical_execution']['logical_gpu_allocation_seconds']==1.000001

@@ -170,7 +170,10 @@ def test_sdk_identity_and_bounded_verified_endpoint_configuration(monkeypatch, m
         def __init__(self, *, botocore_session):
             self.core = botocore_session
             assert self.core.settings == {'region': REGION, 'ignore_configured_endpoint_urls': True, 'ca_bundle': True,
-                'sts_regional_endpoints': 'regional', 'metadata_service_timeout': 1, 'metadata_service_num_attempts': 1}
+                'sts_regional_endpoints': 'regional', 'metadata_service_timeout': 2, 'metadata_service_num_attempts': 1,
+                'ec2_metadata_service_endpoint': kms.IMDS, 'ec2_metadata_service_endpoint_mode': 'ipv4',
+                'ec2_metadata_v1_disabled': True}
+            assert self.core.provider_methods == kms.METHODS
             assert self.core.config['retries']['total_max_attempts'] == 2
         def get_credentials(self):
             assert self.core.settings['ignore_configured_endpoint_urls'] is self.core.settings['ca_bundle'] is True
@@ -180,6 +183,7 @@ def test_sdk_identity_and_bounded_verified_endpoint_configuration(monkeypatch, m
     monkeypatch.setitem(sys.modules, 'boto3', SimpleNamespace(session=SimpleNamespace(Session=Session)))
     monkeypatch.setitem(sys.modules, 'botocore.config', SimpleNamespace(Config=lambda **kwargs: kwargs))
     monkeypatch.setitem(sys.modules, 'botocore.session', SimpleNamespace(Session=Core))
+    monkeypatch.setattr(kms, 'workload_resolver', lambda core, environment: setattr(core, 'provider_methods', kms.METHODS))
     for name in tuple(os.environ):
         if name == 'AWS_ENDPOINT_URL' or name.startswith('AWS_ENDPOINT_URL_'): monkeypatch.delenv(name)
     if method not in kms.METHODS:
@@ -204,12 +208,15 @@ def test_endpoint_environment_rejected_before_any_credential_resolution(monkeypa
 def test_installed_sdk_internal_unsigned_sts_inherits_core_safety_without_credentials_or_request(tmp_path, monkeypatch):
     from botocore import UNSIGNED
     from botocore.config import Config
-    monkeypatch.setenv('AWS_CONFIG_FILE', str(tmp_path / 'absent-config'))
+    config_file=tmp_path/'hostile-config'
+    config_file.write_text('[default]\nendpoint_url = http://outside.invalid\nca_bundle = /untrusted.pem\nec2_metadata_service_endpoint = http://outside.invalid\nec2_metadata_service_endpoint_mode = ipv6\n')
+    monkeypatch.setenv('AWS_CONFIG_FILE', str(config_file))
     monkeypatch.setenv('AWS_SHARED_CREDENTIALS_FILE', str(tmp_path / 'absent-credentials'))
     monkeypatch.setenv('AWS_EC2_METADATA_DISABLED', 'true')
     # Deliberately hostile process settings must be overridden on the core
     # session before the same UNSIGNED configuration used by web identity.
-    monkeypatch.setenv('AWS_ENDPOINT_URL_STS', 'http://outside.invalid')
+    for name in tuple(os.environ):
+        if name == 'AWS_ENDPOINT_URL' or name.startswith('AWS_ENDPOINT_URL_') or name == 'AWS_EC2_METADATA_SERVICE_ENDPOINT': monkeypatch.delenv(name)
     monkeypatch.setenv('AWS_CA_BUNDLE', str(tmp_path / 'untrusted.pem'))
     core = kms.core_session(REGION)
     monkeypatch.setattr(core, 'get_credentials', lambda: pytest.fail('unsigned STS construction must not resolve credentials'))
@@ -229,4 +236,96 @@ def test_installed_sdk_internal_unsigned_sts_inherits_core_safety_without_creden
     {'key_arn': ARN.replace('arn:aws:', 'arn:aws-cn:')}, {'environment': 'raw/private/prompt'}])
 def test_constructor_rejects_unpinned_or_sensitive_context(changes):
     with pytest.raises(crypto.EncryptionError): kms.KMSKeyring('/irrelevant', **{**PINS, **changes})
+
+
+def isolated_sdk_environment(monkeypatch,tmp_path):
+    for name in tuple(os.environ):
+        if name.startswith('AWS_'): monkeypatch.delenv(name)
+    monkeypatch.setenv('AWS_CONFIG_FILE',str(tmp_path/'absent-config'))
+    monkeypatch.setenv('AWS_SHARED_CREDENTIALS_FILE',str(tmp_path/'absent-credentials'))
+    monkeypatch.setenv('AWS_EC2_METADATA_DISABLED','true')
+
+
+def test_real_sdk_resolver_excludes_process_static_shared_sso_and_assumed_role_before_load(monkeypatch,tmp_path):
+    from botocore import credentials
+    isolated_sdk_environment(monkeypatch,tmp_path)
+    config=tmp_path/'config';config.write_text('[default]\ncredential_process = must-never-execute\naws_access_key_id = synthetic-static-key\naws_secret_access_key = synthetic-static-secret\n')
+    monkeypatch.setenv('AWS_CONFIG_FILE',str(config))
+    for provider in (credentials.ProcessProvider,credentials.EnvProvider,credentials.SharedCredentialProvider,
+        credentials.SSOProvider,credentials.AssumeRoleProvider):
+        monkeypatch.setattr(provider,'load',lambda self:pytest.fail('forbidden credential provider loaded'))
+    core=kms.core_session(REGION);resolver=core.get_component('credential_provider')
+    assert [type(p)for p in resolver.providers]==[credentials.AssumeRoleWithWebIdentityProvider,
+        credentials.ContainerProvider,credentials.InstanceMetadataProvider]
+    calls=[]
+    for provider in resolver.providers:
+        original=provider.load
+        def load(provider=provider,original=original):
+            calls.append(provider.METHOD)
+            # Real web/container load paths have no configured token/URI and
+            # return None. Only IMDS is replaced to guarantee no HTTP probe.
+            return None if provider.METHOD=='iam-role'else original()
+        monkeypatch.setattr(provider,'load',load)
+    assert core.get_credentials() is None
+    assert calls==['assume-role-with-web-identity','container-role','iam-role']
+
+
+def test_real_imds_and_container_sessions_are_fixed_v2_bounded_and_ignore_proxies(monkeypatch,tmp_path):
+    from botocore.exceptions import MetadataRetrievalError
+    isolated_sdk_environment(monkeypatch,tmp_path)
+    monkeypatch.setenv('AWS_EC2_METADATA_DISABLED','false')
+    monkeypatch.setenv('HTTP_PROXY','http://proxy.invalid:3128');monkeypatch.setenv('HTTPS_PROXY','http://proxy.invalid:3128')
+    monkeypatch.setenv('ALL_PROXY','http://proxy.invalid:3128');monkeypatch.setenv('NO_PROXY','')
+    core=kms.core_session(REGION);providers=core.get_component('credential_provider').providers
+    instance=providers[2]._role_fetcher;container=providers[1]._fetcher
+    assert instance.get_base_url()==kms.IMDS and instance._imds_v1_disabled is True
+    assert instance._timeout==2 and instance._num_attempts==1
+    assert container.TIMEOUT_SECONDS==2 and container.RETRY_ATTEMPTS==1 and container.SLEEP_TIME==0
+    for fetcher in (instance,container):
+        session=fetcher._session
+        assert session._verify is True and session._timeout==2
+        assert session._proxy_config.proxy_url_for('http://169.254.169.254/') is None
+        assert session._proxy_config.proxy_url_for('http://169.254.170.23/v1/credentials') is None
+        monkeypatch.setattr(session,'send',lambda *args,**kwargs:pytest.fail('no actual HTTP in construction tests'))
+    with pytest.raises(MetadataRetrievalError): instance._get_request('latest/meta-data/iam/security-credentials/',None,token=None)
+    assert os.environ['HTTP_PROXY']=='http://proxy.invalid:3128'  # No global environment rewrite.
+
+
+@pytest.mark.parametrize('environment',[
+    {'AWS_EC2_METADATA_SERVICE_ENDPOINT':'http://outside.invalid/'},
+    {'AWS_CONTAINER_CREDENTIALS_RELATIVE_URI':'//outside.invalid/v2/credentials/key'},
+    {'AWS_CONTAINER_CREDENTIALS_RELATIVE_URI':'/v2/credentials/key?forward=1'},
+    {'AWS_CONTAINER_CREDENTIALS_RELATIVE_URI':'/v2/credentials/../secret'},
+    {'AWS_CONTAINER_CREDENTIALS_FULL_URI':'https://outside.invalid/v1/credentials'},
+    {'AWS_CONTAINER_CREDENTIALS_FULL_URI':'http://localhost/v1/credentials'},
+    {'AWS_CONTAINER_CREDENTIALS_FULL_URI':'http://169.254.170.23/v1/credentials?extra=1'},
+    {'AWS_CONTAINER_CREDENTIALS_FULL_URI':'http://169.254.170.2/v1/credentials'},
+    {'AWS_CONTAINER_CREDENTIALS_RELATIVE_URI':'/v2/credentials/key','AWS_CONTAINER_CREDENTIALS_FULL_URI':'http://169.254.170.23/v1/credentials'},
+])
+def test_credential_endpoint_rejected_before_any_sdk_provider_or_token_load(monkeypatch,tmp_path,environment):
+    import botocore.session
+    isolated_sdk_environment(monkeypatch,tmp_path)
+    for name,value in environment.items():monkeypatch.setenv(name,value)
+    monkeypatch.setenv('AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE',str(tmp_path/'must-not-be-read'))
+    monkeypatch.setattr(botocore.session,'Session',lambda:pytest.fail('endpoint must be rejected before SDK construction'))
+    with pytest.raises(crypto.EncryptionError,match=kms.MESSAGE):kms.core_session(REGION)
+
+
+@pytest.mark.parametrize('environment',[
+    {'AWS_CONTAINER_CREDENTIALS_RELATIVE_URI':'/v2/credentials/12345678-1234-1234-1234-123456789abc'},
+    {'AWS_CONTAINER_CREDENTIALS_FULL_URI':'http://169.254.170.2/v2/credentials/synthetic-id'},
+    {'AWS_CONTAINER_CREDENTIALS_FULL_URI':'http://169.254.170.23/v1/credentials'},
+])
+def test_standard_container_endpoints_only_and_projected_token_symlink_is_supported(monkeypatch,tmp_path,environment):
+    isolated_sdk_environment(monkeypatch,tmp_path)
+    actual=tmp_path/'projected-token';actual.write_text('synthetic-projected-workload-token')
+    link=tmp_path/'token';link.symlink_to(actual)
+    for name,value in environment.items():monkeypatch.setenv(name,value)
+    monkeypatch.setenv('AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE',str(link))
+    core=kms.core_session(REGION);provider=core.get_component('credential_provider').providers[1]
+    assert provider._build_headers()=={'Authorization':'synthetic-projected-workload-token'}
+    assert provider._environ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE']==str(link)
+    fetcher=provider._fetcher
+    monkeypatch.setattr(fetcher._session,'send',lambda *args,**kwargs:pytest.fail('must not send token to rejected URL'))
+    with pytest.raises(crypto.EncryptionError):fetcher.retrieve_full_uri('https://outside.invalid/credentials',headers={'Authorization':'synthetic'})
 

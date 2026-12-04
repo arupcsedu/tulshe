@@ -125,3 +125,63 @@ def test_source_fact_cap_preserves_requested_details_in_exact_context_windows():
  assert 1<=len(claims)<=curated.MAX_CLAIMS_PER_SOURCE==8
  assert len(set(claims))==len(claims) and all(value in passage and len(value)<=640 for value in claims)
  assert all(any('Solar evidence detail '+str(i)+' is' in value for value in claims)for i in range(12))
+
+
+def reviewed_public_metadata():
+    # Public titles/topics reproduce the discovery failure only. Literal URLs
+    # are never fetched by these local scoring tests and grant no source rights.
+    return (
+        curated.Entry('Hubble Constant and Tension',
+            'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-constant-and-tension/',
+            ('Hubble constant','Hubble tension','cosmic expansion','Planck','cosmic microwave background','distance ladder','Cepheid','supernovae')),
+        curated.Entry('Improved Hubble Yardstick Gives Fresh Evidence for New Physics in the Universe',
+            'https://science.nasa.gov/missions/hubble/improved-hubble-yardstick-gives-fresh-evidence-for-new-physics-in-the-universe/',
+            ('Hubble constant','Hubble tension','Planck','distance ladder','cosmic expansion','universe','67','73')),
+        curated.Entry("Cosmic Magnifying Glasses Yield Independent Measure of Universe's Expansion",
+            'https://science.nasa.gov/missions/hubble/cosmic-magnifying-glasses-yield-independent-measure-of-universes-expansion/',
+            ('Hubble constant','Hubble tension','Planck','gravitational lens','cosmic expansion','universe','67','73')),
+        curated.Entry('Climate versus Weather','https://www.weather.gov/climateservices/CvW',
+            ('weather','climate','atmosphere','forecast','climate normals')),
+    )
+
+
+def test_actual_nws_question_cannot_match_nasa_gives_via_generic_give():
+    entries=reviewed_public_metadata()
+    question=('According to the approved National Weather Service source, what is the difference '
+              'between weather and climate? Give a concise explanation with citations.')
+    assert 'give' in curated.words(question) & curated.words(entries[1].title)
+    assert curated.candidates(entries,question)==[{'url':entries[3].url,'title':entries[3].title}]
+    assert curated.candidates(entries,'Give a concise explanation with citations according to approved sources.')==[]
+
+
+def test_hubble_domain_terms_still_select_all_three_nasa_sources_in_stable_order():
+    entries=reviewed_public_metadata()
+    question=('How do the approved NASA sources describe local and gravitational-lensing measurements '
+              'of the Hubble constant? State their reported uncertainties and distinguish different methods.')
+    rows=curated.candidates(entries,question)
+    assert len(rows)==3 and {row['url'] for row in rows}=={entry.url for entry in entries[:3]}
+    assert rows==curated.candidates(entries,question)
+    # Equal lexical scores retain reviewed collection order.
+    assert [row['url'] for row in curated.candidates(entries,'Hubble constant')]==[entry.url for entry in entries[:3]]
+
+
+def test_shared_instruction_filter_does_not_turn_unrelated_passage_into_findings():
+    passage=('The original instrument gives a concise explanation with citations. '
+             'The difference between its two calibrated rates is nine units.')
+    assert curated.excerpts(passage,'Give a concise explanation with citations about weather and climate.')==[]
+
+
+def test_instruction_collision_never_dispatches_unrelated_page_or_pads_source_count(policy):
+    policy['discovery']['entries']=[
+        {'title':'Improved Yardstick Gives Fresh Evidence','url':'https://alpha.example/articles/physics','topics':['Hubble constant','physics']},
+        {'title':'Climate versus Weather','url':'https://beta.example/articles/weather','topics':['weather','climate','forecast']},
+    ]
+    page=b'<main><article>Weather is defined as atmospheric conditions at a place and time. Climate describes the distribution of those conditions across seasons.</article></main>'
+    network=Network({'https://beta.example/articles/weather':(200,{'content-type':'text/html'},page)})
+    report=web.run_web_research('What is the difference between weather and climate? Give a concise explanation with citations.',
+        profile=web.parse_profile(policy),_request=network,limits={'max_searches':1,'max_pages':5})
+    assert [url for url,_ in network.calls]==['https://beta.example/robots.txt','https://beta.example/articles/weather']
+    assert len(report['sources'])==1 and report['claims'] and report['coverage']=='partial'
+    assert report['completion_reason']=='curated_results_exhausted'
+    assert report['budget']['searches_used']==1 and report['budget']['pages_used']==1
+    assert all('Hubble' not in claim['text'] for claim in report['claims'])

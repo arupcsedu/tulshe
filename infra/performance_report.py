@@ -24,6 +24,7 @@ TOP={'schema_version','campaign_id','source_head','clock_id','started_monotonic'
 CASE={'case_id','cohort','mode','offered_at','submitted_at','first_output_at','finished_at','admission','outcome','quote_posts','job_posts','job_id','pins_sha256','model_id','release_id','runtime_image_digest','checkpoint_digest','canonical','usage','mechanical_valid','targets'}
 LEASE={'id','job_id','claim_ordinal','physical_device','placement_status','pins_sha256','interval_start','interval_end','closed','clock_anomaly','close_reason'}
 PIN_FIELDS=('model_id','release_id','checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision','cache_profile_digest','deployment_cell_id','text_profile_sha256','output_profile')
+MODEL_PINS=('model_id','release_id','runtime_image_digest','checkpoint_digest')
 
 class ReportError(ValueError):
     def __init__(self,code):self.code=code;super().__init__('Performance evidence rejected: '+code)
@@ -154,7 +155,7 @@ def _case(row,start,end):
     require(row['release_id']is None or ident(row['release_id']),'CASE_PINS')
     require(row['model_id']is None or model_ident(row['model_id']),'CASE_PINS')
     if row['admission']=='accepted':
-        require(row['job_id']is not None and all(row[key]is not None for key in('pins_sha256','model_id','release_id','runtime_image_digest','checkpoint_digest')),'ACCEPTED_JOB_PINS')
+        require(row['job_id']is not None and row['pins_sha256']is not None,'ACCEPTED_JOB_PINS')
         require(row['job_posts']>=1 and row['quote_posts']>=1,'ACCEPTED_WITHOUT_POST')
     else:require(row['job_id']is None and row['canonical']is None,'UNACCEPTED_JOB')
     if row['canonical']is not None:
@@ -170,6 +171,24 @@ def _case(row,start,end):
         require(type(u['authoritative'])is bool and all(integer(u[key])for key in('input_tokens','output_tokens','total_tokens'))and u['total_tokens']==u['input_tokens']+u['output_tokens'],'USAGE')
     return row
 
+def _accepted_pin_coverage(cases,validated_leases):
+    """Missing model pins require complete matching CPU custody, never a label.
+
+    The caller has already validated every normalized lease. Requiring ordinals
+    from1 prevents a later CPU claim from hiding a missing earlier GPU attempt.
+    """
+    by_job=defaultdict(list)
+    for row in validated_leases:by_job[row['job_id']].append(row)
+    cpu_without_complete_pins=set()
+    for job,case in cases.items():
+        if all(case[key]is not None for key in MODEL_PINS):continue
+        rows=by_job[job]
+        require(rows and all(row['placement_status']=='cpu'and row['physical_device']is None and row['closed']is True and
+            row['clock_anomaly']is False and row['pins_sha256']==case['pins_sha256']for row in rows)and
+            sorted(row['claim_ordinal']for row in rows)==list(range(1,len(rows)+1)),'ACCEPTED_JOB_PINS')
+        cpu_without_complete_pins.add(job)
+    return cpu_without_complete_pins
+
 def _cohort(rows):
     outcomes={key:sum(row['outcome']==key for row in rows)for key in OUTCOMES};offered=[r for r in rows if r['offered_at']is not None];accepted=[r for r in rows if r['admission']=='accepted']
     completed=[r for r in accepted if r['outcome']=='completed'];observed=[r for r in offered if r['finished_at']is not None]
@@ -183,6 +202,7 @@ def _cohort(rows):
         good.append(r)
     usage=[r['usage']for r in accepted if r['usage']is not None and r['usage']['authoritative']]
     return {'planned':len(rows),'offered':len(offered),'admitted':len(accepted),'admission_unknown':sum(r['admission']=='unknown'for r in rows),'outcomes':outcomes,
+        'cpu_jobs_with_incomplete_model_pins':sum(any(r[key]is None for key in MODEL_PINS)for r in accepted),
         'quote_posts':sum(r['quote_posts']for r in rows),'job_posts':sum(r['job_posts']for r in rows),
         'completion_of_offered':wilson(len(completed),len(offered)),'completion_of_admitted':wilson(len(completed),len(accepted)),
         'mechanical_goodput_of_offered':wilson(len(good),len(offered)),
@@ -332,6 +352,7 @@ def summarize(value):
     require(len({row['case_id']for row in rows})==len(rows),'DUPLICATE_CASE');accepted={row['job_id']:row for row in rows if row['admission']=='accepted'}
     require(len(accepted)==sum(row['admission']=='accepted'for row in rows),'DUPLICATE_JOB')
     leases=_leases(value['execution_leases'],accepted)
+    cpu_without_complete_pins=_accepted_pin_coverage(accepted,value['execution_leases'])
     require(type(value['hardware'])is list and len(value['hardware'])<=2,'HARDWARE_COUNT');hardware=[_hardware(row,value)for row in value['hardware']]
     require(len({row['physical_device']for row in hardware})==len(hardware),'DUPLICATE_DEVICE')
     require(type(value['kernel_traces'])is list and len(value['kernel_traces'])<=128,'KERNEL_COUNT');kernels=[_kernel(row,value,set(accepted))for row in value['kernel_traces']]
@@ -341,6 +362,7 @@ def summarize(value):
     for row in rows:
         records.append({'case_id':row['case_id'],'cohort':row['cohort'],'mode':row['mode'],'outcome':row['outcome'],'admission':row['admission'],'job_sha256':hashed(row['job_id']),
             'pins_sha256':row['pins_sha256'],'model_id':row['model_id'],'release_id':row['release_id'],'runtime_image_digest':row['runtime_image_digest'],'checkpoint_digest':row['checkpoint_digest'],
+            'model_pins_status':'cpu_without_complete_model_pins'if row['job_id']in cpu_without_complete_pins else'complete'if row['admission']=='accepted'else'not_admitted_or_unknown',
             'end_to_end_seconds':row['finished_at']-row['offered_at']if row['finished_at']is not None and row['offered_at']is not None else None,
             'submit_to_end_seconds':row['finished_at']-row['submitted_at']if row['finished_at']is not None and row['submitted_at']is not None else None,
             'first_output_seconds':row['first_output_at']-row['offered_at']if row['first_output_at']is not None and row['offered_at']is not None else None,
@@ -350,6 +372,9 @@ def summarize(value):
     for _,delta in sorted(events,key=lambda item:(item[0],item[1])):active+=delta;maximum=max(maximum,active)
     return {'schema_version':VERSION,'campaign_id':value['campaign_id'],'source_head':value['source_head'],'input_sha256':digest(value),
         'campaign_seconds':end-start,'maximum_observed_inflight':maximum,'denominators':overall,'cohorts':by_cohort,'logical_execution':leases,'hardware':hardware,'kernel_measurements':kernels,
+        'model_pin_coverage':{'accepted_with_complete_model_pins':len(accepted)-len(cpu_without_complete_pins),
+            'cpu_with_incomplete_model_pins':len(cpu_without_complete_pins),
+            'scope':'Unavailable model/release/runtime/checkpoint pins remain null only with matching complete closed CPU-only lease evidence. This does not invent an engine, model execution, GPU time or actual cost.'},
         'native_kernel_seconds':None,'request_kernel_attribution':'not_established_for_remote_or_batched_engines','economics':_economics(value['economic_evidence'],leases,hardware),'records':records,
         'quality_qualified':False,'production_slo_qualified':False,'economic_qualified':False,
         'limitations':['Saved root-collected receipts only; no independent live API/hardware/origin audit is performed by this reporter.','Client timing, logical leases, process kernels and device electricity are separate clock/attribution scopes.','Small or censored samples do not establish production tails or reliability; mechanical goodput is not semantic/human quality.']}

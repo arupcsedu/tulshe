@@ -81,9 +81,13 @@ every planned `tasks` ID, and task-specific `details`:
   intelligibility, pronunciation and naturalness scores. Bengali needs a registry
   scope for `bn-BD`, an eligible Bengali model and an actual competent native
   reviewer. A Unicode PDF or English speech result does not meet this condition.
-- **Lyrics:** explicit native competence plus every planned section's start/end
-  timestamps and match outcome. Section ordering counts have their own numerator
-  and denominator. Instrumental samples cannot supply lyric-order observations.
+- **Lyrics:** explicit native competence plus every planned section's match
+  outcome. A matched section requires valid bounded start/end timestamps. An
+  omitted line uses `matched:false` with both timestamps `null`; a heard but
+  incorrect segment may instead retain both genuine bounded timestamps. A single
+  null timestamp is invalid. Omitted lines remain in the planned denominator;
+  section ordering counts have their own numerator and denominator. Instrumental
+  samples cannot supply lyric-order observations.
 - **Dialogue:** native competence plus every planned event's measured audio and
   visual timestamps or explicit `measurable:false` with null timestamps. Offsets
   are aggregated per unique case/event across reviewers before median/P95, so

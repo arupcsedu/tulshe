@@ -59,8 +59,8 @@ Each case requires these exact fields; only `first_output_kind` is optional:
 | `outcome` | `completed`, `partial`, `failed`, `cancelled`, `timeout`, `unknown`, `rejected`, `not_started` |
 | `quote_posts`, `job_posts` | Actual observed POST counts, each0–16; no implicit retry is performed |
 | `job_id` | Acknowledged canonical job ID or `null`; accepted jobs must be unique |
-| `pins_sha256` | Producer-compatible accepted quote pin digest or `null` |
-| `model_id`, `release_id`, `runtime_image_digest`, `checkpoint_digest` | Accepted public model/release pins or `null`; all required for an accepted job |
+| `pins_sha256` | Producer-compatible accepted quote pin digest; always required for an accepted job, otherwise may be `null` |
+| `model_id`, `release_id`, `runtime_image_digest`, `checkpoint_digest` | Accepted public model/release pins or `null`; accepted jobs require all four except the strict CPU evidence case below |
 | `canonical` | `null`, or exactly `{state,charge_state,max_credits,charged_credits,released_credits}` from the saved job snapshot |
 | `usage` | `null`, or exactly `{authoritative,input_tokens,output_tokens,total_tokens}`; totals must agree |
 | `mechanical_valid` | Boolean from the browser's declared mechanical predicate or `null`; never a human/semantic quality claim |
@@ -71,6 +71,10 @@ Use `offered_at` for the planned user submission becoming eligible, and `submitt
 `not_offered` cases have null timings, zero POSTs and `not_started` outcome; they remain in the planned denominator. An unknown admission is not silently rejected or retried. Completed/partial outcomes require canonical evidence; terminal canonical credit totals must reconcile. Missing first output or completion timing remains censored. Mechanical goodput additionally requires the declared end target, applicable text target and a positive mechanical predicate.
 
 `quote_pins_sha256(quote)` projects precisely the existing producer's accepted pin fields, excluding prompt/input data. It mirrors `services/api/execution_accounting.py` and is guarded by a source-contract test. Public report records contain job hashes, not raw job IDs. Customer credit units remain separate from GPU time and fiat.
+
+Pure CPU tasks such as extractive research can have no model or image checkpoint. An accepted case always needs its acknowledged job ID and valid quote-pin SHA. Missing model/release/runtime/checkpoint pins are permitted only after all supplied execution leases validate and that job has a nonempty complete claim sequence from1, every claim is closed, every placement is CPU with no physical GPU, every quote-pin SHA matches and no clock anomaly exists. A GPU/unknown/mixed placement, open claim, missing history or claim gap rejects incomplete model pins. Cases cannot assert their own CPU exception, and native GPU jobs still require all four pins. Available pin values are retained and unavailable values remain null.
+
+The report identifies these cases with `records[].model_pins_status=cpu_without_complete_model_pins`, per-cohort `cpu_jobs_with_incomplete_model_pins` and top-level `model_pin_coverage.cpu_with_incomplete_model_pins`. Closed CPU leases add zero logical GPU allocation; they do not manufacture an engine, model execution or GPU time. A partial CPU report remains partial with its actual canonical credit settlement. Those credits are never converted into fiat, and quality/economic/production qualification remains false. Lease source custody is still root's responsibility; this offline joiner does not authenticate a live source independently.
 
 ### Clock domains
 

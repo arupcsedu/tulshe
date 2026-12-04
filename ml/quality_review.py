@@ -145,7 +145,10 @@ def details(value,item,principal,tasks,*,receipt_sha256,text_output=None):
    key='sections'if kind=='lyrics'else'events';rows=value[key];need(type(rows)is list and len(rows)==len(units)and {r.get('unit_id')for r in rows}==set(units),'Every planned timed unit needs one observation')
    for row in rows:
     if kind=='lyrics':
-     exact(row,{'unit_id','start_ms','end_ms','matched'});need(integer(row['start_ms'])and integer(row['end_ms'])and row['start_ms']<=row['end_ms']<=item['duration_ms']and type(row['matched'])is bool,'Invalid timed lyric section')
+     exact(row,{'unit_id','start_ms','end_ms','matched'});need(type(row['matched'])is bool,'Explicit lyric match outcome required')
+     missing=row['start_ms']is None and row['end_ms']is None
+     timed=integer(row['start_ms'])and integer(row['end_ms'])and row['start_ms']<=row['end_ms']<=item['duration_ms']
+     need(timed or(not row['matched']and missing),'Invalid timed lyric section; omitted lines have two null timestamps')
     else:
      exact(row,{'unit_id','audio_ms','visual_ms','measurable'});need(type(row['measurable'])is bool,'Explicit dialogue event measurability required')
      if row['measurable']:need(integer(row['audio_ms'])and integer(row['visual_ms'])and max(row['audio_ms'],row['visual_ms'])<=item['duration_ms'],'Dialogue timestamps exceed artifact')
