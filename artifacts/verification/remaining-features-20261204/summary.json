@@ -77,7 +77,8 @@
     ],
     "authentic_sandbox_and_cloud_resources": "User will provision; no credentials/profiles supplied.",
     "independent_reviewers": "User will arrange; zero human observations supplied.",
-    "ltx": "User reports access unavailable; remains blocked."
+    "ltx": "User reports access unavailable; remains blocked.",
+    "retention_execution": "Administrator-provided process-visible execution context retaining the campaign owner UID; local sudo requires authentication."
   },
   "fleet_qualified": false,
   "live_research": {
@@ -155,11 +156,12 @@
   "production_qualified": false,
   "report_date": "2026-12-04",
   "retention": {
-    "actual_schedule_receipt": "retention.json (published separately after freeze and timer verification)",
+    "actual_schedule_receipt": "retention.json; preflight blocked, no automatic timer installed",
     "buffered_cleanup_due_at": "2026-12-11T12:44:52Z",
     "captured_source_expires_at": "2026-12-11T13:44:52.812719Z",
     "changed_inventory_or_runtime_guard_requires_new_review": true,
-    "helper_sha256": "c3e6a6a166eb117c7ad7e91a4323a3aeb7005b8465dd8a2ac637f98523b0bb67"
+    "helper_sha256": "c3e6a6a166eb117c7ad7e91a4323a3aeb7005b8465dd8a2ac637f98523b0bb67",
+    "scheduling_status": "blocked_by_protected_process_metadata"
   },
   "schema_version": "1.0.0",
   "scope": "Backend and web engineering; physical A100s 0 and 4 only. No native mobile or hosted CI work.",

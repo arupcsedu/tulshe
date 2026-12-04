@@ -1,0 +1,22 @@
+{
+  "capture_expires_at": "2026-12-11T13:44:52.812719Z",
+  "container_configurations_checked_for_campaign_reference": 85,
+  "deletion_started": false,
+  "frozen_manifest_created": false,
+  "helper_sha256": "c3e6a6a166eb117c7ad7e91a4323a3aeb7005b8465dd8a2ac637f98523b0bb67",
+  "owned_staging_closed": true,
+  "planned_buffered_due_at": "2026-12-11T12:44:52Z",
+  "preflight_reason": "PROCESS_OBSERVATION_UNAVAILABLE",
+  "preflight_receipt_sha256": "2a6a6e9bcf2ad393486edb8ebea8cdf51295f1185192efd2c9f85d039ab6e2f1",
+  "protected_process_classes": [
+    "sshd",
+    "systemd user manager",
+    "sd-pam"
+  ],
+  "required_input": "Approved administrator execution context with visibility into protected same-owner process metadata while preserving file-owner checks. Do not disable those checks or stop login/session managers.",
+  "schema_version": "1.0.0",
+  "source_tests_passed": 33,
+  "status": "BLOCKED",
+  "sudo_noninteractive_available": false,
+  "timer_installed": false
+}

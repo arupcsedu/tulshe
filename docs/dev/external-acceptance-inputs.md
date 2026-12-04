@@ -14,6 +14,7 @@ or private configuration/secret-store locations, not secret values in chat.
 | External identity | Approved OIDC issuer/client profile, registered redirect/logout origins, trusted public TLS and required assurance/MFA policy. The earlier private-CA Keycloak checks do not qualify an external issuer/browser. |
 | Qualified moderation | Actual qualified scanner endpoint/service credential, immutable scanner/policy release and required retention/decision rules. Required-mode synthetic scanner checks cannot supply this authority. |
 | Managed secrets/storage | Approved workload role and customer-managed KMS keys, exact managed-keyring scope, direct encrypted PostgreSQL RDS instance, CA/verify-full DSN and backup/recovery resources. See [KMS](../../services/api/KMS_KEYRING.md) and [database storage](runbooks/database-storage.md). Existing local ciphertext needs a separate authenticated key migration. |
+| Research QA retention | Administrator-provided execution context able to inspect protected same-owner process metadata while retaining the campaign file-owner identity. The actual expiry preflight is blocked; no automatic timer is installed. Deadline: December11,13:44:52UTC (08:44:52EST). |
 | Actual economics/fleet | Genuine covered-period invoices/contracts/utility records, finance-owner allocation policy, node/idle/failure/PUE accounting, and separate approved fleet/overflow capacity and failure windows. Two GPUs cannot establish 80-/152-GPU acceptance. |
 
 ## First authentic payment canary

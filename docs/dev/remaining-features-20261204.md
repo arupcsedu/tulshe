@@ -43,8 +43,13 @@ The government-source capture expires **December 11 at 13:44:52 UTC**. The bound
 cleanup is due one hour earlier. The [expiry helper](../../tools/research_campaign_expiry/README.md)
 checks a frozen inventory, closed resources, stable runtime guards and preserved
 sanitized evidence. It never follows symlinks into another tree or deletes an
-unknown replacement. The separately published retention receipt records actual
-timer installation; templates alone are not scheduling evidence.
+unknown replacement. The [actual preflight receipt](../../artifacts/verification/remaining-features-20261204/retention.json)
+is **blocked**: this account cannot inspect protected same-owner `sshd`/`systemd`
+metadata, and noninteractive sudo requires authentication. No timer was installed
+and no deletion started. An administrator-provided process-visible execution
+context is required before the deadline, retaining the helper’s file-owner and
+inventory checks. Templates and 33 synthetic filesystem tests are not proof of
+a scheduled or completed expiry.
 
 ## Performance
 
