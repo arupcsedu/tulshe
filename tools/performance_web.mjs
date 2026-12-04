@@ -358,6 +358,22 @@ async function main(){
         output_source:latest.result.usage.output_tokens!==undefined?'output_tokens':'completion_tokens',
         total_source:latest.result.usage.total_tokens===undefined?'checked_input_plus_output':'reported_checked_sum'};
       r.terminal_observed_at=now();
+      if(item.mode==='research'&&latest.result?.report?.reasoning?.version==='citation-bound-source-selection-v2'){
+        const reasoning=latest.result.report.reasoning;
+        if(reasoning.status==='completed'){
+          const view=state.page.getByRole('region',{name:'Source-quoted answer',exact:true});
+          await view.waitFor({state:'visible',timeout:30000});
+          const paragraphs=reasoning.value?.sections?.flatMap(section=>section.paragraphs??[]);
+          need(Array.isArray(paragraphs)&&paragraphs.length>=1&&paragraphs.length<=4,'RESEARCH_SELECTION_BOUND');
+          const displayed=await view.locator('p').allTextContents();
+          need(paragraphs.every(paragraph=>typeof paragraph.text==='string'&&displayed.includes(paragraph.text)),
+            'RESEARCH_QUOTATIONS_NOT_VISIBLE');
+          need(await view.getByRole('button',{name:/^Evidence [0-9]+$/}).count()===paragraphs.length,
+            'RESEARCH_CITATION_CONTROLS_MISSING');
+          r.research_display={kind:'source_quoted_answer',paragraphs:paragraphs.length,exact_quotations_visible:true,
+            citation_controls_visible:true,human_quality_qualified:false};
+        }else r.research_display={kind:'extractive_fallback',model_status:reasoning.status,human_quality_qualified:false};
+      }
       r.downloads=[];
       const assets=latest.result?.assets??[];
       need(Array.isArray(assets)&&assets.length<=4,'ASSET_COUNT');

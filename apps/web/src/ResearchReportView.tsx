@@ -2,7 +2,7 @@ import type {Claim,ResearchReport,ResearchSection,Source} from '../../../sdk/typ
 import {Icon} from './icons';
 import {sha256UTF8} from './registeredJSON';
 import {validWorkspaceSource} from './workspaceDocuments';
-import {capturedReportClaims,checkedInterpretation,originalFictionalOrigin,SOURCE_SELECTION_VERSION} from './researchInterpretation';
+import {capturedReportClaims,checkedInterpretation,originalFictionalOrigin,sourceDeclaredPublicationDate,SOURCE_SELECTION_VERSION} from './researchInterpretation';
 export {capturedReportClaims} from './researchInterpretation';
 
 export const RESEARCH_LAYOUT='verified-evidence-sections-v1';
@@ -101,7 +101,7 @@ export default function ResearchReportView({report,partial,onSource,onExport}:{r
   {interpretation&&<section aria-label={sourceQuoted?'Source-quoted answer':'Model interpretation'} className="research-section"><h4>{sourceQuoted?'Source-quoted answer':'Model interpretation'}</h4>
    <p className="fine-print">{sourceQuoted?'The model selected these exact captured quotations. Relevance, context and independent corroboration have not been independently assessed.':'This interpretation cites captured quotations. Semantic support and independent corroboration have not been independently assessed.'}</p>
    {interpretation.sections.map(section=><div key={section.kind}><h5>{{overview:'Overview',comparison:'Comparison',limitations:sourceQuoted?'Quoted limitations':'Interpretation limitations'}[section.kind]}</h5>
-    {section.paragraphs.map((paragraph,index)=><div key={index}><p>{paragraph.text}</p><div className="claim-sources">{paragraph.claim_ids.map(id=>{const row=claims.get(id)!;const source=report.sources.find(s=>s.id===row.claim.source_ids[0])!;return <button key={id} onClick={()=>onSource(source)}>Evidence {row.index+1}</button>;})}</div></div>)}
+    {section.paragraphs.map((paragraph,index)=><div key={index}><p>{paragraph.text}</p><div className="claim-sources">{paragraph.claim_ids.map(id=>{const row=claims.get(id)!;const source=sourceQuoted?report.sources.find(s=>row.claim.source_ids.includes(s.id)&&s.passage.includes(row.claim.text))!:report.sources.find(s=>s.id===row.claim.source_ids[0])!;if(!sourceQuoted)return <button key={id} onClick={()=>onSource(source)}>Evidence {row.index+1}</button>;const published=sourceDeclaredPublicationDate(source);return <span key={id}><button onClick={()=>onSource(source)}>Evidence {row.index+1}</button><span className="fine-print"> {source.title} · {published?<>Published (source declared): <time dateTime={published}>{published}</time></>:'Publication date unknown'}</span></span>;})}</div></div>)}
    </div>)}
   </section>}
   {(report as ResearchReport&{reasoning?:unknown}).reasoning!==undefined&&!interpretation&&(report.qualification?.llm_synthesis===true)&&<p role="alert">The saved interpretation could not be matched to its captured evidence. Source quotations remain below.</p>}

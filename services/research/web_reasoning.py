@@ -282,6 +282,7 @@ def capabilities(plan,retention_days):
     name='Approved Web Deep · source-quoted answer'if deep else'Approved Web Brief · source-quoted answer',
     label='Approved Web Deep · source-quoted answer'if deep else'Approved Web Brief · source-quoted answer',
     model_id=pins['language_model']['model_id'],route=ROUTE,release_id=RELEASE,environment_profile='research-staging',
+    **{key:pins['language_model'][key]for key in('checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision')},
     research_model_pins=pins,auto_eligible=False,partial_terms=PARTIAL_TERMS,
     price_scope='Provisional engineering maximum includes approved source capture and at most one local1024-output-token model stage; no measured cost or release qualification.',
     data_handling_terms=cap['data_handling_terms']+' Captured excerpts are processed by the pinned local model. '+source_selection.DISCLOSURE)

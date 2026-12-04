@@ -5,7 +5,7 @@ import {describe,expect,it} from 'vitest';
 import type {ResearchReport} from '../../../sdk/typescript';
 import vectors from '../../../contracts/fixtures/contract-vectors.json';
 import ResearchReportView,{verifiedReportSections} from '../src/ResearchReportView';
-import {checkedInterpretation,INTERPRETATION_DISCLOSURE,originalFictionalOrigin,SOURCE_SELECTION_DISCLOSURE,SOURCE_SELECTION_VERSION} from '../src/researchInterpretation';
+import {checkedInterpretation,INTERPRETATION_DISCLOSURE,originalFictionalOrigin,sourceDeclaredPublicationDate,SOURCE_SELECTION_DISCLOSURE,SOURCE_SELECTION_VERSION} from '../src/researchInterpretation';
 type Extra=ResearchReport&{reasoning:Record<string,unknown>;source_origin?:Record<string,unknown>};
 const canonical=(v:unknown):unknown=>Array.isArray(v)?v.map(canonical):v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical((v as Record<string,unknown>)[k])])):v;
 const clone=<T>(v:T):T=>JSON.parse(JSON.stringify(v));
@@ -87,6 +87,29 @@ describe('exact captured source selection v2 display',()=>{
   const report=sourceQuoted();report.reasoning.version='citation-bound-interpretation-v1';report.reasoning.citation_check='existing_verified_claim_ids_only';delete report.reasoning.source_quotation_bindings;
   report.reasoning.evidence_claim_ids=[report.claims[9].id];report.reasoning.value={sections:[{kind:'overview',paragraphs:[{text:'Legacy model prose remains visibly unreviewed.',claim_ids:[report.claims[9].id]}]}],open_questions:['What remains unassessed?']};resign(report);
   expect(checkedInterpretation(report,true)).not.toBeNull();expect(html(report)).toContain('aria-label="Model interpretation"');expect(html(report)).toContain('Evidence 10');
+ });
+ it('shows source title and declared 2018 publication date beside v2 evidence without implying current truth',()=>{
+  const report=sourceQuoted(),source=report.sources[0];source.title='Historical measurement article';source.published_at=null;source.retrieved_at='2026-12-04T10:00:00Z';source.publication_metadata={status:'source_declared',precision:'date',date:'2018-02-22'};
+  const answer=html(report).split('aria-label="Source-quoted answer"')[1].split('</section>')[0];
+  expect(answer).toContain('Evidence 2</button>');expect(answer).toContain('Historical measurement article');expect(answer).toContain('Published (source declared): <time dateTime="2018-02-22">2018-02-22</time>');expect(answer).not.toContain('2026-12-04');expect(answer).not.toContain('latest');
+ });
+ it.each([undefined,null,'','2018-02-30','2018-13-01','2018-02-22T25:00:00Z','2018-02-22T00:00:00+24:00','2018-02-22\n','2018-02-22 trailing prose','x'.repeat(65)])('shows publication unknown for missing/invalid date %s despite a later retrieval',value=>{
+  const report=sourceQuoted(),source=report.sources[0];source.published_at=value;source.retrieved_at='2026-12-04T10:00:00Z';source.publication_metadata={status:'unknown',date:'2026-12-04'};
+  const answer=html(report).split('aria-label="Source-quoted answer"')[1].split('</section>')[0];expect(answer).toContain('Publication date unknown');expect(answer).not.toContain('Published (source declared)');expect(answer).not.toContain('2026-12-04');
+ });
+ it('uses the source containing the captured claim rather than an earlier unrelated source ID',()=>{
+  const report=sourceQuoted(),first=report.sources[0],claim=report.claims[1];first.title='Other source';first.passage=report.claims.filter(c=>c.id!==claim.id).map(c=>c.text).join(' ');first.digest=sha(first.passage);
+  report.sources.push({...first,id:'source_historical',title:'Historical quoted source',passage:claim.text,digest:sha(claim.text),published_at:'2018-02-22T00:00:00Z'});claim.source_ids.push('source_historical');
+  const answer=html(report).split('aria-label="Source-quoted answer"')[1].split('<h5>Comparison</h5>')[0];expect(answer).toContain('Historical quoted source');expect(answer).toContain('2018-02-22');expect(answer).not.toContain('Other source');
+ });
+ it('accepts strictly valid source timestamps and leap days but never resolves ambiguous declarations',()=>{
+  const source=sourceQuoted().sources[0];source.published_at='2018-02-22T18:30:00.123456+00:00';delete source.publication_metadata;expect(sourceDeclaredPublicationDate(source)).toBe('2018-02-22');
+  source.published_at='2024-02-29';expect(sourceDeclaredPublicationDate(source)).toBe('2024-02-29');source.published_at='2023-02-29';expect(sourceDeclaredPublicationDate(source)).toBeNull();
+  source.published_at='2018-02-22T00:00:00Z';source.publication_metadata={status:'ambiguous',date:'2018-02-22'};expect(sourceDeclaredPublicationDate(source)).toBeNull();
+ });
+ it('preserves v1 citation markup without adding publication context',()=>{
+  const report=saved();report.sources[0].title='Historical measurement article';report.sources[0].published_at='2018-02-22T00:00:00Z';
+  const answer=html(report).split('aria-label="Model interpretation"')[1].split('</section>')[0];expect(answer).toContain('<button>Evidence 1</button>');expect(answer).not.toContain('Historical measurement article');expect(answer).not.toContain('2018-02-22');expect(answer).not.toContain('Publication date');
  });
  it('accepts an exact bounded substring window and escapes literal source markup',()=>{
   const report=sourceQuoted();const binding=(report.reasoning.source_quotation_bindings as any[])[0];const quote='<script>literal captured quotation</script> বাংলা 🎵';

@@ -86,6 +86,7 @@ def capabilities(plan,retention_days):
   pins=component_pins(cfg);label='Original fictional corpus · local AI'
   return [{'id':'research-original-reasoning','name':label,'label':label,'mode':'research_brief',
    'model_id':pins['language_model']['model_id'],'route':ROUTE,'release_id':RELEASE,'price_credits':20,
+   **{key:pins['language_model'][key]for key in('checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision')},
    'readiness':'dev_ready','qualified':False,'available':True,'unavailable_reason':None,
    'environment_profile':'research-original-staging','languages':['en'],'inputs':['text'],'outputs':['report'],
    'supports_reference_images':False,'limits':dict(LIMITS),'parameters':{},'research_model_pins':pins,

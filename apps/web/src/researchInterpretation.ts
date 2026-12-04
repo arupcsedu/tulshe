@@ -16,6 +16,28 @@ export interface InterpretationParagraph {text:string;claim_ids:string[]}
 export interface InterpretationSection {kind:'overview'|'comparison'|'limitations';paragraphs:InterpretationParagraph[]}
 export interface Interpretation {sections:InterpretationSection[];open_questions:string[]}
 
+function isoPublicationDate(value:unknown):string|null{
+ if(typeof value!=='string'||value.length>64)return null;
+ const match=/^([0-9]{4})-([0-9]{2})-([0-9]{2})(?:T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2}))?$/.exec(value);
+ if(!match||match[0]!==value)return null;
+ const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),leap=year%4===0&&(year%100!==0||year%400===0);
+ if(year<1||month<1||month>12||day<1||day>[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][month-1])return null;
+ if(match[4]!==undefined&&(Number(match[4])>23||Number(match[5])>59||Number(match[6])>59))return null;
+ const zone=match[7];if(zone&&zone!=='Z'&&(Number(zone.slice(1,3))>23||Number(zone.slice(4,6))>59))return null;
+ return value.slice(0,10);
+}
+
+/** Source-declared calendar context only; retrieval is never publication proof. */
+export function sourceDeclaredPublicationDate(source:Source):string|null{
+ const declared=source.publication_metadata;
+ if(record(declared)&&declared.status==='ambiguous')return null;
+ if(record(declared)&&declared.status==='source_declared'){
+  const date=isoPublicationDate(declared.date);if(date)return date;
+  const stamp=isoPublicationDate(declared.published_at);if(stamp)return stamp;
+ }
+ return isoPublicationDate(source.published_at);
+}
+
 const boundedText=(value:unknown,limit:number):value is string=>typeof value==='string'&&Array.from(value).length<=limit&&Array.from(value).every(point=>{const code=point.codePointAt(0)!;return code<0xd800||code>0xdfff;});
 const refs=(value:unknown,limit:number):value is string[]=>Array.isArray(value)&&value.length<=limit&&value.every(part=>boundedText(part,160)&&part.length>0)&&new Set(value).size===value.length;
 export function capturedReportClaims(report:ResearchReport):Claim[]{

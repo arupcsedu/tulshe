@@ -178,6 +178,8 @@ class OriginalCorpusNativeContract(unittest.TestCase):
   with patch.dict(os.environ,{f.FLAG:'1'}),patch.object(r,'model_configuration',return_value={'text_profile_sha256':'1'*64}),patch.object(native,'capability',return_value={'available':True}),patch.object(r.web,'load_profile',side_effect=AssertionError('Not a live route')):
    caps=f.capabilities('free',7)
   self.assertEqual(len(caps),1);cap=caps[0]
+  for key in ('checkpoint_digest','runtime_image_digest','tokenizer_digest','template_digest','upstream_revision'):
+   self.assertEqual(cap[key],cap['research_model_pins']['language_model'][key])
   self.assertEqual(cap['route'],f.ROUTE);self.assertEqual(cap['price_credits'],20);self.assertFalse(cap['auto_eligible'])
   self.assertEqual(cap['limits']['max_model_calls'],1);self.assertEqual(cap['parameters'],{})
   self.assertEqual(cap['research_model_pins']['source_origin'],f.ORIGIN)
