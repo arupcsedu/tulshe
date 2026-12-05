@@ -7,6 +7,12 @@ from services.worker_control import temporal_worker as temporal
 from services.api import jobs,worker
 from services.api.db import transaction
 
+@pytest.fixture(autouse=True)
+def legacy_history_policy(monkeypatch):
+    # Direct method calls replay the original command policy in this module.
+    monkeypatch.setattr(temporal.workflow,'patched',lambda _patch:False)
+    monkeypatch.setattr(temporal.activity,'heartbeat',lambda *_args:None)
+
 def pair(world):
     first=world['admit'](world['quote'](),'queue-first');second=world['admit'](world['quote'](),'queue-second');assert worker.claim(job_id=first['id']);return first,second
 

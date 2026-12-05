@@ -154,7 +154,7 @@ async def test_relay_appends_only_server_validated_calculator_opt_in(studio):
         changed=deepcopy(payload);mutate(changed);assert not temporal._calculator_payload(changed)
 
 @pytest.mark.asyncio
-async def test_wrong_payload_or_numeric_opt_in_is_rejected_before_execution(studio):
+async def test_wrong_payload_or_numeric_opt_in_is_rejected_before_execution(studio,manual_activity):
     plain=admit(studio,{})
     with pytest.raises(ValueError):await temporal.execute_existing_job(plain['id'],True,True)
     with pytest.raises(ValueError):await temporal.finalize_calculator_job(plain['id'])

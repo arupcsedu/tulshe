@@ -34,6 +34,7 @@ def test_deadline_crossing_after_capacity_writes_rolls_back_entire_claim(long_wo
 @pytest.mark.asyncio
 async def test_initial_dispatch_after_admission_queue_age_never_claims_or_executes(long_world,monkeypatch):
     job=admitted(long_world);monkeypatch.setattr(worker,'execute',lambda *_:pytest.fail('Expired queue job started inference'))
+    monkeypatch.setattr(temporal.activity,'heartbeat',lambda *_args:None)
     with transaction() as conn:conn.execute("UPDATE jobs SET created_at=now()-interval '3601 seconds' WHERE id=%s",(job['id'],))
     assert await temporal.execute_existing_job(job['id'],True)==temporal.QUEUE_DEADLINE_EXPIRED
     with transaction() as conn:

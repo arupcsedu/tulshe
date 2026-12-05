@@ -6,7 +6,10 @@ from services.worker_control import temporal_worker as temporal
 from services.api.db import transaction
 
 @pytest.fixture(autouse=True)
-def workflow_time(monkeypatch):monkeypatch.setattr(temporal.workflow,'now',lambda:datetime(2026,1,1,tzinfo=timezone.utc))
+def workflow_time(monkeypatch):
+    monkeypatch.setattr(temporal.workflow,'now',lambda:datetime(2026,1,1,tzinfo=timezone.utc))
+    # These capture the original history commands; v2 has separate pure tests.
+    monkeypatch.setattr(temporal.workflow,'patched',lambda _patch:False)
 
 @pytest.mark.asyncio
 async def test_legacy_one_argument_workflow_still_schedules_opaque_job_id(monkeypatch):
