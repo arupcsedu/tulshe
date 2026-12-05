@@ -19,7 +19,7 @@ import stat
 import time
 
 from . import reference as single
-from .device import gpu_serial
+from .pair_custody import gpu_serial
 from .registry import MODELS
 from .validation import ImageError, settings, validate_png
 
@@ -32,7 +32,7 @@ MAX_TOTAL_REFERENCE_BYTES = 20 * 1024**2
 MAX_TOTAL_REFERENCE_PIXELS = 1024**2
 PIPELINE_SHA256 = 'e625460449da51819ba940db2967306a554728b057275719fa4e6d67592f44c0'
 BASE_CAPABILITY = 'image-flux-klein'
-SOURCE_FILES = ('pair_reference.py', 'pair_client.py', 'pair_server.py', 'Dockerfile.pair')
+SOURCE_FILES = ('pair_reference.py', 'pair_client.py', 'pair_server.py', 'pair_custody.py', 'pair_loader.py', 'Dockerfile.pair')
 SHARED_SOURCE_FILES = ('services/workers/media/native/video720_server.py',
                        'services/workers/media/native/validation.py', 'services/workers/isolated_entrypoint.py',
                        'services/__init__.py', 'services/workers/__init__.py', 'services/workers/image/__init__.py',
@@ -198,7 +198,7 @@ def _output(path):
 
 
 def generate_pair(generator, prompt, parameters, output_path, *, references, conditioning_refs,
-                  workspace_id, cancelled=lambda: False, _clock=time.monotonic):
+                  workspace_id, cancelled=lambda: False, _clock=time.monotonic, attempt_id=None):
     """One native image-list invocation; caller owns durable dispatch/publication.
 
     The accepted refs are checked before decoding, during denoising, after the
@@ -233,7 +233,7 @@ def generate_pair(generator, prompt, parameters, output_path, *, references, con
     try:
         sync = (lambda: generator.torch.cuda.synchronize(generator.device)) if generator.torch is not None else None
         try:
-            guard.enter_context(gpu_serial(interrupted, synchronize=sync))
+            guard.enter_context(gpu_serial(interrupted, synchronize=sync, custody=getattr(generator, 'pair_custody', None), attempt_id=attempt_id))
         except InterruptedError:
             execution_guard()
             raise

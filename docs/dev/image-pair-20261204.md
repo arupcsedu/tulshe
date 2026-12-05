@@ -32,19 +32,47 @@ starts a model, changes API flags or publishes a host port. Interrupted controll
 publication resumes only the original recorded old/new state. Unknown changes
 are preserved and refused.
 
-At this checkpoint the cell is installed **stopped**, configuration is disabled,
-and **native/browser qualification has not yet run**. Root checks passed 213
-integrated Python cases, 49 disposable-PostgreSQL cases including legacy controls,
-147 installer/controller cases, 779 web tests, TypeScript and a production web
-build. Contract checks passed 18 pair-schema cases and 471 current typed round
-trips across TypeScript, Kotlin/JVM and Linux Swift, with frozen legacy consumer
-comparisons. The portable run also caught and corrected existing empty-request
-code generation; explicit JVM/Swift empty-object and old Swift constructor
-smokes passed. These suites overlap and are not summed as unique tests.
+The original image completed two genuine web upload/create/download jobs on
+A100 0, including recovery of a lost browser admission response with the same
+key, body, job and single native attempt. Independent read-only checks joined
+the original source bytes, native request, full encrypted PNG decode, closed
+lease and one 20-credit settlement per job. This tested browser response loss;
+no native HTTP acknowledgement fault was injected.
+
+Separate normal-web operations deleted source position 1 in the first job and
+position 2 in the recovery job. Both selected source and derivative became
+unavailable, including the original signed download URL while it was still
+valid. Charges, completed historical job records and wallet balances stayed
+unchanged, with zero new generation. Independent SQL/native/filesystem checks
+passed for both operations. The disposable campaign is closed and its database
+export is encrypted; original private proof bytes remain retained.
+
+An independent shutdown audit then found that the original daemon thread could
+outlive the three-second shutdown wait and lose its GPU lock without a confirmed
+CUDA drain. Main generation remains disabled. The replacement runtime creates a
+durable shared fault marker before genuine framework import/CPU preload, CUDA
+transfer and inference. It clears only its exact marker after real CUDA
+synchronization while holding the physical lock. Shutdown closes admission,
+cancels cooperatively and joins the actual non-daemon generation thread.
+Unknown drain remains fenced; no orphan marker is automatically cleared.
+
+The replacement uses a fresh `.data/image-pair-v2` state directory/token and a
+new 22-file source-closed offline image. The original stopped container, state
+and receipts remain separate. Native busy health can authenticate its own active
+marker for status/idempotency responses; global fault controls remain strict.
+Main-app queued availability is not qualified by this change.
+
+Root checks passed 181 runtime/API cases and 193 installer/controller/legacy
+cases; an independent reviewer separately passed 46 custody cases. The project
+link regression found by the browser campaign was also fixed, with five mocked
+browser regressions, all 792 web tests, TypeScript and production build passing.
+Earlier owned-PostgreSQL and portable contract checks remain applicable: 49
+database cases, 18 pair-schema cases, 471 current typed round trips and frozen
+legacy consumer comparisons. These suites overlap and are not summed.
 
 The [sanitized checkpoint](../../artifacts/verification/image-pair-20261204/summary.json)
-records implementation and qualification separately. Actual GPU execution,
-browser upload/create/download, native recovery/drain/source-withdrawal evidence
-and main activation are the next checks. Reference fidelity and independent visual
-quality require the reviewers the user will arrange. LTX remains unavailable;
+records implementation and qualification separately. Fresh native execution,
+browser recovery, real drain and main activation of the hardened image remain
+pending. Reference fidelity and independent visual quality require the reviewers
+the user will arrange. LTX remains unavailable;
 unsupported exact native1080p/6-second and mask options are not substituted.

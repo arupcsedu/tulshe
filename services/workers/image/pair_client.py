@@ -44,7 +44,7 @@ def private_read(path, maximum):
 
 def configuration(*, require_enabled=True):
     try:
-        path = os.getenv('TULSHE_IMAGE_PAIR_RUNTIME_FILE', str(ROOT / '.data/image-pair/runtime.json'))
+        path = os.getenv('TULSHE_IMAGE_PAIR_RUNTIME_FILE', str(ROOT / '.data/image-pair-v2/runtime.json'))
         value = pair.strict_json(private_read(path, 65536))
         model = pair.MODELS[pair.BASE_CAPABILITY]
         expected = {'capability_id': pair.CAPABILITY, 'model_id': model['model_id'], 'release_id': pair.RELEASE,
