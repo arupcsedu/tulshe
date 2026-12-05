@@ -1,13 +1,13 @@
 # Local implementation and acceptance — December 5, 2026
 
-This record separates completed local engineering from pending local runs and
-external acceptance. Physical A100s **0 and 4** are the only permitted GPUs.
+This record separates completed local engineering from remaining external
+acceptance. Physical A100s **0 and 4** are the only permitted GPUs.
 The original 193-requirement brief remains incomplete; these bounded results do
 not qualify production safety, independent human quality, actual costs or fleet
 capacity. Hosted GitHub CI repair/waits remain skipped as requested.
 
 The [sanitized summary](../../artifacts/verification/local-completion-20261205/summary.json)
-records the bounded local results; final deployment checks are pending below.
+records the completed bounded local results and final deployment checks.
 Separate campaigns retain their own sources, denominators and failures.
 
 | Local scope | Verified result |
@@ -54,9 +54,12 @@ not lost host power, storage failure, cloud/KMS or fleet acceptance. See its
 [public summary](../../artifacts/verification/local-completion-20261205/encrypted-postgres-crash.json),
 SHA256 `033c204c90233f6da2045bcc90542806c6958d3aee7db48542cd00d896b64f25`.
 
-The separate first encrypted-PG attempt remains FAILED with its original bytes
-and unknown owned stop state preserved. Its exact close-only reconciliation is
-still pending; V2 success does not relabel, restart or replay that attempt.
+The first encrypted-PG attempt remains FAILED with its original receipts and
+all backing/key bytes preserved. A separate [exact close-only reconciliation](../../artifacts/verification/local-completion-20261205/failed-fixture-close.json)
+passed: its inactive mapper/loop, stopped owned container, empty network and helper
+closed without restart, SQL or GPU calls. An earlier cleanup preflight refused
+before any helper creation; its cause was not reconstructed and its original
+claim/report remain preserved. V2 success never relabels or replays the failed drill.
 
 | Task | What remains and what it depends on |
 | --- | --- |
@@ -67,14 +70,25 @@ still pending; V2 success does not relabel, restart or replay that attempt.
 | 5. Training/private models | [Qwen/ACE/FLUX fixture training, full-state 2+2 resume equivalence, evaluation and private serving](training-private-models-20261203.md) passed. Broader customer corpora/model profiles need rights/consent/retention-approved data, held-out criteria and budgets; arbitrary corpus import remains unavailable. |
 | 6. Performance/economics | Existing representative two-card workload/latency/reliability/energy observations remain bounded. Genuine historical lease extraction and original P4 offline 1.1 recorded-observation reporting passed; logical allocation 97.527633s and recorded union 3.541706609s remain separate. Full request kernel attribution, actual invoices/rates, allocation policy, node/idle/failure/PUE accounting and fleet/SLO acceptance require separate evidence/infrastructure. Credits are never converted into operating cost. |
 | 7. Quality/accessibility | Tooling and mechanical/browser checks are implemented. Independent text/research/image/audio/video evaluation, Bengali listening/lyric order, speaking-material lip-sync assessment and human screen-reader sessions await real reviewers, approved rubrics/data and actual observations. The user will arrange reviewers. |
-| 8. External integrations/deployment | Local copy migration passed real AES/injected-KMS mechanics; isolated keyCAS staff-web/SQL acceptance passed; isolated encrypted-PG V2 crash/load acceptance passed; the failed V1 still needs exact close-only reconciliation and final deployment checks. Authentic payment/provider/OIDC/moderation, managed KMS/secrets/encrypted managed DB/recovery need user-provisioned profiles/resources and finance policies. The user will provision them. Large-fleet acceptance needs separate infrastructure. See [required inputs](external-acceptance-inputs.md). |
+| 8. External integrations/deployment | Local copy migration passed real AES/injected-KMS mechanics; isolated keyCAS staff-web/SQL acceptance passed; isolated encrypted-PG V2 crash/load acceptance and the separate failed-V1 resource closure passed. All 17 main services were refreshed with only040 added and all old data preserved. Authentic payment/provider/OIDC/moderation, managed KMS/secrets/encrypted managed DB/recovery need user-provisioned profiles/resources and finance policies. The user will provision them. Large-fleet acceptance needs separate infrastructure. See [required inputs](external-acceptance-inputs.md). |
 
-Final-state verification is still pending in this draft. Root's last reported main
-state is clean source `cfa6d1d`, 17 healthy enabled services, Alice 900 available/0 held,
-Maya disabled and development safety. The text-only proof observed the restored profile layout, text on 0/native 720p
-video on 4, at source `cfa6d1d`. A fresh final deployment/custody check remains
-required after the remaining source integration and local runs. The original `dec0` stash remains preserved per root;
-this draft performs no Git, environment, resource or business mutation.
+Final-state verification passed at deployed source `7c33028c3ae770e1f7847b67c67b88092a0828f0`.
+All **17 services** are healthy and all three HTTP readiness checks pass. Migration
+040 is the sole schema addition,38→39, creating two empty tables. Every existing
+row across57 public tables (61,951 rows) was preserved; a fresh final read also
+matches the complete post-refresh snapshot. Main has899 jobs,1,265 quotes and252
+fiat events; Alice remains900 available/0 held, with no new funding or generation.
+Runtime and model-preparation inventory bytes remain unchanged. Text is active on
+physical0 and native720p video on4; Bengali speech and key cutover remain disabled,
+and main safety remains development mode. All campaign test stacks are closed.
+The original `dec0` stash is preserved. The final documentation commit changes no
+application code after the deployed source. See [refresh proof](../../artifacts/verification/local-completion-20261205/main-refresh.json)
+and [final system check](../../artifacts/verification/local-completion-20261205/final-system-check.json).
+
+A draft output path error briefly affected the first lease-restore failure report.
+Its pre-read byte hash was restored and independently checked; inode/timestamp
+continuity is not claimed. That attempt remains failed. Other retained failure
+records keep their original outcomes and distinct qualification boundaries.
 
 Reproduction commands and exact boundaries are documented in [model preparation](cold-model-preparation.md), [single-asset key cutover](../../services/api/KEY_ASSET_CUTOVER.md), [performance reporting](../../infra/PERFORMANCE_REPORT.md) and [encrypted PostgreSQL recovery](../../infra/ENCRYPTED_POSTGRES_DRILL.md). CPU regressions can be rerun with:
 

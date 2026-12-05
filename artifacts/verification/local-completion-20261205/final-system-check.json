@@ -1,0 +1,28 @@
+{
+  "active_profiles": {
+    "0": "text",
+    "4": "video-native720"
+  },
+  "all_current_campaign_test_stacks_closed": true,
+  "all_main_public_rows_unchanged_since_refresh": true,
+  "closed_failed_fixture_proof_sha256": "23988395eb0c62ca75f1e3a6c6e0ab7a1b37ca3287a596be3efa50b58946e7bd",
+  "deployed_source_head": "7c33028c3ae770e1f7847b67c67b88092a0828f0",
+  "fiat_events": 252,
+  "http_ready_count": 3,
+  "jobs": 899,
+  "key_cutover_enabled": false,
+  "main_fixture_available": 900,
+  "main_fixture_held": 0,
+  "maya_enabled": false,
+  "observed_at_utc": "2026-12-05T10:55:45.506036+00:00",
+  "only_documentation_changed_since_deployment": true,
+  "original_failed_drill_requalified": false,
+  "original_stash_preserved": true,
+  "passed": true,
+  "production_qualified": false,
+  "quotes": 1265,
+  "runtime_env_sha256": "d79d25485284e32ce8aec6c433a3fdd995360ecd522d238d4a263039c41ab84a",
+  "safety_mode": "development",
+  "schema_migrations": 39,
+  "service_count": 17
+}

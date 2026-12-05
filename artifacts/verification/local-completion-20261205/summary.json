@@ -4,22 +4,7 @@
     4
   ],
   "date": "2026-12-05",
-  "draft": true,
-  "expected_final_state": {
-    "active_profiles": {
-      "0": "text",
-      "4": "video-native720"
-    },
-    "allowed_physical_gpus": [
-      0,
-      4
-    ],
-    "enabled_healthy_services": 17,
-    "main_available_credits": 900,
-    "main_held_credits": 0,
-    "maya_enabled": false,
-    "safety_mode": "development"
-  },
+  "draft": false,
   "external_inputs": {
     "authentic_vendor_cloud_resources": "user_will_provision",
     "finance_policies": "required",
@@ -28,94 +13,35 @@
     "ltx_licensed_access": "unavailable_user_confirmed"
   },
   "final_deployment": {
-    "active_profiles": null,
-    "all_owned_test_stacks_closed": null,
-    "enabled_healthy_services": null,
-    "main_available_credits": null,
-    "main_held_credits": null,
-    "maya_enabled": null,
-    "report_sha256": null,
-    "runtime_env_sha256": null,
-    "safety_mode": null,
-    "source_head": null,
-    "verified": false,
-    "verified_at": null
-  },
-  "full_193_requirement_brief_complete": false,
-  "last_root_reported_main": {
     "active_profiles": {
       "0": "text",
       "4": "video-native720"
     },
-    "available_credits": 900,
+    "all_owned_test_stacks_closed": true,
     "enabled_healthy_services": 17,
-    "held_credits": 0,
+    "main_available_credits": 900,
+    "main_held_credits": 0,
     "maya_enabled": false,
-    "observation_status": "Text-only proof atCFA passed with900/0held and restoredtext0/video7204; fresh final-state check after later integrations still pending.",
+    "report_sha256": "49439da6584597e7e09f534f1247b5eef09398c5cc9e48c84c213697847c6b9a",
+    "runtime_env_sha256": "d79d25485284e32ce8aec6c433a3fdd995360ecd522d238d4a263039c41ab84a",
     "safety_mode": "development",
-    "source_head": "cfa6d1db0bdf1149bd54940e0136f9d43ed8c7dd"
+    "source_head": "7c33028c3ae770e1f7847b67c67b88092a0828f0",
+    "verified": true,
+    "verified_at": "2026-12-05T10:55:45.506036+00:00",
+    "public_evidence": "artifacts/verification/local-completion-20261205/main-refresh.json",
+    "schema_migrations_after": 39,
+    "final_system_proof_sha256": "887bbd6ef86c8beef62a0cad1640bb64b27abb0828b3eabf9b218026a261a97a",
+    "final_system_public_evidence": "artifacts/verification/local-completion-20261205/final-system-check.json",
+    "failed_fixture_close_sha256": "23988395eb0c62ca75f1e3a6c6e0ab7a1b37ca3287a596be3efa50b58946e7bd"
   },
-  "pending_local_acceptance": {
-    "encrypted_postgres_crash_load": {
-      "acknowledged_same_key_retries": 32,
-      "automatic_wal_recovery_observed": true,
-      "clients": 4,
-      "cloud_storage_qualified": false,
-      "cold_reopen_verified": true,
-      "first_actual_attempt_status": "failed_requires_root_exact_close_only_reconciliation",
-      "first_attempt_passed": false,
-      "first_attempt_report_sha256": null,
-      "foreign_loops_preserved": true,
-      "managed_kms_qualified": false,
-      "old_backend_disconnected": true,
-      "old_postmaster_reaped_new_pid_verified": true,
-      "once_only_postings": 64,
-      "original_operations": 32,
-      "owned_resources_closed": true,
-      "passed": true,
-      "production_eligible": false,
-      "public_evidence": "artifacts/verification/local-completion-20261205/encrypted-postgres-crash.json",
-      "report_sha256": "033c204c90233f6da2045bcc90542806c6958d3aee7db48542cd00d896b64f25",
-      "same_original_pgdata_and_cluster": true,
-      "scope": "One isolated nonce-owned LUKS2/PG17.6 process-crash recovery + bounded synthetic load; no host power/storage/fleet failure qualification.",
-      "script_sha256": "52112c589e8046c0b188f2d7e706ec341bb725b0a488d55378079bbde2eb994f",
-      "source_commit_abbrev": "f1a7246",
-      "source_head": null,
-      "status": "root_actual_local_acceptance_passed_separate_failed_attempt_reconciliation_pending",
-      "tls13_verify_full": true,
-      "uncommitted_sentinel_absent": true,
-      "unknown_first_attempt_stop_state_preserved": true,
-      "verified_at": null
-    },
-    "recorded_observation_1_1_and_original_lease": {
-      "actual_fiat_usd": null,
-      "closed_historical_leases": 1,
-      "financial_authority": false,
-      "full_request_kernel_seconds": null,
-      "historical_lease_extracted": true,
-      "historical_lease_report_sha256": "07758e7266ee41e218b8d828ddacb93f8256e591c0ccd8d1308893ac2dcc80ec",
-      "human_quality_authority": false,
-      "implementation_commit_abbrev": "6246c9e",
-      "logical_allocation_seconds": 97.527633,
-      "lossless_capture_verified": false,
-      "original_campaign_source_head": "4c06021e3ea24c32a62500aa9de981a1192f2d35",
-      "passed": true,
-      "production_qualified": false,
-      "public_evidence": "artifacts/verification/local-completion-20261205/recorded-request-report.json",
-      "recorded_kernel_events": 245194,
-      "recorded_kernel_interval_union_seconds": 3.541706609,
-      "report_sha256": "3db42bfb74074f192e2b1c41e2a2654c95db67a6c60ace255af37c4c66ea929f",
-      "scope": "Original P4 cohort only: genuine historical logical lease + independently recomputed recorded intervals; no new inference.",
-      "status": "root_actual_offline_acceptance_passed_final_deployment_pending",
-      "verified_at": null
-    }
-  },
+  "full_193_requirement_brief_complete": false,
   "preservation": {
     "hosted_ci_work": "skipped_per_user",
     "original_combined_cold_campaign_passed": false,
-    "original_dec0_stash": "preserved_per_root_no_new_git_inspection",
+    "original_dec0_stash": "dec0aebc7c516acb1c168fb8266ea5e3dc3d6f93",
     "original_failed_combined_cold_campaign_preserved": true,
-    "pair_replayed_to_fix_harness": false
+    "pair_replayed_to_fix_harness": false,
+    "original_stash_verified": true
   },
   "preserved_failed_attempts": [
     {
@@ -128,7 +54,11 @@
       "excluded_from_acceptance": true,
       "kind": "initial_historical_lease_extraction",
       "passed": false,
-      "report_sha256": "0b8d9244569fd91f95c7af72324558f801cfed29fcbba4a62709105e7ba35c4c"
+      "report_sha256": "0b8d9244569fd91f95c7af72324558f801cfed29fcbba4a62709105e7ba35c4c",
+      "draft_write_incident": {
+        "original_and_restored_bytes_sha256": "0b8d9244569fd91f95c7af72324558f801cfed29fcbba4a62709105e7ba35c4c",
+        "metadata_continuity_claimed": false
+      }
     },
     {
       "excluded_from_acceptance": true,
@@ -136,8 +66,18 @@
       "original_evidence_retained": true,
       "passed": false,
       "replayed_as_success": false,
-      "report_sha256": null,
-      "status": "separate_root_exact_close_only_reconciliation_pending"
+      "report_sha256": "f5dfc0e47cc5e42bcec0f394debb83188f4f5b08cd9e1b7fefc1dc18fff6b02d",
+      "status": "failed_original_unchanged_separate_exact_close_completed",
+      "resources_closed_separately": true
+    },
+    {
+      "kind": "cleanup_precreate_controlled_refusal",
+      "passed": false,
+      "excluded_from_acceptance": true,
+      "report_sha256": "e15767be807a17cbdeb80aefbfab27310e6fb3ff910b7e14ddf05dc5512d6086",
+      "resource_actions": 0,
+      "original_cause_reconstructed": false,
+      "separate_close_later_completed": true
     }
   ],
   "qualification_limits": {
@@ -149,29 +89,7 @@
     "production_eligible": false,
     "qualified_moderation": false
   },
-  "remaining_local_actions": [
-    {
-      "action": "Close-only reconcile the exact failed encrypted-PG V1 resources",
-      "failed_attempt_must_remain_failed": true,
-      "no_restart_reformat_or_replay": true,
-      "status": "root_ciphertext_pinned_final_finite_close_only_review"
-    },
-    {
-      "action": "Coherent final service refresh and exact custody/default-off/balance check",
-      "expected_available_credits": 900,
-      "expected_gpu_profiles": {
-        "0": "text",
-        "4": "video-native720"
-      },
-      "expected_held_credits": 0,
-      "expected_keycas_main_enabled": false,
-      "expected_maya_enabled": false,
-      "expected_services": 17,
-      "final_deployment_not_yet_qualified": true,
-      "safety_mode": "development",
-      "status": "schema_trigger_target_finding_fixed_in_private_v2_pending_owned_positive_negative_probe"
-    }
-  ],
+  "remaining_local_actions": [],
   "remaining_tasks": [
     {
       "dependency_kind": [
@@ -237,7 +155,7 @@
       "dependency_kind": [
         "finance_evidence",
         "separate_infrastructure",
-        "new_full_request_attribution_if_needed"
+        "additional_engine_attribution_qualification"
       ],
       "remaining": [
         "Full request kernel attribution and actual invoice/allocation/node/idle/failure/PUE evidence.",
@@ -263,13 +181,11 @@
     },
     {
       "dependency_kind": [
-        "root_exact_reconciliation_and_final_state",
         "user_provisioned_vendor_cloud_resources",
         "finance_policy",
         "separate_infrastructure"
       ],
       "remaining": [
-        "Separate failed encryptedPG V1 close-only reconciliation and fresh final-state check; isolated V2 crash/load and keyCAS fixture acceptance passed.",
         "Authentic payment/provider/OIDC/moderation and managedKMS/secrets/encryptedDB/recovery.",
         "Finance policies and separate fleet acceptance."
       ],
@@ -332,9 +248,9 @@
       "clients": 4,
       "cloud_storage_qualified": false,
       "cold_reopen_verified": true,
-      "first_actual_attempt_status": "failed_requires_root_exact_close_only_reconciliation",
+      "first_actual_attempt_status": "failed_original_receipt_preserved_resources_closed_separately",
       "first_attempt_passed": false,
-      "first_attempt_report_sha256": null,
+      "first_attempt_report_sha256": "f5dfc0e47cc5e42bcec0f394debb83188f4f5b08cd9e1b7fefc1dc18fff6b02d",
       "foreign_loops_preserved": true,
       "managed_kms_qualified": false,
       "old_backend_disconnected": true,
@@ -350,12 +266,14 @@
       "scope": "One isolated nonce-owned LUKS2/PG17.6 process-crash recovery + bounded synthetic load; no host power/storage/fleet failure qualification.",
       "script_sha256": "52112c589e8046c0b188f2d7e706ec341bb725b0a488d55378079bbde2eb994f",
       "source_commit_abbrev": "f1a7246",
-      "source_head": null,
-      "status": "root_actual_local_acceptance_passed_separate_failed_attempt_reconciliation_pending",
+      "source_head": "f1a72467eccfc287fe3018d22c6396db3a22d1bb",
+      "status": "passed_bounded_local_process_crash",
       "tls13_verify_full": true,
       "uncommitted_sentinel_absent": true,
-      "unknown_first_attempt_stop_state_preserved": true,
-      "verified_at": null
+      "verified_at": "2026-12-05T10:23:23.568349+00:00",
+      "first_attempt_separate_close_proof_sha256": "23988395eb0c62ca75f1e3a6c6e0ab7a1b37ca3287a596be3efa50b58946e7bd",
+      "first_attempt_resources_reconciled": true,
+      "original_failed_receipt_unknown_flag_preserved": true
     },
     "key_copy_mechanics": {
       "authentic_aws_qualified": false,
@@ -380,7 +298,7 @@
       "managed_kms_qualified": false,
       "model_submissions": 0,
       "old_new_ciphertexts_and_keys_retained": true,
-      "owned_stack_closed": "root_reported",
+      "owned_stack_closed": true,
       "passed": true,
       "public_evidence": null,
       "report_sha256": "1487bd3d99de7f7b731299f2fc0f5b5b05398167664cab690c80b385123b80b1",
@@ -521,8 +439,8 @@
       "recorded_kernel_interval_union_seconds": 3.541706609,
       "report_sha256": "3db42bfb74074f192e2b1c41e2a2654c95db67a6c60ace255af37c4c66ea929f",
       "scope": "Original P4 cohort only: genuine historical logical lease + independently recomputed recorded intervals; no new inference.",
-      "status": "root_actual_offline_acceptance_passed_final_deployment_pending",
-      "verified_at": null
+      "status": "passed_original_cohort_recorded_observations_only",
+      "verified_at": "2026-12-05T10:24:30.690968+00:00"
     },
     "temporal_isolated": {
       "browser_jobs": 8,
@@ -550,6 +468,17 @@
       "report_sha256": "b887e59b1d48421e7f4f03d39e6557e58f24b76d91df61063b8ddc41cad90dbc",
       "scope": "Closed qualified text9B and native720 main routing only",
       "source_head": "4ebaef874877027d91be2d1b017f8c8ed359f205"
+    },
+    "failed_fixture_close": {
+      "passed": true,
+      "original_drill_passed": false,
+      "old_files_unchanged": true,
+      "foreign_loops_unchanged": true,
+      "restart_calls": 0,
+      "sql_calls": 0,
+      "GPU_calls": 0,
+      "public_evidence": "artifacts/verification/local-completion-20261205/failed-fixture-close.json",
+      "report_sha256": "23988395eb0c62ca75f1e3a6c6e0ab7a1b37ca3287a596be3efa50b58946e7bd"
     }
   },
   "validation": {
@@ -578,6 +507,65 @@
       "resources_closed": true,
       "main_database_touched": false,
       "report_sha256": "a7f07fcac87762d328c2752e3f6e2acfbf289f17bace29bdf1e336fc53285562"
+    },
+    "close_only_CPU_controls": 114,
+    "actual_failed_fixture_close": "PASS"
+  },
+  "local_acceptance": {
+    "encrypted_postgres_crash_load": {
+      "acknowledged_same_key_retries": 32,
+      "automatic_wal_recovery_observed": true,
+      "clients": 4,
+      "cloud_storage_qualified": false,
+      "cold_reopen_verified": true,
+      "first_actual_attempt_status": "failed_original_receipt_preserved_resources_closed_separately",
+      "first_attempt_passed": false,
+      "first_attempt_report_sha256": "f5dfc0e47cc5e42bcec0f394debb83188f4f5b08cd9e1b7fefc1dc18fff6b02d",
+      "foreign_loops_preserved": true,
+      "managed_kms_qualified": false,
+      "old_backend_disconnected": true,
+      "old_postmaster_reaped_new_pid_verified": true,
+      "once_only_postings": 64,
+      "original_operations": 32,
+      "owned_resources_closed": true,
+      "passed": true,
+      "production_eligible": false,
+      "public_evidence": "artifacts/verification/local-completion-20261205/encrypted-postgres-crash.json",
+      "report_sha256": "033c204c90233f6da2045bcc90542806c6958d3aee7db48542cd00d896b64f25",
+      "same_original_pgdata_and_cluster": true,
+      "scope": "One isolated nonce-owned LUKS2/PG17.6 process-crash recovery + bounded synthetic load; no host power/storage/fleet failure qualification.",
+      "script_sha256": "52112c589e8046c0b188f2d7e706ec341bb725b0a488d55378079bbde2eb994f",
+      "source_commit_abbrev": "f1a7246",
+      "source_head": "f1a72467eccfc287fe3018d22c6396db3a22d1bb",
+      "status": "passed_bounded_local_process_crash",
+      "tls13_verify_full": true,
+      "uncommitted_sentinel_absent": true,
+      "verified_at": "2026-12-05T10:23:23.568349+00:00",
+      "first_attempt_separate_close_proof_sha256": "23988395eb0c62ca75f1e3a6c6e0ab7a1b37ca3287a596be3efa50b58946e7bd",
+      "first_attempt_resources_reconciled": true,
+      "original_failed_receipt_unknown_flag_preserved": true
+    },
+    "recorded_observation_1_1_and_original_lease": {
+      "actual_fiat_usd": null,
+      "closed_historical_leases": 1,
+      "financial_authority": false,
+      "full_request_kernel_seconds": null,
+      "historical_lease_extracted": true,
+      "historical_lease_report_sha256": "07758e7266ee41e218b8d828ddacb93f8256e591c0ccd8d1308893ac2dcc80ec",
+      "human_quality_authority": false,
+      "implementation_commit_abbrev": "6246c9e",
+      "logical_allocation_seconds": 97.527633,
+      "lossless_capture_verified": false,
+      "original_campaign_source_head": "4c06021e3ea24c32a62500aa9de981a1192f2d35",
+      "passed": true,
+      "production_qualified": false,
+      "public_evidence": "artifacts/verification/local-completion-20261205/recorded-request-report.json",
+      "recorded_kernel_events": 245194,
+      "recorded_kernel_interval_union_seconds": 3.541706609,
+      "report_sha256": "3db42bfb74074f192e2b1c41e2a2654c95db67a6c60ace255af37c4c66ea929f",
+      "scope": "Original P4 cohort only: genuine historical logical lease + independently recomputed recorded intervals; no new inference.",
+      "status": "passed_original_cohort_recorded_observations_only",
+      "verified_at": "2026-12-05T10:24:30.690968+00:00"
     }
   }
 }

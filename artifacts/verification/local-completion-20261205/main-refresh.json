@@ -1,0 +1,38 @@
+{
+  "schema_version": "main040-refresh-public-v1",
+  "passed": true,
+  "deployed_source_head": "7c33028c3ae770e1f7847b67c67b88092a0828f0",
+  "private_proof_sha256": "49439da6584597e7e09f534f1247b5eef09398c5cc9e48c84c213697847c6b9a",
+  "service_count": 17,
+  "allowed_physical_gpus": [
+    0,
+    4
+  ],
+  "running_profiles": {
+    "0": "text",
+    "4": "video-native720"
+  },
+  "runtime_env_sha256": "d79d25485284e32ce8aec6c433a3fdd995360ecd522d238d4a263039c41ab84a",
+  "inventory_sha256": "b6af110aa036df22816f251863c90df296e848c8761c1384834ea18c5000a53e",
+  "migration_sql_sha256": "bc6f2fbdea147d0643df1cd816b9e52ff04beae95d4cb951fb31f9a3283b0ff5",
+  "schema_migrations_before": 38,
+  "schema_migrations_after": 39,
+  "old_public_tables": 57,
+  "all_old_public_rows_preserved": true,
+  "old_public_row_count": 61951,
+  "new_empty_tables": [
+    "asset_key_cutovers",
+    "asset_key_cutover_requests"
+  ],
+  "jobs": 899,
+  "quotes": 1265,
+  "fiat_events": 252,
+  "job_financial_asset_mutations": 0,
+  "all_container_fingerprints_and_states_preserved_during_refresh": true,
+  "runtime_changed": false,
+  "inventory_changed": false,
+  "key_cutover_enabled": false,
+  "bengali_speech_enabled": false,
+  "safety_mode": "development",
+  "production_qualified": false
+}
