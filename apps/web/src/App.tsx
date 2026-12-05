@@ -91,6 +91,7 @@ export default function App(){
  const available=selected && selected.available!==false && selected.readiness!=='blocked';
  const preparable=!preparationInvalid&&capabilityID!=='auto'&&canPrepare(selected,parameters);
  const preparationRecovery=!!modelPreparation&&modelPreparation.body.capability_id===selected?.id&&['unknown','uncertain'].includes(modelPreparation.state);
+ const preparationAction=!preparedRef.current&&(preparable||preparationRecovery);
  const selectedProject=projects.find(p=>p.id===projectID);
  const workspaceProjectsScope=session&&workspaceID?`${session.user.id}:${workspaceID}`:'';
  const projectRoute=resolveProjectRoute(window.location.hash,projects,workspaceID,!!workspaceProjectsScope&&projectsScope===workspaceProjectsScope);
@@ -223,10 +224,10 @@ export default function App(){
   if(current())setNotice('Preparation finished. Click Create when the model is available.');
  }
  async function prepareSelectedModel(){
-  if(!session||!selected||preparingModel||busy||preparationInvalid)return;
+  if(!session||!selected||preparingModel||busy||preparationInvalid||submissionLocked||creatingRef.current||preparationOwner.current!==null||!canCreate(workspace?.role))return;
   if(!mayStartPreparation(modelPreparation,selected.id)){setError('An earlier model preparation is unconfirmed. Choose its model and check the original request before preparing another.');return;}
-  const generation=scope.current,user=session.user.id,workspace=workspaceID;
-  const original=preparationRecovery?modelPreparation!:newPreparation(selected,user,workspace,crypto.randomUUID());
+  const generation=scope.current,user=session.user.id,targetWorkspace=workspaceID;
+  const original=preparationRecovery?modelPreparation!:newPreparation(selected,user,targetWorkspace,crypto.randomUUID());
   try{rememberModelPreparation({...original,state:original.id?original.state:'sending'});}catch{setError('The original preparation could not be saved. No model preparation was submitted.');return;}
   const owner={};preparationOwner.current=owner;setBusy('prepare-model');setError('');
   try{const result=original.id?await api.modelPreparation(original.id):await api.prepareModel(original.body.capability_id,original.key);
@@ -258,8 +259,9 @@ export default function App(){
  },[modelPreparation?.id,preparationPollVersion,workspaceID,session?.user.id]);
  async function create(){
   if(!session){setLoginOpen(true);return;}
-  if(creatingRef.current||!prompt.trim())return;
-  if(!preparedRef.current&&(preparable||preparationRecovery)){await prepareSelectedModel();return;}
+  if(creatingRef.current)return;
+  if(preparationAction){await prepareSelectedModel();return;}
+  if(!prompt.trim())return;
   if(!preparedRef.current&&!selected)return;
   const quoteParameters=creationParameters(selected,parameters);
   if(!preparedRef.current||isPairImage(selected)&&preparedRef.current.phase==='ready'){const invalid=originError||promptEnvelopeError(selected,prompt)||validateCreationParameters(selected,quoteParameters)||imageError||promptFileError(selected,attachments,quoteParameters)||conditioningError(selected,conditioning,projectAssets,projectID);if(invalid){setError(invalid);return;}}
@@ -396,7 +398,7 @@ export default function App(){
        {isPairImage(selected)&&<p className="composer-message" id="pair-reference-help">Add two images in order as Reference 1 and Reference 2 to guide one new image. Originals stay unchanged. Reference matching has not been independently reviewed.</p>}
        <div className="composer-toolbar">
         <div className="composer-options" hidden={!filesAllowed||(group==='image'&&!supportsImageReferences(selected))}><input ref={fileRef} aria-label="Attach a file" aria-describedby={isPairImage(selected)?'pair-reference-help':undefined} accept={isPairImage(selected)?'image/png,image/jpeg':group==='research'?'text/plain,.txt':catalog?.uploads?.allowed_mime_types.join(',')} type="file" className="sr-only" tabIndex={-1} onChange={e=>attach(e.target.files?.[0])}/><button className="icon-button" disabled={composerLocked||!session||!!uploadStatus||!canCreate(workspace?.role)||(isPairImage(selected)&&attachments.length>=2)} onClick={()=>fileRef.current?.click()} aria-label="Attach file" aria-describedby={isPairImage(selected)?'pair-reference-help':undefined}><Icon name="paperclip"/></button><span className="attach-label">{isPairImage(selected)?'Add a reference':'Add a file'}</span></div>
-        <button className="primary-button" disabled={!!busy||preparingModel||!!uploadStatus||!prompt.trim()||(!preparedRef.current&&(!!promptFileError(selected,attachments,parameters)||!!promptEnvelopeError(selected,prompt)))||(!!session&&(!canCreate(workspace?.role)||(!preparedRef.current&&((!available&&!preparable&&!preparationRecovery)||!!originError||selectedProject?.is_archived||(selected?.external&&!providerConsent)))))||(!preparedRef.current&&!!conditioningError(selected,conditioning,projectAssets,projectID))||(!pairRecovery&&isPairImage(selected)&&!!imageError)||(!pairRecovery&&(missingAttachments.length>0||(!selected?.conditioning&&attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID))))} onClick={create}>{busy==='prepare-model'||preparingModel?'Preparing…':busy==='create'?'Creating…':session?(preparable?'Prepare model':preparationRecovery?'Check preparation':submissionPhase==='uncertain'?'Retry creation':'Create'):'Connect to create'}<Icon name="arrow" size={18}/></button>
+        <button className="primary-button" disabled={!!busy||preparingModel||!!uploadStatus||(!!session&&!canCreate(workspace?.role))||(preparationAction?submissionLocked:(!prompt.trim()||(!preparedRef.current&&(!!promptFileError(selected,attachments,parameters)||!!promptEnvelopeError(selected,prompt)))||(!!session&&!preparedRef.current&&(!available||!!originError||selectedProject?.is_archived||(selected?.external&&!providerConsent)))||(!preparedRef.current&&!!conditioningError(selected,conditioning,projectAssets,projectID))||(!pairRecovery&&isPairImage(selected)&&!!imageError)||(!pairRecovery&&(missingAttachments.length>0||(!selected?.conditioning&&attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID))))))} onClick={create}>{busy==='prepare-model'||preparingModel?'Preparing…':busy==='create'?'Creating…':session?(preparationAction?(preparable?'Prepare model':'Check preparation'):submissionPhase==='uncertain'?'Retry creation':'Create'):'Connect to create'}<Icon name="arrow" size={18}/></button>
        </div>
       </div>
       <div className="creation-details" role="region" aria-label="Creation details" aria-live="polite">
