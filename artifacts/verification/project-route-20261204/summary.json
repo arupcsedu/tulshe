@@ -1,0 +1,21 @@
+{
+  "schema_version": "project-route-verification-v1",
+  "date": "2026-12-04",
+  "problem": "Direct project links could briefly mount and fetch the previously selected project.",
+  "result": "Project details resolve only from the exact URL and loaded current-account/workspace project list; prepared creation and upload identity remain separate.",
+  "verification": {
+    "web_unit_tests_passed": 792,
+    "focused_route_unit_cases_included": 13,
+    "mocked_api_browser_regressions_passed": 5,
+    "typescript_no_emit": "PASS",
+    "production_build": "PASS",
+    "browser_api_backend": "intercepted fixtures; no database or native model calls",
+    "private_web_lifecycle_closed": true
+  },
+  "evidence_sha256": {
+    "root-web-unit.log": "61e771ff51bc050cfa91f9368e777caa13c284895df168d60b98fb7949e1446f",
+    "root-browser-results.json": "229e470e1950aafbbd8fd0f438c6c5ebe77686f3df390e374ea05cfd9383f79a",
+    "root-web-build.log": "f33f2e95e5f525934aab6affe90e202a94c0149d25a82f5700e8d5ee78907add"
+  },
+  "human_screen_reader_qualified": false
+}
