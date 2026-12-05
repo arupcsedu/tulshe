@@ -15,7 +15,7 @@ Internet access is needed for pinned dependencies and container bases.
 
 ```bash
 umask 077
-git clone https://github.com/arupcsedu/tulshe.git
+git clone --branch rebuild-20261205 https://github.com/arupcsedu/tulshe.git
 cd tulshe
 python3.12 tools/cpu_dev.py bootstrap
 .venv/bin/python tools/cpu_dev.py init --name local
@@ -56,6 +56,10 @@ records Ubuntu 24.04, Docker 29.6.2 and NVIDIA driver 580.178.04 as reference
 metadata. The text/research images declare CUDA 13.0; use a compatible driver
 and NVIDIA Container Toolkit on the target host.
 
+The 15 public download profiles declare 285,974,700,215 bytes (about 286 GB)
+of model/code files before Docker images, archives and runtime caches. The CPU
+installation needs none of these model downloads.
+
 The private [rebuild-20261205 release](https://github.com/arupcsedu/tulshe/releases/tag/rebuild-20261205)
 holds the image chunks, their release manifest and static scan report. Authenticate
 GitHub CLI to an account allowed to read this repository, then download into a
@@ -65,12 +69,19 @@ new directory:
 umask 077
 mkdir -m 700 ../tulshe-release
 gh release download rebuild-20261205 --repo arupcsedu/tulshe --dir ../tulshe-release
+cmp infra/gpu/rebuild/native-images.release.json ../tulshe-release/native-images.release.json
+cmp infra/gpu/rebuild/archive-scan-v1.json ../tulshe-release/archive-scan.json
 python3 tools/gpu_rebuild_assets.py restore \
   --inventory infra/gpu/rebuild/images-v1.json \
-  --manifest ../tulshe-release/native-images.release.json \
+  --manifest infra/gpu/rebuild/native-images.release.json \
   --parts-dir ../tulshe-release --scanner-source tools/scan_image_archive.py \
   --output-dir ../tulshe-verified-images
 ```
+
+The small release manifest and scan report are also committed to Git so they
+can be compared against the authenticated source checkout. The release records
+rebuild code revision `9621c9654a7802b82a73782c2e05bcba5854a130`; the tag additionally
+contains its publication metadata and guide.
 
 Use the verified `load_argv` printed by restore to load the archive, then inspect
 the expected image IDs. The restore tool itself starts no containers. Provision

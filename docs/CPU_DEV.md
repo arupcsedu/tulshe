@@ -39,6 +39,11 @@ Then start/check the app from the first terminal:
 ```
 
 Open **http://localhost:5188**. Select Alice on the development sign-in page.
+When the copy runs on a remote server, forward its web port with
+`ssh -N -L 5188:127.0.0.1:5188 your-user@your-server`, then open the same
+localhost URL on your machine. Only the web port needs forwarding because it
+proxies the API.
+
 The seeded creator workspace has local test credits; no payment is involved.
 Create a project, select Texts and a CPU fixture model, submit a short prompt,
 and open its completed result. Then select the CPU speech fixture, generate a

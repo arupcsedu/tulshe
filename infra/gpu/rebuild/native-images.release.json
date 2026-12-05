@@ -1,0 +1,163 @@
+{
+  "archive": {
+    "compression": "gzip",
+    "name": "native-images.tar.gz",
+    "parts": [
+      {
+        "index": 0,
+        "name": "native-images.tar.gz.part0000",
+        "sha256": "88e42d6a923454cd474a18a73cb600def3c863a8872f585d8d7f9e59fd6f1e74",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 1,
+        "name": "native-images.tar.gz.part0001",
+        "sha256": "1ba78ea3643c31532b6ee57852f56143eeeba6c5cc114714e251d62a3342a250",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 2,
+        "name": "native-images.tar.gz.part0002",
+        "sha256": "5110951ec02c6326baee789c08052601050909fb6a028eb28074a1a10c6ef6d7",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 3,
+        "name": "native-images.tar.gz.part0003",
+        "sha256": "9cc203e13d4deda0f798c1271730b2e65b72e59037853267bb0fd7949c7ed3e6",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 4,
+        "name": "native-images.tar.gz.part0004",
+        "sha256": "82333b9ec8ed675c4bdc2ebb99190c314de54be5314b5e570d8675ec30f67125",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 5,
+        "name": "native-images.tar.gz.part0005",
+        "sha256": "c91704facf0f6c493008d7f54ca23c355d00ed39bf0bc64ededbb2a195c4072c",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 6,
+        "name": "native-images.tar.gz.part0006",
+        "sha256": "95476ee2f9bdcc19f7b7a9e8f61f1bf36b718947fe9c890603567bf56f8cb5a9",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 7,
+        "name": "native-images.tar.gz.part0007",
+        "sha256": "13cfbf3efbacd85c19c19c7d77e5791b3338d2d2da755009b5d383d782e52310",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 8,
+        "name": "native-images.tar.gz.part0008",
+        "sha256": "aff71a6e2644e8b9c4d4a48afbd8c01e1dc39799aeecfc46ccd04025ca715b69",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 9,
+        "name": "native-images.tar.gz.part0009",
+        "sha256": "7da3eff7cd98520122a8b7d6723b25badd04ac388742f6e4aa647049934ee40d",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 10,
+        "name": "native-images.tar.gz.part0010",
+        "sha256": "e5ed0385f2f9c7c584984d086390645de3161dc92ebd12c4e653f65f1ffe72e3",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 11,
+        "name": "native-images.tar.gz.part0011",
+        "sha256": "74e45743e60f175fa75dcc55b26edb9c364b1d034533a4eb5db7ce329d0c6cfb",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 12,
+        "name": "native-images.tar.gz.part0012",
+        "sha256": "bd908fcf3c7519acf24bf8d9788ae287f68f3155914890bab4078be8b1d4cd3e",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 13,
+        "name": "native-images.tar.gz.part0013",
+        "sha256": "a8a78f42b0590c0420cce96af4c1cde495b2e5dc444d9537146141fde405a01e",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 14,
+        "name": "native-images.tar.gz.part0014",
+        "sha256": "5e213f79257fb3faa93a06bcfdec1485dc2657ac73409b904ab0f2090663babd",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 15,
+        "name": "native-images.tar.gz.part0015",
+        "sha256": "d3719bdac7251aa9aed796d5e424abdcb607a770ca23efd433e4c4b170d6d7b8",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 16,
+        "name": "native-images.tar.gz.part0016",
+        "sha256": "75108d8e62310f2271e10f2f2c4a471b379a24aa35557dc03ca128f297106cca",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 17,
+        "name": "native-images.tar.gz.part0017",
+        "sha256": "64089d763d284e2b63ce139954425c70358d65c633de0284165b6644dcdf91d0",
+        "size_bytes": 1800000000
+      },
+      {
+        "index": 18,
+        "name": "native-images.tar.gz.part0018",
+        "sha256": "45c4a3e9b19f392bf5aaa0dc13635e7080818b3849f17922fea7c63bf3ca19d2",
+        "size_bytes": 1312974355
+      }
+    ],
+    "sha256": "0ae5b4d00fd89ba73e013d83b84a842bc13686372a318e8f5b79bb0e9b91dae6",
+    "size_bytes": 33712974355
+  },
+  "chunk_bytes_policy": 1800000000,
+  "image_ids": [
+    "sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6",
+    "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+    "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+    "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+    "sha256:38a8323e0ff493271cbbbe831a4a61e229a46ac261c42ae8c60f1a6d602b9898",
+    "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47",
+    "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+    "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01",
+    "sha256:5f86afd692d435807b5888c2a164ab875eee2168caea21c7b43c4e5624285644",
+    "sha256:72ed28f3de16579fd6ae9f292e38b154914c3240cee0c9c5769f949c086983bb",
+    "sha256:7c2b2648b8b94a91bcf52e43c7751b642576a6d19d3eb6c209590791f4fd043b",
+    "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+    "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+    "sha256:a74c33d2f22e35c5b63d07ba7fd98686deed99cf3ab46c208ce8737a827dc2fb",
+    "sha256:b310712323d662b4e64ff4e9954635787067ee8c508f656553279c389196a4e6",
+    "sha256:bf3cc5465895e681e8e8f8fb96d0cfc1ad5bf4b1c1810bf50524b84dce80bc61",
+    "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+    "sha256:d817a69f15570b207ebb70bf7d5d774b5c78183475191cdf89f6b0e0b48e055f",
+    "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+    "sha256:e4d14c77bc9d73843618037d4e6bdbc6c4e1837581afbfd48311d11049d78809",
+    "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+    "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20"
+  ],
+  "inventory_sha256": "feacae2f59aac96ff91ac820ea1381fc490d93bbd46362fe8e19d50c6c3ac129",
+  "redistribution": {
+    "credential_scan_passed": true,
+    "reviewed": true,
+    "weights_included": false
+  },
+  "release_tag": "rebuild-20261205",
+  "scanner": {
+    "report_file": "archive-scan.json",
+    "report_sha256": "1f8d92dbb25d0bda7a90b80ee027d27c26959485725e3efc4f7e0f7008ed4af7",
+    "source_sha256": "35a82f7c0ddb44dbde8147a40940ba0ab20d3c759ba7c1e65c5c7397d3de8a88"
+  },
+  "schema_version": "tulshe-native-image-release-v1",
+  "source_revision": "9621c9654a7802b82a73782c2e05bcba5854a130"
+}

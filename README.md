@@ -5,6 +5,7 @@ The repository contains the application source, migrations, locked dependency in
 model metadata and setup/restore tools. Native runtime image archives are distributed
 through the private [rebuild release](https://github.com/arupcsedu/tulshe/releases/tag/rebuild-20261205).
 Private credentials, user data and model weights are recreated or obtained separately.
+See the [verified rebuild handoff](docs/dev/rebuild-handoff-20261205.md) for test scope and limitations.
 
 Live primary-source research is implemented and verified on five reviewed NASA/NWS pages. The [December 3 report](docs/dev/live-research-20261203.md) records 22 combined browser jobs and 13 native calls, including two ordinary-main jobs. Live extractive research is enabled alongside normal 9B text/calculator service; model-assisted research remains off by default after its measured citation/context failures. Same-set fact coverage improved from 15/28 to 26/28 strict anchors (27/28 under separate automated semantic review). Human/production quality qualification and the original 193-requirement brief remain incomplete.
 

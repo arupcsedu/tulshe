@@ -1,0 +1,103 @@
+{
+  "schema_version": "portable-rebuild-verification-v1",
+  "date": "2026-12-05",
+  "rebuild_code_revision": "9621c9654a7802b82a73782c2e05bcba5854a130",
+  "baseline_revision": "03a1e3793a9e310e7cd0ebf1d981e74d5131481a",
+  "scope": "Portable development build and exact image restoration; no fresh-host GPU or production acceptance",
+  "source_audit": {
+    "baseline_tracked_paths": 2536,
+    "baseline_non_test_python_AST_files": 310,
+    "missing_absolute_internal_imports": 0
+  },
+  "clean_github_clone": {
+    "bootstrap_passed": true,
+    "isolated_app_image_build_passed": true,
+    "decoder_image_build_passed": true,
+    "api_web_proxy_decoder_health_passed": true,
+    "final_code_revision": "9621c9654a7802b82a73782c2e05bcba5854a130",
+    "source_clean_after_build": true
+  },
+  "tests": {
+    "focused_python_passed": 277,
+    "web_passed": 838,
+    "production_web_build": "PASS"
+  },
+  "cpu_browser": {
+    "original_jobs": 2,
+    "text_completed": true,
+    "audio_completed": true,
+    "charged_credits": 80,
+    "remaining_test_credits": 4920,
+    "held_credits": 0,
+    "signed_receipt_verified": true,
+    "wav": {
+      "sha256": "1b9cfb51b7c5973311510af2162d53bf50e0a068cc3108cae18dbeb3328ade18",
+      "size_bytes": 192078,
+      "sample_rate": 48000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 1
+    },
+    "original_history_reconciliation": "PASS; one login and no other mutations; both original results unchanged",
+    "first_history_actor_timeout_preserved": true,
+    "navigation_timeout_was_not_replayed": true,
+    "synthetic_outputs": true
+  },
+  "persistence": {
+    "shutdown_restart_database_equal": true,
+    "session_object_and_broker_keys_equal": true,
+    "audio_asset_count": 1,
+    "volumes_retained_after_final_shutdown": true
+  },
+  "image_archive": {
+    "compressed_bytes": 33712974355,
+    "archive_sha256": "0ae5b4d00fd89ba73e013d83b84a842bc13686372a318e8f5b79bb0e9b91dae6",
+    "parts": 19,
+    "exact_images": 22,
+    "installed_runtime_config_ids": 18,
+    "extra_build_bases": 4,
+    "manifest_sha256": "d5b9677c02e2aa367b3ee2d8cca2942b656bfe40c7dab0ceb88a9e12e571daba",
+    "scan_report_sha256": "1f8d92dbb25d0bda7a90b80ee027d27c26959485725e3efc4f7e0f7008ed4af7",
+    "scanner_source_sha256": "35a82f7c0ddb44dbde8147a40940ba0ab20d3c759ba7c1e65c5c7397d3de8a88",
+    "scan_status": "PASS",
+    "unresolved_findings": 0,
+    "verified_public_file_matches": 61,
+    "verified_reassembly": "PASS",
+    "actual_docker_image_load_and_22_ID_inspections": "PASS",
+    "containers_started_by_image_load": 0,
+    "configured_native_profiles": 21
+  },
+  "native_bootstrap": {
+    "actual_fresh_host_GPU_installation_performed": false,
+    "fake_stopped_cell_template_profiles": 21,
+    "public_source_pins": 190,
+    "native_mounted_snapshot_roots": 14,
+    "native_declared_files": 334,
+    "public_download_profiles": 15,
+    "GPU_physical_allowlist": [
+      0,
+      4
+    ],
+    "UID_GID_required": 1006,
+    "all_native_flags_default_off": true
+  },
+  "public_download_smoke": {
+    "production_HTTPS_small_files": 2,
+    "bytes": 13266,
+    "model_weight_files": 0,
+    "full_large_model_download_qualified": false
+  },
+  "main_preserved": {
+    "runtime_sha256": "d79d25485284e32ce8aec6c433a3fdd995360ecd522d238d4a263039c41ab84a",
+    "preparation_inventory_sha256": "b6af110aa036df22816f251863c90df296e848c8761c1384834ea18c5000a53e",
+    "original_stash": "dec0aebc7c516acb1c168fb8266ea5e3dc3d6f93",
+    "running_main_source_deployment_not_restarted": true
+  },
+  "external_inputs": [
+    "pinned public model weights and applicable license access",
+    "fresh private credentials; optional separately authorized existing-data backup",
+    "new physical-host native qualification",
+    "approved external integration accounts/cloud resources and independent human acceptance"
+  ],
+  "publication_scope": "Local verification; remote upload/digest verification is recorded separately after completion"
+}
