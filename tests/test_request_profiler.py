@@ -350,7 +350,7 @@ def test_memfd_limit_failure_restores_child_limits_and_closes_anonymous_object(s
 
 
 def test_finalization_time_limit_and_marker_are_bound_without_extending_native_budget(scope):
-    torch = FakeTorch(); times = iter([0, 0, 31]); seen = []
+    torch = FakeTorch(); times = iter([0, 0, 121, 121]); seen = []
     context = measured(scope, torch, clock=lambda: next(times), finalizing=lambda *args: seen.append(args))
     assert seen == [('projecting-recorded-kernels', kernel.digest(kernel.packed(scope)))]
     assert context.measurement is None and 'REQUEST_FINALIZATION_BUDGET' in context.result['errors']
@@ -367,6 +367,15 @@ def test_export_restoration_failure_closes_memfd_instead_of_leaking_raw_data(sco
     before = len(list(Path('/proc/self/fd').iterdir()))
     with pytest.raises(RuntimeError): producer.anonymous_export(FakeProfile(torch))
     assert len(list(Path('/proc/self/fd').iterdir())) == before
+
+
+def test_sealed_export_progress_callback_contains_only_opaque_scope_size_and_elapsed(scope):
+    torch=FakeTorch();seen=[];context=measured(scope,torch,progress=lambda *args:seen.append(args))
+    assert context.result['status']=='CAPTURED'and len(seen)==1
+    stage,intent_sha,size,elapsed=seen[0]
+    assert stage=='sealed-export'and intent_sha==kernel.digest(kernel.packed(scope))
+    assert type(size)is int and size>0 and type(elapsed)is float and elapsed>=0
+    assert SECRET not in json.dumps(seen)
 
 
 @pytest.fixture

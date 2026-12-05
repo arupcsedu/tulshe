@@ -99,8 +99,17 @@ body. Setup does not synchronize an unverified foreign GPU. The caller must join
 this conservative drain state to its existing final child synchronization/reap
 receipt and durable physical-device fence.
 
+The CPU parent retains an exclusive technical `result-<claim>.json` before
+payload cleanup. A validated child projection binds scope, actual child identity,
+drain flags, static profiling outcome and WAV hashes. Missing or forced child
+outcomes instead retain explicit supervision facts and a null child projection;
+they never establish CUDA drain. Raw child bytes contribute only a source-bound
+hash, while free-form text, prompts, audio and raw traces are excluded.
+
 The helper emits a scope-bound static finalization callback and rejects work
-that returns after30s. A synchronous Python function cannot enforce a deadline on
+that returns after120s. Parent and child share that fixed limit. Optional sealed
+export progress records byte count and elapsed time without resetting the clock.
+A synchronous Python function cannot enforce a deadline on
 a stuck native exporter. The parent must enforce a remaining deadline for the
 exact owned child without extending the existing900s overall budget, retain
 unknown drain when killed, and preserve all original failure evidence.

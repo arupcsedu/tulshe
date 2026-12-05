@@ -15,7 +15,7 @@ import pytest
 from services.workers.media.native import maya
 from services.workers.media.native.validation import MediaError
 
-BASE = Path(__file__).resolve().parents[1]; HELPER = BASE.parent
+BASE = Path(__file__).resolve().parents[1]; HELPER = BASE
 for name in ('request_kernel', 'request_profiler'):
     if 'infra.gpu.' + name not in sys.modules:
         spec = importlib.util.spec_from_file_location('infra.gpu.' + name, HELPER / 'infra/gpu' / (name + '.py'))
@@ -127,7 +127,7 @@ def test_parent_requires_same_request_scope_real_child_identity_and_known_both_d
         assert not control.checked_parent_result(dict(result, **{key: value}), selection, scope, identity)
 
 
-def test_finalization_marker_is_child_scope_bound_and_uses_fixed_thirty_seconds(world):
+def test_finalization_marker_is_child_scope_bound_and_uses_shared_fixed_120_seconds(world):
     selection = selected(world); _, raw = envelope(world, selection); scope = control.sha(raw)
     identity = {'pid': 123, 'start_ticks': '456'}
     assert not control.finalization_expired(selection, scope, identity, now=100)
@@ -135,8 +135,8 @@ def test_finalization_marker_is_child_scope_bound_and_uses_fixed_thirty_seconds(
         'child_scope_sha256': scope, 'child_pid': 123, 'child_start_ticks': 456,
         'started_monotonic': 100, 'intent_sha256': 'a' * 64}
     control.new_file('finalizing-' + selection['claim_id'] + '.json', marker, selection['root_identity'])
-    assert not control.finalization_expired(selection, scope, identity, now=129.9)
-    assert control.finalization_expired(selection, scope, identity, now=130)
+    assert not control.finalization_expired(selection, scope, identity, now=219.9)
+    assert control.finalization_expired(selection, scope, identity, now=220)
     with pytest.raises(MediaError): control.finalization_expired(selection, 'b' * 64, identity, now=130)
 
 

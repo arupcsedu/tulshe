@@ -240,8 +240,11 @@ class NativeMayaGenerator:
         self.active = True
         process = identity = None
         result = {}
+        original_result = None
         selection = None
         reaped = forced = sent = False
+        supervision_reason = None
+        drain_error = None
         started = time.monotonic()
         try:
             path = Path(path)
@@ -259,16 +262,34 @@ class NativeMayaGenerator:
             scope = hashlib.sha256(payload).hexdigest()
             maya_profiling.claim(selection, payload)
 
-            def drained():
-                maya.need(reaped and result.get('scope_sha256') == scope
+            def drain_confirmed():
+                return (reaped and result.get('scope_sha256') == scope
                           and result.get('adapter_digest') == maya.source_digest()
                           and result.get('cuda_synchronized_before_exit') is True
                           and (selection is None or process is None or maya_profiling.checked_parent_result(
-                              result.get('kernel_profile'), selection, scope, identity)), 'CHILD_CUDA_DRAIN_UNCONFIRMED')
+                              result.get('kernel_profile'), selection, scope, identity)))
+
+            def drained():
+                nonlocal drain_error
+                if drain_confirmed(): return
+                details = {'child_reaped': reaped, 'forced_exit': forced, 'cuda_synchronized_before_exit': False,
+                           'parent_supervision_reason': supervision_reason or 'source-error'}
+                primary = sys.exc_info()[1]
+                if primary is not None and primary is not drain_error:
+                    # Preserve a real parent/model error while still throwing
+                    # from the unchanged custody callback, retaining the fence.
+                    try: primary.details = {**getattr(primary, 'details', {}), **details}
+                    except Exception: pass
+                    raise primary
+                if drain_error is None:
+                    drain_error = MediaError('CHILD_CUDA_DRAIN_UNCONFIRMED', 'The child CUDA drain was not confirmed.')
+                    drain_error.details = details
+                raise drain_error
 
             with _device_custody(cancelled, drained) as descriptor:
                 try:
                     if cancelled():
+                        supervision_reason = 'cancel'
                         raise InterruptedError('Cancelled before the native child')
                     process = subprocess.Popen([sys.executable, '-m', __name__, '--child',
                                                 '--output', str(output), '--result', str(receipt)],
@@ -282,32 +303,68 @@ class NativeMayaGenerator:
                         elapsed = time.monotonic() - started
                         if maya_profiling.finalization_expired(selection, scope, identity):
                             forced = True
+                            supervision_reason = 'finalization_deadline'
                             _signal_owned(process, identity, signal.SIGKILL)
                             break
                         if not sent and (cancelled() or elapsed >= maya.EXECUTION_SECONDS - 75):
                             (raw / 'cancel').touch()
                             if (raw / 'ready').is_file() or elapsed >= maya.EXECUTION_SECONDS - 75:
                                 sent = True
+                                supervision_reason = 'cancel' if cancelled() else 'native_deadline'
                                 _signal_owned(process, identity, signal.SIGINT)
                         if elapsed >= maya.EXECUTION_SECONDS - 50:
                             forced = True
+                            supervision_reason = 'native_deadline'
                             _signal_owned(process, identity, signal.SIGKILL)
                             break
                         time.sleep(.1)
                     process.wait(timeout=10)
                     reaped = True
+                except BaseException:
+                    supervision_reason = supervision_reason or 'source-error'
+                    raise
                 finally:
-                    if process is not None and process.poll() is None:
-                        forced = True
-                        _signal_owned(process, identity, signal.SIGKILL)
-                        process.wait(timeout=10)
-                        reaped = True
-                    if receipt.is_file() and not receipt.is_symlink() and receipt.stat().st_size <= 65536:
-                        result = maya.strict_json(receipt.read_bytes())
-                    if process is None:
-                        reaped = True
-                        result = {'scope_sha256': scope, 'adapter_digest': maya.source_digest(),
-                                  'cuda_synchronized_before_exit': True}
+                    primary_before_cleanup = sys.exc_info()
+                    cleanup_error = None
+                    try:
+                        if process is not None and process.poll() is None:
+                            forced = True
+                            supervision_reason = supervision_reason or 'signal'
+                            _signal_owned(process, identity, signal.SIGKILL)
+                            process.wait(timeout=10)
+                            reaped = True
+                    except BaseException:
+                        cleanup_error = sys.exc_info()
+                        supervision_reason = supervision_reason or 'source-error'
+                    try:
+                        if receipt.exists():
+                            original_result = maya_profiling.private_read(receipt)
+                            parsed = maya.strict_json(original_result)
+                            maya.need(type(parsed) is dict, 'MALFORMED_OUTPUT')
+                            result = parsed
+                        if process is None:
+                            reaped = True
+                            result = {'scope_sha256': scope, 'adapter_digest': maya.source_digest(),
+                                      'cuda_synchronized_before_exit': True}
+                        elif original_result is None:
+                            supervision_reason = supervision_reason or 'source-error'
+                    except BaseException:
+                        supervision_reason = supervision_reason or 'source-error'
+                        cleanup_error = cleanup_error or sys.exc_info()
+                    finally:
+                        if selection is not None:
+                            try:
+                                maya_profiling.retain_result(selection, result, identity, scope,
+                                    original_raw=original_result, artifact=output if result.get('state') == 'completed' else None,
+                                    reaped=reaped, forced=forced, supervision_reason=supervision_reason,
+                                    drain_confirmed=bool(drain_confirmed()))
+                            except Exception:
+                                # Optional diagnostics cannot replace a valid
+                                # artifact, primary error or existing GPU fence.
+                                try: print('MAYA_PROFILE_PARENT_RESULT_RETENTION_FAILED', flush=True)
+                                except Exception: pass
+                    if primary_before_cleanup[0] is None and cleanup_error is not None:
+                        raise cleanup_error[1].with_traceback(cleanup_error[2])
                 drained()
                 if cancelled() or result.get('state') == 'cancelled':
                     raise InterruptedError('The native Bengali request was cancelled')
@@ -316,7 +373,8 @@ class NativeMayaGenerator:
                     error.details = {key: str(result.get(key, 'unknown'))[:100]
                                      for key in ('error_class', 'error_code')}
                     error.details.update(child_reaped=reaped, forced_exit=forced,
-                                         cuda_synchronized_before_exit=result.get('cuda_synchronized_before_exit') is True)
+                                         cuda_synchronized_before_exit=result.get('cuda_synchronized_before_exit') is True,
+                                         parent_supervision_reason=supervision_reason)
                     raise error
                 metadata = result.get('metadata')
                 maya.need(isinstance(metadata, dict), 'MALFORMED_OUTPUT')

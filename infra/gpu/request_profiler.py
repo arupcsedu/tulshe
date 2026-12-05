@@ -22,7 +22,7 @@ import time
 from . import request_kernel as kernel
 
 _LOCK = threading.Lock()
-FINALIZATION_SECONDS = 30
+FINALIZATION_SECONDS = 120
 _TMPFS_ROOT = '/dev/shm'
 
 
@@ -232,9 +232,10 @@ class RequestProfiler:
     receives only a static stage and the already opaque intent digest.
     """
     def __init__(self, value, *, torch_module, clock=time.monotonic,
-                 finalizing=lambda *_: None):
+                 finalizing=lambda *_: None, progress=lambda *_: None):
         self.intent = kernel.intent(value); self.names = kernel.marker_names(self.intent)
         self.torch = torch_module; self.clock = clock; self.finalizing = finalizing
+        self.progress = progress
         self.next_phase = 0; self.active_phase = None; self.profiler = self.marker = None
         self.profiler_attempted = self.profiler_drained = self.cuda_drained = self.entered = False
         self.device_verified = False
@@ -330,6 +331,8 @@ class RequestProfiler:
             self.finalizing('projecting-recorded-kernels', kernel.digest(kernel.packed(self.intent)))
             descriptor = anonymous_export(self.profiler)
             with os.fdopen(descriptor, 'rb') as incoming:
+                self.progress('sealed-export', kernel.digest(kernel.packed(self.intent)),
+                              os.fstat(incoming.fileno()).st_size, self.clock() - began)
                 projected, report = kernel.capture_projection(incoming, self.intent)
             kernel.need(self.clock() - began <= FINALIZATION_SECONDS, 'REQUEST_FINALIZATION_BUDGET')
             report.update(profiler_drained=True, cuda_drained=True, profiled_elapsed_seconds=self.clock() - self.started)
