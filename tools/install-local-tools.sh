@@ -2,7 +2,16 @@
 set -euo pipefail
 project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 mkdir -p "$project_root/.tools"
-if ! command -v node >/dev/null && [[ ! -x "$project_root/.tools/node-v22.23.5-linux-x64/bin/node" ]]; then
+local_node="$project_root/.tools/node-v22.23.5-linux-x64/bin/node"
+if [[ -x "$local_node" ]] && [[ "$("$local_node" --version)" != v22.23.5 ]]; then
+  printf 'Local Node version differs from the pinned v22.23.5; refusing to overwrite it.\n' >&2
+  exit 1
+fi
+if [[ ! -x "$local_node" ]] && [[ "$(node --version 2>/dev/null || true)" != v22.23.5 ]]; then
+  if [[ "$(uname -s)" != Linux || "$(uname -m)" != x86_64 ]]; then
+    printf 'Automatic Node installation supports Linux x86_64; install Node v22.23.5 for this platform.\n' >&2
+    exit 1
+  fi
   task_tmp="$(mktemp -d)"
   trap 'rm -rf "$task_tmp"' EXIT
   curl -fsSL https://nodejs.org/dist/v22.23.5/SHASUMS256.txt -o "$task_tmp/SHASUMS256.txt"

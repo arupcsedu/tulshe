@@ -1,0 +1,26 @@
+{
+  "schema_version": "tulshe-source-host-observation-v1",
+  "observation_date": "2026-12-05",
+  "scope": "Reference environment metadata; no new native qualification performed in this rebuild audit",
+  "architecture": "x86_64",
+  "os": {
+    "VERSION_ID": "24.04",
+    "ID": "ubuntu"
+  },
+  "kernel": "6.8.0-146-generic",
+  "docker": "29.6.2",
+  "python": "Python 3.12.3",
+  "node": "v22.23.5",
+  "gpu_allowlist": [
+    0,
+    4
+  ],
+  "gpus": [
+    "0, NVIDIA A100-SXM4-80GB, 81920, 580.178.04",
+    "4, NVIDIA A100-SXM4-80GB, 81920, 580.178.04"
+  ],
+  "model_metadata_index_sha256": "47c5924ceb4fd8be295c6525455305cab09d8a68d3876372a6da772a705a0167",
+  "requirements_sha256": "4d7b1628fffd16d201fda64a7606a74661601b83cac5d51f167e5439e4cb7f7b",
+  "npm_lock_sha256": "3077487dcbcb3acc791da52ea737c152f89ffa7d8e237eb149adf8966d191632",
+  "credentials_user_data_and_model_weights_included": false
+}

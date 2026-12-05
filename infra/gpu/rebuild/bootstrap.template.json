@@ -1,0 +1,32 @@
+{
+  "credentials": "Generate NEW private tokens, signing/encryption keys and decoder-broker credentials locally; no old credential/ContainerID/approval adoption.",
+  "download_state_root": "${DOWNLOAD_STATE_ROOT}",
+  "feature_flags": {
+    "TULSHE_ASSET_KEY_CUTOVER_ENABLED": "0",
+    "TULSHE_IMAGE_PAIR_ENABLED": "0",
+    "TULSHE_MAYA_BN_ENABLED": "0",
+    "TULSHE_MODEL_PREPARATION_ENABLED": "0",
+    "TULSHE_TEXT_ENABLED": "0"
+  },
+  "fresh_install_qualification_passed": false,
+  "gpu_policy": {
+    "device_0_1_alias_permitted": false,
+    "maximum_devices": 2,
+    "maximum_running_cells_per_device": 1,
+    "physical_devices": [
+      0,
+      4
+    ],
+    "profile": "two-a100"
+  },
+  "images_manifest": "infra/gpu/rebuild/images-v1.json",
+  "model_root": "${MODEL_ROOT}",
+  "models_manifest": "infra/gpu/rebuild/models-v1.json",
+  "models_metadata_index": "infra/gpu/rebuild/public-model-metadata.release.json",
+  "production_eligible": false,
+  "project_root": "${PROJECT_ROOT}",
+  "runtime_owner_gid": "${RUNTIME_OWNER_GID}",
+  "runtime_owner_uid": "${RUNTIME_OWNER_UID}",
+  "schema_version": "tulshe-fresh-gpu-bootstrap-input-v1",
+  "state_root": "${STATE_ROOT}"
+}

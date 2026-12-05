@@ -1,5 +1,7 @@
 # Local development and testing
 
+For a fresh machine, start with [the portable rebuild guide](../REBUILD.md). It creates an isolated database, fresh credentials and a CPU decoder broker; the shared legacy commands below assume an existing development checkout.
+
 ## November 25 actual native browser acceptance
 
 [Native web acceptance](native-web-20261125.md) passes twelve genuine-model jobs

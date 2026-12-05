@@ -1,0 +1,1228 @@
+{
+  "archive_sha256": "0ae5b4d00fd89ba73e013d83b84a842bc13686372a318e8f5b79bb0e9b91dae6",
+  "entries": [
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0001",
+      "kind": "regular",
+      "layer_diff_id": "sha256:3ca594337b4cf2a5b0f1f11393ba29d836c8d08fc150dd1a711f35cf6c0f7342",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/vllm/vllm-openai/manifests/sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "reviewed": true,
+        "revision": "0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833"
+      },
+      "relative_path": "usr/local/lib/python3.12/dist-packages/cryptography/hazmat/primitives/serialization/ssh.py",
+      "sha256": "84f579a1b1739f3d108457d714f39e43ccba32cbab034c5531088b9cb11212cf",
+      "size_bytes": 53700
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_PATH"
+      ],
+      "id": "public_file_0002",
+      "kind": "regular",
+      "layer_diff_id": "sha256:4d0d9322429c64f4630cc9cb01ec3e690853b634d8a939bd5a6b4ceeac622ef1",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/local/share/cmake-3.31/Templates/Windows/Windows_TemporaryKey.pfx",
+      "sha256": "a957fb8c8a3e3e7b1b8d2c58e97e02759b61cd7cbecca409c0763c8d6d9691f4",
+      "size_bytes": 2560
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0003",
+      "kind": "regular",
+      "layer_diff_id": "sha256:6022eff51974e9c1a7d409f46bfade7c191b9c816c105fa12bcb6593692f8300",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "etc/ssh/ssh_host_ecdsa_key",
+      "sha256": "359252e9c1110368a4eeb43630a44a8cae9dfd1720f56574608a2eb1b6b6f50b",
+      "size_bytes": 513
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0004",
+      "kind": "regular",
+      "layer_diff_id": "sha256:6022eff51974e9c1a7d409f46bfade7c191b9c816c105fa12bcb6593692f8300",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "etc/ssh/ssh_host_ed25519_key",
+      "sha256": "2e4662aec8982a631797aff0143a601878dc825faa3d68655df12ec41e718575",
+      "size_bytes": 411
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0005",
+      "kind": "regular",
+      "layer_diff_id": "sha256:6022eff51974e9c1a7d409f46bfade7c191b9c816c105fa12bcb6593692f8300",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "etc/ssh/ssh_host_rsa_key",
+      "sha256": "7642ae7c0e247081c7fc05ce5d1caaecccadc2a1dfed4090bb0c3777f0f7756f",
+      "size_bytes": 2610
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0006",
+      "kind": "regular",
+      "layer_diff_id": "sha256:6022eff51974e9c1a7d409f46bfade7c191b9c816c105fa12bcb6593692f8300",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/file/magic.mgc",
+      "sha256": "72a25195a2623fe160e926bf20952b6b74b29d6c91e0174a5fa062f02beee1aa",
+      "size_bytes": 8510760
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_PATH"
+      ],
+      "id": "public_file_0007",
+      "kind": "regular",
+      "layer_diff_id": "sha256:6022eff51974e9c1a7d409f46bfade7c191b9c816c105fa12bcb6593692f8300",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/share/cmake-3.28/Templates/Windows/Windows_TemporaryKey.pfx",
+      "sha256": "a957fb8c8a3e3e7b1b8d2c58e97e02759b61cd7cbecca409c0763c8d6d9691f4",
+      "size_bytes": 2560
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0008",
+      "kind": "regular",
+      "layer_diff_id": "sha256:6a049d48b0ae1e5bc6cde16eaae1c4c72a997be5011f60e6660a6ad45bb17eae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/google/auth/crypt/__pycache__/_python_rsa.cpython-312.pyc",
+      "sha256": "e6c1d37d97b287c087bb5b509cfa367aa7445bef369676e70a1a896faa74dda8",
+      "size_bytes": 8687
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0009",
+      "kind": "regular",
+      "layer_diff_id": "sha256:6a049d48b0ae1e5bc6cde16eaae1c4c72a997be5011f60e6660a6ad45bb17eae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/google/auth/crypt/_python_rsa.py",
+      "sha256": "131ab3f4e8039bedc91c777adfa82701d5dd707ea98c3581349cf6d6e0d19d41",
+      "size_bytes": 6747
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0010",
+      "kind": "regular",
+      "layer_diff_id": "sha256:6a049d48b0ae1e5bc6cde16eaae1c4c72a997be5011f60e6660a6ad45bb17eae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/google/auth/transport/_mtls_helper.py",
+      "sha256": "5c01786fd61b0ccfc074becdca3233a9c83404de080b8ce96692a7355a554e88",
+      "size_bytes": 32583
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0011",
+      "kind": "regular",
+      "layer_diff_id": "sha256:6a049d48b0ae1e5bc6cde16eaae1c4c72a997be5011f60e6660a6ad45bb17eae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/google/oauth2/__pycache__/gdch_credentials.cpython-312.pyc",
+      "sha256": "f9e635d261dc3d33ac2f45d92751bdc05c0aa8384c8fb65d34a2f5d2b3c32939",
+      "size_bytes": 9574
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0012",
+      "kind": "regular",
+      "layer_diff_id": "sha256:6a049d48b0ae1e5bc6cde16eaae1c4c72a997be5011f60e6660a6ad45bb17eae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/google/oauth2/gdch_credentials.py",
+      "sha256": "098ea23e73ee73638221ed59ba3c20d4cbbd41297588626a18ecba4e4525787c",
+      "size_bytes": 9007
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0013",
+      "kind": "regular",
+      "layer_diff_id": "sha256:715582d4da833d8960a14a1b22f866848638d74d8b8b80f51a93a2a6e80bf721",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/vllm/vllm-openai/manifests/sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "reviewed": true,
+        "revision": "0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833"
+      },
+      "relative_path": "usr/lib/python3/dist-packages/cryptography/hazmat/primitives/serialization/__pycache__/ssh.cpython-310.pyc",
+      "sha256": "300ec16d039e304803ccf40bc922c55416818b8cc6cc2fd44d0c384233a02907",
+      "size_bytes": 18856
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0014",
+      "kind": "regular",
+      "layer_diff_id": "sha256:715582d4da833d8960a14a1b22f866848638d74d8b8b80f51a93a2a6e80bf721",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/vllm/vllm-openai/manifests/sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "reviewed": true,
+        "revision": "0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833"
+      },
+      "relative_path": "usr/lib/python3/dist-packages/cryptography/hazmat/primitives/serialization/ssh.py",
+      "sha256": "7685f48ab8ff435c1dd4dfc953e5e273fe73524307ff364a710514381f9ac469",
+      "size_bytes": 22293
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_PATH"
+      ],
+      "id": "public_file_0015",
+      "kind": "regular",
+      "layer_diff_id": "sha256:99a4f2df9c934e6a4efc4f61a96ebe8f44727f5213776355b1795290b197533c",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/pytorch/pytorch/manifests/sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385",
+        "reviewed": true,
+        "revision": "417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385"
+      },
+      "relative_path": "opt/conda/lib/python3.11/site-packages/cmake/data/share/cmake-4.0/Templates/Windows/Windows_TemporaryKey.pfx",
+      "sha256": "a957fb8c8a3e3e7b1b8d2c58e97e02759b61cd7cbecca409c0763c8d6d9691f4",
+      "size_bytes": 2560
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_PATH"
+      ],
+      "id": "public_file_0016",
+      "kind": "regular",
+      "layer_diff_id": "sha256:99a4f2df9c934e6a4efc4f61a96ebe8f44727f5213776355b1795290b197533c",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/pytorch/pytorch/manifests/sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385",
+        "reviewed": true,
+        "revision": "417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385"
+      },
+      "relative_path": "opt/conda/pkgs/cmake-4.1.0-hc85cc9f_0/share/cmake-4.1/Templates/Windows/Windows_TemporaryKey.pfx",
+      "sha256": "a957fb8c8a3e3e7b1b8d2c58e97e02759b61cd7cbecca409c0763c8d6d9691f4",
+      "size_bytes": 2560
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_PATH"
+      ],
+      "id": "public_file_0017",
+      "kind": "link",
+      "layer_diff_id": "sha256:99a4f2df9c934e6a4efc4f61a96ebe8f44727f5213776355b1795290b197533c",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/pytorch/pytorch/manifests/sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385",
+        "reviewed": true,
+        "revision": "417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385"
+      },
+      "relative_path": "opt/conda/share/cmake-4.1/Templates/Windows/Windows_TemporaryKey.pfx",
+      "sha256": null,
+      "size_bytes": 0
+    },
+    {
+      "codes": [
+        "GIT_CREDENTIAL_PATH"
+      ],
+      "id": "public_file_0018",
+      "kind": "regular",
+      "layer_diff_id": "sha256:b201e577bb7447de22fbc51ade8f1c6b07372cb9818fd58df641957b6c5f0ecd",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "tmp/local_src/docker/configs/opt/.gitconfig",
+      "sha256": "00a0100cf6998e4e56c524539601dbd42bcc5a49f80853388be9997addef6c69",
+      "size_bytes": 607
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0019",
+      "kind": "regular",
+      "layer_diff_id": "sha256:b97ef166c1ad8a4837bbe53af25360857f775b493623e92c3de83a85caee9d24",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "root/.oh-my-zsh/plugins/dotenv/README.md",
+      "sha256": "df2f6e13ac86f96e7257a88e332c60cd9351e35ca6fe946a1dbf66c22975f663",
+      "size_bytes": 5716
+    },
+    {
+      "codes": [
+        "GIT_CREDENTIAL_PATH"
+      ],
+      "id": "public_file_0020",
+      "kind": "regular",
+      "layer_diff_id": "sha256:bbad9f3c8db22dca5c5dc136f59f94bf44c6102f2ab2c0126b7d7475d08f3179",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "sgl-workspace/sglang/docker/configs/opt/.gitconfig",
+      "sha256": "00a0100cf6998e4e56c524539601dbd42bcc5a49f80853388be9997addef6c69",
+      "size_bytes": 607
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_PATH"
+      ],
+      "id": "public_file_0021",
+      "kind": "regular",
+      "layer_diff_id": "sha256:c483b754e612c49aea1aad15b3f974f3332af72e7d576611252486d1c2932588",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14/src/rsa/signature_rsa_example_private_key.der",
+      "sha256": "5344d57f719a98c4464aed1d1c2fa569f0a9de8621c6fdec7d28923a0e1c662c",
+      "size_bytes": 1192
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0022",
+      "kind": "regular",
+      "layer_diff_id": "sha256:c483b754e612c49aea1aad15b3f974f3332af72e7d576611252486d1c2932588",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.4/tests/certs/end.key",
+      "sha256": "5137467345dd24a91915c17cac20e66f6ac83cd8e0a0ca7aece5eb26e20ad739",
+      "size_bytes": 241
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0023",
+      "kind": "regular",
+      "layer_diff_id": "sha256:c483b754e612c49aea1aad15b3f974f3332af72e7d576611252486d1c2932588",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ureq-2.12.1/tests/https-agent.rs",
+      "sha256": "886100aed5e2603e50b6582d09dff2dce1f5c5cda2beb9481fb716bdf5697686",
+      "size_bytes": 7294
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0024",
+      "kind": "regular",
+      "layer_diff_id": "sha256:c6f83e15159156f5a1c426d15b528420d28c953263269eff2816a5542ab448ae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/tornado/test/test.key",
+      "sha256": "2c95ec86909e3299af80778674140159a44c2b8c8422f31a82e81d40572f0c74",
+      "size_bytes": 1708
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0025",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cd477230d8ab619851bc48f329b2051a96a4ca7ce741797fdf93eeeeb6f8dca1",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-source-file",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-package-notice-set",
+        "reference": "https://files.pythonhosted.org/packages/9d/af/182eb91b0df3fe75c4d9f26fe70684569566745f6ba7e5c9c73a862c5252/cryptography-50.0.2.tar.gz",
+        "reviewed": true,
+        "revision": "7b46165bb56eb4704e2eaaf86f3c940d19154535d9b0ca7d6d590b04060e00d5"
+      },
+      "relative_path": "opt/wan/lib/python3.12/site-packages/cryptography/hazmat/primitives/serialization/ssh.py",
+      "sha256": "162b177bf9d429d3c67ea10d5612a99a86b399a23ca87f067be5466dcd1dca4c",
+      "size_bytes": 53592
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0026",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3/dist-packages/cryptography/hazmat/primitives/serialization/__pycache__/ssh.cpython-312.pyc",
+      "sha256": "1f65076a0c0cd3df799aa775a68ab80db90fc580c747fbcb9ccc8046f4477893",
+      "size_bytes": 63867
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0027",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3/dist-packages/cryptography/hazmat/primitives/serialization/ssh.py",
+      "sha256": "68b0982cf6375b591eadf0b069d9f9698373c1cc08425f5ced172c07c08a7ee7",
+      "size_bytes": 51027
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0028",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/allsans.pem",
+      "sha256": "b6e7f6eeef758dd9f2f3f2645029471f09b8a8eb25670045d9d91fd24c597629",
+      "size_bytes": 10105
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0029",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/badcert.pem",
+      "sha256": "262a107916641c7f211ac5898c0177535cd0bdc5aa872cc6e883842694d8f521",
+      "size_bytes": 1928
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0030",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/badkey.pem",
+      "sha256": "81a04af69c7f806ec39ab2cac5f0fa7fa8beb6802601105355fb3e606151405d",
+      "size_bytes": 2162
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0031",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/idnsans.pem",
+      "sha256": "e018176ceda72da4521485d8143cfbf610179b33d90c4734eebc701f4122f2b2",
+      "size_bytes": 9946
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0032",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/keycert.passwd.pem",
+      "sha256": "aa64d5312536a9db635df3b591992eee4d6e535169943d30ec5da07efc607401",
+      "size_bytes": 4225
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0033",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/keycert.pem",
+      "sha256": "cfd723672e8205a30f93aa14e24ef5b0264c41db367b50cfa0b6fcb83d881947",
+      "size_bytes": 4058
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0034",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/keycert2.pem",
+      "sha256": "3772f8e0b1d195a925ea83650aa433b41fc60f47bebecfe4df029c13351a1183",
+      "size_bytes": 4078
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0035",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/keycert3.pem",
+      "sha256": "16285baf776fd9abe7c58c629db7f5a9dd4c8fb6a5a9da4c0631437dfe0156d3",
+      "size_bytes": 9448
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0036",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/keycert4.pem",
+      "sha256": "1663266778f115c4273bd59940d635b3c5779b39672d57b4e1847cb3a0718dc1",
+      "size_bytes": 9462
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0037",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/keycertecc.pem",
+      "sha256": "fede78d1ae0cafe988ca047250e56bdd0c876b9183336ca2220824d4279f40fc",
+      "size_bytes": 5637
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0038",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/nosan.pem",
+      "sha256": "2f2a37492a063495fd3e8f26bda891940b1cd10b5739f945e396e4228c9d93a8",
+      "size_bytes": 7719
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0039",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/pycakey.pem",
+      "sha256": "71b0f37c6ee95d539931e93cd51951db6cf4b7857403067ebc85fe7626e97a94",
+      "size_bytes": 2484
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0040",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/ssl_key.passwd.pem",
+      "sha256": "c337a7f092ff03d6341594b9250b1ec3e6d47af23fafc0a2c6a0a1175ff9395b",
+      "size_bytes": 2654
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0041",
+      "kind": "regular",
+      "layer_diff_id": "sha256:cff4ed9ea10ad023c549e1cb5d325ec820101573323f4655f3c533700c4d7dae",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "usr/lib/python3.12/test/certdata/ssl_key.pem",
+      "sha256": "7c371f54360f268521754635e89e0181dc07da4954f1d451a1a6784ff8dc05e2",
+      "size_bytes": 2488
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0042",
+      "kind": "regular",
+      "layer_diff_id": "sha256:d065aff61b5754c95074c48e14b1f9f6f3f0b7044180c6679cee51dcaec3494d",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/vllm/vllm-openai/manifests/sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "reviewed": true,
+        "revision": "0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833"
+      },
+      "relative_path": "usr/local/lib/python3.12/dist-packages/google/auth/crypt/_python_rsa.py",
+      "sha256": "131ab3f4e8039bedc91c777adfa82701d5dd707ea98c3581349cf6d6e0d19d41",
+      "size_bytes": 6747
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0043",
+      "kind": "regular",
+      "layer_diff_id": "sha256:d065aff61b5754c95074c48e14b1f9f6f3f0b7044180c6679cee51dcaec3494d",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/vllm/vllm-openai/manifests/sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "reviewed": true,
+        "revision": "0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833"
+      },
+      "relative_path": "usr/local/lib/python3.12/dist-packages/google/auth/transport/_mtls_helper.py",
+      "sha256": "3dc605eec88c3621cc71efed5d96bfa0080c68e377981909aaa1794aa557866d",
+      "size_bytes": 19684
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0044",
+      "kind": "regular",
+      "layer_diff_id": "sha256:d065aff61b5754c95074c48e14b1f9f6f3f0b7044180c6679cee51dcaec3494d",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/vllm/vllm-openai/manifests/sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+        "reviewed": true,
+        "revision": "0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833"
+      },
+      "relative_path": "usr/local/lib/python3.12/dist-packages/google/oauth2/gdch_credentials.py",
+      "sha256": "098ea23e73ee73638221ed59ba3c20d4cbbd41297588626a18ecba4e4525787c",
+      "size_bytes": 9007
+    },
+    {
+      "codes": [
+        "GIT_CREDENTIAL_PATH"
+      ],
+      "id": "public_file_0045",
+      "kind": "regular",
+      "layer_diff_id": "sha256:e53ed190921573a277db30cfb0c0fd0ea0d02098f7863cc62436a8b81c119912",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/.gitconfig",
+      "sha256": "00a0100cf6998e4e56c524539601dbd42bcc5a49f80853388be9997addef6c69",
+      "size_bytes": 607
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0046",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/Cipher/__pycache__/test_pkcs1_15.cpython-312.pyc",
+      "sha256": "c7f7a7366e15cdccaa609403d7bfd2d0eabfacd8995fb76dbbfe5b02ee7a0ba2",
+      "size_bytes": 14811
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0047",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/Cipher/test_pkcs1_15.py",
+      "sha256": "dc699df4f6e1829bd2bbc73a618cc9f6e911c0b687895aff017fb0b10ab78638",
+      "size_bytes": 10972
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0048",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/Protocol/__pycache__/test_ecdh.cpython-312.pyc",
+      "sha256": "e8c592d5ace00539d81b4c06761e75eaebd6db92ca1ede3439c90bfad795a09c",
+      "size_bytes": 38955
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0049",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/Protocol/test_ecdh.py",
+      "sha256": "97fcae522e3651b0d25db4ba41e20eab3c015af622116125d68b8cfb987ed4e2",
+      "size_bytes": 30572
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0050",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/PublicKey/__pycache__/test_import_DSA.cpython-312.pyc",
+      "sha256": "1e267e27db3d089ebc39a7bc02bf64f936e40d3594e1d8a03f26ab995faf444e",
+      "size_bytes": 33873
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0051",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/PublicKey/__pycache__/test_import_ECC.cpython-312.pyc",
+      "sha256": "c3b8eabc5d95be74b477ac27138bdaffcfa7dd874dc1f3128454d913380c2e2a",
+      "size_bytes": 119389
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0052",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/PublicKey/__pycache__/test_import_RSA.cpython-312.pyc",
+      "sha256": "fc65947ce7f389086c20d2cd7fcaae8c36091e5dd64d73594eeb4e3e2b37a535",
+      "size_bytes": 41819
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0053",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/PublicKey/test_import_DSA.py",
+      "sha256": "e9f2e62884d2a0fd7976568a66ad5db77f201e952c8e663a678811d07e417247",
+      "size_bytes": 25521
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0054",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/PublicKey/test_import_ECC.py",
+      "sha256": "76a427ac86e5f5eb35255b0fa4d8a32a2f74297ade810ec9c16d148cdcb8edbb",
+      "size_bytes": 109175
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0055",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/PublicKey/test_import_RSA.py",
+      "sha256": "56c6fb97682d1ff6a5a7800f437b5d07c8f1e07a173bdb8425abbaeb92ca6d14",
+      "size_bytes": 27047
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0056",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/Signature/__pycache__/test_pkcs1_15.cpython-312.pyc",
+      "sha256": "a2393e0060d6eee15f778ae195fb0447a83411298c7f108676134a9477599b85",
+      "size_bytes": 18110
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0057",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/Signature/__pycache__/test_pss.cpython-312.pyc",
+      "sha256": "fa41b40cda1ec64f57e25eee76de2c05ddf8044b02b53a41769793da21775994",
+      "size_bytes": 21890
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0058",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/Signature/test_pkcs1_15.py",
+      "sha256": "ea9750ffba082a50de6833b1d26e57492a5123adc8b9a4fb962ddff27b70c528",
+      "size_bytes": 13601
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0059",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/Cryptodome/SelfTest/Signature/test_pss.py",
+      "sha256": "536e4123b0b734ece634b4ec241e444a1eda5a13b4ec5e3d5750957daa23951a",
+      "size_bytes": 15867
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0060",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/cryptography/hazmat/primitives/serialization/__pycache__/ssh.cpython-312.pyc",
+      "sha256": "ad9b13d24210ae15206c06c9b44c035cda88a1e546f442a5551d7ffb2864c433",
+      "size_bytes": 66931
+    },
+    {
+      "codes": [
+        "PRIVATE_KEY_FILE_CONTENT"
+      ],
+      "id": "public_file_0061",
+      "kind": "regular",
+      "layer_diff_id": "sha256:fd3fbb1a6f0af1313a0c613e824bd615218d018c0085639da6490dca2749a866",
+      "link_target_sha256": null,
+      "provenance": {
+        "classification": "public-upstream-image-layer",
+        "evidence_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+        "license": "upstream-image-notice-set",
+        "reference": "https://registry-1.docker.io/v2/lmsysorg/sglang/manifests/sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+        "reviewed": true,
+        "revision": "37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262"
+      },
+      "relative_path": "opt/sglang/lib/python3.12/site-packages/cryptography/hazmat/primitives/serialization/ssh.py",
+      "sha256": "162b177bf9d429d3c67ea10d5612a99a86b399a23ca87f067be5466dcd1dca4c",
+      "size_bytes": 53592
+    }
+  ],
+  "provenance_sha256": "218f094388166d0bfe5e74fb808e8aed8a7b0f2986dbe49b544fbb1c7e04d661",
+  "reviewed": true,
+  "schema_version": "reviewed-public-image-files-v1"
+}

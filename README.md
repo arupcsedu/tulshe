@@ -1,5 +1,11 @@
 # Tulshe
 
+Build a fresh Linux x86_64 development copy with the [portable setup guide](docs/REBUILD.md).
+The repository contains the application source, migrations, locked dependency inputs,
+model metadata and setup/restore tools. Native runtime image archives are distributed
+through the private [rebuild release](https://github.com/arupcsedu/tulshe/releases/tag/rebuild-20261205).
+Private credentials, user data and model weights are recreated or obtained separately.
+
 Live primary-source research is implemented and verified on five reviewed NASA/NWS pages. The [December 3 report](docs/dev/live-research-20261203.md) records 22 combined browser jobs and 13 native calls, including two ordinary-main jobs. Live extractive research is enabled alongside normal 9B text/calculator service; model-assisted research remains off by default after its measured citation/context failures. Same-set fact coverage improved from 15/28 to 26/28 strict anchors (27/28 under separate automated semantic review). Human/production quality qualification and the original 193-requirement brief remain incomplete.
 
 Historical November 25 snapshot: Nineteen accepted native web packets reconcile 62 jobs and 56 external generation POSTs, with 3035 credits charged, 360 released and zero held. The new commit 39b17b0 original fictional CC0 corpus interpretation passed native/web/checkpoint/finance/custody verification; it does not qualify approved live-web reasoning or semantic truth. The same 12 canonical native profiles/cells and two isolated 9B cache variants remain counted. Both new main research flags stay off. Separate FP8 and service-refresh artifacts add no web counts; the original 193 requirements remain incomplete. See [native browser verification](docs/dev/native-browser-suite-20261125.md).

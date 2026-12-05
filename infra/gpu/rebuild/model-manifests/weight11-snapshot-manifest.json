@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "model_id": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+  "upstream_revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+  "checkpoint_digest": "b0832608205fd60fd7bda7811cc5a4aae47c83c262fcfb3114fe091a073c11c4",
+  "license": "mit",
+  "gated": false,
+  "private": false,
+  "license_notice": "The pinned upstream model card declares license: mit; its exact README.md UTF8 body is retained in this snapshot.",
+  "files": [
+    {
+      "path": "README.md",
+      "size_bytes": 7462,
+      "sha256": "a9333956cda1e531522e2ae8cff09e3ccb8cbbf4b755b1bec2caaa91eaff2211"
+    },
+    {
+      "path": "latent_upscaler/config.json",
+      "size_bytes": 2258,
+      "sha256": "a459869598068c6f075c19b9fbb8ebaf62b24b8db848d49640949eaa3726f636"
+    },
+    {
+      "path": "latent_upscaler/diffusion_pytorch_model.safetensors",
+      "size_bytes": 7308101968,
+      "sha256": "ee43faf02cda418cf368a9c391e27f90045b440d16088ad0c3d1a04b763dcd91"
+    },
+    {
+      "path": "model_index.json",
+      "size_bytes": 359,
+      "sha256": "74ab5c1f007a9cb73d11745d1b0562b71ba44d02cb3c5f6f6724fd7168248d74"
+    },
+    {
+      "path": "scheduler/scheduler_config.json",
+      "size_bytes": 231,
+      "sha256": "6254b357af4e1249006ce41032731f3748de56cc98d51935360468908235c488"
+    },
+    {
+      "path": "transformer/config.json",
+      "size_bytes": 1214,
+      "sha256": "47113af2751a8f7b4a941f0aec0369ee236fa12830f78a0cc85a63f66edee405"
+    },
+    {
+      "path": "transformer/diffusion_pytorch_model.safetensors",
+      "size_bytes": 3187645192,
+      "sha256": "02462583bbc99ae8be8a4bb2aab1b62babfdda1302806f938fca94ed3fabf1fe"
+    },
+    {
+      "path": "vae/config.json",
+      "size_bytes": 569,
+      "sha256": "48e9f4a5f8e911d6abf37126d46de0527e9b32c97df150b0eed046bbeb5d6f9c"
+    },
+    {
+      "path": "vae/diffusion_pytorch_model.safetensors",
+      "size_bytes": 6955556660,
+      "sha256": "079413ec24542e5c20bd98e6a49a82c0a1f3e64add1c2fc12eff3fdfe6498bf8"
+    }
+  ]
+}

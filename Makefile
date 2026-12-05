@@ -42,3 +42,23 @@ compose:
 	./tools/compose -f infra/compose.yaml --profile durable up -d --build
 down:
 	./tools/compose -f infra/compose.yaml --profile durable down
+
+# Isolated clone/development workflow; these do not use make db's shared stack.
+CPU_NAME ?= local
+.PHONY: cpu-bootstrap cpu-init cpu-build cpu-decoder-build cpu-broker cpu-up cpu-health cpu-down
+cpu-bootstrap:
+	python3.12 tools/cpu_dev.py bootstrap
+cpu-init:
+	$(PY) tools/cpu_dev.py init --name $(CPU_NAME)
+cpu-build:
+	$(PY) tools/cpu_dev.py build --name $(CPU_NAME)
+cpu-up:
+	$(PY) tools/cpu_dev.py up --name $(CPU_NAME)
+cpu-health:
+	$(PY) tools/cpu_dev.py health --name $(CPU_NAME)
+cpu-down:
+	$(PY) tools/cpu_dev.py down --name $(CPU_NAME)
+cpu-decoder-build:
+	$(PY) tools/cpu_dev.py decoder-build --name $(CPU_NAME)
+cpu-broker:
+	$(PY) tools/cpu_dev.py broker --name $(CPU_NAME)

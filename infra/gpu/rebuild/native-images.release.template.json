@@ -1,0 +1,44 @@
+{
+  "archive": {
+    "compression": "gzip",
+    "name": "native-images.tar.gz",
+    "parts": [],
+    "sha256": null,
+    "size_bytes": null
+  },
+  "chunk_bytes_policy": 1800000000,
+  "image_ids": [
+    "sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6",
+    "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+    "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+    "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+    "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+    "sha256:5f86afd692d435807b5888c2a164ab875eee2168caea21c7b43c4e5624285644",
+    "sha256:72ed28f3de16579fd6ae9f292e38b154914c3240cee0c9c5769f949c086983bb",
+    "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+    "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+    "sha256:a74c33d2f22e35c5b63d07ba7fd98686deed99cf3ab46c208ce8737a827dc2fb",
+    "sha256:b310712323d662b4e64ff4e9954635787067ee8c508f656553279c389196a4e6",
+    "sha256:bf3cc5465895e681e8e8f8fb96d0cfc1ad5bf4b1c1810bf50524b84dce80bc61",
+    "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+    "sha256:d817a69f15570b207ebb70bf7d5d774b5c78183475191cdf89f6b0e0b48e055f",
+    "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+    "sha256:e4d14c77bc9d73843618037d4e6bdbc6c4e1837581afbfd48311d11049d78809",
+    "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+    "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20"
+  ],
+  "inventory_sha256": null,
+  "redistribution": {
+    "credential_scan_passed": false,
+    "reviewed": false,
+    "weights_included": null
+  },
+  "release_tag": null,
+  "scanner": {
+    "report_file": null,
+    "report_sha256": null,
+    "source_sha256": null
+  },
+  "schema_version": "tulshe-native-image-release-v1",
+  "source_revision": null
+}

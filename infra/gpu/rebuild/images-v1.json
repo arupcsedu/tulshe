@@ -1,0 +1,508 @@
+{
+  "actual_docker_calls": 0,
+  "actual_model_downloads": 0,
+  "archive_recommended_build_dependency_ids": [
+    "sha256:38a8323e0ff493271cbbbe831a4a61e229a46ac261c42ae8c60f1a6d602b9898",
+    "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47",
+    "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01",
+    "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+    "sha256:7c2b2648b8b94a91bcf52e43c7751b642576a6d19d3eb6c209590791f4fd043b"
+  ],
+  "archive_required_image_ids": [
+    "sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6",
+    "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+    "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+    "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+    "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+    "sha256:5f86afd692d435807b5888c2a164ab875eee2168caea21c7b43c4e5624285644",
+    "sha256:72ed28f3de16579fd6ae9f292e38b154914c3240cee0c9c5769f949c086983bb",
+    "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+    "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+    "sha256:a74c33d2f22e35c5b63d07ba7fd98686deed99cf3ab46c208ce8737a827dc2fb",
+    "sha256:b310712323d662b4e64ff4e9954635787067ee8c508f656553279c389196a4e6",
+    "sha256:bf3cc5465895e681e8e8f8fb96d0cfc1ad5bf4b1c1810bf50524b84dce80bc61",
+    "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+    "sha256:d817a69f15570b207ebb70bf7d5d774b5c78183475191cdf89f6b0e0b48e055f",
+    "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+    "sha256:e4d14c77bc9d73843618037d4e6bdbc6c4e1837581afbfd48311d11049d78809",
+    "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+    "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20"
+  ],
+  "current_cold_profile_count": 21,
+  "current_distinct_runtime_images": 18,
+  "historical_binary_rebuilt": false,
+  "image_closure": [
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "image-reference",
+        "zimage"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": [
+        "infra/gpu/image_pair.py",
+        "services/workers/image/Dockerfile.pair"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "image"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "conditioned-audio"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "research"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": [
+        "infra/gpu/qualify_fp8_recovery.py"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:38a8323e0ff493271cbbbe831a4a61e229a46ac261c42ae8c60f1a6d602b9898",
+      "present_in_controller_metadata": false,
+      "role": "additional_build_dependency",
+      "source_references": [
+        "services/workers/media/native/Dockerfile.maya"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:3a153aa7d7d257ce8c13dc882392a9d3ded88f5e0ccf86dbaeb6a1a06ebc0c47",
+      "present_in_controller_metadata": false,
+      "role": "additional_build_dependency",
+      "source_references": [
+        "infra/gpu/advanced_media.py",
+        "ml/native/profiles.py"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "conditioned-image"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:4b4a05a8e8fbaeb6c0d96c9003bd2dab32138990be658543508006043b6d2b01",
+      "present_in_controller_metadata": false,
+      "role": "additional_build_dependency",
+      "source_references": [
+        "ml/native/profiles.py"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+      "present_in_controller_metadata": false,
+      "role": "additional_build_dependency",
+      "source_references": [
+        "infra/gpu/conditioned-native-build.py"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "native-flux-adapter"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:5f86afd692d435807b5888c2a164ab875eee2168caea21c7b43c4e5624285644",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "native-qwen-adapter"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:72ed28f3de16579fd6ae9f292e38b154914c3240cee0c9c5769f949c086983bb",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:7c2b2648b8b94a91bcf52e43c7751b642576a6d19d3eb6c209590791f4fd043b",
+      "present_in_controller_metadata": false,
+      "role": "additional_build_dependency",
+      "source_references": [
+        "services/workers/media/native/Dockerfile.maya-toolchain"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "wan"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "music"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": [
+        "infra/gpu/music120_runtime.py"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "video-native1080",
+        "video-native720"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:a74c33d2f22e35c5b63d07ba7fd98686deed99cf3ab46c208ce8737a827dc2fb",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "speech-bengali"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:b310712323d662b4e64ff4e9954635787067ee8c508f656553279c389196a4e6",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "native-ace-adapter"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:bf3cc5465895e681e8e8f8fb96d0cfc1ad5bf4b1c1810bf50524b84dce80bc61",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "text"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": [
+        "ml/native/profiles.py"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "image-pair"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:d817a69f15570b207ebb70bf7d5d774b5c78183475191cdf89f6b0e0b48e055f",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": [
+        "infra/gpu/image_pair.py"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "effects",
+        "video"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": [
+        "infra/gpu/advanced_media.py",
+        "infra/gpu/video720_runtime.py"
+      ]
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "video720"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:e4d14c77bc9d73843618037d4e6bdbc6c4e1837581afbfd48311d11049d78809",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "speech"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    },
+    {
+      "actual_image_inspection_by_author": false,
+      "current_cold_profiles": [
+        "music120"
+      ],
+      "fresh_host_load_verified": false,
+      "image_id": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+      "present_in_controller_metadata": true,
+      "role": "installed_runtime",
+      "source_references": []
+    }
+  ],
+  "mutable_recipe_tags": [
+    {
+      "must_not_resolve_by_mutable_tag_on_fresh_host": true,
+      "source_references": [
+        "services/workers/media/native/Dockerfile.conditioned",
+        "services/workers/media/native/Dockerfile.conditioned-audio",
+        "services/workers/media/native/Dockerfile.conditioned-wan"
+      ],
+      "tag": "tulshe-media:kandinsky6-d043"
+    }
+  ],
+  "platform": {
+    "architecture": "amd64",
+    "automatic_model_start": false,
+    "gpu": "NVIDIA A100 80GB / SM80",
+    "maximum_gpu_devices": 2,
+    "maximum_running_cells_per_device": 1,
+    "os": "linux",
+    "qualified_physical_indices": [
+      0,
+      4
+    ]
+  },
+  "profiles": {
+    "conditioned-audio": {
+      "image_id": "sha256:278ce27f2dee532b97a75960eca0b2ea8c71bef4808c740cc8c7484f308bcf34",
+      "physical_device": 4
+    },
+    "conditioned-image": {
+      "image_id": "sha256:3bb868e13c117806a99c7ed8e39486adbcf385082667ceda4029c5f35588ba12",
+      "physical_device": 4
+    },
+    "effects": {
+      "image_id": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "physical_device": 4
+    },
+    "image": {
+      "image_id": "sha256:0e4bbc8ed4f617f80a5b6a2cfed8b6d5c895c732f6c4de3f766e408c429bfca3",
+      "physical_device": 0
+    },
+    "image-pair": {
+      "image_id": "sha256:d817a69f15570b207ebb70bf7d5d774b5c78183475191cdf89f6b0e0b48e055f",
+      "physical_device": 0
+    },
+    "image-reference": {
+      "image_id": "sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6",
+      "physical_device": 0
+    },
+    "music": {
+      "image_id": "sha256:940559207c273584914403c08a3cd90d4d00ce8211db85c6c0baa3acff21841b",
+      "physical_device": 4
+    },
+    "music120": {
+      "image_id": "sha256:f8d43e84032dfae06ed5a43d625446d2da0625c211665836d0403dc4c5932c20",
+      "physical_device": 4
+    },
+    "native-ace-adapter": {
+      "image_id": "sha256:bf3cc5465895e681e8e8f8fb96d0cfc1ad5bf4b1c1810bf50524b84dce80bc61",
+      "physical_device": 4
+    },
+    "native-flux-adapter": {
+      "image_id": "sha256:5f86afd692d435807b5888c2a164ab875eee2168caea21c7b43c4e5624285644",
+      "physical_device": 0
+    },
+    "native-qwen-adapter": {
+      "image_id": "sha256:72ed28f3de16579fd6ae9f292e38b154914c3240cee0c9c5769f949c086983bb",
+      "physical_device": 0
+    },
+    "research": {
+      "image_id": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "physical_device": 0
+    },
+    "speech": {
+      "image_id": "sha256:e820006d2add2dbc7471f79b9901a089bb57ab4633fef3af24b276357ee3bcd7",
+      "physical_device": 4
+    },
+    "speech-bengali": {
+      "image_id": "sha256:b310712323d662b4e64ff4e9954635787067ee8c508f656553279c389196a4e6",
+      "physical_device": 4
+    },
+    "text": {
+      "image_id": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1",
+      "physical_device": 0
+    },
+    "video": {
+      "image_id": "sha256:e3786343524994ac89040b248ff381d6ca711918c527ae750e0a9fc2e1c00649",
+      "physical_device": 4
+    },
+    "video-native1080": {
+      "image_id": "sha256:a74c33d2f22e35c5b63d07ba7fd98686deed99cf3ab46c208ce8737a827dc2fb",
+      "physical_device": 4
+    },
+    "video-native720": {
+      "image_id": "sha256:a74c33d2f22e35c5b63d07ba7fd98686deed99cf3ab46c208ce8737a827dc2fb",
+      "physical_device": 4
+    },
+    "video720": {
+      "image_id": "sha256:e4d14c77bc9d73843618037d4e6bdbc6c4e1837581afbfd48311d11049d78809",
+      "physical_device": 4
+    },
+    "wan": {
+      "image_id": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+      "physical_device": 4
+    },
+    "zimage": {
+      "image_id": "sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6",
+      "physical_device": 0
+    }
+  },
+  "public_registry_references": [
+    {
+      "availability_reverified": false,
+      "manifest_not_config_digest": true,
+      "reference": "lmsysorg/sglang@sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262",
+      "source_references": [
+        "infra/gpu/qualify_cache.py",
+        "infra/gpu/text-runtime-qwen38.py"
+      ]
+    },
+    {
+      "availability_reverified": false,
+      "manifest_not_config_digest": true,
+      "reference": "lmsysorg/sglang@sha256:b2947675b7736f6e51b18d0f1ef248fba904058b3c5340b2cf69db8b60f5a346",
+      "source_references": [
+        "infra/gpu/text-runtime-sglang.py"
+      ]
+    },
+    {
+      "availability_reverified": false,
+      "manifest_not_config_digest": true,
+      "reference": "pytorch/pytorch@sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385",
+      "source_references": [
+        "services/workers/media/native/Dockerfile.maya-packages"
+      ]
+    },
+    {
+      "availability_reverified": false,
+      "manifest_not_config_digest": true,
+      "reference": "vllm/vllm-openai@sha256:0d152595cd940ea1e0890fa190a37b7a86e3f7f0f5048ac3e2e4c14529fea833",
+      "source_references": [
+        "infra/gpu/qualify_cache.py",
+        "infra/gpu/text-runtime.py",
+        "services/workers/image/Dockerfile",
+        "services/workers/media/native/Dockerfile.acestep",
+        "services/workers/media/native/Dockerfile.kandinsky",
+        "services/workers/media/native/Dockerfile.speech"
+      ]
+    }
+  ],
+  "qualified_source_pins": {
+    "flux_training_peft_wheel": {
+      "filename": "peft-0.18.1-py3-none-any.whl",
+      "sha256": "0bf06847a3551e3019fc58c440cffc9a6b73e6e2962c95b52e224f77bbdb50f1"
+    },
+    "maya": {
+      "package_record_manifest_sha256": "e0d28ea7fd89898d863151dde4f5db83401531eb8d8d96451d54107182d6ea19",
+      "source_manifest": "services/workers/media/native/maya_assets.json",
+      "system_manifest_sha256": "00245bcedaba0d5304a85d69bb966f1692ecfd0eaa21961367ec8cb3cc457009"
+    },
+    "pair": {
+      "image_id": "sha256:d817a69f15570b207ebb70bf7d5d774b5c78183475191cdf89f6b0e0b48e055f",
+      "pipeline_source_sha256": "e625460449da51819ba940db2967306a554728b057275719fa4e6d67592f44c0",
+      "source_digest": "d7bb19aba7c3c2f2e48ba2bb3514c22a9328f7e75f385c128ea2541f5522f3a4"
+    },
+    "wan_flash_attention_wheel": {
+      "filename": "flash_attn-2.8.3+cu13torch2.10cxx11abiTRUE-cp312-cp312-linux_x86_64.whl",
+      "sha256": "910d8db9def162de5b7c15474b933e7e2371e93733b980e9d3c07cd3bf2f568e"
+    }
+  },
+  "release_archive_published": false,
+  "schema_version": "tulshe-gpu-rebuild-inventory-v1",
+  "source_metadata_only": true,
+  "source_recipe_sha256": {
+    "infra/gpu/advanced_media.py": "b2856ff32a10f08a64e8dff9a45b737f93736bfea17d6563c6c05e706e6486e7",
+    "infra/gpu/conditioned-native-build.py": "6116a667d653a6c55b28558206246a261b555b648df7a8748682acae75ad922e",
+    "infra/gpu/conditioned-wan-build.py": "8911a56f7570d098e69d1662949c1c42f762ea2459b2a7cbbab2b0013e8ea19c",
+    "infra/gpu/image_pair.py": "458464a6db3cdee871095094a6380dc0eaab29e49f37ab50954e38aa67360c39",
+    "infra/gpu/image_runtime.py": "72fe18b4c8ccdb49f0bc736c03780b6048ae0971286b9535b08a93e9e3a5e804",
+    "infra/gpu/maya.py": "ca5cdf86178d891afc36b6972f9c6ef0e96cd953d576635afdf3d33b0ed3faeb",
+    "infra/gpu/music120_runtime.py": "c2ee934c16f35d1ddacd9d51f805ef0367cc0ca76f9f1874ff9b82f6a91a5e36",
+    "infra/gpu/native_training.py": "ab190423a7e1784c543eab3ac12f1e62bdefbfb4b68c96eab0a6b708df8da27d",
+    "infra/gpu/qualify_cache.py": "d37c838966a27cc3e0ebb02524cbb54f4a230dfeab7a492795a65f7bd0b163d6",
+    "infra/gpu/qualify_fp8_recovery.py": "4cf62b96e4c8a231d129a5084de3b579d74233abcb3c95ba8928449a6e804b03",
+    "infra/gpu/resident_hardening.py": "02928628d88d628c287100b103094c250c8be5a2a61e1222422e7a7876cfb9b3",
+    "infra/gpu/text-runtime-qwen38.py": "658106d000dd7f497aa25f670b3fbe46aa61b5d5d3f9ac3220ccdec2dd8069f1",
+    "infra/gpu/text-runtime-sglang.py": "84b5b0f718898c98ae1761c84231827491c89bb81fababc3bcea5bed1dcdd6e4",
+    "infra/gpu/text-runtime.py": "76d4c9c7417fa34803257d30a9d3d93a8d667f1e311364c09309bcf0293331fb",
+    "infra/gpu/video720_runtime.py": "1e89dadcb7fc58048e1fb6742c2f5c9e352cc8d2a4375f12dcf3891c599750ac",
+    "ml/native/profiles.py": "a640b151d002d2836a5aea2d28bb9c7622ff29ee824d6b3d3818f49a3beb8c4e",
+    "services/workers/image/Dockerfile": "8b01f89bf77725034cbcec5d74063f04a6c51a1facb2b39105ce35908705f4c2",
+    "services/workers/image/Dockerfile.pair": "88132c7b2981ebe5d9a99d2d5c4c1641280a64fd3157b6ec45de89dd79ebb081",
+    "services/workers/media/native/Dockerfile.acestep": "87b82583e329469864502b38b6b2da54563a5d97afcbc7b66b7d9924bc09f6ce",
+    "services/workers/media/native/Dockerfile.conditioned": "38782e9819744c46b66a2ad9074f35d2703a5b246a224cc854ec9af6b94505e0",
+    "services/workers/media/native/Dockerfile.conditioned-audio": "1547cc967b12fff5484b707d63844065dd34bc9177b41980bd288d35fd3e61a5",
+    "services/workers/media/native/Dockerfile.conditioned-wan": "7241ae22d9b54eb8ed6475f62ce6bc8addf2398e34c255c759974b0f621e1e5c",
+    "services/workers/media/native/Dockerfile.kandinsky": "681a4066571888b2e91f8902d3ee4d7f3723a2fe890366d9f105b37d225e8aab",
+    "services/workers/media/native/Dockerfile.maya": "53d46d1b425676abd228fc00067f2d833131972ad78deffd8dce1afff582b84d",
+    "services/workers/media/native/Dockerfile.maya-packages": "113ed3f8964b999e880a954d26d5138ef88f9823d7f3674f16188f8fbdfeaf0c",
+    "services/workers/media/native/Dockerfile.maya-toolchain": "e98fb4e7e940bbfb3fbc7527178b312a22b3725182dcd26f8a3207241fccd395",
+    "services/workers/media/native/Dockerfile.speech": "72049df2ca4e9ec19cd6de249c584aa6dc1c6fcdcb87ef1ed6ce5f9bf57afd8d"
+  }
+}

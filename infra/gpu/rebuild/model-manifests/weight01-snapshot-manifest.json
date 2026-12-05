@@ -1,0 +1,102 @@
+{
+  "profile": "moss-codec",
+  "model_id": "OpenMOSS-Team/MOSS-Audio-Tokenizer",
+  "upstream_revision": "3cd226ba2947efa357ef453bcad111b6eafba782",
+  "license": "apache-2.0",
+  "gated": false,
+  "files": [
+    {
+      "path": "README.md",
+      "size_bytes": 10778,
+      "sha256": "795c97ec27b38994d4bee033dc3f6f0ad56763510deec3e04a5c1de385139223",
+      "upstream_sha256": null,
+      "git_blob": "9c7fd4615e79e32fa82deb5b66aa44b641252f50"
+    },
+    {
+      "path": "__init__.py",
+      "size_bytes": 52,
+      "sha256": "ed0b4910a5e53b1dfc3234cfcf96e2c6890d339f9134a3dfed8481d01b3768fd",
+      "upstream_sha256": null,
+      "git_blob": "be87d805388ff76659c35e7273e8c3687b55eeff"
+    },
+    {
+      "path": "config.json",
+      "size_bytes": 6601,
+      "sha256": "0f669e288d39c9c0ffae4e39babe5167b57e89d3132f0785655d1096a8da8e45",
+      "upstream_sha256": null,
+      "git_blob": "7683ae6ce1697e4ce5894de857a28d08df79ef59"
+    },
+    {
+      "path": "configuration_moss_audio_tokenizer.py",
+      "size_bytes": 12933,
+      "sha256": "349b7ff7e1b3f160f9c80df9a0311672b326b8b73e90459122fb39e6878962bf",
+      "upstream_sha256": null,
+      "git_blob": "d82791b43f5cb87256a810b8ee718c2ba4b685fa"
+    },
+    {
+      "path": "images/arch.png",
+      "size_bytes": 214969,
+      "sha256": "6a7108429fc230ead608a22837a27615aae3458f86e5e47d12fd3bd5d95c7058",
+      "upstream_sha256": "6a7108429fc230ead608a22837a27615aae3458f86e5e47d12fd3bd5d95c7058",
+      "git_blob": "7bb59af9d08abdd3435551df4959bd70b9e39a70"
+    },
+    {
+      "path": "images/pesq-nb.png",
+      "size_bytes": 743304,
+      "sha256": "107c2f8fb91247264497b50f0bb42f34390ce4593eed28ce4dfea47b88a36797",
+      "upstream_sha256": "107c2f8fb91247264497b50f0bb42f34390ce4593eed28ce4dfea47b88a36797",
+      "git_blob": "62cfc2242cb5e081946a2c04789753898db0d4ab"
+    },
+    {
+      "path": "images/pesq-wb.png",
+      "size_bytes": 511823,
+      "sha256": "ae7b264b13e8570c292d8843ce83fcf21e96360e2900c8e19a8ff837be3c90fd",
+      "upstream_sha256": "ae7b264b13e8570c292d8843ce83fcf21e96360e2900c8e19a8ff837be3c90fd",
+      "git_blob": "a37ea52507b11f51d37c3c83a471d7738a8bb859"
+    },
+    {
+      "path": "images/sim.png",
+      "size_bytes": 492914,
+      "sha256": "79c6340a32e1229ab89fdc71447aa0addf91f146d250b1c3416707c5aacee75d",
+      "upstream_sha256": "79c6340a32e1229ab89fdc71447aa0addf91f146d250b1c3416707c5aacee75d",
+      "git_blob": "1fca416f4cfc6054d3ecfda3bb03943fa9312038"
+    },
+    {
+      "path": "images/stoi.png",
+      "size_bytes": 440051,
+      "sha256": "86d2a427d213fbd8913052d0d16e87c2384a6643f26458314c8771b95eab89c4",
+      "upstream_sha256": "86d2a427d213fbd8913052d0d16e87c2384a6643f26458314c8771b95eab89c4",
+      "git_blob": "bbd49e891ce5d90a23c08b05ac8d29404875ac6d"
+    },
+    {
+      "path": "model-00001-of-00002.safetensors",
+      "size_bytes": 4998259168,
+      "sha256": "037f441ed30a0ab59f6049de83b824a1b3bd6feb7dbd46c3fbca41fc2f649f28",
+      "upstream_sha256": "037f441ed30a0ab59f6049de83b824a1b3bd6feb7dbd46c3fbca41fc2f649f28",
+      "git_blob": "176e76d9ecaed82fbc7149516701477c4769e362"
+    },
+    {
+      "path": "model-00002-of-00002.safetensors",
+      "size_bytes": 2100202560,
+      "sha256": "a187d73d2cda1c2d0676586d9d03c09c0a5813450266af32029c871493fc9582",
+      "upstream_sha256": "a187d73d2cda1c2d0676586d9d03c09c0a5813450266af32029c871493fc9582",
+      "git_blob": "bbe064fd21007d8ba810b6c6838873c9e411226e"
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size_bytes": 148113,
+      "sha256": "e107e83fee64adc3ccdb993975290cecb00fcf7d72cdaa388011abad16bcc82d",
+      "upstream_sha256": null,
+      "git_blob": "f29f2656102e41040db3d3e5223464249891b44e"
+    },
+    {
+      "path": "modeling_moss_audio_tokenizer.py",
+      "size_bytes": 70906,
+      "sha256": "65cae7744845f1b8ac65957e918cea508efe331a38e87b882b7530b6c8d7caa5",
+      "upstream_sha256": null,
+      "git_blob": "2956a4b4482433ad3face7f6ee7eb176891a449a"
+    }
+  ],
+  "bytes": 7101114172,
+  "checkpoint_digest": "158f27acf9e15743bd2384129b3a2462159e27d9fcac2e9a8f5a18148052972e"
+}
