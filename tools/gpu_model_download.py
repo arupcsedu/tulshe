@@ -193,8 +193,10 @@ def transfer(opener,model_fd,model_path,row,nonce,deadline,guard):
         guard();remaining(deadline);publish(fd,temp,name);return True
     finally:os.close(fd)
 
-def download_one(args):
-    value=plan(args);index,index_sha=read(args.index)
+def download_one(args, *, expected_index_sha=None):
+    value=plan(args)
+    if expected_index_sha is not None:need(value["metadata_index_sha256"]==expected_index_sha,"MODEL_BATCH_INDEX_CHANGED")
+    index,index_sha=read(args.index)
     need(index_sha==value["metadata_index_sha256"],"MODEL_INDEX_CHANGED")
     pin=next(r for r in index["entries"] if r["profile"]==args.profile)
     need(args.cache_root is not None and args.state_root is not None,"CACHE_AND_STATE_ROOT_REQUIRED")
@@ -272,6 +274,6 @@ def download(args):
     results=[]
     for profile in profiles:
         _,current_sha=read(args.index);need(current_sha==batch_sha,"MODEL_BATCH_INDEX_CHANGED")
-        scoped=SimpleNamespace(**vars(args));scoped.profile=profile;results.append(download_one(scoped))
+        scoped=SimpleNamespace(**vars(args));scoped.profile=profile;results.append(download_one(scoped,expected_index_sha=batch_sha))
     _,current_sha=read(args.index);need(current_sha==batch_sha,"MODEL_BATCH_INDEX_CHANGED")
     return {"schema_version":"tulshe-public-model-download-batch-v1","metadata_index_sha256":batch_sha,"profiles":len(results),"results":results,"controller_mutated":False,"model_loaded":False}

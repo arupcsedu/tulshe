@@ -167,9 +167,37 @@ class Download(unittest.TestCase):
         self.assertEqual(self.opener.calls,[])
     def test_all_profile_batch_pins_metadata_revision(self):
         self.args.profile='all';original=d.download_one
-        def changed(args):
-            result=original(args);self.f.index['source_revision']='c'*40;self.f.refresh();return result
+        def changed(args, *, expected_index_sha=None):
+            result=original(args,expected_index_sha=expected_index_sha);self.f.index['source_revision']='c'*40;self.f.refresh();return result
         with patch.object(d,'download_one',side_effect=changed),self.assertRaisesRegex(d.Refused,'MODEL_BATCH_INDEX_CHANGED'):self.run_download()
+    def test_batch_member_plan_a_to_b_to_a_refuses_before_state_or_http(self):
+        self.args.profile='all';original_download=d.download_one;original_plan=d.plan;original_bytes=self.f.index_path.read_bytes()
+        def plan_b(args):
+            self.f.index['source_revision']='c'*40;self.f.refresh()
+            return original_plan(args)
+        def restored(args,**kwargs):
+            try:return original_download(args,**kwargs)
+            finally:put(self.f.index_path,original_bytes)
+        with patch.object(d,'plan',side_effect=plan_b),patch.object(d,'download_one',side_effect=restored),\
+             patch.object(d,'directory',wraps=d.directory)as directory,patch.object(d,'make_opener',return_value=self.opener)as opener,\
+             self.assertRaisesRegex(d.Refused,'MODEL_BATCH_INDEX_CHANGED'):
+            self.run_download()
+        self.assertEqual(self.f.index_path.read_bytes(),original_bytes)
+        self.assertEqual(list(self.cache.iterdir()),[]);self.assertEqual(list(self.state.iterdir()),[])
+        directory.assert_not_called();opener.assert_not_called();self.assertEqual(self.opener.calls,[])
+    def test_batch_passes_original_index_sha_to_each_member(self):
+        self.args.profile='all';self.f.index['entries'].append({**self.f.entry,'profile':'synthetic_second'});self.f.refresh()
+        _,expected=d.read(self.args.index)
+        with patch.object(d,'download_one',return_value={'synthetic_result':True})as member:
+            result=self.run_download()
+        self.assertEqual(member.call_count,2)
+        self.assertEqual([call.args[0].profile for call in member.call_args_list],[self.f.entry['profile'],'synthetic_second'])
+        self.assertTrue(all(call.kwargs=={'expected_index_sha':expected}for call in member.call_args_list))
+        self.assertEqual(result['metadata_index_sha256'],expected)
+    def test_single_profile_keeps_optional_batch_guard_default(self):
+        with patch.object(d,'download_one',return_value={'synthetic_result':True})as member:
+            self.assertEqual(self.run_download(),{'synthetic_result':True})
+        member.assert_called_once_with(self.args)
     def test_network_error_diagnostic_omits_url_and_auth_query(self):
         from contextlib import redirect_stdout
         output=io.StringIO()
