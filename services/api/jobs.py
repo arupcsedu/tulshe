@@ -218,6 +218,10 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     if image_edit.selected(cap):
         image_edit.validate_quote(conn,workspace['id'],body,cap)
         return (cap,resolution) if with_routing else cap
+    from . import image_pair
+    if image_pair.selected(cap):
+        image_pair.validate_quote(conn,workspace['id'],body,cap)
+        return (cap,resolution) if with_routing else cap
     if cap['route']=='native-maya-tts':
         from .maya import validate_inputs
         validate_inputs(inputs,body.get('parameters',{}))
@@ -366,6 +370,8 @@ def quote(conn,workspace,user,body):
         payload['conditioning_refs']=validate_conditioning(conn,workspace['id'],body,cap)
     from . import image_edit
     if image_edit.selected(cap):payload['conditioning_refs']=image_edit.validate_quote(conn,workspace['id'],body,cap)
+    from . import image_pair
+    if image_pair.selected(cap):payload['conditioning_refs']=image_pair.validate_quote(conn,workspace['id'],body,cap)
     if cap.get('data_handling_terms'):payload['data_handling_terms']=cap['data_handling_terms']
     if cap.get('research_model_pins'):payload['research_model_pins']=cap['research_model_pins']
     if cap.get('research_web_pins'):payload['research_web_pins']=cap['research_web_pins']
@@ -417,6 +423,8 @@ def admit(conn,workspace,user,quote_id,key):
     if q.get('parent_job_id'):draft_parent(conn,workspace['id'],q['parent_job_id'],q['project_id'])
     from . import image_edit
     if image_edit.selected(q):image_edit.validate_accepted(conn,q)
+    from . import image_pair
+    if image_pair.selected(q):image_pair.validate_accepted(conn,q)
     from .operations import assert_route
     assert_route(conn,q)
     if q['route']=='native-private-adapter':
@@ -456,6 +464,10 @@ def admit(conn,workspace,user,quote_id,key):
         if q.get('conditioning')!=cap.get('conditioning') or q.get('limits')!=cap.get('limits'):
             fail(409,'release_withdrawn','The accepted image-edit policy changed. Request a fresh quote.')
         image_edit.validate_accepted(conn,q)
+    if image_pair.selected(q):
+        if q.get('limits')!=cap.get('limits'):
+            fail(409,'release_withdrawn','The accepted pair-image policy changed. Request a fresh quote.')
+        image_pair.validate_accepted(conn,q)
     if q.get('research_model_pins') and q['research_model_pins']!=cap.get('research_model_pins'):fail(409,'release_withdrawn','The accepted research pipeline changed. Request a fresh quote before starting it.')
     if q['route'] in {'native-kandinsky-video-720','native-kandinsky-video-hd'} and q.get('limits')!=cap.get('limits'):
         fail(409,'release_withdrawn','The accepted video component pins or execution limits changed. Request a fresh quote.')
@@ -516,16 +528,19 @@ def admit(conn,workspace,user,quote_id,key):
     # workers already skip outboxes bearing a Temporal workflow ID. Recheck
     # after capacity arbitration, which may have waited for another writer.
     temporal_dispatch=native_temporal.recheck(q,temporal_dispatch,resource["task_queue"])
+    if image_pair.selected(q):image_pair.validate_accepted(conn,q)
     ident=uid("job")
     conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
     billing.reserve(conn,workspace["id"],ident,q["max_credits"],is_external(q))
     queue=resource['task_queue']
     conn.execute("INSERT INTO outbox(job_id,task_queue,workflow_id) VALUES(%s,%s,%s)",(ident,queue,native_temporal.workflow_id(ident,temporal_dispatch)))
     capacity.reserve(conn,ident,workspace,resource,policy)
+    if image_pair.selected(q):image_pair.validate_accepted(conn,q)
     assert_document_live(conn,q)
     emit(conn,ident,"state",{"state":"queued","charge_state":"reserved","reserved_credits":q["max_credits"]})
     audit(conn,workspace["id"],user["user_id"],"job.admitted",ident,{"quote_id":quote_id,"max_credits":q["max_credits"]})
     assert_document_live(conn,q)
+    if image_pair.selected(q):image_pair.validate_accepted(conn,q)
     return public_job(get_job(conn,workspace["id"],ident),conn=conn)
 
 def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expected_worker_lease=None,publication_guard=None):
@@ -535,7 +550,7 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
     from .operations import assert_writer
     assert_writer(conn)
     from . import fixed_tools
-    worker_refund_fenced=(fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
+    worker_refund_fenced=(fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
     def check_worker_lease():
         from .worker import _owns,LeaseLost
         assert_writer(conn)
@@ -585,9 +600,12 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
         if held_text:
             charged,result=0,None
             conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
+    from . import image_pair
+    if state=='completed' and image_pair.selected(job['payload']):image_pair.validate_result_publication(conn,job['payload'],result)
     billing.settle(conn,job,charged)
     if worker_refund_fenced:check_worker_lease()
     if publication_guard:publication_guard()
+    if state=='completed' and image_pair.selected(job['payload']):image_pair.validate_result_publication(conn,job['payload'],result)
     if state=='completed'and job['payload'].get('route')=='native-private-adapter':
         from .native_private import validate_result
         validate_result(conn,job['payload'],result)

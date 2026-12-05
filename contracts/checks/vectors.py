@@ -25,6 +25,22 @@ def build_vectors(fixtures):
     asset = deepcopy(fixtures["asset"][1])
     credits = deepcopy(fixtures["credits"][1])
     project = deepcopy(fixtures["project"][1])
+    pair_refs = [{"asset_id": "asset_pair_"+str(i), "workspace_id": quote["workspace_id"],
+        "project_id": quote["project_id"], "sha256": str(i)*64, "mime_type": "image/png",
+        "size_bytes": 1024+i, "width": 256, "height": 256,
+        "expires_at": "2026-11-15T20:00:00.123456+00:00"} for i in (1,2)]
+    pair_quote = dict(quote, capability_id="image-flux-klein-pair-edit", mode="image",
+        model_id="black-forest-labs/FLUX.2-klein-4B", route="native-diffusers-pair-image",
+        release_id="flux2-klein-e7b7dc27-d037-pair-reference-v1",
+        input={"prompt":"Combine two original geometric fixtures.","asset_ids":[r["asset_id"] for r in pair_refs]},
+        parameters={"width":512,"height":512,"num_inference_steps":4,"seed":42},
+        conditioning_refs={"references":pair_refs})
+    add("quote-pair-image-ordered", "Quote", pair_quote)
+    reversed_quote=deepcopy(pair_quote)
+    reversed_quote["input"]["asset_ids"].reverse()
+    reversed_quote["conditioning_refs"]["references"].reverse()
+    add("quote-pair-image-reversed-order", "Quote", reversed_quote)
+    add("quote-single-reference-legacy", "Quote", dict(quote, conditioning_refs={"reference":pair_refs[0]}))
     for state in ["queued", "processing", "validating", "completed", "partial", "failed", "cancelled"]:
         value = dict(job, state=state, charge_state="reserved", charged_credits=0,
                      released_credits=0, output_text="", result=None, error=None)

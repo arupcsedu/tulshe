@@ -225,11 +225,24 @@ data class ConditioningAssetRef(
     val `expires_at`: String,
 )
 @Serializable
+data class PairConditioningAssetRef(
+    val `asset_id`: String,
+    val `workspace_id`: String,
+    val `project_id`: String,
+    val `sha256`: String,
+    val `mime_type`: String,
+    val `size_bytes`: Long,
+    val `width`: Long,
+    val `height`: Long,
+    val `expires_at`: String,
+)
+@Serializable
 data class ConditioningRefs(
     val `reference`: ConditioningAssetRef? = null,
     val `master`: ConditioningAssetRef? = null,
     val `master_offset_ms`: Long? = null,
     val `duration_ms`: Long? = null,
+    val `references`: List<PairConditioningAssetRef>? = null,
 )
 @Serializable
 data class ConditioningRequirements(
@@ -1369,8 +1382,7 @@ data class SafetyCase(
     val `duplicate`: Boolean? = null,
 )
 @Serializable
-data class SafetyRecheckRequest(
-)
+class SafetyRecheckRequest
 @Serializable
 data class SafetyAppealRequest(
     val `reason`: String,

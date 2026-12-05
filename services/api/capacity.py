@@ -34,7 +34,7 @@ def requirements(q):
     elif route in {'native-vllm-text','native-dedicated-text'}:pool='gpu-text'
     elif route=='native-sglang-text-64k-bf16':pool='gpu-research64k'
     elif route in {'wikipedia-qwen38-research','approved-web-qwen38-research','original-corpus-qwen38-reasoning','native-sglang-text'}:pool='gpu-research'
-    elif route=='native-diffusers-image':pool='gpu-image'
+    elif route in {'native-diffusers-image','native-diffusers-pair-image'}:pool='gpu-image'
     elif route=='native-private-adapter':
         pool=q.get('resource_pool_id')
         if pool not in {'gpu-text','gpu-image','gpu-media'}:fail(503,'capacity_unavailable','This private model has no admitted GPU pool.')
@@ -57,7 +57,11 @@ def requirements(q):
     elif pool=='gpu-text':gpu=180000
     elif pool=='gpu-research':gpu=180000 if route=='native-sglang-text' else 600000 # text or two research stages
     elif pool=='gpu-image':
-        if route=='native-conditioned-video' and q.get('conditioning',{}).get('target')=='wan22-performer':
+        if route=='native-diffusers-pair-image':
+            if type(limits.get('max_execution_seconds'))is not int or limits['max_execution_seconds']!=180:
+                fail(503,'capacity_unavailable','The exact pair-image execution budget changed.')
+            gpu=180000
+        elif route=='native-conditioned-video' and q.get('conditioning',{}).get('target')=='wan22-performer':
             from .conditioning import accepted_execution_seconds
             gpu=accepted_execution_seconds(q)*1000
         else:gpu=600000 if route=='native-conditioned-video' else 120000

@@ -7,9 +7,14 @@ struct ContractVectors {
     static func main() throws {
         let legacyAnswer = FixedJSONValue(answer: "")
         precondition(legacyAnswer.title == nil && legacyAnswer.bullets == nil)
+        let legacyRefs = ConditioningRefs(reference: nil, master: nil, master_offset_ms: nil, duration_ms: nil)
+        precondition(legacyRefs.references == nil)
         let folder = URL(fileURLWithPath: CommandLine.arguments[1])
         let document = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("contract-vectors.json"))) as! [String: Any]
         let decoder = JSONDecoder(), encoder = JSONEncoder()
+        let emptyRequest = try decoder.decode(SafetyRecheckRequest.self, from: Data("{}".utf8))
+        let emptyWire = try JSONSerialization.jsonObject(with: encoder.encode(emptyRequest)) as! [String: Any]
+        precondition(emptyWire.isEmpty)
         func roundtrip<T: Codable>(_ type: T.Type, _ value: Any) throws -> Any {
             let instance = try decoder.decode(type, from: JSONSerialization.data(withJSONObject: value))
             return try JSONSerialization.jsonObject(with: encoder.encode(instance))

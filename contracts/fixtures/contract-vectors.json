@@ -3313,6 +3313,216 @@
       }
     },
     {
+      "id": "quote-pair-image-ordered",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "image-flux-klein-pair-edit",
+        "conditioning_refs": {
+          "references": [
+            {
+              "asset_id": "asset_pair_1",
+              "expires_at": "2026-11-15T20:00:00.123456+00:00",
+              "height": 256,
+              "mime_type": "image/png",
+              "project_id": "project_fixture",
+              "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "size_bytes": 1025,
+              "width": 256,
+              "workspace_id": "workspace_alpha"
+            },
+            {
+              "asset_id": "asset_pair_2",
+              "expires_at": "2026-11-15T20:00:00.123456+00:00",
+              "height": 256,
+              "mime_type": "image/png",
+              "project_id": "project_fixture",
+              "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "size_bytes": 1026,
+              "width": 256,
+              "workspace_id": "workspace_alpha"
+            }
+          ]
+        },
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [
+            "asset_pair_1",
+            "asset_pair_2"
+          ],
+          "prompt": "Combine two original geometric fixtures."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "image",
+        "model_id": "black-forest-labs/FLUX.2-klein-4B",
+        "parameters": {
+          "height": 512,
+          "num_inference_steps": 4,
+          "seed": 42,
+          "width": 512
+        },
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "flux2-klein-e7b7dc27-d037-pair-reference-v1",
+        "retention_days": 30,
+        "route": "native-diffusers-pair-image",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v3"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-pair-image-reversed-order",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "image-flux-klein-pair-edit",
+        "conditioning_refs": {
+          "references": [
+            {
+              "asset_id": "asset_pair_2",
+              "expires_at": "2026-11-15T20:00:00.123456+00:00",
+              "height": 256,
+              "mime_type": "image/png",
+              "project_id": "project_fixture",
+              "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "size_bytes": 1026,
+              "width": 256,
+              "workspace_id": "workspace_alpha"
+            },
+            {
+              "asset_id": "asset_pair_1",
+              "expires_at": "2026-11-15T20:00:00.123456+00:00",
+              "height": 256,
+              "mime_type": "image/png",
+              "project_id": "project_fixture",
+              "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "size_bytes": 1025,
+              "width": 256,
+              "workspace_id": "workspace_alpha"
+            }
+          ]
+        },
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [
+            "asset_pair_2",
+            "asset_pair_1"
+          ],
+          "prompt": "Combine two original geometric fixtures."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "image",
+        "model_id": "black-forest-labs/FLUX.2-klein-4B",
+        "parameters": {
+          "height": 512,
+          "num_inference_steps": 4,
+          "seed": 42,
+          "width": 512
+        },
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "flux2-klein-e7b7dc27-d037-pair-reference-v1",
+        "retention_days": 30,
+        "route": "native-diffusers-pair-image",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v3"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
+      "id": "quote-single-reference-legacy",
+      "schema": "Quote",
+      "value": {
+        "cancel_terms": "Queued cancellation releases all credits. Running work without usable output releases all credits.",
+        "capability_id": "text-standard",
+        "conditioning_refs": {
+          "reference": {
+            "asset_id": "asset_pair_1",
+            "expires_at": "2026-11-15T20:00:00.123456+00:00",
+            "height": 256,
+            "mime_type": "image/png",
+            "project_id": "project_fixture",
+            "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "size_bytes": 1025,
+            "width": 256,
+            "workspace_id": "workspace_alpha"
+          }
+        },
+        "consent": null,
+        "created_at": "2026-11-14T20:00:00Z",
+        "expires_at": "2026-11-14T20:05:00Z",
+        "funding_source": "allowance",
+        "id": "quote_fixture",
+        "input": {
+          "asset_ids": [],
+          "prompt": "Write a short welcome to Tulshe."
+        },
+        "input_digest": "7412aaeeb1ebb3b27bb7c3f28e045536e774a850f32ffbafc3df76da8c5f8728",
+        "limits": {
+          "input_tokens": 8000,
+          "output_tokens": 2000
+        },
+        "max_credits": 20,
+        "mode": "text",
+        "model_id": "fixture-text",
+        "parameters": {},
+        "partial_terms": "Explicit text stop saves the available partial and charges a proportional amount within the maximum.",
+        "price_version": "price_2026_11_v5",
+        "project_id": "project_fixture",
+        "release_id": "fixture-text-v1",
+        "retention_days": 30,
+        "route": "fixture-vllm",
+        "routing": {
+          "capability_id": "text-standard",
+          "difficulty": "standard",
+          "limitation": "Difficulty does not replace an explicitly selected model.",
+          "mode_group": "text",
+          "reason": "Using your explicitly selected model.",
+          "selection": "explicit",
+          "task_type": "text",
+          "version": "routing_2026_11_v3"
+        },
+        "workspace_id": "workspace_alpha"
+      }
+    },
+    {
       "id": "job-queued",
       "schema": "Job",
       "value": {

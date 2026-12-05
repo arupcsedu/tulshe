@@ -55,7 +55,7 @@ def failure_details(error):
 def _terminal_options(job):
     from .fixed_tools import selected
     payload=job.get('payload',{})
-    return {'expected_worker_lease':job.get('_lease_token')} if selected(payload) or payload.get('route') in {'native-private-adapter','native-maya-tts'} or payload.get('mode') in {'research_brief','deep_research'} else {}
+    return {'expected_worker_lease':job.get('_lease_token')} if selected(payload) or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image'} or payload.get('mode') in {'research_brief','deep_research'} else {}
 
 
 def _text_intent(job, *, structured=False):
@@ -191,7 +191,7 @@ def execute(job):
     try:return _execute(job,lost)
     except LeaseLost:
         from .fixed_tools import selected
-        if not selected(job['payload']) and job['payload'].get('mode') not in {'research_brief','deep_research'} and job['payload'].get('route')!='native-maya-tts':raise
+        if not selected(job['payload']) and job['payload'].get('mode') not in {'research_brief','deep_research'} and job['payload'].get('route') not in {'native-maya-tts','native-diffusers-pair-image'}:raise
         # A worker refund can lose its lease while waiting for a credit lot.
         # The transaction has rolled back; a current owner decides the outcome.
         return
@@ -211,6 +211,7 @@ def _execute(job,lost):
     live_provider=is_live(q) and q['environment_profile']=='provider-staging'
     def interrupted():return lost.is_set() or cancelled(ident)
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
+    native_pair=q['mode']=='image' and q['route']=='native-diffusers-pair-image' and q['environment_profile']=='gpu-staging'
     trained_text=q['mode']=='text' and q['route']=='trained-smollm-cpu' and q['environment_profile']=='cpu-pretrained-staging'
     private_text=q['mode']=='text' and q['route']=='trained-private-smollm-cpu' and q['environment_profile']=='cpu-private-pretrained-staging'
     native_private=q['route']=='native-private-adapter'and q['environment_profile']=='gpu-staging'
@@ -231,7 +232,7 @@ def _execute(job,lost):
     web_research='research' in q['mode'] and q['route']=='approved-web-readonly' and q['environment_profile']=='approved-web-read-only'
     document_research='research' in q['mode'] and q['route']=='workspace-documents-readonly'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_private or native_maya or native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
         if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
         if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
@@ -240,7 +241,7 @@ def _execute(job,lost):
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
         if document_research and q['environment_profile']!='workspace-documents-local':raise ValueError('The local workspace document profile changed')
-        if q['environment_profile']!='cpu-dev' and not (native_private or native_maya or native_image or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
         if structured:
             fixed_json.assert_current(q)
             fixed_json.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
@@ -307,6 +308,42 @@ def _execute(job,lost):
             result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest','conditioning_adapter_digest','conditioning_target')})
             _publish(job,result,path,'video/mp4',metadata)
             return
+        elif native_pair:
+            from . import image_pair
+            from .db import digest
+            from services.workers.image.pair_client import generate_pair_image
+            from services.workers.image.validation import ImageError
+            folder=attempt_folder(job)
+            folder.mkdir(parents=True,mode=0o700,exist_ok=True)
+            path=folder/'image.png'
+            try:
+                with image_pair.local_references(q) as references:
+                    with transaction() as conn:
+                        conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+                        current=jobs.internal_job(conn,workspace,ident,True)
+                        if not _owns(conn,job):raise LeaseLost('Pair-image dispatch lease was superseded')
+                        if current['state'] in config.TERMINAL or current['cancel_requested']:
+                            raise InterruptedError('Pair-image work was cancelled before native dispatch')
+                        if current['payload']!=q:raise ImageError('IMAGE_PROFILE','The accepted pair-image input changed before dispatch')
+                        image_pair.validate_accepted(conn,current['payload'])
+                        request_hash=digest({'input_digest':q['input_digest'],'conditioning_refs':q['conditioning_refs'],
+                                             'conditioning_adapter_digest':q['conditioning_adapter_digest'],
+                                             'runtime_image_digest':q['runtime_image_digest'],'release_id':q['release_id']})
+                        inserted=conn.execute('INSERT INTO inference_attempts(job_id,workspace_id,route,request_hash,lease_token) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING job_id',
+                                              (ident,workspace,q['route'],request_hash,job.get('_lease_token'))).fetchone()
+                        if not inserted:raise ImageError('ATTEMPT_EXISTS','The original pair-image intent exists; never redispatch inference')
+                    metadata=generate_pair_image(q['input']['prompt'],q['parameters'],path,request_id=ident,job_id=ident,
+                        workspace_id=workspace,references=references,conditioning_refs=q['conditioning_refs'],
+                        model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q['checkpoint_digest'],
+                        runtime_image_digest=q['runtime_image_digest'],conditioning_adapter_digest=q['conditioning_adapter_digest'],
+                        cancelled=interrupted)
+                image_pair.validate_output_binding(q,metadata)
+                result['provenance'].update({key:metadata[key] for key in ('checkpoint_digest','runtime_image_digest',
+                    'upstream_revision','conditioning_adapter_digest','upstream_pipeline_sha256')})
+                _publish(job,result,path,'image/png',metadata)
+                return
+            finally:
+                shutil.rmtree(folder,ignore_errors=True)
         elif native_image:
             from services.workers.image.client import generate_image
             from . import image_edit
@@ -487,7 +524,8 @@ def _execute(job,lost):
 def _publish(job,result,path,mime,metadata):
     """Commit verified bytes and result together, after cancellation arbitration."""
     q=job['payload'];ident=job['id'];workspace=job['workspace_id'];asset_id=uid('asset')
-    from . import image_edit,native_private
+    from . import image_edit,image_pair,native_private
+    reference_policy=image_pair if image_pair.selected(q) else image_edit
     manifest={**metadata,**result['provenance'],'schema_version':'1.0.0','asset_id':asset_id,'workspace_id':workspace,'project_id':q['project_id'],'job_id':ident,'capability_id':q['capability_id'],'created_at':now().isoformat(),'expires_at':(now()+timedelta(days=q['retention_days'])).isoformat()}
     object_key=f'{workspace}/{asset_id}';target=None;published=False
     try:
@@ -504,9 +542,9 @@ def _publish(job,result,path,mime,metadata):
                 native_private.assert_current(conn,q)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),native_private.source_expiry(q)).isoformat()
                 native_private.validate_result(conn,q,{'assets':[manifest]})
-            if image_edit.selected(q):
-                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),image_edit.source_expiry(q)).isoformat()
-                image_edit.validate_publication(conn,q,manifest)
+            if reference_policy.selected(q):
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),reference_policy.source_expiry(q)).isoformat()
+                reference_policy.validate_publication(conn,q,manifest)
             if q['route']=='editor-export':
                 from .editing import validate_export,source_expiry
                 validate_export(conn,{'id':workspace},q)
@@ -526,7 +564,7 @@ def _publish(job,result,path,mime,metadata):
             if not _owns(conn,job):raise LeaseLost('The export lease was superseded')
             if current['state'] in config.TERMINAL:return
             if current['cancel_requested']:
-                jobs.terminal(conn,workspace,ident,'cancelled');return
+                jobs.terminal(conn,workspace,ident,'cancelled',**_terminal_options(job));return
             from .operations import assert_route
             assert_route(conn,q,accepted=True)
             if q['route']=='native-maya-tts':
@@ -537,9 +575,9 @@ def _publish(job,result,path,mime,metadata):
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),native_private.source_expiry(q)).isoformat()
                 native_private.validate_result(conn,q,{'assets':[manifest]})
                 stored_metadata['manifest']=manifest
-            if image_edit.selected(q):
-                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),image_edit.source_expiry(q)).isoformat()
-                image_edit.validate_publication(conn,q,manifest)
+            if reference_policy.selected(q):
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),reference_policy.source_expiry(q)).isoformat()
+                reference_policy.validate_publication(conn,q,manifest)
                 stored_metadata['manifest']=manifest
             if q['route']=='editor-export':
                 from .editing import validate_export,source_expiry
@@ -566,11 +604,12 @@ def _hold_result(conn,job,result,decision,asset_id=None):
     from .operations import assert_writer
     assert_writer(conn)
     research=job['payload'].get('mode') in {'research_brief','deep_research'}
-    if research and not _owns(conn,job):raise LeaseLost('A stale research worker cannot quarantine a report')
+    pair_image=job['payload'].get('route')=='native-diffusers-pair-image'
+    if (research or pair_image) and not _owns(conn,job):raise LeaseLost('A stale research worker cannot quarantine a report')
     sealed=crypto.seal_json(result,context='quarantined-job:'+job['workspace_id']+':'+job['id'])
     conn.execute('INSERT INTO quarantined_results(job_id,asset_id,result_ciphertext) VALUES(%s,%s,%s) ON CONFLICT(job_id) DO NOTHING',(job['id'],asset_id,jsonb(sealed)))
     conn.execute("UPDATE jobs SET state='validating',result=NULL,output_text='',error=%s,updated_at=now() WHERE id=%s",(jsonb({'code':'safety_review_required','message':'The result is held for a safety decision.','details':decision.public()}),job['id']))
-    if research and not _owns(conn,job):raise LeaseLost('The research hold lease expired before retention')
+    if (research or pair_image) and not _owns(conn,job):raise LeaseLost('The output hold lease expired before retention')
     from .execution_accounting import close as close_lease
     close_lease(conn,job['id'],'safety_hold',expected_token=job.get('_lease_token'))
     conn.execute('UPDATE outbox SET done=true,lease_until=NULL,lease_token=NULL WHERE job_id=%s',(job['id'],))
@@ -614,9 +653,10 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     if current["state"] in config.TERMINAL:return
     if current['cancel_requested']:
         jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled',**_terminal_options(job));return
-    from . import image_edit,native_private
+    from . import image_edit,image_pair,native_private
     from fastapi import HTTPException
-    reference_edit=image_edit.selected(current['payload'])
+    reference_policy=image_pair if image_pair.selected(current['payload']) else image_edit
+    reference_edit=reference_policy.selected(current['payload'])
     from services.workers.media.native.validation import MediaError
     maya_model=current['payload'].get('route')=='native-maya-tts'
     def maya_guard():
@@ -639,7 +679,7 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
             native_private.invalidate(conn,job,result);return
     def reference_guard():
         if not _owns(conn,job):raise LeaseLost('A stale reference-edit worker cannot publish or settle')
-        image_edit.validate_result_publication(conn,current['payload'],result)
+        reference_policy.validate_result_publication(conn,current['payload'],result)
     if reference_edit:
         try:reference_guard()
         except HTTPException:

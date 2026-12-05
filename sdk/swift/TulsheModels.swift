@@ -842,11 +842,60 @@ extension ConditioningAssetRef {
         try c.encode(self.`expires_at`, forKey: .`expires_at`)
     }
 }
+public struct PairConditioningAssetRef: Codable, Sendable {
+    public let `asset_id`: String
+    public let `workspace_id`: String
+    public let `project_id`: String
+    public let `sha256`: String
+    public let `mime_type`: String
+    public let `size_bytes`: Int64
+    public let `width`: Int64
+    public let `height`: Int64
+    public let `expires_at`: String
+}
+extension PairConditioningAssetRef {
+    private enum CodingKeys: String, CodingKey {
+        case `asset_id`
+        case `workspace_id`
+        case `project_id`
+        case `sha256`
+        case `mime_type`
+        case `size_bytes`
+        case `width`
+        case `height`
+        case `expires_at`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`asset_id` = try c.decode(String.self, forKey: .`asset_id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`sha256` = try c.decode(String.self, forKey: .`sha256`)
+        self.`mime_type` = try c.decode(String.self, forKey: .`mime_type`)
+        self.`size_bytes` = try c.decode(Int64.self, forKey: .`size_bytes`)
+        self.`width` = try c.decode(Int64.self, forKey: .`width`)
+        self.`height` = try c.decode(Int64.self, forKey: .`height`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`asset_id`, forKey: .`asset_id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`sha256`, forKey: .`sha256`)
+        try c.encode(self.`mime_type`, forKey: .`mime_type`)
+        try c.encode(self.`size_bytes`, forKey: .`size_bytes`)
+        try c.encode(self.`width`, forKey: .`width`)
+        try c.encode(self.`height`, forKey: .`height`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+    }
+}
 public struct ConditioningRefs: Codable, Sendable {
     public let `reference`: ConditioningAssetRef?
     public let `master`: ConditioningAssetRef?
     public let `master_offset_ms`: Int64?
     public let `duration_ms`: Int64?
+    public let `references`: [PairConditioningAssetRef]?
 }
 extension ConditioningRefs {
     private enum CodingKeys: String, CodingKey {
@@ -854,6 +903,7 @@ extension ConditioningRefs {
         case `master`
         case `master_offset_ms`
         case `duration_ms`
+        case `references`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -861,6 +911,7 @@ extension ConditioningRefs {
         self.`master` = try c.decodeIfPresent(ConditioningAssetRef.self, forKey: .`master`)
         self.`master_offset_ms` = try c.decodeIfPresent(Int64.self, forKey: .`master_offset_ms`)
         self.`duration_ms` = try c.decodeIfPresent(Int64.self, forKey: .`duration_ms`)
+        self.`references` = try c.decodeIfPresent([PairConditioningAssetRef].self, forKey: .`references`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -868,6 +919,16 @@ extension ConditioningRefs {
         try c.encodeIfPresent(self.`master`, forKey: .`master`)
         try c.encodeIfPresent(self.`master_offset_ms`, forKey: .`master_offset_ms`)
         try c.encodeIfPresent(self.`duration_ms`, forKey: .`duration_ms`)
+        try c.encodeIfPresent(self.`references`, forKey: .`references`)
+    }
+}
+extension ConditioningRefs {
+    public init(reference: ConditioningAssetRef?, master: ConditioningAssetRef?, master_offset_ms: Int64?, duration_ms: Int64?) {
+        self.reference = reference
+        self.master = master
+        self.master_offset_ms = master_offset_ms
+        self.duration_ms = duration_ms
+        self.references = nil
     }
 }
 public struct ConditioningRequirements: Codable, Sendable {
@@ -5336,15 +5397,15 @@ extension SafetyCase {
     }
 }
 public struct SafetyRecheckRequest: Codable, Sendable {
-}
-extension SafetyRecheckRequest {
-    private enum CodingKeys: String, CodingKey {
-    }
+    public init() {}
     public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let c = try decoder.singleValueContainer()
+        let fields = try c.decode([String: JSONValue].self)
+        guard fields.isEmpty else { throw DecodingError.dataCorruptedError(in: c, debugDescription: "Expected an empty request object") }
     }
     public func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
+        var c = encoder.singleValueContainer()
+        try c.encode([String: JSONValue]())
     }
 }
 public struct SafetyAppealRequest: Codable, Sendable {

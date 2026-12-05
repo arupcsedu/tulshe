@@ -1,0 +1,13 @@
+# Root supplies an actual closed source digest and stages the image stopped.
+# This exact image contains the reviewed installed Flux2KleinPipeline source.
+FROM sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6
+ARG TULSHE_PAIR_SOURCE_DIGEST
+COPY services /opt/tulshe/services
+RUN ["python3", "-c", "from pathlib import Path;root=Path('/opt/tulshe');root.chmod(0o755);code=root/'services';code.chmod(0o755);[(p.chmod(0o755 if p.is_dir() else 0o644)) for p in code.rglob('*')]"]
+RUN test ${#TULSHE_PAIR_SOURCE_DIGEST} = 64
+LABEL com.tulshe.image-pair.source_digest=${TULSHE_PAIR_SOURCE_DIGEST}
+LABEL com.tulshe.image-pair.base_image=sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6
+ENV PYTHONPATH=/opt/tulshe HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+WORKDIR /opt/tulshe
+ENTRYPOINT ["python3", "-m", "services.workers.image.pair_server"]
+CMD []

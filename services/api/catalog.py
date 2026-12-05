@@ -152,6 +152,10 @@ def capabilities(plan,workspace_id=None,*,capability_id=None):
     for cap in image_capabilities(plan,config.PLANS[plan]["retention_days"]):
         cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=routing.PARTIAL_TERMS)
         result.append(cap)
+    from services.workers.image.pair_catalog import capability as pair_image_capability
+    pair_image=pair_image_capability(config.PLANS[plan]['retention_days'])
+    pair_image.setdefault('cancel_terms',routing.CANCEL_TERMS)
+    result.append(pair_image)
     from .provider_runtime import capabilities as provider_capabilities
     result.extend(provider_capabilities(plan,config.PLANS[plan]['retention_days']))
     result.extend(workspace_document_capabilities(plan,config.PLANS[plan]['retention_days']))

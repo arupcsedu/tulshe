@@ -66,6 +66,7 @@ BASE_CELLS={
 OPTIONAL_CELLS={
  'speech-bengali':Cell('tulshe-speech-maya-bn-gpu4',4,18117,18117,32768,120),
  'image-reference':Cell('tulshe-image-reference-gpu0',0,18101,18101,32768),
+ 'image-pair':Cell('tulshe-image-pair-gpu0',0,18118,18118,32768),
  'zimage':Cell('tulshe-zimage-gpu0',0,18114,18114,32768),
  'video-native720':Cell('tulshe-video-native720-gpu4',4,18115,18115,34816,900),
  'video-native1080':Cell('tulshe-video-native1080-gpu4',4,18116,18116,53248,1200),

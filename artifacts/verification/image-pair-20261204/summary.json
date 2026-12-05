@@ -1,0 +1,53 @@
+{
+  "allowed_a100_devices": [
+    0,
+    4
+  ],
+  "browser_native_qualification": false,
+  "canonical_profile_count": 21,
+  "capability_id": "image-flux-klein-pair-edit",
+  "combined_source_bytes": 20971520,
+  "combined_source_pixels": 1048576,
+  "external_dependencies": [
+    "Independent reference-fidelity/visual reviewers",
+    "Licensed LTX access remains unavailable",
+    "Selected native pipelines do not support exact1080p/6s or masks"
+  ],
+  "generation_enabled_in_main": false,
+  "human_reviewed": false,
+  "implementation_present": true,
+  "installed_stopped": true,
+  "legacy_one_reference_source_digest": "3fb54c076352513aa5889e783e5a721f41ce6bbcc458ec88796e6b20ed3438c9",
+  "max_allowed_a100_devices": 2,
+  "max_output_images": 1,
+  "max_reference_images": 2,
+  "native_generation_calls": 0,
+  "native_model_starts": 0,
+  "native_qualification": false,
+  "new_profile": "image-pair",
+  "per_source_bytes": 10485760,
+  "physical_gpu": 0,
+  "production_eligible": false,
+  "quality_qualified": false,
+  "release_id": "flux2-klein-e7b7dc27-d037-pair-reference-v1",
+  "root_verification": {
+    "full_web_cases": 779,
+    "installer_controller_cases": 147,
+    "integrated_python_cases": 213,
+    "jvm_and_swift_empty_object_smokes": "passed",
+    "owned_postgresql_cases_including_legacy": 49,
+    "pair_schema_cases": 18,
+    "portable_current_roundtrips": 471,
+    "portable_current_snapshots_per_language": 157,
+    "portable_legacy_snapshots_per_language": 115,
+    "suites_overlap_not_summed": true,
+    "swift_old_conditioning_constructor": "passed",
+    "web_production_build": "passed",
+    "web_typecheck": "passed"
+  },
+  "runtime_image_digest": "sha256:e32b49feabe77c835aab51c6a053fc2f74ee84709bede152c3e784df7e459455",
+  "schema_version": "1.0.0",
+  "schema_version_unchanged_additive": true,
+  "scope": "Implemented default-off pair capability, offline/owned-PG/web-codec verification and actual stopped-cell installation; native model/browser generation pending",
+  "source_digest": "fbf756cbb79a05b6a09d6d42ab7ad8fbf1305bc107848847d06cea8d424d1119"
+}

@@ -1,4 +1,4 @@
-import type {Capabilities, Capability, Quote} from '../../../sdk/typescript';
+import type {Asset, Capabilities, Capability, Quote} from '../../../sdk/typescript';
 import {DOCUMENT_ROUTE,documentAttachmentError} from './workspaceDocuments';
 import {retentionDays,availabilityInstant,quotedDocumentDeadline} from './availability';
 import {quoteExpired} from './state';
@@ -94,6 +94,65 @@ export function restoreCreation(value: string | null, workspace: string): Prepar
 export function supportsImageReferences(capability?: Capability): boolean {
   return capability?.supports_reference_images === true && capability.inputs?.includes('image') === true;
 }
+const PAIR_ID='image-flux-klein-pair-edit',PAIR_ROUTE='native-diffusers-pair-image';
+export function isPairImage(capability?:Capability):boolean {
+  return capability?.id===PAIR_ID&&capability.route===PAIR_ROUTE&&capability.mode==='image'&&!capability.conditioning;
+}
+function isPairQuote(quote?:Quote):boolean {
+  return quote?.capability_id===PAIR_ID&&quote.route===PAIR_ROUTE&&quote.mode==='image';
+}
+export function pairSubmissionRecovery(prepared:PreparedCreation|null):boolean {
+  return prepared?.phase==='uncertain'&&isPairQuote(prepared.quote);
+}
+export function restoredPairAssetIDs(prepared:PreparedCreation|null):string[]|null {
+  if(!prepared||!isPairQuote(prepared.quote))return null;
+  const ids=prepared.quote.input?.asset_ids;
+  return Array.isArray(ids)?ids.filter((id):id is string=>typeof id==='string').slice(0,20):[];
+}
+type ImagePromptAsset={mime_type:string;state:string}&Partial<Pick<Asset,'id'|'workspace_id'|'project_id'|'size_bytes'|'sha256'|'expires_at'|'technical'|'manifest'>>;
+function referenceDimension(asset:ImagePromptAsset,key:'width'|'height'):unknown {
+  return asset.technical?.[key]??asset.manifest?.[key];
+}
+export function imageReferenceLabel(capability:Capability|undefined,index:number,filename:string):string {
+  return isPairImage(capability)?`Reference ${index+1}: ${filename}`:filename;
+}
+export function pairUploadError(capability:Capability|undefined,assets:ImagePromptAsset[],file:{type:string;size:number},resumeID?:string):string|null {
+  if(!isPairImage(capability))return null;
+  const other=assets.filter(asset=>!resumeID||asset.id!==resumeID);
+  if(other.length>=2)return 'Two reference images are already attached. Remove one before adding another.';
+  if(!['image/png','image/jpeg'].includes(file.type))return 'Choose a PNG or JPEG reference image.';
+  if(!Number.isSafeInteger(file.size)||file.size<1||file.size>10*1024**2)return 'Each reference image must be at most 10 MiB.';
+  if(other.reduce((sum,asset)=>sum+(asset.size_bytes??0),0)+file.size>20*1024**2)return 'The two reference images must total at most 20 MiB.';
+  return null;
+}
+export function samePairInputs(quote:Quote,assets:Asset[]):boolean {
+  if(quote.capability_id!==PAIR_ID&&quote.route!==PAIR_ROUTE)return true;
+  if(!isPairQuote(quote)||assets.length!==2)return false;
+  const refs=quote.conditioning_refs as unknown;
+  if(!refs||typeof refs!=='object'||Array.isArray(refs)||Object.keys(refs).length!==1||!('references' in refs))return false;
+  const values=refs.references;
+  if(!Array.isArray(values)||values.length!==2||!Array.isArray(quote.input.asset_ids)||quote.input.asset_ids.length!==2)return false;
+  if(assets[0].id===assets[1].id||assets[0].sha256===assets[1].sha256)return false;
+  let pixels=0;
+  for(let index=0;index<2;index++) {
+    const ref=values[index] as Record<string,unknown>|null,asset=assets[index];
+    if(!ref||typeof ref!=='object'||Array.isArray(ref)||Object.keys(ref).sort().join(',')!=='asset_id,expires_at,height,mime_type,project_id,sha256,size_bytes,width,workspace_id')return false;
+    if(quote.input.asset_ids[index]!==asset.id||ref.asset_id!==asset.id||ref.sha256!==asset.sha256
+      ||ref.workspace_id!==quote.workspace_id||asset.workspace_id!==quote.workspace_id
+      ||ref.project_id!==quote.project_id||asset.project_id!==quote.project_id
+      ||ref.mime_type!==asset.mime_type||!['image/png','image/jpeg'].includes(asset.mime_type)
+      ||ref.size_bytes!==asset.size_bytes||!Number.isSafeInteger(asset.size_bytes)||asset.size_bytes<1||asset.size_bytes>10*1024**2)return false;
+    for(const key of ['width','height'] as const) {
+      const value=ref[key],known=referenceDimension(asset,key);
+      if(typeof value!=='number'||!Number.isSafeInteger(value)||value<32||value>1024||value%32)return false;
+      if(known!==undefined&&known!==null&&known!==value)return false;
+    }
+    const expiry=availabilityInstant(ref.expires_at),shown=availabilityInstant(asset.expires_at);
+    if(expiry===null||shown===null||expiry!==shown)return false;
+    pixels+=(ref.width as number)*(ref.height as number);
+  }
+  return pixels<=1048576;
+}
 export function supportsPromptFiles(capability?:Capability,parameters:Record<string,unknown>={}):boolean {
   if(parameters.tool_preset!==undefined)return false;
   if(capability&&['research_brief','deep_research'].includes(capability.mode))return capability.route===DOCUMENT_ROUTE;
@@ -138,7 +197,30 @@ export function validateCreationParameters(capability: Capability | undefined, p
   }
   return null;
 }
-export function imageInputError(capability: Capability | undefined, assets: {mime_type:string;state:string}[]): string | null {
+export function imageInputError(capability: Capability | undefined, assets: ImagePromptAsset[],scope:{projectID?:string;workspaceID?:string;now?:number}={}): string | null {
+  if(capability?.id===PAIR_ID) {
+    if(!isPairImage(capability)||!supportsImageReferences(capability))return 'The two-reference model changed. Refresh models before creating.';
+    if(assets.length!==2)return 'Attach exactly two reference images, in the order you want the model to use them.';
+    if(assets.some(asset=>!['image/png','image/jpeg'].includes(asset.mime_type)))return 'Choose two PNG or JPEG reference images.';
+    if(assets.some(asset=>asset.state!=='ready'))return 'Wait until both reference images pass validation.';
+    if(assets.some(asset=>typeof asset.id!=='string'||!asset.id||typeof asset.sha256!=='string'||!/^[a-f0-9]{64}$/.test(asset.sha256)))return 'Refresh the two validated reference images before creating.';
+    if(assets[0].id===assets[1].id||assets[0].sha256===assets[1].sha256)return 'Choose two distinct original reference images.';
+    const project=scope.projectID??assets[0].project_id,workspace=scope.workspaceID??assets[0].workspace_id;
+    if(!project||!workspace||assets.some(asset=>asset.project_id!==project||asset.workspace_id!==workspace))return 'Both reference images must belong to the current workspace and project.';
+    if(assets.some(asset=>typeof asset.size_bytes!=='number'||!Number.isSafeInteger(asset.size_bytes)||asset.size_bytes<1||asset.size_bytes>10*1024**2))return 'Each reference image must be at most 10 MiB.';
+    if(assets.reduce((sum,asset)=>sum+(asset.size_bytes??0),0)>20*1024**2)return 'The two reference images must total at most 20 MiB.';
+    let pixels=0;
+    for(const asset of assets) {
+      const width=referenceDimension(asset,'width'),height=referenceDimension(asset,'height');
+      for(const value of [width,height])if(value!==undefined&&value!==null&&(typeof value!=='number'||!Number.isSafeInteger(value)||value<32||value>1024||value%32))return 'Reference sides must be 32–1024 pixels in multiples of 32.';
+      if(typeof width==='number'&&typeof height==='number')pixels+=width*height;
+      if(asset.expires_at!==undefined&&asset.expires_at!==null) {
+        const expiry=availabilityInstant(asset.expires_at),instant=scope.now??Date.now();
+        if(expiry===null||!Number.isSafeInteger(instant)||expiry<=BigInt(instant)*1000n)return 'A reference image expired. Choose two current images.';
+      }
+    }
+    return pixels>1048576?'The two references must total at most 1,048,576 pixels.':null;
+  }
   if (!assets.length) return null;
   if (!supportsImageReferences(capability)) return 'This image model supports text prompts only. Remove attached files to create an image.';
   if (assets.some(asset=>!['image/png','image/jpeg'].includes(asset.mime_type))) return 'Choose a supported PNG or JPEG reference image.';

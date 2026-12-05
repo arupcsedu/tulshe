@@ -52,7 +52,21 @@ schemas = {
  "Consent": obj({"accepted": B, "provider": S, "region": S, "retention_policy": S, "policy_version": S, "accepted_at": DT}, ["accepted", "provider", "region", "policy_version"]),
  "PerformerConsent": obj({"accepted":{"type":"boolean","const":True},"purpose":enum(["performer-animation"]),"version":enum(["performer-animation-v1"]),"subject_id":{"type":"string","minLength":1,"maxLength":128},"reference_asset_id":S,"evidence_id":{"type":"string","minLength":1,"maxLength":160},"accepted_at":DT},["accepted","purpose","version","subject_id","reference_asset_id","evidence_id","accepted_at"],additionalProperties=False),
  "ConditioningAssetRef": obj({"asset_id":S,"workspace_id":S,"project_id":S,"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"mime_type":S,"size_bytes":I,"width":I,"height":I,"expires_at":DT},["asset_id","sha256","mime_type","size_bytes","expires_at"],additionalProperties=False),
- "ConditioningRefs": obj({"reference":ref("ConditioningAssetRef"),"master":ref("ConditioningAssetRef"),"master_offset_ms":I,"duration_ms":{"type":"integer","enum":[5000]}},[],additionalProperties=False),
+ "PairConditioningAssetRef": obj({
+    "asset_id": {"type":"string","minLength":1,"maxLength":160},
+    "workspace_id": {"type":"string","minLength":1,"maxLength":160},
+    "project_id": {"type":"string","minLength":1,"maxLength":160},
+    "sha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "mime_type": enum(["image/png","image/jpeg"]),
+    "size_bytes": {"type":"integer","minimum":1,"maximum":10485760},
+    "width": {"type":"integer","minimum":32,"maximum":1024,"multipleOf":32},
+    "height": {"type":"integer","minimum":32,"maximum":1024,"multipleOf":32},
+    "expires_at": DT,
+ },["asset_id","workspace_id","project_id","sha256","mime_type","size_bytes","width","height","expires_at"],additionalProperties=False),
+ "ConditioningRefs": obj({"reference":ref("ConditioningAssetRef"),"master":ref("ConditioningAssetRef"),"master_offset_ms":I,"duration_ms":{"type":"integer","enum":[5000]},
+    "references":{"type":"array","items":ref("PairConditioningAssetRef"),"minItems":2,"maxItems":2,"uniqueItems":True,
+                  "description":"Exactly two ordered source identities. The pair variant cannot include legacy single-reference or master fields; the server additionally enforces distinct IDs/checksums and aggregate bounds."}},
+    [],additionalProperties=False,allOf=[{"if":{"required":["references"]},"then":{"maxProperties":1}}]),
  "ConditioningRequirements": obj({"target":S,"reference_image":enum(["required","unsupported"]),"master_audio":enum(["required","editor-only","unsupported"]),"performer_consent_required":B,"model_conditions_on_audio":B,"adapter_digest":nullable(S)},["target","reference_image","master_audio","performer_consent_required","model_conditions_on_audio"]),
  "JobInput": obj({"reference_asset_id":S,"performer_consent":ref("PerformerConsent"),"prompt": {"type": "string", "minLength": 1, "maxLength": 262144, "description":"Bounded transport ceiling; only the explicit qualified BF16 64K capability accepts beyond legacy 32000 Unicode codepoints. Exact route UTF-8 and full-template token admission remain authoritative."}, "asset_ids": arr(S), "lyrics": S, "style": S, "master_asset_id": S, "master_offset_ms": I}, ["prompt"]),
  "QuoteRequest": obj({"project_id": S, "capability_id": {"type":"string", "description":"Use auto for server-owned task/difficulty routing, or an exact existing capability ID."}, "mode_group": enum(["text", "image", "music", "video", "research"]), "task_type": enum(["text", "image", "song", "speech", "effects", "video", "research"]), "difficulty": {**enum(["simple", "standard", "advanced"]), "default":"standard"}, "selection": enum(["auto", "explicit"]), "input": ref("JobInput"), "parameters": ANY, "consent": nullable(ref("Consent"))}, ["project_id", "capability_id", "input"]),
@@ -523,6 +537,17 @@ def generated_swift():
         if name=="FixedJSONValue":
             out.append(SWIFT_JSON_OBJECT)
             continue
+        if not schema["properties"] and schema.get("additionalProperties") is False:
+            out.extend([f"public struct {name}: Codable, Sendable {{",
+                "    public init() {}",
+                "    public init(from decoder: Decoder) throws {",
+                "        let c = try decoder.singleValueContainer()",
+                "        let fields = try c.decode([String: JSONValue].self)",
+                "        guard fields.isEmpty else { throw DecodingError.dataCorruptedError(in: c, debugDescription: \"Expected an empty request object\") }",
+                "    }", "    public func encode(to encoder: Encoder) throws {",
+                "        var c = encoder.singleValueContainer()",
+                "        try c.encode([String: JSONValue]())", "    }", "}"])
+            continue
         out.append(f"public struct {name}: Codable, Sendable {{")
         for field, spec in schema["properties"].items():
             ty = language_type(spec, "swift")
@@ -557,6 +582,12 @@ def generated_swift():
                 "        self.asset_id = asset_id", "        self.offset_ms = offset_ms",
                 "        self.duration_ms = duration_ms", "        self.fade_in_ms = fade_in_ms",
                 "        self.fade_out_ms = fade_out_ms", "        self.framing = nil", "    }", "}"])
+        if name=="ConditioningRefs":
+            out.extend(["extension ConditioningRefs {",
+                "    public init(reference: ConditioningAssetRef?, master: ConditioningAssetRef?, master_offset_ms: Int64?, duration_ms: Int64?) {",
+                "        self.reference = reference", "        self.master = master",
+                "        self.master_offset_ms = master_offset_ms", "        self.duration_ms = duration_ms",
+                "        self.references = nil", "    }", "}"])
         if name=="FixedJSONValue":
             # Optional let fields do not supply default memberwise arguments.
             # Retain the original answer-only initializer for source consumers.
@@ -600,6 +631,9 @@ def generated_kotlin():
     for name, schema in schemas.items():
         if name=="FixedJSONValue":
             out.append(KOTLIN_JSON_OBJECT)
+            continue
+        if not schema["properties"]:
+            out.extend(["@Serializable", f"class {name}"])
             continue
         out.extend(["@Serializable", f"data class {name}("])
         for field, spec in schema["properties"].items():

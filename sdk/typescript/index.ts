@@ -187,11 +187,23 @@ export interface ConditioningAssetRef {
   height?: number;
   expires_at: string;
 }
+export interface PairConditioningAssetRef {
+  asset_id: string;
+  workspace_id: string;
+  project_id: string;
+  sha256: string;
+  mime_type: "image/png" | "image/jpeg";
+  size_bytes: number;
+  width: number;
+  height: number;
+  expires_at: string;
+}
 export interface ConditioningRefs {
   reference?: ConditioningAssetRef;
   master?: ConditioningAssetRef;
   master_offset_ms?: number;
   duration_ms?: 5000;
+  references?: Array<PairConditioningAssetRef>;
 }
 export interface ConditioningRequirements {
   target: string;

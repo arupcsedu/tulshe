@@ -1901,6 +1901,18 @@
       },
       "ConditioningRefs": {
         "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "references"
+              ]
+            },
+            "then": {
+              "maxProperties": 1
+            }
+          }
+        ],
         "properties": {
           "duration_ms": {
             "enum": [
@@ -1917,6 +1929,16 @@
           },
           "reference": {
             "$ref": "#/components/schemas/ConditioningAssetRef"
+          },
+          "references": {
+            "description": "Exactly two ordered source identities. The pair variant cannot include legacy single-reference or master fields; the server additionally enforces distinct IDs/checksums and aggregate bounds.",
+            "items": {
+              "$ref": "#/components/schemas/PairConditioningAssetRef"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "uniqueItems": true
           }
         },
         "required": [],
@@ -4503,6 +4525,70 @@
           "answer",
           "title",
           "bullets"
+        ],
+        "type": "object"
+      },
+      "PairConditioningAssetRef": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "height": {
+            "maximum": 1024,
+            "minimum": 32,
+            "multipleOf": 32,
+            "type": "integer"
+          },
+          "mime_type": {
+            "enum": [
+              "image/png",
+              "image/jpeg"
+            ],
+            "type": "string"
+          },
+          "project_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 10485760,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "width": {
+            "maximum": 1024,
+            "minimum": 32,
+            "multipleOf": 32,
+            "type": "integer"
+          },
+          "workspace_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "workspace_id",
+          "project_id",
+          "sha256",
+          "mime_type",
+          "size_bytes",
+          "width",
+          "height",
+          "expires_at"
         ],
         "type": "object"
       },

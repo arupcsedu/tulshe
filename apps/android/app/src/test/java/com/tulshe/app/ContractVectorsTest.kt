@@ -59,6 +59,7 @@ class ContractVectorsTest {
         val legacyAnswer = FixedJSONValue(answer = "")
         assertNull(legacyAnswer.title)
         assertNull(legacyAnswer.bullets)
+        assertEquals("{}", json.encodeToString(SafetyRecheckRequest()))
         val vectors = json.parseToJsonElement(resource("contract-vectors.json")).jsonObject
         val snapshots = vectors.getValue("snapshots").jsonArray
         val output = buildJsonObject {

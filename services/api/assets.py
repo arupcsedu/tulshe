@@ -55,6 +55,8 @@ def assert_safe(conn,row):
     assert_route(conn,cap,accepted=True)
     from .document_lifecycle import assert_asset_live
     assert_asset_live(conn,row)
+    from .image_pair import assert_asset_sources
+    assert_asset_sources(conn,row)
 
 def tombstone(conn,workspace,ident):
     """Revoke an original and its recorded derivative lineage in one transaction."""
@@ -73,6 +75,20 @@ def tombstone(conn,workspace,ident):
     enqueue_asset(conn,workspace,[row['id'] for row in rows])
     from .document_lifecycle import revoke
     revoke(conn,workspace,[row['id'] for row in rows])
+    # A source can disappear before a generated output row exists. Revoke those
+    # accepted jobs in this controller-owned workspace transaction as well.
+    ids=[row['id'] for row in rows]
+    if ids:
+        from . import image_pair,jobs
+        affected=conn.execute("SELECT * FROM jobs WHERE workspace_id=%s AND payload->>'capability_id'=%s "
+                              "AND state NOT IN ('completed','partial','failed','cancelled') "
+                              "AND (payload->'input'->'asset_ids') ?| %s ORDER BY id FOR UPDATE",
+                              (workspace,image_pair.CAPABILITY,ids)).fetchall()
+        for job in affected:
+            conn.execute('UPDATE jobs SET cancel_requested=true WHERE id=%s',(job['id'],))
+            jobs.terminal(conn,workspace,job['id'],'cancelled',error={
+                'code':'image_pair_source_changed','message':'An original reference was withdrawn. The hold was released.'})
+            conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
     return rows
 
 def path_for(row):
