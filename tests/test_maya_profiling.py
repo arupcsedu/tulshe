@@ -159,8 +159,11 @@ class FakeTorch:
     def __enter__(self): return self
     def __exit__(self, *_): pass
     def export_chrome_trace(self, path):
-        assert path.startswith('/proc/self/fd/')
-        Path(path).write_text(json.dumps({'traceEvents': self.events}))
+        assert path.startswith('/proc/' + str(os.getpid()) + '/fd/') and path.endswith('/trace')
+        Path(path + '.tmp').write_text(json.dumps({'traceEvents': self.events}))
+        try: os.remove(path)
+        except FileNotFoundError: pass
+        os.rename(path + '.tmp', path)
     def work(self):
         self.events.append({'cat': 'kernel', 'ph': 'X', 'ts': self.tick + 1, 'dur': 2, 'args': {'device': 0}}); self.tick += 4
 

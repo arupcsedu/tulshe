@@ -47,11 +47,24 @@ An absent/failed capture never becomes zero measured time.
 ## Anonymous raw export and private projection
 
 Torch CPU+CUDA profiling disables shapes, memory, stack, FLOPs and module capture.
-The raw Chrome trace exports exclusively through an anonymous Linux memfd at
-`/proc/self/fd/<owned-fd>`. A child-local file-size limit bounds export at512MiB;
+Raw Chrome trace bytes export exclusively into an anonymous Linux memfd. Python
+builds without the optional Linux wrappers use libc `memfd_create` and verify
+the same anonymous inode, close-on-exec flag and complete Linux seals.
+
+Kineto uses a [temporary-name and rename protocol](https://github.com/pytorch/kineto/blob/5e7501833f1021ce6f618572d3baf657b6319658/libkineto/src/output_json.cpp).
+A fresh mode0700 directory on verified `/dev/shm` tmpfs contains only a symlink
+from `trace.tmp` to the exact memfd. A process directory-FD path anchors the
+export; Kineto renames that same symlink to `trace`. Before/after checks bind its
+inode, target, owner, directory and original descriptor. Only the exact owned
+aliases and empty directory are removed; unknown entries are retained and fail
+measurement. No named regular raw-trace file or persistent-disk fallback exists.
+The protocol does not claim an atomic defense against arbitrary concurrent
+same-UID modification inside its private directory.
+
+A child-local file-size limit bounds export at512MiB;
 the prior signal/limit settings are restored even on failure. The memfd is sealed
 against writes/growth/shrink, fully stream-validated and hashed, then closed. No
-named raw trace file is created. This bounds exported raw bytes, not Torch's
+named regular raw trace file is created. This bounds exported raw bytes, not Torch's
 internal collector memory; the isolated runtime still needs its resource limits.
 
 The streaming parser retains at most one source value (1MiB) with bounded reader

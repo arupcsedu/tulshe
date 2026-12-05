@@ -1,4 +1,7 @@
-"""Opt-in one-child profiler mechanics; no raw trace ever uses a disk path.
+"""Opt-in one-child profiler; raw bytes stay in a sealed anonymous memfd.
+
+Kineto's temporary-name protocol uses owned symlink aliases in private tmpfs.
+There is no named regular raw-trace file or persistent-disk fallback.
 
 The caller retains physical-device ownership, native deadlines, engine teardown,
 child reap and all web/SQL custody. Unknown profiler/CUDA drain MUST keep its
@@ -9,6 +12,7 @@ import ctypes
 import fcntl
 import os
 import resource
+import secrets
 import signal
 import stat
 import sys
@@ -19,6 +23,128 @@ from . import request_kernel as kernel
 
 _LOCK = threading.Lock()
 FINALIZATION_SECONDS = 30
+_TMPFS_ROOT = '/dev/shm'
+
+
+def _identity(info):
+    return (info.st_dev, info.st_ino, info.st_uid, info.st_gid,
+            stat.S_IFMT(info.st_mode), stat.S_IMODE(info.st_mode), info.st_nlink)
+
+
+def _tmpfs(descriptor):
+    """Check the open Linux filesystem, rather than trusting its pathname."""
+    query = ctypes.CDLL(None, use_errno=True).fstatfs
+    query.argtypes = [ctypes.c_int, ctypes.c_void_p]; query.restype = ctypes.c_int
+    data = ctypes.create_string_buffer(4096)
+    kernel.need(query(descriptor, data) == 0
+                and ctypes.c_long.from_buffer(data).value == 0x01021994,
+                'REQUEST_EXPORT_TMPFS_REQUIRED')
+
+
+class _ExportAlias:
+    """One private tmpfs symlink renamed by the unchanged Kineto exporter.
+
+    Directory-FD paths keep the actual export attached to the original directory.
+    Full and parent-relative path checks reject detachment at every boundary.
+    This cooperative protocol does not claim atomic compare-and-unlink against
+    an arbitrary concurrent same-UID actor. No existing entry is adopted.
+    """
+    def __init__(self, descriptor):
+        self.descriptor = descriptor; self.parent = self.directory = None
+        self.name = self.parent_identity = self.directory_identity = self.link_identity = None
+        self.raw_identity = _identity(os.fstat(descriptor))
+        self.target = '/proc/' + str(os.getpid()) + '/fd/' + str(descriptor)
+        try:
+            flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+            self.parent = os.open(_TMPFS_ROOT, flags)
+            self.parent_identity = _identity(os.fstat(self.parent))[:-1]
+            _tmpfs(self.parent)
+            self._parent_guard()
+            # mkdir and symlink are exclusive: no retry, adoption or overwrite.
+            self.name = 'tulshe-kernel-export-' + secrets.token_hex(16)
+            os.mkdir(self.name, 0o700, dir_fd=self.parent)
+            self.directory = os.open(self.name, flags, dir_fd=self.parent)
+            self.directory_identity = _identity(os.fstat(self.directory))
+            self._directory_guard()
+            os.symlink(self.target, 'trace.tmp', dir_fd=self.directory)
+            self.link_identity = _identity(os.stat('trace.tmp', dir_fd=self.directory, follow_symlinks=False))
+            self.guard('trace.tmp', seals=0)
+        except BaseException:
+            self.close(primary=True)
+            raise
+
+    def _parent_guard(self):
+        actual = os.fstat(self.parent)
+        kernel.need(_identity(actual)[:-1] == self.parent_identity
+                    and _identity(os.stat(_TMPFS_ROOT, follow_symlinks=False))[:-1] == self.parent_identity
+                    and stat.S_ISDIR(actual.st_mode) and actual.st_uid in (0, os.geteuid())
+                    and stat.S_IMODE(actual.st_mode) == 0o1777
+                    and fcntl.fcntl(self.parent, fcntl.F_GETFD) & fcntl.FD_CLOEXEC,
+                    'REQUEST_EXPORT_PARENT_CHANGED')
+
+    def _directory_guard(self):
+        self._parent_guard(); actual = os.fstat(self.directory)
+        kernel.need(_identity(actual) == self.directory_identity
+                    and _identity(os.stat(self.name, dir_fd=self.parent, follow_symlinks=False)) == self.directory_identity
+                    and _identity(os.stat(_TMPFS_ROOT + '/' + self.name, follow_symlinks=False)) == self.directory_identity
+                    and stat.S_ISDIR(actual.st_mode) and actual.st_uid == os.geteuid()
+                    and stat.S_IMODE(actual.st_mode) == 0o700 and actual.st_nlink == 2
+                    and actual.st_dev == self.parent_identity[0]
+                    and fcntl.fcntl(self.directory, fcntl.F_GETFD) & fcntl.FD_CLOEXEC,
+                    'REQUEST_EXPORT_DIRECTORY_CHANGED')
+
+    def _raw_guard(self, seals):
+        kernel.need(_identity(os.fstat(self.descriptor)) == self.raw_identity
+                    and _identity(os.stat(self.target)) == self.raw_identity
+                    and fcntl.fcntl(self.descriptor, fcntl.F_GETFD) & fcntl.FD_CLOEXEC
+                    and fcntl.fcntl(self.descriptor, 1034) == seals,
+                    'REQUEST_EXPORT_MEMFD_CHANGED')
+
+    def _link_guard(self, name):
+        info = os.stat(name, dir_fd=self.directory, follow_symlinks=False)
+        kernel.need(_identity(info) == self.link_identity and stat.S_ISLNK(info.st_mode)
+                    and info.st_uid == os.geteuid() and info.st_nlink == 1
+                    and os.readlink(name, dir_fd=self.directory) == self.target
+                    and _identity(os.stat(name, dir_fd=self.directory)) == self.raw_identity,
+                    'REQUEST_EXPORT_ALIAS_CHANGED')
+
+    def guard(self, name, *, seals):
+        self._directory_guard(); self._raw_guard(seals)
+        kernel.need(set(os.listdir(self.directory)) == {name}, 'REQUEST_EXPORT_ALIAS_ENTRIES')
+        self._link_guard(name)
+
+    @property
+    def path(self):
+        self.guard('trace.tmp', seals=0)
+        return '/proc/' + str(os.getpid()) + '/fd/' + str(self.directory) + '/trace'
+
+    def close(self, *, primary=False):
+        failure = None
+        try:
+            if self.directory is not None:
+                self._directory_guard()
+                entries = os.listdir(self.directory)
+                for name in entries:
+                    if name not in ('trace.tmp', 'trace') or self.link_identity is None:
+                        failure = kernel.RequestKernelError('REQUEST_EXPORT_ALIAS_ENTRIES'); continue
+                    try:
+                        self._link_guard(name)
+                        os.unlink(name, dir_fd=self.directory)
+                    except BaseException as error:
+                        failure = error
+                self._directory_guard()
+                if os.listdir(self.directory):
+                    failure = failure or kernel.RequestKernelError('REQUEST_EXPORT_ALIAS_ENTRIES')
+                elif self.directory_identity is not None:
+                    os.rmdir(self.name, dir_fd=self.parent)
+        except BaseException as error:
+            failure = error
+        finally:
+            for name in ('directory', 'parent'):
+                descriptor = getattr(self, name)
+                if descriptor is not None:
+                    os.close(descriptor); setattr(self, name, None)
+        if failure is not None and not primary: raise failure
 
 
 def anonymous_descriptor():
@@ -70,11 +196,17 @@ def anonymous_export(profiler):
         kernel.need(ceiling > 0, 'REQUEST_EXPORT_LIMIT')
         signal.signal(signal.SIGXFSZ, signal.SIG_IGN); signal_changed = True
         resource.setrlimit(resource.RLIMIT_FSIZE, (ceiling, hard)); limit_changed = True
-        profiler.export_chrome_trace('/proc/self/fd/' + str(descriptor))
-        size = os.fstat(descriptor).st_size
-        kernel.need(0 < size <= ceiling, 'REQUEST_EXPORT_SIZE')
-        fcntl.fcntl(descriptor, 1033, 0x0001 | 0x0002 | 0x0004 | 0x0008)
-        kernel.need(fcntl.fcntl(descriptor, 1034) == 0x000f, 'REQUEST_MEMFD_SEALS_REQUIRED')
+        alias = _ExportAlias(descriptor)
+        try:
+            profiler.export_chrome_trace(alias.path)
+            alias.guard('trace', seals=0)
+            size = os.fstat(descriptor).st_size
+            kernel.need(0 < size <= ceiling, 'REQUEST_EXPORT_SIZE')
+            fcntl.fcntl(descriptor, 1033, 0x0001 | 0x0002 | 0x0004 | 0x0008)
+            kernel.need(fcntl.fcntl(descriptor, 1034) == 0x000f, 'REQUEST_MEMFD_SEALS_REQUIRED')
+            alias.guard('trace', seals=0x000f)
+        finally:
+            alias.close(primary=sys.exc_info()[0] is not None)
         os.lseek(descriptor, 0, os.SEEK_SET)
         succeeded = True
     finally:

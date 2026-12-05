@@ -8,7 +8,10 @@ import os
 from pathlib import Path
 import resource
 import signal
+import shutil
+import stat
 import sys
+import tempfile
 import threading
 from types import SimpleNamespace
 
@@ -183,12 +186,16 @@ class FakeProfile:
         self.torch.stops += 1
         if self.torch.stop_failure: raise RuntimeError(SECRET)
     def export_chrome_trace(self, path):
-        assert path.startswith('/proc/self/fd/')
+        # Mirror the actual pinned Kineto logger: .tmp open, close, rename.
+        assert path.startswith('/proc/' + str(os.getpid()) + '/fd/') and path.endswith('/trace')
         self.torch.exports += 1
         if self.torch.export_failure: raise RuntimeError(SECRET)
         if self.torch.export_interrupt: raise KeyboardInterrupt()
-        with open(path, 'wb') as output:
+        with open(path + '.tmp', 'wb') as output:
             output.write(json.dumps({'traceEvents': self.torch.events, SECRET: SECRET}).encode())
+        try: os.remove(path)
+        except FileNotFoundError: pass
+        os.rename(path + '.tmp', path)
 
 
 class FakeTorch:
@@ -360,3 +367,176 @@ def test_export_restoration_failure_closes_memfd_instead_of_leaking_raw_data(sco
     before = len(list(Path('/proc/self/fd').iterdir()))
     with pytest.raises(RuntimeError): producer.anonymous_export(FakeProfile(torch))
     assert len(list(Path('/proc/self/fd').iterdir())) == before
+
+
+@pytest.fixture
+def alias_root(monkeypatch):
+    # A newly owned namespace on real tmpfs; no existing runtime data is read.
+    owned = Path(tempfile.mkdtemp(prefix='tulshe-bridge-test-', dir='/dev/shm'))
+    parent = owned / 'parent'; parent.mkdir(mode=0o700); parent.chmod(0o1777)
+    monkeypatch.setattr(producer, '_TMPFS_ROOT', str(parent))
+    try: yield parent
+    finally: shutil.rmtree(owned)
+
+
+def kineto_write(path, payload=b'{"traceEvents":[]}'):
+    with open(path + '.tmp', 'wb') as outgoing: outgoing.write(payload)
+    try: os.remove(path)
+    except FileNotFoundError: pass
+    os.rename(path + '.tmp', path)
+
+
+def exported(function):
+    return producer.anonymous_export(SimpleNamespace(export_chrome_trace=function))
+
+
+def test_alias_bridge_has_only_owned_symlink_and_exact_final_rename(alias_root):
+    observed = []
+    def write(path):
+        directory = Path(path).parent
+        before = os.stat(str(directory / 'trace.tmp'), follow_symlinks=False)
+        target = os.readlink(directory / 'trace.tmp')
+        assert stat.S_ISLNK(before.st_mode) and before.st_uid == os.geteuid() and before.st_nlink == 1
+        assert target.startswith('/proc/' + str(os.getpid()) + '/fd/')
+        assert set(os.listdir(directory)) == {'trace.tmp'}
+        assert os.stat(target).st_nlink == 0
+        kineto_write(path)
+        after = os.stat(str(directory / 'trace'), follow_symlinks=False)
+        assert producer._identity(before) == producer._identity(after)
+        assert os.readlink(directory / 'trace') == target
+        assert set(os.listdir(directory)) == {'trace'}
+        observed.append((before.st_ino, target))
+    descriptor = exported(write)
+    try:
+        assert os.read(descriptor, 100) == b'{"traceEvents":[]}'
+        assert producer.fcntl.fcntl(descriptor, 1034) == 15
+        assert producer.fcntl.fcntl(descriptor, producer.fcntl.F_GETFD) & producer.fcntl.FD_CLOEXEC
+    finally: os.close(descriptor)
+    assert len(observed) == 1 and list(alias_root.iterdir()) == []
+
+
+@pytest.mark.parametrize('stage', ['before-write', 'after-write', 'after-rename'])
+def test_exporter_failure_preserves_primary_closes_memfd_and_cleans_exact_alias(alias_root, stage):
+    primary = RuntimeError('original-export-error')
+    before = len(list(Path('/proc/self/fd').iterdir()))
+    def write(path):
+        if stage == 'before-write': raise primary
+        with open(path + '.tmp', 'wb') as outgoing: outgoing.write(b'partial-private-raw')
+        if stage == 'after-rename': os.rename(path + '.tmp', path)
+        raise primary
+    with pytest.raises(RuntimeError) as error: exported(write)
+    assert error.value is primary
+    assert list(alias_root.iterdir()) == []
+    assert len(list(Path('/proc/self/fd').iterdir())) == before
+
+
+def test_missing_kineto_final_rename_is_not_accepted(alias_root):
+    def write(path):
+        with open(path + '.tmp', 'wb') as outgoing: outgoing.write(b'raw')
+    with pytest.raises(kernel.RequestKernelError, match='REQUEST_EXPORT_ALIAS_ENTRIES'): exported(write)
+    assert list(alias_root.iterdir()) == []
+
+
+@pytest.mark.parametrize('change', ['target', 'regular', 'hardlink', 'unknown', 'subdirectory', 'deleted',
+                                  'directory-mode', 'directory-replaced', 'directory-symlink',
+                                  'parent-mode', 'parent-replaced', 'parent-symlink', 'cloexec', 'seals'])
+def test_alias_mutation_never_succeeds_or_deletes_unknowns(alias_root, change):
+    kept = []; before = len(list(Path('/proc/self/fd').iterdir()))
+    def write(path):
+        kineto_write(path)
+        directory = Path(os.readlink(Path(path).parent))
+        final = directory / 'trace'
+        if change in ('target', 'regular'):
+            final.unlink()
+            if change == 'target': final.symlink_to('/proc/' + str(os.getpid()) + '/fd/999999')
+            else: final.write_bytes(b'preserve-foreign-regular')
+            kept.append(final)
+        elif change == 'hardlink':
+            os.link(final, directory / 'unknown', follow_symlinks=False); kept.extend([final, directory / 'unknown'])
+        elif change == 'unknown':
+            (directory / 'unknown').write_bytes(b'preserve-unknown'); kept.append(directory / 'unknown')
+        elif change == 'subdirectory':
+            (directory / 'unknown').mkdir(); kept.append(directory / 'unknown')
+        elif change == 'deleted': final.unlink()
+        elif change == 'directory-mode': directory.chmod(0o755); kept.append(final)
+        elif change in ('directory-replaced', 'directory-symlink'):
+            moved = directory.with_name(directory.name + '-moved'); directory.rename(moved)
+            if change == 'directory-replaced': directory.mkdir(mode=0o700)
+            else: directory.symlink_to(moved)
+            kept.append(moved / 'trace')
+        elif change == 'parent-mode': alias_root.chmod(0o755); kept.append(final)
+        elif change in ('parent-replaced', 'parent-symlink'):
+            moved = alias_root.with_name('moved-parent'); alias_root.rename(moved)
+            if change == 'parent-replaced': alias_root.mkdir(mode=0o1777)
+            else: alias_root.symlink_to(moved)
+            kept.append(moved / directory.name / 'trace')
+        else:
+            raw_descriptor = int(os.readlink(final).rsplit('/', 1)[1])
+            if change == 'cloexec': producer.fcntl.fcntl(raw_descriptor, producer.fcntl.F_SETFD, 0)
+            else: producer.fcntl.fcntl(raw_descriptor, 1033, 8)
+    with pytest.raises((kernel.RequestKernelError, OSError)): exported(write)
+    assert all(os.path.lexists(p) for p in kept)
+    if change == 'regular': assert kept[0].read_bytes() == b'preserve-foreign-regular'
+    if change == 'unknown': assert kept[0].read_bytes() == b'preserve-unknown'
+    assert len(list(Path('/proc/self/fd').iterdir())) == before
+
+
+@pytest.mark.parametrize('change', ['alias', 'destination', 'directory-mode'])
+def test_prevalidated_alias_is_rechecked_immediately_before_export(alias_root, monkeypatch, change):
+    original = producer._ExportAlias; invoked = []
+    class Changed(original):
+        def __init__(self, descriptor):
+            super().__init__(descriptor)
+            if change == 'alias':
+                os.unlink('trace.tmp', dir_fd=self.directory)
+                os.symlink('/proc/' + str(os.getpid()) + '/fd/999999', 'trace.tmp', dir_fd=self.directory)
+            elif change == 'destination':
+                fd = os.open('trace', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=self.directory)
+                os.write(fd, b'preserve-destination'); os.close(fd)
+            else: os.fchmod(self.directory, 0o755)
+    monkeypatch.setattr(producer, '_ExportAlias', Changed)
+    with pytest.raises((kernel.RequestKernelError, OSError)): exported(lambda path: invoked.append(path))
+    assert invoked == []
+    if change == 'destination':
+        assert next(alias_root.iterdir()).joinpath('trace').read_bytes() == b'preserve-destination'
+
+
+def test_tmpfs_is_verified_before_any_alias_or_export(alias_root, monkeypatch):
+    called = []; before = len(list(Path('/proc/self/fd').iterdir()))
+    def deny(_): raise kernel.RequestKernelError('REQUEST_EXPORT_TMPFS_REQUIRED')
+    monkeypatch.setattr(producer, '_tmpfs', deny)
+    with pytest.raises(kernel.RequestKernelError, match='REQUEST_EXPORT_TMPFS_REQUIRED'):
+        exported(lambda path: called.append(path))
+    assert called == [] and list(alias_root.iterdir()) == []
+    assert len(list(Path('/proc/self/fd').iterdir())) == before
+
+
+def test_actual_non_tmpfs_parent_is_refused_without_regular_file_fallback(tmp_path, monkeypatch):
+    tmp_path.chmod(0o1777); monkeypatch.setattr(producer, '_TMPFS_ROOT', str(tmp_path)); called = []
+    with pytest.raises(kernel.RequestKernelError, match='REQUEST_EXPORT_TMPFS_REQUIRED'):
+        exported(lambda path: called.append(path))
+    assert called == [] and list(tmp_path.iterdir()) == []
+
+
+def test_exclusive_directory_collision_preserves_existing_namespace(alias_root, monkeypatch):
+    monkeypatch.setattr(producer.secrets, 'token_hex', lambda _: '0' * 32)
+    foreign = alias_root / ('tulshe-kernel-export-' + '0' * 32)
+    foreign.mkdir(mode=0o700); (foreign / 'unknown').write_bytes(b'preserve')
+    with pytest.raises(FileExistsError): exported(lambda _: pytest.fail('export must not run'))
+    assert (foreign / 'unknown').read_bytes() == b'preserve'
+
+
+def test_cleanup_failure_cannot_publish_descriptor_or_replace_export_error(alias_root, monkeypatch):
+    unlink = producer.os.unlink
+    def fail_owned(path, *args, **kwargs):
+        if path in ('trace', 'trace.tmp') and kwargs.get('dir_fd') is not None:
+            raise OSError('simulated-owned-alias-unlink-failure')
+        return unlink(path, *args, **kwargs)
+    with monkeypatch.context() as patch:
+        patch.setattr(producer.os, 'unlink', fail_owned)
+        with pytest.raises(OSError): exported(kineto_write)
+        def failed(path):
+            kineto_write(path)
+            raise RuntimeError('primary-export')
+        with pytest.raises(RuntimeError, match='primary-export'): exported(failed)
+        assert len(list(alias_root.iterdir())) == 2
