@@ -4,9 +4,11 @@ ARG TULSHE_MAYA_SOURCE_DIGEST
 ARG TULSHE_MAYA_WHEEL_SHA256=e0d28ea7fd89898d863151dde4f5db83401531eb8d8d96451d54107182d6ea19
 ARG TULSHE_MAYA_SYSTEM_SHA256=00245bcedaba0d5304a85d69bb966f1692ecfd0eaa21961367ec8cb3cc457009
 COPY services /opt/tulshe/services
+COPY infra/__init__.py /opt/tulshe/infra/__init__.py
+COPY infra/gpu/attribution.py infra/gpu/kernel_extract.py infra/gpu/request_kernel.py infra/gpu/request_profiler.py /opt/tulshe/infra/gpu/
 # The host context is owner-private; copied public code must be readable by the
 # existing non-root cell owner. No credentials or model assets enter this tree.
-RUN ["python", "-c", "from pathlib import Path; root=Path('/opt/tulshe'); root.chmod(0o755); code=root/'services'; code.chmod(0o755); [(p.chmod(0o755 if p.is_dir() else 0o644)) for p in code.rglob('*')]"]
+RUN ["python", "-c", "from pathlib import Path; root=Path('/opt/tulshe'); root.chmod(0o755); [(code.chmod(0o755), [(p.chmod(0o755 if p.is_dir() else 0o644)) for p in code.rglob('*')]) for code in (root/'services', root/'infra')]"]
 RUN test "${TULSHE_MAYA_WHEEL_SHA256}" = e0d28ea7fd89898d863151dde4f5db83401531eb8d8d96451d54107182d6ea19 && test ${#TULSHE_MAYA_SOURCE_DIGEST} = 64 && test ${#TULSHE_MAYA_WHEEL_SHA256} = 64 \
     && test "${TULSHE_MAYA_SYSTEM_SHA256}" = 00245bcedaba0d5304a85d69bb966f1692ecfd0eaa21961367ec8cb3cc457009 \
     && python -c "import hashlib,pathlib; assert hashlib.sha256(pathlib.Path('/opt/maya-wheel-manifest.json').read_bytes()).hexdigest()=='${TULSHE_MAYA_WHEEL_SHA256}'; assert hashlib.sha256(pathlib.Path('/opt/maya-system-packages.json').read_bytes()).hexdigest()=='${TULSHE_MAYA_SYSTEM_SHA256}'"

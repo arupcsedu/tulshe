@@ -182,6 +182,7 @@ def test_image_public_code_is_nonroot_readable_while_host_context_stays_private(
     image_root = tmp_path / 'image' / 'opt' / 'tulshe'
     image_root.mkdir(parents=True, mode=0o700)
     shutil.copytree(context / 'services', image_root / 'services')
+    shutil.copytree(context / 'infra', image_root / 'infra')
     before = {str(p.relative_to(image_root)): hashlib.sha256(p.read_bytes()).hexdigest()
               for p in image_root.rglob('*') if p.is_file()}
     dockerfile = (maya.ROOT / 'services/workers/media/native/Dockerfile.maya').read_text()

@@ -1,4 +1,5 @@
 """CPU-only parent and one fenced, offline Bengali stock-voice CUDA child."""
+from contextlib import nullcontext
 import gc
 import hashlib
 import json
@@ -12,7 +13,7 @@ import sys
 import threading
 import time
 
-from . import maya
+from . import maya, maya_profiling
 from .maya_custody import _device_custody, _identity, _signal_owned
 from .validation import MediaError, validate_wav
 
@@ -21,7 +22,7 @@ ASSETS = '/run/maya-assets.json'
 ENGINE_DRAINED = True
 
 
-def _generate(body, path, gpu_uuid, cancelled):
+def _generate(body, path, gpu_uuid, cancelled, profiling=None):
     global ENGINE_DRAINED
     toolchain = maya.runtime_toolchain()
     os.environ['CC'] = toolchain['compiler_path']
@@ -77,71 +78,123 @@ def _generate(body, path, gpu_uuid, cancelled):
     chunks = []
     samples = 0
     end = None
+    if profiling is not None:
+        profiling.start(torch, pins, toolchain)
+    phase = profiling.phase if profiling is not None else lambda _name: nullcontext()
     try:
         # Construction itself allocates CUDA and may fail part way through.
         # No known Engine object means its teardown cannot be certified.
         ENGINE_DRAINED = False
-        engine = Engine(str(index), ROOTS['model'] + '/backbone', ROOTS['mimi'],
-                        EngineConfig(max_seats=1, capacity=1024, max_admit_per_tick=1, seed=params['seed']),
-                        device='cuda:0', model_config=ROOTS['model'] + '/maya3_config.json', log=lambda *_a: None)
-        for name in maya.VOICES:
-            engine.registry.add(Voice(name, 'named', builder=NamedSpeakerBuilder(), meta={'name': name}), replace=False)
-        tts = Maya3TTS(engine, ecapa_dir=None)  # No hub.resolve and no speaker encoder.
-        maya.need(tts._ecapa is None, 'SPEAKER_ENCODER_FORBIDDEN')
-        events = queue.Queue(maxsize=1024)
-        text = tts._prep_text(body['prompt'], 'bn', True)
-        request = engine.submit(text, 'bn', engine.registry.get(params['voice']),
-                                on_event=lambda kind, value: events.put_nowait((kind, value)),
-                                max_frames=params['duration_seconds'] * 25 // 2,
-                                split=False, sampling={'seed': params['seed']})
-        while end is None:
-            if cancelled() or time.monotonic() - started >= maya.EXECUTION_SECONDS - 90:
-                raise InterruptedError('Bengali speech stopped before its bounded completion')
-            try:
-                kind, value = events.get(timeout=.05)
-            except queue.Empty:
-                maya.need(engine.failed is None, 'NATIVE_GENERATION_FAILED')
-                continue
-            if kind == 'audio':
-                import numpy as np
-                audio = np.asarray(value)
-                maya.need(audio.dtype == np.int16 and audio.ndim == 1 and audio.size > 0, 'MALFORMED_OUTPUT')
-                samples += int(audio.size)
-                maya.need(samples <= 24000 * params['duration_seconds'], 'DURATION_EXCEEDED')
-                chunks.append(audio.astype('<i2', copy=False).tobytes())
-            elif kind == 'end':
-                maya.need(isinstance(value, dict), 'MALFORMED_OUTPUT')
-                end = value
-            else:
-                raise MediaError('NATIVE_GENERATION_FAILED', 'The original Bengali speech request did not complete.')
-        maya.need(samples >= 2400 and tts._ecapa is None, 'EMPTY_AUDIO')
-        import wave
-        with wave.open(str(path), 'wb') as stream:
-            stream.setnchannels(1)
-            stream.setsampwidth(2)
-            stream.setframerate(24000)
-            stream.writeframes(b''.join(chunks))
-        checked = validate_wav(Path(path).read_bytes(), duration_seconds=params['duration_seconds'])
-        return {**checked, **pins, 'wheel_manifest_sha256': maya.WHEEL_SHA256,
-                'voice': params['voice'], 'language': 'bn', 'seed': params['seed'],
-                'engineering_only': True, 'human_reviewed': False, 'quality_qualified': False,
-                'physical_gpu_uuid': observed, 'physical_device': 4, 'logical_cuda_device': 0,
-                'duration_limit_seconds': params['duration_seconds'], 'stock_named_voice': True,
-                'speaker_embedding_used': False, 'reference_audio_used': False, 'input_training_included': False,
-                'generation_chains': 1, 'completion_seconds': time.monotonic() - started,
-                'torch_peak_allocated_bytes': torch.cuda.max_memory_allocated(),
-                'torch_peak_reserved_bytes': torch.cuda.max_memory_reserved(),
-                'toolchain_manifest_sha256': toolchain['system_manifest_sha256'],
-                'compiler_sha256': toolchain['compiler_sha256'],
-                'native_finish_reason': str(end.get('reason', 'unknown'))[:80],
-                'text_completion_qualified': False, 'license': 'Apache-2.0 Maya/code; CC-BY-4.0 Mimi attribution retained'}
+        with phase('load'):
+            engine = Engine(str(index), ROOTS['model'] + '/backbone', ROOTS['mimi'],
+                            EngineConfig(max_seats=1, capacity=1024, max_admit_per_tick=1, seed=params['seed']),
+                            device='cuda:0', model_config=ROOTS['model'] + '/maya3_config.json', log=lambda *_a: None)
+        with phase('warmup'):
+            for name in maya.VOICES:
+                engine.registry.add(Voice(name, 'named', builder=NamedSpeakerBuilder(), meta={'name': name}), replace=False)
+            tts = Maya3TTS(engine, ecapa_dir=None)  # No hub.resolve and no speaker encoder.
+            maya.need(tts._ecapa is None, 'SPEAKER_ENCODER_FORBIDDEN')
+        with phase('generation'):
+            events = queue.Queue(maxsize=1024)
+            text = tts._prep_text(body['prompt'], 'bn', True)
+            request = engine.submit(text, 'bn', engine.registry.get(params['voice']),
+                                    on_event=lambda kind, value: events.put_nowait((kind, value)),
+                                    max_frames=params['duration_seconds'] * 25 // 2,
+                                    split=False, sampling={'seed': params['seed']})
+            while end is None:
+                if cancelled() or time.monotonic() - started >= maya.EXECUTION_SECONDS - 90:
+                    raise InterruptedError('Bengali speech stopped before its bounded completion')
+                try:
+                    kind, value = events.get(timeout=.05)
+                except queue.Empty:
+                    maya.need(engine.failed is None, 'NATIVE_GENERATION_FAILED')
+                    continue
+                if kind == 'audio':
+                    import numpy as np
+                    audio = np.asarray(value)
+                    maya.need(audio.dtype == np.int16 and audio.ndim == 1 and audio.size > 0, 'MALFORMED_OUTPUT')
+                    samples += int(audio.size)
+                    maya.need(samples <= 24000 * params['duration_seconds'], 'DURATION_EXCEEDED')
+                    chunks.append(audio.astype('<i2', copy=False).tobytes())
+                elif kind == 'end':
+                    maya.need(isinstance(value, dict), 'MALFORMED_OUTPUT')
+                    end = value
+                else:
+                    raise MediaError('NATIVE_GENERATION_FAILED', 'The original Bengali speech request did not complete.')
+            maya.need(samples >= 2400 and tts._ecapa is None, 'EMPTY_AUDIO')
+            import wave
+            with wave.open(str(path), 'wb') as stream:
+                stream.setnchannels(1)
+                stream.setsampwidth(2)
+                stream.setframerate(24000)
+                stream.writeframes(b''.join(chunks))
+            checked = validate_wav(Path(path).read_bytes(), duration_seconds=params['duration_seconds'])
+            return {**checked, **pins, 'wheel_manifest_sha256': maya.WHEEL_SHA256,
+                    'voice': params['voice'], 'language': 'bn', 'seed': params['seed'],
+                    'engineering_only': True, 'human_reviewed': False, 'quality_qualified': False,
+                    'physical_gpu_uuid': observed, 'physical_device': 4, 'logical_cuda_device': 0,
+                    'duration_limit_seconds': params['duration_seconds'], 'stock_named_voice': True,
+                    'speaker_embedding_used': False, 'reference_audio_used': False, 'input_training_included': False,
+                    'generation_chains': 1, 'completion_seconds': time.monotonic() - started,
+                    'torch_peak_allocated_bytes': torch.cuda.max_memory_allocated(),
+                    'torch_peak_reserved_bytes': torch.cuda.max_memory_reserved(),
+                    'toolchain_manifest_sha256': toolchain['system_manifest_sha256'],
+                    'compiler_sha256': toolchain['compiler_sha256'],
+                    'native_finish_reason': str(end.get('reason', 'unknown'))[:80],
+                    'text_completion_qualified': False, 'license': 'Apache-2.0 Maya/code; CC-BY-4.0 Mimi attribution retained'}
     finally:
-        if request is not None:
-            request.cancel()
-        if engine is not None:
-            engine.close()
-            maya.need(engine._thread is None or not engine._thread.is_alive(), 'ENGINE_THREAD_DRAIN_UNCONFIRMED')
-            ENGINE_DRAINED = True
+        primary = sys.exc_info()
+        if profiling is None:
+            if request is not None:
+                request.cancel()
+            if engine is not None:
+                engine.close()
+                maya.need(engine._thread is None or not engine._thread.is_alive(), 'ENGINE_THREAD_DRAIN_UNCONFIRMED')
+                ENGINE_DRAINED = True
+        else:
+            # Optional profiling boundaries must never prevent mandatory model
+            # cleanup. A failed boundary makes measurement null, independently
+            # of the actual Engine/CUDA/profiler drain predicates below.
+            cleanup = boundary = (None, None, None)
+            scope = None
+            entered = False
+            try:
+                try:
+                    scope = phase('teardown')
+                    scope.__enter__()
+                    entered = True
+                except BaseException:
+                    boundary = sys.exc_info()
+                try:
+                    if request is not None:
+                        request.cancel()
+                except BaseException:
+                    cleanup = sys.exc_info()
+                try:
+                    if engine is not None:
+                        engine.close()
+                        maya.need(engine._thread is None or not engine._thread.is_alive(), 'ENGINE_THREAD_DRAIN_UNCONFIRMED')
+                        ENGINE_DRAINED = True
+                except BaseException:
+                    if cleanup[0] is None:
+                        cleanup = sys.exc_info()
+                finally:
+                    if entered:
+                        try:
+                            scope.__exit__(*(primary if primary[0] is not None else cleanup))
+                        except BaseException:
+                            boundary = sys.exc_info()
+            finally:
+                completion = primary if primary[0] is not None else cleanup if cleanup[0] is not None else boundary
+                try:
+                    profiling.finish(completion)
+                except BaseException:
+                    if primary[0] is None:
+                        raise
+            if primary[0] is None and cleanup[0] is not None:
+                raise cleanup[1].with_traceback(cleanup[2])
+            if primary[0] is None and isinstance(boundary[1], (KeyboardInterrupt, SystemExit)):
+                raise boundary[1].with_traceback(boundary[2])
 
 
 class NativeMayaGenerator:
@@ -187,6 +240,7 @@ class NativeMayaGenerator:
         self.active = True
         process = identity = None
         result = {}
+        selection = None
         reaped = forced = sent = False
         started = time.monotonic()
         try:
@@ -196,14 +250,21 @@ class NativeMayaGenerator:
             output, receipt = raw / 'output.wav', raw / 'result.json'
             # The durable Store schema stays closed; these pins are internal.
             request = {**body, **self.pins, 'wheel_manifest_sha256': self.wheel_sha}
-            payload = maya.packed({'body': request, 'gpu_uuid': uuid})
+            selection = maya_profiling.select(body, uuid, self.runtime_digest, self.pins, self.toolchain)
+            envelope = {'body': request, 'gpu_uuid': uuid}
+            if selection is not None:
+                envelope['profiling'] = selection
+            payload = maya.packed(envelope)
             maya.need(len(payload) <= 16000, 'CHILD_INPUT_BOUND')
             scope = hashlib.sha256(payload).hexdigest()
+            maya_profiling.claim(selection, payload)
 
             def drained():
                 maya.need(reaped and result.get('scope_sha256') == scope
                           and result.get('adapter_digest') == maya.source_digest()
-                          and result.get('cuda_synchronized_before_exit') is True, 'CHILD_CUDA_DRAIN_UNCONFIRMED')
+                          and result.get('cuda_synchronized_before_exit') is True
+                          and (selection is None or process is None or maya_profiling.checked_parent_result(
+                              result.get('kernel_profile'), selection, scope, identity)), 'CHILD_CUDA_DRAIN_UNCONFIRMED')
 
             with _device_custody(cancelled, drained) as descriptor:
                 try:
@@ -219,6 +280,10 @@ class NativeMayaGenerator:
                     process.stdin.close()
                     while process.poll() is None:
                         elapsed = time.monotonic() - started
+                        if maya_profiling.finalization_expired(selection, scope, identity):
+                            forced = True
+                            _signal_owned(process, identity, signal.SIGKILL)
+                            break
                         if not sent and (cancelled() or elapsed >= maya.EXECUTION_SECONDS - 75):
                             (raw / 'cancel').touch()
                             if (raw / 'ready').is_file() or elapsed >= maya.EXECUTION_SECONDS - 75:
@@ -282,7 +347,8 @@ def _child(output, receipt):
     raw = sys.stdin.buffer.read(16001)
     maya.need(len(raw) <= 16000, 'CHILD_INPUT_BOUND')
     envelope = maya.strict_json(raw)
-    maya.need(isinstance(envelope, dict) and set(envelope) == {'body', 'gpu_uuid'}, 'CHILD_INPUT_FIELDS')
+    maya.need(isinstance(envelope, dict) and set(envelope) in ({'body', 'gpu_uuid'}, {'body', 'gpu_uuid', 'profiling'}), 'CHILD_INPUT_FIELDS')
+    maya.need(('profiling' in envelope) == (os.getenv(maya_profiling.FLAG) == '1'), 'KERNEL_PROFILE_CHILD_SCOPE')
     body = envelope['body']
     maya.settings(body['prompt'], body['parameters'])
     maya.need(body['model_id'] == maya.MODEL and body['release_id'] == maya.RELEASE
@@ -290,8 +356,14 @@ def _child(output, receipt):
     result = {'scope_sha256': hashlib.sha256(raw).hexdigest(), 'adapter_digest': maya.source_digest(),
               'state': 'failed', 'cuda_synchronized_before_exit': False}
     (output.parent / 'ready').write_text(result['scope_sha256'])
+    profiling = None
     try:
-        metadata = _generate(body, output, envelope['gpu_uuid'], lambda: (output.parent / 'cancel').exists())
+        if 'profiling' in envelope:
+            profiling = maya_profiling.Session(body, raw, envelope['profiling'])
+        metadata = _generate(body, output, envelope['gpu_uuid'], lambda: (output.parent / 'cancel').exists(), profiling=profiling)
+        if profiling is not None:
+            state = profiling.result()
+            maya.need(state['profiler_drained'] and state['cuda_drained'], 'PROFILER_DRAIN_UNCONFIRMED')
         result.update(state='completed', metadata={**metadata, 'schema_version': '1.0.0', 'model_id': maya.MODEL,
                       'release_id': maya.RELEASE, 'upstream_revision': maya.REVISION, 'capability_id': maya.CAPABILITY,
                       'runtime_image_digest': body['runtime_image_digest'], 'adapter_digest': maya.source_digest(),
@@ -307,7 +379,10 @@ def _child(output, receipt):
             torch = sys.modules.get('torch')
             if torch is not None and torch.cuda.is_initialized():
                 torch.cuda.synchronize()
-            result['cuda_synchronized_before_exit'] = ENGINE_DRAINED
+            if profiling is not None:
+                result['kernel_profile'] = profiling.result()
+            result['cuda_synchronized_before_exit'] = ENGINE_DRAINED and (profiling is None or (
+                result['kernel_profile']['profiler_drained'] and result['kernel_profile']['cuda_drained']))
         except BaseException:
             result['cuda_synchronized_before_exit'] = False
         receipt.write_bytes(maya.packed(result))

@@ -35,13 +35,15 @@ TENSORS = {
 MIMI_TENSOR = ('bac7e85083dcded655d24eaadde7e6eea34c0da1b35fa2d284e641bd2b942a5e', 384649828)
 SOURCE_FILES = [
     'services/workers/media/native/' + name for name in
-    ('maya.py', 'maya_engine.py', 'maya_server.py', 'maya_client.py', 'maya_custody.py',
+    ('maya.py', 'maya_engine.py', 'maya_profiling.py', 'maya_server.py', 'maya_client.py', 'maya_custody.py',
      'validation.py', 'video720_server.py', 'maya_assets.json', 'Dockerfile.maya', 'Dockerfile.maya-packages', 'Dockerfile.maya-toolchain')]
 SOURCE_FILES += ['services/workers/gpu_device.py', 'services/workers/isolated_entrypoint.py',
                  'services/asset_processing/client.py', 'services/asset_processing/recipes.py',
                  'services/__init__.py', 'services/workers/__init__.py',
                  'services/workers/media/__init__.py', 'services/workers/media/native/__init__.py',
                  'services/asset_processing/__init__.py']
+SOURCE_FILES += ['infra/__init__.py', 'infra/gpu/attribution.py', 'infra/gpu/kernel_extract.py',
+                 'infra/gpu/request_kernel.py', 'infra/gpu/request_profiler.py']
 
 
 def need(value, code='MAYA_CONFIGURATION_INVALID'):
