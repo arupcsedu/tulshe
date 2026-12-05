@@ -1,0 +1,24 @@
+import {describe,expect,it} from 'vitest';
+import {createIntent,dispatchIntent,nextPhase,pendingIntent,statusFor,storageKey} from '../src/admin/keyCutoverState';
+import type {CutoverIntent,CutoverStatus} from '../src/admin/keyCutoverState';
+
+const intent:CutoverIntent={version:1,userID:'staff',workspaceID:'workspace',operationID:'owned_operation',phase:'cutover',key:'a44d4648-cc43-4088-9d29-26cc0d023d78'};
+const result:CutoverStatus={schema_version:'local-asset-key-cutover-v1',operation_id:intent.operationID,state:'cutover',retained_originals:true,retirement_ready:false,managed_kms_qualified:false,production_eligible:false};
+function rig(){let stored:CutoverIntent|null=null,live=true,calls=0,clears=0;const dependencies={persist:(v:CutoverIntent)=>{stored=JSON.parse(JSON.stringify(v));},read:()=>stored,current:()=>live,send:async(_v:CutoverIntent)=>{calls++;return result;},clear:()=>{clears++;stored=null;}};return{dependencies,setLive:(v:boolean)=>{live=v;},stored:()=>stored,calls:()=>calls,clears:()=>clears};}
+describe('actual staff dispatch durability and identity',()=>{
+ it('persists the exact intent before one POST and clears only after a matching response',async()=>{const r=rig();const value=await dispatchIntent(intent,r.dependencies);expect(value).toEqual(result);expect(r.calls()).toBe(1);expect(r.clears()).toBe(1);});
+ it('unknown acknowledgment preserves the original key, phase and body for an explicit retry',async()=>{const r=rig();let calls:CutoverIntent[]=[];r.dependencies.send=async value=>{calls.push(value);if(calls.length===1)throw new Error('ACK lost');return result;};await expect(dispatchIntent(intent,r.dependencies)).rejects.toThrow('ACK lost');expect(r.stored()).toEqual(intent);expect(r.clears()).toBe(0);await dispatchIntent(r.stored()!,r.dependencies);expect(calls).toEqual([intent,intent]);});
+ it('refuses to dispatch if storage did not retain the original',async()=>{const r=rig();r.dependencies.persist=()=>{};await expect(dispatchIntent(intent,r.dependencies)).rejects.toThrow('No request was sent');expect(r.calls()).toBe(0);});
+ it('does not send after a scope switch during durability',async()=>{const r=rig(),persist=r.dependencies.persist;r.dependencies.persist=value=>{persist(value);r.setLive(false);};expect(await dispatchIntent(intent,r.dependencies)).toBeNull();expect(r.calls()).toBe(0);expect(r.stored()).toEqual(intent);});
+ it('a stale response cannot clear another account or workspace recovery identity',async()=>{const r=rig();r.dependencies.send=async()=>{r.setLive(false);return result;};expect(await dispatchIntent(intent,r.dependencies)).toBeNull();expect(r.clears()).toBe(0);expect(r.stored()).toEqual(intent);});
+ it.each([{...result,operation_id:'other'},{...result,state:'prepared' as const},{...result,retirement_ready:true},{...result,managed_kms_qualified:true}])('unconfirmed response retains original identity %#',async value=>{const r=rig();r.dependencies.send=async()=>value as CutoverStatus;await expect(dispatchIntent(intent,r.dependencies)).rejects.toThrow();expect(r.stored()).toEqual(intent);expect(r.clears()).toBe(0);});
+});
+describe('closed recovery scope',()=>{
+ it('accepts the exact saved user and workspace',()=>expect(pendingIntent(JSON.stringify(intent),'staff','workspace')).toEqual(intent));
+ it.each([{...intent,userID:'other'},{...intent,workspaceID:'other'},{...intent,key:'not-uuid'},{...intent,phase:'delete'},{...intent,profile:'/private/keys'},{...intent,operationID:'../escape'}])('refuses foreign or malformed saved metadata %#',value=>expect(()=>pendingIntent(JSON.stringify(value),'staff','workspace')).toThrow());
+ it('separates account and workspace storage',()=>{expect(storageKey('a','w')).not.toBe(storageKey('b','w'));expect(storageKey('a','w')).not.toBe(storageKey('a','v'));});
+ it('keeps rollback terminal and requires a separate user action for every phase',()=>{expect(nextPhase('not_prepared')).toBe('prepared');expect(nextPhase('prepared')).toBe('cutover');expect(nextPhase('cutover')).toBe('rolled_back');expect(nextPhase('rolled_back')).toBeNull();});
+ it('historical status never changes managed cloud qualification',()=>expect(statusFor({...result,historical_status_only:true},intent.operationID).managed_kms_qualified).toBe(false));
+ it('uses the separately preapproved rollback UUID without generating a new key',()=>{const status={...result,rollback_request_key:intent.key};const value=createIntent('staff','workspace',intent.operationID,'rolled_back',status,()=>{throw new Error('No new UUID during permit rollback');});expect(value.key).toBe(intent.key);expect(value.phase).toBe('rolled_back');});
+ it('rejects an invalid rollback UUID before saving or forwarding',()=>expect(()=>createIntent('staff','workspace',intent.operationID,'rolled_back',{...result,rollback_request_key:'invalid'},()=>intent.key)).toThrow());
+});

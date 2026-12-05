@@ -716,6 +716,8 @@ from .operations import router as operations_router
 app.include_router(operations_router)
 from .admin import router as admin_router
 app.include_router(admin_router)
+from .asset_key_cutover_admin import router as asset_key_cutover_router
+app.include_router(asset_key_cutover_router)
 from . import safety
 from .worker import resolve_quarantined
 safety.set_resolution_handler(resolve_quarantined)
