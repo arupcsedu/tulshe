@@ -44,6 +44,85 @@ The inner state machine performs these steps:
 
 An unknown acknowledgement is reconciled only against the exact nonce label/name/image/bindings or the exact owned backing-file association. A failure requests the inner state machine to unwind and waits; it does not force-kill, force-unmount, detach a foreign loop or claim a missing CUDA receipt. A stopped executed container is retained if its inner cleanup is unconfirmed. Preserve that private journal for explicit operator reconciliation; never run broad `losetup -D`, mapper teardown or `docker rm -f` commands. `PASS` requires native LUKS cold-reopen evidence plus complete owned cell/network/storage cleanup. `BLOCKED` and failed attempts remain excluded from acceptance.
 
+## Optional bounded PostgreSQL crash and load scenario
+
+The default plan and clean cold-reopen scenario above remain unchanged. A separate
+explicit flag adds one process-level PostgreSQL crash before that original cold
+close. Review its plan without execution:
+
+```sh
+.venv/bin/python -m infra.encrypted_postgres_drill --crash-load
+```
+
+Root may then run a fresh, isolated attempt with the same reviewed mount profile:
+
+```sh
+.venv/bin/python -m infra.encrypted_postgres_drill \
+  --execute-local --allow-local-mount-profile --crash-load \
+  --folder /absolute/private/new-crash-load-drill
+```
+
+After the original TLS and balanced-canary proof, at most four simultaneous host
+connections use the same exact local CA, TLS1.3 `verify-full`, own loopback port
+and original cluster. They require PostgreSQL17.6/UTF8, `/encrypted/data`,
+`max_connections=8`, `fsync=on`, `synchronous_commit=on` and `full_page_writes=on`.
+The unchanged cell limits remain one CPU,1GiB memory/swap,128 PIDs and no NVIDIA
+devices or host namespace sharing. No production/app database, credit, grant or
+payment path is involved.
+
+The load consists of32 fixed synthetic operations across four clients. Each
+original operation is acknowledged before its one intentional same-key retry.
+Each operation has exactly two opposite synthetic integer postings. Duplicate
+keys must preserve the original request hash and may not add postings. This is
+a bounded database correctness exercise, not a throughput or financial-cost
+measurement. All SQL runs with5-second statement and2-second lock limits.
+
+After its eight committed originals and eight acknowledged retries, the fourth
+client opens one separate uncommitted sentinel transaction. The other three
+clients close before the host reads the exact committed32-operation/64-posting
+snapshot. The sentinel must be invisible to that independent connection. The
+host receipt binds the actual nonce-owned container ID, its host PID/start ticks,
+original cluster identifier, original balanced canary, exact workload SHA and
+that pending backend. The pending wait is capped at150seconds; the inner process
+requires at least90seconds remaining and independently observes the exact backend
+`idle in transaction` immediately before the45-second stop command.
+
+Before sending `su-exec postgres pg_ctl -D /encrypted/data -w -t 45 -m immediate
+stop`, the inner process creates and fsyncs `crash-stop.intent.json` with
+no-replace semantics. It binds the exact host container identity, inner and
+postmaster PID/start ticks, original cluster, PGDATA device/inode/UID70/mode,
+LUKS UUID and host-load receipt hash. The mount/mapper/loop guards still run.
+No container kill, OS reset, force-unmount or foreign resource action is used.
+
+An acknowledged stop still requires `pg_ctl status` to report no server, the
+original PID and postmaster.pid to be absent, and the original unclean cluster
+control identity to match. Only then may a separate durable no-replace restart
+intent authorize one restart of the exact same PGDATA. It requires a new
+postmaster identity, unchanged cluster/mount and bounded original-log observations
+of automatic WAL recovery/redo. These are PostgreSQL process-crash recovery
+observations; they do not simulate lost host power, a kernel/filesystem failure,
+backup restoration, regional failover or fleet acceptance.
+
+The old client must actually observe its original backend disconnected. A fresh
+host connection then verifies the original TLS/canary/system identity, every
+original workload row/posting, exact same-key results and the absence of the
+uncommitted sentinel. The original clean close/wrong-key rejection/cold reopen
+follows, with the extra workload SHA checked again. `PASS` requires both recovery
+and original cleanup proofs. Public output adds only closed booleans, the fixed
+client/operation counts and workload SHA; private process and resource identities
+remain in the private custody directory.
+
+Any unknown stop or restart acknowledgement, missing stopped/WAL proof, changed
+PGDATA, or incomplete durable journal leaves `crash_outcome_unknown=true`. It
+blocks automatic replay, restart and storage teardown, including removal despite
+a conflicting cleanup claim. Preserve all intent/result/backing/key bytes and
+the stopped or running owned cell for root's exact-custody reconciliation. A new
+attempt requires a fresh folder; the command never resumes an existing folder or
+overwrites an existing intent. On failures before an activation intent is
+durable, ordinary known-owned cleanup remains available. No automatic retry,
+force-unmount, broad mapper teardown, foreign fence clearing or host reset is
+provided.
+
 Pure tests use mocked metadata and temporary regular files:
 
 ```sh

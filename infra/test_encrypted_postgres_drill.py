@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 from types import SimpleNamespace
+from contextlib import contextmanager
+from threading import Barrier, RLock
 import pytest
 from infra import encrypted_postgres_drill as d
 
@@ -293,3 +295,312 @@ def test_cleanup_requires_confirmed_inner_cleanup_before_removing_stopped_execut
     d.finish_owned(tmp_path, receipt, nonce=NONCE, name='tulshe-luks-pg-' + NONCE, network=NETWORK, image=IMAGE,
         cid=CID, nid=NID, port=59123, network_requested=True, container_requested=True)
     assert calls == [] and receipt['container_removed'] is False
+
+
+def test_crash_load_is_separate_explicit_plan_and_container_flag(tmp_path, monkeypatch):
+    def forbidden(*a, **k): raise AssertionError('plan must not execute')
+    monkeypatch.setattr(d.subprocess, 'run', forbidden)
+    normal = d.plan(); requested = d.plan(crash_load=True, allow_local_mount_profile=True)
+    assert 'crash_load_requested' not in normal
+    assert requested['crash_load_requested'] and requested['crash_load_clients'] == 4
+    assert requested['crash_load_operations'] == 32 and not requested['production_eligible']
+    kwargs = dict(folder=tmp_path, nonce=NONCE, image=IMAGE, network=NETWORK, port=59123)
+    original = d.container_args(**kwargs)
+    assert d.container_args(**kwargs, crash_load=False) == original
+    assert d.container_args(**kwargs, crash_load=True) == original + ['--crash-load']
+    assert d.digest(normal)=='750870b652fbd4ba642675d43688f353c543eb1512a87a7e18477b5f02e40303'
+    assert d.digest(d.plan(allow_local_mount_profile=True))=='86bb1e25739dc5677d92bd7e526732ababdb6c51202597c10bda34e2ee491c2d'
+
+
+@pytest.mark.parametrize('value',[None,1,'true'])
+def test_invalid_non_boolean_crash_option_cannot_broaden_plan_or_launch(tmp_path,value):
+    with pytest.raises(d.DrillError,match='CRASH_FLAG'): d.plan(crash_load=value)
+    with pytest.raises(d.DrillError,match='CRASH_FLAG'):
+        d.container_args(folder=tmp_path,nonce=NONCE,image=IMAGE,network=NETWORK,port=59123,crash_load=value)
+
+
+def test_workload_requires_exact_committed_prefix_balances_and_absent_uncommitted():
+    operations = d.workload_operations(NONCE)
+    rows = sorted((key, sha) for key, sha, amount in operations)
+    postings = sorted((key, i, amount*sign) for key, sha, amount in operations for i, sign in ((1, 1), (2, -1)))
+    assert len(operations) == 32 and len(postings) == 64
+    assert len(d.workload_digest(NONCE, rows, postings, [])) == 64
+    for altered in (rows[:-1], rows+rows[:1], [(rows[0][0], 'f'*64)]+rows[1:]):
+        with pytest.raises(d.DrillError, match='CRASH_LOAD_OPERATIONS'): d.workload_digest(NONCE, altered, postings, [])
+    with pytest.raises(d.DrillError, match='CRASH_LOAD_LEDGER'): d.workload_digest(NONCE, rows, postings[:-1], [])
+    with pytest.raises(d.DrillError, match='CRASH_UNCOMMITTED_VISIBLE'): d.workload_digest(NONCE, rows, postings, [('pending',)])
+
+
+def test_no_replace_crash_intent_is_durable_and_unknown_bytes_preserved(tmp_path):
+    tmp_path.chmod(0o700); path = tmp_path/'stop.intent.json'
+    d.crash_file(path, {'nonce': NONCE}); original = path.read_bytes()
+    assert path.stat().st_mode & 0o777 == 0o600
+    with pytest.raises(FileExistsError): d.crash_file(path, {'nonce': 'replacement'})
+    assert path.read_bytes() == original
+
+
+def test_crash_intent_directory_sync_failure_does_not_remove_prepared_bytes(tmp_path, monkeypatch):
+    tmp_path.chmod(0o700); path = tmp_path/'stop.intent.json'; original = d.os.fsync; calls=[]
+    def fail_second(fd):
+        calls.append(fd)
+        if len(calls) == 2: raise OSError('synthetic directory fsync failure')
+        return original(fd)
+    monkeypatch.setattr(d.os, 'fsync', fail_second)
+    with pytest.raises(OSError): d.crash_file(path, {'nonce': NONCE})
+    assert path.exists() and json.loads(path.read_bytes()) == {'nonce': NONCE}
+
+
+@pytest.fixture
+def crash_inner(tmp_path, monkeypatch):
+    """Real own temp files, fake PostgreSQL/process/mount boundary only."""
+    base = tmp_path; custody = base/'custody'; data = base/'encrypted/data'
+    custody.mkdir(mode=0o700); data.mkdir(mode=0o700, parents=True)
+    log = base/'encrypted/postgres.log'; log.write_bytes(b'original log\n')
+    proc = base/'proc'; proc.mkdir(); (proc/'101').mkdir()
+    original_path = Path
+    def virtual(*parts):
+        value = original_path(*parts)
+        if value == original_path('/encrypted') or value.is_relative_to('/encrypted'): return base/'encrypted'/value.relative_to('/encrypted')
+        if value == original_path('/proc') or value.is_relative_to('/proc'): return proc/value.relative_to('/proc')
+        return value
+    monkeypatch.setattr(d, 'Path', virtual)
+    monkeypatch.setattr(d, 'POSTGRES_UID', os.getuid())
+    monkeypatch.setattr(d.socket, 'gethostname', lambda: CID[:12])
+    monkeypatch.setattr(d, 'process_identity', lambda pid: {'pid': pid, 'start_ticks': pid*100})
+    worker = object.__new__(d.Inner); worker.root=custody; worker.crash_load=True; worker.crash_unknown=False
+    worker.pg=worker.mounted=True; worker.mapped=True; worker.loop='/dev/loop44'
+    worker.nonce=NONCE; worker.receipt={'luks_uuid':'synthetic-exact-luks'}
+    state=SimpleNamespace(calls=[], started=False, stop_error=None, start_error=None,
+        status=3, pending_active=True, log_recovery=True, record_error=None, on_record=None)
+    worker.mount_guard=lambda: None
+    control={'system_identifier_sha256':'e'*64,'state':'in production'}
+    worker.cluster_control=lambda: deepcopy(control)
+    worker.postgres_identity=lambda: {'pid': 102 if state.started else 101,
+        'start_ticks': 10200 if state.started else 10100, 'postmaster_started_unix': 123456}
+    def record(status=None):
+        state.calls.append(('record',status))
+        if state.on_record: state.on_record(status)
+        if state.record_error == status: raise OSError('synthetic journal failure')
+    worker.record=record
+    def command(args, **kwargs):
+        state.calls.append(tuple(args))
+        if args[0]=='psql': return SimpleNamespace(stdout='999|idle in transaction|t' if state.pending_active else '',returncode=0)
+        assert '-m' in args and args[args.index('-m')+1]=='immediate'
+        if state.stop_error: raise state.stop_error
+        (proc/'101').rmdir()
+        return SimpleNamespace(stdout='',returncode=0)
+    worker.pg_command=command
+    def run(args, **kwargs):
+        state.calls.append(tuple(args)); assert args[-1]=='status'
+        return SimpleNamespace(stdout='',returncode=state.status)
+    worker.run=run
+    def start():
+        state.calls.append(('start_pg',))
+        if state.start_error: raise state.start_error
+        state.started=True; worker.pg=True
+        with log.open('ab') as stream:
+            stream.write(b'automatic recovery in progress\nredo starts at 0/1234\n' if state.log_recovery else b'no evidence\n')
+    worker.start_pg=start
+    first={'sql_sha256':'f'*64,'system_identifier_sha256':'e'*64}
+    load={'schema_version':'encrypted-pg-crash-load-v1','nonce':NONCE,'verified':True,
+        'clients':4,'operations':32,'sql_sha256':'f'*64,'system_identifier_sha256':'e'*64,
+        'pending_backend_pid':999,'pending_hold_deadline_unix_ms':int(d.time.time()*1000)+150000,
+        'container':{'id':CID,'process':{'pid':5000,'start_ticks':111}}}
+    return SimpleNamespace(worker=worker,state=state,first=first,load=load,custody=custody,data=data)
+
+
+def test_one_crash_and_same_cluster_restart_are_journalled_before_commands(crash_inner):
+    s=crash_inner; s.worker.crash_restart(s.first,s.load)
+    assert not s.worker.crash_unknown and s.worker.receipt['automatic_wal_recovery_observed']
+    assert [name.name for name in sorted(s.custody.iterdir())] == [
+        'crash-restart.intent.json','crash-restart.result.json','crash-stop.intent.json','crash-stop.result.json']
+    assert sum('-m' in c and 'immediate' in c for c in s.state.calls)==1
+    assert s.state.calls.count(('start_pg',))==1
+    stop=json.loads((s.custody/'crash-stop.intent.json').read_bytes())
+    restart=json.loads((s.custody/'crash-restart.intent.json').read_bytes())
+    assert stop['postgres']['pid']==101 and stop['container']==s.load['container']
+    assert restart['stop_intent_sha256']==d.digest(stop)
+    with pytest.raises(FileExistsError): s.worker.crash_restart(s.first,s.load)
+    assert s.state.calls.count(('start_pg',))==1
+
+
+@pytest.mark.parametrize('failure', ['stop_ack','still_running','start_ack','missing_wal','record'])
+def test_unknown_stop_or_restart_preserves_fence_and_refuses_cleanup_or_replay(crash_inner,failure):
+    s=crash_inner
+    if failure=='stop_ack': s.state.stop_error=RuntimeError('synthetic lost acknowledgement')
+    if failure=='still_running': s.state.status=0
+    if failure=='start_ack': s.state.start_error=RuntimeError('synthetic lost start acknowledgement')
+    if failure=='missing_wal': s.state.log_recovery=False
+    if failure=='record': s.state.record_error='CRASH_STOP_INTENT'
+    with pytest.raises((RuntimeError,d.DrillError,OSError)): s.worker.crash_restart(s.first,s.load)
+    assert s.worker.crash_unknown and (s.custody/'crash-stop.intent.json').is_file()
+    old=list(s.state.calls)
+    with pytest.raises(d.DrillError,match='CRASH_RECONCILIATION_REQUIRED'): s.worker.close_storage()
+    with pytest.raises(d.DrillError,match='CRASH_STATE'): s.worker.crash_restart(s.first,s.load)
+    assert s.state.calls==old
+
+
+def test_failed_intent_persistence_never_sends_immediate_stop(crash_inner,monkeypatch):
+    s=crash_inner
+    def unavailable(*args,**kwargs): raise OSError('synthetic persistence failure')
+    monkeypatch.setattr(d,'crash_file',unavailable)
+    with pytest.raises(OSError): s.worker.crash_restart(s.first,s.load)
+    assert not s.worker.crash_unknown and not any('immediate' in c for c in s.state.calls)
+
+
+def test_expired_uncommitted_barrier_never_sends_stop(crash_inner):
+    s=crash_inner; s.load['pending_hold_deadline_unix_ms']=int(d.time.time()*1000)+1000
+    with pytest.raises(d.DrillError,match='CRASH_PENDING_DEADLINE'): s.worker.crash_restart(s.first,s.load)
+    assert not list(s.custody.iterdir())
+    assert not s.state.calls
+
+
+def test_pending_backend_must_still_be_an_actual_open_transaction(crash_inner):
+    s=crash_inner; s.state.pending_active=False
+    with pytest.raises(d.DrillError,match='CRASH_PENDING_NOT_ACTIVE'): s.worker.crash_restart(s.first,s.load)
+    assert s.worker.crash_unknown and not any('immediate' in c for c in s.state.calls)
+
+
+def test_pgdata_replacement_after_confirmed_stop_cannot_start(crash_inner):
+    s=crash_inner
+    def replace(status):
+        if status=='CRASH_STOPPED': s.data.rename(s.data.with_name('retained-old-data')); s.data.mkdir(mode=0o700)
+    s.state.on_record=replace
+    with pytest.raises(d.DrillError,match='CRASH_PRESTART_CHANGED'): s.worker.crash_restart(s.first,s.load)
+    assert s.worker.crash_unknown and not s.state.started
+
+
+def test_crash_public_projection_keeps_only_bounded_scalar_scope():
+    value=d.public_receipt({'schema_version':'1.0.0','status':'FAIL','crash_load_requested':True,
+        'crash_outcome_unknown':True,'crash_load_clients':4,'crash_load_operations':32,
+        'container':{'password':'not public'},'postgres':{'pid':123}})
+    assert value['crash_outcome_unknown'] and 'not OS/power/storage-failure' in value['scope']
+    assert 'container' not in value and 'postgres' not in value
+    with pytest.raises(d.DrillError): d.public_receipt({'schema_version':'1.0.0','status':'FAIL','crash_load_clients':5})
+
+
+class LoadSQL:
+    """Transactional in-memory SQL boundary; no connect/device/process call."""
+    def __init__(self):
+        self.operations={}; self.postings={}; self.lock=RLock(); self.active=self.peak=0
+        self.serial=1000; self.disconnected=False; self.fail_postings=False; self.insert_attempts=0
+    def connect(self,**kwargs):
+        assert kwargs['host']=='127.0.0.1' and kwargs['port']!=55432 and kwargs['sslmode']=='verify-full'
+        with self.lock:
+            self.active+=1; self.peak=max(self.peak,self.active); self.serial+=1
+            return LoadConnection(self,self.serial)
+
+
+class LoadCursor:
+    def __init__(self,rows=()): self.rows=list(rows)
+    def fetchone(self): return self.rows[0] if self.rows else None
+    def fetchall(self): return deepcopy(self.rows)
+
+
+class LoadConnection:
+    def __init__(self,store,ident): self.store=store; self.ident=ident; self.closed=False; self.pending=False
+    def __enter__(self): return self
+    def __exit__(self,*args): self.rollback(); self.close()
+    def close(self):
+        with self.store.lock:
+            if not self.closed: self.store.active-=1; self.closed=True
+    def rollback(self): self.pending=False
+    @contextmanager
+    def transaction(self):
+        s=self.store
+        with s.lock:
+            before=deepcopy((s.operations,s.postings))
+            try: yield
+            except BaseException: s.operations,s.postings=before; raise
+    def execute(self,query,params=()):
+        s=self.store
+        if query.startswith('CREATE TABLE'): return LoadCursor()
+        if query.startswith('INSERT INTO drill_load_operations'):
+            key,sha=params; s.insert_attempts+=1
+            if key in s.operations: return LoadCursor()
+            s.operations[key]=sha; return LoadCursor([(key,)])
+        if query.startswith('SELECT request_hash'): return LoadCursor([(s.operations[params[0]],)])
+        if query.startswith('INSERT INTO drill_load_postings'):
+            if s.fail_postings: raise d.DrillError('SYNTHETIC_POSTINGS_FAILURE')
+            key,amount,other,negative=params; assert key==other
+            s.postings[key]=[(1,amount),(2,negative)]; return LoadCursor()
+        if query.startswith('SELECT ordinal,amount'): return LoadCursor(s.postings.get(params[0],()))
+        if query=='BEGIN': self.pending=True; return LoadCursor()
+        if query.startswith('INSERT INTO drill_uncommitted'): assert self.pending; return LoadCursor()
+        if query=='SELECT pg_backend_pid()': return LoadCursor([(self.ident,)])
+        if query=='SELECT 1':
+            if s.disconnected:
+                import psycopg
+                raise psycopg.OperationalError('synthetic original backend disconnected')
+            return LoadCursor([(1,)])
+        raise AssertionError('Unexpected fake SQL: '+query)
+
+
+def test_load_operation_retries_once_without_double_posting_and_rolls_back_partial_failure():
+    store=LoadSQL();conn=store.connect(host='127.0.0.1',port=59123,sslmode='verify-full')
+    try:
+        original=d.workload_operations(NONCE)[0]
+        assert d.load_operation(conn,original) and not d.load_operation(conn,original)
+        assert len(store.operations)==1 and store.postings[original[0]]==[(1,1),(2,-1)]
+        with pytest.raises(d.DrillError,match='CRASH_IDEMPOTENCY_CONFLICT'):
+            d.load_operation(conn,(original[0],'f'*64,original[2]))
+        before=deepcopy((store.operations,store.postings));store.fail_postings=True
+        with pytest.raises(d.DrillError,match='SYNTHETIC_POSTINGS_FAILURE'):
+            d.load_operation(conn,d.workload_operations(NONCE)[1])
+        assert (store.operations,store.postings)==before
+    finally: conn.close()
+
+
+@pytest.mark.parametrize('actual_disconnect',[True,False])
+def test_real_four_threads_fake_sql_bounded_load_requires_original_backend_disconnect(tmp_path,monkeypatch,actual_disconnect):
+    import psycopg
+    store=LoadSQL();barrier=Barrier(4);(tmp_path/'postgres-password').write_text('synthetic-only')
+    monkeypatch.setattr(psycopg,'connect',store.connect)
+    def validate(conn):
+        if conn.ident>1001: barrier.wait(timeout=2)
+    monkeypatch.setattr(d,'validate_load_connection',validate)
+    def snapshot(*args):
+        with store.lock:
+            operations=sorted(store.operations.items())
+            postings=sorted((key,i,value)for key,rows in store.postings.items()for i,value in rows)
+            return {'ledger_sha256':d.workload_digest(NONCE,operations,postings,[])}
+    monkeypatch.setattr(d,'load_snapshot',snapshot)
+    load=d.CrashLoad(tmp_path,59123,NONCE)
+    try:
+        prefix=load.prepared()
+        assert len(prefix['ledger_sha256'])==64 and store.peak==4 and store.active==1
+        assert len(store.operations)==32 and sum(len(x)for x in store.postings.values())==64
+        assert store.insert_attempts==64 and load.pending_backend_pid>0
+        store.disconnected=actual_disconnect
+        if actual_disconnect: load.disconnected()
+        else:
+            with pytest.raises(d.DrillError,match='CRASH_PENDING_BACKEND_NOT_DISCONNECTED'): load.disconnected()
+    finally: load.close()
+    assert store.active==0
+
+
+@pytest.mark.parametrize('index,value',[(0,'/foreign/data'),(1,'9'),(2,'off'),(3,'off'),(4,'off'),(5,'SQL_ASCII'),(6,'170007')])
+def test_actual_load_durability_and_cluster_settings_are_closed_before_any_work(index,value):
+    settings=['/encrypted/data','8','on','on','on','UTF8','170006'];settings[index]=value
+    class Connection:
+        def execute(self,q): return LoadCursor([tuple(settings)]) if q.startswith('SELECT current_setting') else LoadCursor()
+    with pytest.raises(d.DrillError,match='CRASH_DURABILITY_SETTINGS'): d.validate_load_connection(Connection())
+
+
+def test_process_identity_start_ticks_rejects_dead_or_malformed_process(tmp_path):
+    root=tmp_path/'123';root.mkdir()
+    fields=['S']+['0']*18+['456']
+    (root/'stat').write_text('123 (postgres worker) '+' '.join(fields))
+    assert d.process_identity(123,tmp_path)=={'pid':123,'start_ticks':456}
+    fields[0]='Z';(root/'stat').write_text('123 (postgres) '+' '.join(fields))
+    with pytest.raises(d.DrillError,match='PROCESS_IDENTITY'): d.process_identity(123,tmp_path)
+
+
+def test_unknown_crash_outcome_overrides_conflicting_cleanup_claim(monkeypatch,tmp_path):
+    row=container(tmp_path,running=False);calls=[]
+    monkeypatch.setattr(d,'inspect',lambda kind,ident:row)
+    monkeypatch.setattr(d,'docker',lambda args,**kwargs:calls.append(args))
+    receipt={'cleanup_complete':True,'crash_outcome_unknown':True,'container_removed':False}
+    d.finish_owned(tmp_path,receipt,nonce=NONCE,name='tulshe-luks-pg-'+NONCE,network=NETWORK,
+        image=IMAGE,cid=CID,nid=NID,port=59123,network_requested=True,container_requested=True)
+    assert not calls and receipt['container_removed'] is False
