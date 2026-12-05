@@ -1,0 +1,583 @@
+{
+  "allowed_physical_gpus": [
+    0,
+    4
+  ],
+  "date": "2026-12-05",
+  "draft": true,
+  "expected_final_state": {
+    "active_profiles": {
+      "0": "text",
+      "4": "video-native720"
+    },
+    "allowed_physical_gpus": [
+      0,
+      4
+    ],
+    "enabled_healthy_services": 17,
+    "main_available_credits": 900,
+    "main_held_credits": 0,
+    "maya_enabled": false,
+    "safety_mode": "development"
+  },
+  "external_inputs": {
+    "authentic_vendor_cloud_resources": "user_will_provision",
+    "finance_policies": "required",
+    "independent_reviewers": "user_will_arrange",
+    "large_fleet_infrastructure": "separate_required",
+    "ltx_licensed_access": "unavailable_user_confirmed"
+  },
+  "final_deployment": {
+    "active_profiles": null,
+    "all_owned_test_stacks_closed": null,
+    "enabled_healthy_services": null,
+    "main_available_credits": null,
+    "main_held_credits": null,
+    "maya_enabled": null,
+    "report_sha256": null,
+    "runtime_env_sha256": null,
+    "safety_mode": null,
+    "source_head": null,
+    "verified": false,
+    "verified_at": null
+  },
+  "full_193_requirement_brief_complete": false,
+  "last_root_reported_main": {
+    "active_profiles": {
+      "0": "text",
+      "4": "video-native720"
+    },
+    "available_credits": 900,
+    "enabled_healthy_services": 17,
+    "held_credits": 0,
+    "maya_enabled": false,
+    "observation_status": "Text-only proof atCFA passed with900/0held and restoredtext0/video7204; fresh final-state check after later integrations still pending.",
+    "safety_mode": "development",
+    "source_head": "cfa6d1db0bdf1149bd54940e0136f9d43ed8c7dd"
+  },
+  "pending_local_acceptance": {
+    "encrypted_postgres_crash_load": {
+      "acknowledged_same_key_retries": 32,
+      "automatic_wal_recovery_observed": true,
+      "clients": 4,
+      "cloud_storage_qualified": false,
+      "cold_reopen_verified": true,
+      "first_actual_attempt_status": "failed_requires_root_exact_close_only_reconciliation",
+      "first_attempt_passed": false,
+      "first_attempt_report_sha256": null,
+      "foreign_loops_preserved": true,
+      "managed_kms_qualified": false,
+      "old_backend_disconnected": true,
+      "old_postmaster_reaped_new_pid_verified": true,
+      "once_only_postings": 64,
+      "original_operations": 32,
+      "owned_resources_closed": true,
+      "passed": true,
+      "production_eligible": false,
+      "public_evidence": "artifacts/verification/local-completion-20261205/encrypted-postgres-crash.json",
+      "report_sha256": "033c204c90233f6da2045bcc90542806c6958d3aee7db48542cd00d896b64f25",
+      "same_original_pgdata_and_cluster": true,
+      "scope": "One isolated nonce-owned LUKS2/PG17.6 process-crash recovery + bounded synthetic load; no host power/storage/fleet failure qualification.",
+      "script_sha256": "52112c589e8046c0b188f2d7e706ec341bb725b0a488d55378079bbde2eb994f",
+      "source_commit_abbrev": "f1a7246",
+      "source_head": null,
+      "status": "root_actual_local_acceptance_passed_separate_failed_attempt_reconciliation_pending",
+      "tls13_verify_full": true,
+      "uncommitted_sentinel_absent": true,
+      "unknown_first_attempt_stop_state_preserved": true,
+      "verified_at": null
+    },
+    "recorded_observation_1_1_and_original_lease": {
+      "actual_fiat_usd": null,
+      "closed_historical_leases": 1,
+      "financial_authority": false,
+      "full_request_kernel_seconds": null,
+      "historical_lease_extracted": true,
+      "historical_lease_report_sha256": "07758e7266ee41e218b8d828ddacb93f8256e591c0ccd8d1308893ac2dcc80ec",
+      "human_quality_authority": false,
+      "implementation_commit_abbrev": "6246c9e",
+      "logical_allocation_seconds": 97.527633,
+      "lossless_capture_verified": false,
+      "original_campaign_source_head": "4c06021e3ea24c32a62500aa9de981a1192f2d35",
+      "passed": true,
+      "production_qualified": false,
+      "public_evidence": "artifacts/verification/local-completion-20261205/recorded-request-report.json",
+      "recorded_kernel_events": 245194,
+      "recorded_kernel_interval_union_seconds": 3.541706609,
+      "report_sha256": "3db42bfb74074f192e2b1c41e2a2654c95db67a6c60ace255af37c4c66ea929f",
+      "scope": "Original P4 cohort only: genuine historical logical lease + independently recomputed recorded intervals; no new inference.",
+      "status": "root_actual_offline_acceptance_passed_final_deployment_pending",
+      "verified_at": null
+    }
+  },
+  "preservation": {
+    "hosted_ci_work": "skipped_per_user",
+    "original_combined_cold_campaign_passed": false,
+    "original_dec0_stash": "preserved_per_root_no_new_git_inspection",
+    "original_failed_combined_cold_campaign_preserved": true,
+    "pair_replayed_to_fix_harness": false
+  },
+  "preserved_failed_attempts": [
+    {
+      "excluded_from_acceptance": true,
+      "kind": "initial_keycas_browser_attempt",
+      "passed": false,
+      "report_sha256": "276f06a9cf6b362d24ed2ea75fe14b4d80d02cd1ff20ff8369ba77a6dd799dfa"
+    },
+    {
+      "excluded_from_acceptance": true,
+      "kind": "initial_historical_lease_extraction",
+      "passed": false,
+      "report_sha256": "0b8d9244569fd91f95c7af72324558f801cfed29fcbba4a62709105e7ba35c4c"
+    },
+    {
+      "excluded_from_acceptance": true,
+      "kind": "encrypted_postgres_crash_load_actual_v1",
+      "original_evidence_retained": true,
+      "passed": false,
+      "replayed_as_success": false,
+      "report_sha256": null,
+      "status": "separate_root_exact_close_only_reconciliation_pending"
+    }
+  ],
+  "qualification_limits": {
+    "actual_operating_cost": false,
+    "full_request_kernel_attribution": false,
+    "human_screen_reader": false,
+    "independent_human_quality": false,
+    "large_fleet": false,
+    "production_eligible": false,
+    "qualified_moderation": false
+  },
+  "remaining_local_actions": [
+    {
+      "action": "Close-only reconcile the exact failed encrypted-PG V1 resources",
+      "failed_attempt_must_remain_failed": true,
+      "no_restart_reformat_or_replay": true,
+      "status": "root_ciphertext_pinned_final_finite_close_only_review"
+    },
+    {
+      "action": "Coherent final service refresh and exact custody/default-off/balance check",
+      "expected_available_credits": 900,
+      "expected_gpu_profiles": {
+        "0": "text",
+        "4": "video-native720"
+      },
+      "expected_held_credits": 0,
+      "expected_keycas_main_enabled": false,
+      "expected_maya_enabled": false,
+      "expected_services": 17,
+      "final_deployment_not_yet_qualified": true,
+      "safety_mode": "development",
+      "status": "schema_trigger_target_finding_fixed_in_private_v2_pending_owned_positive_negative_probe"
+    }
+  ],
+  "remaining_tasks": [
+    {
+      "dependency_kind": [
+        "new_supported_profile_qualification_if_requested"
+      ],
+      "remaining": [
+        "Unqualified broader FP8 variants and main64K activation stay unavailable."
+      ],
+      "status": "focused_acceptance_complete",
+      "task": 1
+    },
+    {
+      "dependency_kind": [
+        "qualified_moderation_policy"
+      ],
+      "remaining": [
+        "Untested schema/tool/cache/model combinations stay unavailable.",
+        "Authentic required-safety qualification remains dependent on task8."
+      ],
+      "status": "bounded_native_and_main_coverage_complete",
+      "task": 2
+    },
+    {
+      "dependency_kind": [
+        "reviewers_and_unseen_cases",
+        "approved_source_policy",
+        "administrator_context"
+      ],
+      "remaining": [
+        "Independent semantic support/contradiction/corroboration/coverage/report-quality evaluation.",
+        "Broader approved sources/access/retention policy.",
+        "Administrator-visible retention cleanup context before buffered deadline."
+      ],
+      "status": "partial",
+      "task": 3
+    },
+    {
+      "dependency_kind": [
+        "licensed_access_unavailable",
+        "unsupported_profile",
+        "reviewers_and_permission_cleared_material"
+      ],
+      "remaining": [
+        "LTX licensed access unavailable.",
+        "Unsupported exact native1080/options remain disabled.",
+        "Independent media/reference/lip-sync quality acceptance."
+      ],
+      "status": "partial",
+      "task": 4
+    },
+    {
+      "dependency_kind": [
+        "approved_data_and_budget"
+      ],
+      "remaining": [
+        "Rights/consent/retention-approved broader training and held-out corpora.",
+        "Supported exact profile, evaluation criteria and execution budget."
+      ],
+      "status": "fixture_scope_complete_broader_acceptance_pending",
+      "task": 5
+    },
+    {
+      "dependency_kind": [
+        "finance_evidence",
+        "separate_infrastructure",
+        "new_full_request_attribution_if_needed"
+      ],
+      "remaining": [
+        "Full request kernel attribution and actual invoice/allocation/node/idle/failure/PUE evidence.",
+        "Representative fleet/SLO acceptance."
+      ],
+      "status": "bounded_local_observations_complete_external_economics_and_fleet_pending",
+      "task": 6
+    },
+    {
+      "dependency_kind": [
+        "real_reviewers",
+        "approved_rubrics_and_data",
+        "actual_signed_observations"
+      ],
+      "remaining": [
+        "Independent text/research/image/audio/video quality.",
+        "Bengali listening and lyric order.",
+        "Lip-sync material/timing judgments.",
+        "Human screen-reader participation."
+      ],
+      "status": "human_acceptance_pending",
+      "task": 7
+    },
+    {
+      "dependency_kind": [
+        "root_exact_reconciliation_and_final_state",
+        "user_provisioned_vendor_cloud_resources",
+        "finance_policy",
+        "separate_infrastructure"
+      ],
+      "remaining": [
+        "Separate failed encryptedPG V1 close-only reconciliation and fresh final-state check; isolated V2 crash/load and keyCAS fixture acceptance passed.",
+        "Authentic payment/provider/OIDC/moderation and managedKMS/secrets/encryptedDB/recovery.",
+        "Finance policies and separate fleet acceptance."
+      ],
+      "status": "partial",
+      "task": 8
+    }
+  ],
+  "research_retention": {
+    "actual_preflight_status": "blocked",
+    "automatic_timer_installed": false,
+    "buffered_cleanup_deadline_utc": "2026-12-11T12:44:52Z",
+    "capture_expiry_utc": "2026-12-11T13:44:52Z",
+    "cleanup_completed": false,
+    "required_input": "Administrator execution context exposing protected same-owner process metadata while retaining file-owner/inventory checks."
+  },
+  "schema_version": "local-completion-summary-v1",
+  "verified_bounded_scopes": {
+    "cold_pair_prefix": {
+      "charged_credits": 20,
+      "final_available_credits": 900,
+      "full_cold_campaign_passed": false,
+      "initial_available_credits": 920,
+      "original_browser_passed": false,
+      "original_native_attempts": 1,
+      "passed": true,
+      "public_evidence": null,
+      "released_credits": 0,
+      "report_sha256": "1d9558d6d052053ced5a052b917eefc8320df2be82db6f45f35a8eca2b9f179f",
+      "scope": "completed_pair_prefix_only",
+      "source_head": "7d5e38eff41fd88b869c8f707af737d8b2418068",
+      "text_preparation_attempted": false
+    },
+    "cold_text_only": {
+      "all_preexisting_rows_unchanged": true,
+      "available_credits": 900,
+      "credits_spent": 0,
+      "durable_activation_intents": 1,
+      "held_credits": 0,
+      "live_text_health_status": 200,
+      "live_text_models_status": 200,
+      "native_http_ack_fault_qualified": false,
+      "new_assets": 0,
+      "new_jobs": 0,
+      "new_native_attempts": 0,
+      "new_quotes": 0,
+      "pair_stop_events": 1,
+      "passed": true,
+      "preparation_http_posts": 2,
+      "preparation_original_operations": 1,
+      "public_evidence": null,
+      "qualified_writer_handoff": false,
+      "report_sha256": "0850ce1640af5e1f3af65072d41b246de63ebcc7ac6731745de9afc23083b6e1",
+      "scope": "Separate900-credit text-only preparation+same-key browserACK recovery; original combined campaign remainsfailed.",
+      "source_head": "cfa6d1db0bdf1149bd54940e0136f9d43ed8c7dd",
+      "text_start_events": 1
+    },
+    "encrypted_postgres_crash_load_v2": {
+      "acknowledged_same_key_retries": 32,
+      "automatic_wal_recovery_observed": true,
+      "clients": 4,
+      "cloud_storage_qualified": false,
+      "cold_reopen_verified": true,
+      "first_actual_attempt_status": "failed_requires_root_exact_close_only_reconciliation",
+      "first_attempt_passed": false,
+      "first_attempt_report_sha256": null,
+      "foreign_loops_preserved": true,
+      "managed_kms_qualified": false,
+      "old_backend_disconnected": true,
+      "old_postmaster_reaped_new_pid_verified": true,
+      "once_only_postings": 64,
+      "original_operations": 32,
+      "owned_resources_closed": true,
+      "passed": true,
+      "production_eligible": false,
+      "public_evidence": "artifacts/verification/local-completion-20261205/encrypted-postgres-crash.json",
+      "report_sha256": "033c204c90233f6da2045bcc90542806c6958d3aee7db48542cd00d896b64f25",
+      "same_original_pgdata_and_cluster": true,
+      "scope": "One isolated nonce-owned LUKS2/PG17.6 process-crash recovery + bounded synthetic load; no host power/storage/fleet failure qualification.",
+      "script_sha256": "52112c589e8046c0b188f2d7e706ec341bb725b0a488d55378079bbde2eb994f",
+      "source_commit_abbrev": "f1a7246",
+      "source_head": null,
+      "status": "root_actual_local_acceptance_passed_separate_failed_attempt_reconciliation_pending",
+      "tls13_verify_full": true,
+      "uncommitted_sentinel_absent": true,
+      "unknown_first_attempt_stop_state_preserved": true,
+      "verified_at": null
+    },
+    "key_copy_mechanics": {
+      "authentic_aws_qualified": false,
+      "deployment_cutover_qualified": false,
+      "passed": true,
+      "public_evidence": null,
+      "report_sha256": "41852b0d895f285df0726b2073c2b081491e7f232617eef3b2f4ebc4790a700c",
+      "scope": "Local realAES/injectedKMS copy mechanics only",
+      "source_head": null
+    },
+    "keycas_owned_staff_web": {
+      "authentic_issuer_qualified": false,
+      "browser_report_sha256": "1f2a301d13bee5b32f5ccdd056056e6aab3cd148dcf38eb8c6fd25cee0278942",
+      "canonical_phase_requests": 3,
+      "credits_spent": 0,
+      "default_off": true,
+      "global_retirement_qualified": false,
+      "http_phase_requests": 4,
+      "identity_fixture_only": true,
+      "main_activation_qualified": false,
+      "main_database_touched": false,
+      "managed_kms_qualified": false,
+      "model_submissions": 0,
+      "old_new_ciphertexts_and_keys_retained": true,
+      "owned_stack_closed": "root_reported",
+      "passed": true,
+      "public_evidence": null,
+      "report_sha256": "1487bd3d99de7f7b731299f2fc0f5b5b05398167664cab690c80b385123b80b1",
+      "root_sql_snapshot_sha256": "051da05244eb5889c3d164f54750834d22b4533abe2f7681b7b750631c414723",
+      "scope": "Isolated fixture staff browser and independentSQL prepare/cutover/originalACK recovery/fresh cross-epoch rollback.",
+      "source_head": "c7916d4b4cce2d05ff8d770e394fbb0c8197b74b"
+    },
+    "maya_ordinary": {
+      "charged_credits": 60,
+      "original_native_attempts": 1,
+      "passed": true,
+      "physical_device": 4,
+      "public_evidence": null,
+      "released_credits": 0,
+      "report_sha256": "7798f0e987fe3a995a1f7e857836b56f7e9cad04e13abc14da0c95decf88a9a8",
+      "scope": "One original ordinary Anirban/GPU4 request; profiling absent",
+      "source_head": "4c06021e3ea24c32a62500aa9de981a1192f2d35"
+    },
+    "maya_profiled": {
+      "actual_cost_usd": null,
+      "charged_credits": 60,
+      "full_request_kernel_seconds": null,
+      "lossless_capture_verified": false,
+      "original_native_attempts": 1,
+      "passed": true,
+      "physical_device": 4,
+      "public_evidence": null,
+      "recorded_kernel_event_count": 245194,
+      "recorded_kernel_interval_union_seconds": 3.541706609,
+      "released_credits": 0,
+      "report_sha256": "7d5d05da1c0a5984d0af3e10cf6efdd8b6d2f932a22a1a299593f2b9f9978d42",
+      "scope": "One original Ahana/GPU4 request; recorded kernel observations only",
+      "source_head": "4c06021e3ea24c32a62500aa9de981a1192f2d35"
+    },
+    "original_p4_lease_restore": {
+      "GPU_calls": 0,
+      "actual_cost_qualified": false,
+      "container_removed": true,
+      "fabricated_lease_rows": 0,
+      "forced_kills": 0,
+      "full_AES_GCM_authenticated": true,
+      "full_GPU_time_established": false,
+      "graceful_stop": true,
+      "main_database_writes": 0,
+      "native_calls": 0,
+      "network_removed": true,
+      "new_cluster_is_original_cluster": false,
+      "normalized_lease_sha256": "2bc0e58cfa2617f05fca118c2a6564f9023cb6c19962dcc0a73d441099b43e8b",
+      "original_closed_leases": 1,
+      "original_database_queries": 0,
+      "original_proof_sha256": "7d5d05da1c0a5984d0af3e10cf6efdd8b6d2f932a22a1a299593f2b9f9978d42",
+      "original_row_sha256": "baf06df76adce5ac9681e8fd9e7ac8eddb1d60751f8ccb6c69661dc8c9856758",
+      "passed": true,
+      "plaintext_sql_dump_disk_files": 0,
+      "public_evidence": null,
+      "report_sha256": "07758e7266ee41e218b8d828ddacb93f8256e591c0ccd8d1308893ac2dcc80ec",
+      "restored_system_identifier_is_new": true,
+      "scope": "Authenticated originalP4 SQL backup restored into distinct ownedCPU cluster; genuine historical row only.",
+      "source_head": "4c06021e3ea24c32a62500aa9de981a1192f2d35",
+      "volume_removed": true
+    },
+    "pair_corrected_browser_admission_ack": {
+      "charged_credits": 20,
+      "native_http_ack_fault_qualified": false,
+      "original_native_attempts": 1,
+      "passed": true,
+      "public_evidence": null,
+      "released_credits": 0,
+      "report_sha256": "1b9f53dd1b369f13d9c78cd0ba877a3c73f977e76fe9dc8eef038bf03e08371d",
+      "scope": "Same-key original job-admission browserACK recovery only",
+      "source_head": "904b6de3f47560ed74ce9f1cce207436de3647c1"
+    },
+    "pair_corrected_cancel": {
+      "charged_credits": 0,
+      "direct_cuda_sync_observed": false,
+      "original_native_attempts": 1,
+      "output_assets": 0,
+      "passed": true,
+      "public_evidence": null,
+      "released_credits": 20,
+      "report_sha256": "e48d8da90254be5d908baa9f33a245036a21717ec32f9d977834a2b63aa205e8",
+      "scope": "Actual scoped SM-active original1024 job cancellation",
+      "source_head": "904b6de3f47560ed74ce9f1cce207436de3647c1",
+      "source_sync_before_owned_unlink": true
+    },
+    "pair_corrected_main": {
+      "charged_credits": 20,
+      "original_native_attempts": 1,
+      "passed": true,
+      "public_evidence": null,
+      "released_credits": 0,
+      "report_sha256": "df4077a9fc9dd54fe373109ba48f047826fd03669f2dfc76ff19bfd6cba90639",
+      "scope": "Main original20-credit pair-image canary",
+      "source_head": "904b6de3f47560ed74ce9f1cce207436de3647c1"
+    },
+    "pair_corrected_success": {
+      "charged_credits": 20,
+      "original_native_attempts": 1,
+      "passed": true,
+      "public_evidence": null,
+      "released_credits": 0,
+      "report_sha256": "f31471769999d11ea1c45a3e4e082a5591b55240bdbf617ae5bc31d240810eb2",
+      "scope": "Ordered2-reference256PNG original native success",
+      "source_head": "904b6de3f47560ed74ce9f1cce207436de3647c1"
+    },
+    "pair_withdraw_source1": {
+      "new_native_attempts": 0,
+      "passed": true,
+      "public_evidence": null,
+      "report_sha256": "40b6ce9836103a52210283dedea17a7b00c3058410afa66d9bc772191ef4b163",
+      "scope": "Original source1 withdrawal on historicalb3ee; zero new inference",
+      "source_head": "b3eeeca48dc71e20da114e02e3d884c7a99632ad"
+    },
+    "pair_withdraw_source2": {
+      "new_native_attempts": 0,
+      "passed": true,
+      "public_evidence": null,
+      "report_sha256": "8c8e83c644a454953c2a06ec872e3ec14a01f040fb605e128f802dc1e00b17c4",
+      "scope": "Original source2 withdrawal on historicalb3ee; zero new inference",
+      "source_head": "b3eeeca48dc71e20da114e02e3d884c7a99632ad"
+    },
+    "recorded_observation_1_1_original_p4": {
+      "actual_fiat_usd": null,
+      "closed_historical_leases": 1,
+      "financial_authority": false,
+      "full_request_kernel_seconds": null,
+      "historical_lease_extracted": true,
+      "historical_lease_report_sha256": "07758e7266ee41e218b8d828ddacb93f8256e591c0ccd8d1308893ac2dcc80ec",
+      "human_quality_authority": false,
+      "implementation_commit_abbrev": "6246c9e",
+      "logical_allocation_seconds": 97.527633,
+      "lossless_capture_verified": false,
+      "original_campaign_source_head": "4c06021e3ea24c32a62500aa9de981a1192f2d35",
+      "passed": true,
+      "production_qualified": false,
+      "public_evidence": "artifacts/verification/local-completion-20261205/recorded-request-report.json",
+      "recorded_kernel_events": 245194,
+      "recorded_kernel_interval_union_seconds": 3.541706609,
+      "report_sha256": "3db42bfb74074f192e2b1c41e2a2654c95db67a6c60ace255af37c4c66ea929f",
+      "scope": "Original P4 cohort only: genuine historical logical lease + independently recomputed recorded intervals; no new inference.",
+      "status": "root_actual_offline_acceptance_passed_final_deployment_pending",
+      "verified_at": null
+    },
+    "temporal_isolated": {
+      "browser_jobs": 8,
+      "charged_credits": 445,
+      "completed": 6,
+      "expected_failed": 1,
+      "held_credits": 0,
+      "original_native_attempts": 7,
+      "passed": true,
+      "public_evidence": null,
+      "queued_cancelled": 1,
+      "released_credits": 120,
+      "report_sha256": "f45e05c3589253ebe632dbba814523d5827c3e8aedf574cc1ec639311f267bfe",
+      "scope": "Owned normal-browser/Temporal/native/ledger/artifact joins only",
+      "source_head": "7f5d11f55f7a7c850e13a3359958d742ba07987d"
+    },
+    "temporal_main": {
+      "browser_jobs": 2,
+      "charged_credits": 245,
+      "held_credits": 0,
+      "original_native_attempts": 2,
+      "passed": true,
+      "public_evidence": null,
+      "released_credits": 0,
+      "report_sha256": "b887e59b1d48421e7f4f03d39e6557e58f24b76d91df61063b8ddc41cad90dbc",
+      "scope": "Closed qualified text9B and native720 main routing only",
+      "source_head": "4ebaef874877027d91be2d1b017f8c8ed359f205"
+    }
+  },
+  "validation": {
+    "focused_backend_key_and_preparation": 196,
+    "web_cases": 838,
+    "web_typecheck": "PASS",
+    "web_production_build": "PASS",
+    "owned_postgres_key_cases": 19,
+    "owned_postgres_preparation_cases": 36,
+    "offline_reporter_and_crash_combined": 238,
+    "packet_assembly_CPU": 13,
+    "final_refresh_CPU": 50,
+    "counts_overlap_not_summed": true,
+    "documented_combined_CPU_command": 377,
+    "owned_schema_catalog_probe": {
+      "passed": true,
+      "migrations": 39,
+      "resources_closed": true,
+      "catalog_sha256": "27b947b32d78fcb37809e22e1eb11764adca383a08c9badffdceea4e5028cf2b",
+      "main_database_touched": false
+    },
+    "owned_schema_recognition": {
+      "passed": true,
+      "negative_cases": 4,
+      "positive_original_and_each_rollback": true,
+      "resources_closed": true,
+      "main_database_touched": false,
+      "report_sha256": "a7f07fcac87762d328c2752e3f6e2acfbf289f17bace29bdf1e336fc53285562"
+    }
+  }
+}

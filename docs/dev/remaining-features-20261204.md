@@ -1,3 +1,5 @@
+Follow-up: [local implementation and acceptance](local-completion-20261205.md) records subsequent Temporal/main routing, two-reference editing, cold-model readiness, local key cutover/rollback, original-request recorded-kernel reporting and encrypted-PG crash/load verification. The dated results below remain unchanged; use that follow-up for the current local queue and external dependencies.
+
 # Tasks 2–8: implementation and verification, December 4, 2026
 
 This pass completed additional local engineering work and native web tests on

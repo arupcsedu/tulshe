@@ -1,0 +1,316 @@
+{
+  "campaign_id": "maya-profile-diagnostic-original-20261205",
+  "campaign_seconds": 104.47190043888986,
+  "cohorts": {
+    "maya-profile-diagnostic-original-20261205:speech-maya-bn": {
+      "admission_unknown": 0,
+      "admitted": 1,
+      "authoritative_token_usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "requests": 0,
+        "total_tokens": 0
+      },
+      "client_first_text_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": null,
+        "p95": null,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact_binomial_order_statistic",
+          "reason": "no_observations",
+          "upper": null
+        },
+        "samples": 0
+      },
+      "completion_of_admitted": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.20654931437723745,
+        "successes": 1,
+        "total": 1,
+        "upper": 1
+      },
+      "completion_of_offered": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.20654931437723745,
+        "successes": 1,
+        "total": 1,
+        "upper": 1
+      },
+      "cpu_jobs_with_incomplete_model_pins": 0,
+      "end_to_end_observed_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 101.37902607955039,
+        "p95": 101.37902607955039,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 1
+      },
+      "first_text_scope": "Client-visible text delta/DOM observation, not a token timestamp inside the model; unknown first-output kinds are excluded.",
+      "held_or_active_jobs": 0,
+      "job_posts": 1,
+      "mechanical_goodput_of_offered": {
+        "confidence": 0.95,
+        "estimate": 1.0,
+        "lower": 0.20654931437723745,
+        "successes": 1,
+        "total": 1,
+        "upper": 1
+      },
+      "offered": 1,
+      "outcomes": {
+        "cancelled": 0,
+        "completed": 1,
+        "failed": 0,
+        "not_started": 0,
+        "partial": 0,
+        "rejected": 0,
+        "timeout": 0,
+        "unknown": 0
+      },
+      "planned": 1,
+      "quote_posts": 1,
+      "successful_delivery_seconds": {
+        "censored": 0,
+        "method": "nearest_rank",
+        "p50": 101.37902607955039,
+        "p95": 101.37902607955039,
+        "p95_ci95": {
+          "confidence": 0.95,
+          "lower": null,
+          "method": "exact_binomial_order_statistic",
+          "reason": "sample_too_small_for_finite_two_sided_bound",
+          "upper": null
+        },
+        "samples": 1
+      }
+    }
+  },
+  "denominators": {
+    "admission_unknown": 0,
+    "admitted": 1,
+    "authoritative_token_usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "requests": 0,
+      "total_tokens": 0
+    },
+    "client_first_text_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": null,
+      "p95": null,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": null,
+        "method": "exact_binomial_order_statistic",
+        "reason": "no_observations",
+        "upper": null
+      },
+      "samples": 0
+    },
+    "completion_of_admitted": {
+      "confidence": 0.95,
+      "estimate": 1.0,
+      "lower": 0.20654931437723745,
+      "successes": 1,
+      "total": 1,
+      "upper": 1
+    },
+    "completion_of_offered": {
+      "confidence": 0.95,
+      "estimate": 1.0,
+      "lower": 0.20654931437723745,
+      "successes": 1,
+      "total": 1,
+      "upper": 1
+    },
+    "cpu_jobs_with_incomplete_model_pins": 0,
+    "end_to_end_observed_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": 101.37902607955039,
+      "p95": 101.37902607955039,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": null,
+        "method": "exact_binomial_order_statistic",
+        "reason": "sample_too_small_for_finite_two_sided_bound",
+        "upper": null
+      },
+      "samples": 1
+    },
+    "first_text_scope": "Client-visible text delta/DOM observation, not a token timestamp inside the model; unknown first-output kinds are excluded.",
+    "held_or_active_jobs": 0,
+    "job_posts": 1,
+    "mechanical_goodput_of_offered": {
+      "confidence": 0.95,
+      "estimate": 1.0,
+      "lower": 0.20654931437723745,
+      "successes": 1,
+      "total": 1,
+      "upper": 1
+    },
+    "offered": 1,
+    "outcomes": {
+      "cancelled": 0,
+      "completed": 1,
+      "failed": 0,
+      "not_started": 0,
+      "partial": 0,
+      "rejected": 0,
+      "timeout": 0,
+      "unknown": 0
+    },
+    "planned": 1,
+    "quote_posts": 1,
+    "successful_delivery_seconds": {
+      "censored": 0,
+      "method": "nearest_rank",
+      "p50": 101.37902607955039,
+      "p95": 101.37902607955039,
+      "p95_ci95": {
+        "confidence": 0.95,
+        "lower": null,
+        "method": "exact_binomial_order_statistic",
+        "reason": "sample_too_small_for_finite_two_sided_bound",
+        "upper": null
+      },
+      "samples": 1
+    }
+  },
+  "economic_qualified": false,
+  "economics": {
+    "actual_fiat_usd": null,
+    "allocation_evidence_provided": false,
+    "declared_allocation_estimate_usd": null,
+    "economic_qualified": false,
+    "hardware_invoice_provided": false,
+    "landed_cost_usd_per_success": null,
+    "recorded_hardware_invoice_total_usd": null,
+    "sampled_gpu_electricity_estimate_usd": null,
+    "scope": "Declared rates produce models only. GPU-only electricity is not node/PUE or actual billed cost. Actual economics additionally require reviewed invoices, allocation/utilization and full infrastructure evidence."
+  },
+  "hardware": [],
+  "input_sha256": "6386aced84486c479ba95ade131dfe2b7fb418bcbb5c4a560d3b5e33b3188b49",
+  "kernel_measurements": [],
+  "limitations": [
+    "Saved root-collected receipts only; no independent live API/hardware/origin audit is performed by this reporter.",
+    "Client timing, logical leases, process kernels and device electricity are separate clock/attribution scopes.",
+    "Small or censored samples do not establish production tails or reliability; mechanical goodput is not semantic/human quality.",
+    "Exclusive-request packets establish only recorded observations for their original cohort; integrity/source bookkeeping is not financial, human or external authority. Full GPU time, batch attribution and actual cost remain unknown."
+  ],
+  "logical_execution": {
+    "anomalous_leases": 0,
+    "coverage_complete": true,
+    "cpu_leases": 0,
+    "jobs_missing_history": 0,
+    "jobs_with_claim_gaps": 0,
+    "lease_count": 1,
+    "logical_gpu_allocation_seconds": 97.527633,
+    "native_kernel_seconds": null,
+    "open_leases": 0,
+    "overlap_deduplicated": false,
+    "per_physical_device_seconds": {
+      "4": 97.527633
+    },
+    "scope": "Union of recorded logical dispatcher lease intervals per physical device. Logical closure does not confirm CUDA release; request lease seconds overlap and cannot be added as hardware use.",
+    "summed_request_lease_seconds_nonadditive": 97.527633,
+    "unknown_placement_leases": 0
+  },
+  "maximum_observed_inflight": 1,
+  "model_pin_coverage": {
+    "accepted_with_complete_model_pins": 1,
+    "cpu_with_incomplete_model_pins": 0,
+    "scope": "Unavailable model/release/runtime/checkpoint pins remain null only with matching complete closed CPU-only lease evidence. This does not invent an engine, model execution, GPU time or actual cost."
+  },
+  "native_kernel_seconds": null,
+  "production_slo_qualified": false,
+  "quality_qualified": false,
+  "recorded_request_observation_count": 1,
+  "records": [
+    {
+      "admission": "accepted",
+      "case_id": "maya-profile-diagnostic-ahana-original-20261205",
+      "checkpoint_digest": "e6ae33ebb47ca0a5ebca1bf3c0be4db05ff538015bed44b00a1be0b88c956a60",
+      "cohort": "maya-profile-diagnostic-original-20261205:speech-maya-bn",
+      "end_to_end_seconds": 101.37902607955039,
+      "first_output_kind": "asset_ready",
+      "first_output_seconds": 101.37901530880481,
+      "job_sha256": "7f77699f84cb4371f493a401d6ba1ee2b975bbac0e9a11443e23582a27637824",
+      "mechanical_valid": true,
+      "mode": "speech",
+      "model_id": "maya-research/maya2-native",
+      "model_pins_status": "complete",
+      "outcome": "completed",
+      "pins_sha256": "14fea64c885e06af502d9af34e65da2783837e2b53ac0ff459757faebc574aca",
+      "recorded_kernel_observation": {
+        "actual_operating_cost_verified": false,
+        "batched_request_attribution": false,
+        "coverage": "recorded_observations_only",
+        "cryptographic_origin_authenticated": false,
+        "external_authority": false,
+        "financial_authority": false,
+        "full_request_kernel_time_established": false,
+        "human_quality_authority": false,
+        "independent_projected_intervals_recomputed": true,
+        "intent_sha256": "ad0a2d23132777b39ffdef97a4ca1c8c470174c52489f13fefded7cfe4380068",
+        "kernel_events": 245194,
+        "logical_cuda_device": 0,
+        "lossless_capture_verified": false,
+        "measured_span_seconds": 48.117912673,
+        "measurement_sha256": "98f5e5af3ef08ad9df19b60b10b947773c4a186cb0ab63e77f74c86e4f525c66",
+        "packet_integrity_checked": true,
+        "packet_manifest_sha256": "c7d76fa34a2377409ef0c3eddc0562edb76966b2ee6cdf7e203a6a21990ffbcc",
+        "parent_result_sha256": "dd66dffb0ac847e16026941826fd0232e7be793d9fcc4b1d6f99644e8b078f2b",
+        "phases": {
+          "generation": {
+            "kernel_events": 174861,
+            "recorded_kernel_duration_sum_seconds": 1.189726009,
+            "recorded_kernel_union_seconds": 1.189141189
+          },
+          "load": {
+            "kernel_events": 975,
+            "recorded_kernel_duration_sum_seconds": 0.016038362,
+            "recorded_kernel_union_seconds": 0.016038362
+          },
+          "teardown": {
+            "kernel_events": 0,
+            "recorded_kernel_duration_sum_seconds": 0.0,
+            "recorded_kernel_union_seconds": 0.0
+          },
+          "warmup": {
+            "kernel_events": 69358,
+            "recorded_kernel_duration_sum_seconds": 2.336575817,
+            "recorded_kernel_union_seconds": 2.336527058
+          }
+        },
+        "physical_device": 4,
+        "production_qualified": false,
+        "projected_sha256": "371f1dbd5c351a21627febd4fc706d6d8290ec59d75a1c1edb7ae39f0ae29b9f",
+        "recorded_kernel_duration_sum_seconds": 3.542340188,
+        "recorded_kernel_union_seconds": 3.541706609,
+        "selected_event_count": 245199,
+        "verification_report_sha256": "7d5d05da1c0a5984d0af3e10cf6efdd8b6d2f932a22a1a299593f2b9f9978d42",
+        "verification_source_sha256": "1c23986d27c93c070e0fbb956fdb0044a0297b9ccfc4f5ce388de545be8fcf4b"
+      },
+      "release_id": "maya2-bn-87a83efd-c6b37686-v1",
+      "request_kernel_seconds": null,
+      "runtime_image_digest": "sha256:b310712323d662b4e64ff4e9954635787067ee8c508f656553279c389196a4e6",
+      "submit_to_end_seconds": 100.55328273586929
+    }
+  ],
+  "request_kernel_attribution": "not_established_for_remote_or_batched_engines",
+  "schema_version": "1.1.0",
+  "source_head": "4c06021e3ea24c32a62500aa9de981a1192f2d35"
+}
