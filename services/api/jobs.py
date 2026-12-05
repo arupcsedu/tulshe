@@ -403,6 +403,8 @@ def admit(conn,workspace,user,quote_id,key):
     if not row: fail(404,"not_found","Quote is unavailable.")
     if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
     q=row["payload"]
+    from . import native_temporal
+    temporal_dispatch=native_temporal.admission(q)
     assert_text_quote(q,(q.get('text_profile_sha256') or '') if public_text_profile(q) is not None else None)
     from . import fixed_json,fixed_tools
     if fixed_tools.selected(q):
@@ -510,11 +512,15 @@ def admit(conn,workspace,user,quote_id,key):
         except fixed_tools.TOOL_ERRORS:fail(409,'release_withdrawn','The accepted calculator profile changed. Request a fresh quote.')
     from .document_lifecycle import assert_live as assert_document_live
     assert_document_live(conn,q)
+    # Commit queue ownership with the admission transaction, before ACK. Local
+    # workers already skip outboxes bearing a Temporal workflow ID. Recheck
+    # after capacity arbitration, which may have waited for another writer.
+    temporal_dispatch=native_temporal.recheck(q,temporal_dispatch,resource["task_queue"])
     ident=uid("job")
     conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
     billing.reserve(conn,workspace["id"],ident,q["max_credits"],is_external(q))
     queue=resource['task_queue']
-    conn.execute("INSERT INTO outbox(job_id,task_queue) VALUES(%s,%s)",(ident,queue))
+    conn.execute("INSERT INTO outbox(job_id,task_queue,workflow_id) VALUES(%s,%s,%s)",(ident,queue,native_temporal.workflow_id(ident,temporal_dispatch)))
     capacity.reserve(conn,ident,workspace,resource,policy)
     assert_document_live(conn,q)
     emit(conn,ident,"state",{"state":"queued","charge_state":"reserved","reserved_credits":q["max_credits"]})

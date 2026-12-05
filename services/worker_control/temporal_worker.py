@@ -395,11 +395,23 @@ async def execute_existing_job(job_id:str,wait_for_capacity:bool=False,calculato
         else:await asyncio.shield(asyncio.to_thread(_request_legacy_cancel,job_id))
         raise
 
-async def relay_once(client,job_id=None):
+async def relay_once(client,job_id=None,*,preassigned_only=False):
+    if type(preassigned_only)is not bool:raise ValueError("Invalid Temporal relay policy")
     from services.api.db import transaction
     from services.api import config
     with transaction() as conn:
-        item=conn.execute("SELECT o.*,j.payload FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND o.dispatched_at IS NULL AND j.state NOT IN ('completed','partial','failed','cancelled') AND (%s::text IS NULL OR o.job_id=%s) ORDER BY o.created_at FOR UPDATE OF o SKIP LOCKED LIMIT 1",(job_id,job_id)).fetchone()
+        if preassigned_only:
+            from services.api import capacity,native_temporal
+            # A legacy broad relay can also write the canonical marker. Bind
+            # static accepted scope and queue, independent of today's admission
+            # flag. Inspect the full bounded admission set so an older unsupported
+            # or malformed marked row cannot hide a later qualified recovery.
+            candidates=conn.execute("SELECT o.*,j.payload FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND o.dispatched_at IS NULL AND j.state NOT IN ('completed','partial','failed','cancelled') AND (%s::text IS NULL OR o.job_id=%s) AND o.workflow_id='tulshe-'||o.job_id ORDER BY o.created_at FOR UPDATE OF o SKIP LOCKED LIMIT %s",(job_id,job_id,capacity.MAX_ADMITTED_JOBS)).fetchall()
+            item=next((row for row in candidates if
+                       (profile:=native_temporal.profile_for(row['payload'])) is not None
+                       and native_temporal.PROFILE_QUEUES[profile]==row['task_queue']),None)
+        else:
+            item=conn.execute("SELECT o.*,j.payload FROM outbox o JOIN jobs j ON j.id=o.job_id WHERE o.done=false AND o.dispatched_at IS NULL AND j.state NOT IN ('completed','partial','failed','cancelled') AND (%s::text IS NULL OR o.job_id=%s) ORDER BY o.created_at FOR UPDATE OF o SKIP LOCKED LIMIT 1",(job_id,job_id)).fetchone()
         if not item:return False
         budget,native=execution_options(item['payload'])
         workflow_id=f"tulshe-{item['job_id']}"
@@ -418,13 +430,14 @@ async def main():
     parser.add_argument("--queue",default="interactive",choices=["interactive","research","image","short-media","long-media","media","provider","encoding","training"])
     parser.add_argument("--once",action="store_true")
     parser.add_argument("--job-id",default=None)
+    parser.add_argument("--preassigned-only",action="store_true",help="Relay only jobs atomically assigned to Temporal at admission")
     args=parser.parse_args()
     client=await Client.connect(os.getenv("TEMPORAL_ADDRESS","127.0.0.1:7233"))
     if args.action=="worker":
         async with Worker(client,task_queue=f"tulshe-{args.queue}",workflows=[TulsheJob],activities=[execute_existing_job,fail_native_job,finalize_calculator_job],max_concurrent_activities=4):await asyncio.Event().wait()
     else:
         while True:
-            worked=await relay_once(client,args.job_id)
+            worked=await relay_once(client,args.job_id,preassigned_only=True) if args.preassigned_only else await relay_once(client,args.job_id)
             if args.once:return
             if not worked:await asyncio.sleep(.25)
 

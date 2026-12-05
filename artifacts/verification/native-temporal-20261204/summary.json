@@ -1,0 +1,75 @@
+{
+  "allowed_physical_gpus": [
+    0,
+    4
+  ],
+  "browser_jobs": 8,
+  "charged_credits": 445,
+  "claim_scope": "Original once-only SQL/native-journal identities plus bound completed native output; no packet-capture or per-request kernel-time claim",
+  "closed_resources": {
+    "all_children_reaped": true,
+    "owned_postgres_container_removed": true,
+    "owned_postgres_network_removed": true,
+    "owned_postgres_volume_removed": true,
+    "owned_temporal_container_removed": true,
+    "owned_temporal_network_removed": true,
+    "source_head": "7f5d11f55f7a7c850e13a3359958d742ba07987d"
+  },
+  "completed_jobs": 6,
+  "controls": {
+    "queue-cancel": true,
+    "relay-recover": true,
+    "server-restart": true,
+    "worker-loss": true
+  },
+  "economic_qualified": false,
+  "expected_cancelled_jobs": 1,
+  "expected_failed_jobs": 1,
+  "final_campaign_verified": true,
+  "human_bengali_listening_qualified": false,
+  "human_lip_sync_qualified": false,
+  "human_lyric_order_qualified": false,
+  "human_quality_qualified": false,
+  "human_screen_reader_qualified": false,
+  "integrated_routing_verification": {
+    "owned_postgresql_controller_cases_passed": 110,
+    "pure_cases_passed": 75,
+    "real_temporal_server_cases_deselected": 2,
+    "real_temporal_server_cases_previously_passed": 2,
+    "test_suites_overlap_not_summed": true
+  },
+  "large_fleet_qualified": false,
+  "legacy_seeded_replay": {
+    "native_calls": 0,
+    "replayed_histories": 3,
+    "report_sha256": "650ca1fb2f41dacaa5ace17d64ba86e1424a88d8ec8ba86bf6445d61ce22f8c0",
+    "seed_source": "c99e86db071ad55ce5f5070dcdae19e72c243043"
+  },
+  "main_database_touched": false,
+  "native_original_attempts": 7,
+  "native_verifier_sha256": "fed90b516e9006e577aad02fc866ac38abe68a8944ff1ac450adbbbb470d16de",
+  "passed": true,
+  "private_final_report_sha256": "f45e05c3589253ebe632dbba814523d5827c3e8aedf574cc1ec639311f267bfe",
+  "production_moderation_qualified": false,
+  "production_slo_qualified": false,
+  "released_credits": 120,
+  "routing_candidate": {
+    "default_enabled": false,
+    "exact_profiles": [
+      "qwen35-9b-plain-v1",
+      "kandinsky-native720-v1"
+    ],
+    "main_activation_verified": false,
+    "owned_postgresql_cases_passed": 15,
+    "patch_sha256": "3c3ad5aaa1ff4721379db486a0d8d45099a180ab93ebe63e256c1344e2bfa074",
+    "pure_cases_passed": 75
+  },
+  "schema_version": "1.0.0",
+  "scope": "Actual owned staging browser/PG/Temporal/native-attempt/asset joins and independent CPU artifact decode",
+  "source_head": "7f5d11f55f7a7c850e13a3359958d742ba07987d",
+  "synthetic_native_records_created": 0,
+  "verification_model_submissions": 0,
+  "verification_service_mutations": 0,
+  "verification_sql_mutations": 0,
+  "worker_loss_finalizer_attempt_observed": 4
+}

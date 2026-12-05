@@ -29,6 +29,7 @@ SERVICES={
     "web":([str(NODE/"node"),"node_modules/vite/bin/vite.js","--host","127.0.0.1"],ROOT/"apps"/"web",{}),
     "temporal-interactive":([str(PY),"-m","services.worker_control.temporal_worker","worker","--queue","interactive"],ROOT,{}),
     "temporal-long-media":([str(PY),"-m","services.worker_control.temporal_worker","worker","--queue","long-media"],ROOT,{}),
+    "temporal-native-relay":([str(PY),"-m","services.worker_control.temporal_worker","relay","--preassigned-only"],ROOT,{}),
 }
 
 def record(name):
