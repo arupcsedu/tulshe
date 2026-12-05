@@ -45,6 +45,45 @@ def authenticated_snapshot(model_path):
     return path, value
 
 
+def tensor_placement(pipeline, torch_module, expected):
+    """Check every named parameter/buffer in every actual Torch component.
+
+    A CUDA context can exist while all model tensors are on CPU. Placement is
+    established by the actual tensors, never the process initialization flag or
+    the pipeline's first-component device property alone.
+    """
+    pair.require(expected in {'cpu', 'cuda:0'}, 'PAIR_TENSOR_DEVICE', 'Use the exact CPU or logical CUDA-0 placement.')
+    components = pipeline.components
+    pair.require(type(components) is dict and 0 < len(components) <= 32,
+                 'PAIR_TENSOR_INVENTORY', 'The real pipeline component inventory is unavailable.')
+    modules = parameters = buffers = 0
+    for name, module in components.items():
+        pair.require(type(name) is str and 0 < len(name) <= 160,
+                     'PAIR_TENSOR_INVENTORY', 'The real pipeline component identity changed.')
+        if not isinstance(module, torch_module.nn.Module):
+            continue
+        modules += 1
+        for kind, values in (
+            ('parameter', module.named_parameters(recurse=True, remove_duplicate=False)),
+            ('buffer', module.named_buffers(recurse=True, remove_duplicate=False)),
+        ):
+            for label, tensor in values:
+                pair.require(type(label) is str and len(label) <= 1024
+                             and isinstance(tensor, torch_module.Tensor) and parameters + buffers < 65536,
+                             'PAIR_TENSOR_INVENTORY', 'The actual model tensor inventory changed.')
+                actual = tensor.device
+                pair.require((expected == 'cpu' and actual.type == 'cpu')
+                             or (expected == 'cuda:0' and actual.type == 'cuda' and actual.index == 0),
+                             'PAIR_TENSOR_DEVICE', 'A model parameter or buffer is on an unsupported device.')
+                if kind == 'parameter':
+                    parameters += 1
+                else:
+                    buffers += 1
+    pair.require(modules > 0 and parameters + buffers > 0,
+                 'PAIR_TENSOR_INVENTORY', 'A positive real model tensor inventory is required.')
+    return {'device': expected, 'module_components': modules, 'parameter_tensors': parameters, 'buffer_tensors': buffers}
+
+
 def load_pair_generator(model_path, *, runtime_image_digest, custody, device='cuda:0'):
     started = time.monotonic()
     pair.require(isinstance(custody, DeviceCustody) and device == 'cuda:0' and custody.ready(),
@@ -65,14 +104,13 @@ def load_pair_generator(model_path, *, runtime_image_digest, custody, device='cu
         pair.require(importlib.metadata.version('diffusers') == '0.37.0',
                      'RUNTIME_PIN_MISMATCH', 'The pair recipe requires the reviewed Diffusers version.')
         pair.verify_pipeline(diffusers.Flux2KleinPipeline)
-        pair.require(not torch.cuda.is_initialized(), 'PAIR_PRELOAD_DEVICE', 'CPU preload must begin without a CUDA context.')
         with torch.device('cpu'):
             pipeline = diffusers.Flux2KleinPipeline.from_pretrained(path, torch_dtype=torch.bfloat16,
                                                                   local_files_only=True, use_safetensors=True,
                                                                   device_map=None)
-        pair.require(not torch.cuda.is_initialized(), 'PAIR_PRELOAD_DEVICE', 'The reviewed CPU preload initialized CUDA unexpectedly.')
         pair.verify_pipeline(pipeline)
         pair.require(str(pipeline.device) == 'cpu', 'PAIR_PRELOAD_DEVICE', 'The real pair pipeline must preload onto CPU.')
+        cpu_inventory = tensor_placement(pipeline, torch, 'cpu')
     generator = NativeImageGenerator(path, capability_id=pair.BASE_CAPABILITY,
                                      runtime_image_digest=runtime_image_digest, device=device,
                                      pipeline=pipeline, torch_module=torch)
@@ -83,9 +121,11 @@ def load_pair_generator(model_path, *, runtime_image_digest, custody, device='cu
                         synchronize=lambda: torch.cuda.synchronize(device),
                         phase='model-load', attempt_id='pair-model-load'):
         pipeline.to(device)
-        pair.require(torch.cuda.is_initialized() and str(pipeline.device) == device, 'PAIR_LOAD_DEVICE',
+        pair.require(str(pipeline.device) == device, 'PAIR_LOAD_DEVICE',
                      'The approved CPU pipeline did not transfer to the exact CUDA device.')
+        cuda_inventory = tensor_placement(pipeline, torch, device)
         pipeline.set_progress_bar_config(disable=True)
     pair.require(custody.ready(), 'GPU_DEVICE_FENCED', 'The physical pair load did not confirm its CUDA drain.')
+    generator.pair_tensor_placement = {'preload': cpu_inventory, 'cuda': cuda_inventory}
     generator.load_seconds = time.monotonic() - started
     return generator

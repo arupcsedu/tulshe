@@ -56,14 +56,21 @@ synchronization while holding the physical lock. Shutdown closes admission,
 cancels cooperatively and joins the actual non-daemon generation thread.
 Unknown drain remains fenced; no orphan marker is automatically cleared.
 
-The replacement uses a fresh `.data/image-pair-v2` state directory/token and a
-new 22-file source-closed offline image. The original stopped container, state
+The first hardened image rejected startup because genuine framework imports had
+already initialized CUDA. Its real synchronization completed, no generation or
+charge occurred, and text/video serving was restored without clearing a fault.
+The corrected loader verifies every Torch module parameter and buffer on CPU
+before transfer and exactly logical `cuda:0` afterward; CUDA initialization is
+not used as a placement test. The failed image and its state are retained.
+
+The corrected replacement uses a fresh `.data/image-pair-v3` state directory/token
+and a new 22-file source-closed offline image. Both earlier containers, states
 and receipts remain separate. Native busy health can authenticate its own active
 marker for status/idempotency responses; global fault controls remain strict.
 Main-app queued availability is not qualified by this change.
 
-Root checks passed 181 runtime/API cases and 193 installer/controller/legacy
-cases; an independent reviewer separately passed 46 custody cases. The project
+Root checks passed 217 runtime/API cases and 193 installer/controller/legacy
+cases; independent reviewers separately passed 46 custody and 36 placement cases. The project
 link regression found by the browser campaign was also fixed, with five mocked
 browser regressions, all 792 web tests, TypeScript and production build passing.
 Earlier owned-PostgreSQL and portable contract checks remain applicable: 49

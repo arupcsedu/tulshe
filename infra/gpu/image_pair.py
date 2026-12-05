@@ -23,9 +23,9 @@ from services.workers.image import pair_reference as pair
 
 KEY = 'image-pair'
 TEMPLATE = 'image-reference'
-DIRECTORY = ROOT / '.data/image-pair-v2'
-IMAGE = 'sha256:9412d55aa7aaf257739e0af994229ed5c076cf4931b2425f3bf25c37907f642a'
-SOURCE = 'f1eada55a56e7e0ee7c1b0e32da400161958cf98a533f42b39d1317095c902a2'
+DIRECTORY = ROOT / '.data/image-pair-v3'
+IMAGE = 'sha256:d817a69f15570b207ebb70bf7d5d774b5c78183475191cdf89f6b0e0b48e055f'
+SOURCE = 'd7bb19aba7c3c2f2e48ba2bb3514c22a9328f7e75f385c128ea2541f5522f3a4'
 BASE = 'sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6'
 ENTRYPOINT = ['python3', '-m', 'services.workers.image.pair_server']
 COMMAND = ['--model-path', '/models/flux-klein', '--root', '/runtime/requests', '--port', '18118']
