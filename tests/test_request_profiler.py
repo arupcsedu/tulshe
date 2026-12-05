@@ -299,6 +299,40 @@ def test_memfd_is_sealed_and_never_creates_a_raw_disk_file(scope, tmp_path):
     assert resource.getrlimit(resource.RLIMIT_FSIZE) == limits and signal.getsignal(signal.SIGXFSZ) == handler
 
 
+def test_real_linux_memfd_fallback_without_python_wrappers(scope, monkeypatch, tmp_path):
+    monkeypatch.delattr(os, 'memfd_create')
+    for name in ('F_ADD_SEALS', 'F_GET_SEALS', 'F_SEAL_SEAL', 'F_SEAL_SHRINK', 'F_SEAL_GROW', 'F_SEAL_WRITE'):
+        monkeypatch.delattr(producer.fcntl, name)
+    torch = FakeTorch(); torch.events = trace(scope)['traceEvents']
+    before = set(tmp_path.iterdir())
+    descriptor = producer.anonymous_export(FakeProfile(torch))
+    try:
+        assert os.fstat(descriptor).st_nlink == 0
+        assert producer.fcntl.fcntl(descriptor, 1034) == 15
+        assert producer.fcntl.fcntl(descriptor, producer.fcntl.F_GETFD) & producer.fcntl.FD_CLOEXEC
+        with pytest.raises(OSError): os.write(descriptor, b'extra')
+        with pytest.raises(OSError): os.ftruncate(descriptor, 1)
+        with os.fdopen(os.dup(descriptor), 'rb') as incoming:
+            assert json.load(incoming)['traceEvents'] == torch.events
+    finally: os.close(descriptor)
+    assert set(tmp_path.iterdir()) == before
+
+
+def test_no_named_file_fallback_if_libc_memfd_is_missing(scope, monkeypatch):
+    monkeypatch.delattr(os, 'memfd_create')
+    monkeypatch.setattr(producer.ctypes, 'CDLL', lambda *a, **k: SimpleNamespace())
+    before = len(list(Path('/proc/self/fd').iterdir()))
+    with pytest.raises(kernel.RequestKernelError, match='REQUEST_MEMFD_UNAVAILABLE'):
+        producer.anonymous_export(FakeProfile(FakeTorch()))
+    assert len(list(Path('/proc/self/fd').iterdir())) == before
+
+
+def test_memfd_fallback_requires_linux(scope, monkeypatch):
+    monkeypatch.setattr(producer.sys, 'platform', 'darwin')
+    with pytest.raises(kernel.RequestKernelError, match='REQUEST_MEMFD_UNAVAILABLE'):
+        producer.anonymous_export(FakeProfile(FakeTorch()))
+
+
 def test_memfd_limit_failure_restores_child_limits_and_closes_anonymous_object(scope, monkeypatch):
     torch = FakeTorch(); torch.events = trace(scope)['traceEvents']; monkeypatch.setattr(kernel, 'MAX_RAW', 128)
     limits = resource.getrlimit(resource.RLIMIT_FSIZE); handler = signal.getsignal(signal.SIGXFSZ)

@@ -5,10 +5,12 @@ child reap and all web/SQL custody. Unknown profiler/CUDA drain MUST keep its
 existing device fence. Export failures cannot replace an existing model error.
 """
 from contextlib import contextmanager
+import ctypes
 import fcntl
 import os
 import resource
 import signal
+import stat
 import sys
 import threading
 import time
@@ -19,6 +21,36 @@ _LOCK = threading.Lock()
 FINALIZATION_SECONDS = 30
 
 
+def anonymous_descriptor():
+    """Linux memfd, including Python builds without the optional wrappers.
+
+    Values are the Linux UAPI memfd.h/fcntl.h constants. There is no named-file
+    fallback, syscall-number assumption or architecture-specific machine code.
+    """
+    kernel.need(sys.platform.startswith('linux'), 'REQUEST_MEMFD_UNAVAILABLE')
+    if hasattr(os, 'memfd_create'):
+        descriptor = os.memfd_create('tulshe-request-kernel-raw', 0x0001 | 0x0002)
+    else:
+        try:
+            create = ctypes.CDLL(None, use_errno=True).memfd_create
+        except (AttributeError, OSError):
+            raise kernel.RequestKernelError('REQUEST_MEMFD_UNAVAILABLE') from None
+        create.argtypes = [ctypes.c_char_p, ctypes.c_uint]
+        create.restype = ctypes.c_int
+        descriptor = create(b'tulshe-request-kernel-raw', 0x0001 | 0x0002)
+        if descriptor < 0:
+            raise OSError(ctypes.get_errno(), 'Anonymous memfd creation failed')
+    try:
+        info = os.fstat(descriptor)
+        kernel.need(stat.S_ISREG(info.st_mode) and info.st_nlink == 0
+                    and fcntl.fcntl(descriptor, fcntl.F_GETFD) & fcntl.FD_CLOEXEC
+                    and fcntl.fcntl(descriptor, 1034) == 0, 'REQUEST_ANONYMOUS_MEMFD_REQUIRED')
+    except BaseException:
+        os.close(descriptor)
+        raise
+    return descriptor
+
+
 def anonymous_export(profiler):
     """Bound raw export in a Linux memfd; return an owned sealed descriptor.
 
@@ -27,8 +59,7 @@ def anonymous_export(profiler):
     native deadline must terminate an exporter that never returns.
     """
     kernel.need(threading.current_thread() is threading.main_thread(), 'REQUEST_EXPORT_MAIN_THREAD')
-    kernel.need(hasattr(os, 'memfd_create') and hasattr(fcntl, 'F_ADD_SEALS'), 'REQUEST_MEMFD_UNAVAILABLE')
-    descriptor = os.memfd_create('tulshe-request-kernel-raw', os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+    descriptor = anonymous_descriptor()
     original_limit = resource.getrlimit(resource.RLIMIT_FSIZE)
     original_signal = signal.getsignal(signal.SIGXFSZ)
     limit_changed = signal_changed = succeeded = False
@@ -42,8 +73,8 @@ def anonymous_export(profiler):
         profiler.export_chrome_trace('/proc/self/fd/' + str(descriptor))
         size = os.fstat(descriptor).st_size
         kernel.need(0 < size <= ceiling, 'REQUEST_EXPORT_SIZE')
-        fcntl.fcntl(descriptor, fcntl.F_ADD_SEALS,
-                    fcntl.F_SEAL_SEAL | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_GROW | fcntl.F_SEAL_WRITE)
+        fcntl.fcntl(descriptor, 1033, 0x0001 | 0x0002 | 0x0004 | 0x0008)
+        kernel.need(fcntl.fcntl(descriptor, 1034) == 0x000f, 'REQUEST_MEMFD_SEALS_REQUIRED')
         os.lseek(descriptor, 0, os.SEEK_SET)
         succeeded = True
     finally:
