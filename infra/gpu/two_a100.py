@@ -19,6 +19,7 @@ import re
 import secrets
 import signal
 import socket
+import stat
 import subprocess
 import sys
 import time
@@ -541,6 +542,38 @@ def assert_fault_controls_clear(base):
         os.close(descriptor)
 
 
+def fence_controller(device,value):
+    """Add a durable fault without replacing any existing operator evidence."""
+    parent=STATE/'devices'/str(device);parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+    directory=os.open(parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    def bound():
+        opened=os.fstat(directory);linked=parent.lstat()
+        require(stat.S_ISDIR(linked.st_mode) and
+                (opened.st_dev,opened.st_ino,opened.st_uid,opened.st_mode)==
+                (linked.st_dev,linked.st_ino,linked.st_uid,linked.st_mode),
+                'The GPU fault directory changed during fencing.')
+    try:
+        bound()
+        try:descriptor=os.open('controller.poison',os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=directory)
+        except FileExistsError:
+            bound();return
+        with os.fdopen(descriptor,'wb')as stream:
+            opened=os.fstat(stream.fileno())
+            stream.write(packed(value)+b'\n');stream.flush();os.fsync(stream.fileno())
+            linked=os.stat('controller.poison',dir_fd=directory,follow_symlinks=False)
+            require(stat.S_ISREG(linked.st_mode) and
+                    (opened.st_dev,opened.st_ino,opened.st_uid,opened.st_mode,opened.st_nlink)==
+                    (linked.st_dev,linked.st_ino,linked.st_uid,linked.st_mode,linked.st_nlink),
+                    'The GPU fault marker changed during fencing.')
+        os.fsync(directory);bound()
+    finally:os.close(directory)
+
+
+def assert_activation_faults_clear(device):
+    for base in (STATE/'devices'/str(device),ROOT/'.data/media-gpu4',ROOT/'.data/gpu1-shared',ROOT/'.data/resident-hardening/devices'):
+        assert_fault_controls_clear(base)
+
+
 def activate(docker,key,training_action_id=None,active_job_id=None):
     status(docker)
     deployment=applied(docker)
@@ -549,8 +582,7 @@ def activate(docker,key,training_action_id=None,active_job_id=None):
     owned={record['id'] for record in deployment['cells'].values()}
     blocked=foreign_allocations(docker,cell.device,owned)
     require(not blocked,'Foreign GPU allocation blocks activation: '+', '.join(blocked))
-    for base in (STATE/'devices'/str(cell.device),ROOT/'.data/media-gpu4',ROOT/'.data/gpu1-shared',ROOT/'.data/resident-hardening/devices'):
-        assert_fault_controls_clear(base)
+    assert_activation_faults_clear(cell.device)
     maintenance=(admission_maintenance(cell.device)if training_action_id is None and active_job_id is None else
                  admission_maintenance(cell.device,training_action_id=training_action_id,active_job_id=active_job_id))
     with maintenance:return activate_owned(docker,key,deployment)
@@ -559,23 +591,30 @@ def activate(docker,key,training_action_id=None,active_job_id=None):
 def activate_owned(docker,key,deployment):
     require(key in deployment['cells'],'The requested cold profile is not installed; no peer was stopped.')
     cell=CELLS[key]
+    assert_activation_faults_clear(cell.device)
     try:
         for peer,record in deployment['cells'].items():
             if CELLS[peer].device!=cell.device:continue
             row=docker.inspect(record['id'])
             if peer==key and row['State']['Running']:
-                start_proxy(docker,key,ready(docker,key,record));return status(docker)
+                row=ready(docker,key,record)
+                assert_activation_faults_clear(cell.device)
+                start_proxy(docker,key,row);return status(docker)
             if row['State']['Running']:docker.stop(row['Id'])
         drained(cell.device)
     except BaseException:
-        private(STATE/'devices'/str(cell.device)/'controller.poison',
+        fence_controller(cell.device,
                 {'reason':'unconfirmed_peer_eviction_or_drain','device':cell.device})
         raise
+    # A peer may fence an unknown CUDA drain during its shutdown.
+    assert_activation_faults_clear(cell.device)
     require(hardware(cell.device)>=cell.free_mib,'Insufficient device memory after owned cold-profile eviction.')
     record=deployment['cells'][key]
     try:
         docker.start(record['id'])
-        row=ready(docker,key,record);start_proxy(docker,key,row)
+        row=ready(docker,key,record)
+        assert_activation_faults_clear(cell.device)
+        start_proxy(docker,key,row)
         private(STATE/'last-activation.json',{'profile':key,'device':cell.device,'image':record['image'],
             'ready_at':datetime.now(timezone.utc).isoformat(),'generation_calls':0,'qualified':False})
         return status(docker)
@@ -584,7 +623,7 @@ def activate_owned(docker,key,deployment):
         if row['State']['Running']:docker.stop(row['Id'])
         try:drained(cell.device)
         except BaseException:
-            private(STATE/'devices'/str(cell.device)/'controller.poison',
+            fence_controller(cell.device,
                     {'reason':'unconfirmed_cuda_drain','cell_id':record['id'],'device':cell.device})
         raise
 

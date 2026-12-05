@@ -518,3 +518,70 @@ def test_proxy_replacement_retains_an_unowned_loopback_listener(monkeypatch):
         listener.bind(('127.0.0.1',0));listener.listen(2);port=listener.getsockname()[1]
         with pytest.raises(RuntimeError,match='unowned listener'):deploy.stop_proxy(port)
         assert listener.getsockname()[1]==port
+
+
+def fence(world,kind):
+    base={'device':world['state']/'devices/0','media':world['root']/'.data/media-gpu4','legacy':world['root']/'.data/gpu1-shared','resident':world['root']/'.data/resident-hardening/devices','controller':world['state']/'devices/0'}[kind]
+    base.mkdir(parents=True,exist_ok=True);p=base/('controller.poison'if kind=='controller'else'uncertain.poison');p.write_bytes(b'preserve original unknown work');return p
+
+@pytest.mark.parametrize('kind',['device','media','legacy','resident','controller'])
+@pytest.mark.parametrize('boundary',['stop','drain'])
+def test_new_fault_during_peer_eviction_blocks_hardware_and_start(world,monkeypatch,kind,boundary):
+    d,dep,events=activation(world,monkeypatch);peer=dep['cells']['image']['id'];d.rows[peer]['State']['Running']=True
+    retained=[]
+    if boundary=='stop':
+        original=d.stop
+        def stop(ident):original(ident);retained.append(fence(world,kind))
+        monkeypatch.setattr(d,'stop',stop)
+    else:
+        def drained(device):events.append(('drained',device));retained.append(fence(world,kind))
+        monkeypatch.setattr(deploy,'drained',drained)
+    monkeypatch.setattr(deploy,'hardware',lambda device:pytest.fail('Fault passed to hardware/start'))
+    with pytest.raises(RuntimeError,match='fault fence'):deploy.activate(d,'text')
+    assert d.operations==[('stop',peer)]
+    assert retained[0].read_bytes()==b'preserve original unknown work'
+    assert not any(e[0]=='proxy'for e in events)
+
+@pytest.mark.parametrize('kind',['device','media','legacy','resident','controller'])
+@pytest.mark.parametrize('already_running',[True,False])
+def test_fault_during_ready_never_publishes_proxy(world,monkeypatch,kind,already_running):
+    d,dep,events=activation(world,monkeypatch);target=dep['cells']['text']['id'];d.rows[target]['State']['Running']=already_running
+    retained=[]
+    def ready(docker,key,record):retained.append(fence(world,kind));return docker.inspect(record['id'])
+    monkeypatch.setattr(deploy,'ready',ready)
+    with pytest.raises(RuntimeError,match='fault fence'):deploy.activate(d,'text')
+    assert retained[0].read_bytes()==b'preserve original unknown work'
+    assert not any(e[0]=='proxy'for e in events)
+    if already_running:assert d.operations==[] and d.rows[target]['State']['Running']
+    else:assert d.operations==[('start',target),('stop',target)] and not d.rows[target]['State']['Running']
+
+
+def test_direct_owned_call_rechecks_fence_before_any_mutation(world,monkeypatch):
+    d,dep,events=activation(world,monkeypatch);p=fence(world,'device')
+    with pytest.raises(RuntimeError,match='fault fence'):deploy.activate_owned(d,'text',dep)
+    assert d.operations==[] and not events and p.read_bytes()==b'preserve original unknown work'
+
+
+def test_fence_writer_never_follows_parent_symlink(world):
+    outside=world['root']/'outside';outside.mkdir()
+    parent=world['state']/'devices/0';parent.parent.mkdir(parents=True);parent.symlink_to(outside,target_is_directory=True)
+    with pytest.raises(OSError):deploy.fence_controller(0,{'reason':'unknown'})
+    assert not list(outside.iterdir())
+
+
+def test_fence_writer_preserves_existing_symlink_and_target(world):
+    parent=world['state']/'devices/0';parent.mkdir(parents=True)
+    target=world['root']/'operator-evidence';target.write_bytes(b'retain');marker=parent/'controller.poison';marker.symlink_to(target)
+    deploy.fence_controller(0,{'reason':'unknown'})
+    assert marker.is_symlink() and target.read_bytes()==b'retain'
+
+
+def test_fence_writer_detects_directory_detachment_without_replacement_writes(world,monkeypatch):
+    parent=world['state']/'devices/0';parent.mkdir(parents=True);archive=parent.with_name('archived');original=deploy.os.fsync;moved=[]
+    def fsync(fd):
+        original(fd)
+        if not moved:
+            parent.rename(archive);parent.mkdir();moved.append(True)
+    monkeypatch.setattr(deploy.os,'fsync',fsync)
+    with pytest.raises(RuntimeError,match='directory changed'):deploy.fence_controller(0,{'reason':'unknown'})
+    assert not list(parent.iterdir()) and (archive/'controller.poison').is_file()

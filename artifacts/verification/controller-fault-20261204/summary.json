@@ -1,0 +1,22 @@
+{
+  "schema_version": "controller-fault-recheck-verification-v1",
+  "date": "2026-12-04",
+  "result": "Recheck all existing fault-control roots before owned activation, after peer stop/drain, and before exposing a ready profile; preserve every existing controller fault record.",
+  "verification": {
+    "integrated_cpu_tests_passed": 171,
+    "new_boundary_and_marker_cases_included": 24,
+    "independent_finite_source_review": "PASS",
+    "docker_gpu_model_calls_by_tests": 0
+  },
+  "cases": [
+    "Fault created during peer stop or device drain prevents hardware/start.",
+    "Fault created during already-running or newly-started readiness prevents proxy exposure.",
+    "Existing controller.poison file or symlink is preserved.",
+    "Parent-directory symlink and replacement fail closed; marker writes use the original directory descriptor."
+  ],
+  "evidence_sha256": {
+    "integrated_tests": "7210f455ca895b7394412da00e81daa76c323dc84bf72e745c5a13f0bb57f750"
+  },
+  "runtime_shutdown_fix_qualification": "Separate runtime candidate; this artifact qualifies controller CPU behavior only.",
+  "global_fault_fences_relaxed": false
+}
