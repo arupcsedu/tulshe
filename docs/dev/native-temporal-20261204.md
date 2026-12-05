@@ -67,3 +67,5 @@ suites and actual replay/server/native controls retain their own denominators.
 The [sanitized receipt](../../artifacts/verification/native-temporal-20261204/summary.json)
 separates these tests from main activation, human quality, qualified moderation,
 kernel attribution, actual cost and production/fleet acceptance.
+
+Main activation subsequently passed against commit `4ebaef874877027d91be2d1b017f8c8ed359f205`. Both exact profiles completed through the normal main web composer, its existing PostgreSQL namespace and Temporal server. The read-only audit verified two original native attempts, authoritative usage, closed physical-0/4 leases, full MP4 decode and one-time settlement. Alice’s existing seeded balance changed from1,185 to940; no credits were granted, and seed/grant/fiat records were unchanged. Main now has16 supervised services and keeps development safety and Bengali disabled. Text completed in4.880s; native720 completed in389.133s. This single video canary exceeds the300s release target and establishes no production latency/SLO acceptance.

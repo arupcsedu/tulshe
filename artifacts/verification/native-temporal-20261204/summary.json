@@ -45,6 +45,29 @@
     "report_sha256": "650ca1fb2f41dacaa5ace17d64ba86e1424a88d8ec8ba86bf6445d61ce22f8c0",
     "seed_source": "c99e86db071ad55ce5f5070dcdae19e72c243043"
   },
+  "main_activation": {
+    "bengali_main_enabled": false,
+    "browser_jobs": 2,
+    "charged_existing_fixture_credits": 245,
+    "completed_jobs": 2,
+    "fixture_available_after": 940,
+    "fixture_available_before": 1185,
+    "global_work_and_financial_errors": 0,
+    "human_quality_qualified": false,
+    "latency_seconds": {
+      "native720": 389.13348331302404,
+      "text": 4.880233244039118
+    },
+    "main_safety_mode": "development",
+    "native_original_attempts": 2,
+    "new_credit_grants": 0,
+    "production_slo_qualified": false,
+    "released_credits": 0,
+    "schema_migrations": 37,
+    "source_head": "4ebaef874877027d91be2d1b017f8c8ed359f205",
+    "supervised_services": 16,
+    "video_300_second_target_met_in_this_single_canary": false
+  },
   "main_database_touched": false,
   "native_original_attempts": 7,
   "native_verifier_sha256": "fed90b516e9006e577aad02fc866ac38abe68a8944ff1ac450adbbbb470d16de",
@@ -59,7 +82,7 @@
       "qwen35-9b-plain-v1",
       "kandinsky-native720-v1"
     ],
-    "main_activation_verified": false,
+    "main_activation_verified": true,
     "owned_postgresql_cases_passed": 15,
     "patch_sha256": "3c3ad5aaa1ff4721379db486a0d8d45099a180ab93ebe63e256c1344e2bfa074",
     "pure_cases_passed": 75
