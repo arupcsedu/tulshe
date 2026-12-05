@@ -1,0 +1,171 @@
+{
+  "schema_version": "github-rebuild-publication-verification-v1",
+  "verified_at_utc": "2026-12-05T19:55:05.930648+00:00",
+  "repository": "https://github.com/arupcsedu/tulshe",
+  "repository_private": true,
+  "release_id": 470532007,
+  "release_tag": "rebuild-20261205",
+  "release_url": "https://github.com/arupcsedu/tulshe/releases/tag/rebuild-20261205",
+  "release_published": true,
+  "release_prerelease": true,
+  "tag_commit": "5a40a4c950ec8667b5302c28c8f0b4622e960208",
+  "rebuild_code_revision": "9621c9654a7802b82a73782c2e05bcba5854a130",
+  "asset_count": 21,
+  "all_server_sha256_and_sizes_match_committed_manifest": true,
+  "image_archive_sha256": "0ae5b4d00fd89ba73e013d83b84a842bc13686372a318e8f5b79bb0e9b91dae6",
+  "manifest_sha256": "d5b9677c02e2aa367b3ee2d8cca2942b656bfe40c7dab0ceb88a9e12e571daba",
+  "scanner_report_sha256": "1f8d92dbb25d0bda7a90b80ee027d27c26959485725e3efc4f7e0f7008ed4af7",
+  "download_sample": {
+    "passed": true,
+    "authenticated_GitHub_download": true,
+    "metadata_byte_equal_to_committed_copies": true,
+    "downloaded_part": "native-images.tar.gz.part0018",
+    "size_bytes": 1312974355,
+    "sha256": "45c4a3e9b19f392bf5aaa0dc13635e7080818b3849f17922fea7c63bf3ca19d2",
+    "all_parts_downloaded": false
+  },
+  "assets": [
+    {
+      "name": "native-images.tar.gz.part0000",
+      "id": 837679022,
+      "size_bytes": 1800000000,
+      "sha256": "88e42d6a923454cd474a18a73cb600def3c863a8872f585d8d7f9e59fd6f1e74"
+    },
+    {
+      "name": "native-images.tar.gz.part0001",
+      "id": 837679029,
+      "size_bytes": 1800000000,
+      "sha256": "1ba78ea3643c31532b6ee57852f56143eeeba6c5cc114714e251d62a3342a250"
+    },
+    {
+      "name": "native-images.tar.gz.part0002",
+      "id": 837679027,
+      "size_bytes": 1800000000,
+      "sha256": "5110951ec02c6326baee789c08052601050909fb6a028eb28074a1a10c6ef6d7"
+    },
+    {
+      "name": "native-images.tar.gz.part0003",
+      "id": 837679012,
+      "size_bytes": 1800000000,
+      "sha256": "9cc203e13d4deda0f798c1271730b2e65b72e59037853267bb0fd7949c7ed3e6"
+    },
+    {
+      "name": "native-images.tar.gz.part0004",
+      "id": 837679021,
+      "size_bytes": 1800000000,
+      "sha256": "82333b9ec8ed675c4bdc2ebb99190c314de54be5314b5e570d8675ec30f67125"
+    },
+    {
+      "name": "native-images.tar.gz.part0005",
+      "id": 837679014,
+      "size_bytes": 1800000000,
+      "sha256": "c91704facf0f6c493008d7f54ca23c355d00ed39bf0bc64ededbb2a195c4072c"
+    },
+    {
+      "name": "native-images.tar.gz.part0006",
+      "id": 837679016,
+      "size_bytes": 1800000000,
+      "sha256": "95476ee2f9bdcc19f7b7a9e8f61f1bf36b718947fe9c890603567bf56f8cb5a9"
+    },
+    {
+      "name": "native-images.tar.gz.part0007",
+      "id": 837679015,
+      "size_bytes": 1800000000,
+      "sha256": "13cfbf3efbacd85c19c19c7d77e5791b3338d2d2da755009b5d383d782e52310"
+    },
+    {
+      "name": "native-images.tar.gz.part0008",
+      "id": 837839205,
+      "size_bytes": 1800000000,
+      "sha256": "aff71a6e2644e8b9c4d4a48afbd8c01e1dc39799aeecfc46ccd04025ca715b69"
+    },
+    {
+      "name": "native-images.tar.gz.part0009",
+      "id": 837839928,
+      "size_bytes": 1800000000,
+      "sha256": "7da3eff7cd98520122a8b7d6723b25badd04ac388742f6e4aa647049934ee40d"
+    },
+    {
+      "name": "native-images.tar.gz.part0010",
+      "id": 837840213,
+      "size_bytes": 1800000000,
+      "sha256": "e5ed0385f2f9c7c584984d086390645de3161dc92ebd12c4e653f65f1ffe72e3"
+    },
+    {
+      "name": "native-images.tar.gz.part0011",
+      "id": 837840506,
+      "size_bytes": 1800000000,
+      "sha256": "74e45743e60f175fa75dcc55b26edb9c364b1d034533a4eb5db7ce329d0c6cfb"
+    },
+    {
+      "name": "native-images.tar.gz.part0012",
+      "id": 837840889,
+      "size_bytes": 1800000000,
+      "sha256": "bd908fcf3c7519acf24bf8d9788ae287f68f3155914890bab4078be8b1d4cd3e"
+    },
+    {
+      "name": "native-images.tar.gz.part0013",
+      "id": 837841010,
+      "size_bytes": 1800000000,
+      "sha256": "a8a78f42b0590c0420cce96af4c1cde495b2e5dc444d9537146141fde405a01e"
+    },
+    {
+      "name": "native-images.tar.gz.part0014",
+      "id": 837841078,
+      "size_bytes": 1800000000,
+      "sha256": "5e213f79257fb3faa93a06bcfdec1485dc2657ac73409b904ab0f2090663babd"
+    },
+    {
+      "name": "native-images.tar.gz.part0015",
+      "id": 837841333,
+      "size_bytes": 1800000000,
+      "sha256": "d3719bdac7251aa9aed796d5e424abdcb607a770ca23efd433e4c4b170d6d7b8"
+    },
+    {
+      "name": "native-images.tar.gz.part0016",
+      "id": 837980801,
+      "size_bytes": 1800000000,
+      "sha256": "75108d8e62310f2271e10f2f2c4a471b379a24aa35557dc03ca128f297106cca"
+    },
+    {
+      "name": "native-images.tar.gz.part0017",
+      "id": 837985970,
+      "size_bytes": 1800000000,
+      "sha256": "64089d763d284e2b63ce139954425c70358d65c633de0284165b6644dcdf91d0"
+    },
+    {
+      "name": "native-images.tar.gz.part0018",
+      "id": 837671957,
+      "size_bytes": 1312974355,
+      "sha256": "45c4a3e9b19f392bf5aaa0dc13635e7080818b3849f17922fea7c63bf3ca19d2"
+    },
+    {
+      "name": "native-images.release.json",
+      "id": 837641906,
+      "size_bytes": 6516,
+      "sha256": "d5b9677c02e2aa367b3ee2d8cca2942b656bfe40c7dab0ceb88a9e12e571daba"
+    },
+    {
+      "name": "archive-scan.json",
+      "id": 837641904,
+      "size_bytes": 45500,
+      "sha256": "1f8d92dbb25d0bda7a90b80ee027d27c26959485725e3efc4f7e0f7008ed4af7"
+    }
+  ],
+  "post_publication_tagged_metadata_download": {
+    "passed": true,
+    "published_tag_commit": "5a40a4c950ec8667b5302c28c8f0b4622e960208",
+    "manifest_and_scan_download_match_tagged_Git_bytes": true,
+    "downloaded_files": [
+      "native-images.release.json",
+      "archive-scan.json"
+    ]
+  },
+  "main_preservation_after_publication": {
+    "host_services_running": 17,
+    "API_health_status": 200,
+    "runtime_and_preparation_inventory_hashes_unchanged": true,
+    "original_stash_preserved": true,
+    "test_stacks_stopped": true
+  }
+}

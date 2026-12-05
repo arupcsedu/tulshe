@@ -50,5 +50,10 @@ preserved as binaries; bit-for-bit rebuilding every historical image from its
 old source recipe is not claimed.
 
 The [structured local verification record](../../artifacts/verification/rebuild-20261205/summary.json)
-records these scopes. Remote publication and asset digest verification are
-recorded separately when the transfer finishes.
+records these scopes. The private [GitHub rebuild release](https://github.com/arupcsedu/tulshe/releases/tag/rebuild-20261205)
+is published with all 19 image chunks and both metadata files. Every GitHub
+asset size and SHA256 matches the committed manifest. An authenticated download
+of one complete 1.31 GB chunk matched its hash; the published metadata also
+matched bytes fetched from the release's Git tag. The
+[remote publication record](../../artifacts/verification/rebuild-20261205/remote-publication.json)
+records all 21 verified assets and the exact tag commit.
