@@ -3,7 +3,7 @@
     0,
     4
   ],
-  "browser_native_qualification": false,
+  "browser_native_qualification": true,
   "canonical_profile_count": 21,
   "capability_id": "image-flux-klein-pair-edit",
   "combined_source_bytes": 20971520,
@@ -13,17 +13,17 @@
     "Licensed LTX access remains unavailable",
     "Selected native pipelines do not support exact1080p/6s or masks"
   ],
-  "generation_enabled_in_main": false,
+  "generation_enabled_in_main": true,
   "human_reviewed": false,
   "implementation_present": true,
-  "installed_stopped": false,
+  "installed_stopped": true,
   "legacy_one_reference_source_digest": "3fb54c076352513aa5889e783e5a721f41ce6bbcc458ec88796e6b20ed3438c9",
   "max_allowed_a100_devices": 2,
   "max_output_images": 1,
   "max_reference_images": 2,
-  "native_generation_calls": 0,
-  "native_model_starts": 0,
-  "native_qualification": false,
+  "native_generation_calls": 4,
+  "native_model_starts": 2,
+  "native_qualification": true,
   "new_profile": "image-pair",
   "per_source_bytes": 10485760,
   "physical_gpu": 0,
@@ -31,9 +31,9 @@
   "quality_qualified": false,
   "release_id": "flux2-klein-e7b7dc27-d037-pair-reference-v1",
   "root_verification": {
-    "full_web_cases": 779,
-    "installer_controller_cases": 147,
-    "integrated_python_cases": 213,
+    "full_web_cases": 792,
+    "installer_controller_cases": 193,
+    "integrated_python_cases": 217,
     "jvm_and_swift_empty_object_smokes": "passed",
     "owned_postgresql_cases_including_legacy": 49,
     "pair_schema_cases": 18,
@@ -43,12 +43,13 @@
     "suites_overlap_not_summed": true,
     "swift_old_conditioning_constructor": "passed",
     "web_production_build": "passed",
-    "web_typecheck": "passed"
+    "web_typecheck": "passed",
+    "browser_route_regressions": 5
   },
   "runtime_image_digest": "sha256:d817a69f15570b207ebb70bf7d5d774b5c78183475191cdf89f6b0e0b48e055f",
   "schema_version": "1.0.0",
   "schema_version_unchanged_additive": true,
-  "scope": "Corrected fenced pair loader verifies actual tensor placement; built offline after safe failed startup; fresh corrected native/main qualification pending",
+  "scope": "Corrected fenced pair runtime: two isolated successes, one main canary, one confirmed-active cancellation; manual cold-profile activation only",
   "source_digest": "d7bb19aba7c3c2f2e48ba2bb3514c22a9328f7e75f385c128ea2541f5522f3a4",
   "previous_runtime": {
     "image_digest": "sha256:e32b49feabe77c835aab51c6a053fc2f74ee84709bede152c3e784df7e459455",
@@ -85,19 +86,42 @@
     "independent_cpu_custody_cases_passed": 46,
     "root_runtime_api_cases_passed": 217,
     "root_installer_controller_legacy_cases_passed": 193,
-    "fresh_native_verified": false,
+    "fresh_native_verified": true,
     "new_state_directory": ".data/image-pair-v3",
     "original_state_retained": true,
     "evidence_sha256": {
       "corrected-built-image.json": "cc3a43e3655875c2a053d34fea537ed03e920fcb9c2370d7916207b371473203",
       "root-corrected-pair-runtime-tests.log": "45bae9b60bf861fdafff8bed16f93c3990cc030e5242e7076d75c56a2c096d04",
-      "root-corrected-installer-legacy-tests.log": "8c64b17b9c7e8e2d164356a5b504cdc7d267290ba499c57709f31a7c102ab98d"
+      "root-corrected-installer-legacy-tests.log": "8c64b17b9c7e8e2d164356a5b504cdc7d267290ba499c57709f31a7c102ab98d",
+      "verification-success-v1/report.json": "f31471769999d11ea1c45a3e4e082a5591b55240bdbf617ae5bc31d240810eb2",
+      "verification-browser-ack-v1/report.json": "1b9f53dd1b369f13d9c78cd0ba877a3c73f977e76fe9dc8eef038bf03e08371d",
+      "main-verification-success-v2/report.json": "df4077a9fc9dd54fe373109ba48f047826fd03669f2dfc76ff19bfd6cba90639",
+      "verification-cancel-v1/report.json": "e48d8da90254be5d908baa9f33a245036a21717ec32f9d977834a2b63aa205e8",
+      "idle-stop-proof.json": "2cb8b12052dda102a6b28bada863137dbd1e1abca92969d8740c6a09b7cc83e7",
+      "idle-restart-proof.json": "2684490e5384e354647d758011758bcb75df9ca0c93e23de913270f1e324230d",
+      "staging-closed.json": "fe1b5929cece1a6b6067bc48c05b52be344afd60556d349263a3dda8c6ebf1a5",
+      "database-export.json": "dade0dd0da71ca0a56e26cc3f5db2f7abb266a4e0249a7b49f91088a0f6fcd22",
+      "final-restoration.json": "a49e8d1119fba521c468825f6b4209e408dc8784576ed0fa4e94ea60dbbd71cb"
     },
     "independent_cpu_placement_cases_passed": 36,
     "actual_tensor_placement_checks": [
       "Every Torch module parameter and buffer on CPU before transfer.",
       "Every Torch module parameter and buffer on exact logical cuda:0 after transfer."
-    ]
+    ],
+    "isolated_successful_browser_jobs": 2,
+    "main_successful_browser_jobs": 1,
+    "confirmed_active_browser_cancellations": 1,
+    "completed_jobs_charged_credits": 60,
+    "cancelled_job_charged_credits": 0,
+    "cancelled_job_released_credits": 20,
+    "main_new_grants": 0,
+    "main_existing_balance_before": 940,
+    "main_existing_balance_after": 920,
+    "direct_cuda_sync_observed": false,
+    "per_request_kernel_time_measured": false,
+    "owned_stage_closed": true,
+    "encrypted_sql_export_authenticated": true,
+    "manual_cold_profile_activation_required": true
   },
   "prior_hardened_startup": {
     "image_digest": "sha256:9412d55aa7aaf257739e0af994229ed5c076cf4931b2425f3bf25c37907f642a",
@@ -112,5 +136,6 @@
     "text0_video4_restored": true,
     "failed_image_state_and_receipts_retained": true,
     "failure_receipt_sha256": "35c4b9990125b4c5b1cd39346d73ea2a03f3b1f950facb08953c9a78d2a95b23"
-  }
+  },
+  "qualification_source_commit": "904b6de3f47560ed74ce9f1cce207436de3647c1"
 }

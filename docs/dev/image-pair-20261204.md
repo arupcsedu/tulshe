@@ -49,7 +49,7 @@ export is encrypted; original private proof bytes remain retained.
 
 An independent shutdown audit then found that the original daemon thread could
 outlive the three-second shutdown wait and lose its GPU lock without a confirmed
-CUDA drain. Main generation remains disabled. The replacement runtime creates a
+CUDA drain. The replacement runtime creates a
 durable shared fault marker before genuine framework import/CPU preload, CUDA
 transfer and inference. It clears only its exact marker after real CUDA
 synchronization while holding the physical lock. Shutdown closes admission,
@@ -69,6 +69,28 @@ and receipts remain separate. Native busy health can authenticate its own active
 marker for status/idempotency responses; global fault controls remain strict.
 Main-app queued availability is not qualified by this change.
 
+The corrected image subsequently passed two isolated web upload/create/download
+jobs, including recovery of a lost browser admission response, and one main-app
+canary. Each used one native attempt and one 20-credit settlement. Main used
+existing credits only: Alice's balance changed from 940 to 920; prior records,
+grants and fiat activity stayed unchanged. All 16 main services were refreshed
+at implementation commit `904b6de` and the pair capability was explicitly enabled.
+
+A separate 1024-by-1024 web request was cancelled after two observed GPU activity
+samples on the exact GPU 0 UUID and native process. One normal Cancel request
+released all 20 reserved credits. Independent read-only verification found one
+native attempt, no output, closed lease, unchanged source PNGs, completed payload
+purge, absent owned fault marker and the same process returned to idle. Drain is
+supported by the pinned synchronization-before-unlink implementation and actual
+process/health/device observations; no direct CUDA synchronization callback or
+per-request kernel time was captured. The observer checks GPU index and UUID:
+this host maps index 0 to Linux device minor 4.
+
+A real idle stop also exited normally, drained the device and restarted the
+model with a new process, preserving previous native records. The corrected
+isolated campaign is closed with an authenticated encrypted database export:
+two completed jobs charged 40 credits and the cancelled job charged zero.
+
 Root checks passed 217 runtime/API cases and 193 installer/controller/legacy
 cases; independent reviewers separately passed 46 custody and 36 placement cases. The project
 link regression found by the browser campaign was also fixed, with five mocked
@@ -78,8 +100,8 @@ database cases, 18 pair-schema cases, 471 current typed round trips and frozen
 legacy consumer comparisons. These suites overlap and are not summed.
 
 The [sanitized checkpoint](../../artifacts/verification/image-pair-20261204/summary.json)
-records implementation and qualification separately. Fresh native execution,
-browser recovery, real drain and main activation of the hardened image remain
-pending. Reference fidelity and independent visual quality require the reviewers
+records implementation and qualification separately. Cold profiles still require
+explicit operator activation before normal quoting; enabling the main flag does
+not provide automatic model loading. Reference fidelity and independent visual quality require the reviewers
 the user will arrange. LTX remains unavailable;
 unsupported exact native1080p/6-second and mask options are not substituted.
