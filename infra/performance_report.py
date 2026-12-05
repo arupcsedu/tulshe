@@ -13,6 +13,7 @@ from decimal import Decimal,InvalidOperation,ROUND_HALF_UP
 from pathlib import Path
 
 VERSION='1.0.0'
+OBSERVATION_VERSION='1.1.0'
 MAX_CASES=512
 MAX_BYTES=32*1024*1024
 MODES={'text','image','song','speech','effects','video','research','export'}
@@ -344,8 +345,9 @@ def _economics(value,leases,hardware):
         require(rate is None or invoice['source_sha256']!=rate['source_sha256'],'PLANNING_PRICE_IS_NOT_INVOICE')
     return out
 
-def summarize(value):
-    exact(value,TOP,'REPORT_FIELDS');require(value['schema_version']==VERSION and ident(value['campaign_id'])and isinstance(value['source_head'],str)and re.fullmatch(r'[a-f0-9]{40}',value['source_head']),'REPORT_ID')
+def summarize(value,*,observation_root=None):
+    extended=type(value)is dict and value.get('schema_version')==OBSERVATION_VERSION
+    exact(value,TOP|{'recorded_request_observations'}if extended else TOP,'REPORT_FIELDS');require(value['schema_version']in{VERSION,OBSERVATION_VERSION} and ident(value['campaign_id'])and isinstance(value['source_head'],str)and re.fullmatch(r'[a-f0-9]{40}',value['source_head']),'REPORT_ID')
     clock(value['clock_id']);start,end=value['started_monotonic'],value['finished_monotonic'];require(finite(start)and finite(end)and 0<end-start<=86400,'CAMPAIGN_WINDOW')
     rows=value['cases'];require(type(rows)is list and 1<=len(rows)<=MAX_CASES,'CASE_COUNT')
     for row in rows:_case(row,start,end)
@@ -357,6 +359,11 @@ def summarize(value):
     require(len({row['physical_device']for row in hardware})==len(hardware),'DUPLICATE_DEVICE')
     require(type(value['kernel_traces'])is list and len(value['kernel_traces'])<=128,'KERNEL_COUNT');kernels=[_kernel(row,value,set(accepted))for row in value['kernel_traces']]
     require(len({row['trace_sha256']for row in kernels})==len(kernels),'DUPLICATE_TRACE')
+    observations={}
+    if extended:
+        from .recorded_request_observation import collect,ObservationError
+        try:observations=collect(value['recorded_request_observations'],rows,value,value['execution_leases'],quote_pins_sha256,evidence_root=observation_root)
+        except ObservationError as error:raise ReportError(str(error))from None
     overall=_cohort(rows);by_cohort={name:_cohort([row for row in rows if row['cohort']==name])for name in sorted({row['cohort']for row in rows})}
     records=[]
     for row in rows:
@@ -370,7 +377,7 @@ def summarize(value):
     active_intervals=[(row['submitted_at'],row['finished_at']if row['finished_at']is not None else end)for row in rows if row['submitted_at']is not None]
     events=[(time,delta)for begin,finish in active_intervals for time,delta in((begin,1),(finish,-1))if finish>begin];active=maximum=0
     for _,delta in sorted(events,key=lambda item:(item[0],item[1])):active+=delta;maximum=max(maximum,active)
-    return {'schema_version':VERSION,'campaign_id':value['campaign_id'],'source_head':value['source_head'],'input_sha256':digest(value),
+    result={'schema_version':VERSION,'campaign_id':value['campaign_id'],'source_head':value['source_head'],'input_sha256':digest(value),
         'campaign_seconds':end-start,'maximum_observed_inflight':maximum,'denominators':overall,'cohorts':by_cohort,'logical_execution':leases,'hardware':hardware,'kernel_measurements':kernels,
         'model_pin_coverage':{'accepted_with_complete_model_pins':len(accepted)-len(cpu_without_complete_pins),
             'cpu_with_incomplete_model_pins':len(cpu_without_complete_pins),
@@ -378,6 +385,14 @@ def summarize(value):
         'native_kernel_seconds':None,'request_kernel_attribution':'not_established_for_remote_or_batched_engines','economics':_economics(value['economic_evidence'],leases,hardware),'records':records,
         'quality_qualified':False,'production_slo_qualified':False,'economic_qualified':False,
         'limitations':['Saved root-collected receipts only; no independent live API/hardware/origin audit is performed by this reporter.','Client timing, logical leases, process kernels and device electricity are separate clock/attribution scopes.','Small or censored samples do not establish production tails or reliability; mechanical goodput is not semantic/human quality.']}
+
+    if extended:
+        result['schema_version']=OBSERVATION_VERSION
+        result['recorded_request_observation_count']=len(observations)
+        for row,record in zip(rows,result['records']):record['recorded_kernel_observation']=observations.get(row['case_id'])
+        result['limitations'].append('Exclusive-request packets establish only recorded observations for their original cohort; integrity/source bookkeeping is not financial, human or external authority. Full GPU time, batch attribution and actual cost remain unknown.')
+    return result
+
 
 def _pairs(items):
     result={}
@@ -389,8 +404,8 @@ def loads(raw):
     except (ValueError,TypeError,UnicodeError):raise ReportError('INVALID_JSON')from None
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--input',required=True,type=Path);parser.add_argument('--output',type=Path);args=parser.parse_args()
-    try:value=summarize(loads(_private_file(args.input,MAX_BYTES).read_bytes()))
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--input',required=True,type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--observation-root',type=Path,help='Explicit private root of original independently verified exclusive-request packets; offline only');args=parser.parse_args()
+    try:value=summarize(loads(_private_file(args.input,MAX_BYTES).read_bytes()),observation_root=args.observation_root)
     except Exception as error:
         print(json.dumps({'status':'invalid','error_code':getattr(error,'code','EVIDENCE_UNAVAILABLE')}));raise SystemExit(2)
     raw=json.dumps(value,sort_keys=True,indent=2,allow_nan=False).encode()+b'\n'

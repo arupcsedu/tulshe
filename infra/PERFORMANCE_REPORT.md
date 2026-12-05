@@ -163,3 +163,102 @@ Rates are nonnegative bounded decimal strings in USD. `declared_rate.kind` is `p
 ## Saved evidence and interpretation
 
 Keep the private raw receipts, callback logs, immutable Staff export, raw power/counter samples, optional raw trace and cost source documents under root's reviewed custody. Public output contains hashes and selected numeric fields, not prompts, outputs, cookies, auth material, signed URLs, raw process IDs, hardware UUIDs or host paths. Its input digest binds the supplied saved cohort, not an independent observation of the live app. Use a separate cohort for each profile and phase, such as a cold and warm run; assess their individual latency and target denominators in `cohorts`. Mixed top-level timing is descriptive and establishes no profile SLO. Different model/release cohorts must not be presented as a paired engine comparison. Root separately records sample representativeness, source/runtime/hardware provenance, moderation/quality/accessibility outcomes and final service/ledger/drain restoration.
+
+## Explicit offline v1.1 recorded request observations
+
+Version1.0 input/output behavior is preserved exactly. To attach an already
+independently verified exclusive Maya child observation to **its original
+cohort**, use schema_version1.1.0, retain every v1.0 field, and add
+`recorded_request_observations` (empty by default). No API, Staff snapshot,
+SDK, database, worker, billing or native-model interface imports these paths.
+The public Staff report remains `coverage=recorded_leases_only` and its
+`native_kernel_seconds` remains null.
+
+The offline CLI alone accepts an explicit private packet root:
+
+```sh
+.venv/bin/python -m infra.performance_report \
+  --input PRIVATE_V11_INPUT.json --observation-root PRIVATE_PACKET_ROOT \
+  --output NEW_PRIVATE_REPORT.json
+```
+
+A nonempty observation list requires that root. The root and direct packet
+children must be canonical owner0700 directories, never symlinks. Each item has
+exactly these fields:
+
+```text
+case_id, packet_directory, manifest_sha256,
+verification_sha256, verification_source_sha256
+```
+
+`packet_directory` is one bounded directory name, not a path or URL. Its only
+entries are `manifest.json` plus these fixed files. Each is an original copied
+owner0600, single-link, bounded regular file; identities and bytes are rechecked.
+The projected derivative is at most64MiB; other files are at most1MiB.
+
+| Manifest key | Fixed filename | Original evidence |
+| --- | --- | --- |
+| verification | verification.json | Passed independently executed `maya-retained-native-verification-v1` report, profile/CAPTURED branch |
+| verification_source | verification.py | Exact reviewed verifier source bytes named by that report's verifier SHA; this tool never executes/imports them |
+| quote | quote.json | Original immutable accepted quote |
+| wire_body | wire-body.json | Original native wire body whose ASCII hash was checked by the independent verifier |
+| parent_result | parent-result.json | Original closed retained parent result |
+| claim | claim.json | Original claim, including original root-identity provenance |
+| policy | policy.json | Original short-lived engineering policy used for that completed request; copying it grants no new authority |
+| intent | intent.json | Original published capture intent |
+| measurement | measurement.json | Original published recorded-observation measurement |
+| projected | projected.json | Original bounded privacy-minimal projected intervals; never a raw trace |
+
+The manifest is exactly
+`{schema_version:recorded-request-observation-packet-v1,files:{KEY:SHA256,...}}`.
+Both the manifest and expected verification/source hashes must be supplied by
+root from the completed independently reviewed proof. The checker does not
+invent or run a verifier, discover a model, authorize a new request, revive an
+expired engineering policy, reconstruct raw child-result bytes or claim that an
+unsigned JSON report has cryptographic origin authentication. It reads no WAV,
+credential, service token, application keyring, database or GPU.
+
+These hashes and copied source bytes provide **integrity and source bookkeeping**
+under the root operator's independent evidence custody. They are not financial,
+human-review, external-vendor, model-release or production authority; an attacker
+who controls the same operator's complete evidence namespace is outside this
+receipt-integrity boundary. Synthetic CPU fixtures test contracts only and must
+never be supplied as actual native evidence.
+
+The helper rechecks the original case/job/quote hashes, accepted model/release/
+checkpoint/runtime pins, native ASCII wire hash, original UTF8 child-envelope
+scope, parent/claim/policy/intent/measurement hashes, exactly one closed physical4
+lease and the campaign source/host-clock identity. It requires the original
+independent CAPTURED/artifact/child/phase proof. Numeric assertions, another
+profile, failed/missing/unverified results, process-only traces, duplicate
+case/claim/run/derivative, another source or clock, and other jobs fail closed.
+In particular an isolated P4 observation can join only that original P4 cohort;
+it cannot be attached to a main Alice job or another request with the same model.
+Copied root inode numbers remain original provenance, not identity claims about
+the newly copied packet directory.
+
+An independent Decimal parser recomputes every projected interval and per-phase
+union without calling the producer's summarizer. Warmup/generation kernels,
+closed phase markers, logical CUDA0, no crossing/outside events and all original
+recorded-only limits are required. This establishes what the supplied capture
+recorded, not lossless capture or CUDA graph replay coverage.
+
+A v1.1 record gains `recorded_kernel_observation` (null if absent). The nonnull
+value contains `recorded_kernel_union_seconds`, duration sum, event counts,
+per-phase observations, measured span, physical4/logical0, source evidence hashes
+and explicit `coverage=recorded_observations_only`. It omits filenames, host
+paths, raw job/PID/UUID values, prompts, outputs and audio. The top-level count
+records the number of admitted observations; no cross-request kernel total is
+computed. The following remain null or false:
+
+- `records[].request_kernel_seconds` and top-level `native_kernel_seconds`;
+- full request GPU time, lossless/graph coverage and batched attribution;
+- actual fiat, landed cost, financial/human/external authority and production
+  qualification.
+
+Recorded kernel observations never feed rate multiplication, reservation,
+settlement, customer credits or billing. Existing logical-allocation/electricity
+models retain their separate definitions. Root packages actual original evidence
+and runs this offline check after the native proof; no replacement inference is
+needed or authorized. Public/API presentation would require separately scoped
+real-job persisted authority and is outside this offline extension.

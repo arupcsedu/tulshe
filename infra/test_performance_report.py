@@ -323,3 +323,19 @@ def test_existing_process_observation_projects_only_device_power_with_original_c
     assert rows[0]['power_samples']==hardware()['power_samples']and rows[0]['cumulative_energy']is None
     assert 'pid'not in json.dumps(rows)and 'used_mib'not in json.dumps(rows)
     value=campaign();value['hardware']=rows;assert p.summarize(value)['hardware'][0]['sampled_power_full_window_joules']==3000
+
+
+def test_v10_rejects_v11_observation_field_and_v11_requires_explicit_field():
+    value=campaign();value['recorded_request_observations']=[]
+    with pytest.raises(p.ReportError,match='REPORT_FIELDS'):p.summarize(value)
+    value.pop('recorded_request_observations');value['schema_version']='1.1.0'
+    with pytest.raises(p.ReportError,match='REPORT_FIELDS'):p.summarize(value)
+
+
+def test_empty_v11_adds_only_explicit_observation_fields_to_legacy_report():
+    value=campaign();before=p.summarize(value);value.update(schema_version='1.1.0',recorded_request_observations=[])
+    after=p.summarize(value)
+    assert after['schema_version']=='1.1.0'and after['recorded_request_observation_count']==0
+    assert after['records'][0]['recorded_kernel_observation']is None
+    for key in('denominators','cohorts','logical_execution','hardware','kernel_measurements','model_pin_coverage','native_kernel_seconds','economics','quality_qualified','production_slo_qualified','economic_qualified'):
+        assert after[key]==before[key]
