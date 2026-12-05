@@ -268,6 +268,25 @@ def process_identity(pid, proc=Path('/proc')):
     return {'pid': pid, 'start_ticks': int(after[19])}
 
 
+def reap_stopped_postgres(original, proc=None):
+    """Reap only the recorded stopped postmaster adopted by this supervisor."""
+    require(type(original) is dict and all(type(original.get(k)) is int and original[k] > 0
+        for k in ('pid', 'start_ticks')), 'CRASH_POSTMASTER_IDENTITY')
+    if proc is None: proc = Path('/proc')
+    pid = original['pid']; path = proc / str(pid) / 'stat'
+    try: text = path.read_text()
+    except FileNotFoundError: return False
+    fields = text.rsplit(')', 1)[-1].split()
+    require(text.startswith(str(pid) + ' (') and len(fields) >= 20
+        and fields[0] == 'Z' and fields[1] == str(os.getpid())
+        and fields[19] == str(original['start_ticks']), 'CRASH_POSTMASTER_NOT_REAPABLE')
+    # pg_ctl has already acknowledged stop. A zombie still has a /proc entry
+    # until PID1 (this Python supervisor) collects its exact adopted child.
+    reaped, _status = os.waitpid(pid, os.WNOHANG)
+    require(reaped == pid and not path.exists(), 'CRASH_POSTMASTER_REAP_UNCONFIRMED')
+    return True
+
+
 def crash_file(path, value):
     """No-replace durable intent/result. Failed/unknown prepared bytes survive."""
     path = Path(path); parent = path.parent; before = parent.lstat(); payload = packed(value)+b'\n'
@@ -484,12 +503,14 @@ class Inner:
         stopped = self.run(['su-exec', 'postgres', 'pg_ctl', '-D', '/encrypted/data', 'status'],
             accepted=(0, 3), timeout=10)
         self.mount_guard()
-        require(stopped.returncode == 3 and not Path('/encrypted/data/postmaster.pid').exists()
-            and not Path('/proc', str(original['pid'])).exists(), 'CRASH_STOP_UNCONFIRMED')
+        require(stopped.returncode == 3 and not Path('/encrypted/data/postmaster.pid').exists(), 'CRASH_STOP_UNCONFIRMED')
+        reaped = reap_stopped_postgres(original)
+        require(not Path('/proc', str(original['pid'])).exists(), 'CRASH_STOP_UNCONFIRMED')
         after_stop = self.cluster_control()
         require(after_stop == control, 'CRASH_UNCLEAN_CONTROL_CHANGED')
         crash_file(self.root / 'crash-stop.result.json', {'schema_version': 'encrypted-pg-immediate-stop-result-v1',
-            'intent_sha256': digest(intent), 'stopped': True, 'original_postgres_gone': True, 'control': after_stop})
+            'intent_sha256': digest(intent), 'stopped': True, 'original_postgres_gone': True,
+            'original_postgres_reaped': reaped, 'control': after_stop})
         self.pg = False; self.record('CRASH_STOPPED')
         restart = {'schema_version': 'encrypted-pg-restart-intent-v1', 'stop_intent_sha256': digest(intent),
             'stop_result_sha256': file_sha(self.root / 'crash-stop.result.json'), 'pgdata': data,
@@ -619,6 +640,9 @@ class Inner:
                 self.receipt['crash_load_survived_cold_reopen'] = True
             self.receipt.update(cold_restore_sql_verified=True, tls13_verify_full=True, pgdata_and_wal_on_luks=True)
             self.record('VERIFIED')
+        except BaseException as error:
+            self.receipt['primary_error_code'] = error.code if isinstance(error, DrillError) else type(error).__name__
+            raise
         finally:
             try:
                 self.close_storage()

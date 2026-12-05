@@ -96,7 +96,13 @@ No container kill, OS reset, force-unmount or foreign resource action is used.
 
 An acknowledged stop still requires `pg_ctl status` to report no server, the
 original PID and postmaster.pid to be absent, and the original unclean cluster
-control identity to match. Only then may a separate durable no-replace restart
+control identity to match. When this Python supervisor is PID1, it first collects
+an adopted stopped postmaster only if its recorded PID/start ticks, zombie state
+and parent identity all match. The exact nonblocking wait acknowledgement and
+subsequent `/proc` disappearance are required; a live or foreign process is never
+accepted or signalled. The private `primary_error_code` preserves the initiating
+failure if cleanup subsequently stops at the reconciliation guard.
+Only then may a separate durable no-replace restart
 intent authorize one restart of the exact same PGDATA. It requires a new
 postmaster identity, unchanged cluster/mount and bounded original-log observations
 of automatic WAL recovery/redo. These are PostgreSQL process-crash recovery

@@ -596,6 +596,66 @@ def test_process_identity_start_ticks_rejects_dead_or_malformed_process(tmp_path
     with pytest.raises(d.DrillError,match='PROCESS_IDENTITY'): d.process_identity(123,tmp_path)
 
 
+def test_reaps_exact_recorded_stopped_postmaster_before_accepting_disappearance(tmp_path,monkeypatch):
+    import os
+    root=tmp_path/'123';root.mkdir();path=root/'stat'
+    fields=['Z',str(os.getpid())]+['0']*17+['456']
+    path.write_text('123 (postgres) '+' '.join(fields));calls=[]
+    def reap(pid,flags):
+        calls.append((pid,flags));path.unlink();return pid,0
+    monkeypatch.setattr(d.os,'waitpid',reap)
+    assert d.reap_stopped_postgres({'pid':123,'start_ticks':456},tmp_path)
+    assert calls==[(123,os.WNOHANG)]
+    assert not d.reap_stopped_postgres({'pid':123,'start_ticks':456},tmp_path)
+    assert len(calls)==1
+
+
+@pytest.mark.parametrize('state,parent,ticks',[('S',None,'456'),('Z','999999999','456'),('Z',None,'457'),('X',None,'456')])
+def test_reaping_never_accepts_live_foreign_reused_or_unrecorded_process(tmp_path,monkeypatch,state,parent,ticks):
+    import os
+    root=tmp_path/'123';root.mkdir()
+    fields=[state,parent or str(os.getpid())]+['0']*17+[ticks]
+    (root/'stat').write_text('123 (postgres) '+' '.join(fields))
+    def forbidden(*args):raise AssertionError('must not reap this process')
+    monkeypatch.setattr(d.os,'waitpid',forbidden)
+    with pytest.raises(d.DrillError,match='CRASH_POSTMASTER_NOT_REAPABLE'):
+        d.reap_stopped_postgres({'pid':123,'start_ticks':456},tmp_path)
+
+
+@pytest.mark.parametrize('result',[0,124,123])
+def test_reaping_requires_exact_wait_ack_and_confirmed_process_disappearance(tmp_path,monkeypatch,result):
+    import os
+    root=tmp_path/'123';root.mkdir();path=root/'stat'
+    path.write_text('123 (postgres) '+' '.join(['Z',str(os.getpid())]+['0']*17+['456']))
+    monkeypatch.setattr(d.os,'waitpid',lambda *args:(result,0))
+    with pytest.raises(d.DrillError,match='CRASH_POSTMASTER_REAP_UNCONFIRMED'):
+        d.reap_stopped_postgres({'pid':123,'start_ticks':456},tmp_path)
+
+
+def test_cleanup_fence_does_not_erase_primary_failure_diagnostic(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    real_path=d.Path;packages=tmp_path/'packages';packages.write_text('fixture-package\n')
+    devices=tmp_path/'devices';devices.write_text('Block devices:\n253 device-mapper\n')
+    def fixture_path(p,*parts):
+        if str(p) in {'/tulshe-tool-packages.txt','/etc/alpine-release'}:return packages
+        if str(p)=='/proc/devices':return devices
+        if str(p).startswith('/dev/mapper/'):return tmp_path/'absent-mapper'
+        return real_path(p,*parts)
+    monkeypatch.setattr(d,'Path',fixture_path)
+    monkeypatch.setattr(d,'validate_base',lambda *args:None)
+    monkeypatch.setattr(d,'file_sha',lambda *args:'0'*64)
+    monkeypatch.setattr(d,'backing_file',lambda *args:None)
+    worker=object.__new__(d.Inner);worker.receipt={};worker.file=tmp_path/'backing';worker.mapper='tulshe-fixture'
+    worker.dm_major=253
+    worker.run=lambda *args,**kwargs:SimpleNamespace(stdout='fixture')
+    worker.loop_inventory=lambda:[];worker.record=lambda *args:None
+    def primary():raise d.DrillError('SYNTHETIC_PRIMARY_FAILURE')
+    def cleanup():raise d.DrillError('CRASH_RECONCILIATION_REQUIRED')
+    worker.attach=primary;worker.close_storage=cleanup
+    with pytest.raises(d.DrillError,match='CRASH_RECONCILIATION_REQUIRED'):worker.perform()
+    assert worker.receipt['primary_error_code']=='LOOP_KERNEL_UNAVAILABLE'
+
+
 def test_unknown_crash_outcome_overrides_conflicting_cleanup_claim(monkeypatch,tmp_path):
     row=container(tmp_path,running=False);calls=[]
     monkeypatch.setattr(d,'inspect',lambda kind,ident:row)
